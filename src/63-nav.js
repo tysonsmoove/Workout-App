@@ -33,9 +33,15 @@ function dayPillHTML(pid, date, mode, t) {
 }
 // the week the strip is showing: the selected day's own week, until the strip is swiped
 const stripShown = weeks => (state.stripWs && state.stripFor === state.selDate && weeks.includes(state.stripWs) ? state.stripWs : weekStart(state.selDate)); // a swiped-to week holds only while the selected day is the one it was swiped from
+// the label over a week: its month, or both when it spans two ("Nov – Dec 2026", "Dec 2026 – Jan 2027")
+function weekLabel(ws) {
+  const a = ws, b = addDays(ws, 6); if (a.slice(0, 7) === b.slice(0, 7)) return monthLabel(a);
+  const ma = MON[Number(a.slice(5, 7)) - 1], mb = MON[Number(b.slice(5, 7)) - 1];
+  return a.slice(0, 4) === b.slice(0, 4) ? ma + ' – ' + mb + ' ' + a.slice(0, 4) : ma + ' ' + a.slice(0, 4) + ' – ' + mb + ' ' + b.slice(0, 4);
+}
 const weekMonth = ws => { const s = state.selDate; return s >= ws && s <= addDays(ws, 6) ? s : addDays(ws, 3); }; // the month a week belongs to: its Thursday's
 function dayStripHTML(mode) {
-  const pid = me(), t = todayIso(), weeks = stripWeeks(), shown = stripShown(weeks), m = monthLabel(weekMonth(shown));
+  const pid = me(), t = todayIso(), weeks = stripWeeks(), shown = stripShown(weeks), m = weekLabel(shown);
   return '<div class="daynav"><button type="button" class="monthbtn" id="monthBtn" data-a="month-open" aria-haspopup="dialog" aria-label="' + m + '. Open the month"><b id="monthLabel">' + m + '</b><span class="dc" aria-hidden="true">▾</span></button>' +
     '<div class="datebar wstrip" id="dayStrip" role="group" aria-label="Days, a week at a time" data-mode="' + (mode || '') + '" tabindex="-1">' +
     weeks.map(ws => '<div class="wk" data-ws="' + ws + '">' + [0, 1, 2, 3, 4, 5, 6].map(i => dayPillHTML(pid, addDays(ws, i), mode, t)).join('') + '</div>').join('') + '</div></div>';
@@ -51,7 +57,7 @@ function stripPlace() {
     stripT = setTimeout(() => {
       const w = el.clientWidth; if (!el.isConnected || !w) return; // the page was redrawn since
       const ws = stripWeeks()[Math.round(el.scrollLeft / w)]; if (!ws) return;
-      state.stripWs = ws; state.stripFor = state.selDate; const lab = $('#monthLabel'); if (lab) lab.textContent = monthLabel(weekMonth(ws));
+      state.stripWs = ws; state.stripFor = state.selDate; const lab = $('#monthLabel'); if (lab) lab.textContent = weekLabel(ws);
     }, 90);
   }, { passive: true });
 }

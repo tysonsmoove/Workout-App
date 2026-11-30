@@ -150,7 +150,7 @@ function announce() {
   const fresh = finals.filter(w => w.ws > seen).slice(-2);
   if (fresh.length) { prefSet('ml.seenFinalWeek', fresh[fresh.length - 1].ws); fresh.forEach(w => queueOv({ type: 'weekwin', week: w })); if (fresh.some(w => w.winner === me() || isTeamWeek(w.ws))) milestone(); } // this person's week win, or a team week
   // only while late entries still count: from Wednesday the week is about to be closed and announced for real
-  if (last && !last.final && last.played && todayIso() < addDays(last.ws, 7 + GRACE_DAYS) && String(prefGet('ml.seenWeek', '')) < last.ws) { prefSet('ml.seenWeek', last.ws); toast(provisionalText(last), 5200); }
+  if (last && !last.final && last.played && todayIso() < addDays(last.ws, 7 + GRACE_DAYS) && String(prefGet('ml.seenWeek', '')) < last.ws) { prefSet('ml.seenWeek', last.ws); toast('Last week: provisional, ' + leadLine(last) + ' · late entries count through Tuesday', 5200); }
 }
 // With no profile on this device the page waits for the account to say which one this person uses, and asks only
 // when the account does not know either (or cannot be reached).

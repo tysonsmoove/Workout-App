@@ -861,3 +861,7 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .tabtop .wrap { padding-bottom: calc(var(--lift, 0px) + 20px + env(safe-area-inset-bottom, 0px)); }
 .tabtop .toast { bottom: calc(var(--lift, 0px) + 20px + env(safe-area-inset-bottom, 0px)); }
 .tabtop .todaypill { bottom: calc(var(--lift, 0px) + 16px + env(safe-area-inset-bottom, 0px)); }
+.planrow { padding: 8px 10px; border-radius: 12px; background: var(--accent-soft); gap: 6px; }
+.planrow .trow { min-height: 0; padding: 0; }
+.planacts { gap: 8px; }
+.planacts .small { min-height: 36px; padding: 6px 14px; }

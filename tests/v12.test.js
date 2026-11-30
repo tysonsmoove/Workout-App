@@ -167,9 +167,9 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
   await section('B3', async () => {
     const init = seed({ tysonThisWeek: [['2026-11-16', 'push'], ['2026-11-17', 'tread'], ['2026-11-18', 'pull'], ['2026-11-20', 'legs']] });
     await open({ me: 'jacquie', time: MON, init });
-    const prov = await toastWith(page, 'Provisional');
+    const prov = await toastWith(page, 'Last week');
     const mon = await ML(page, () => { const w = window.MorningLaps.compWeeks().slice(-1)[0]; return { t: w.tyson, j: w.jacquie, final: w.final }; });
-    check('B3 Monday: the wrong-so-far leader gets only a quiet provisional line', mon.t > mon.j && !mon.final && prov === 'Provisional: Tyson leads ' + mon.t + '–' + mon.j + ' · late entries count through Tuesday', prov);
+    check('B3 Monday: the wrong-so-far leader gets only a quiet provisional line', mon.t > mon.j && !mon.final && prov === 'Last week: provisional, Tyson leads ' + mon.t + '–' + mon.j + ' · late entries count through Tuesday', prov);
     check('B3 Monday: no winner overlay and no confetti', !(await seen(page)).some(x => /wins|Dead heat/.test(x)) && await page.evaluate(() => document.getElementById('ov').hidden), JSON.stringify(await seen(page)));
     await go(page, 'compete');
     check('B3 Monday: Compete says provisional and counts no win', (await txt(page, '#provLine')).includes('Provisional: Tyson leads') && (await txt(page, '.wk[data-wk="2026-11-16"]')).includes('provisional') && (await txt(page, '#seasonCard')).includes('Jacquie 1 – 1 Tyson'), await txt(page, '#seasonCard'));

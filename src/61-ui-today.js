@@ -56,6 +56,7 @@ function todayHTML() {
       '<p class="tiny muted" id="futureNote">Logging opens on the day itself.</p></div></div></section>' + coachHTML();
   }
   if (going) h += '<div class="trow going" id="wmGoing"><span class="tr-i" aria-hidden="true">⏱️</span><span class="tr-t"><b>Workout in progress</b><span class="tiny muted">' + esc(going.title) + '</span></span><button type="button" class="small on" id="wmResume" data-a="wm-resume">Resume workout</button></div>';
+  if (isToday && !rows.length && !going) h += planRowHTML(pid, date);
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
   h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'today' : nice(date)) + '</button>' +

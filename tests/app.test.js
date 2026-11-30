@@ -241,8 +241,8 @@ const logAct = async (page, k, opts = {}) => {
   await ctx.close();
   // the following Monday: last week's result is announced once, and the season tally shows it
   ({ ctx, page } = await newPage(browser, { me: 'jacquie', init: seedComp, time: T('2026-11-09T12:00:00Z') }));
-  const prov = await toastWith(page, 'Provisional');
-  check('H Monday: last week is only provisional, with no winner overlay', prov.includes('Provisional: Jacquie leads 22–18 · late entries count through Tuesday') && !(await seen(page)).some(x => x.includes('wins')), prov + ' ' + JSON.stringify(await seen(page)));
+  const prov = await toastWith(page, 'Last week');
+  check('H Monday: last week is only provisional, with no winner overlay', prov.includes('Last week: provisional, Jacquie leads 22–18 · late entries count through Tuesday') && !(await seen(page)).some(x => x.includes('wins')), prov + ' ' + JSON.stringify(await seen(page)));
   check('H new week starts at zero', (await score(page, 'jacquie')).total === 0);
   await go(page, 'compete');
   check('H Monday: no win is counted yet, and the week is marked provisional', (await txt(page, '#main')).includes('Jacquie 0 – 0 Tyson') && (await txt(page, '.weeks')).includes('Week of Nov 2') && (await txt(page, '.weeks')).includes('provisional') && (await txt(page, '#provLine')).includes('Provisional: Jacquie leads 22–18'), await txt(page, '#seasonCard'));

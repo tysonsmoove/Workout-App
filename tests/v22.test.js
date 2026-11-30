@@ -269,6 +269,68 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('K after the keyboard closes with the viewport left shifted, the page is nudged (scrollTo to where it is) and the bar is back in place', same(kb2, [true, 0, 0, 12, false]), JSON.stringify(kb2));
   });
 
+  // ---------- F: small fixes from review ----------
+  await section('F', async () => {
+    const MON0 = '2026-11-30', TUE0 = '2026-12-01', M10 = T(MON0 + 'T15:00:00Z');
+    const note = plan => ({ v: 1, ws: MON0, well: 'Tyson, a steady week with three lifts.', fix: 'Tyson, get to bed by 10:30.', ahead: 'Three lifts and two easy days, Tyson.', plan, at: '2026-11-30T00:10:00Z' });
+    const base = () => { const d = rich(); Object.keys(d.sessions).forEach(k => { if (k >= MON0) delete d.sessions[k]; }); Object.keys(d.kv).forEach(k => { if (/\/(sessions|food)\/2026-1[12]-(30|0[1-9])$/.test(k) && k.slice(-10) >= MON0) delete d.kv[k]; }); return d; };
+    // 1: the label over a week that spans two months
+    const d1 = base(); d1.kv['profiles/tyson/notes/' + MON0] = note({ [MON0]: 'express', [TUE0]: 'recovery', '2026-12-02': 'lift' });
+    await open({ me: 'tyson', time: M10, init: local(d1) }); await watchWrites(page);
+    const lab = await page.evaluate(() => { const M = window.MorningLaps; return [document.getElementById('monthLabel').textContent, M.weekLabel('2026-12-07'), M.weekLabel('2026-12-28'), M.weekLabel('2026-10-26')]; });
+    check('F1 a week that spans two months says both: "Nov – Dec 2026"', same(lab, ['Nov – Dec 2026', 'December 2026', 'Dec 2026 – Jan 2027', 'Oct – Nov 2026']), JSON.stringify(lab));
+    // 2: Tomorrow follows the week plan, saved or still in the coach note
+    const t1 = await page.evaluate(() => [document.getElementById('tmrLine').textContent, document.getElementById('tmrState').textContent]);
+    check('F2 Tomorrow follows the week plan: "Tue recovery" in the note shows Recovery, not the next lift', /^Tomorrow · Recovery/.test(t1[0]) && !/Full Body/.test(t1[0]) && t1[1] === 'from your coach note', JSON.stringify(t1));
+    // 3: today's planned item is the first row
+    const pr = await page.evaluate(() => { const r = document.getElementById('planRow'), body = document.querySelector('#today .daybody'); return { title: document.getElementById('planRowTitle').textContent, sub: document.getElementById('planRowSub').textContent, btns: Array.from(r.querySelectorAll('button')).map(b => b.textContent), first: body.firstElementChild === r }; });
+    check('F3 today\'s plan is the first row of the Today card: "Planned · Express lift" with Start, Log it and Not today', pr.title === 'Planned · Express lift' && /^Express Full Body A · about 25 min/.test(pr.sub) && same(pr.btns, ['Start', 'Log it', 'Not today']) && pr.first, JSON.stringify(pr));
+    check('F3 showing it wrote nothing', (await writes(page)).length === 0);
+    // 5: the name once
+    const nl = await page.$$eval('#noteLines li', a => a.map(l => l.textContent));
+    check('F5 the coach note uses the name at most once', nl.join(' ').split('Tyson').length - 1 === 1 && nl[1] === 'Get to bed by 10:30.' && nl[2] === 'Three lifts and two easy days.', JSON.stringify(nl));
+    const unit = await page.evaluate(() => { const f = window.MorningLaps.noteOneName; return [f(['Good week, Tyson.', 'Tyson, sleep.', 'Rest, Tyson, then lift.'], 'Tyson'), f(['A week.', 'Sleep.', 'Lift.'], 'Tyson'), f(['Tyson: one', 'two', 'three'], 'Tyson')]; });
+    check('F5 wherever the name sits in a line', same(unit, [['Good week, Tyson.', 'Sleep.', 'Rest, then lift.'], ['A week.', 'Sleep.', 'Lift.'], ['Tyson: one', 'Two', 'Three']]), JSON.stringify(unit));
+    await page.click('#planLog'); await page.waitForSelector('#liftSheet');
+    check('F3 Log it opens the lift log for the planned Express lift', (await txt(page, '#liftTitle')) === 'Full Body A' && (await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('ml.drafts') || '{}')['2026-11-30']; return d && d.checkin; })) === 'short', await txt(page, '#liftTitle'));
+    await page.click('#liftClose'); await noOv();
+    await page.click('#planStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState());
+    check('F3 Start opens the live session', (await page.evaluate(() => window.MorningLaps.wmState().plan.kind)) === 'lift');
+    await ctx.close();
+    await open({ me: 'tyson', time: M10, init: local(d1) }); await watchWrites(page);
+    await page.click('#planSkip'); await page.waitForFunction(() => !document.getElementById('planRow'));
+    const sk = [(await writes(page)).length, await page.evaluate(() => localStorage.getItem('ml.planskip')), await has(page, '#checkin')]; await page.reload(); await page.waitForSelector('#main .card');
+    check('F3 Not today takes the row away for the day, on this phone, and changes no plan', sk[0] === 0 && /2026-11-30/.test(sk[1]) && sk[2] && !(await has(page, '#planRow')), JSON.stringify(sk));
+    await ctx.close();
+    const d3 = base(); d3.kv['profiles/tyson/plans/' + MON0] = { v: 1, date: MON0, plan: 'cardio', at: '2026-11-29T23:00:00Z' }; d3.kv['profiles/tyson/plans/' + TUE0] = { v: 1, date: TUE0, plan: 'lift', at: '2026-11-29T23:00:00Z' };
+    d3.sessions[MON0] = { v: 2, date: MON0, kind: 'cardio', phase: 3, treadmill: { minutes: 25, title: '' }, savedAt: MON0 + 'T13:00:00Z', updatedAt: MON0 + 'T13:00:00Z' };
+    await open({ me: 'tyson', time: M10, init: local(d3) });
+    const t3 = await page.evaluate(() => [document.getElementById('tmrLine').textContent, !!document.getElementById('planRow')]);
+    check('F2 the next lift shows when the plan says lift; F3 a logged day has no planned row', /^Tomorrow · Full Body [AB] · about 45 min/.test(t3[0]) && t3[1] === false, JSON.stringify(t3));
+    await ctx.close();
+    const d4 = base(); d4.kv['profiles/jacquie/plans/' + MON0] = { v: 1, date: MON0, plan: 'rest', at: '2026-11-29T23:00:00Z' };
+    await open({ me: 'jacquie', time: M10, init: local(d4) });
+    const jr = await page.evaluate(() => [document.getElementById('planRowTitle').textContent, Array.from(document.querySelectorAll('#planRow button')).map(b => b.textContent)]);
+    await page.click('#planLog'); await page.waitForFunction(() => !!(JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie/sessions/2026-11-30']));
+    check('F3 a planned rest day offers "Log rest day", and logging it removes the row', same(jr, ['Planned · Rest day', ['Log rest day', 'Not today']]) && (await kv(page, 'profiles/jacquie/sessions/' + MON0)).kind === 'rest' && !(await has(page, '#planRow')), JSON.stringify(jr));
+    await ctx.close();
+    // 4: no dead button
+    const d5 = base(); d5.kv['profiles/tyson/notes/' + MON0] = note({ [MON0]: 'express', [TUE0]: 'recovery' }); [0, 1, 2, 3, 4, 5, 6].forEach(i => { const d = plus(MON0, i); d5.kv['profiles/tyson/plans/' + d] = { v: 1, date: d, plan: 'rest', at: '2026-11-29T23:00:00Z' }; });
+    await open({ me: 'tyson', time: M10, init: local(d5) });
+    check('F4 with nothing open to fill there is no button, only "Every day has a plan or a log."', !(await has(page, '#noteUse')) && (await txt(page, '#noteFilled')) === 'Every day has a plan or a log.' && !/Nothing open to fill/.test(await txt(page, '#main')));
+    await ctx.close();
+    await open({ me: 'tyson', time: M10, init: local(d1) });
+    check('F4 with open days the button is "Use this plan"', (await txt(page, '#noteUse')) === 'Use this plan' && !(await page.$eval('#noteUse', b => b.disabled)));
+    // 7: the Fuel footer
+    await go(page, 'fuel');
+    check('F7 the Fuel footer credits the chains too', /Restaurant numbers: each chain's published nutrition, dated on its menu\./.test(await txt(page, '#main')) && /U\.S\. Department of Agriculture/.test(await txt(page, '#main')));
+    await ctx.close();
+    // 6: the provisional toast says which week it is about
+    await open({ me: 'tyson', time: T('2026-12-07T15:00:00Z'), init: local(rich()) });
+    const toast = await page.evaluate(() => document.getElementById('toast').textContent);
+    check('F6 the provisional score toast starts with "Last week:"', /^Last week: .*(leads|tied).*late entries count through Tuesday/.test(toast), toast);
+  });
+
   check('no console errors in any section', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 
   await browser.close();

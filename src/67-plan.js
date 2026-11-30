@@ -12,6 +12,9 @@ const PLAN_PROGRAM = [['lift', '🏋️', 'Lift'], ['express', '⏱️', 'Expres
 const PLAN_CHOICE = [['good', '🙂', 'Cardio + machines'], ['low', '🌤️', 'Easy and short'], ['sore', '🧊', 'Stretch + heat'], ['rest', '🛌', 'Rest'], ['long', '💼', 'Long day']];
 const planChips = pid => P(pid).plan === 'program' ? PLAN_PROGRAM : PLAN_CHOICE;
 const planOn = (pid, date) => { const p = state.data[pid].plans[date]; return p && planChips(pid).some(c => c[0] === p.plan) ? p : null; };
+// A day's plan as the person sees it: the plan they saved, or else what this week's coach note put on that day (shown, not yet saved).
+const notePlanOn = (pid, date) => { const n = noteOf(pid, weekStart(date)), c = n && n.plan ? n.plan[date] : null; return c ? { v: 1, date, plan: c, by: 'note', unsaved: true } : null; };
+const planFor = (pid, date) => planOn(pid, date) || notePlanOn(pid, date);
 const TOGETHER = ['hptrack', 'hppool', 'hpswim', 'hpcourt']; // a track walk, the pool, a court game: things two people can do at once
 // what a chip can be made of: [activity key, label]
 function planOpts(pid, chip) {
@@ -120,15 +123,15 @@ ACT['night-reset'] = async () => { if (await saveProfile(me(), { night: null }))
 
 /* --- the Tomorrow section of the Today card: open after 5 p.m., one line before --- */
 function tomorrowHTML(pid) {
-  const d = addDays(todayIso(), 1), p = planOn(pid, d), eff = p || planDefault(pid, d), tx = planText(pid, eff, d), line = tx.title + (tx.time ? ' · ' + tx.time : ''), m = morningLine(pid, d, p);
-  const body = '<p id="tmrPlan"><b>' + esc(line) + '</b> <span class="chip' + (p ? ' accent' : '') + '" id="tmrState">' + (p ? (together(pid, d) ? 'planned together' : 'planned') : 'not planned yet') + '</span></p>' +
+  const d = addDays(todayIso(), 1), saved = planOn(pid, d), p = planFor(pid, d), eff = p || planDefault(pid, d), tx = planText(pid, eff, d), line = tx.title + (tx.time ? ' · ' + tx.time : ''), m = morningLine(pid, d, p);
+  const body = '<p id="tmrPlan"><b>' + esc(line) + '</b> <span class="chip' + (p ? ' accent' : '') + '" id="tmrState">' + (saved ? (together(pid, d) ? 'planned together' : 'planned') : p ? 'from your coach note' : 'not planned yet') + '</span></p>' +
     (m ? '<p class="tiny muted" id="tmrMorning">' + esc(m) + '</p>' : '') + planEditHTML(pid, d) + otherPlanHTML(pid, d, 'tmrOther') + nightHTML(pid);
   return isEvening() ? '<div class="stack tmr" id="tomorrow" data-open="1"><div class="eyebrow" id="tmrHead">Tomorrow · ' + nice(d) + '</div>' + body + '</div>'
     : '<details class="plain tmr" id="tomorrow" data-dk="tomorrow"><summary><span id="tmrLine">Tomorrow · ' + esc(line) + '</span></summary><div class="stack" style="margin-top:8px">' + body + '</div></details>';
 }
 // The check-in's starting choice: the plan made for this day, or the usual suggestion. A long day never starts on a full lift.
 function ciFrom(pid, date) {
-  const base = sleepNudge(pid, date, checkinSuggest(pid, date)), p = planOn(pid, date); if (!p) return base;
+  const base = sleepNudge(pid, date, checkinSuggest(pid, date)), p = planFor(pid, date); if (!p) return base;
   const program = P(pid).plan === 'program', tx = planText(pid, p, date), act = planAct(pid, p);
   let choice = program ? { lift: 'strong', express: 'short', cardio: 'tired', recovery: 'sore', rest: 'rest' }[p.plan] : p.plan, why = tx.title + (tx.time ? ', ' + tx.time : '') + '.';
   if (p.plan === 'long') {
@@ -138,7 +141,7 @@ function ciFrom(pid, date) {
   else if (together(pid, date)) why = tx.title + ' with ' + P(otherPid(pid)).name + '.';
   const at = typeof p.at === 'string' ? new Date(p.at) : null, night = !!at && !isNaN(at) && tzFmt.format(at) < date;
   if (sleepNudge(pid, date, { choice, why }).choice !== choice) return sleepNudge(pid, date, { choice, why }); // a short night outranks last night's plan for the full lift
-  return { choice, why, tag: night ? 'Planned last night' : 'Planned', planned: true, opt: act };
+  return { choice, why, tag: p.unsaved ? 'Coach note' : night ? 'Planned last night' : 'Planned', planned: true, opt: act };
 }
 
 /* --- this week: seven days, and what is left of the goal --- */
@@ -267,21 +270,34 @@ function notePrompt(pid, mon) {
     'Days already planned: ' + (planned.join(', ') || 'none') + '. Open days: ' + (open.join(', ') || 'none') + '.' + (x.next.days.some(d => d.plan === 'long') ? ' "long" marks a long work day.' : '') + '\n' +
     'Return exactly this shape: {"well": "", "fix": "", "ahead": "", "plan": {"mon": "", "tue": "", "wed": "", "thu": "", "fri": "", "sat": "", "sun": ""}}\n' +
     '- "well": one thing that went well last week. "fix": one thing to fix. "ahead": one sentence on the week ahead. Each under 140 characters.\n' +
-    '- Plain, friendly words. No hype, no exclamation marks, no emoji. Use the name ' + x.name + '.' + (x.hp ? ' Mention the Healthplex' + (x.program ? ' or the 9 a.m. work start' : '') + ' only where it helps.' : '') + '\n' +
+    '- Plain, friendly words. No hype, no exclamation marks, no emoji. Use the name ' + x.name + ' once, in one line only.' + (x.hp ? ' Mention the Healthplex' + (x.program ? ' or the 9 a.m. work start' : '') + ' only where it helps.' : '') + '\n' +
     '- "plan": for every day one of ' + x.chips.filter(c => c !== 'long').map(c => '"' + c + '"').join(', ') + (x.program ? ' (lift is the full lift, express a 25-minute lift, cardio 20 to 30 easy minutes, recovery a walk, a stretch and the sauna)' : ' (good is easy cardio then the machines, low is easy and short, sore is a stretch then heat)') + '. Keep the days already planned as they are, "long" included.' + (x.program ? ' Do not put lifts on back-to-back days when it can be avoided.' : '') + ' Reach the weekly goal.\n' +
     '- Use only the facts above.';
 }
 const noteLine = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 220) : '';
+// The name at most once in a note: the first use stays, later ones are taken out ("Tyson, sleep earlier" becomes "Sleep earlier").
+function noteOneName(lines, name) {
+  if (!name) return lines; const q = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), has = new RegExp('\\b' + q + '\\b', 'i'); let used = false;
+  return lines.map(l => { let out = '', rest = String(l);
+    for (;;) { const m = has.exec(rest); if (!m) { out += rest; break; }
+      if (!used) { used = true; out += rest.slice(0, m.index + m[0].length); rest = rest.slice(m.index + m[0].length); continue; }
+      let before = rest.slice(0, m.index), after = rest.slice(m.index + m[0].length);
+      if (/^\s*[,:]\s*/.test(after) && !before.trim()) after = after.replace(/^\s*[,:]\s*/, ''); else if (/,\s*$/.test(before)) before = before.replace(/,\s*$/, ''); else after = after.replace(/^\s*,\s*/, ' ');
+      out += before; rest = after; }
+    out = out.replace(/\s{2,}/g, ' ').replace(/\s+([.,!?])/g, '$1').trim(); return out ? out.charAt(0).toUpperCase() + out.slice(1) : out; });
+}
 function noteFrom(pid, mon, data) { // what came back, checked: three lines and a chip for each day, or null
   if (!data || typeof data !== 'object') return null;
-  const well = noteLine(data.well), fix = noteLine(data.fix), ahead = noteLine(data.ahead); if (!well || !fix || !ahead) return null;
+  const raw = [noteLine(data.well), noteLine(data.fix), noteLine(data.ahead)]; if (!raw[0] || !raw[1] || !raw[2]) return null;
+  const once = noteOneName(raw, P(pid).name), well = once[0], fix = once[1], ahead = once[2]; if (!well || !fix || !ahead) return null;
   const chips = planChips(pid).map(c => c[0]), plan = {};
   DAY_KEYS.forEach((k, i) => { const v = data.plan && typeof data.plan[k] === 'string' ? data.plan[k].trim().toLowerCase() : ''; if (chips.includes(v)) plan[addDays(mon, i)] = v; });
   return { v: 1, ws: mon, well, fix, ahead, plan, at: new Date().toISOString() };
 }
 const noteOf = (pid, mon) => { const n = state.data[pid].notes[mon]; if (!n || typeof n.well !== 'string' || typeof n.fix !== 'string' || typeof n.ahead !== 'string') return null;
   const plan = {}; Object.keys(n.plan && typeof n.plan === 'object' ? n.plan : {}).forEach(d => { if (validIso(d) && typeof n.plan[d] === 'string' && planChips(pid).some(c => c[0] === n.plan[d])) plan[d] = n.plan[d]; });
-  return Object.assign({}, n, { plan }); };
+  const once = noteOneName([n.well, n.fix, n.ahead], P(pid).name); // notes written before this rule are shown by it too
+  return Object.assign({}, n, { well: once[0] || n.well, fix: once[1] || n.fix, ahead: once[2] || n.ahead, plan }); };
 // the days of the note's plan that are still open: not planned by the person, not logged, not in the past
 const noteOpen = (pid, n) => Object.keys(n.plan || {}).filter(d => validIso(d) && d >= todayIso() && !planOn(pid, d) && !dayInfo(pid, d).logged && planChips(pid).some(c => c[0] === n.plan[d]) && n.plan[d] !== 'long').sort();
 function coachNoteHTML(pid) {
@@ -294,7 +310,7 @@ function coachNoteHTML(pid) {
   const open = noteOpen(pid, n), chip = c => (planChips(pid).find(x => x[0] === c) || [])[2] || c;
   return '<div class="stack cnote" id="coachNote" data-ws="' + mon + '"><div class="eyebrow">Coach note · week of ' + shortDate(mon) + '</div><ul class="cnlines" id="noteLines"><li data-k="well">' + esc(n.well) + '</li><li data-k="fix">' + esc(n.fix) + '</li><li data-k="ahead">' + esc(n.ahead) + '</li></ul>' +
     (Object.keys(n.plan || {}).length ? '<p class="tiny muted" id="notePlan">' + Object.keys(n.plan).sort().map(d => DOW[dow(d)] + ' ' + esc(chip(n.plan[d]).toLowerCase())).join(' · ') + '</p>' +
-      '<div class="row"><button type="button" class="second" id="noteUse" data-a="note-use"' + (open.length ? '' : ' disabled') + '>' + (open.length ? 'Use this plan' : 'Nothing open to fill') + '</button><span class="tiny muted">' + (open.length ? 'Fills ' + open.length + ' open day' + (open.length === 1 ? '' : 's') + '. Days you planned stay as they are.' : 'Every day has a plan or a log.') + '</span></div>' : '') + '</div>';
+      (open.length ? '<div class="row"><button type="button" class="second" id="noteUse" data-a="note-use">Use this plan</button><span class="tiny muted">Fills ' + open.length + ' open day' + (open.length === 1 ? '' : 's') + '. Days you planned stay as they are.</span></div>' : '<p class="tiny muted" id="noteFilled">Every day has a plan or a log.</p>') : '') + '</div>';
 }
 ACT['note-write'] = async () => {
   const pid = me(), mon = noteWeek(); if (!mon || noteOf(pid, mon) || state.noteBusy) return;
@@ -317,3 +333,19 @@ ACT['note-use'] = async () => {
 // The Tomorrow section opens at 5 p.m. and the note card comes and goes with the clock: look once a minute.
 let planClock = '';
 setInterval(() => { const k = (isEvening() ? 'e' : hourNow() < 12 ? 'm' : 'd') + (noteWeek() || ''); if (planClock && k !== planClock && state.ready) render(); planClock = k; }, 60000);
+
+/* --- today's plan on the Today card: one row until the day is logged or the plan is waved off --- */
+const PLAN_WORD = { lift: 'Lift', express: 'Express lift', cardio: 'Cardio', recovery: 'Recovery', rest: 'Rest day', long: 'Long work day', good: 'Cardio + machines', low: 'Easy and short', sore: 'Stretch + heat' };
+const planSkipped = (pid, date) => lsGet('ml.planskip', {})[pid] === date; // "Not today" is remembered on this phone, for the day
+function planRowHTML(pid, date) {
+  const p = planFor(pid, date); if (!p || planSkipped(pid, date)) return '';
+  const tx = planText(pid, p, date), f = ciFrom(pid, date), rest = f.choice === 'rest';
+  return '<div class="planrow stack" id="planRow"><div class="trow going"><span class="tr-i" aria-hidden="true">🗓️</span><span class="tr-t"><b id="planRowTitle">Planned · ' + esc(PLAN_WORD[p.plan] || 'Plan') + '</b><span class="tiny muted" id="planRowSub">' + esc(tx.title + (tx.time ? ' · ' + tx.time : '')) + (p.unsaved ? ' · from your coach note' : '') + '</span></span></div>' +
+    '<div class="row planacts">' + (rest ? '<button type="button" class="small on" id="planLog" data-a="plan-rest">Log rest day</button>' : '<button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLog" data-a="plan-log">Log it</button>') +
+    '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
+}
+const planPick = () => { const pid = me(), date = todayIso(), f = ciFrom(pid, date); state.selDate = date; state.ci = { pid, date, choice: f.choice, opt: f.opt || null }; }; // the same choice the check-in would open on
+ACT['plan-start'] = el => { planPick(); ACT['ci-start'](el); };
+ACT['plan-log'] = () => { planPick(); ACT['ci-log'](); };
+ACT['plan-rest'] = () => { planPick(); return ACT['ci-rest'](); };
+ACT['plan-skip'] = () => { const m = lsGet('ml.planskip', {}); m[me()] = todayIso(); lsSet('ml.planskip', m); render('#addBtn'); toast('Skipped for today. The plan itself is unchanged.', 2600); };
