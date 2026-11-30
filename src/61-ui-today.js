@@ -53,8 +53,8 @@ function todayHTML() {
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
   h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'today' : nice(date)) + '</button>' +
-    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + '</section>';
-  return h + coachHTML();
+    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</section>';
+  return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '') + coachHTML();
 }
 
 /* --- the date sheet: the last 7 days and the date picker --- */

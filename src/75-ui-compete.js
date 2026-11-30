@@ -59,6 +59,7 @@ function renderCompete() {
   // the team week: both of you fill your own Move score. Nobody has to lose for it to count.
   const ts = teamStats(), cd = countdown(), f = state.forms.cd;
   const trow = (p, sc) => '<div class="trow" style="' + avStyle(p) + '">' + avatarHTML(p, 'sm') + '<span class="tn"><b>' + esc(P(p).name) + '</b><br><span class="tiny muted">' + esc(moveProgress(p, sc)) + '</span></span><span class="bar"><i style="width:' + Math.round(clamp(sc.move / 50, 0, 1) * 100) + '%"></i></span><span class="chip' + (sc.moveFull ? ' good' : '') + '">' + (sc.moveFull ? 'locked in' : Math.round(sc.move) + '/50') + '</span></div>';
+  h += otherTodayHTML(pid, 'compCheer');
   h += '<section class="card stack" id="teamCard"><div class="row between"><div><div class="eyebrow">Together</div><h3>Team week</h3></div><span class="chip' + (ts.locked === 2 ? ' good' : '') + '" id="teamLock">Team week: ' + ts.locked + ' of 2 locked in</span></div>' +
     trow(pid, A) + trow(other, B) +
     '<p class="tiny muted">A team week is one where you both fill your own Move score. It runs next to the race, and you win it together.</p>' +

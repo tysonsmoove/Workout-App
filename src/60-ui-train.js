@@ -338,7 +338,7 @@ ACT['rest-undo'] = async () => { const path = PATH.session(me(), state.selDate),
 function renderProgram() {
   const t = todayIso(); const phase = phaseFor(t); const cw = completedWeeks(t); const ws = weekStats(t);
   const fullSplit = splitOf() === 'full', rot = rotation(), lg = liveGoals(me()).liftGoal;
-  let h = gymBannerHTML() + '<section class="card stack" id="splitCard"><div class="row between"><h3>Split</h3><span class="tiny muted">changes the next lift, never your history</span></div>' +
+  let h = gymBannerHTML() + weekStripHTML(me()) + '<section class="card stack" id="splitCard"><div class="row between"><h3>Split</h3><span class="tiny muted">changes the next lift, never your history</span></div>' +
     '<div class="seg" aria-label="Split"><button type="button" data-a="split-set" data-v="full" class="' + (fullSplit ? 'on' : '') + '" aria-pressed="' + fullSplit + '">Full body A/B</button><button type="button" data-a="split-set" data-v="ppl" class="' + (fullSplit ? '' : 'on') + '" aria-pressed="' + !fullSplit + '">Push / Pull / Legs</button></div>' +
     '<p class="tiny muted">' + (fullSplit ? 'Two sessions train everything, so a week with only two lifts still covers the whole body. A and B alternate after each counted lift day.' : 'Three sessions train everything. Each day repeats once the other two are done.') + '</p></section>' + guideLibHTML() + renderMorning(phase, kindFor(t, model(t)) === 'rest' ? 'rest' : liftKindFor(t)) + gymCardHTML() +
     '<section class="card"><div class="eyebrow">How the rotation works</div><h2>' + (fullSplit ? 'Full Body A → B, repeat' : 'Push → Pull → Legs, repeat') + '</h2>' +
@@ -401,7 +401,7 @@ function renderPlanChoice() {
   const pid = me(), p = P(pid), live = liveGoals(pid), g = live.goal, mm = live.minMin; // the settings as chosen: they lock in each Monday
   const pool = ['walkeasy', 'stretchfull', 'walkpair', 'recbike', 'chairyoga', 'walkdinner', 'machines'].filter(k => !actCaution(pid, k).length);
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  let h = '<section class="card stack"><div><div class="eyebrow">Your plan</div><h2>Move ' + g + ' day' + (g === 1 ? '' : 's') + ' a week</h2></div>' +
+  let h = weekStripHTML(pid) + '<section class="card stack"><div><div class="eyebrow">Your plan</div><h2>Move ' + g + ' day' + (g === 1 ? '' : 's') + ' a week</h2></div>' +
     '<p>You choose what to do each time. A day counts once you log <b>' + mm + ' minutes</b> of movement, from one activity or several added together. Rest days are part of the plan and cost nothing.</p>' +
     '<div><div class="eyebrow">Active days each week</div><div class="seg" style="margin-top:4px">' + [2, 3, 4, 5, 6, 7].map(v => '<button type="button" data-a="move-goal" data-v="' + v + '" class="' + (g === v ? 'on' : '') + '" aria-pressed="' + (g === v) + '">' + v + '</button>').join('') + '</div>' + lockNote(pid, 'goal', v => v + ' active day' + (v === 1 ? '' : 's')) + '</div>' +
     '<div><div class="eyebrow">Minutes that make a day count</div><div class="seg" style="margin-top:4px">' + [5, 10, 15, 20, 30].map(v => '<button type="button" data-a="move-min" data-v="' + v + '" class="' + (mm === v ? 'on' : '') + '" aria-pressed="' + (mm === v) + '">' + v + '</button>').join('') + '</div>' + lockNote(pid, 'minMin', v => v + ' minutes') + '</div>' +
@@ -498,7 +498,7 @@ function renderHistory() {
   });
   h += '</div></section>';
 
-  h += painCardHTML(pid);
+  h += patternsHTML(pid) + painCardHTML(pid);
   const used = Object.keys(EX).filter(k => records().some(r => r.n.ex[k]));
   if (used.length || P(pid).plan === 'program') {
     h += '<section class="card"><h3>By exercise</h3>';

@@ -25,6 +25,7 @@ A phone-first fitness tracker for two people, Tyson and Jacquie: workouts, nutri
 | `src/59-figures.js` | One animation per exercise, circuit station and stretch |
 | `src/59-guide-text.js` | The how-to card text for every move (`GUIDE`) |
 | `src/66-guide.js` | The guide: the card, the muscle map, the guide sheet (`#gd`), the library, "My settings" |
+| `src/67-plan.js` | Planning ahead: the Tomorrow section, the night-before list, the week strip, shared plans, cheers, patterns, the Sunday coach note |
 | `src/61-ui-today.js` | Train: the Today card, the date sheet, the Add sheet, "Something else", the lift sheet |
 | `src/62-ui-checkin.js` | Daily check-in, Healthplex cards and gym info, split and lift-goal settings, "Not at my gym" |
 | `src/65-workout.js` | Workout mode: the full-screen guided session (`#wm`, outside `#main`) |
@@ -304,6 +305,41 @@ A text field on every exercise and station guide, up to 60 characters, for examp
 
 A page on claude.ai cannot play outside video, so every card starts with a plain link: `https://www.youtube.com/results?search_query=<the exact move>+proper+form` (stretches: `+how+to`), with `target="_blank"` and `rel="noopener noreferrer"`. Nothing is embedded and nothing is fetched.
 
+## Version 20: plan ahead
+
+Plans, cheers and notes never change points, goals or badges. Nothing in `src/30-score.js` reads them, and planning a day never writes a session. Everything here is in `src/67-plan.js`.
+
+### Tonight and tomorrow (`tomorrowHTML`)
+
+On today's Today card, under the rows. Before 5 p.m. Indianapolis time it is one collapsed line; from 5 p.m. it is open.
+
+- **The plan.** For the lifting program the next lift ("Full Body B · about 45 min"); for pick-your-own the check-in's own suggestion. One line for the morning from the morning plan times: "Healthplex opens 5:15 · up at 6:00 · lights out by 10:30 tonight" (7:00 before a weekend day).
+- **Plan chips** (`planEditHTML`): Lift, Express, Cardio, Recovery, Rest, Long work day. A pick-your-own profile gets its check-in choices plus Rest and Long day. A tap saves `profiles/<pid>/plans/<date>` as `{ plan, act?, when?, with?, by?, at }`; a second tap on the chosen chip removes it. Some chips can be made of one of a few activities (`planOpts`), and a plan can be marked morning or evening.
+- **The check-in starts from the plan** (`ciFrom`). The planned choice carries "Planned last night" (or "Planned") where "Suggested" would be, with the plan in place of the usual reason. Every choice can still be tapped. A long day starts on Express or easy cardio, never the full lift; for pick-your-own, on "Easy and short".
+- **Night-before list** (`nightHTML`). The list is on the profile (`night`), edited in a sheet. Ticks are kept on the phone (`ml.night`) for that day only.
+
+### Your week (`weekStripHTML`, `weekMath`)
+
+At the top of the Program tab (Plan for pick-your-own): seven days, each done (what was logged), planned or open. Today and the days ahead open the same chips in a sheet (`OV.plan`). Above it one line of goal math from the week's locked goals and the same facts the score uses: "2 lifts and 1 active day to go · Wed, Fri and Sun are open". When the goal is out of reach it says so and points to the team week (`teamPointer`).
+
+### Shared plans and cheers
+
+- The Tomorrow section and the plan sheet show the other person's plan in one line. A track walk, the pool or a court game gets **Join** (`dayplan-join`): the same thing at the same time for you, and both plan documents tagged `with`. The "together" chip shows only while both plans still point at each other.
+- **Cheers.** `otherTodayHTML` lists what the other person logged today, under the Today card and on Compete, each with a cheer button. A cheer is `cheers/<from>_<date>_<item>` with `from`, `to`, `date`, `item`. The receiver sees one quiet line on their Today card for that visit; which cheers a phone has shown is kept on the phone (`ml.cheersSeen`). Tapping again deletes the document.
+
+### Your patterns (`patternsFor`)
+
+A card on History with up to four lines, from that person's own log over whole weeks (the last 8 at most). It needs 4 weeks of history; under that there is no card. Each line shows only when its own data supports it:
+
+- the most and least reliable weekday for an active day;
+- the usual check-in pick, or the pick that owns one weekday;
+- one main lift's weight over the last six weeks, deload sessions left out;
+- average days a week in the protein range over the last four weeks.
+
+### Sunday coach note (`coachNoteHTML`, `notePrompt`)
+
+From Sunday 5 p.m. through Monday, the Today card offers "Write my note". A tap sends that person's facts only (last week's active days, lifts, minutes, protein days and check-in picks; the coming week's goals, plans and long days) to `sample` and asks for JSON: three short lines and a plan chip for each day. The answer is checked (`noteFrom`) and stored once at `profiles/<pid>/notes/<monday>`; a stored note is shown and never asked for again. "Use this plan" plans only the days that have no plan and no log. With `sample` null and no stored note there is no card; declined or rate limited, it says the note couldn't be written.
+
 ## Apple Health and Apple Watch
 
 A web page cannot read Apple Health. A Shortcut on the iPhone copies the day's Exercise Minutes, steps, active calories, water and weight as text, and the user pastes it into the app. The steps to build the Shortcut are in `docs/apple-health-shortcut.md` and inside the app under Me. Imports are idempotent: Exercise Minutes become one entry holding only the minutes not already logged by hand.
@@ -326,6 +362,9 @@ One path-addressed document store, backed by the artifact database when signed i
 | `profiles/<pid>/meals/<id>` | A person's saved meals: a name and a copy of the items |
 | `profiles/<pid>/weekgoals/<monday>` | One snapshot of a person's targets for a week (see "Targets lock per week") |
 | `comp/settings` | Competition start week, stakes per week (`stakesBy`), the shared countdown |
+| `profiles/<pid>/plans/<date>` | What a person means to do on a day. Never scored |
+| `profiles/<pid>/notes/<monday>` | The Sunday coach note for the week that starts that Monday |
+| `cheers/<id>` | A cheer on something the other person logged |
 | `data/users/<id>/prefs` | Private to one signed-in person: which profile they use and the last weekly result shown (both per kind of device), badges already celebrated |
 | `data/users/<id>/drafts` | Private to one signed-in person: unsaved lifting drafts |
 
@@ -349,6 +388,7 @@ node tests/account.test.js # account memory: profile choice, weekly result and b
 node tests/v12.test.js     # version 12: swaps, weekly locks, provisional/final results, Watch top-up, combined days, gym, stakes, custom foods, team, set shortcuts, rest timer, protein scoring, smoke of every tab (135 checks)
 node tests/v13.test.js     # version 13: saved meals, stalled lifts, deload weeks, reminders, weekly recap, IOUs, goal nudge, pain notes, smoke of every tab (98 checks)
 node tests/v16.test.js     # version 16: check-in rules, Full Body A/B, Healthplex activities, lift goal, gym info, Not at my gym, Jacquie's check-in, workout mode, animations, smoke of every tab and workout-mode screen
+node tests/v20.test.js     # version 20: the Tomorrow section before and after 5 p.m., plan chips, the night-before list, "Planned last night", long days, the week strip and its goal math, Join, cheers, patterns against the seed, the coach note with sample available, null, declined and rate limited, smoke of every tab and new card
 node tests/v19.test.js     # version 19: every animation's joints, tempo, views, equipment and markers; the player; the 45 how-to cards; the guide in the lift sheet, live mode and the library; My settings; the machine photo with `assets` null and available; Watch a demo; every guide swap on every day; records identical to before; smoke of every tab, sheet, guide and live screen
 node tests/v18.test.js     # version 18: the Today card at 390 x 844, the lift sheet and its rest timer, the Add sheet in both modes, Jacquie's Train, past days, records identical to version 17's, smoke of every tab, sheet and live screen
 node tests/v17.test.js     # version 17: the top of Train at 390 x 844, the Log it / Go live switch, logging every kind of session without live mode, live finish edits, Subtle / Full / Off animations, smoke of every tab, live screen and Log it sheet

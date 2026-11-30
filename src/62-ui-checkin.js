@@ -183,13 +183,13 @@ function dayWhat(pid, date) { // one or two words for what a logged day is
 // The check-in sits inside the Today card while nothing is logged for today. Picking a choice only opens its preview.
 function checkinHTML() {
   const pid = me(), date = state.selDate, open = !!(state.ci && state.ci.date === date && state.ci.pid === pid);
-  const list = ciList(pid), sg = checkinSuggest(pid, date), sel = open ? state.ci.choice : null, anim = sel && state.ciAnim === sel, mode = modeOf(pid);
+  const list = ciList(pid), sg = ciFrom(pid, date), sel = open ? state.ci.choice : null, anim = sel && state.ciAnim === sel, mode = modeOf(pid);
   if (anim) state.ciAnim = null; // the expand plays once, for the tap that caused it
   let h = '<div class="stack ci" id="checkin"' + (sel ? ' data-open="' + sel + '"' : '') + (anim ? ' data-anim="1"' : '') + '><h3>How are you feeling?</h3>';
   list.forEach(c => {
     const on = sel === c[0], sug = sg.choice === c[0];
     h += '<button type="button" class="cic' + (on ? ' sel' + (anim ? ' lift' : '') : sel ? ' fade' : '') + (sug ? ' sug' : '') + '" data-a="ci-pick" data-v="' + c[0] + '" aria-expanded="' + on + '"><span class="ci-i" aria-hidden="true">' + c[1] + '</span><span class="ci-t"><b>' + c[2] + '</b>' +
-      (sug ? '<span class="tiny" data-ci-why>' + esc(sg.why) + '</span>' : '') + '</span>' + (sug ? '<span class="chip accent" id="ciSuggested">Suggested</span>' : '') + '</button>';
+      (sug ? '<span class="tiny" data-ci-why>' + esc(sg.why) + '</span>' : '') + '</span>' + (sug ? '<span class="chip accent" id="ciSuggested"' + (sg.planned ? ' data-planned="1"' : '') + '>' + (sg.tag || 'Suggested') + '</span>' : '') + '</button>';
     if (!on) return;
     const pv = ciPreview(pid, date, c[0], state.ci.opt), btn = (id, a, label, main) => '<button type="button" class="' + (main ? 'primary' : 'second') + '" id="' + id + '" data-a="' + a + '">' + label + '</button>';
     h += '<div class="cip' + (anim ? ' grow' : '') + '" id="ciPreview"><div class="row between"><b id="ciTitle">' + esc(pv.title) + '</b><span class="muted tiny" id="ciTime">' + esc(pv.time) + '</span></div>' +
@@ -205,7 +205,8 @@ function checkinHTML() {
 }
 ACT['ci-pick'] = (el, e) => {
   const v = el.dataset.v, r = el.getBoundingClientRect();
-  state.ci = { pid: me(), date: state.selDate, choice: v, opt: null }; state.ciAnim = v; state.ciPicks = (state.ciPicks || 0) + 1;
+  const from = ciFrom(me(), state.selDate); // a planned choice opens on the option that was planned
+  state.ci = { pid: me(), date: state.selDate, choice: v, opt: from.planned && from.choice === v ? from.opt || null : null }; state.ciAnim = v; state.ciPicks = (state.ciPicks || 0) + 1;
   render('#ciPreview .primary');
   burst({ count: 14, x: (r.left + r.width / 2) / window.innerWidth, y: Math.min(0.9, (r.top + r.height / 2) / window.innerHeight) }); // Full animations only
 };
