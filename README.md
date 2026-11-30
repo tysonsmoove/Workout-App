@@ -25,6 +25,9 @@ A phone-first fitness tracker for two people, Tyson and Jacquie: workouts, nutri
 | `src/59-figures.js` | One animation per exercise, circuit station and stretch |
 | `src/59-guide-text.js` | The how-to card text for every move (`GUIDE`) |
 | `src/66-guide.js` | The guide: the card, the muscle map, the guide sheet (`#gd`), the library, "My settings" |
+| `src/63-nav.js` | The week strip, the month view, day swipes, the glass tab bar, sheet gestures |
+| `src/68-sleep.js` | Sleep: the Today card question, the sheet, the goal, the check-in nudge, History and pattern lines |
+| `src/76-eat.js` | Snap a meal, restaurants (`restaurants.json`), places we add, the builder, "my usual" |
 | `src/67-plan.js` | Planning ahead: the Tomorrow section, the night-before list, the week strip, shared plans, cheers, patterns, the Sunday coach note |
 | `src/61-ui-today.js` | Train: the Today card, the date sheet, the Add sheet, "Something else", the lift sheet |
 | `src/62-ui-checkin.js` | Daily check-in, Healthplex cards and gym info, split and lift-goal settings, "Not at my gym" |
@@ -340,6 +343,64 @@ A card on History with up to four lines, from that person's own log over whole w
 
 From Sunday 5 p.m. through Monday, the Today card offers "Write my note". A tap sends that person's facts only (last week's active days, lifts, minutes, protein days and check-in picks; the coming week's goals, plans and long days) to `sample` and asks for JSON: three short lines and a plan chip for each day. The answer is checked (`noteFrom`) and stored once at `profiles/<pid>/notes/<monday>`; a stored note is shown and never asked for again. "Use this plan" plans only the days that have no plan and no log. With `sample` null and no stored note there is no card; declined or rate limited, it says the note couldn't be written.
 
+## Version 21: a phone app's chrome, sleep, Snap a meal, restaurants
+
+Scoring is unchanged: nothing in `src/30-score.js` reads sleep, plans or where a food came from.
+
+### Dates (`src/63-nav.js`)
+
+There is no date sheet and no `<input type="date">` in Train or Fuel.
+
+- **Week strip** (`dayStripHTML`), in the Today card under its header and at the top of Fuel: one page per week, Monday to Sunday, 8 weeks back and 1 ahead. It scrolls sideways and snaps to whole weeks (CSS scroll snap). Each pill has the day letter, the date and a dot: filled for a logged day, a ring for a planned day. The month and year sit above it and open the **month view** (`OV.month`): a grid the app draws, with arrows and swipes between months.
+- **Day swipe.** A sideways swipe on the Today card (or on Fuel) moves one day: left is the day before, right the day after. Mostly vertical moves are scrolls. Nothing happens while a sheet or live mode is open or a field has the cursor. The day slides in 200 ms; with Animations Off it does not move.
+- **Today pill**: a small glass pill above the tab bar whenever the selected day is not today.
+- **A day ahead** shows only its plan ("Plan this day", the version 20 chips). Logging is blocked for it, on Train and on Fuel.
+
+### The tab bar
+
+A floating glass capsule at the bottom (`nav#tabs`): 14 px in from each side, 64 px tall, above the home indicator. `backdrop-filter: blur(24px) saturate(180%)`, a light top edge, a hairline and a soft shadow. A tinted bubble sits behind the active tab and slides to the tapped one (250 ms ease in Subtle, a slight spring in Full, none with Animations Off). Scrolling down shrinks the bar to icons; stopping brings the labels back.
+
+The fill is `rgba(255,255,255,.72)` in light mode and `rgba(28,28,30,.8)` in dark mode. Those are above the .55 and .5 first asked for, because the text has to hold 4.5:1 over anything beneath: `tabOn()` moves the person's accent only as far as that needs, checked against black, greys and white under the fill, with and without the bubble. Where `backdrop-filter` is missing, or "reduce transparency" is on, the bar is a solid card (`.noglass`).
+
+The header is the title, the avatar and the score line. Log / Program / History is a segmented control at the top of Train. The bar hides while a sheet, the guide or live mode is open. Each tab keeps its scroll position.
+
+### Sheets and taps
+
+Every bottom sheet gets a grab handle (`addGrab`) and closes on a downward swipe: past a quarter of its height, or a quick flick. The swipe starts only when everything under the finger is scrolled to the top. It is the same close as a tap on the backdrop, so the lift sheet keeps its draft. Buttons and rows show a pressed state.
+
+### Sleep (`src/68-sleep.js`)
+
+One entry per person per morning at `profiles/<pid>/sleep/<date>` (the date is the morning the person woke up): `{ bed, wake, mins, hours, feel, src }`.
+
+- Until noon the Today card asks "How'd you sleep?" with 15-minute steppers that start from the usual times, three feel choices and Save. Tapping a time opens the sheet, where both times can be set to the minute. Saved, it is one line ("7 h 5 m · Rested"); tapping it edits. Past nights are reached through the week strip.
+- The goal is on Me (7.5 hours to start). The Tomorrow section's night line follows it ("lights out by 10:30 for 7.5 h").
+- **Apple Health.** A paste may carry `sleep: 7.2`, `sleep: 7h 12m` or `sleep: 7:12`; several lines add up. It fills that morning's sleep. Over an entry made by hand the row starts unticked, so nothing is replaced unless it is ticked. The in-app Shortcut recipe has no sleep steps: they could not be tested on an iPhone.
+- **Check-in.** After a night under 6 hours the suggestion steps down from the full lift to Express (pick-your-own: to easy and short), with "Slept 5 h 40 m" as the reason. Every choice can still be tapped.
+- History shows the night in each day's row. The patterns card gets a 2-week line, and with 4 weeks of nights one line when the logs support it. One badge: Well Rested (the goal on 5 nights of one week).
+- Sleep is private: it is drawn only for its owner, never on Compete, and the badge is left out of the shared recap.
+
+### Snap a meal (`src/76-eat.js`)
+
+A "Snap a meal" button at the top of Fuel and of Add food: a file input with `accept="image/*"` and `capture="environment"`. The photo is shrunk to about 1600 px and sent once with `SNAP_PROMPT`, which answers with the kind of photo:
+
+- `barcode`: the bars are read in the page from the same photo, then the usual barcode flow.
+- `label`: the label is read with the existing Nutrition Facts prompt into the same form a scan fills.
+- `single`: the food's name is looked up in `foods.json`; the sheet shows the USDA food and its portions. The numbers are the USDA's.
+- `plate`: the same editable list Describe it shows, with ½×, 1×, 1.5× and 2× on every row.
+- `menu`: handed to the menu reader below.
+- `unknown`: says so and offers Describe it and search.
+
+The button is hidden when `sample` or images are not available.
+
+### Restaurants
+
+- **`restaurants.json`** ships beside `foods.json` and is fetched only when Add food or Restaurants is opened. Each chain has its own published numbers, a `source` link and an `asOf` month, shown as "Official nutrition · Chipotle · as of Oct 2024". No number in it is estimated. Chains whose official numbers could not be reached are left out.
+- **Build your own** (`OV.restbuild`, `buildSum`) for Chipotle, Qdoba, Subway and Penn Station: every ingredient with its own published numbers, added up. Jersey Mike's publishes whole subs by size and bread, so it has size variants and no builder.
+- **Places we add** live at `restaurants/<id>` (`{ name, city, items }`), shared by both. Items come from a photo of the menu, a photo of a plate, a description or typing. Everything Claude estimated is tagged "est." until one of us marks it checked.
+- **"Wrong? Fix it for us"** on a chain item saves our numbers at `restaurants/fix-<chain>`; `restaurants.json` is never changed.
+- **My usual**: the day's order from a place, saved as a meal (`rest`, `usual`), logged again in one tap.
+- The food search also lists restaurant items, with the restaurant's name. A logged item carries `rest`, `restName` and `src` (`Official`, `Ours`, `Checked` or `Estimate`).
+
 ## Apple Health and Apple Watch
 
 A web page cannot read Apple Health. A Shortcut on the iPhone copies the day's Exercise Minutes, steps, active calories, water and weight as text, and the user pastes it into the app. The steps to build the Shortcut are in `docs/apple-health-shortcut.md` and inside the app under Me. Imports are idempotent: Exercise Minutes become one entry holding only the minutes not already logged by hand.
@@ -365,6 +426,8 @@ One path-addressed document store, backed by the artifact database when signed i
 | `profiles/<pid>/plans/<date>` | What a person means to do on a day. Never scored |
 | `profiles/<pid>/notes/<monday>` | The Sunday coach note for the week that starts that Monday |
 | `cheers/<id>` | A cheer on something the other person logged |
+| `profiles/<pid>/sleep/<date>` | One night, filed under the morning the person woke up. Private to that person, never scored |
+| `restaurants/<id>` | A restaurant we added, with its menu. `restaurants/fix-<chain>` holds our corrected numbers for a chain's items |
 | `data/users/<id>/prefs` | Private to one signed-in person: which profile they use and the last weekly result shown (both per kind of device), badges already celebrated |
 | `data/users/<id>/drafts` | Private to one signed-in person: unsaved lifting drafts |
 
@@ -388,6 +451,7 @@ node tests/account.test.js # account memory: profile choice, weekly result and b
 node tests/v12.test.js     # version 12: swaps, weekly locks, provisional/final results, Watch top-up, combined days, gym, stakes, custom foods, team, set shortcuts, rest timer, protein scoring, smoke of every tab (135 checks)
 node tests/v13.test.js     # version 13: saved meals, stalled lifts, deload weeks, reminders, weekly recap, IOUs, goal nudge, pain notes, smoke of every tab (98 checks)
 node tests/v16.test.js     # version 16: check-in rules, Full Body A/B, Healthplex activities, lift goal, gym info, Not at my gym, Jacquie's check-in, workout mode, animations, smoke of every tab and workout-mode screen
+node tests/v21.test.js     # version 21: the week strip, month view and day swipes (real touch input), the glass tab bar and its contrast, sheets that close on a swipe, sleep, Snap a meal with a canned answer for each kind of photo, restaurants and restaurants.json, a smoke test of every tab, sheet and live screen
 node tests/v20.test.js     # version 20: the Tomorrow section before and after 5 p.m., plan chips, the night-before list, "Planned last night", long days, the week strip and its goal math, Join, cheers, patterns against the seed, the coach note with sample available, null, declined and rate limited, smoke of every tab and new card
 node tests/v19.test.js     # version 19: every animation's joints, tempo, views, equipment and markers; the player; the 45 how-to cards; the guide in the lift sheet, live mode and the library; My settings; the machine photo with `assets` null and available; Watch a demo; every guide swap on every day; records identical to before; smoke of every tab, sheet, guide and live screen
 node tests/v18.test.js     # version 18: the Today card at 390 x 844, the lift sheet and its rest timer, the Add sheet in both modes, Jacquie's Train, past days, records identical to version 17's, smoke of every tab, sheet and live screen

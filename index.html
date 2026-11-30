@@ -849,6 +849,11 @@ button:active:not(:disabled), a.act:active, .tabbar a:active, .subnav a:active {
 .buildfoot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); background: var(--card); padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px)); margin-bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); display: grid; gap: 8px; }
 .estrow.kept { background: var(--accent-soft); border-radius: 10px; padding: 10px 8px; }
 .esthead .tick { flex: none; min-height: 40px; width: 40px; }
+button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; border-radius: 8px; color: inherit; }
+.stepper input[type=time] { width: 100%; min-width: 0; min-height: 34px; padding: 2px 4px; text-align: center; font-size: 1rem; }
+.ov .steppers { grid-template-columns: minmax(0, 1fr); }
+.ov .stepper .stv { grid-template-columns: 44px minmax(0, 1fr); align-items: center; justify-items: stretch; gap: 8px; }
+.today, #fuelDay { overflow-x: clip; } /* the sliding day never pokes out of its card */
 
 </style>
 
@@ -4517,7 +4522,7 @@ const GUIDE = {
 /* ---------- Train: shared pieces ---------- */
 function subnav() {
   const plan = P(me()).plan, a = (tab, label) => '<a href="#' + tab + '" class="' + (state.tab === tab ? 'on' : '') + '">' + label + '</a>';
-  return '<div class="subnav seg3" role="navigation" aria-label="Train sections">' + a('train', 'Log') + a('program', plan === 'program' ? 'Program' : 'Plan') + a('history', 'History') + '</div>';
+  return '<div class="subnav" role="navigation" aria-label="Train sections">' + a('train', 'Log') + a('program', plan === 'program' ? 'Program' : 'Plan') + a('history', 'History') + '</div>';
 }
 function dotClass(date, mode) {
   const pid = me();
@@ -5078,8 +5083,8 @@ function dayLineText(pid, date) {
 function todayHTML() {
   const pid = me(), date = state.selDate, t = todayIso(), isToday = date === t, future = date > t, rows = future ? [] : todayRows(pid, date), going = future ? null : wmResumable(pid, date);
   const title = isToday ? 'Today' : date === addDays(t, 1) ? 'Tomorrow' : rel(date);
-  let h = '<section class="card stack today" id="today" data-swipe><div class="today-head"><div class="daytitle"><h2 id="todayTitle">' + title + '</h2>' + (title !== nice(date) ? '<span class="muted" id="todaySub">' + nice(date) + '</span>' : '') + '</div>' + (future ? '' : modeSwitchHTML(pid)) + '</div>' +
-    dayStripHTML('') + '<div class="daybody stack">' + sleepCardHTML(pid, date);
+  let h = '<section class="card stack today" id="today" data-swipe><div class="today-head"><div class="daytitle" id="dayTitle"><h2 id="todayTitle">' + title + '</h2>' + (title !== nice(date) ? '<span class="muted" id="todaySub">' + nice(date) + '</span>' : '') + '</div>' + (future ? '' : modeSwitchHTML(pid)) + '</div>' +
+    dayStripHTML('') + '<div class="daybody stack">';
   if (future) { // a day that has not come yet: only its plan
     const p = planOn(pid, date);
     return h + '<div class="stack" id="futureDay"><div class="eyebrow">Plan this day</div><p class="tiny muted" id="futureLine">' + (p ? esc(planText(pid, p, date).title) + ' · planned' : 'Nothing planned yet.') + '</p>' + planEditHTML(pid, date) + otherPlanHTML(pid, date, 'futOther') +
@@ -5089,7 +5094,7 @@ function todayHTML() {
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
   h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'today' : nice(date)) + '</button>' +
-    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + sleepAddHTML(pid, date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
+    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + sleepCardHTML(pid, date) + sleepAddHTML(pid, date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
   return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '') + coachHTML();
 }
 
@@ -5670,11 +5675,11 @@ function gxHsl(h, s, l) {
   s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
   return [f(0) * 255, f(8) * 255, f(4) * 255];
 }
-// the worst the bar can be for a color: black or white beneath the fill, with the active bubble's tint on top
-const gxWorst = (ink, theme, accent) => Math.min.apply(null, [[0, 0, 0], [255, 255, 255]].map(b => { const base = gxOver(GLASS[theme].fill, GLASS[theme].a, b); return gxRatio(ink, accent ? gxOver(accent, BUBBLE_A, base) : base); }));
+// the worst the glass can be for a color: black, greys or white beneath the fill, with and without the active bubble's tint
+const gxWorst = (ink, theme, accent) => Math.min.apply(null, [0, 64, 128, 192, 255].map(v => { const base = gxOver(GLASS[theme].fill, GLASS[theme].a, [v, v, v]); return Math.min(gxRatio(ink, base), accent ? gxRatio(ink, gxOver(accent, BUBBLE_A, base)) : 99); }));
 function tabOn(h, s, l0, theme) {
   const accent = gxHsl(h, s, l0), step = theme === 'light' ? -1 : 1;
-  for (let l = l0; l >= 3 && l <= 98; l += step) if (gxWorst(gxHsl(h, s, l), theme, accent) >= 4.5) return l;
+  for (let l = l0; l >= 3 && l <= 98; l += step) if (gxWorst(gxHsl(h, s, l), theme, accent) >= 4.6) return l;
   return theme === 'light' ? 3 : 98;
 }
 function tabInk() {
@@ -5737,7 +5742,7 @@ document.addEventListener('touchmove', e => {
     if (ax < 10 && ay < 10) return;
     if (ax > ay * 1.5) g.kind = 'day'; else { gest.cur = null; return; } // a mostly vertical move is a scroll
   }
-  g.dx = dx; g.dy = dy;
+  g.dx = dx; g.dy = dy; (g.tr = g.tr || []).push([Date.now(), t.clientY]); if (g.tr.length > 6) g.tr.shift(); // the last few samples: how fast the finger is moving at the end
   if (g.kind === 'sheet') {
     if (e.cancelable) e.preventDefault();
     if (!reducedMotion() && document.contains(g.sheet)) { g.sheet.style.transition = ''; g.sheet.style.transform = 'translateY(' + Math.max(0, dy) + 'px)'; }
@@ -5746,7 +5751,7 @@ document.addEventListener('touchmove', e => {
 document.addEventListener('touchend', () => {
   const g = gest.cur; gest.cur = null; if (!g) return;
   if (g.kind === 'sheet') {
-    const ms = Math.max(1, Date.now() - g.t0), far = g.dy > g.h * 0.25, flick = g.dy > 40 && ms < 350 && g.dy / ms > 0.45;
+    const tr = (g.tr || []).filter(x => x[0] >= Date.now() - 140), v = tr.length > 1 && tr[tr.length - 1][0] > tr[0][0] ? (tr[tr.length - 1][1] - tr[0][1]) / (tr[tr.length - 1][0] - tr[0][0]) : 0, far = g.dy > g.h * 0.25, flick = g.dy > 40 && v > 0.45; // past a quarter of its height, or a quick flick
     if (!document.contains(g.sheet)) return;
     if ((far || flick) && !sheetLocked(g.root)) { g.sheet.style.transform = ''; if (g.root.id === 'gd') guideClose(); else closeOv(); } // the same close as a tap outside: the lift sheet keeps its draft
     else sheetBack(g.sheet);
@@ -6779,14 +6784,15 @@ function sleepForm(pid, date) {
   const s = sleepOn(pid, date), u = sleepUsual(pid);
   return { pid, date, bed: s && hmValid(s.bed) ? s.bed : u.bed, wake: s && hmValid(s.wake) ? s.wake : u.wake, feel: s ? s.feel || null : null };
 }
-function sleepFieldsHTML(pid, date) {
+function sleepFieldsHTML(pid, date, exact) { // exact: in the sheet the two times can also be typed to the minute
   const f = sleepForm(pid, date), mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960;
   const step = (k, label, v) => '<div class="stepper" role="group" aria-label="' + label + '">' +
-    '<button type="button" data-a="sleep-step" data-f="' + k + '" data-d="-15" aria-label="' + label + ', 15 minutes earlier">−</button><span class="stv"><span class="tiny muted">' + (k === 'bed' ? 'Bed' : 'Up') + '</span><b class="num" id="sleep' + (k === 'bed' ? 'Bed' : 'Wake') + '">' + clock12(v) + '</b></span>' +
+    '<button type="button" data-a="sleep-step" data-f="' + k + '" data-d="-15" aria-label="' + label + ', 15 minutes earlier">−</button>' + (exact ? '<label class="stv"><span class="tiny muted">' + (k === 'bed' ? 'Bed' : 'Up') + '</span><input type="time" class="num" id="sx' + (k === 'bed' ? 'Bed' : 'Wake') + '" data-ovf="' + k + '" value="' + v + '" aria-label="' + label + '"></label>'
+      : '<button type="button" class="stv" data-a="sleep-open" data-day="' + date + '" data-keep="1" aria-label="' + label + ' ' + clock12(v) + '. Set the exact time"><span class="tiny muted">' + (k === 'bed' ? 'Bed' : 'Up') + '</span><b class="num" id="sleep' + (k === 'bed' ? 'Bed' : 'Wake') + '">' + clock12(v) + '</b></button>') +
     '<button type="button" data-a="sleep-step" data-f="' + k + '" data-d="15" aria-label="' + label + ', 15 minutes later">+</button></div>';
   return '<div class="steppers">' + step('bed', 'Bedtime', f.bed) + step('wake', 'Wake time', f.wake) + '</div>' +
     '<div class="row sleepfoot"><div class="chips sleepfeel" role="group" aria-label="How it felt">' + SLEEP_FEEL.map(c => '<button type="button" data-a="sleep-feel" data-v="' + c[0] + '" class="' + (f.feel === c[0] ? 'on' : '') + '" aria-pressed="' + (f.feel === c[0]) + '">' + c[2] + '</button>').join('') + '</div>' +
-    '<button type="button" class="small on" id="sleepSave" data-a="sleep-save" data-day="' + date + '"' + (ok ? '' : ' disabled') + '>Save <span class="num" id="sleepTotal">' + (ok ? hmText(mins) : '') + '</span></button></div>';
+    '<button type="button" class="small on" id="' + (exact ? 'sxSave' : 'sleepSave') + '" data-a="sleep-save" data-day="' + date + '"' + (ok ? '' : ' disabled') + '>Save <span class="num" id="' + (exact ? 'sxTotal' : 'sleepTotal') + '">' + (ok ? hmText(mins) : '') + '</span></button></div>';
 }
 // On the Today card: the question until noon, one line once it is saved, a quiet way in on any other day.
 function sleepCardHTML(pid, date) {
@@ -6799,16 +6805,21 @@ function sleepCardHTML(pid, date) {
 const sleepAddHTML = (pid, date) => (date <= todayIso() && !sleepOn(pid, date) && !(date === todayIso() && hourNow() < 12) ? '<button type="button" class="quiet" id="sleepAdd" data-a="sleep-open" data-day="' + date + '">Add ' + (date === todayIso() ? 'last night\'s' : 'that night\'s') + ' sleep</button>' : '');
 OV.sleep = {
   html: o => { const pid = me(), s = sleepOn(pid, o.date);
-    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sleep" id="sleepSheet">' + ovHead('😴 Sleep', 'The night before ' + esc(o.date === todayIso() ? 'today' : nice(o.date)) + ' · goal ' + goalText(pid)) + sleepFieldsHTML(pid, o.date) +
+    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sleep" id="sleepSheet">' + ovHead('😴 Sleep', 'The night before ' + esc(o.date === todayIso() ? 'today' : nice(o.date)) + ' · goal ' + goalText(pid)) + sleepFieldsHTML(pid, o.date, true) +
       (s && s.src === 'health' ? '<p class="tiny muted">From Apple Health: ' + hmText(s.mins) + ' asleep. Saving here replaces it with these times.</p>' : '') +
       (s ? '<div class="row"><button type="button" class="small danger" id="sleepDel" data-a="sleep-del" data-day="' + o.date + '">Remove</button></div>' : '') + '</div>'; }
 };
-ACT['sleep-open'] = el => { const date = el.dataset.day; if (!validIso(date) || date > todayIso()) return; state.sleepForm = null; openOv({ type: 'sleep', date }); };
+ACT['sleep-open'] = el => { const date = el.dataset.day; if (!validIso(date) || date > todayIso()) return; if (!el.dataset.keep) state.sleepForm = null; openOv({ type: 'sleep', date }); }; // from the card's own times, what was set there is kept
+function sleepTyped(k, v) { // a time typed to the minute in the sheet: the total and Save follow without a redraw
+  const o = state.ov; if (!o || o.type !== 'sleep' || !hmValid(v)) return;
+  const f = Object.assign({}, sleepForm(me(), o.date)); f[k] = v; state.sleepForm = f;
+  const mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960, t = $('#sxTotal'), b = $('#sxSave'); if (t) t.textContent = ok ? hmText(mins) : ''; if (b) b.disabled = !ok;
+}
 const sleepDate = () => (state.ov && state.ov.type === 'sleep' ? state.ov.date : state.selDate);
 function sleepRedraw(sel) { if (state.ov && state.ov.type === 'sleep') { renderOv(); const b = sel && $('#ov ' + sel); if (b) b.focus({ preventScroll: true }); } else render(sel); }
 ACT['sleep-step'] = el => {
   const pid = me(), f = Object.assign({}, sleepForm(pid, sleepDate())), k = el.dataset.f === 'wake' ? 'wake' : 'bed', d = Number(el.dataset.d) < 0 ? -15 : 15;
-  f[k] = hmOf(Math.round(hmMin(f[k]) / 15) * 15 + d); state.sleepForm = f;
+  f[k] = hmOf(hmMin(f[k]) + d); state.sleepForm = f;
   sleepRedraw('[data-a="sleep-step"][data-f="' + k + '"][data-d="' + d + '"]');
 };
 ACT['sleep-feel'] = el => {
@@ -6946,15 +6957,17 @@ function fillFoodResults() {
   }
   const res = searchFoods(q, 40), rh = searchRest(q, 5); o.results = res; o.rhits = rh;
   const head = foodDb.state === 'loading' ? '<p class="muted tiny" style="padding:6px 0">Loading the food list…</p>' : foodDb.state === 'error' ? '<p class="muted tiny" style="padding:6px 0">The food list could not load. Showing your own foods only.</p>' : '';
-  box.innerHTML = head + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div><div class="eyebrow" style="padding:4px 0">Foods</div>' : '') + (res.length ? res.map((f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }).join('')
-    : (foodDb.state === 'ready' && !rh.length ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : ''));
+  // the closest foods first, then what restaurants call by that name, then the rest of the foods
+  const foodRow = (f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }, cut = rh.length ? Math.min(6, res.length) : res.length;
+  box.innerHTML = head + res.slice(0, cut).map(foodRow).join('') + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div>' + (res.length > cut ? '<div class="eyebrow" style="padding:4px 0">More foods</div>' : '') : '') + res.slice(cut).map((f, i) => foodRow(f, i + cut)).join('') +
+    (!res.length && !rh.length && foodDb.state === 'ready' ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : '');
 }
 const mealSeg = o => '<div class="seg" aria-label="Meal">' + MEALS.map(m => '<button type="button" data-a="ov-meal" data-v="' + m[0] + '" class="' + (o.meal === m[0] ? 'on' : '') + '" aria-pressed="' + (o.meal === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
 ACT['ov-meal'] = el => { state.ov.meal = el.dataset.v; renderOv(); };
 OV.food = {
   html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Add food">' + ovHead('Add food', rel(o.date)) + (snapOk() ? '<div class="row" id="foodSnap">' + snapButton() + '</div>' : '') + mealSeg(o) +
-    '<input type="search" id="foodQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search: banana, chicken breast, pizza" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search foods">' +
-    '<div class="row" id="foodTools"><button type="button" class="small" id="foodRests" data-a="rests-open">Restaurants</button><button type="button" class="small" data-a="food-quick">Quick add calories</button>' + fileButton('scan', 'Scan barcode', true) +
+    '<div class="row" style="flex-wrap:nowrap"><input type="search" id="foodQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search: banana, chicken breast, pizza" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search foods" style="flex:1;min-width:0"><button type="button" class="small" id="foodRests" data-a="rests-open" style="flex:none;min-height:40px">Restaurants</button></div>' +
+    '<div class="row" id="foodTools"><button type="button" class="small" data-a="food-quick">Quick add calories</button>' + fileButton('scan', 'Scan barcode', true) +
       (caps.sample ? '<button type="button" class="small" data-a="describe-open">Describe it</button>' : '') + '<button type="button" class="small" data-a="food-custom">Create a food</button></div>' +
     '<div id="foodRes" class="results" aria-live="polite"></div></div>',
   after: o => { const loaded = loadFoods(); loadRests().then(() => { if (state.ov && state.ov.type === 'food' && String(state.ov.q || '').trim()) fillFoodResults(); }); fillFoodResults(); const q = $('#foodQ'); if (q && !o.keepBlur) q.focus({ preventScroll: true }); loaded.then(() => { if (state.ov && state.ov.type === 'food') fillFoodResults(); }); } // start the load first, so the hint says it is loading
@@ -8495,7 +8508,10 @@ function onLogInput(e) {
 // a set logged for today starts the rest timer: on change (leaving the field), never on each keystroke
 function onLogChange(e) {
   const el = e.target; if (!el.dataset || el.dataset.field !== 'rep' || el.value === '' || state.selDate !== todayIso() || !EX[el.dataset.ex]) return;
-  restStart(restFor(el.dataset.ex), EX[el.dataset.ex].name);
+  // The bar takes room at the foot of the sheet, which moves what is under a finger. A field is usually left by a tap on
+  // something else, so the bar waits until that tap has landed.
+  const key = el.dataset.ex, date = state.selDate;
+  setTimeout(() => { if (liftOpen() && state.selDate === date && date === todayIso()) restStart(restFor(key), EX[key].name); }, 260);
 }
 [main, ovRoot].forEach(r => { r.addEventListener('input', onLogInput); r.addEventListener('change', onLogChange); });
 // One-tap fills for an exercise. Both write only into fields that are still empty, in the draft and on screen, without a re-render.
@@ -8555,6 +8571,7 @@ function onOvInput(e) {
   if (o.type === 'food' && key === 'q') { if (typed) { clearTimeout(foodT); foodT = setTimeout(fillFoodResults, 90); } }
   else if (o.type === 'health') { if (typed) refreshHealthPreview(); }
   else if (o.type === 'rests' && key === 'q') { if (typed) fillRests(); }
+  else if (o.type === 'sleep' && (key === 'bed' || key === 'wake')) sleepTyped(key, el.value);
   else if (o.type === 'restitem') { if (key === 'vi' || key === 'qty' && !typed) renderOv(); else refreshRestItem(); }
   else if (o.type === 'restadd' && key === 'to') renderOv();
   else if (o.type === 'fooditem') refreshFoodItem(); // patches the label and button text in place

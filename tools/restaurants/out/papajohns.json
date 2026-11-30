@@ -1,0 +1,943 @@
+{
+ "id": "papajohns",
+ "name": "Papa Johns",
+ "source": "https://www.papajohns.com/order/menu/pizza/cheese-pizza",
+ "sources": [
+  "https://www.papajohns.com/order/menu/pizza/cheese-pizza",
+  "https://www.papajohns.com/order/menu/pizza/pepperoni-pizza",
+  "https://www.papajohns.com/order/menu/pizza/sausage-pizza",
+  "https://www.papajohns.com/order/menu/pizza/the-works",
+  "https://www.papajohns.com/order/menu/pizza/the-meats",
+  "https://www.papajohns.com/order/menu/pizza/super-hawaiian",
+  "https://www.papajohns.com/order/menu/pizza/bbq-chicken-bacon",
+  "https://www.papajohns.com/order/menu/pizza/garden-fresh",
+  "https://www.papajohns.com/order/menu/sides/breadsticks",
+  "https://www.papajohns.com/order/menu/sides/parmesan-breadsticks",
+  "https://www.papajohns.com/order/menu/sides/cheesesticks",
+  "https://www.papajohns.com/order/menu/sides/garlic-knots",
+  "https://www.papajohns.com/order/menu/sides/honey-chipotle-wings",
+  "https://www.papajohns.com/order/menu/sides/buffalo-boneless-wings",
+  "https://www.papajohns.com/allergens/pdf/papa-johns-allergen-guide.pdf"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "Product pages are undated; fetched November 2026. Papadias, desserts, sauces from the PDF guide (footer code 220317)",
+ "evidence": "transcribed",
+ "groups": [
+  {
+   "name": "Pizza (per slice, by crust and size)",
+   "items": [
+    {
+     "n": "Cheese Pizza",
+     "v": [
+      {
+       "s": "Original Crust, Individual Size",
+       "serv": "1 slice",
+       "k": 190,
+       "p": 5,
+       "c": 25,
+       "f": 5,
+       "na": 460
+      },
+      {
+       "s": "Original Crust, Small",
+       "serv": "1 slice",
+       "k": 180,
+       "p": 5,
+       "c": 25,
+       "f": 5,
+       "na": 440
+      },
+      {
+       "s": "Original Crust, Medium",
+       "serv": "1 slice",
+       "k": 190,
+       "p": 5,
+       "c": 25,
+       "f": 5,
+       "na": 470
+      },
+      {
+       "s": "Original Crust, Large",
+       "serv": "1 slice",
+       "k": 270,
+       "p": 10,
+       "c": 40,
+       "f": 10,
+       "na": 650
+      },
+      {
+       "s": "Original Crust, Extra Large",
+       "serv": "1 slice",
+       "k": 280,
+       "p": 10,
+       "c": 40,
+       "f": 10,
+       "na": 680
+      },
+      {
+       "s": "Thin Crust",
+       "serv": "1 slice",
+       "k": 200,
+       "p": 5,
+       "c": 20,
+       "f": 10,
+       "na": 440
+      },
+      {
+       "s": "Stuffed Crust, Large",
+       "serv": "1 slice",
+       "k": 360,
+       "p": 15,
+       "c": 40,
+       "f": 14,
+       "na": 900
+      },
+      {
+       "s": "NY Style",
+       "serv": "1 slice",
+       "k": 310,
+       "p": 12,
+       "c": 39,
+       "f": 11,
+       "na": 770
+      }
+     ]
+    },
+    {
+     "n": "Pepperoni Pizza",
+     "v": [
+      {
+       "s": "Original Crust, Individual Size",
+       "serv": "1 slice",
+       "k": 220,
+       "p": 10,
+       "c": 25,
+       "f": 10,
+       "na": 580
+      },
+      {
+       "s": "Original Crust, Small",
+       "serv": "1 slice",
+       "k": 210,
+       "p": 10,
+       "c": 25,
+       "f": 10,
+       "na": 530
+      },
+      {
+       "s": "Original Crust, Medium",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 10,
+       "c": 25,
+       "f": 10,
+       "na": 570
+      },
+      {
+       "s": "Original Crust, Large",
+       "serv": "1 slice",
+       "k": 320,
+       "p": 10,
+       "c": 40,
+       "f": 15,
+       "na": 810
+      },
+      {
+       "s": "Original Crust, Extra Large",
+       "serv": "1 slice",
+       "k": 330,
+       "p": 10,
+       "c": 40,
+       "f": 15,
+       "na": 840
+      },
+      {
+       "s": "Thin Crust",
+       "serv": "1 slice",
+       "k": 250,
+       "p": 10,
+       "c": 20,
+       "f": 15,
+       "na": 590
+      },
+      {
+       "s": "Stuffed Crust, Large",
+       "serv": "1 slice",
+       "k": 390,
+       "p": 16,
+       "c": 40,
+       "f": 17,
+       "na": 980
+      },
+      {
+       "s": "NY Style",
+       "serv": "1 slice",
+       "k": 360,
+       "p": 14,
+       "c": 39,
+       "f": 16,
+       "na": 910
+      }
+     ]
+    },
+    {
+     "n": "Sausage Pizza",
+     "v": [
+      {
+       "s": "Original Crust, Individual Size",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 10,
+       "c": 25,
+       "f": 10,
+       "na": 580
+      },
+      {
+       "s": "Original Crust, Small",
+       "serv": "1 slice",
+       "k": 220,
+       "p": 10,
+       "c": 25,
+       "f": 10,
+       "na": 540
+      },
+      {
+       "s": "Original Crust, Medium",
+       "serv": "1 slice",
+       "k": 240,
+       "p": 10,
+       "c": 25,
+       "f": 10,
+       "na": 580
+      },
+      {
+       "s": "Pan Crust, Medium",
+       "serv": "1 slice",
+       "k": 350,
+       "p": 15,
+       "c": 25,
+       "f": 21,
+       "na": 880
+      },
+      {
+       "s": "Original Crust, Large",
+       "serv": "1 slice",
+       "k": 330,
+       "p": 10,
+       "c": 40,
+       "f": 15,
+       "na": 810
+      },
+      {
+       "s": "Original Crust, Extra Large",
+       "serv": "1 slice",
+       "k": 340,
+       "p": 10,
+       "c": 40,
+       "f": 15,
+       "na": 840
+      },
+      {
+       "s": "Thin Crust",
+       "serv": "1 slice",
+       "k": 260,
+       "p": 10,
+       "c": 20,
+       "f": 15,
+       "na": 590
+      },
+      {
+       "s": "Stuffed Crust, Large",
+       "serv": "1 slice",
+       "k": 400,
+       "p": 16,
+       "c": 40,
+       "f": 19,
+       "na": 1000
+      },
+      {
+       "s": "NY Style",
+       "serv": "1 slice",
+       "k": 370,
+       "p": 13,
+       "c": 39,
+       "f": 17,
+       "na": 910
+      }
+     ]
+    },
+    {
+     "n": "The Works Pizza",
+     "v": [
+      {
+       "s": "Original Crust, Individual Size",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 9,
+       "c": 26,
+       "f": 10,
+       "na": 610
+      },
+      {
+       "s": "Original Crust, Small",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 9,
+       "c": 26,
+       "f": 9,
+       "na": 590
+      },
+      {
+       "s": "Original Crust, Medium",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 9,
+       "c": 27,
+       "f": 9,
+       "na": 620
+      },
+      {
+       "s": "Pan Crust, Medium",
+       "serv": "1 slice",
+       "k": 290,
+       "p": 14,
+       "c": 25,
+       "f": 15,
+       "na": 780
+      },
+      {
+       "s": "Original Crust, Large",
+       "serv": "1 slice",
+       "k": 340,
+       "p": 13,
+       "c": 39,
+       "f": 14,
+       "na": 890
+      },
+      {
+       "s": "Original Crust, Extra Large",
+       "serv": "1 slice",
+       "k": 360,
+       "p": 14,
+       "c": 41,
+       "f": 15,
+       "na": 940
+      },
+      {
+       "s": "Thin Crust",
+       "serv": "1 slice",
+       "k": 270,
+       "p": 11,
+       "c": 21,
+       "f": 15,
+       "na": 670
+      },
+      {
+       "s": "Stuffed Crust, Large",
+       "serv": "1 slice",
+       "k": 410,
+       "p": 18,
+       "c": 41,
+       "f": 19,
+       "na": 1080
+      },
+      {
+       "s": "NY Style",
+       "serv": "1 slice",
+       "k": 390,
+       "p": 16,
+       "c": 41,
+       "f": 17,
+       "na": 1040
+      }
+     ]
+    },
+    {
+     "n": "The Meats Pizza",
+     "v": [
+      {
+       "s": "Original Crust, Individual Size",
+       "serv": "1 slice",
+       "k": 260,
+       "p": 11,
+       "c": 26,
+       "f": 12,
+       "na": 720
+      },
+      {
+       "s": "Original Crust, Small",
+       "serv": "1 slice",
+       "k": 250,
+       "p": 10,
+       "c": 26,
+       "f": 12,
+       "na": 700
+      },
+      {
+       "s": "Pan Crust, Medium",
+       "serv": "1 slice",
+       "k": 310,
+       "p": 16,
+       "c": 24,
+       "f": 17,
+       "na": 850
+      },
+      {
+       "s": "Original Crust, Medium",
+       "serv": "1 slice",
+       "k": 260,
+       "p": 11,
+       "c": 27,
+       "f": 11,
+       "na": 710
+      },
+      {
+       "s": "Original Crust, Large",
+       "serv": "1 slice",
+       "k": 380,
+       "p": 15,
+       "c": 38,
+       "f": 17,
+       "na": 1040
+      },
+      {
+       "s": "Original Crust, Extra Large",
+       "serv": "1 slice",
+       "k": 410,
+       "p": 17,
+       "c": 41,
+       "f": 19,
+       "na": 1130
+      },
+      {
+       "s": "Thin Crust",
+       "serv": "1 slice",
+       "k": 300,
+       "p": 13,
+       "c": 20,
+       "f": 19,
+       "na": 820
+      },
+      {
+       "s": "Stuffed Crust, Large",
+       "serv": "1 slice",
+       "k": 440,
+       "p": 20,
+       "c": 40,
+       "f": 22,
+       "na": 1200
+      },
+      {
+       "s": "NY Style",
+       "serv": "1 slice",
+       "k": 440,
+       "p": 19,
+       "c": 40,
+       "f": 22,
+       "na": 1230
+      }
+     ]
+    },
+    {
+     "n": "Super Hawaiian Pizza",
+     "v": [
+      {
+       "s": "Original Crust, Eight Inch",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 10,
+       "c": 27,
+       "f": 9,
+       "na": 630
+      },
+      {
+       "s": "Original Crust, Small",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 10,
+       "c": 27,
+       "f": 8,
+       "na": 610
+      },
+      {
+       "s": "Original Crust, Medium",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 10,
+       "c": 28,
+       "f": 9,
+       "na": 630
+      },
+      {
+       "s": "Pan Crust, Medium",
+       "serv": "1 slice",
+       "k": 290,
+       "p": 15,
+       "c": 25,
+       "f": 14,
+       "na": 760
+      },
+      {
+       "s": "Original Crust, Large",
+       "serv": "1 slice",
+       "k": 340,
+       "p": 15,
+       "c": 40,
+       "f": 13,
+       "na": 920
+      },
+      {
+       "s": "Original Crust, Extra Large",
+       "serv": "1 slice",
+       "k": 360,
+       "p": 16,
+       "c": 42,
+       "f": 13,
+       "na": 970
+      },
+      {
+       "s": "Thin Crust",
+       "serv": "1 slice",
+       "k": 260,
+       "p": 12,
+       "c": 22,
+       "f": 14,
+       "na": 700
+      },
+      {
+       "s": "Gluten-Free",
+       "serv": "1 slice",
+       "k": 170,
+       "p": 8,
+       "c": 17,
+       "f": 8,
+       "na": 450
+      },
+      {
+       "s": "Stuffed Crust, Large",
+       "serv": "1 slice",
+       "k": 400,
+       "p": 19,
+       "c": 42,
+       "f": 17,
+       "na": 1060
+      },
+      {
+       "s": "NY Style",
+       "serv": "1 slice",
+       "k": 370,
+       "p": 18,
+       "c": 42,
+       "f": 15,
+       "na": 1020
+      }
+     ]
+    },
+    {
+     "n": "BBQ Chicken Bacon Pizza",
+     "v": [
+      {
+       "s": "Original Crust, Individual Size",
+       "serv": "1 slice",
+       "k": 240,
+       "p": 12,
+       "c": 30,
+       "f": 8,
+       "na": 740
+      },
+      {
+       "s": "Original Crust, Small",
+       "serv": "1 slice",
+       "k": 230,
+       "p": 11,
+       "c": 30,
+       "f": 7,
+       "na": 700
+      },
+      {
+       "s": "Original Crust, Medium",
+       "serv": "1 slice",
+       "k": 250,
+       "p": 12,
+       "c": 32,
+       "f": 8,
+       "na": 750
+      },
+      {
+       "s": "Pan Crust, Medium",
+       "serv": "1 slice",
+       "k": 290,
+       "p": 16,
+       "c": 28,
+       "f": 13,
+       "na": 790
+      },
+      {
+       "s": "Original Crust, Large",
+       "serv": "1 slice",
+       "k": 350,
+       "p": 17,
+       "c": 45,
+       "f": 11,
+       "na": 1040
+      },
+      {
+       "s": "Original Crust, Extra Large",
+       "serv": "1 slice",
+       "k": 370,
+       "p": 17,
+       "c": 48,
+       "f": 11,
+       "na": 1100
+      },
+      {
+       "s": "Thin Crust",
+       "serv": "1 slice",
+       "k": 280,
+       "p": 14,
+       "c": 27,
+       "f": 12,
+       "na": 830
+      },
+      {
+       "s": "Stuffed Crust, Large",
+       "serv": "1 slice",
+       "k": 400,
+       "p": 20,
+       "c": 45,
+       "f": 15,
+       "na": 1090
+      },
+      {
+       "s": "NY Style",
+       "serv": "1 slice",
+       "k": 370,
+       "p": 19,
+       "c": 46,
+       "f": 12,
+       "na": 1050
+      }
+     ]
+    },
+    {
+     "n": "Garden Fresh Pizza",
+     "v": [
+      {
+       "s": "Original Crust, Individual Size",
+       "serv": "1 slice",
+       "k": 190,
+       "p": 7,
+       "c": 26,
+       "f": 6,
+       "na": 470
+      },
+      {
+       "s": "Original Crust, Small",
+       "serv": "1 slice",
+       "k": 190,
+       "p": 7,
+       "c": 26,
+       "f": 6,
+       "na": 450
+      },
+      {
+       "s": "Original Crust, Medium",
+       "serv": "1 slice",
+       "k": 200,
+       "p": 7,
+       "c": 27,
+       "f": 7,
+       "na": 480
+      },
+      {
+       "s": "Original Crust, Large",
+       "serv": "1 slice",
+       "k": 280,
+       "p": 10,
+       "c": 39,
+       "f": 9,
+       "na": 680
+      },
+      {
+       "s": "Original Crust, Extra Large",
+       "serv": "1 slice",
+       "k": 300,
+       "p": 11,
+       "c": 41,
+       "f": 9,
+       "na": 710
+      },
+      {
+       "s": "Thin Crust",
+       "serv": "1 slice",
+       "k": 210,
+       "p": 8,
+       "c": 21,
+       "f": 10,
+       "na": 460
+      },
+      {
+       "s": "Stuffed Crust, Large",
+       "serv": "1 slice",
+       "k": 350,
+       "p": 15,
+       "c": 41,
+       "f": 14,
+       "na": 870
+      },
+      {
+       "s": "NY Style",
+       "serv": "1 slice",
+       "k": 310,
+       "p": 12,
+       "c": 41,
+       "f": 11,
+       "na": 750
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sides",
+   "items": [
+    {
+     "n": "Original Breadsticks",
+     "serv": "1 stick",
+     "k": 150,
+     "p": 4,
+     "c": 27,
+     "f": 2,
+     "na": 270
+    },
+    {
+     "n": "Garlic Parmesan Breadsticks",
+     "serv": "1 stick",
+     "k": 170,
+     "p": 4,
+     "c": 27,
+     "f": 5,
+     "na": 360
+    },
+    {
+     "n": "Garlic Knots",
+     "serv": "1 knot",
+     "k": 110,
+     "p": 2,
+     "c": 14,
+     "f": 5,
+     "na": 260
+    },
+    {
+     "n": "Cheesesticks",
+     "v": [
+      {
+       "s": "10 Inch",
+       "serv": "1 stick",
+       "k": 90,
+       "p": 3,
+       "c": 10,
+       "f": 4,
+       "na": 210
+      },
+      {
+       "s": "12 Inch",
+       "serv": "1 stick",
+       "k": 110,
+       "p": 4,
+       "c": 13,
+       "f": 5,
+       "na": 260
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wings",
+   "items": [
+    {
+     "n": "Honey Chipotle Wings",
+     "v": [
+      {
+       "s": "6 Wings",
+       "k": 680,
+       "p": 50,
+       "c": 21,
+       "f": 43,
+       "na": 1360
+      },
+      {
+       "s": "8 Wings",
+       "k": 900,
+       "p": 67,
+       "c": 27,
+       "f": 57,
+       "na": 1810
+      },
+      {
+       "s": "10 Wings",
+       "k": 1130,
+       "p": 83,
+       "c": 34,
+       "f": 71,
+       "na": 2260
+      },
+      {
+       "s": "16 Wings",
+       "k": 1800,
+       "p": 133,
+       "c": 55,
+       "f": 113,
+       "na": 3620
+      }
+     ]
+    },
+    {
+     "n": "Buffalo Boneless Wings",
+     "v": [
+      {
+       "s": "10 Piece",
+       "k": 630,
+       "p": 50,
+       "c": 44,
+       "f": 29,
+       "na": 2840
+      },
+      {
+       "s": "15 Piece",
+       "k": 1110,
+       "p": 87,
+       "c": 77,
+       "f": 50,
+       "na": 4930
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Papadias",
+   "items": [
+    {
+     "n": "Grilled BBQ Chicken & Bacon Papadia",
+     "serv": "388g",
+     "k": 840,
+     "p": 60,
+     "c": 85,
+     "f": 28,
+     "na": 2410
+    },
+    {
+     "n": "Italian Papadia",
+     "serv": "350g",
+     "k": 940,
+     "p": 38,
+     "c": 76,
+     "f": 53,
+     "na": 2670
+    },
+    {
+     "n": "Meatball Pepperoni Papadia",
+     "serv": "352g",
+     "k": 940,
+     "p": 42,
+     "c": 79,
+     "f": 49,
+     "na": 2390
+    },
+    {
+     "n": "Philly Steak Papadia",
+     "serv": "395g",
+     "k": 810,
+     "p": 40,
+     "c": 80,
+     "f": 35,
+     "na": 2090
+    }
+   ]
+  },
+  {
+   "name": "Desserts",
+   "items": [
+    {
+     "n": "Chocolate Chip Cookie",
+     "serv": "1 slice, 8 slices per order",
+     "k": 190,
+     "p": 2,
+     "c": 26,
+     "f": 9,
+     "na": 105
+    },
+    {
+     "n": "Double Chocolate Chip Brownie",
+     "serv": "1 square, 9 squares per order",
+     "k": 240,
+     "p": 2,
+     "c": 34,
+     "f": 12,
+     "na": 70
+    }
+   ]
+  },
+  {
+   "name": "Dipping Sauces",
+   "items": [
+    {
+     "n": "Garlic Sauce",
+     "serv": "1 cup (28g)",
+     "k": 150,
+     "p": 0,
+     "c": 0,
+     "f": 17,
+     "na": 310
+    },
+    {
+     "n": "Ranch Sauce",
+     "serv": "1 cup (28g)",
+     "k": 100,
+     "p": 1,
+     "c": 2,
+     "f": 10,
+     "na": 240
+    },
+    {
+     "n": "Pizza Sauce",
+     "serv": "1 cup (43g)",
+     "k": 30,
+     "p": 1,
+     "c": 4,
+     "f": 1,
+     "na": 180
+    },
+    {
+     "n": "Blue Cheese Sauce",
+     "serv": "1 cup (28g)",
+     "k": 160,
+     "p": 1,
+     "c": 1,
+     "f": 16,
+     "na": 250
+    },
+    {
+     "n": "BBQ Sauce",
+     "serv": "1 cup (28g)",
+     "k": 45,
+     "p": 0,
+     "c": 11,
+     "f": 0,
+     "na": 240
+    },
+    {
+     "n": "Buffalo Sauce",
+     "serv": "1 cup (28g)",
+     "k": 30,
+     "p": 0,
+     "c": 2,
+     "f": 2.5,
+     "na": 720
+    }
+   ]
+  }
+ ]
+}

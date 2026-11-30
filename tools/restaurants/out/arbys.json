@@ -1,0 +1,1065 @@
+{
+ "id": "arbys",
+ "name": "Arby's",
+ "source": "https://assets.ctfassets.net/30q5w5l98nbx/6CplhZeKpu7X9ts2pSE3Lg/624b24407875e1dbdf6f07f0da28897e/Arbys_Nutritional_and_Allergen_NOV_2026.pdf",
+ "sources": [
+  "https://assets.ctfassets.net/30q5w5l98nbx/6CplhZeKpu7X9ts2pSE3Lg/624b24407875e1dbdf6f07f0da28897e/Arbys_Nutritional_and_Allergen_NOV_2026.pdf",
+  "https://www.arbys.com/nutrition/"
+ ],
+ "asOf": "2026-10",
+ "asOfNote": "PDF footer: \"This information is effective as of October 2026\" (file is titled NOV 2026)",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Slow Roasted Beef",
+   "items": [
+    {
+     "n": "Classic Roast Beef",
+     "serv": "154 g",
+     "k": 360,
+     "p": 23,
+     "c": 37,
+     "f": 14,
+     "na": 970
+    },
+    {
+     "n": "Double Roast Beef",
+     "serv": "239 g",
+     "k": 510,
+     "p": 38,
+     "c": 38,
+     "f": 24,
+     "na": 1610
+    },
+    {
+     "n": "Half Pound Roast Beef",
+     "serv": "295 g",
+     "k": 610,
+     "p": 48,
+     "c": 38,
+     "f": 30,
+     "na": 2040
+    },
+    {
+     "n": "Classic Beef 'n Cheddar",
+     "serv": "195 g",
+     "k": 450,
+     "p": 23,
+     "c": 45,
+     "f": 20,
+     "na": 1280
+    },
+    {
+     "n": "Double Beef 'n Cheddar",
+     "serv": "301 g",
+     "k": 630,
+     "p": 39,
+     "c": 48,
+     "f": 32,
+     "na": 2100
+    },
+    {
+     "n": "Half Pound Beef 'n Cheddar",
+     "serv": "358 g",
+     "k": 740,
+     "p": 49,
+     "c": 48,
+     "f": 39,
+     "na": 2530
+    },
+    {
+     "n": "Classic French Dip & Swiss/Au Jus",
+     "serv": "324 g",
+     "k": 530,
+     "p": 34,
+     "c": 50,
+     "f": 21,
+     "na": 2540
+    }
+   ]
+  },
+  {
+   "name": "Arby's Cheesesteaks",
+   "items": [
+    {
+     "n": "Angus Cheesesteak",
+     "serv": "290 g",
+     "k": 690,
+     "p": 38,
+     "c": 61,
+     "f": 34,
+     "na": 2110
+    },
+    {
+     "n": "Angus Cheesesteak Half Pound",
+     "serv": "489 g",
+     "k": 1110,
+     "p": 66,
+     "c": 72,
+     "f": 63,
+     "na": 3720
+    },
+    {
+     "n": "Spicy Angus Cheesesteak",
+     "serv": "305 g",
+     "k": 800,
+     "p": 39,
+     "c": 64,
+     "f": 44,
+     "na": 2230
+    }
+   ]
+  },
+  {
+   "name": "Crispy Chicken",
+   "items": [
+    {
+     "n": "Crispy Chicken",
+     "serv": "240 g",
+     "k": 530,
+     "p": 24,
+     "c": 59,
+     "f": 22,
+     "na": 1410
+    },
+    {
+     "n": "Buffalo Chicken",
+     "serv": "228 g",
+     "k": 530,
+     "p": 24,
+     "c": 59,
+     "f": 22,
+     "na": 2100
+    },
+    {
+     "n": "Chicken Bacon Swiss",
+     "serv": "272 g",
+     "k": 650,
+     "p": 35,
+     "c": 61,
+     "f": 30,
+     "na": 1760
+    },
+    {
+     "n": "Chicken Cordon Bleu",
+     "serv": "233 g",
+     "k": 650,
+     "p": 35,
+     "c": 59,
+     "f": 30,
+     "na": 1790
+    },
+    {
+     "n": "Chicken Tenders",
+     "v": [
+      {
+       "s": "2 pieces",
+       "serv": "67 g",
+       "k": 160,
+       "p": 13,
+       "c": 7,
+       "f": 9,
+       "na": 420
+      },
+      {
+       "s": "3 pieces",
+       "serv": "129 g",
+       "k": 370,
+       "p": 23,
+       "c": 28,
+       "f": 18,
+       "na": 1190
+      },
+      {
+       "s": "5 pieces",
+       "serv": "215 g",
+       "k": 610,
+       "p": 39,
+       "c": 47,
+       "f": 30,
+       "na": 1990
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Crafted Sandwiches",
+   "items": [
+    {
+     "n": "Greek Gyro",
+     "serv": "273 g",
+     "k": 700,
+     "p": 23,
+     "c": 55,
+     "f": 44,
+     "na": 1370
+    },
+    {
+     "n": "Reuben",
+     "serv": "308 g",
+     "k": 680,
+     "p": 37,
+     "c": 62,
+     "f": 31,
+     "na": 2420
+    },
+    {
+     "n": "Turkey Ranch & Bacon Sandwich",
+     "serv": "360 g",
+     "k": 800,
+     "p": 46,
+     "c": 79,
+     "f": 34,
+     "na": 2480
+    },
+    {
+     "n": "Ham & Swiss Melt",
+     "serv": "167 g",
+     "k": 380,
+     "p": 26,
+     "c": 40,
+     "f": 13,
+     "na": 1370
+    }
+   ]
+  },
+  {
+   "name": "Sliders & Wraps",
+   "items": [
+    {
+     "n": "Roast Beef Slider",
+     "serv": "77 g",
+     "k": 180,
+     "p": 11,
+     "c": 18,
+     "f": 7,
+     "na": 520
+    },
+    {
+     "n": "Chicken Slider",
+     "serv": "79 g",
+     "k": 230,
+     "p": 11,
+     "c": 25,
+     "f": 9,
+     "na": 620
+    },
+    {
+     "n": "Ham Slider",
+     "serv": "77 g",
+     "k": 170,
+     "p": 11,
+     "c": 19,
+     "f": 6,
+     "na": 600
+    },
+    {
+     "n": "Buffalo Chicken Slider",
+     "serv": "92 g",
+     "k": 260,
+     "p": 10,
+     "c": 26,
+     "f": 12,
+     "na": 910
+    },
+    {
+     "n": "Ranch Chicken Wrap",
+     "serv": "139 g",
+     "k": 400,
+     "p": 16,
+     "c": 32,
+     "f": 23,
+     "na": 1000
+    },
+    {
+     "n": "Honey Mustard Chicken Wrap",
+     "serv": "139 g",
+     "k": 380,
+     "p": 15,
+     "c": 34,
+     "f": 21,
+     "na": 990
+    }
+   ]
+  },
+  {
+   "name": "Signature Sides",
+   "items": [
+    {
+     "n": "Curly Fries",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "77 g",
+       "k": 250,
+       "p": 3,
+       "c": 29,
+       "f": 13,
+       "na": 570
+      },
+      {
+       "s": "Medium",
+       "serv": "128 g",
+       "k": 410,
+       "p": 5,
+       "c": 49,
+       "f": 22,
+       "na": 940
+      },
+      {
+       "s": "Large",
+       "serv": "170 g",
+       "k": 550,
+       "p": 6,
+       "c": 65,
+       "f": 29,
+       "na": 1250
+      },
+      {
+       "s": "XL",
+       "serv": "185 g",
+       "k": 600,
+       "p": 7,
+       "c": 71,
+       "f": 32,
+       "na": 1360
+      }
+     ]
+    },
+    {
+     "n": "Crinkle Fries",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "91 g",
+       "k": 250,
+       "p": 3,
+       "c": 32,
+       "f": 12,
+       "na": 300
+      },
+      {
+       "s": "Medium",
+       "serv": "139 g",
+       "k": 390,
+       "p": 5,
+       "c": 49,
+       "f": 19,
+       "na": 460
+      },
+      {
+       "s": "Large",
+       "serv": "190 g",
+       "k": 530,
+       "p": 7,
+       "c": 68,
+       "f": 26,
+       "na": 630
+      },
+      {
+       "s": "XL",
+       "serv": "227 g",
+       "k": 630,
+       "p": 8,
+       "c": 81,
+       "f": 31,
+       "na": 750
+      }
+     ]
+    },
+    {
+     "n": "Potato Cakes",
+     "v": [
+      {
+       "s": "2 pieces",
+       "serv": "100 g",
+       "k": 250,
+       "p": 2,
+       "c": 23,
+       "f": 14,
+       "na": 430
+      },
+      {
+       "s": "3 pieces",
+       "serv": "150 g",
+       "k": 370,
+       "p": 3,
+       "c": 35,
+       "f": 21,
+       "na": 650
+      },
+      {
+       "s": "4 pieces",
+       "serv": "200 g",
+       "k": 490,
+       "p": 4,
+       "c": 46,
+       "f": 28,
+       "na": 860
+      },
+      {
+       "s": "5 pieces",
+       "serv": "250 g",
+       "k": 620,
+       "p": 5,
+       "c": 58,
+       "f": 35,
+       "na": 1080
+      }
+     ]
+    },
+    {
+     "n": "Mozzarella Sticks",
+     "v": [
+      {
+       "s": "4 pieces",
+       "serv": "137 g",
+       "k": 440,
+       "p": 19,
+       "c": 37,
+       "f": 23,
+       "na": 1410
+      },
+      {
+       "s": "6 pieces",
+       "serv": "206 g",
+       "k": 650,
+       "p": 29,
+       "c": 56,
+       "f": 35,
+       "na": 2110
+      }
+     ]
+    },
+    {
+     "n": "Jalapeno Bites",
+     "v": [
+      {
+       "s": "5 pieces",
+       "serv": "110 g",
+       "k": 290,
+       "p": 5,
+       "c": 31,
+       "f": 17,
+       "na": 660
+      },
+      {
+       "s": "8 pieces",
+       "serv": "176 g",
+       "k": 470,
+       "p": 8,
+       "c": 50,
+       "f": 27,
+       "na": 1060
+      }
+     ]
+    },
+    {
+     "n": "White Cheddar Mac 'n Cheese",
+     "serv": "227 g",
+     "k": 470,
+     "p": 17,
+     "c": 40,
+     "f": 27,
+     "na": 1310
+    }
+   ]
+  },
+  {
+   "name": "Sauces",
+   "items": [
+    {
+     "n": "Arby's Sauce",
+     "serv": "14 g",
+     "k": 15,
+     "p": 0,
+     "c": 3,
+     "f": 0,
+     "na": 180
+    },
+    {
+     "n": "Horsey Sauce",
+     "serv": "14 g",
+     "k": 60,
+     "p": 0,
+     "c": 3,
+     "f": 5,
+     "na": 150
+    },
+    {
+     "n": "Cheddar Cheese Sauce",
+     "serv": "43 g",
+     "k": 50,
+     "p": 1,
+     "c": 4,
+     "f": 3.5,
+     "na": 370
+    },
+    {
+     "n": "BBQ Dipping Sauce",
+     "serv": "36 g",
+     "k": 70,
+     "p": 0,
+     "c": 16,
+     "f": 0,
+     "na": 290
+    },
+    {
+     "n": "Buffalo Dipping Sauce",
+     "serv": "28 g",
+     "k": 10,
+     "p": 0,
+     "c": 2,
+     "f": 1,
+     "na": 720
+    },
+    {
+     "n": "Honey Mustard Dipping Sauce",
+     "serv": "28 g",
+     "k": 130,
+     "p": 0,
+     "c": 5,
+     "f": 13,
+     "na": 160
+    },
+    {
+     "n": "Ranch Dipping Sauce",
+     "serv": "28 g",
+     "k": 100,
+     "p": 1,
+     "c": 1,
+     "f": 10,
+     "na": 135
+    },
+    {
+     "n": "Marinara Sauce",
+     "serv": "28 g",
+     "k": 20,
+     "p": 1,
+     "c": 4,
+     "f": 0,
+     "na": 170
+    },
+    {
+     "n": "Bronco Berry Sauce",
+     "serv": "28 g",
+     "k": 60,
+     "p": 0,
+     "c": 15,
+     "f": 0,
+     "na": 25
+    }
+   ]
+  },
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "Bacon, Egg & Cheese Biscuit",
+     "serv": "166 g",
+     "k": 470,
+     "p": 18,
+     "c": 37,
+     "f": 28,
+     "na": 1720
+    },
+    {
+     "n": "Bacon, Egg & Cheese Croissant",
+     "serv": "132 g",
+     "k": 430,
+     "p": 18,
+     "c": 29,
+     "f": 26,
+     "na": 1010
+    },
+    {
+     "n": "Sausage, Egg & Cheese Biscuit",
+     "serv": "206 g",
+     "k": 630,
+     "p": 19,
+     "c": 39,
+     "f": 44,
+     "na": 1910
+    },
+    {
+     "n": "Sausage, Egg & Cheese Croissant",
+     "serv": "172 g",
+     "k": 580,
+     "p": 19,
+     "c": 30,
+     "f": 43,
+     "na": 1200
+    },
+    {
+     "n": "Ham, Egg & Cheese Croissant",
+     "serv": "162 g",
+     "k": 410,
+     "p": 21,
+     "c": 30,
+     "f": 23,
+     "na": 1040
+    },
+    {
+     "n": "Sausage Biscuit",
+     "serv": "144 g",
+     "k": 500,
+     "p": 12,
+     "c": 36,
+     "f": 33,
+     "na": 1450
+    },
+    {
+     "n": "French Toast Sticks",
+     "serv": "191 g",
+     "k": 590,
+     "p": 8,
+     "c": 82,
+     "f": 25,
+     "na": 540
+    }
+   ]
+  },
+  {
+   "name": "Shakes & Desserts",
+   "items": [
+    {
+     "n": "Jamocha Shake",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "372 g",
+       "k": 540,
+       "p": 12,
+       "c": 88,
+       "f": 16,
+       "na": 320
+      },
+      {
+       "s": "Medium",
+       "serv": "490 g",
+       "k": 700,
+       "p": 15,
+       "c": 116,
+       "f": 20,
+       "na": 420
+      },
+      {
+       "s": "Large",
+       "serv": "687 g",
+       "k": 980,
+       "p": 22,
+       "c": 161,
+       "f": 28,
+       "na": 600
+      }
+     ]
+    },
+    {
+     "n": "Chocolate Shake",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "372 g",
+       "k": 540,
+       "p": 12,
+       "c": 86,
+       "f": 17,
+       "na": 320
+      },
+      {
+       "s": "Medium",
+       "serv": "490 g",
+       "k": 700,
+       "p": 16,
+       "c": 113,
+       "f": 21,
+       "na": 420
+      },
+      {
+       "s": "Large",
+       "serv": "687 g",
+       "k": 970,
+       "p": 22,
+       "c": 158,
+       "f": 29,
+       "na": 590
+      }
+     ]
+    },
+    {
+     "n": "Vanilla Shake",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "361 g",
+       "k": 480,
+       "p": 12,
+       "c": 70,
+       "f": 17,
+       "na": 300
+      },
+      {
+       "s": "Medium",
+       "serv": "481 g",
+       "k": 620,
+       "p": 16,
+       "c": 93,
+       "f": 21,
+       "na": 400
+      },
+      {
+       "s": "Large",
+       "serv": "672 g",
+       "k": 870,
+       "p": 23,
+       "c": 129,
+       "f": 29,
+       "na": 560
+      }
+     ]
+    },
+    {
+     "n": "Apple Turnover",
+     "serv": "128 g",
+     "k": 430,
+     "p": 4,
+     "c": 65,
+     "f": 18,
+     "na": 210
+    },
+    {
+     "n": "Cherry Turnover",
+     "serv": "128 g",
+     "k": 390,
+     "p": 4,
+     "c": 65,
+     "f": 13,
+     "na": 200
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Coca-Cola",
+     "v": [
+      {
+       "s": "Small",
+       "k": 120,
+       "p": 0,
+       "c": 34,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Medium",
+       "k": 180,
+       "p": 0,
+       "c": 48,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "Large",
+       "k": 260,
+       "p": 0,
+       "c": 71,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "XL",
+       "k": 350,
+       "p": 0,
+       "c": 94,
+       "f": 0,
+       "na": 95
+      }
+     ]
+    },
+    {
+     "n": "Diet Coke",
+     "v": [
+      {
+       "s": "Small",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Medium",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "Large",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "s": "XL",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 115
+      }
+     ]
+    },
+    {
+     "n": "Sprite",
+     "v": [
+      {
+       "s": "Small",
+       "k": 120,
+       "p": 0,
+       "c": 33,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "Medium",
+       "k": 170,
+       "p": 0,
+       "c": 46,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "s": "Large",
+       "k": 250,
+       "p": 0,
+       "c": 68,
+       "f": 0,
+       "na": 130
+      }
+     ]
+    },
+    {
+     "n": "Dr Pepper",
+     "v": [
+      {
+       "s": "Small",
+       "k": 130,
+       "p": 0,
+       "c": 34,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Medium",
+       "k": 180,
+       "p": 0,
+       "c": 49,
+       "f": 0,
+       "na": 55
+      },
+      {
+       "s": "Large",
+       "k": 260,
+       "p": 0,
+       "c": 72,
+       "f": 0,
+       "na": 80
+      },
+      {
+       "s": "XL",
+       "k": 350,
+       "p": 0,
+       "c": 95,
+       "f": 0,
+       "na": 105
+      }
+     ]
+    },
+    {
+     "n": "Barq's Root Beer",
+     "v": [
+      {
+       "s": "Small",
+       "k": 130,
+       "p": 0,
+       "c": 35,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "Medium",
+       "k": 180,
+       "p": 0,
+       "c": 50,
+       "f": 0,
+       "na": 85
+      },
+      {
+       "s": "Large",
+       "k": 270,
+       "p": 0,
+       "c": 74,
+       "f": 0,
+       "na": 125
+      },
+      {
+       "s": "XL",
+       "k": 360,
+       "p": 0,
+       "c": 98,
+       "f": 0,
+       "na": 170
+      }
+     ]
+    },
+    {
+     "n": "Classic Lemonade",
+     "v": [
+      {
+       "s": "Small",
+       "k": 110,
+       "p": 0,
+       "c": 29,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Medium",
+       "k": 150,
+       "p": 0,
+       "c": 38,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "XL",
+       "k": 320,
+       "p": 0,
+       "c": 84,
+       "f": 0,
+       "na": 25
+      }
+     ]
+    },
+    {
+     "n": "Strawberry Lemonade",
+     "v": [
+      {
+       "s": "Small",
+       "k": 140,
+       "p": 0,
+       "c": 36,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Medium",
+       "k": 190,
+       "p": 0,
+       "c": 49,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Large",
+       "k": 300,
+       "p": 0,
+       "c": 77,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "XL",
+       "k": 400,
+       "p": 0,
+       "c": 103,
+       "f": 0,
+       "na": 25
+      }
+     ]
+    },
+    {
+     "n": "Brewed Sweet Tea",
+     "v": [
+      {
+       "s": "Small",
+       "k": 60,
+       "p": 0,
+       "c": 14,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Medium",
+       "k": 70,
+       "p": 0,
+       "c": 19,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Large",
+       "k": 120,
+       "p": 0,
+       "c": 32,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "XL",
+       "k": 170,
+       "p": 0,
+       "c": 42,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    },
+    {
+     "n": "Brewed Unsweet Tea",
+     "v": [
+      {
+       "s": "Small",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Medium",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Large",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "XL",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

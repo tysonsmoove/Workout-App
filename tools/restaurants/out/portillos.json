@@ -1,0 +1,940 @@
+{
+ "id": "portillos",
+ "name": "Portillo's",
+ "source": "https://www.portillos.com/assets/1/6/Nutrition_and_Allergen_Information_9.29.26.pdf",
+ "sources": [
+  "https://www.portillos.com/assets/1/6/Nutrition_and_Allergen_Information_9.29.26.pdf",
+  "https://www.portillos.com/nutrition/"
+ ],
+ "asOf": "2026-09",
+ "asOfNote": "PDF file name is dated 9.29.26 (PDF created 2026-09-29); no date printed inside",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Beef & Sausage Sandwiches",
+   "items": [
+    {
+     "n": "Italian Beef",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 693,
+       "p": 33,
+       "c": 59,
+       "f": 34,
+       "na": 1237
+      },
+      {
+       "s": "Big Beef",
+       "k": 1040,
+       "p": 50,
+       "c": 88,
+       "f": 51,
+       "na": 1856
+      }
+     ]
+    },
+    {
+     "n": "Italian Beef and Sausage Combo Sandwich",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 858,
+       "p": 38,
+       "c": 63,
+       "f": 49,
+       "na": 2272
+      },
+      {
+       "s": "Big",
+       "k": 1360,
+       "p": 66,
+       "c": 92,
+       "f": 78,
+       "na": 3006
+      }
+     ]
+    },
+    {
+     "n": "Char-Grilled Italian Sausage",
+     "k": 661,
+     "p": 26,
+     "c": 62,
+     "f": 33,
+     "na": 2014
+    },
+    {
+     "n": "Beef N Cheddar Croissant",
+     "k": 675,
+     "p": 31,
+     "c": 44,
+     "f": 41,
+     "na": 928
+    }
+   ]
+  },
+  {
+   "name": "Portillo's Bowls",
+   "items": [
+    {
+     "n": "Classic Beef Bowl",
+     "k": 435,
+     "p": 35,
+     "c": 0,
+     "f": 32,
+     "na": 230
+    },
+    {
+     "n": "Chicago Combo Bowl",
+     "k": 755,
+     "p": 51,
+     "c": 4,
+     "f": 59,
+     "na": 1380
+    },
+    {
+     "n": "Italiano Bowl",
+     "k": 593,
+     "p": 38,
+     "c": 9,
+     "f": 44,
+     "na": 1060
+    }
+   ]
+  },
+  {
+   "name": "Hot Dogs",
+   "items": [
+    {
+     "n": "Hot Dog with Everything",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 352,
+       "p": 13,
+       "c": 39,
+       "f": 16,
+       "na": 1572
+      },
+      {
+       "s": "Jumbo",
+       "k": 462,
+       "p": 19,
+       "c": 40,
+       "f": 26,
+       "na": 2062
+      }
+     ]
+    },
+    {
+     "n": "Chili Cheese Dog",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 511,
+       "p": 22,
+       "c": 36,
+       "f": 31,
+       "na": 1649
+      },
+      {
+       "s": "Jumbo",
+       "k": 621,
+       "p": 28,
+       "c": 37,
+       "f": 41,
+       "na": 2139
+      }
+     ]
+    },
+    {
+     "n": "Maxwell Street Polish Sandwich (Plain)",
+     "k": 585,
+     "p": 26,
+     "c": 32,
+     "f": 40,
+     "na": 1934
+    },
+    {
+     "n": "Polish Sausage Sandwich with Everything",
+     "k": 573,
+     "p": 26,
+     "c": 33,
+     "f": 39,
+     "na": 2269
+    },
+    {
+     "n": "Plant-Based Garden Dog",
+     "k": 332,
+     "p": 11,
+     "c": 44,
+     "f": 13,
+     "na": 1412
+    }
+   ]
+  },
+  {
+   "name": "Burgers",
+   "items": [
+    {
+     "n": "Hamburger",
+     "v": [
+      {
+       "s": "Single",
+       "k": 592,
+       "p": 35,
+       "c": 50,
+       "f": 27,
+       "na": 1355
+      },
+      {
+       "s": "Double",
+       "k": 921,
+       "p": 62,
+       "c": 50,
+       "f": 51,
+       "na": 1918
+      }
+     ]
+    },
+    {
+     "n": "Bacon Burger",
+     "v": [
+      {
+       "s": "Single",
+       "k": 695,
+       "p": 42,
+       "c": 46,
+       "f": 37,
+       "na": 1371
+      },
+      {
+       "s": "Double",
+       "k": 974,
+       "p": 69,
+       "c": 46,
+       "f": 56,
+       "na": 1897
+      }
+     ]
+    },
+    {
+     "n": "Rodeo Burger",
+     "v": [
+      {
+       "s": "Single",
+       "k": 795,
+       "p": 47,
+       "c": 59,
+       "f": 41,
+       "na": 2095
+      },
+      {
+       "s": "Double",
+       "k": 1164,
+       "p": 77,
+       "c": 61,
+       "f": 66,
+       "na": 3000
+      }
+     ]
+    },
+    {
+     "n": "Triple Cheeseburger",
+     "k": 1419,
+     "p": 100,
+     "c": 56,
+     "f": 85,
+     "na": 3545
+    },
+    {
+     "n": "Slice of American Cheese",
+     "k": 90,
+     "p": 4,
+     "c": 2,
+     "f": 7,
+     "na": 380
+    }
+   ]
+  },
+  {
+   "name": "Chicken & Fish",
+   "items": [
+    {
+     "n": "Breaded Chicken Sandwich",
+     "k": 601,
+     "p": 30,
+     "c": 60,
+     "f": 25,
+     "na": 2058
+    },
+    {
+     "n": "Broiled Chicken Sandwich",
+     "k": 406,
+     "p": 26,
+     "c": 36,
+     "f": 17,
+     "na": 769
+    },
+    {
+     "n": "Spicy Chicken Sandwich",
+     "k": 549,
+     "p": 29,
+     "c": 60,
+     "f": 20,
+     "na": 1608
+    },
+    {
+     "n": "Chicken Tenders",
+     "v": [
+      {
+       "s": "4 Piece",
+       "k": 337,
+       "p": 24,
+       "c": 24,
+       "f": 16,
+       "na": 961
+      },
+      {
+       "s": "6 Piece",
+       "k": 506,
+       "p": 36,
+       "c": 36,
+       "f": 25,
+       "na": 1442
+      }
+     ]
+    },
+    {
+     "n": "Breaded Fish Sandwich",
+     "k": 624,
+     "p": 23,
+     "c": 54,
+     "f": 33,
+     "na": 1174
+    }
+   ]
+  },
+  {
+   "name": "Salads",
+   "items": [
+    {
+     "n": "Chopped Salad",
+     "v": [
+      {
+       "s": "Without dressing",
+       "k": 506,
+       "p": 42,
+       "c": 37,
+       "f": 20,
+       "na": 1462
+      },
+      {
+       "s": "With dressing",
+       "k": 846,
+       "p": 42,
+       "c": 45,
+       "f": 54,
+       "na": 1962
+      }
+     ]
+    },
+    {
+     "n": "Classic Caesar Salad",
+     "v": [
+      {
+       "s": "Without dressing",
+       "k": 200,
+       "p": 12,
+       "c": 14,
+       "f": 11,
+       "na": 270
+      },
+      {
+       "s": "With dressing",
+       "k": 540,
+       "p": 14,
+       "c": 16,
+       "f": 47,
+       "na": 642
+      }
+     ]
+    },
+    {
+     "n": "Classic Caesar Salad with Grilled Chicken",
+     "v": [
+      {
+       "s": "Without dressing",
+       "k": 328,
+       "p": 37,
+       "c": 16,
+       "f": 11,
+       "na": 826
+      },
+      {
+       "s": "With dressing",
+       "k": 668,
+       "p": 39,
+       "c": 18,
+       "f": 47,
+       "na": 1198
+      }
+     ]
+    },
+    {
+     "n": "Greek Salad with Chicken",
+     "v": [
+      {
+       "s": "Without dressing",
+       "k": 325,
+       "p": 27,
+       "c": 15,
+       "f": 16,
+       "na": 1130
+      },
+      {
+       "s": "With dressing",
+       "k": 613,
+       "p": 27,
+       "c": 23,
+       "f": 44,
+       "na": 1554
+      }
+     ]
+    },
+    {
+     "n": "Spicy Chicken Chopped Salad",
+     "v": [
+      {
+       "s": "Without dressing",
+       "k": 739,
+       "p": 45,
+       "c": 62,
+       "f": 34,
+       "na": 2336
+      },
+      {
+       "s": "With dressing",
+       "k": 1079,
+       "p": 45,
+       "c": 70,
+       "f": 68,
+       "na": 2836
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Side Orders",
+   "items": [
+    {
+     "n": "French Fries",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 340,
+       "p": 3,
+       "c": 43,
+       "f": 19,
+       "na": 54
+      },
+      {
+       "s": "Large",
+       "k": 483,
+       "p": 5,
+       "c": 61,
+       "f": 27,
+       "na": 77
+      }
+     ]
+    },
+    {
+     "n": "Onion Rings",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 318,
+       "p": 6,
+       "c": 59,
+       "f": 7,
+       "na": 763
+      },
+      {
+       "s": "Large",
+       "k": 477,
+       "p": 9,
+       "c": 89,
+       "f": 10,
+       "na": 1145
+      }
+     ]
+    },
+    {
+     "n": "Chili Cheese Fries",
+     "k": 522,
+     "p": 8,
+     "c": 58,
+     "f": 30,
+     "na": 893
+    },
+    {
+     "n": "Cup of Original Chili with Cheese and Onion",
+     "k": 431,
+     "p": 22,
+     "c": 42,
+     "f": 20,
+     "na": 1764
+    },
+    {
+     "n": "Chicken Noodle Soup",
+     "k": 138,
+     "p": 13,
+     "c": 15,
+     "f": 3,
+     "na": 988
+    },
+    {
+     "n": "Tamale",
+     "k": 340,
+     "p": 11,
+     "c": 36,
+     "f": 17,
+     "na": 1020
+    },
+    {
+     "n": "Gravy Bread",
+     "k": 422,
+     "p": 10,
+     "c": 59,
+     "f": 15,
+     "na": 1151
+    },
+    {
+     "n": "Side Garden Salad (no dressing)",
+     "k": 139,
+     "p": 6,
+     "c": 13,
+     "f": 7,
+     "na": 214
+    },
+    {
+     "n": "Hot Peppers",
+     "k": 50,
+     "p": 0,
+     "c": 2,
+     "f": 5,
+     "na": 100
+    }
+   ]
+  },
+  {
+   "name": "Barnelli's Entrees & Ribs",
+   "items": [
+    {
+     "n": "Mostaccioli with Marinara Sauce",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 728,
+       "p": 28,
+       "c": 99,
+       "f": 25,
+       "na": 1647
+      },
+      {
+       "s": "Large",
+       "k": 1086,
+       "p": 40,
+       "c": 158,
+       "f": 34,
+       "na": 2297
+      }
+     ]
+    },
+    {
+     "n": "Mostaccioli with Meat Sauce",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 690,
+       "p": 30,
+       "c": 103,
+       "f": 19,
+       "na": 1749
+      },
+      {
+       "s": "Large",
+       "k": 1029,
+       "p": 42,
+       "c": 165,
+       "f": 24,
+       "na": 2450
+      }
+     ]
+    },
+    {
+     "n": "Fettuccine Alfredo",
+     "k": 1888,
+     "p": 95,
+     "c": 154,
+     "f": 103,
+     "na": 2889
+    },
+    {
+     "n": "Ribs",
+     "v": [
+      {
+       "s": "Half Slab",
+       "k": 510,
+       "p": 19,
+       "c": 39,
+       "f": 30,
+       "na": 1942
+      },
+      {
+       "s": "Full Slab",
+       "k": 1020,
+       "p": 39,
+       "c": 78,
+       "f": 60,
+       "na": 3884
+      }
+     ]
+    },
+    {
+     "n": "Meatball Sandwich",
+     "k": 997,
+     "p": 45,
+     "c": 80,
+     "f": 55,
+     "na": 2867
+    }
+   ]
+  },
+  {
+   "name": "Homemade Desserts",
+   "items": [
+    {
+     "n": "Portillo's Famous Chocolate Cake",
+     "serv": "1 serving",
+     "k": 718,
+     "p": 6,
+     "c": 86,
+     "f": 37,
+     "na": 780
+    },
+    {
+     "n": "Strawberry Shortcake",
+     "serv": "1 serving",
+     "k": 477,
+     "p": 3,
+     "c": 73,
+     "f": 20,
+     "na": 311
+    },
+    {
+     "n": "Lemon Cake",
+     "serv": "1 serving",
+     "k": 700,
+     "p": 5,
+     "c": 103,
+     "f": 29,
+     "na": 573
+    },
+    {
+     "n": "Chocolate Eclair Cake",
+     "serv": "1 serving",
+     "k": 518,
+     "p": 6,
+     "c": 83,
+     "f": 18,
+     "na": 512
+    }
+   ]
+  },
+  {
+   "name": "Shakes",
+   "items": [
+    {
+     "n": "Chocolate Cake Shake",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 846,
+       "p": 13,
+       "c": 138,
+       "f": 25,
+       "na": 738
+      },
+      {
+       "s": "Large",
+       "k": 1494,
+       "p": 21,
+       "c": 240,
+       "f": 47,
+       "na": 1325
+      }
+     ]
+    },
+    {
+     "n": "Chocolate Shake",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 542,
+       "p": 13,
+       "c": 102,
+       "f": 8,
+       "na": 402
+      },
+      {
+       "s": "Large",
+       "k": 885,
+       "p": 20,
+       "c": 168,
+       "f": 14,
+       "na": 651
+      }
+     ]
+    },
+    {
+     "n": "Vanilla Shake",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 497,
+       "p": 13,
+       "c": 91,
+       "f": 8,
+       "na": 379
+      },
+      {
+       "s": "Large",
+       "k": 795,
+       "p": 20,
+       "c": 146,
+       "f": 14,
+       "na": 606
+      }
+     ]
+    },
+    {
+     "n": "Strawberry Shake",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 516,
+       "p": 13,
+       "c": 96,
+       "f": 8,
+       "na": 379
+      },
+      {
+       "s": "Large",
+       "k": 833,
+       "p": 20,
+       "c": 156,
+       "f": 14,
+       "na": 606
+      }
+     ]
+    },
+    {
+     "n": "Vanilla Malt",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 553,
+       "p": 14,
+       "c": 103,
+       "f": 9,
+       "na": 419
+      },
+      {
+       "s": "Large",
+       "k": 879,
+       "p": 22,
+       "c": 164,
+       "f": 15,
+       "na": 667
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Coke",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 149,
+       "p": 0,
+       "c": 41,
+       "f": 0,
+       "na": 9
+      },
+      {
+       "s": "Large",
+       "k": 238,
+       "p": 0,
+       "c": 65,
+       "f": 0,
+       "na": 14
+      }
+     ]
+    },
+    {
+     "n": "Diet Coke",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Large",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 24
+      }
+     ]
+    },
+    {
+     "n": "Sprite",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 146,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 33
+      },
+      {
+       "s": "Large",
+       "k": 233,
+       "p": 0,
+       "c": 62,
+       "f": 0,
+       "na": 53
+      }
+     ]
+    },
+    {
+     "n": "Dr. Pepper",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 165,
+       "p": 0,
+       "c": 41,
+       "f": 0,
+       "na": 53
+      },
+      {
+       "s": "Large",
+       "k": 264,
+       "p": 0,
+       "c": 65,
+       "f": 0,
+       "na": 84
+      }
+     ]
+    },
+    {
+     "n": "Root Beer",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 167,
+       "p": 0,
+       "c": 45,
+       "f": 0,
+       "na": 36
+      },
+      {
+       "s": "Large",
+       "k": 266,
+       "p": 0,
+       "c": 72,
+       "f": 0,
+       "na": 58
+      }
+     ]
+    },
+    {
+     "n": "Minute Maid Lemonade",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 146,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 61
+      },
+      {
+       "s": "Large",
+       "k": 233,
+       "p": 0,
+       "c": 62,
+       "f": 0,
+       "na": 98
+      }
+     ]
+    },
+    {
+     "n": "Sweet Tea",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 120,
+       "p": 0,
+       "c": 32,
+       "f": 0,
+       "na": 38
+      },
+      {
+       "s": "Large",
+       "k": 192,
+       "p": 0,
+       "c": 50,
+       "f": 0,
+       "na": 60
+      }
+     ]
+    },
+    {
+     "n": "Iced Tea",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 38
+      },
+      {
+       "s": "Large",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 60
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,697 @@
+{
+ "id": "popeyes",
+ "name": "Popeyes",
+ "source": "https://www.popeyes.com/nutritional-information",
+ "sources": [
+  "https://www.popeyes.com/nutritional-information",
+  "https://plk-use1-prod.sites.rbictg.com/nutrition/PLK_Nutrition.pdf"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "PDF is titled \"Popeyes USA Nutrition Guide November 2026\" and says \"current as of November 2026\"",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Signature Chicken",
+   "items": [
+    {
+     "n": "Signature Chicken - Classic or Spicy",
+     "v": [
+      {
+       "s": "Leg",
+       "serv": "1 piece",
+       "k": 200,
+       "p": 15,
+       "c": 9,
+       "f": 12,
+       "na": 540
+      },
+      {
+       "s": "Thigh",
+       "serv": "1 piece",
+       "k": 490,
+       "p": 25,
+       "c": 18,
+       "f": 34,
+       "na": 1120
+      },
+      {
+       "s": "Breast",
+       "serv": "1 piece",
+       "k": 620,
+       "p": 52,
+       "c": 17,
+       "f": 30,
+       "na": 1780
+      },
+      {
+       "s": "Wing",
+       "serv": "1 piece",
+       "k": 220,
+       "p": 14,
+       "c": 11,
+       "f": 15,
+       "na": 630
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tenders",
+   "items": [
+    {
+     "n": "Tenders - Classic or Spicy",
+     "v": [
+      {
+       "s": "3 Pieces",
+       "k": 390,
+       "p": 35,
+       "c": 25,
+       "f": 19,
+       "na": 1700
+      },
+      {
+       "s": "5 Pieces",
+       "k": 650,
+       "p": 58,
+       "c": 41,
+       "f": 32,
+       "na": 2840
+      }
+     ]
+    },
+    {
+     "n": "Tenders - Blackened",
+     "v": [
+      {
+       "s": "3 Pieces",
+       "k": 170,
+       "p": 28,
+       "c": 2,
+       "f": 6,
+       "na": 860
+      },
+      {
+       "s": "5 Pieces",
+       "k": 280,
+       "p": 47,
+       "c": 4,
+       "f": 9,
+       "na": 1430
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wings",
+   "items": [
+    {
+     "n": "Classic Bone-In Wings",
+     "serv": "6 Pieces",
+     "k": 640,
+     "p": 35,
+     "c": 40,
+     "f": 38,
+     "na": 2430
+    },
+    {
+     "n": "Ghost Pepper Bone-In Wings",
+     "serv": "6 Pieces",
+     "k": 650,
+     "p": 35,
+     "c": 42,
+     "f": 38,
+     "na": 2930
+    },
+    {
+     "n": "Honey BBQ Bone-In Wings",
+     "serv": "6 Pieces",
+     "k": 850,
+     "p": 36,
+     "c": 90,
+     "f": 38,
+     "na": 3510
+    },
+    {
+     "n": "Sweet & Spicy Bone-In Wings",
+     "serv": "6 Pieces",
+     "k": 870,
+     "p": 36,
+     "c": 96,
+     "f": 38,
+     "na": 3810
+    }
+   ]
+  },
+  {
+   "name": "Seafood",
+   "items": [
+    {
+     "n": "Butterfly Shrimp",
+     "serv": "8 Pieces",
+     "k": 360,
+     "p": 14,
+     "c": 30,
+     "f": 21,
+     "na": 1140
+    }
+   ]
+  },
+  {
+   "name": "Sandwiches",
+   "items": [
+    {
+     "n": "Chicken Sandwich - Classic",
+     "serv": "1 sandwich",
+     "k": 700,
+     "p": 28,
+     "c": 50,
+     "f": 42,
+     "na": 1440
+    },
+    {
+     "n": "Chicken Sandwich - Spicy",
+     "serv": "1 sandwich",
+     "k": 700,
+     "p": 28,
+     "c": 50,
+     "f": 42,
+     "na": 1470
+    },
+    {
+     "n": "Honey Chicken Biscuit",
+     "k": 730,
+     "p": 23,
+     "c": 67,
+     "f": 41,
+     "na": 1750
+    }
+   ]
+  },
+  {
+   "name": "Wraps",
+   "items": [
+    {
+     "n": "Classic Tender Wrap",
+     "serv": "1 wrap",
+     "k": 480,
+     "p": 19,
+     "c": 31,
+     "f": 32,
+     "na": 1260
+    },
+    {
+     "n": "Spicy Tender Wrap",
+     "serv": "1 wrap",
+     "k": 480,
+     "p": 19,
+     "c": 32,
+     "f": 31,
+     "na": 1320
+    },
+    {
+     "n": "Classic Tender Blackened Ranch Wrap",
+     "serv": "1 wrap",
+     "k": 430,
+     "p": 19,
+     "c": 32,
+     "f": 25,
+     "na": 1340
+    }
+   ]
+  },
+  {
+   "name": "Signature Sides",
+   "items": [
+    {
+     "n": "Biscuit",
+     "serv": "1 biscuit",
+     "k": 230,
+     "p": 3,
+     "c": 24,
+     "f": 14,
+     "na": 520
+    },
+    {
+     "n": "Cajun Fries",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 270,
+       "p": 3,
+       "c": 31,
+       "f": 15,
+       "na": 620
+      },
+      {
+       "s": "Large",
+       "k": 740,
+       "p": 9,
+       "c": 86,
+       "f": 41,
+       "na": 1720
+      }
+     ]
+    },
+    {
+     "n": "Homestyle Mac & Cheese",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 280,
+       "p": 11,
+       "c": 16,
+       "f": 20,
+       "na": 510
+      },
+      {
+       "s": "Large",
+       "k": 850,
+       "p": 33,
+       "c": 48,
+       "f": 63,
+       "na": 1540
+      }
+     ]
+    },
+    {
+     "n": "Mashed Potatoes with Cajun Gravy",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 110,
+       "p": 3,
+       "c": 13,
+       "f": 6,
+       "na": 750
+      },
+      {
+       "s": "Large",
+       "k": 310,
+       "p": 7,
+       "c": 39,
+       "f": 14,
+       "na": 2190
+      }
+     ]
+    },
+    {
+     "n": "Red Beans & Rice",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 260,
+       "p": 7,
+       "c": 29,
+       "f": 16,
+       "na": 580
+      },
+      {
+       "s": "Large",
+       "k": 640,
+       "p": 18,
+       "c": 73,
+       "f": 40,
+       "na": 1420
+      }
+     ]
+    },
+    {
+     "n": "Coleslaw",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 160,
+       "p": 1,
+       "c": 12,
+       "f": 12,
+       "na": 210
+      },
+      {
+       "s": "Large",
+       "k": 480,
+       "p": 3,
+       "c": 37,
+       "f": 37,
+       "na": 620
+      }
+     ]
+    },
+    {
+     "n": "Cajun Rice",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 230,
+       "p": 9,
+       "c": 27,
+       "f": 10,
+       "na": 560
+      },
+      {
+       "s": "Large",
+       "k": 780,
+       "p": 31,
+       "c": 107,
+       "f": 26,
+       "na": 1650
+      }
+     ]
+    },
+    {
+     "n": "Cajun Gravy",
+     "serv": "Regular",
+     "k": 160,
+     "p": 10,
+     "c": 2,
+     "f": 12,
+     "na": 820
+    },
+    {
+     "n": "Jalapeño",
+     "k": 5,
+     "p": 0,
+     "c": 1,
+     "f": 0,
+     "na": 370
+    }
+   ]
+  },
+  {
+   "name": "Signature Dipping Sauces",
+   "items": [
+    {
+     "n": "Bayou Buffalo",
+     "k": 50,
+     "p": 0,
+     "c": 2,
+     "f": 5,
+     "na": 400
+    },
+    {
+     "n": "BoldBQ",
+     "k": 60,
+     "p": 0,
+     "c": 14,
+     "f": 0,
+     "na": 400
+    },
+    {
+     "n": "Blackened Ranch",
+     "k": 110,
+     "p": 0,
+     "c": 2,
+     "f": 11,
+     "na": 230
+    },
+    {
+     "n": "Buttermilk Ranch",
+     "k": 130,
+     "p": 0,
+     "c": 2,
+     "f": 14,
+     "na": 200
+    },
+    {
+     "n": "Mardi Gras Mustard",
+     "k": 90,
+     "p": 1,
+     "c": 4,
+     "f": 8,
+     "na": 210
+    },
+    {
+     "n": "Sweet Heat",
+     "k": 70,
+     "p": 0,
+     "c": 19,
+     "f": 0,
+     "na": 290
+    },
+    {
+     "n": "Wild Honey Mustard",
+     "k": 110,
+     "p": 0,
+     "c": 5,
+     "f": 11,
+     "na": 140
+    },
+    {
+     "n": "Cocktail Sauce",
+     "k": 35,
+     "p": 1,
+     "c": 9,
+     "f": 0,
+     "na": 370
+    }
+   ]
+  },
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "Chicken Biscuit",
+     "k": 490,
+     "p": 17,
+     "c": 47,
+     "f": 26,
+     "na": 1280
+    },
+    {
+     "n": "Sausage Biscuit",
+     "k": 540,
+     "p": 13,
+     "c": 41,
+     "f": 36,
+     "na": 1100
+    },
+    {
+     "n": "Egg Biscuit",
+     "k": 510,
+     "p": 13,
+     "c": 41,
+     "f": 29,
+     "na": 1160
+    },
+    {
+     "n": "Egg & Sausage Biscuit",
+     "k": 690,
+     "p": 20,
+     "c": 43,
+     "f": 45,
+     "na": 1520
+    },
+    {
+     "n": "Bacon Biscuit",
+     "k": 400,
+     "p": 8,
+     "c": 37,
+     "f": 25,
+     "na": 780
+    },
+    {
+     "n": "Sausage & Gravy Biscuit",
+     "k": 510,
+     "p": 10,
+     "c": 42,
+     "f": 33,
+     "na": 1090
+    },
+    {
+     "n": "Hash Rounds",
+     "k": 360,
+     "p": 3,
+     "c": 41,
+     "f": 20,
+     "na": 450
+    },
+    {
+     "n": "Orange Juice",
+     "k": 140,
+     "p": 2,
+     "c": 33,
+     "f": 0,
+     "na": 20
+    }
+   ]
+  },
+  {
+   "name": "Beverages",
+   "items": [
+    {
+     "n": "Coke",
+     "serv": "Regular",
+     "k": 240,
+     "p": 0,
+     "c": 65,
+     "f": 0,
+     "na": 60
+    },
+    {
+     "n": "Diet Coke",
+     "serv": "Regular",
+     "k": 0,
+     "p": 0,
+     "c": 0,
+     "f": 0,
+     "na": 80
+    },
+    {
+     "n": "Sprite",
+     "serv": "Regular",
+     "k": 230,
+     "p": 0,
+     "c": 61,
+     "f": 0,
+     "na": 115
+    },
+    {
+     "n": "Fanta Strawberry",
+     "serv": "Regular",
+     "k": 260,
+     "p": 0,
+     "c": 72,
+     "f": 0,
+     "na": 140
+    },
+    {
+     "n": "Fanta Orange",
+     "serv": "Regular",
+     "k": 250,
+     "p": 0,
+     "c": 66,
+     "f": 0,
+     "na": 65
+    },
+    {
+     "n": "Dr Pepper",
+     "serv": "Regular",
+     "k": 240,
+     "p": 0,
+     "c": 65,
+     "f": 0,
+     "na": 75
+    },
+    {
+     "n": "Pepsi",
+     "serv": "Regular",
+     "k": 250,
+     "p": 0,
+     "c": 69,
+     "f": 0,
+     "na": 55
+    },
+    {
+     "n": "Diet Pepsi",
+     "serv": "Regular",
+     "k": 0,
+     "p": 0,
+     "c": 0,
+     "f": 0,
+     "na": 95
+    },
+    {
+     "n": "Mountain Dew",
+     "serv": "Regular",
+     "k": 280,
+     "p": 0,
+     "c": 73,
+     "f": 0,
+     "na": 85
+    },
+    {
+     "n": "Minute Maid Lemonade",
+     "serv": "Regular",
+     "k": 270,
+     "p": 0,
+     "c": 71,
+     "f": 0,
+     "na": 190
+    },
+    {
+     "n": "Sweet Tea",
+     "serv": "Regular",
+     "k": 180,
+     "p": 0,
+     "c": 45,
+     "f": 0,
+     "na": 10
+    },
+    {
+     "n": "Unsweetened Tea",
+     "serv": "Regular",
+     "k": 0,
+     "p": 0,
+     "c": 0,
+     "f": 0,
+     "na": 10
+    },
+    {
+     "n": "Chilled Premium Lemonade",
+     "serv": "Regular",
+     "k": 300,
+     "p": 0,
+     "c": 79,
+     "f": 0,
+     "na": 5
+    },
+    {
+     "n": "Frozen Premium Lemonade",
+     "serv": "Regular",
+     "k": 430,
+     "p": 0,
+     "c": 111,
+     "f": 0,
+     "na": 5
+    }
+   ]
+  },
+  {
+   "name": "Desserts",
+   "items": [
+    {
+     "n": "Cinnamon Apple Pie",
+     "serv": "1 pie",
+     "k": 280,
+     "p": 3,
+     "c": 35,
+     "f": 14,
+     "na": 260
+    },
+    {
+     "n": "Strawberry & Cream Cheese Pie",
+     "serv": "1 pie",
+     "k": 300,
+     "p": 4,
+     "c": 34,
+     "f": 17,
+     "na": 290
+    }
+   ]
+  },
+  {
+   "name": "Kids Meals",
+   "items": [
+    {
+     "n": "Tender - Classic",
+     "serv": "1 piece",
+     "k": 130,
+     "p": 12,
+     "c": 8,
+     "f": 6,
+     "na": 570
+    },
+    {
+     "n": "Leg - Classic",
+     "serv": "1 piece",
+     "k": 190,
+     "p": 12,
+     "c": 9,
+     "f": 11,
+     "na": 350
+    }
+   ]
+  }
+ ]
+}

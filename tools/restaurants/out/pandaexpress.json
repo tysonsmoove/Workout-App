@@ -1,0 +1,679 @@
+{
+ "id": "pandaexpress",
+ "name": "Panda Express",
+ "source": "https://www.pandaexpress.com/nutritioninformation",
+ "sources": [
+  "https://www.pandaexpress.com/nutritioninformation"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "Page is undated; fetched November 2026",
+ "evidence": "transcribed",
+ "groups": [
+  {
+   "name": "Base",
+   "items": [
+    {
+     "n": "Chow Mein",
+     "serv": "12 oz",
+     "k": 520,
+     "p": 14,
+     "c": 89,
+     "f": 12,
+     "na": 1040
+    },
+    {
+     "n": "Fried Rice",
+     "serv": "12 oz",
+     "k": 610,
+     "p": 15,
+     "c": 109,
+     "f": 13,
+     "na": 810
+    },
+    {
+     "n": "White Steamed Rice",
+     "serv": "12 oz",
+     "k": 570,
+     "p": 11,
+     "c": 129,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Super Greens",
+     "serv": "10 oz",
+     "k": 180,
+     "p": 8,
+     "c": 17,
+     "f": 9,
+     "na": 660
+    },
+    {
+     "n": "Chow Fun (regional)",
+     "serv": "12 oz",
+     "k": 580,
+     "p": 13,
+     "c": 103,
+     "f": 13,
+     "na": 1570
+    },
+    {
+     "n": "Quinoa Fried Rice (regional)",
+     "serv": "12 oz",
+     "k": 600,
+     "p": 15,
+     "c": 91,
+     "f": 19,
+     "na": 740
+    }
+   ]
+  },
+  {
+   "name": "Chicken",
+   "items": [
+    {
+     "n": "The Original Orange Chicken",
+     "serv": "6.2 oz",
+     "k": 560,
+     "p": 19,
+     "c": 63,
+     "f": 25,
+     "na": 1000
+    },
+    {
+     "n": "Grilled Teriyaki Chicken",
+     "serv": "6.1 oz",
+     "k": 280,
+     "p": 38,
+     "c": 13,
+     "f": 9,
+     "na": 610
+    },
+    {
+     "n": "Kung Pao Chicken",
+     "serv": "6.7 oz",
+     "k": 270,
+     "p": 20,
+     "c": 16,
+     "f": 14,
+     "na": 1300
+    },
+    {
+     "n": "Mushroom Chicken",
+     "serv": "5.7 oz",
+     "k": 180,
+     "p": 13,
+     "c": 12,
+     "f": 9,
+     "na": 820
+    },
+    {
+     "n": "Black Pepper Chicken (regional)",
+     "serv": "6.3 oz",
+     "k": 200,
+     "p": 15,
+     "c": 9,
+     "f": 12,
+     "na": 1070
+    }
+   ]
+  },
+  {
+   "name": "Chicken Breast",
+   "items": [
+    {
+     "n": "Honey Sesame Chicken Breast",
+     "serv": "6.2 oz",
+     "k": 420,
+     "p": 16,
+     "c": 44,
+     "f": 20,
+     "na": 540
+    },
+    {
+     "n": "String Bean Chicken Breast",
+     "serv": "5.6 oz",
+     "k": 210,
+     "p": 15,
+     "c": 15,
+     "f": 10,
+     "na": 600
+    },
+    {
+     "n": "SweetFire Chicken Breast (regional)",
+     "serv": "5.8 oz",
+     "k": 360,
+     "p": 15,
+     "c": 40,
+     "f": 15,
+     "na": 370
+    }
+   ]
+  },
+  {
+   "name": "Beef",
+   "items": [
+    {
+     "n": "Beijing Beef",
+     "serv": "5.6 oz",
+     "k": 480,
+     "p": 14,
+     "c": 46,
+     "f": 27,
+     "na": 600
+    },
+    {
+     "n": "Broccoli Beef",
+     "serv": "6.3 oz",
+     "k": 190,
+     "p": 17,
+     "c": 14,
+     "f": 7,
+     "na": 600
+    },
+    {
+     "n": "Black Pepper Sirloin Steak",
+     "serv": "5.9 oz",
+     "k": 200,
+     "p": 17,
+     "c": 15,
+     "f": 8,
+     "na": 560
+    }
+   ]
+  },
+  {
+   "name": "Seafood",
+   "items": [
+    {
+     "n": "Honey Walnut Shrimp",
+     "serv": "4.4 oz",
+     "k": 340,
+     "p": 13,
+     "c": 28,
+     "f": 20,
+     "na": 790
+    }
+   ]
+  },
+  {
+   "name": "Vegetables",
+   "items": [
+    {
+     "n": "Super Greens (Entree)",
+     "serv": "3.5 oz",
+     "k": 45,
+     "p": 3,
+     "c": 5,
+     "f": 2,
+     "na": 130
+    },
+    {
+     "n": "Eggplant Tofu (regional)",
+     "serv": "6.1 oz",
+     "k": 310,
+     "p": 8,
+     "c": 23,
+     "f": 21,
+     "na": 350
+    }
+   ]
+  },
+  {
+   "name": "Appetizers",
+   "items": [
+    {
+     "n": "Chicken Egg Roll",
+     "serv": "2.75 oz / 1 roll",
+     "k": 200,
+     "p": 6,
+     "c": 20,
+     "f": 10,
+     "na": 340
+    },
+    {
+     "n": "Cream Cheese Rangoon",
+     "serv": "2.4 oz / 3 pcs",
+     "k": 190,
+     "p": 5,
+     "c": 24,
+     "f": 8,
+     "na": 180
+    },
+    {
+     "n": "Vegetable Spring Roll",
+     "serv": "3.5 oz / 2 rolls",
+     "k": 240,
+     "p": 4,
+     "c": 24,
+     "f": 14,
+     "na": 560
+    },
+    {
+     "n": "Chicken Potsticker (regional)",
+     "serv": "3.3 oz / 3 pcs",
+     "k": 160,
+     "p": 6,
+     "c": 20,
+     "f": 6,
+     "na": 250
+    }
+   ]
+  },
+  {
+   "name": "Soup",
+   "items": [
+    {
+     "n": "Hot & Sour Soup (regional)",
+     "v": [
+      {
+       "s": "Cup",
+       "serv": "12.2 oz",
+       "k": 140,
+       "p": 9,
+       "c": 16,
+       "f": 4,
+       "na": 1000
+      },
+      {
+       "s": "Bowl",
+       "serv": "17.4 oz",
+       "k": 170,
+       "p": 10,
+       "c": 20,
+       "f": 6,
+       "na": 1260
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sauces & More",
+   "items": [
+    {
+     "n": "Teriyaki Sauce",
+     "serv": "1.8 oz",
+     "k": 70,
+     "p": 0,
+     "c": 16,
+     "f": 0,
+     "na": 380
+    },
+    {
+     "n": "Sweet & Sour Sauce",
+     "serv": "1.8 oz",
+     "k": 70,
+     "p": 0,
+     "c": 21,
+     "f": 0,
+     "na": 120
+    },
+    {
+     "n": "Chili Sauce",
+     "serv": "1 Packet (7g)",
+     "k": 10,
+     "p": 0,
+     "c": 2,
+     "f": 0,
+     "na": 130
+    },
+    {
+     "n": "Soy Sauce",
+     "serv": "1 Packet (6g)",
+     "k": 5,
+     "p": 0,
+     "c": 0,
+     "f": 0,
+     "na": 380
+    },
+    {
+     "n": "Hot Mustard",
+     "serv": "1 Packet (7g)",
+     "k": 10,
+     "p": 0,
+     "c": 0,
+     "f": 1,
+     "na": 115
+    },
+    {
+     "n": "Fortune Cookies",
+     "serv": "5 g / 1 pc",
+     "k": 20,
+     "p": 0,
+     "c": 5,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Tree Top Apple Crisps",
+     "serv": "0.34 oz",
+     "k": 40,
+     "p": 0,
+     "c": 10,
+     "f": 0,
+     "na": 0
+    }
+   ]
+  },
+  {
+   "name": "Panda Cub Meal (kids portions)",
+   "items": [
+    {
+     "n": "Cub Meal Orange Chicken",
+     "serv": "4 oz",
+     "k": 360,
+     "p": 12,
+     "c": 41,
+     "f": 16,
+     "na": 650
+    },
+    {
+     "n": "Cub Meal Grilled Teriyaki Chicken",
+     "serv": "3.3 oz",
+     "k": 150,
+     "p": 20,
+     "c": 7,
+     "f": 5,
+     "na": 330
+    },
+    {
+     "n": "Cub Meal Broccoli Beef",
+     "serv": "4.7 oz",
+     "k": 140,
+     "p": 13,
+     "c": 10,
+     "f": 5,
+     "na": 450
+    },
+    {
+     "n": "Cub Meal White Steamed Rice",
+     "serv": "2.5 oz",
+     "k": 120,
+     "p": 2,
+     "c": 27,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Cub Meal Chow Mein",
+     "serv": "2.3 oz",
+     "k": 100,
+     "p": 3,
+     "c": 17,
+     "f": 2,
+     "na": 200
+    },
+    {
+     "n": "Cub Meal Super Greens",
+     "serv": "2.6 oz",
+     "k": 45,
+     "p": 2,
+     "c": 4,
+     "f": 2,
+     "na": 170
+    },
+    {
+     "n": "Honest Kids Appley Ever After Juice",
+     "serv": "6.0 oz",
+     "k": 35,
+     "p": 0,
+     "c": 9,
+     "f": 0,
+     "na": 15
+    }
+   ]
+  },
+  {
+   "name": "Fountain Beverages",
+   "items": [
+    {
+     "n": "Coca-Cola",
+     "v": [
+      {
+       "s": "12 oz",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "22 oz",
+       "serv": "22 fl oz",
+       "k": 260,
+       "p": 0,
+       "c": 71,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 360,
+       "p": 0,
+       "c": 97,
+       "f": 0,
+       "na": 100
+      },
+      {
+       "s": "42 oz",
+       "serv": "42 fl oz",
+       "k": 500,
+       "p": 0,
+       "c": 136,
+       "f": 0,
+       "na": 140
+      }
+     ]
+    },
+    {
+     "n": "Diet Coke",
+     "v": [
+      {
+       "s": "12 oz",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 115
+      },
+      {
+       "s": "22 oz",
+       "serv": "22 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 210
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 290
+      },
+      {
+       "s": "42 oz",
+       "serv": "42 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 410
+      }
+     ]
+    },
+    {
+     "n": "Coca-Cola Zero Sugar",
+     "v": [
+      {
+       "s": "12 oz",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "22 oz",
+       "serv": "22 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 100
+      },
+      {
+       "s": "42 oz",
+       "serv": "42 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 115
+      }
+     ]
+    },
+    {
+     "n": "Sprite",
+     "v": [
+      {
+       "s": "12 oz",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 36,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "22 oz",
+       "serv": "22 fl oz",
+       "k": 250,
+       "p": 0,
+       "c": 67,
+       "f": 0,
+       "na": 125
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 340,
+       "p": 0,
+       "c": 91,
+       "f": 0,
+       "na": 170
+      },
+      {
+       "s": "42 oz",
+       "serv": "42 fl oz",
+       "k": 480,
+       "p": 0,
+       "c": 128,
+       "f": 0,
+       "na": 240
+      }
+     ]
+    },
+    {
+     "n": "Dr Pepper",
+     "v": [
+      {
+       "s": "12 oz",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "22 oz",
+       "serv": "22 fl oz",
+       "k": 260,
+       "p": 0,
+       "c": 72,
+       "f": 0,
+       "na": 80
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 360,
+       "p": 0,
+       "c": 98,
+       "f": 0,
+       "na": 110
+      },
+      {
+       "s": "42 oz",
+       "serv": "42 fl oz",
+       "k": 500,
+       "p": 0,
+       "c": 137,
+       "f": 0,
+       "na": 150
+      }
+     ]
+    },
+    {
+     "n": "Minute Maid Lemonade",
+     "v": [
+      {
+       "s": "12 oz",
+       "serv": "12 fl oz",
+       "k": 130,
+       "p": 0,
+       "c": 34,
+       "f": 0,
+       "na": 100
+      },
+      {
+       "s": "22 oz",
+       "serv": "22 fl oz",
+       "k": 240,
+       "p": 0,
+       "c": 63,
+       "f": 0,
+       "na": 180
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 330,
+       "p": 0,
+       "c": 86,
+       "f": 0,
+       "na": 250
+      },
+      {
+       "s": "42 oz",
+       "serv": "42 fl oz",
+       "k": 460,
+       "p": 0,
+       "c": 121,
+       "f": 0,
+       "na": 340
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

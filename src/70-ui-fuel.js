@@ -68,15 +68,17 @@ function fillFoodResults() {
   }
   const res = searchFoods(q, 40), rh = searchRest(q, 5); o.results = res; o.rhits = rh;
   const head = foodDb.state === 'loading' ? '<p class="muted tiny" style="padding:6px 0">Loading the food list…</p>' : foodDb.state === 'error' ? '<p class="muted tiny" style="padding:6px 0">The food list could not load. Showing your own foods only.</p>' : '';
-  box.innerHTML = head + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div><div class="eyebrow" style="padding:4px 0">Foods</div>' : '') + (res.length ? res.map((f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }).join('')
-    : (foodDb.state === 'ready' && !rh.length ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : ''));
+  // the closest foods first, then what restaurants call by that name, then the rest of the foods
+  const foodRow = (f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }, cut = rh.length ? Math.min(6, res.length) : res.length;
+  box.innerHTML = head + res.slice(0, cut).map(foodRow).join('') + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div>' + (res.length > cut ? '<div class="eyebrow" style="padding:4px 0">More foods</div>' : '') : '') + res.slice(cut).map((f, i) => foodRow(f, i + cut)).join('') +
+    (!res.length && !rh.length && foodDb.state === 'ready' ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : '');
 }
 const mealSeg = o => '<div class="seg" aria-label="Meal">' + MEALS.map(m => '<button type="button" data-a="ov-meal" data-v="' + m[0] + '" class="' + (o.meal === m[0] ? 'on' : '') + '" aria-pressed="' + (o.meal === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
 ACT['ov-meal'] = el => { state.ov.meal = el.dataset.v; renderOv(); };
 OV.food = {
   html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Add food">' + ovHead('Add food', rel(o.date)) + (snapOk() ? '<div class="row" id="foodSnap">' + snapButton() + '</div>' : '') + mealSeg(o) +
-    '<input type="search" id="foodQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search: banana, chicken breast, pizza" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search foods">' +
-    '<div class="row" id="foodTools"><button type="button" class="small" id="foodRests" data-a="rests-open">Restaurants</button><button type="button" class="small" data-a="food-quick">Quick add calories</button>' + fileButton('scan', 'Scan barcode', true) +
+    '<div class="row" style="flex-wrap:nowrap"><input type="search" id="foodQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search: banana, chicken breast, pizza" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search foods" style="flex:1;min-width:0"><button type="button" class="small" id="foodRests" data-a="rests-open" style="flex:none;min-height:40px">Restaurants</button></div>' +
+    '<div class="row" id="foodTools"><button type="button" class="small" data-a="food-quick">Quick add calories</button>' + fileButton('scan', 'Scan barcode', true) +
       (caps.sample ? '<button type="button" class="small" data-a="describe-open">Describe it</button>' : '') + '<button type="button" class="small" data-a="food-custom">Create a food</button></div>' +
     '<div id="foodRes" class="results" aria-live="polite"></div></div>',
   after: o => { const loaded = loadFoods(); loadRests().then(() => { if (state.ov && state.ov.type === 'food' && String(state.ov.q || '').trim()) fillFoodResults(); }); fillFoodResults(); const q = $('#foodQ'); if (q && !o.keepBlur) q.focus({ preventScroll: true }); loaded.then(() => { if (state.ov && state.ov.type === 'food') fillFoodResults(); }); } // start the load first, so the hint says it is loading

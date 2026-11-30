@@ -95,7 +95,10 @@ function onLogInput(e) {
 // a set logged for today starts the rest timer: on change (leaving the field), never on each keystroke
 function onLogChange(e) {
   const el = e.target; if (!el.dataset || el.dataset.field !== 'rep' || el.value === '' || state.selDate !== todayIso() || !EX[el.dataset.ex]) return;
-  restStart(restFor(el.dataset.ex), EX[el.dataset.ex].name);
+  // The bar takes room at the foot of the sheet, which moves what is under a finger. A field is usually left by a tap on
+  // something else, so the bar waits until that tap has landed.
+  const key = el.dataset.ex, date = state.selDate;
+  setTimeout(() => { if (liftOpen() && state.selDate === date && date === todayIso()) restStart(restFor(key), EX[key].name); }, 260);
 }
 [main, ovRoot].forEach(r => { r.addEventListener('input', onLogInput); r.addEventListener('change', onLogChange); });
 // One-tap fills for an exercise. Both write only into fields that are still empty, in the draft and on screen, without a re-render.
@@ -155,6 +158,7 @@ function onOvInput(e) {
   if (o.type === 'food' && key === 'q') { if (typed) { clearTimeout(foodT); foodT = setTimeout(fillFoodResults, 90); } }
   else if (o.type === 'health') { if (typed) refreshHealthPreview(); }
   else if (o.type === 'rests' && key === 'q') { if (typed) fillRests(); }
+  else if (o.type === 'sleep' && (key === 'bed' || key === 'wake')) sleepTyped(key, el.value);
   else if (o.type === 'restitem') { if (key === 'vi' || key === 'qty' && !typed) renderOv(); else refreshRestItem(); }
   else if (o.type === 'restadd' && key === 'to') renderOv();
   else if (o.type === 'fooditem') refreshFoodItem(); // patches the label and button text in place

@@ -1,0 +1,2996 @@
+{
+ "id": "jerseymikes",
+ "name": "Jersey Mike's",
+ "source": "https://assets.ctfassets.net/lkal9b5unnor/4yCqomJo5gMpiUqaIrrqaD/65d392fba3b86d012e94644712de9774/Jersey_Mikes_Master_Menu_Label_Report_V2_final.pdf",
+ "sources": [
+  "https://assets.ctfassets.net/lkal9b5unnor/4yCqomJo5gMpiUqaIrrqaD/65d392fba3b86d012e94644712de9774/Jersey_Mikes_Master_Menu_Label_Report_V2_final.pdf",
+  "https://www.jerseymikes.com/menu/nutrition"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "PDF prints no date; fetched November 2026 (PDF file metadata: created 2026-11-05)",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Cold Subs",
+   "items": [
+    {
+     "n": "#1 BLT",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 480,
+       "p": 19,
+       "c": 43,
+       "f": 27,
+       "na": 1060
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 480,
+       "p": 19,
+       "c": 43,
+       "f": 27,
+       "na": 1050
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 500,
+       "p": 20,
+       "c": 43,
+       "f": 28,
+       "na": 1110
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 790,
+       "p": 29,
+       "c": 64,
+       "f": 48,
+       "na": 1630
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 790,
+       "p": 29,
+       "c": 65,
+       "f": 48,
+       "na": 1620
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 820,
+       "p": 31,
+       "c": 65,
+       "f": 50,
+       "na": 1710
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 710,
+       "p": 23,
+       "c": 45,
+       "f": 52,
+       "na": 1380
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 480,
+       "p": 17,
+       "c": 6,
+       "f": 45,
+       "na": 940
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 770,
+       "p": 25,
+       "c": 54,
+       "f": 53,
+       "na": 1510
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 790,
+       "p": 24,
+       "c": 55,
+       "f": 54,
+       "na": 1400
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 770,
+       "p": 25,
+       "c": 53,
+       "f": 53,
+       "na": 1580
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 780,
+       "p": 26,
+       "c": 53,
+       "f": 54,
+       "na": 1560
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1570,
+       "p": 57,
+       "c": 127,
+       "f": 95,
+       "na": 3260
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1570,
+       "p": 57,
+       "c": 128,
+       "f": 96,
+       "na": 3230
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1630,
+       "p": 61,
+       "c": 129,
+       "f": 100,
+       "na": 3420
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1420,
+       "p": 45,
+       "c": 89,
+       "f": 104,
+       "na": 2760
+      }
+     ]
+    },
+    {
+     "n": "#2 Jersey Shore's Favorite",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 480,
+       "p": 22,
+       "c": 45,
+       "f": 24,
+       "na": 1120
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 680,
+       "p": 30,
+       "c": 84,
+       "f": 26,
+       "na": 1550
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 500,
+       "p": 23,
+       "c": 45,
+       "f": 25,
+       "na": 1170
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 820,
+       "p": 39,
+       "c": 68,
+       "f": 44,
+       "na": 1990
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 820,
+       "p": 39,
+       "c": 68,
+       "f": 44,
+       "na": 1970
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 850,
+       "p": 41,
+       "c": 69,
+       "f": 46,
+       "na": 2070
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 750,
+       "p": 33,
+       "c": 49,
+       "f": 48,
+       "na": 1740
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 510,
+       "p": 27,
+       "c": 9,
+       "f": 41,
+       "na": 1290
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 800,
+       "p": 35,
+       "c": 57,
+       "f": 49,
+       "na": 1860
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 820,
+       "p": 34,
+       "c": 58,
+       "f": 50,
+       "na": 1750
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 800,
+       "p": 35,
+       "c": 56,
+       "f": 49,
+       "na": 1930
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 810,
+       "p": 36,
+       "c": 56,
+       "f": 50,
+       "na": 1910
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1550,
+       "p": 68,
+       "c": 133,
+       "f": 84,
+       "na": 3510
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1550,
+       "p": 68,
+       "c": 133,
+       "f": 84,
+       "na": 3480
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1610,
+       "p": 72,
+       "c": 135,
+       "f": 88,
+       "na": 3670
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1400,
+       "p": 56,
+       "c": 94,
+       "f": 92,
+       "na": 3010
+      }
+     ]
+    },
+    {
+     "n": "#3 Ham and Provolone",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 480,
+       "p": 23,
+       "c": 44,
+       "f": 24,
+       "na": 1160
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 480,
+       "p": 23,
+       "c": 45,
+       "f": 24,
+       "na": 1150
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 500,
+       "p": 24,
+       "c": 45,
+       "f": 26,
+       "na": 1210
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 820,
+       "p": 38,
+       "c": 67,
+       "f": 44,
+       "na": 1960
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 820,
+       "p": 38,
+       "c": 68,
+       "f": 44,
+       "na": 1940
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 850,
+       "p": 40,
+       "c": 68,
+       "f": 46,
+       "na": 2040
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 740,
+       "p": 33,
+       "c": 48,
+       "f": 48,
+       "na": 1710
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 510,
+       "p": 27,
+       "c": 9,
+       "f": 41,
+       "na": 1270
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 800,
+       "p": 35,
+       "c": 57,
+       "f": 49,
+       "na": 1840
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 820,
+       "p": 34,
+       "c": 58,
+       "f": 50,
+       "na": 1730
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 800,
+       "p": 35,
+       "c": 56,
+       "f": 49,
+       "na": 1910
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 810,
+       "p": 36,
+       "c": 56,
+       "f": 50,
+       "na": 1890
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1550,
+       "p": 68,
+       "c": 132,
+       "f": 84,
+       "na": 3530
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1550,
+       "p": 68,
+       "c": 132,
+       "f": 85,
+       "na": 3490
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1610,
+       "p": 72,
+       "c": 134,
+       "f": 88,
+       "na": 3690
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1400,
+       "p": 56,
+       "c": 93,
+       "f": 92,
+       "na": 3030
+      }
+     ]
+    },
+    {
+     "n": "#4 The Number Four",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 480,
+       "p": 22,
+       "c": 46,
+       "f": 23,
+       "na": 1110
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 480,
+       "p": 23,
+       "c": 46,
+       "f": 23,
+       "na": 1100
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 500,
+       "p": 24,
+       "c": 46,
+       "f": 25,
+       "na": 1160
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 800,
+       "p": 37,
+       "c": 69,
+       "f": 43,
+       "na": 1830
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 800,
+       "p": 37,
+       "c": 70,
+       "f": 43,
+       "na": 1810
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 830,
+       "p": 39,
+       "c": 70,
+       "f": 45,
+       "na": 1910
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 730,
+       "p": 31,
+       "c": 50,
+       "f": 47,
+       "na": 1580
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 490,
+       "p": 25,
+       "c": 11,
+       "f": 40,
+       "na": 1130
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 780,
+       "p": 33,
+       "c": 59,
+       "f": 48,
+       "na": 1700
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 800,
+       "p": 32,
+       "c": 60,
+       "f": 49,
+       "na": 1590
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 780,
+       "p": 33,
+       "c": 58,
+       "f": 48,
+       "na": 1770
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 790,
+       "p": 34,
+       "c": 58,
+       "f": 49,
+       "na": 1750
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1530,
+       "p": 65,
+       "c": 135,
+       "f": 81,
+       "na": 3290
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1520,
+       "p": 66,
+       "c": 136,
+       "f": 81,
+       "na": 3260
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1590,
+       "p": 69,
+       "c": 137,
+       "f": 85,
+       "na": 3460
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1380,
+       "p": 54,
+       "c": 97,
+       "f": 89,
+       "na": 2790
+      }
+     ]
+    },
+    {
+     "n": "#5 The Super Sub",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 510,
+       "p": 26,
+       "c": 46,
+       "f": 25,
+       "na": 1330
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 500,
+       "p": 26,
+       "c": 46,
+       "f": 25,
+       "na": 1320
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 530,
+       "p": 27,
+       "c": 46,
+       "f": 26,
+       "na": 1380
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 830,
+       "p": 41,
+       "c": 69,
+       "f": 44,
+       "na": 2100
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 830,
+       "p": 41,
+       "c": 70,
+       "f": 44,
+       "na": 2080
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 870,
+       "p": 43,
+       "c": 70,
+       "f": 46,
+       "na": 2180
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 760,
+       "p": 36,
+       "c": 50,
+       "f": 48,
+       "na": 1850
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 530,
+       "p": 30,
+       "c": 11,
+       "f": 41,
+       "na": 1400
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 820,
+       "p": 38,
+       "c": 59,
+       "f": 49,
+       "na": 1970
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 840,
+       "p": 37,
+       "c": 60,
+       "f": 50,
+       "na": 1860
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 820,
+       "p": 38,
+       "c": 58,
+       "f": 49,
+       "na": 2040
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 830,
+       "p": 39,
+       "c": 58,
+       "f": 50,
+       "na": 2020
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1580,
+       "p": 73,
+       "c": 135,
+       "f": 84,
+       "na": 3760
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1580,
+       "p": 74,
+       "c": 136,
+       "f": 84,
+       "na": 3730
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1640,
+       "p": 77,
+       "c": 137,
+       "f": 88,
+       "na": 3930
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1430,
+       "p": 62,
+       "c": 97,
+       "f": 92,
+       "na": 3260
+      }
+     ]
+    },
+    {
+     "n": "#6 Roast Beef and Provolone",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 560,
+       "p": 37,
+       "c": 43,
+       "f": 26,
+       "na": 880
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 560,
+       "p": 38,
+       "c": 44,
+       "f": 26,
+       "na": 870
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 580,
+       "p": 39,
+       "c": 44,
+       "f": 27,
+       "na": 930
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 910,
+       "p": 57,
+       "c": 65,
+       "f": 46,
+       "na": 1320
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 910,
+       "p": 57,
+       "c": 66,
+       "f": 46,
+       "na": 1310
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 940,
+       "p": 59,
+       "c": 66,
+       "f": 48,
+       "na": 1410
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 840,
+       "p": 51,
+       "c": 46,
+       "f": 50,
+       "na": 1070
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 600,
+       "p": 45,
+       "c": 7,
+       "f": 43,
+       "na": 630
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 890,
+       "p": 53,
+       "c": 55,
+       "f": 51,
+       "na": 1200
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 910,
+       "p": 52,
+       "c": 56,
+       "f": 52,
+       "na": 1090
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 890,
+       "p": 53,
+       "c": 54,
+       "f": 51,
+       "na": 1270
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 900,
+       "p": 54,
+       "c": 54,
+       "f": 52,
+       "na": 1250
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1780,
+       "p": 110,
+       "c": 128,
+       "f": 89,
+       "na": 2550
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1770,
+       "p": 111,
+       "c": 129,
+       "f": 90,
+       "na": 2520
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1840,
+       "p": 115,
+       "c": 130,
+       "f": 94,
+       "na": 2710
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1630,
+       "p": 99,
+       "c": 90,
+       "f": 97,
+       "na": 2050
+      }
+     ]
+    },
+    {
+     "n": "#7 Turkey and Provolone",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 480,
+       "p": 26,
+       "c": 44,
+       "f": 23,
+       "na": 1160
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 480,
+       "p": 26,
+       "c": 44,
+       "f": 23,
+       "na": 1150
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 500,
+       "p": 27,
+       "c": 44,
+       "f": 24,
+       "na": 1210
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 820,
+       "p": 45,
+       "c": 66,
+       "f": 41,
+       "na": 1980
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 820,
+       "p": 46,
+       "c": 66,
+       "f": 42,
+       "na": 1960
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 850,
+       "p": 48,
+       "c": 67,
+       "f": 43,
+       "na": 2060
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 740,
+       "p": 40,
+       "c": 47,
+       "f": 45,
+       "na": 1730
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 510,
+       "p": 34,
+       "c": 7,
+       "f": 38,
+       "na": 1280
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 800,
+       "p": 42,
+       "c": 55,
+       "f": 46,
+       "na": 1850
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 820,
+       "p": 41,
+       "c": 56,
+       "f": 47,
+       "na": 1740
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 800,
+       "p": 42,
+       "c": 54,
+       "f": 46,
+       "na": 1920
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 810,
+       "p": 43,
+       "c": 54,
+       "f": 47,
+       "na": 1900
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1550,
+       "p": 80,
+       "c": 129,
+       "f": 79,
+       "na": 3550
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1550,
+       "p": 80,
+       "c": 130,
+       "f": 80,
+       "na": 3510
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1610,
+       "p": 84,
+       "c": 131,
+       "f": 83,
+       "na": 3710
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1400,
+       "p": 68,
+       "c": 91,
+       "f": 87,
+       "na": 3050
+      }
+     ]
+    },
+    {
+     "n": "#8 Club Sub",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 670,
+       "p": 31,
+       "c": 45,
+       "f": 41,
+       "na": 1530
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 670,
+       "p": 31,
+       "c": 45,
+       "f": 41,
+       "na": 1520
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 690,
+       "p": 32,
+       "c": 45,
+       "f": 42,
+       "na": 1590
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 1160,
+       "p": 50,
+       "c": 68,
+       "f": 78,
+       "na": 2560
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 1160,
+       "p": 50,
+       "c": 68,
+       "f": 78,
+       "na": 2550
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 1190,
+       "p": 52,
+       "c": 69,
+       "f": 80,
+       "na": 2650
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 1090,
+       "p": 45,
+       "c": 49,
+       "f": 82,
+       "na": 2310
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 850,
+       "p": 39,
+       "c": 9,
+       "f": 75,
+       "na": 1870
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 1140,
+       "p": 47,
+       "c": 57,
+       "f": 83,
+       "na": 2440
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 1160,
+       "p": 46,
+       "c": 58,
+       "f": 84,
+       "na": 2330
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 1140,
+       "p": 47,
+       "c": 56,
+       "f": 83,
+       "na": 2510
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 1150,
+       "p": 48,
+       "c": 56,
+       "f": 84,
+       "na": 2490
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 2220,
+       "p": 87,
+       "c": 133,
+       "f": 151,
+       "na": 4550
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 2220,
+       "p": 88,
+       "c": 133,
+       "f": 151,
+       "na": 4510
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 2280,
+       "p": 92,
+       "c": 135,
+       "f": 155,
+       "na": 4710
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 2070,
+       "p": 76,
+       "c": 94,
+       "f": 159,
+       "na": 4050
+      }
+     ]
+    },
+    {
+     "n": "#9 Club Supreme",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 680,
+       "p": 36,
+       "c": 44,
+       "f": 41,
+       "na": 1190
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 680,
+       "p": 36,
+       "c": 44,
+       "f": 41,
+       "na": 1170
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 700,
+       "p": 37,
+       "c": 44,
+       "f": 42,
+       "na": 1240
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 1190,
+       "p": 59,
+       "c": 66,
+       "f": 77,
+       "na": 2050
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 1190,
+       "p": 60,
+       "c": 67,
+       "f": 77,
+       "na": 2030
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 1220,
+       "p": 61,
+       "c": 67,
+       "f": 79,
+       "na": 2130
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 1120,
+       "p": 54,
+       "c": 47,
+       "f": 81,
+       "na": 1800
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 880,
+       "p": 48,
+       "c": 8,
+       "f": 74,
+       "na": 1360
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 1170,
+       "p": 56,
+       "c": 56,
+       "f": 82,
+       "na": 1930
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 1190,
+       "p": 55,
+       "c": 57,
+       "f": 83,
+       "na": 1820
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 1170,
+       "p": 56,
+       "c": 55,
+       "f": 82,
+       "na": 2000
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 1180,
+       "p": 57,
+       "c": 55,
+       "f": 83,
+       "na": 1980
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 2270,
+       "p": 101,
+       "c": 130,
+       "f": 149,
+       "na": 3690
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 2260,
+       "p": 102,
+       "c": 131,
+       "f": 150,
+       "na": 3650
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 2330,
+       "p": 106,
+       "c": 132,
+       "f": 154,
+       "na": 3850
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 2120,
+       "p": 90,
+       "c": 92,
+       "f": 158,
+       "na": 3190
+      }
+     ]
+    },
+    {
+     "n": "#10 Tuna Fish",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 630,
+       "p": 20,
+       "c": 44,
+       "f": 42,
+       "na": 850
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 630,
+       "p": 21,
+       "c": 44,
+       "f": 42,
+       "na": 840
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 650,
+       "p": 22,
+       "c": 45,
+       "f": 43,
+       "na": 910
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 1060,
+       "p": 33,
+       "c": 66,
+       "f": 75,
+       "na": 1350
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 1060,
+       "p": 33,
+       "c": 67,
+       "f": 75,
+       "na": 1330
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 1090,
+       "p": 35,
+       "c": 67,
+       "f": 77,
+       "na": 1430
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 990,
+       "p": 27,
+       "c": 47,
+       "f": 79,
+       "na": 1100
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 750,
+       "p": 21,
+       "c": 8,
+       "f": 72,
+       "na": 650
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 1040,
+       "p": 29,
+       "c": 56,
+       "f": 80,
+       "na": 1220
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 1060,
+       "p": 28,
+       "c": 57,
+       "f": 81,
+       "na": 1110
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 1040,
+       "p": 29,
+       "c": 55,
+       "f": 80,
+       "na": 1290
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 1050,
+       "p": 30,
+       "c": 55,
+       "f": 81,
+       "na": 1270
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 2030,
+       "p": 62,
+       "c": 131,
+       "f": 141,
+       "na": 2590
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 2030,
+       "p": 63,
+       "c": 131,
+       "f": 142,
+       "na": 2550
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 2090,
+       "p": 66,
+       "c": 133,
+       "f": 146,
+       "na": 2750
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1880,
+       "p": 51,
+       "c": 92,
+       "f": 150,
+       "na": 2090
+      }
+     ]
+    },
+    {
+     "n": "#11 Stickball Special",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 510,
+       "p": 22,
+       "c": 44,
+       "f": 27,
+       "na": 1170
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 510,
+       "p": 22,
+       "c": 45,
+       "f": 27,
+       "na": 1160
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 530,
+       "p": 23,
+       "c": 45,
+       "f": 28,
+       "na": 1220
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 890,
+       "p": 39,
+       "c": 68,
+       "f": 51,
+       "na": 2170
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 890,
+       "p": 40,
+       "c": 68,
+       "f": 51,
+       "na": 2150
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 920,
+       "p": 42,
+       "c": 69,
+       "f": 53,
+       "na": 2250
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 810,
+       "p": 34,
+       "c": 49,
+       "f": 55,
+       "na": 1920
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 580,
+       "p": 28,
+       "c": 9,
+       "f": 48,
+       "na": 1480
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 870,
+       "p": 36,
+       "c": 57,
+       "f": 56,
+       "na": 2050
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 890,
+       "p": 35,
+       "c": 58,
+       "f": 57,
+       "na": 1940
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 870,
+       "p": 36,
+       "c": 56,
+       "f": 56,
+       "na": 2120
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 880,
+       "p": 37,
+       "c": 56,
+       "f": 57,
+       "na": 2100
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1670,
+       "p": 69,
+       "c": 132,
+       "f": 96,
+       "na": 3850
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1660,
+       "p": 70,
+       "c": 133,
+       "f": 96,
+       "na": 3810
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1730,
+       "p": 73,
+       "c": 134,
+       "f": 100,
+       "na": 4010
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1520,
+       "p": 58,
+       "c": 94,
+       "f": 104,
+       "na": 3350
+      }
+     ]
+    },
+    {
+     "n": "#12 Cancro Special",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 560,
+       "p": 33,
+       "c": 44,
+       "f": 28,
+       "na": 920
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 560,
+       "p": 33,
+       "c": 44,
+       "f": 28,
+       "na": 910
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 580,
+       "p": 34,
+       "c": 44,
+       "f": 29,
+       "na": 970
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 970,
+       "p": 59,
+       "c": 66,
+       "f": 51,
+       "na": 1510
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 970,
+       "p": 59,
+       "c": 66,
+       "f": 51,
+       "na": 1490
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 1000,
+       "p": 61,
+       "c": 67,
+       "f": 53,
+       "na": 1590
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 890,
+       "p": 53,
+       "c": 47,
+       "f": 55,
+       "na": 1250
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 660,
+       "p": 47,
+       "c": 7,
+       "f": 48,
+       "na": 810
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 950,
+       "p": 55,
+       "c": 55,
+       "f": 56,
+       "na": 1380
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 970,
+       "p": 54,
+       "c": 56,
+       "f": 57,
+       "na": 1270
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 950,
+       "p": 55,
+       "c": 54,
+       "f": 56,
+       "na": 1450
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 960,
+       "p": 56,
+       "c": 54,
+       "f": 57,
+       "na": 1430
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1810,
+       "p": 102,
+       "c": 129,
+       "f": 96,
+       "na": 2790
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1800,
+       "p": 103,
+       "c": 130,
+       "f": 96,
+       "na": 2760
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1870,
+       "p": 107,
+       "c": 131,
+       "f": 100,
+       "na": 2950
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1660,
+       "p": 91,
+       "c": 91,
+       "f": 104,
+       "na": 2290
+      }
+     ]
+    },
+    {
+     "n": "#13 The Original Italian",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 570,
+       "p": 29,
+       "c": 46,
+       "f": 31,
+       "na": 1590
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 570,
+       "p": 29,
+       "c": 47,
+       "f": 31,
+       "na": 1580
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 590,
+       "p": 30,
+       "c": 47,
+       "f": 32,
+       "na": 1640
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 950,
+       "p": 46,
+       "c": 70,
+       "f": 54,
+       "na": 2550
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 950,
+       "p": 47,
+       "c": 71,
+       "f": 55,
+       "na": 2530
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 980,
+       "p": 49,
+       "c": 71,
+       "f": 57,
+       "na": 2630
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 880,
+       "p": 41,
+       "c": 51,
+       "f": 59,
+       "na": 2300
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 640,
+       "p": 35,
+       "c": 12,
+       "f": 52,
+       "na": 1850
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 930,
+       "p": 43,
+       "c": 60,
+       "f": 60,
+       "na": 2420
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 950,
+       "p": 42,
+       "c": 61,
+       "f": 61,
+       "na": 2310
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 930,
+       "p": 43,
+       "c": 59,
+       "f": 60,
+       "na": 2490
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 940,
+       "p": 44,
+       "c": 59,
+       "f": 61,
+       "na": 2470
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1810,
+       "p": 83,
+       "c": 137,
+       "f": 104,
+       "na": 4640
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1810,
+       "p": 83,
+       "c": 138,
+       "f": 104,
+       "na": 4610
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1870,
+       "p": 87,
+       "c": 139,
+       "f": 108,
+       "na": 4800
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1660,
+       "p": 72,
+       "c": 99,
+       "f": 112,
+       "na": 4140
+      }
+     ]
+    },
+    {
+     "n": "#14 The Veggie",
+     "v": [
+      {
+       "s": "Mini, White Sub",
+       "k": 570,
+       "p": 24,
+       "c": 45,
+       "f": 33,
+       "na": 840
+      },
+      {
+       "s": "Mini, Wheat Sub",
+       "k": 570,
+       "p": 25,
+       "c": 45,
+       "f": 33,
+       "na": 820
+      },
+      {
+       "s": "Mini, Rosemary Parmesan",
+       "k": 590,
+       "p": 26,
+       "c": 45,
+       "f": 34,
+       "na": 890
+      },
+      {
+       "s": "Regular, White Sub",
+       "k": 950,
+       "p": 39,
+       "c": 68,
+       "f": 59,
+       "na": 1310
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 950,
+       "p": 40,
+       "c": 68,
+       "f": 59,
+       "na": 1290
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 980,
+       "p": 42,
+       "c": 69,
+       "f": 61,
+       "na": 1390
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 880,
+       "p": 34,
+       "c": 49,
+       "f": 63,
+       "na": 1060
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 640,
+       "p": 28,
+       "c": 9,
+       "f": 56,
+       "na": 620
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 930,
+       "p": 36,
+       "c": 57,
+       "f": 64,
+       "na": 1190
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 950,
+       "p": 35,
+       "c": 58,
+       "f": 65,
+       "na": 1080
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 930,
+       "p": 36,
+       "c": 56,
+       "f": 64,
+       "na": 1260
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 940,
+       "p": 37,
+       "c": 56,
+       "f": 65,
+       "na": 1240
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1900,
+       "p": 78,
+       "c": 134,
+       "f": 117,
+       "na": 2620
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1890,
+       "p": 79,
+       "c": 135,
+       "f": 117,
+       "na": 2580
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1960,
+       "p": 83,
+       "c": 136,
+       "f": 121,
+       "na": 2780
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1750,
+       "p": 67,
+       "c": 96,
+       "f": 125,
+       "na": 2120
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hot Subs",
+   "items": [
+    {
+     "n": "#16 Chicken Philly",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 680,
+       "p": 48,
+       "c": 73,
+       "f": 22,
+       "na": 2190
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 680,
+       "p": 49,
+       "c": 73,
+       "f": 22,
+       "na": 2170
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 710,
+       "p": 51,
+       "c": 74,
+       "f": 24,
+       "na": 2270
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 610,
+       "p": 43,
+       "c": 54,
+       "f": 26,
+       "na": 1940
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 380,
+       "p": 37,
+       "c": 14,
+       "f": 19,
+       "na": 1490
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 670,
+       "p": 45,
+       "c": 62,
+       "f": 27,
+       "na": 2060
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 690,
+       "p": 44,
+       "c": 63,
+       "f": 28,
+       "na": 1950
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 670,
+       "p": 45,
+       "c": 61,
+       "f": 27,
+       "na": 2130
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 680,
+       "p": 46,
+       "c": 61,
+       "f": 28,
+       "na": 2110
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1370,
+       "p": 97,
+       "c": 146,
+       "f": 43,
+       "na": 4380
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1370,
+       "p": 97,
+       "c": 147,
+       "f": 44,
+       "na": 4340
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1430,
+       "p": 101,
+       "c": 148,
+       "f": 48,
+       "na": 4540
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1220,
+       "p": 85,
+       "c": 108,
+       "f": 51,
+       "na": 3880
+      }
+     ]
+    },
+    {
+     "n": "#17 Steak Philly",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 750,
+       "p": 46,
+       "c": 74,
+       "f": 30,
+       "na": 2160
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 750,
+       "p": 46,
+       "c": 74,
+       "f": 30,
+       "na": 2150
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 780,
+       "p": 48,
+       "c": 75,
+       "f": 32,
+       "na": 2250
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 670,
+       "p": 40,
+       "c": 55,
+       "f": 34,
+       "na": 1910
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 440,
+       "p": 34,
+       "c": 15,
+       "f": 27,
+       "na": 1470
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 730,
+       "p": 42,
+       "c": 63,
+       "f": 35,
+       "na": 2040
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 750,
+       "p": 41,
+       "c": 64,
+       "f": 36,
+       "na": 1930
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 730,
+       "p": 42,
+       "c": 62,
+       "f": 35,
+       "na": 2110
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 740,
+       "p": 43,
+       "c": 62,
+       "f": 36,
+       "na": 2090
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1500,
+       "p": 92,
+       "c": 148,
+       "f": 61,
+       "na": 4330
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1490,
+       "p": 92,
+       "c": 149,
+       "f": 61,
+       "na": 4290
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1560,
+       "p": 96,
+       "c": 150,
+       "f": 65,
+       "na": 4490
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1350,
+       "p": 81,
+       "c": 110,
+       "f": 69,
+       "na": 3830
+      }
+     ]
+    },
+    {
+     "n": "#26 Chicken Bacon Ranch Cheesesteak",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 920,
+       "p": 55,
+       "c": 71,
+       "f": 47,
+       "na": 2490
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 920,
+       "p": 55,
+       "c": 72,
+       "f": 47,
+       "na": 2470
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 950,
+       "p": 57,
+       "c": 72,
+       "f": 49,
+       "na": 2570
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 850,
+       "p": 49,
+       "c": 52,
+       "f": 51,
+       "na": 2230
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 620,
+       "p": 43,
+       "c": 13,
+       "f": 44,
+       "na": 1790
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 910,
+       "p": 51,
+       "c": 61,
+       "f": 52,
+       "na": 2360
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 930,
+       "p": 50,
+       "c": 62,
+       "f": 53,
+       "na": 2250
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 910,
+       "p": 51,
+       "c": 60,
+       "f": 52,
+       "na": 2430
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 920,
+       "p": 52,
+       "c": 60,
+       "f": 53,
+       "na": 2410
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1840,
+       "p": 110,
+       "c": 142,
+       "f": 94,
+       "na": 4970
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1840,
+       "p": 110,
+       "c": 143,
+       "f": 94,
+       "na": 4930
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1910,
+       "p": 114,
+       "c": 144,
+       "f": 98,
+       "na": 5130
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1700,
+       "p": 99,
+       "c": 104,
+       "f": 102,
+       "na": 4470
+      }
+     ]
+    },
+    {
+     "n": "#31 California Chicken Cheesesteak",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 930,
+       "p": 49,
+       "c": 70,
+       "f": 51,
+       "na": 2150
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 930,
+       "p": 49,
+       "c": 70,
+       "f": 51,
+       "na": 2130
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 960,
+       "p": 51,
+       "c": 71,
+       "f": 53,
+       "na": 2230
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 860,
+       "p": 44,
+       "c": 51,
+       "f": 55,
+       "na": 1900
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 620,
+       "p": 38,
+       "c": 11,
+       "f": 48,
+       "na": 1450
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 910,
+       "p": 46,
+       "c": 59,
+       "f": 56,
+       "na": 2020
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 930,
+       "p": 45,
+       "c": 60,
+       "f": 57,
+       "na": 1910
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 910,
+       "p": 46,
+       "c": 58,
+       "f": 56,
+       "na": 2090
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 920,
+       "p": 47,
+       "c": 58,
+       "f": 57,
+       "na": 2070
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1860,
+       "p": 98,
+       "c": 139,
+       "f": 102,
+       "na": 4300
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1860,
+       "p": 99,
+       "c": 140,
+       "f": 102,
+       "na": 4260
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1920,
+       "p": 103,
+       "c": 141,
+       "f": 106,
+       "na": 4460
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1710,
+       "p": 87,
+       "c": 101,
+       "f": 110,
+       "na": 3790
+      }
+     ]
+    },
+    {
+     "n": "#42 Chipotle Chicken Philly",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 970,
+       "p": 49,
+       "c": 75,
+       "f": 53,
+       "na": 2550
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 970,
+       "p": 49,
+       "c": 75,
+       "f": 54,
+       "na": 2530
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 1000,
+       "p": 51,
+       "c": 76,
+       "f": 55,
+       "na": 2630
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 900,
+       "p": 43,
+       "c": 55,
+       "f": 57,
+       "na": 2300
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 660,
+       "p": 37,
+       "c": 16,
+       "f": 50,
+       "na": 1850
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 950,
+       "p": 45,
+       "c": 64,
+       "f": 58,
+       "na": 2420
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 970,
+       "p": 44,
+       "c": 65,
+       "f": 59,
+       "na": 2310
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 950,
+       "p": 45,
+       "c": 63,
+       "f": 58,
+       "na": 2490
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 960,
+       "p": 46,
+       "c": 63,
+       "f": 59,
+       "na": 2470
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1950,
+       "p": 98,
+       "c": 149,
+       "f": 107,
+       "na": 5090
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1940,
+       "p": 98,
+       "c": 150,
+       "f": 107,
+       "na": 5060
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 2010,
+       "p": 102,
+       "c": 151,
+       "f": 111,
+       "na": 5260
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1800,
+       "p": 86,
+       "c": 111,
+       "f": 115,
+       "na": 4590
+      }
+     ]
+    },
+    {
+     "n": "#43 Chipotle Steak Philly",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 1040,
+       "p": 46,
+       "c": 76,
+       "f": 62,
+       "na": 2520
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 1040,
+       "p": 47,
+       "c": 76,
+       "f": 62,
+       "na": 2510
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 1070,
+       "p": 49,
+       "c": 77,
+       "f": 64,
+       "na": 2600
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 960,
+       "p": 41,
+       "c": 57,
+       "f": 66,
+       "na": 2270
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 730,
+       "p": 35,
+       "c": 17,
+       "f": 59,
+       "na": 1830
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 1020,
+       "p": 43,
+       "c": 65,
+       "f": 67,
+       "na": 2400
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 1040,
+       "p": 42,
+       "c": 66,
+       "f": 68,
+       "na": 2290
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 1020,
+       "p": 43,
+       "c": 64,
+       "f": 67,
+       "na": 2470
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 1030,
+       "p": 44,
+       "c": 64,
+       "f": 68,
+       "na": 2450
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 2080,
+       "p": 93,
+       "c": 151,
+       "f": 124,
+       "na": 5050
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 2070,
+       "p": 93,
+       "c": 152,
+       "f": 124,
+       "na": 5010
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 2140,
+       "p": 97,
+       "c": 153,
+       "f": 128,
+       "na": 5210
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1930,
+       "p": 82,
+       "c": 113,
+       "f": 132,
+       "na": 4550
+      }
+     ]
+    },
+    {
+     "n": "#44 Buffalo Chicken Cheesesteak",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 890,
+       "p": 50,
+       "c": 73,
+       "f": 44,
+       "na": 3590
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 890,
+       "p": 51,
+       "c": 73,
+       "f": 45,
+       "na": 3570
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 930,
+       "p": 52,
+       "c": 74,
+       "f": 47,
+       "na": 3670
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 820,
+       "p": 45,
+       "c": 54,
+       "f": 49,
+       "na": 3340
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 590,
+       "p": 39,
+       "c": 14,
+       "f": 42,
+       "na": 2890
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 880,
+       "p": 47,
+       "c": 62,
+       "f": 50,
+       "na": 3460
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 900,
+       "p": 46,
+       "c": 63,
+       "f": 51,
+       "na": 3350
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 880,
+       "p": 47,
+       "c": 61,
+       "f": 50,
+       "na": 3530
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 890,
+       "p": 48,
+       "c": 61,
+       "f": 51,
+       "na": 3510
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1790,
+       "p": 100,
+       "c": 145,
+       "f": 89,
+       "na": 7180
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1780,
+       "p": 101,
+       "c": 146,
+       "f": 89,
+       "na": 7140
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1850,
+       "p": 105,
+       "c": 147,
+       "f": 93,
+       "na": 7340
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1640,
+       "p": 89,
+       "c": 107,
+       "f": 97,
+       "na": 6680
+      }
+     ]
+    },
+    {
+     "n": "#55 Chicken Big Kahuna",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 740,
+       "p": 51,
+       "c": 75,
+       "f": 26,
+       "na": 2590
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 740,
+       "p": 51,
+       "c": 75,
+       "f": 26,
+       "na": 2570
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 770,
+       "p": 53,
+       "c": 76,
+       "f": 28,
+       "na": 2670
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 670,
+       "p": 45,
+       "c": 56,
+       "f": 30,
+       "na": 2340
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 430,
+       "p": 39,
+       "c": 16,
+       "f": 23,
+       "na": 1890
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 720,
+       "p": 47,
+       "c": 64,
+       "f": 31,
+       "na": 2460
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 740,
+       "p": 46,
+       "c": 65,
+       "f": 32,
+       "na": 2350
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 720,
+       "p": 47,
+       "c": 63,
+       "f": 31,
+       "na": 2530
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 730,
+       "p": 48,
+       "c": 63,
+       "f": 32,
+       "na": 2510
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1480,
+       "p": 102,
+       "c": 149,
+       "f": 52,
+       "na": 5170
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1480,
+       "p": 103,
+       "c": 150,
+       "f": 52,
+       "na": 5140
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1540,
+       "p": 107,
+       "c": 151,
+       "f": 56,
+       "na": 5330
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1330,
+       "p": 91,
+       "c": 111,
+       "f": 60,
+       "na": 4670
+      }
+     ]
+    },
+    {
+     "n": "#56 Big Kahuna",
+     "v": [
+      {
+       "s": "Regular, White Sub",
+       "k": 800,
+       "p": 49,
+       "c": 76,
+       "f": 35,
+       "na": 2560
+      },
+      {
+       "s": "Regular, Wheat Sub",
+       "k": 800,
+       "p": 49,
+       "c": 76,
+       "f": 35,
+       "na": 2540
+      },
+      {
+       "s": "Regular, Rosemary Parmesan",
+       "k": 830,
+       "p": 51,
+       "c": 77,
+       "f": 37,
+       "na": 2640
+      },
+      {
+       "s": "Regular, Gluten Free",
+       "k": 730,
+       "p": 43,
+       "c": 57,
+       "f": 39,
+       "na": 2310
+      },
+      {
+       "s": "Regular, Sub in a Tub",
+       "k": 490,
+       "p": 37,
+       "c": 17,
+       "f": 32,
+       "na": 1870
+      },
+      {
+       "s": "Regular, White Wrap",
+       "k": 780,
+       "p": 45,
+       "c": 65,
+       "f": 40,
+       "na": 2440
+      },
+      {
+       "s": "Regular, Wheat Wrap",
+       "k": 800,
+       "p": 44,
+       "c": 66,
+       "f": 41,
+       "na": 2330
+      },
+      {
+       "s": "Regular, Spinach Wrap",
+       "k": 780,
+       "p": 45,
+       "c": 64,
+       "f": 40,
+       "na": 2510
+      },
+      {
+       "s": "Regular, Tomato Basil Wrap",
+       "k": 790,
+       "p": 46,
+       "c": 64,
+       "f": 41,
+       "na": 2490
+      },
+      {
+       "s": "Giant, White Sub",
+       "k": 1610,
+       "p": 97,
+       "c": 152,
+       "f": 69,
+       "na": 5130
+      },
+      {
+       "s": "Giant, Wheat Sub",
+       "k": 1600,
+       "p": 98,
+       "c": 152,
+       "f": 70,
+       "na": 5090
+      },
+      {
+       "s": "Giant, Rosemary Parmesan",
+       "k": 1670,
+       "p": 102,
+       "c": 153,
+       "f": 74,
+       "na": 5290
+      },
+      {
+       "s": "Giant, Gluten Free",
+       "k": 1460,
+       "p": 86,
+       "c": 113,
+       "f": 78,
+       "na": 4630
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "#1 Breakfast Sandwich (Pork Roll, Egg & Cheese)",
+     "k": 610,
+     "p": 30,
+     "c": 42,
+     "f": 36,
+     "na": 1560
+    },
+    {
+     "n": "#2 Breakfast Sandwich (Bacon, Egg & Cheese)",
+     "k": 480,
+     "p": 26,
+     "c": 41,
+     "f": 24,
+     "na": 1200
+    },
+    {
+     "n": "#3 Breakfast Sandwich (Sausage, Egg & Cheese)",
+     "k": 850,
+     "p": 33,
+     "c": 41,
+     "f": 60,
+     "na": 1600
+    },
+    {
+     "n": "#4 Breakfast Sandwich (Ham, Egg & Cheese)",
+     "k": 460,
+     "p": 31,
+     "c": 43,
+     "f": 19,
+     "na": 1490
+    },
+    {
+     "n": "#5 Breakfast Sandwich (Roast Beef, Egg & Cheese)",
+     "k": 510,
+     "p": 40,
+     "c": 41,
+     "f": 20,
+     "na": 1010
+    },
+    {
+     "n": "#6 Breakfast Sandwich (Egg & Cheese)",
+     "k": 390,
+     "p": 19,
+     "c": 41,
+     "f": 16,
+     "na": 830
+    }
+   ]
+  },
+  {
+   "name": "Kid's Meal",
+   "items": [
+    {
+     "n": "#3 Ham and Provolone",
+     "v": [
+      {
+       "s": "White Sub",
+       "k": 240,
+       "p": 14,
+       "c": 33,
+       "f": 6,
+       "na": 700
+      },
+      {
+       "s": "Wheat Sub",
+       "k": 240,
+       "p": 14,
+       "c": 33,
+       "f": 6,
+       "na": 700
+      }
+     ]
+    },
+    {
+     "n": "#7 Turkey and Provolone",
+     "v": [
+      {
+       "s": "White Sub",
+       "k": 240,
+       "p": 17,
+       "c": 33,
+       "f": 5,
+       "na": 740
+      },
+      {
+       "s": "Wheat Sub",
+       "k": 240,
+       "p": 17,
+       "c": 33,
+       "f": 5,
+       "na": 730
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Desserts",
+   "items": [
+    {
+     "n": "Chocolate Chunk Cookie",
+     "k": 280,
+     "p": 3,
+     "c": 37,
+     "f": 14,
+     "na": 220
+    },
+    {
+     "n": "Mini Chocolate Chunk Cookie",
+     "k": 70,
+     "p": 1,
+     "c": 9,
+     "f": 3,
+     "na": 50
+    },
+    {
+     "n": "Chocolate Chip Brownie",
+     "k": 500,
+     "p": 5,
+     "c": 62,
+     "f": 28,
+     "na": 180
+    }
+   ]
+  }
+ ]
+}

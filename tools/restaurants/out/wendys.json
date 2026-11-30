@@ -1,0 +1,895 @@
+{
+ "id": "wendys",
+ "name": "Wendy's",
+ "source": "https://order.wendys.com/us/en/national/menu",
+ "sources": [
+  "https://order.wendys.com/us/en/national/menu",
+  "https://api.app.prd.wendys.digital/web-client-gateway/NutritionServices/rest/nutritionalData"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "Undated live menu data; fetched November 2026",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Hamburgers",
+   "items": [
+    {
+     "n": "Dave's Single",
+     "k": 560,
+     "p": 31,
+     "c": 37,
+     "f": 34,
+     "na": 1170
+    },
+    {
+     "n": "Dave's Double",
+     "k": 810,
+     "p": 50,
+     "c": 37,
+     "f": 52,
+     "na": 1410
+    },
+    {
+     "n": "Dave's Triple",
+     "k": 1100,
+     "p": 72,
+     "c": 38,
+     "f": 74,
+     "na": 1830
+    },
+    {
+     "n": "Baconator",
+     "k": 890,
+     "p": 59,
+     "c": 36,
+     "f": 58,
+     "na": 1580
+    },
+    {
+     "n": "Son of Baconator",
+     "k": 590,
+     "p": 34,
+     "c": 35,
+     "f": 36,
+     "na": 1210
+    },
+    {
+     "n": "Big Bacon Classic",
+     "k": 600,
+     "p": 35,
+     "c": 36,
+     "f": 37,
+     "na": 1280
+    },
+    {
+     "n": "Jr. Hamburger",
+     "k": 230,
+     "p": 12,
+     "c": 24,
+     "f": 10,
+     "na": 430
+    },
+    {
+     "n": "Jr. Cheeseburger",
+     "k": 270,
+     "p": 14,
+     "c": 24,
+     "f": 13,
+     "na": 620
+    },
+    {
+     "n": "Jr. Bacon Cheeseburger",
+     "k": 350,
+     "p": 18,
+     "c": 24,
+     "f": 21,
+     "na": 650
+    },
+    {
+     "n": "Double Stack",
+     "k": 380,
+     "p": 23,
+     "c": 25,
+     "f": 21,
+     "na": 770
+    },
+    {
+     "n": "Bacon Double Stack",
+     "k": 420,
+     "p": 26,
+     "c": 25,
+     "f": 24,
+     "na": 880
+    }
+   ]
+  },
+  {
+   "name": "Chicken, Nuggets & More",
+   "items": [
+    {
+     "n": "Classic Chicken Sandwich",
+     "k": 550,
+     "p": 28,
+     "c": 55,
+     "f": 25,
+     "na": 1630
+    },
+    {
+     "n": "Spicy Chicken Sandwich",
+     "k": 560,
+     "p": 28,
+     "c": 55,
+     "f": 26,
+     "na": 1500
+    },
+    {
+     "n": "Crispy Chicken Sandwich",
+     "k": 340,
+     "p": 15,
+     "c": 32,
+     "f": 17,
+     "na": 650
+    },
+    {
+     "n": "Crispy Chicken BLT",
+     "k": 420,
+     "p": 20,
+     "c": 34,
+     "f": 23,
+     "na": 950
+    },
+    {
+     "n": "Asiago Ranch Club Sandwich, Classic",
+     "k": 670,
+     "p": 37,
+     "c": 55,
+     "f": 34,
+     "na": 1830
+    },
+    {
+     "n": "Grilled Chicken Wrap",
+     "k": 410,
+     "p": 27,
+     "c": 40,
+     "f": 16,
+     "na": 1100
+    },
+    {
+     "n": "Chicken Nuggets",
+     "v": [
+      {
+       "s": "4 pc",
+       "k": 170,
+       "p": 9,
+       "c": 9,
+       "f": 11,
+       "na": 360
+      },
+      {
+       "s": "6 pc",
+       "k": 260,
+       "p": 14,
+       "c": 13,
+       "f": 16,
+       "na": 540
+      },
+      {
+       "s": "10 pc",
+       "k": 430,
+       "p": 23,
+       "c": 22,
+       "f": 27,
+       "na": 900
+      }
+     ]
+    },
+    {
+     "n": "Spicy Chicken Nuggets",
+     "v": [
+      {
+       "s": "4 pc",
+       "k": 190,
+       "p": 10,
+       "c": 9,
+       "f": 12,
+       "na": 480
+      },
+      {
+       "s": "6 pc",
+       "k": 280,
+       "p": 15,
+       "c": 13,
+       "f": 18,
+       "na": 720
+      },
+      {
+       "s": "10 pc",
+       "k": 470,
+       "p": 26,
+       "c": 22,
+       "f": 31,
+       "na": 1190
+      }
+     ]
+    },
+    {
+     "n": "Tenders",
+     "v": [
+      {
+       "s": "3 pc",
+       "k": 420,
+       "p": 33,
+       "c": 22,
+       "f": 22,
+       "na": 1050
+      },
+      {
+       "s": "4 pc",
+       "k": 560,
+       "p": 44,
+       "c": 29,
+       "f": 30,
+       "na": 1390
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fresh-Made Salads",
+   "items": [
+    {
+     "n": "Apple Pecan Salad",
+     "serv": "1 salad with its default dressing packet",
+     "k": 510,
+     "p": 31,
+     "c": 43,
+     "f": 25,
+     "na": 1160
+    },
+    {
+     "n": "Cobb Salad",
+     "serv": "1 salad with its default dressing packet",
+     "k": 660,
+     "p": 38,
+     "c": 18,
+     "f": 49,
+     "na": 1180
+    },
+    {
+     "n": "Parmesan Caesar Salad",
+     "serv": "1 salad with its default dressing packet",
+     "k": 520,
+     "p": 34,
+     "c": 15,
+     "f": 36,
+     "na": 1240
+    },
+    {
+     "n": "Taco Salad",
+     "serv": "1 salad with its default dressing packet",
+     "k": 610,
+     "p": 28,
+     "c": 39,
+     "f": 39,
+     "na": 1510
+    }
+   ]
+  },
+  {
+   "name": "Fries & Sides",
+   "items": [
+    {
+     "n": "French Fries",
+     "v": [
+      {
+       "s": "Junior",
+       "k": 210,
+       "p": 3,
+       "c": 28,
+       "f": 9,
+       "na": 330
+      },
+      {
+       "s": "Small",
+       "k": 260,
+       "p": 4,
+       "c": 35,
+       "f": 12,
+       "na": 420
+      },
+      {
+       "s": "Medium",
+       "k": 350,
+       "p": 5,
+       "c": 47,
+       "f": 16,
+       "na": 550
+      },
+      {
+       "s": "Large",
+       "k": 470,
+       "p": 7,
+       "c": 63,
+       "f": 21,
+       "na": 740
+      }
+     ]
+    },
+    {
+     "n": "Baconator Fries",
+     "k": 450,
+     "p": 14,
+     "c": 42,
+     "f": 25,
+     "na": 1000
+    },
+    {
+     "n": "Chili Cheese Fries",
+     "k": 510,
+     "p": 18,
+     "c": 49,
+     "f": 27,
+     "na": 1260
+    },
+    {
+     "n": "Chili",
+     "v": [
+      {
+       "s": "Small",
+       "k": 280,
+       "p": 19,
+       "c": 24,
+       "f": 12,
+       "na": 1050
+      },
+      {
+       "s": "Large",
+       "k": 370,
+       "p": 25,
+       "c": 29,
+       "f": 17,
+       "na": 1390
+      }
+     ]
+    },
+    {
+     "n": "Plain Baked Potato",
+     "k": 270,
+     "p": 7,
+     "c": 61,
+     "f": 0,
+     "na": 40
+    },
+    {
+     "n": "Sour Cream and Chive Baked Potato",
+     "k": 300,
+     "p": 8,
+     "c": 63,
+     "f": 2.5,
+     "na": 55
+    },
+    {
+     "n": "Cheese Baked Potato",
+     "k": 440,
+     "p": 15,
+     "c": 65,
+     "f": 14,
+     "na": 700
+    },
+    {
+     "n": "Bacon Cheese Baked Potato",
+     "k": 420,
+     "p": 17,
+     "c": 64,
+     "f": 12,
+     "na": 570
+    },
+    {
+     "n": "Chili & Cheese Baked Potato",
+     "k": 490,
+     "p": 21,
+     "c": 70,
+     "f": 14,
+     "na": 830
+    },
+    {
+     "n": "Apple Bites",
+     "k": 35,
+     "p": 0,
+     "c": 8,
+     "f": 0,
+     "na": 0
+    }
+   ]
+  },
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "Breakfast Baconator",
+     "k": 630,
+     "p": 30,
+     "c": 36,
+     "f": 42,
+     "na": 1410
+    },
+    {
+     "n": "Homestyle French Toast Sticks",
+     "v": [
+      {
+       "s": "4 pc",
+       "k": 460,
+       "p": 10,
+       "c": 63,
+       "f": 18,
+       "na": 380
+      },
+      {
+       "s": "6 pc",
+       "k": 630,
+       "p": 16,
+       "c": 79,
+       "f": 27,
+       "na": 550
+      }
+     ]
+    },
+    {
+     "n": "Bacon, Egg & Cheese Biscuit",
+     "k": 420,
+     "p": 17,
+     "c": 34,
+     "f": 24,
+     "na": 1200
+    },
+    {
+     "n": "Sausage, Egg & Cheese Biscuit",
+     "k": 590,
+     "p": 21,
+     "c": 35,
+     "f": 41,
+     "na": 1350
+    },
+    {
+     "n": "Egg & Cheese Biscuit",
+     "k": 370,
+     "p": 13,
+     "c": 34,
+     "f": 21,
+     "na": 1030
+    },
+    {
+     "n": "Sausage Biscuit",
+     "k": 470,
+     "p": 12,
+     "c": 34,
+     "f": 31,
+     "na": 1020
+    },
+    {
+     "n": "Honey Buddy Chicken Biscuit",
+     "k": 490,
+     "p": 14,
+     "c": 48,
+     "f": 27,
+     "na": 1040
+    },
+    {
+     "n": "Honey Butter Biscuit",
+     "k": 330,
+     "p": 5,
+     "c": 39,
+     "f": 17,
+     "na": 740
+    },
+    {
+     "n": "Bacon, Egg & Swiss Croissant",
+     "k": 420,
+     "p": 18,
+     "c": 34,
+     "f": 23,
+     "na": 800
+    },
+    {
+     "n": "Sausage, Egg & Swiss Croissant",
+     "k": 590,
+     "p": 21,
+     "c": 35,
+     "f": 40,
+     "na": 960
+    },
+    {
+     "n": "Maple Bacon Chicken Croissant",
+     "k": 540,
+     "p": 19,
+     "c": 48,
+     "f": 30,
+     "na": 880
+    },
+    {
+     "n": "Breakfast Burrito, Bacon",
+     "k": 700,
+     "p": 32,
+     "c": 55,
+     "f": 39,
+     "na": 2140
+    },
+    {
+     "n": "Breakfast Burrito, Sausage",
+     "k": 820,
+     "p": 31,
+     "c": 55,
+     "f": 53,
+     "na": 2120
+    },
+    {
+     "n": "Seasoned Potatoes",
+     "v": [
+      {
+       "s": "Small",
+       "k": 280,
+       "p": 3,
+       "c": 39,
+       "f": 13,
+       "na": 600
+      },
+      {
+       "s": "Medium",
+       "k": 400,
+       "p": 5,
+       "c": 56,
+       "f": 18,
+       "na": 860
+      },
+      {
+       "s": "Large",
+       "k": 510,
+       "p": 6,
+       "c": 71,
+       "f": 23,
+       "na": 1090
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Frosty",
+   "items": [
+    {
+     "n": "Classic Chocolate Frosty",
+     "v": [
+      {
+       "s": "Junior",
+       "k": 190,
+       "p": 6,
+       "c": 31,
+       "f": 6,
+       "na": 115
+      },
+      {
+       "s": "Small",
+       "k": 310,
+       "p": 9,
+       "c": 49,
+       "f": 9,
+       "na": 180
+      },
+      {
+       "s": "Medium",
+       "k": 390,
+       "p": 12,
+       "c": 61,
+       "f": 12,
+       "na": 230
+      },
+      {
+       "s": "Large",
+       "k": 510,
+       "p": 15,
+       "c": 80,
+       "f": 15,
+       "na": 290
+      }
+     ]
+    },
+    {
+     "n": "Vanilla Frosty",
+     "v": [
+      {
+       "s": "Junior",
+       "k": 190,
+       "p": 6,
+       "c": 31,
+       "f": 6,
+       "na": 115
+      },
+      {
+       "s": "Small",
+       "k": 310,
+       "p": 9,
+       "c": 49,
+       "f": 9,
+       "na": 180
+      },
+      {
+       "s": "Medium",
+       "k": 390,
+       "p": 12,
+       "c": 62,
+       "f": 11,
+       "na": 230
+      },
+      {
+       "s": "Large",
+       "k": 510,
+       "p": 15,
+       "c": 81,
+       "f": 15,
+       "na": 300
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bakery",
+   "items": [
+    {
+     "n": "Chocolate Chunk Cookie",
+     "k": 330,
+     "p": 3,
+     "c": 43,
+     "f": 16,
+     "na": 210
+    }
+   ]
+  },
+  {
+   "name": "Beverages",
+   "items": [
+    {
+     "n": "Coca-Cola",
+     "v": [
+      {
+       "s": "Small",
+       "k": 180,
+       "p": 0,
+       "c": 48,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "Medium",
+       "k": 250,
+       "p": 0,
+       "c": 69,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "Large",
+       "k": 320,
+       "p": 0,
+       "c": 88,
+       "f": 0,
+       "na": 90
+      }
+     ]
+    },
+    {
+     "n": "Diet Coke",
+     "v": [
+      {
+       "s": "Small",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "Medium",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 85
+      },
+      {
+       "s": "Large",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 105
+      }
+     ]
+    },
+    {
+     "n": "Sprite",
+     "v": [
+      {
+       "s": "Small",
+       "k": 160,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 80
+      },
+      {
+       "s": "Medium",
+       "k": 240,
+       "p": 0,
+       "c": 63,
+       "f": 0,
+       "na": 120
+      },
+      {
+       "s": "Large",
+       "k": 300,
+       "p": 0,
+       "c": 80,
+       "f": 0,
+       "na": 150
+      }
+     ]
+    },
+    {
+     "n": "Dr Pepper",
+     "v": [
+      {
+       "s": "Small",
+       "k": 170,
+       "p": 0,
+       "c": 47,
+       "f": 0,
+       "na": 55
+      },
+      {
+       "s": "Medium",
+       "k": 250,
+       "p": 0,
+       "c": 68,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "Large",
+       "k": 310,
+       "p": 0,
+       "c": 86,
+       "f": 0,
+       "na": 95
+      }
+     ]
+    },
+    {
+     "n": "All-Natural Lemonade",
+     "v": [
+      {
+       "s": "Small",
+       "k": 190,
+       "p": 0,
+       "c": 48,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Medium",
+       "k": 280,
+       "p": 0,
+       "c": 72,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Large",
+       "k": 330,
+       "p": 0,
+       "c": 86,
+       "f": 0,
+       "na": 45
+      }
+     ]
+    },
+    {
+     "n": "Simply Orange Juice",
+     "k": 160,
+     "p": 3,
+     "c": 39,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Regular Hot Coffee",
+     "v": [
+      {
+       "s": "Small",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 5
+      },
+      {
+       "s": "Medium",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Large",
+       "k": 5,
+       "p": 1,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      }
+     ]
+    },
+    {
+     "n": "Cold Brew",
+     "v": [
+      {
+       "s": "Small",
+       "k": 20,
+       "p": 1,
+       "c": 4,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Medium",
+       "k": 25,
+       "p": 1,
+       "c": 5,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "s": "Large",
+       "k": 40,
+       "p": 2,
+       "c": 7,
+       "f": 0,
+       "na": 30
+      }
+     ]
+    },
+    {
+     "n": "Vanilla Cold Brew with Cream",
+     "v": [
+      {
+       "s": "Small",
+       "k": 120,
+       "p": 1,
+       "c": 17,
+       "f": 4,
+       "na": 40
+      },
+      {
+       "s": "Medium",
+       "k": 190,
+       "p": 1,
+       "c": 26,
+       "f": 8,
+       "na": 65
+      },
+      {
+       "s": "Large",
+       "k": 270,
+       "p": 1,
+       "c": 36,
+       "f": 12,
+       "na": 95
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

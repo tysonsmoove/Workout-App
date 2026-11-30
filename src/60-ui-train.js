@@ -1,7 +1,7 @@
 /* ---------- Train: shared pieces ---------- */
 function subnav() {
   const plan = P(me()).plan, a = (tab, label) => '<a href="#' + tab + '" class="' + (state.tab === tab ? 'on' : '') + '">' + label + '</a>';
-  return '<div class="subnav seg3" role="navigation" aria-label="Train sections">' + a('train', 'Log') + a('program', plan === 'program' ? 'Program' : 'Plan') + a('history', 'History') + '</div>';
+  return '<div class="subnav" role="navigation" aria-label="Train sections">' + a('train', 'Log') + a('program', plan === 'program' ? 'Program' : 'Plan') + a('history', 'History') + '</div>';
 }
 function dotClass(date, mode) {
   const pid = me();

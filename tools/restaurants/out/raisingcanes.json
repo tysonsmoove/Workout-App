@@ -1,0 +1,809 @@
+{
+ "id": "raisingcanes",
+ "name": "Raising Cane's",
+ "source": "https://www.raisingcanes.com/allergens/",
+ "sources": [
+  "https://www.raisingcanes.com/allergens/",
+  "https://raisingcanes.cdn.prismic.io/raisingcanes/IxTKraMRo_HyNWx2_Allergen%26NutritionalInformation_ALL_DIGITAL_8.26.pdf"
+ ],
+ "asOf": "2026-08",
+ "asOfNote": "PDF footer: \"AUGUST 2026 | Nutritional & Allergen Information (WEB)\"",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Individual Items",
+   "items": [
+    {
+     "n": "Chicken Finger",
+     "serv": "1.9 oz (55 g)",
+     "k": 130,
+     "p": 12,
+     "c": 5,
+     "f": 6,
+     "na": 230
+    },
+    {
+     "n": "Chicken Sandwich",
+     "serv": "10.5 oz (297 g)",
+     "k": 810,
+     "p": 45,
+     "c": 68,
+     "f": 40,
+     "na": 1650
+    },
+    {
+     "n": "Crinkle-Cut Fries",
+     "serv": "5.1 oz (144 g)",
+     "k": 420,
+     "p": 5,
+     "c": 53,
+     "f": 21,
+     "na": 320
+    },
+    {
+     "n": "Texas Toast",
+     "serv": "1.7 oz (47 g)",
+     "k": 150,
+     "p": 4,
+     "c": 23,
+     "f": 4.5,
+     "na": 300
+    },
+    {
+     "n": "Coleslaw",
+     "serv": "3.1 oz (87 g)",
+     "k": 90,
+     "p": 1,
+     "c": 10,
+     "f": 6,
+     "na": 310
+    },
+    {
+     "n": "Cane's Sauce",
+     "serv": "1.5 oz (43 g)",
+     "k": 190,
+     "p": 0,
+     "c": 6,
+     "f": 18,
+     "na": 570
+    }
+   ]
+  },
+  {
+   "name": "Combination Meals",
+   "items": [
+    {
+     "n": "3 Finger Combo",
+     "serv": "1 Combo",
+     "k": 1050,
+     "p": 46,
+     "c": 84,
+     "f": 58,
+     "na": 1820
+    },
+    {
+     "n": "Box Combo",
+     "serv": "1 Combo",
+     "k": 1270,
+     "p": 60,
+     "c": 99,
+     "f": 70,
+     "na": 2360
+    },
+    {
+     "n": "Caniac Combo",
+     "serv": "1 Combo",
+     "k": 1810,
+     "p": 87,
+     "c": 126,
+     "f": 106,
+     "na": 3480
+    },
+    {
+     "n": "Sandwich Combo",
+     "serv": "1 Combo",
+     "k": 1130,
+     "p": 50,
+     "c": 109,
+     "f": 56,
+     "na": 1890
+    },
+    {
+     "n": "Kid's Combo",
+     "serv": "1 Combo",
+     "k": 640,
+     "p": 28,
+     "c": 40,
+     "f": 41,
+     "na": 1190
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Sweet Tea",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 130,
+       "p": 0,
+       "c": 33,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 230,
+       "p": 0,
+       "c": 60,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 340,
+       "p": 0,
+       "c": 88,
+       "f": 0,
+       "na": 35
+      }
+     ]
+    },
+    {
+     "n": "Unsweet Tea",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 35
+      }
+     ]
+    },
+    {
+     "n": "Lemonade",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 160,
+       "p": 0,
+       "c": 41,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 290,
+       "p": 0,
+       "c": 76,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 420,
+       "p": 0,
+       "c": 111,
+       "f": 0,
+       "na": 35
+      }
+     ]
+    },
+    {
+     "n": "Half Sweet/Half Lemonade",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 37,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 260,
+       "p": 0,
+       "c": 68,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 380,
+       "p": 0,
+       "c": 99,
+       "f": 0,
+       "na": 35
+      }
+     ]
+    },
+    {
+     "n": "Half Unsweet/Half Lemonade",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 80,
+       "p": 0,
+       "c": 20,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 38,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 210,
+       "p": 0,
+       "c": 55,
+       "f": 0,
+       "na": 35
+      }
+     ]
+    },
+    {
+     "n": "Half Sweet/Half Unsweet",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 60,
+       "p": 0,
+       "c": 16,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 120,
+       "p": 0,
+       "c": 30,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 170,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 35
+      }
+     ]
+    },
+    {
+     "n": "Coca-Cola",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 42,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 280,
+       "p": 0,
+       "c": 77,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 410,
+       "p": 0,
+       "c": 111,
+       "f": 0,
+       "na": 105
+      }
+     ]
+    },
+    {
+     "n": "Coca-Cola Zero",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 110
+      }
+     ]
+    },
+    {
+     "n": "Diet Coke",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 135
+      }
+     ]
+    },
+    {
+     "n": "Sprite",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 38,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 260,
+       "p": 0,
+       "c": 70,
+       "f": 0,
+       "na": 130
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 380,
+       "p": 0,
+       "c": 101,
+       "f": 0,
+       "na": 190
+      }
+     ]
+    },
+    {
+     "n": "Dr Pepper",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 260,
+       "p": 0,
+       "c": 72,
+       "f": 0,
+       "na": 80
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 380,
+       "p": 0,
+       "c": 104,
+       "f": 0,
+       "na": 115
+      }
+     ]
+    },
+    {
+     "n": "Barq's Root Beer",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 42,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 280,
+       "p": 0,
+       "c": 77,
+       "f": 0,
+       "na": 130
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 410,
+       "p": 0,
+       "c": 112,
+       "f": 0,
+       "na": 190
+      }
+     ]
+    },
+    {
+     "n": "Fanta Orange",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 41,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 280,
+       "p": 0,
+       "c": 76,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 410,
+       "p": 0,
+       "c": 111,
+       "f": 0,
+       "na": 105
+      }
+     ]
+    },
+    {
+     "n": "Hi-C Flashin Fruit Punch",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 160,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 300,
+       "p": 0,
+       "c": 81,
+       "f": 0,
+       "na": 140
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 430,
+       "p": 0,
+       "c": 118,
+       "f": 0,
+       "na": 200
+      }
+     ]
+    },
+    {
+     "n": "Powerade Mtn Berry Blast",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 90,
+       "p": 0,
+       "c": 23,
+       "f": 0,
+       "na": 115
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 160,
+       "p": 0,
+       "c": 42,
+       "f": 0,
+       "na": 210
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 230,
+       "p": 0,
+       "c": 61,
+       "f": 0,
+       "na": 310
+      }
+     ]
+    },
+    {
+     "n": "Pepsi",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 41,
+       "f": 0,
+       "na": 30
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 280,
+       "p": 0,
+       "c": 76,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 410,
+       "p": 0,
+       "c": 110,
+       "f": 0,
+       "na": 85
+      }
+     ]
+    },
+    {
+     "n": "Pepsi Zero",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 65
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 115
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0.5,
+       "f": 0,
+       "na": 170
+      }
+     ]
+    },
+    {
+     "n": "Diet Pepsi",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 55
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 105
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 150
+      }
+     ]
+    },
+    {
+     "n": "Mountain Dew",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 170,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 310,
+       "p": 0,
+       "c": 81,
+       "f": 0,
+       "na": 95
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 450,
+       "p": 0,
+       "c": 117,
+       "f": 0,
+       "na": 140
+      }
+     ]
+    },
+    {
+     "n": "Starry",
+     "v": [
+      {
+       "s": "Kid's",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Regular",
+       "serv": "22 fl oz",
+       "k": 270,
+       "p": 0,
+       "c": 71,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "Large",
+       "serv": "32 fl oz",
+       "k": 390,
+       "p": 0,
+       "c": 104,
+       "f": 0,
+       "na": 90
+      }
+     ]
+    },
+    {
+     "n": "Milk 1% Box",
+     "serv": "8 fl oz",
+     "k": 110,
+     "p": 8,
+     "c": 13,
+     "f": 2.5,
+     "na": 130
+    },
+    {
+     "n": "Apple Juice Drink Pouch",
+     "serv": "6 fl oz",
+     "k": 35,
+     "p": 0,
+     "c": 9,
+     "f": 0,
+     "na": 10
+    }
+   ]
+  },
+  {
+   "name": "Condiments",
+   "items": [
+    {
+     "n": "Honey Mustard",
+     "serv": "1.7 oz (48 g)",
+     "k": 140,
+     "p": 0.5,
+     "c": 16,
+     "f": 8,
+     "na": 240
+    },
+    {
+     "n": "Ketchup (Dip N Squeeze Cup)",
+     "serv": "1 Pack (27 g)",
+     "k": 35,
+     "p": 0,
+     "c": 8,
+     "f": 0,
+     "na": 250
+    }
+   ]
+  }
+ ]
+}

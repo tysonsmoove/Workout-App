@@ -1,0 +1,1535 @@
+{
+ "id": "chickfila",
+ "name": "Chick-fil-A",
+ "source": "https://www.chick-fil-a.com/nutrition-allergens",
+ "sources": [
+  "https://www.chick-fil-a.com/nutrition-allergens"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "No date printed on the page; fetched 2026-11-30 (page metadata og:updated_time is 2026-10-08)",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "Chick-fil-A Chicken Biscuit",
+     "serv": "153 g",
+     "k": 460,
+     "p": 19,
+     "c": 45,
+     "f": 23,
+     "na": 1510
+    },
+    {
+     "n": "Spicy Chicken Biscuit",
+     "serv": "153 g",
+     "k": 450,
+     "p": 19,
+     "c": 44,
+     "f": 22,
+     "na": 1570
+    },
+    {
+     "n": "Chick-fil-A Chick-n-Minis",
+     "v": [
+      {
+       "s": "4 ct",
+       "serv": "127 g",
+       "k": 360,
+       "p": 20,
+       "c": 41,
+       "f": 13,
+       "na": 1060
+      },
+      {
+       "s": "10 ct",
+       "serv": "318 g",
+       "k": 910,
+       "p": 49,
+       "c": 103,
+       "f": 34,
+       "na": 2640
+      }
+     ]
+    },
+    {
+     "n": "Egg White Grill",
+     "serv": "172 g",
+     "k": 300,
+     "p": 27,
+     "c": 29,
+     "f": 8,
+     "na": 990
+    },
+    {
+     "n": "Bacon, Egg & Cheese Biscuit",
+     "serv": "145 g",
+     "k": 420,
+     "p": 15,
+     "c": 38,
+     "f": 23,
+     "na": 1220
+    },
+    {
+     "n": "Sausage, Egg & Cheese Biscuit",
+     "serv": "192 g",
+     "k": 620,
+     "p": 22,
+     "c": 38,
+     "f": 42,
+     "na": 1510
+    },
+    {
+     "n": "Chicken, Egg & Cheese Biscuit",
+     "serv": "211 g",
+     "k": 550,
+     "p": 27,
+     "c": 48,
+     "f": 28,
+     "na": 1870
+    },
+    {
+     "n": "Bacon, Egg & Cheese Muffin",
+     "serv": "126 g",
+     "k": 300,
+     "p": 16,
+     "c": 28,
+     "f": 13,
+     "na": 710
+    },
+    {
+     "n": "Sausage, Egg & Cheese Muffin",
+     "serv": "173 g",
+     "k": 490,
+     "p": 23,
+     "c": 29,
+     "f": 32,
+     "na": 1000
+    },
+    {
+     "n": "Chicken, Egg & Cheese Muffin",
+     "serv": "187 g",
+     "k": 410,
+     "p": 27,
+     "c": 36,
+     "f": 18,
+     "na": 1320
+    },
+    {
+     "n": "Hash Brown Scramble Burrito",
+     "v": [
+      {
+       "s": "Nuggets",
+       "serv": "304 g",
+       "k": 700,
+       "p": 34,
+       "c": 51,
+       "f": 40,
+       "na": 1770
+      },
+      {
+       "s": "Sausage",
+       "serv": "283 g",
+       "k": 720,
+       "p": 28,
+       "c": 46,
+       "f": 47,
+       "na": 1450
+      },
+      {
+       "s": "Grilled Filet",
+       "serv": "301 g",
+       "k": 650,
+       "p": 35,
+       "c": 46,
+       "f": 36,
+       "na": 1630
+      },
+      {
+       "s": "Spicy Chicken",
+       "serv": "322 g",
+       "k": 740,
+       "p": 37,
+       "c": 53,
+       "f": 42,
+       "na": 2020
+      },
+      {
+       "s": "Bacon",
+       "serv": "271 g",
+       "k": 680,
+       "p": 30,
+       "c": 46,
+       "f": 42,
+       "na": 1630
+      },
+      {
+       "s": "No Meat",
+       "serv": "251 g",
+       "k": 580,
+       "p": 22,
+       "c": 47,
+       "f": 34,
+       "na": 1200
+      }
+     ]
+    },
+    {
+     "n": "Hash Brown Scramble Bowl",
+     "v": [
+      {
+       "s": "Nuggets",
+       "serv": "233 g",
+       "k": 470,
+       "p": 29,
+       "c": 19,
+       "f": 30,
+       "na": 1350
+      },
+      {
+       "s": "Sausage",
+       "serv": "212 g",
+       "k": 480,
+       "p": 23,
+       "c": 15,
+       "f": 37,
+       "na": 1020
+      },
+      {
+       "s": "Grilled Filet",
+       "serv": "230 g",
+       "k": 410,
+       "p": 30,
+       "c": 15,
+       "f": 26,
+       "na": 1200
+      },
+      {
+       "s": "Spicy Chicken",
+       "serv": "251 g",
+       "k": 500,
+       "p": 32,
+       "c": 21,
+       "f": 32,
+       "na": 1590
+      },
+      {
+       "s": "Bacon",
+       "serv": "200 g",
+       "k": 450,
+       "p": 23,
+       "c": 15,
+       "f": 32,
+       "na": 1060
+      },
+      {
+       "s": "No Meat",
+       "serv": "180 g",
+       "k": 350,
+       "p": 17,
+       "c": 16,
+       "f": 24,
+       "na": 770
+      }
+     ]
+    },
+    {
+     "n": "Hash Browns",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "77 g",
+       "k": 270,
+       "p": 3,
+       "c": 23,
+       "f": 18,
+       "na": 440
+      },
+      {
+       "s": "Large",
+       "serv": "121 g",
+       "k": 420,
+       "p": 4,
+       "c": 35,
+       "f": 29,
+       "na": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Entrées",
+   "items": [
+    {
+     "n": "Chick-fil-A Chicken Sandwich",
+     "serv": "183 g",
+     "k": 420,
+     "p": 29,
+     "c": 41,
+     "f": 16,
+     "na": 1470
+    },
+    {
+     "n": "Chick-fil-A Deluxe Sandwich",
+     "v": [
+      {
+       "s": "American",
+       "serv": "247 g",
+       "k": 490,
+       "p": 32,
+       "c": 43,
+       "f": 21,
+       "na": 1710
+      },
+      {
+       "s": "Colby Jack",
+       "serv": "254 g",
+       "k": 510,
+       "p": 34,
+       "c": 43,
+       "f": 23,
+       "na": 1620
+      },
+      {
+       "s": "Pepper Jack",
+       "serv": "254 g",
+       "k": 510,
+       "p": 34,
+       "c": 43,
+       "f": 23,
+       "na": 1620
+      },
+      {
+       "s": "No Cheese",
+       "serv": "233 g",
+       "k": 430,
+       "p": 29,
+       "c": 42,
+       "f": 16,
+       "na": 1480
+      }
+     ]
+    },
+    {
+     "n": "Spicy Chicken Sandwich",
+     "serv": "188 g",
+     "k": 450,
+     "p": 28,
+     "c": 44,
+     "f": 18,
+     "na": 1740
+    },
+    {
+     "n": "Spicy Deluxe Sandwich",
+     "v": [
+      {
+       "s": "American",
+       "serv": "252 g",
+       "k": 510,
+       "p": 31,
+       "c": 47,
+       "f": 22,
+       "na": 1980
+      },
+      {
+       "s": "Colby Jack",
+       "serv": "259 g",
+       "k": 540,
+       "p": 33,
+       "c": 46,
+       "f": 24,
+       "na": 1890
+      },
+      {
+       "s": "Pepper Jack",
+       "serv": "259 g",
+       "k": 540,
+       "p": 34,
+       "c": 46,
+       "f": 24,
+       "na": 1890
+      },
+      {
+       "s": "No Cheese",
+       "serv": "238 g",
+       "k": 460,
+       "p": 28,
+       "c": 46,
+       "f": 18,
+       "na": 1740
+      }
+     ]
+    },
+    {
+     "n": "Grilled Chicken Sandwich",
+     "serv": "206 g",
+     "k": 390,
+     "p": 28,
+     "c": 45,
+     "f": 11,
+     "na": 765
+    },
+    {
+     "n": "Chick-fil-A Grilled Chicken Club Sandwich",
+     "v": [
+      {
+       "s": "American",
+       "serv": "230 g",
+       "k": 490,
+       "p": 34,
+       "c": 45,
+       "f": 19,
+       "na": 1145
+      },
+      {
+       "s": "Colby Jack",
+       "serv": "237 g",
+       "k": 520,
+       "p": 37,
+       "c": 45,
+       "f": 22,
+       "na": 1055
+      },
+      {
+       "s": "Pepper Jack",
+       "serv": "237 g",
+       "k": 520,
+       "p": 37,
+       "c": 45,
+       "f": 22,
+       "na": 1045
+      },
+      {
+       "s": "No Cheese",
+       "serv": "216 g",
+       "k": 440,
+       "p": 31,
+       "c": 45,
+       "f": 15,
+       "na": 905
+      }
+     ]
+    },
+    {
+     "n": "Chick-fil-A Nuggets",
+     "v": [
+      {
+       "s": "8 ct",
+       "serv": "113 g",
+       "k": 250,
+       "p": 27,
+       "c": 11,
+       "f": 11,
+       "na": 1210
+      },
+      {
+       "s": "12 ct",
+       "serv": "170 g",
+       "k": 380,
+       "p": 40,
+       "c": 16,
+       "f": 17,
+       "na": 1820
+      },
+      {
+       "s": "30 ct",
+       "serv": "425 g",
+       "k": 950,
+       "p": 100,
+       "c": 41,
+       "f": 43,
+       "na": 4550
+      },
+      {
+       "s": "5 ct (Kid's Meal)",
+       "serv": "71 g",
+       "k": 160,
+       "p": 17,
+       "c": 7,
+       "f": 7,
+       "na": 760
+      }
+     ]
+    },
+    {
+     "n": "Grilled Nuggets",
+     "v": [
+      {
+       "s": "8 ct",
+       "serv": "95 g",
+       "k": 130,
+       "p": 25,
+       "c": 1,
+       "f": 3,
+       "na": 440
+      },
+      {
+       "s": "12 ct",
+       "serv": "142 g",
+       "k": 200,
+       "p": 38,
+       "c": 2,
+       "f": 4.5,
+       "na": 660
+      },
+      {
+       "s": "30 ct",
+       "serv": "369 g",
+       "k": 510,
+       "p": 98,
+       "c": 4,
+       "f": 11,
+       "na": 1710
+      },
+      {
+       "s": "5 ct (Kid's Meal)",
+       "serv": "59 g",
+       "k": 80,
+       "p": 16,
+       "c": 1,
+       "f": 2,
+       "na": 270
+      }
+     ]
+    },
+    {
+     "n": "Chick-fil-A Chick-n-Strips",
+     "v": [
+      {
+       "s": "2 ct",
+       "serv": "91 g",
+       "k": 200,
+       "p": 19,
+       "c": 11,
+       "f": 9,
+       "na": 580
+      },
+      {
+       "s": "3 ct",
+       "serv": "136 g",
+       "k": 310,
+       "p": 29,
+       "c": 16,
+       "f": 14,
+       "na": 870
+      },
+      {
+       "s": "4 ct",
+       "serv": "181 g",
+       "k": 410,
+       "p": 39,
+       "c": 22,
+       "f": 19,
+       "na": 1150
+      }
+     ]
+    },
+    {
+     "n": "Chick-fil-A Cool Wrap",
+     "serv": "231 g",
+     "k": 660,
+     "p": 43,
+     "c": 32,
+     "f": 45,
+     "na": 1420
+    }
+   ]
+  },
+  {
+   "name": "Salads",
+   "items": [
+    {
+     "n": "Cobb Salad",
+     "v": [
+      {
+       "s": "Nuggets",
+       "serv": "411 g",
+       "k": 830,
+       "p": 41,
+       "c": 31,
+       "f": 60,
+       "na": 2180
+      },
+      {
+       "s": "Grilled Nuggets",
+       "serv": "378 g",
+       "k": 630,
+       "p": 39,
+       "c": 16,
+       "f": 45,
+       "na": 1330
+      },
+      {
+       "s": "Chick-n-Strips",
+       "serv": "420 g",
+       "k": 810,
+       "p": 43,
+       "c": 31,
+       "f": 56,
+       "na": 1750
+      },
+      {
+       "s": "Grilled Filet (Cold)",
+       "serv": "369 g",
+       "k": 610,
+       "p": 35,
+       "c": 16,
+       "f": 44,
+       "na": 1260
+      },
+      {
+       "s": "Grilled Filet (Warm)",
+       "serv": "368 g",
+       "k": 600,
+       "p": 35,
+       "c": 16,
+       "f": 44,
+       "na": 1260
+      },
+      {
+       "s": "Spicy Grilled Filet (Cold)",
+       "serv": "369 g",
+       "k": 600,
+       "p": 33,
+       "c": 16,
+       "f": 45,
+       "na": 1610
+      },
+      {
+       "s": "No Chicken",
+       "serv": "284 g",
+       "k": 500,
+       "p": 14,
+       "c": 15,
+       "f": 42,
+       "na": 890
+      }
+     ]
+    },
+    {
+     "n": "Spicy Southwest Salad",
+     "v": [
+      {
+       "s": "Nuggets",
+       "serv": "448 g",
+       "k": 800,
+       "p": 39,
+       "c": 35,
+       "f": 56,
+       "na": 2050
+      },
+      {
+       "s": "Grilled Nuggets",
+       "serv": "434 g",
+       "k": 700,
+       "p": 39,
+       "c": 26,
+       "f": 49,
+       "na": 1290
+      },
+      {
+       "s": "Chick-n-Strips",
+       "serv": "475 g",
+       "k": 880,
+       "p": 43,
+       "c": 41,
+       "f": 60,
+       "na": 1710
+      },
+      {
+       "s": "Grilled Filet (Cold)",
+       "serv": "424 g",
+       "k": 680,
+       "p": 35,
+       "c": 26,
+       "f": 48,
+       "na": 1220
+      },
+      {
+       "s": "Grilled Filet (Warm)",
+       "serv": "423 g",
+       "k": 680,
+       "p": 35,
+       "c": 26,
+       "f": 48,
+       "na": 1220
+      },
+      {
+       "s": "Spicy Grilled Filet (Cold)",
+       "serv": "424 g",
+       "k": 680,
+       "p": 33,
+       "c": 27,
+       "f": 49,
+       "na": 1570
+      },
+      {
+       "s": "No Chicken",
+       "serv": "339 g",
+       "k": 570,
+       "p": 14,
+       "c": 25,
+       "f": 47,
+       "na": 850
+      }
+     ]
+    },
+    {
+     "n": "Market Salad",
+     "v": [
+      {
+       "s": "Nuggets",
+       "serv": "354 g",
+       "k": 700,
+       "p": 34,
+       "c": 51,
+       "f": 40,
+       "na": 1850
+      },
+      {
+       "s": "Grilled Nuggets",
+       "serv": "335 g",
+       "k": 570,
+       "p": 32,
+       "c": 41,
+       "f": 32,
+       "na": 1080
+      },
+      {
+       "s": "Chick-n-Strips",
+       "serv": "377 g",
+       "k": 750,
+       "p": 36,
+       "c": 57,
+       "f": 43,
+       "na": 1500
+      },
+      {
+       "s": "Grilled Filet (Cold)",
+       "serv": "326 g",
+       "k": 550,
+       "p": 28,
+       "c": 42,
+       "f": 31,
+       "na": 1010
+      },
+      {
+       "s": "Grilled Filet (Warm)",
+       "serv": "325 g",
+       "k": 550,
+       "p": 28,
+       "c": 42,
+       "f": 31,
+       "na": 1010
+      },
+      {
+       "s": "Spicy Grilled Filet (Cold)",
+       "serv": "326 g",
+       "k": 540,
+       "p": 26,
+       "c": 42,
+       "f": 31,
+       "na": 1360
+      },
+      {
+       "s": "No Chicken",
+       "serv": "241 g",
+       "k": 440,
+       "p": 7,
+       "c": 40,
+       "f": 29,
+       "na": 640
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sides",
+   "items": [
+    {
+     "n": "Chick-fil-A Waffle Potato Fries",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "96 g",
+       "k": 320,
+       "p": 4,
+       "c": 35,
+       "f": 19,
+       "na": 190
+      },
+      {
+       "s": "Medium",
+       "serv": "125 g",
+       "k": 420,
+       "p": 5,
+       "c": 45,
+       "f": 24,
+       "na": 240
+      },
+      {
+       "s": "Large",
+       "serv": "179 g",
+       "k": 600,
+       "p": 7,
+       "c": 65,
+       "f": 35,
+       "na": 340
+      }
+     ]
+    },
+    {
+     "n": "Mac & Cheese",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "136 g",
+       "k": 270,
+       "p": 12,
+       "c": 17,
+       "f": 17,
+       "na": 710
+      },
+      {
+       "s": "Medium",
+       "serv": "227 g",
+       "k": 450,
+       "p": 20,
+       "c": 28,
+       "f": 29,
+       "na": 1190
+      }
+     ]
+    },
+    {
+     "n": "Fruit Cup",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "107 g",
+       "k": 60,
+       "p": 1,
+       "c": 14,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Medium",
+       "serv": "125 g",
+       "k": 70,
+       "p": 1,
+       "c": 16,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Large",
+       "serv": "215 g",
+       "k": 120,
+       "p": 1,
+       "c": 28,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    },
+    {
+     "n": "Kale Crunch Side",
+     "serv": "112 g",
+     "k": 170,
+     "p": 4,
+     "c": 13,
+     "f": 12,
+     "na": 250
+    },
+    {
+     "n": "Side Salad",
+     "serv": "166 g",
+     "k": 470,
+     "p": 6,
+     "c": 14,
+     "f": 42,
+     "na": 700
+    },
+    {
+     "n": "Chicken Noodle Soup",
+     "v": [
+      {
+       "s": "Cup",
+       "serv": "252 g",
+       "k": 190,
+       "p": 11,
+       "c": 27,
+       "f": 4.5,
+       "na": 1290
+      },
+      {
+       "s": "Bowl",
+       "serv": "476 g",
+       "k": 320,
+       "p": 20,
+       "c": 42,
+       "f": 8,
+       "na": 2280
+      }
+     ]
+    },
+    {
+     "n": "Berry Parfait",
+     "v": [
+      {
+       "s": "Granola",
+       "serv": "206 g",
+       "k": 270,
+       "p": 13,
+       "c": 35,
+       "f": 9,
+       "na": 85
+      },
+      {
+       "s": "Cookie Crumbs",
+       "serv": "195 g",
+       "k": 240,
+       "p": 12,
+       "c": 31,
+       "f": 8,
+       "na": 85
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Treats",
+   "items": [
+    {
+     "n": "Frosted Lemonade",
+     "v": [
+      {
+       "s": "Lemonade",
+       "serv": "383 g",
+       "k": 350,
+       "p": 7,
+       "c": 67,
+       "f": 7,
+       "na": 135
+      },
+      {
+       "s": "Diet Lemonade",
+       "serv": "383 g",
+       "k": 280,
+       "p": 7,
+       "c": 50,
+       "f": 7,
+       "na": 140
+      }
+     ]
+    },
+    {
+     "n": "Frosted Coffee",
+     "v": [
+      {
+       "s": "Original",
+       "serv": "374 g",
+       "k": 260,
+       "p": 7,
+       "c": 45,
+       "f": 7,
+       "na": 140
+      },
+      {
+       "s": "Vanilla",
+       "serv": "400 g",
+       "k": 330,
+       "p": 7,
+       "c": 62,
+       "f": 7,
+       "na": 140
+      },
+      {
+       "s": "Mocha",
+       "serv": "400 g",
+       "k": 330,
+       "p": 7,
+       "c": 61,
+       "f": 7,
+       "na": 150
+      },
+      {
+       "s": "Caramel",
+       "serv": "406 g",
+       "k": 370,
+       "p": 7,
+       "c": 63,
+       "f": 10,
+       "na": 190
+      }
+     ]
+    },
+    {
+     "n": "Milkshake",
+     "v": [
+      {
+       "s": "Vanilla",
+       "serv": "409 g",
+       "k": 580,
+       "p": 13,
+       "c": 82,
+       "f": 23,
+       "na": 390
+      },
+      {
+       "s": "Chocolate",
+       "serv": "409 g",
+       "k": 600,
+       "p": 12,
+       "c": 93,
+       "f": 22,
+       "na": 350
+      },
+      {
+       "s": "Strawberry",
+       "serv": "409 g",
+       "k": 560,
+       "p": 10,
+       "c": 92,
+       "f": 18,
+       "na": 370
+      },
+      {
+       "s": "Cookies & Cream",
+       "serv": "409 g",
+       "k": 630,
+       "p": 13,
+       "c": 91,
+       "f": 25,
+       "na": 430
+      }
+     ]
+    },
+    {
+     "n": "Chick-fil-A Icedream Cone",
+     "serv": "135 g",
+     "k": 180,
+     "p": 4,
+     "c": 32,
+     "f": 4,
+     "na": 90
+    },
+    {
+     "n": "Chick-fil-A Icedream Cup",
+     "serv": "122 g",
+     "k": 140,
+     "p": 4,
+     "c": 24,
+     "f": 3.5,
+     "na": 75
+    },
+    {
+     "n": "Chocolate Chunk Cookie",
+     "serv": "78 g",
+     "k": 370,
+     "p": 5,
+     "c": 49,
+     "f": 17,
+     "na": 230
+    },
+    {
+     "n": "Chocolate Fudge Brownie",
+     "serv": "85 g",
+     "k": 370,
+     "p": 4,
+     "c": 47,
+     "f": 21,
+     "na": 140
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Chick-fil-A Lemonade",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "465 g",
+       "k": 190,
+       "p": 0,
+       "c": 49,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Medium",
+       "serv": "612 g",
+       "k": 260,
+       "p": 0,
+       "c": 66,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Large",
+       "serv": "916 g",
+       "k": 380,
+       "p": 1,
+       "c": 98,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    },
+    {
+     "n": "Chick-fil-A Diet Lemonade",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "465 g",
+       "k": 40,
+       "p": 0,
+       "c": 12,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Medium",
+       "serv": "612 g",
+       "k": 60,
+       "p": 0,
+       "c": 15,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Large",
+       "serv": "916 g",
+       "k": 80,
+       "p": 0,
+       "c": 23,
+       "f": 0,
+       "na": 15
+      }
+     ]
+    },
+    {
+     "n": "Freshly-Brewed Sweetened Iced Tea",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "451 g",
+       "k": 90,
+       "p": 0,
+       "c": 22,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Medium",
+       "serv": "604 g",
+       "k": 120,
+       "p": 0,
+       "c": 31,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Large",
+       "serv": "893 g",
+       "k": 170,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    },
+    {
+     "n": "Freshly-Brewed Unsweetened Iced Tea",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "451 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Medium",
+       "serv": "604 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Large",
+       "serv": "893 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    },
+    {
+     "n": "Sunjoy (1/2 Sweet Tea, 1/2 Lemonade)",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "479 g",
+       "k": 180,
+       "p": 0,
+       "c": 45,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Medium",
+       "serv": "641 g",
+       "k": 240,
+       "p": 0,
+       "c": 60,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Large",
+       "serv": "944 g",
+       "k": 350,
+       "p": 0,
+       "c": 91,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    },
+    {
+     "n": "Coca-Cola",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "451 g",
+       "k": 130,
+       "p": 0,
+       "c": 35,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Medium",
+       "serv": "584 g",
+       "k": 170,
+       "p": 0,
+       "c": 46,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "Large",
+       "serv": "859 g",
+       "k": 250,
+       "p": 0,
+       "c": 68,
+       "f": 0,
+       "na": 65
+      }
+     ]
+    },
+    {
+     "n": "Dr Pepper",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "451 g",
+       "k": 130,
+       "p": 0,
+       "c": 34,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Medium",
+       "serv": "584 g",
+       "k": 170,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "Large",
+       "serv": "859 g",
+       "k": 250,
+       "p": 0,
+       "c": 64,
+       "f": 0,
+       "na": 75
+      }
+     ]
+    },
+    {
+     "n": "Iced Coffee",
+     "v": [
+      {
+       "s": "Original",
+       "serv": "624 g",
+       "k": 110,
+       "p": 7,
+       "c": 11,
+       "f": 4,
+       "na": 115
+      },
+      {
+       "s": "Vanilla",
+       "serv": "661 g",
+       "k": 210,
+       "p": 7,
+       "c": 35,
+       "f": 4,
+       "na": 115
+      },
+      {
+       "s": "Mocha",
+       "serv": "661 g",
+       "k": 200,
+       "p": 8,
+       "c": 34,
+       "f": 4.5,
+       "na": 125
+      },
+      {
+       "s": "Caramel",
+       "serv": "672 g",
+       "k": 260,
+       "p": 8,
+       "c": 38,
+       "f": 9,
+       "na": 190
+      }
+     ]
+    },
+    {
+     "n": "Cream Cold Brew",
+     "v": [
+      {
+       "s": "Original",
+       "serv": "652 g",
+       "k": 370,
+       "p": 8,
+       "c": 48,
+       "f": 17,
+       "na": 360
+      },
+      {
+       "s": "Vanilla",
+       "serv": "689 g",
+       "k": 470,
+       "p": 8,
+       "c": 72,
+       "f": 17,
+       "na": 360
+      },
+      {
+       "s": "Mocha",
+       "serv": "689 g",
+       "k": 460,
+       "p": 9,
+       "c": 71,
+       "f": 17,
+       "na": 370
+      },
+      {
+       "s": "Caramel",
+       "serv": "700 g",
+       "k": 520,
+       "p": 9,
+       "c": 75,
+       "f": 22,
+       "na": 440
+      }
+     ]
+    },
+    {
+     "n": "Simply Orange",
+     "serv": "326 g",
+     "k": 160,
+     "p": 2,
+     "c": 34,
+     "f": 0,
+     "na": 10
+    },
+    {
+     "n": "1% Milk",
+     "serv": "213 g",
+     "k": 90,
+     "p": 7,
+     "c": 10,
+     "f": 2,
+     "na": 105
+    },
+    {
+     "n": "1% Chocolate Milk",
+     "serv": "198 g",
+     "k": 140,
+     "p": 7,
+     "c": 23,
+     "f": 2,
+     "na": 160
+    }
+   ]
+  },
+  {
+   "name": "Dipping Sauces",
+   "items": [
+    {
+     "n": "Chick-fil-A Sauce",
+     "serv": "28 g",
+     "k": 140,
+     "p": 0,
+     "c": 6,
+     "f": 13,
+     "na": 170
+    },
+    {
+     "n": "Spicy Chick-fil-A Sauce",
+     "serv": "28 g",
+     "k": 130,
+     "p": 0,
+     "c": 6,
+     "f": 12,
+     "na": 210
+    },
+    {
+     "n": "Polynesian Sauce",
+     "serv": "28 g",
+     "k": 110,
+     "p": 0,
+     "c": 14,
+     "f": 6,
+     "na": 210
+    },
+    {
+     "n": "Barbeque Sauce",
+     "serv": "28 g",
+     "k": 45,
+     "p": 0,
+     "c": 11,
+     "f": 0,
+     "na": 200
+    },
+    {
+     "n": "Honey Mustard Sauce",
+     "serv": "28 g",
+     "k": 50,
+     "p": 0,
+     "c": 11,
+     "f": 0,
+     "na": 160
+    },
+    {
+     "n": "Garden Herb Ranch Sauce",
+     "serv": "21 g",
+     "k": 100,
+     "p": 0,
+     "c": 1,
+     "f": 11,
+     "na": 170
+    },
+    {
+     "n": "Zesty Buffalo Sauce",
+     "serv": "21 g",
+     "k": 25,
+     "p": 0,
+     "c": 1,
+     "f": 2.5,
+     "na": 570
+    },
+    {
+     "n": "Sweet & Spicy Sriracha Sauce",
+     "serv": "28 g",
+     "k": 45,
+     "p": 0,
+     "c": 11,
+     "f": 0,
+     "na": 380
+    }
+   ]
+  },
+  {
+   "name": "Dressings",
+   "items": [
+    {
+     "n": "Avocado Lime Ranch Dressing",
+     "serv": "57 g",
+     "k": 310,
+     "p": 1,
+     "c": 3,
+     "f": 32,
+     "na": 520
+    },
+    {
+     "n": "Creamy Salsa Dressing",
+     "serv": "57 g",
+     "k": 290,
+     "p": 1,
+     "c": 2,
+     "f": 31,
+     "na": 630
+    },
+    {
+     "n": "Garden Herb Ranch Dressing",
+     "serv": "57 g",
+     "k": 280,
+     "p": 1,
+     "c": 2,
+     "f": 29,
+     "na": 440
+    },
+    {
+     "n": "Zesty Apple Cider Vinaigrette Dressing",
+     "serv": "56 g",
+     "k": 230,
+     "p": 0,
+     "c": 16,
+     "f": 19,
+     "na": 450
+    },
+    {
+     "n": "Light Balsamic Vinaigrette Dressing",
+     "serv": "57 g",
+     "k": 80,
+     "p": 0,
+     "c": 10,
+     "f": 4,
+     "na": 360
+    },
+    {
+     "n": "Light Italian Dressing",
+     "serv": "57 g",
+     "k": 25,
+     "p": 0,
+     "c": 3,
+     "f": 1,
+     "na": 470
+    },
+    {
+     "n": "Fat-Free Honey Mustard Dressing",
+     "serv": "57 g",
+     "k": 90,
+     "p": 0,
+     "c": 22,
+     "f": 0,
+     "na": 330
+    }
+   ]
+  }
+ ]
+}

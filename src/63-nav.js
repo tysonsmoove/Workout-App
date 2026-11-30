@@ -109,11 +109,11 @@ function gxHsl(h, s, l) {
   s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
   return [f(0) * 255, f(8) * 255, f(4) * 255];
 }
-// the worst the bar can be for a color: black or white beneath the fill, with the active bubble's tint on top
-const gxWorst = (ink, theme, accent) => Math.min.apply(null, [[0, 0, 0], [255, 255, 255]].map(b => { const base = gxOver(GLASS[theme].fill, GLASS[theme].a, b); return gxRatio(ink, accent ? gxOver(accent, BUBBLE_A, base) : base); }));
+// the worst the glass can be for a color: black, greys or white beneath the fill, with and without the active bubble's tint
+const gxWorst = (ink, theme, accent) => Math.min.apply(null, [0, 64, 128, 192, 255].map(v => { const base = gxOver(GLASS[theme].fill, GLASS[theme].a, [v, v, v]); return Math.min(gxRatio(ink, base), accent ? gxRatio(ink, gxOver(accent, BUBBLE_A, base)) : 99); }));
 function tabOn(h, s, l0, theme) {
   const accent = gxHsl(h, s, l0), step = theme === 'light' ? -1 : 1;
-  for (let l = l0; l >= 3 && l <= 98; l += step) if (gxWorst(gxHsl(h, s, l), theme, accent) >= 4.5) return l;
+  for (let l = l0; l >= 3 && l <= 98; l += step) if (gxWorst(gxHsl(h, s, l), theme, accent) >= 4.6) return l;
   return theme === 'light' ? 3 : 98;
 }
 function tabInk() {
@@ -176,7 +176,7 @@ document.addEventListener('touchmove', e => {
     if (ax < 10 && ay < 10) return;
     if (ax > ay * 1.5) g.kind = 'day'; else { gest.cur = null; return; } // a mostly vertical move is a scroll
   }
-  g.dx = dx; g.dy = dy;
+  g.dx = dx; g.dy = dy; (g.tr = g.tr || []).push([Date.now(), t.clientY]); if (g.tr.length > 6) g.tr.shift(); // the last few samples: how fast the finger is moving at the end
   if (g.kind === 'sheet') {
     if (e.cancelable) e.preventDefault();
     if (!reducedMotion() && document.contains(g.sheet)) { g.sheet.style.transition = ''; g.sheet.style.transform = 'translateY(' + Math.max(0, dy) + 'px)'; }
@@ -185,7 +185,7 @@ document.addEventListener('touchmove', e => {
 document.addEventListener('touchend', () => {
   const g = gest.cur; gest.cur = null; if (!g) return;
   if (g.kind === 'sheet') {
-    const ms = Math.max(1, Date.now() - g.t0), far = g.dy > g.h * 0.25, flick = g.dy > 40 && ms < 350 && g.dy / ms > 0.45;
+    const tr = (g.tr || []).filter(x => x[0] >= Date.now() - 140), v = tr.length > 1 && tr[tr.length - 1][0] > tr[0][0] ? (tr[tr.length - 1][1] - tr[0][1]) / (tr[tr.length - 1][0] - tr[0][0]) : 0, far = g.dy > g.h * 0.25, flick = g.dy > 40 && v > 0.45; // past a quarter of its height, or a quick flick
     if (!document.contains(g.sheet)) return;
     if ((far || flick) && !sheetLocked(g.root)) { g.sheet.style.transform = ''; if (g.root.id === 'gd') guideClose(); else closeOv(); } // the same close as a tap outside: the lift sheet keeps its draft
     else sheetBack(g.sheet);

@@ -1,0 +1,1800 @@
+{
+ "id": "starbucks",
+ "name": "Starbucks",
+ "source": "https://www.starbucks.com/menu",
+ "sources": [
+  "https://www.starbucks.com/menu",
+  "https://www.starbucks.com/apiproxy/v1/ordering/menu",
+  "https://www.starbucks.com/apiproxy/v1/ordering/480/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/406/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/407/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/409/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/565/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/413/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/408/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/420/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122164/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/414/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/418/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/407/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/413/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/408/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/420/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122164/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/565/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/406/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123425/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123431/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123863/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2121255/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2121859/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/418/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/466/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/466/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/468/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/468/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/477/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/457/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2121342/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122677/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122725/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122275/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122756/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/424/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/426/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/483/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/440/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/956/iced",
+  "https://www.starbucks.com/apiproxy/v1/ordering/471/hot",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2121219/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/369/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/367/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/368/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123885/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122132/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123236/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123181/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/371/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122116/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122117/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123269/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/301/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/1033/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/1028/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/1040/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/321/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/324/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/1256/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/1254/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123882/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/1021/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/784/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2122714/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/1130/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123039/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/573/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/41046/single",
+  "https://www.starbucks.com/apiproxy/v1/ordering/2123222/single"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "Undated product data; fetched November 2026. Standard recipe (default milk) only",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Hot Coffee & Espresso",
+   "items": [
+    {
+     "n": "Pike Place Roast (Medium Roast Brewed Coffee)",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 5,
+       "p": 1,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Venti",
+       "serv": "20 fl oz",
+       "k": 5,
+       "p": 1,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      }
+     ]
+    },
+    {
+     "n": "Caffè Americano",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 10,
+       "p": 1,
+       "c": 1,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 15,
+       "p": 1,
+       "c": 2,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Venti",
+       "serv": "20 fl oz",
+       "k": 15,
+       "p": 1,
+       "c": 3,
+       "f": 0,
+       "na": 15
+      }
+     ]
+    },
+    {
+     "n": "Caffè Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 10,
+       "c": 15,
+       "f": 6,
+       "na": 135
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 190,
+       "p": 13,
+       "c": 19,
+       "f": 7,
+       "na": 170
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 250,
+       "p": 16,
+       "c": 24,
+       "f": 9,
+       "na": 220
+      }
+     ]
+    },
+    {
+     "n": "Cappuccino",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 100,
+       "p": 7,
+       "c": 10,
+       "f": 4,
+       "na": 90
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 140,
+       "p": 9,
+       "c": 14,
+       "f": 5,
+       "na": 120
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 200,
+       "p": 13,
+       "c": 20,
+       "f": 8,
+       "na": 180
+      }
+     ]
+    },
+    {
+     "n": "Flat White",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Whole Milk",
+       "serv": "12 fl oz",
+       "k": 170,
+       "p": 9,
+       "c": 14,
+       "f": 9,
+       "na": 115
+      },
+      {
+       "s": "Grande",
+       "m": "Whole Milk",
+       "serv": "16 fl oz",
+       "k": 220,
+       "p": 12,
+       "c": 18,
+       "f": 11,
+       "na": 150
+      },
+      {
+       "s": "Venti",
+       "m": "Whole Milk",
+       "serv": "20 fl oz",
+       "k": 290,
+       "p": 15,
+       "c": 24,
+       "f": 15,
+       "na": 200
+      }
+     ]
+    },
+    {
+     "n": "Caramel Macchiato",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 190,
+       "p": 8,
+       "c": 26,
+       "f": 6,
+       "na": 120
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 250,
+       "p": 10,
+       "c": 35,
+       "f": 7,
+       "na": 150
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 310,
+       "p": 13,
+       "c": 44,
+       "f": 9,
+       "na": 190
+      }
+     ]
+    },
+    {
+     "n": "Caffè Mocha",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 290,
+       "p": 11,
+       "c": 33,
+       "f": 13,
+       "na": 120
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 370,
+       "p": 14,
+       "c": 43,
+       "f": 15,
+       "na": 150
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 450,
+       "p": 18,
+       "c": 54,
+       "f": 18,
+       "na": 190
+      }
+     ]
+    },
+    {
+     "n": "White Chocolate Mocha",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 290,
+       "p": 10,
+       "c": 35,
+       "f": 13,
+       "na": 160
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 390,
+       "p": 13,
+       "c": 47,
+       "f": 17,
+       "na": 220
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 480,
+       "p": 17,
+       "c": 59,
+       "f": 20,
+       "na": 280
+      }
+     ]
+    },
+    {
+     "n": "Starbucks Blonde Vanilla Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 200,
+       "p": 9,
+       "c": 28,
+       "f": 5,
+       "na": 125
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 250,
+       "p": 12,
+       "c": 37,
+       "f": 6,
+       "na": 150
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 320,
+       "p": 15,
+       "c": 46,
+       "f": 9,
+       "na": 200
+      }
+     ]
+    },
+    {
+     "n": "Cinnamon Dolce Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 270,
+       "p": 9,
+       "c": 33,
+       "f": 12,
+       "na": 130
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 340,
+       "p": 12,
+       "c": 43,
+       "f": 14,
+       "na": 160
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 420,
+       "p": 15,
+       "c": 54,
+       "f": 16,
+       "na": 210
+      }
+     ]
+    },
+    {
+     "n": "Pumpkin Spice Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 300,
+       "p": 11,
+       "c": 39,
+       "f": 12,
+       "na": 180
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 390,
+       "p": 14,
+       "c": 52,
+       "f": 14,
+       "na": 230
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 470,
+       "p": 18,
+       "c": 65,
+       "f": 16,
+       "na": 300
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cold Coffee & Espresso",
+   "items": [
+    {
+     "n": "Iced Caffè Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 100,
+       "p": 6,
+       "c": 10,
+       "f": 3.5,
+       "na": 90
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 130,
+       "p": 8,
+       "c": 13,
+       "f": 4.5,
+       "na": 115
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 180,
+       "p": 12,
+       "c": 18,
+       "f": 6,
+       "na": 160
+      }
+     ]
+    },
+    {
+     "n": "Iced Caramel Macchiato",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 180,
+       "p": 7,
+       "c": 26,
+       "f": 5,
+       "na": 110
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 250,
+       "p": 10,
+       "c": 37,
+       "f": 7,
+       "na": 150
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 350,
+       "p": 13,
+       "c": 53,
+       "f": 9,
+       "na": 200
+      }
+     ]
+    },
+    {
+     "n": "Iced Caffè Mocha",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 260,
+       "p": 8,
+       "c": 29,
+       "f": 13,
+       "na": 80
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 350,
+       "p": 10,
+       "c": 38,
+       "f": 17,
+       "na": 100
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 450,
+       "p": 14,
+       "c": 55,
+       "f": 20,
+       "na": 130
+      }
+     ]
+    },
+    {
+     "n": "Iced White Chocolate Mocha",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 290,
+       "p": 8,
+       "c": 33,
+       "f": 14,
+       "na": 140
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 390,
+       "p": 11,
+       "c": 44,
+       "f": 20,
+       "na": 190
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 520,
+       "p": 15,
+       "c": 64,
+       "f": 23,
+       "na": 260
+      }
+     ]
+    },
+    {
+     "n": "Iced Starbucks Blonde Vanilla Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 6,
+       "c": 23,
+       "f": 3,
+       "na": 75
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 190,
+       "p": 7,
+       "c": 30,
+       "f": 4,
+       "na": 100
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 270,
+       "p": 10,
+       "c": 45,
+       "f": 5,
+       "na": 130
+      }
+     ]
+    },
+    {
+     "n": "Iced Flat White",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Whole Milk",
+       "serv": "12 fl oz",
+       "k": 110,
+       "p": 6,
+       "c": 10,
+       "f": 6,
+       "na": 80
+      },
+      {
+       "s": "Grande",
+       "m": "Whole Milk",
+       "serv": "16 fl oz",
+       "k": 150,
+       "p": 8,
+       "c": 13,
+       "f": 8,
+       "na": 110
+      },
+      {
+       "s": "Venti",
+       "m": "Whole Milk",
+       "serv": "24 fl oz",
+       "k": 220,
+       "p": 12,
+       "c": 19,
+       "f": 11,
+       "na": 160
+      }
+     ]
+    },
+    {
+     "n": "Iced Caffè Americano",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 10,
+       "p": 1,
+       "c": 1,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 15,
+       "p": 1,
+       "c": 2,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Venti",
+       "serv": "24 fl oz",
+       "k": 15,
+       "p": 1,
+       "c": 3,
+       "f": 0,
+       "na": 20
+      }
+     ]
+    },
+    {
+     "n": "Iced Shaken Espresso",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 70,
+       "p": 3,
+       "c": 11,
+       "f": 1.5,
+       "na": 45
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 100,
+       "p": 4,
+       "c": 17,
+       "f": 2,
+       "na": 50
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 160,
+       "p": 6,
+       "c": 25,
+       "f": 3,
+       "na": 85
+      }
+     ]
+    },
+    {
+     "n": "Iced Brown Sugar Oatmilk Shaken Espresso",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Oatmilk",
+       "serv": "12 fl oz",
+       "k": 100,
+       "p": 1,
+       "c": 18,
+       "f": 3.5,
+       "na": 90
+      },
+      {
+       "s": "Grande",
+       "m": "Oatmilk",
+       "serv": "16 fl oz",
+       "k": 150,
+       "p": 2,
+       "c": 27,
+       "f": 4.5,
+       "na": 150
+      },
+      {
+       "s": "Venti",
+       "m": "Oatmilk",
+       "serv": "24 fl oz",
+       "k": 220,
+       "p": 3,
+       "c": 39,
+       "f": 6,
+       "na": 210
+      }
+     ]
+    },
+    {
+     "n": "Iced Coffee",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Venti",
+       "serv": "24 fl oz",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 15
+      }
+     ]
+    },
+    {
+     "n": "Cold Brew",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Venti",
+       "serv": "24 fl oz",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 20
+      }
+     ]
+    },
+    {
+     "n": "Vanilla Sweet Cream Cold Brew",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 90,
+       "p": 1,
+       "c": 9,
+       "f": 5,
+       "na": 20
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 110,
+       "p": 1,
+       "c": 14,
+       "f": 5,
+       "na": 20
+      },
+      {
+       "s": "Venti",
+       "serv": "24 fl oz",
+       "k": 200,
+       "p": 2,
+       "c": 23,
+       "f": 11,
+       "na": 35
+      }
+     ]
+    },
+    {
+     "n": "Iced Pumpkin Spice Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 270,
+       "p": 8,
+       "c": 35,
+       "f": 12,
+       "na": 150
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 370,
+       "p": 11,
+       "c": 47,
+       "f": 16,
+       "na": 190
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 480,
+       "p": 15,
+       "c": 68,
+       "f": 18,
+       "na": 270
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tea",
+   "items": [
+    {
+     "n": "Chai Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 130,
+       "p": 5,
+       "c": 21,
+       "f": 3,
+       "na": 75
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 200,
+       "p": 7,
+       "c": 33,
+       "f": 4.5,
+       "na": 110
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 270,
+       "p": 10,
+       "c": 44,
+       "f": 6,
+       "na": 160
+      }
+     ]
+    },
+    {
+     "n": "Iced Chai Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 4,
+       "c": 24,
+       "f": 2.5,
+       "na": 75
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 190,
+       "p": 6,
+       "c": 32,
+       "f": 3.5,
+       "na": 100
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 270,
+       "p": 8,
+       "c": 47,
+       "f": 5,
+       "na": 140
+      }
+     ]
+    },
+    {
+     "n": "Matcha Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 170,
+       "p": 8,
+       "c": 22,
+       "f": 5,
+       "na": 115
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 220,
+       "p": 11,
+       "c": 31,
+       "f": 6,
+       "na": 140
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 290,
+       "p": 14,
+       "c": 41,
+       "f": 8,
+       "na": 190
+      }
+     ]
+    },
+    {
+     "n": "Iced Matcha Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 120,
+       "p": 6,
+       "c": 17,
+       "f": 3.5,
+       "na": 80
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 190,
+       "p": 9,
+       "c": 27,
+       "f": 5,
+       "na": 120
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "24 fl oz",
+       "k": 240,
+       "p": 11,
+       "c": 34,
+       "f": 6,
+       "na": 150
+      }
+     ]
+    },
+    {
+     "n": "London Fog Latte",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 5,
+       "c": 22,
+       "f": 3,
+       "na": 80
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 180,
+       "p": 7,
+       "c": 29,
+       "f": 4,
+       "na": 105
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 230,
+       "p": 9,
+       "c": 37,
+       "f": 5,
+       "na": 135
+      }
+     ]
+    },
+    {
+     "n": "Iced Black Tea",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 5
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Venti",
+       "serv": "24 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Refreshers",
+   "items": [
+    {
+     "n": "Strawberry Açaí Refresher",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 70,
+       "p": 0,
+       "c": 18,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 90,
+       "p": 0,
+       "c": 23,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Venti",
+       "serv": "24 fl oz",
+       "k": 130,
+       "p": 0,
+       "c": 33,
+       "f": 0,
+       "na": 55
+      }
+     ]
+    },
+    {
+     "n": "Strawberry Açaí Lemonade Refresher",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 110,
+       "p": 0,
+       "c": 27,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 35,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Venti",
+       "serv": "24 fl oz",
+       "k": 210,
+       "p": 0,
+       "c": 51,
+       "f": 0,
+       "na": 55
+      }
+     ]
+    },
+    {
+     "n": "Mango Dragonfruit Refresher",
+     "v": [
+      {
+       "s": "Tall",
+       "serv": "12 fl oz",
+       "k": 80,
+       "p": 0,
+       "c": 18,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "s": "Grande",
+       "serv": "16 fl oz",
+       "k": 90,
+       "p": 0,
+       "c": 22,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Venti",
+       "serv": "24 fl oz",
+       "k": 130,
+       "p": 0,
+       "c": 32,
+       "f": 0,
+       "na": 55
+      }
+     ]
+    },
+    {
+     "n": "Pink Drink",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Coconutmilk",
+       "serv": "12 fl oz",
+       "k": 110,
+       "p": 0,
+       "c": 22,
+       "f": 2,
+       "na": 60
+      },
+      {
+       "s": "Grande",
+       "m": "Coconutmilk",
+       "serv": "16 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 28,
+       "f": 2.5,
+       "na": 85
+      },
+      {
+       "s": "Venti",
+       "m": "Coconutmilk",
+       "serv": "24 fl oz",
+       "k": 200,
+       "p": 1,
+       "c": 40,
+       "f": 4,
+       "na": 130
+      }
+     ]
+    },
+    {
+     "n": "Dragon Drink",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Coconutmilk",
+       "serv": "12 fl oz",
+       "k": 110,
+       "p": 1,
+       "c": 21,
+       "f": 2.5,
+       "na": 60
+      },
+      {
+       "s": "Grande",
+       "m": "Coconutmilk",
+       "serv": "16 fl oz",
+       "k": 140,
+       "p": 1,
+       "c": 27,
+       "f": 3,
+       "na": 85
+      },
+      {
+       "s": "Venti",
+       "m": "Coconutmilk",
+       "serv": "24 fl oz",
+       "k": 200,
+       "p": 1,
+       "c": 39,
+       "f": 4.5,
+       "na": 130
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Frappuccino Blended Beverages",
+   "items": [
+    {
+     "n": "Caramel Frappuccino Blended Beverage",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Whole Milk",
+       "serv": "12 fl oz",
+       "k": 260,
+       "p": 3,
+       "c": 38,
+       "f": 11,
+       "na": 160
+      },
+      {
+       "s": "Grande",
+       "m": "Whole Milk",
+       "serv": "16 fl oz",
+       "k": 380,
+       "p": 4,
+       "c": 55,
+       "f": 16,
+       "na": 230
+      },
+      {
+       "s": "Venti",
+       "m": "Whole Milk",
+       "serv": "24 fl oz",
+       "k": 470,
+       "p": 6,
+       "c": 73,
+       "f": 17,
+       "na": 310
+      }
+     ]
+    },
+    {
+     "n": "Mocha Frappuccino Blended Beverage",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Whole Milk",
+       "serv": "12 fl oz",
+       "k": 250,
+       "p": 4,
+       "c": 36,
+       "f": 10,
+       "na": 160
+      },
+      {
+       "s": "Grande",
+       "m": "Whole Milk",
+       "serv": "16 fl oz",
+       "k": 370,
+       "p": 5,
+       "c": 54,
+       "f": 15,
+       "na": 220
+      },
+      {
+       "s": "Venti",
+       "m": "Whole Milk",
+       "serv": "24 fl oz",
+       "k": 470,
+       "p": 7,
+       "c": 71,
+       "f": 17,
+       "na": 300
+      }
+     ]
+    },
+    {
+     "n": "Coffee Frappuccino Blended Beverage",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Whole Milk",
+       "serv": "12 fl oz",
+       "k": 160,
+       "p": 3,
+       "c": 31,
+       "f": 2.5,
+       "na": 160
+      },
+      {
+       "s": "Grande",
+       "m": "Whole Milk",
+       "serv": "16 fl oz",
+       "k": 230,
+       "p": 3,
+       "c": 46,
+       "f": 3,
+       "na": 230
+      },
+      {
+       "s": "Venti",
+       "m": "Whole Milk",
+       "serv": "24 fl oz",
+       "k": 310,
+       "p": 5,
+       "c": 60,
+       "f": 5,
+       "na": 300
+      }
+     ]
+    },
+    {
+     "n": "Vanilla Bean Crème Frappuccino Blended Beverage",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Whole Milk",
+       "serv": "12 fl oz",
+       "k": 260,
+       "p": 4,
+       "c": 35,
+       "f": 12,
+       "na": 170
+      },
+      {
+       "s": "Grande",
+       "m": "Whole Milk",
+       "serv": "16 fl oz",
+       "k": 380,
+       "p": 5,
+       "c": 53,
+       "f": 16,
+       "na": 250
+      },
+      {
+       "s": "Venti",
+       "m": "Whole Milk",
+       "serv": "24 fl oz",
+       "k": 470,
+       "p": 7,
+       "c": 68,
+       "f": 18,
+       "na": 330
+      }
+     ]
+    },
+    {
+     "n": "Mocha Cookie Crumble Frappuccino Blended Beverage",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "Whole Milk",
+       "serv": "12 fl oz",
+       "k": 350,
+       "p": 4,
+       "c": 45,
+       "f": 17,
+       "na": 200
+      },
+      {
+       "s": "Grande",
+       "m": "Whole Milk",
+       "serv": "16 fl oz",
+       "k": 480,
+       "p": 6,
+       "c": 62,
+       "f": 24,
+       "na": 270
+      },
+      {
+       "s": "Venti",
+       "m": "Whole Milk",
+       "serv": "24 fl oz",
+       "k": 590,
+       "p": 8,
+       "c": 82,
+       "f": 27,
+       "na": 360
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hot Chocolate",
+   "items": [
+    {
+     "n": "Hot Chocolate",
+     "v": [
+      {
+       "s": "Tall",
+       "m": "2% Milk",
+       "serv": "12 fl oz",
+       "k": 280,
+       "p": 10,
+       "c": 32,
+       "f": 12,
+       "na": 105
+      },
+      {
+       "s": "Grande",
+       "m": "2% Milk",
+       "serv": "16 fl oz",
+       "k": 370,
+       "p": 14,
+       "c": 43,
+       "f": 16,
+       "na": 160
+      },
+      {
+       "s": "Venti",
+       "m": "2% Milk",
+       "serv": "20 fl oz",
+       "k": 450,
+       "p": 17,
+       "c": 54,
+       "f": 18,
+       "na": 200
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "Double-Smoked Bacon, Cheddar & Egg Sandwich",
+     "serv": "148 g",
+     "k": 500,
+     "p": 21,
+     "c": 43,
+     "f": 27,
+     "na": 960
+    },
+    {
+     "n": "Bacon, Gouda & Egg Sandwich",
+     "serv": "120 g",
+     "k": 360,
+     "p": 18,
+     "c": 35,
+     "f": 18,
+     "na": 710
+    },
+    {
+     "n": "Sausage, Cheddar & Egg Sandwich",
+     "serv": "157 g",
+     "k": 480,
+     "p": 18,
+     "c": 34,
+     "f": 29,
+     "na": 890
+    },
+    {
+     "n": "Turkey Bacon, Cheddar & Egg White Sandwich",
+     "serv": "142 g",
+     "k": 260,
+     "p": 17,
+     "c": 30,
+     "f": 9,
+     "na": 600
+    },
+    {
+     "n": "Egg, Pesto & Mozzarella Sandwich",
+     "serv": "146 g",
+     "k": 390,
+     "p": 21,
+     "c": 36,
+     "f": 16,
+     "na": 790
+    },
+    {
+     "n": "Ham & Swiss Croissant",
+     "serv": "102 g",
+     "k": 330,
+     "p": 14,
+     "c": 31,
+     "f": 16,
+     "na": 670
+    },
+    {
+     "n": "Impossible Breakfast Sandwich",
+     "serv": "150 g",
+     "k": 420,
+     "p": 21,
+     "c": 36,
+     "f": 22,
+     "na": 800
+    },
+    {
+     "n": "Bacon, Sausage & Egg Wrap",
+     "serv": "214 g",
+     "k": 640,
+     "p": 27,
+     "c": 57,
+     "f": 33,
+     "na": 1050
+    },
+    {
+     "n": "Spinach, Feta & Egg White Wrap",
+     "serv": "159 g",
+     "k": 290,
+     "p": 20,
+     "c": 34,
+     "f": 8,
+     "na": 840
+    },
+    {
+     "n": "Bacon & Gruyère Egg Bites",
+     "serv": "130 g",
+     "k": 300,
+     "p": 19,
+     "c": 9,
+     "f": 20,
+     "na": 680
+    },
+    {
+     "n": "Egg White & Roasted Red Pepper Egg Bites",
+     "serv": "130 g",
+     "k": 170,
+     "p": 12,
+     "c": 11,
+     "f": 8,
+     "na": 470
+    },
+    {
+     "n": "Potato, Cheddar & Chive Bakes",
+     "serv": "130 g",
+     "k": 240,
+     "p": 12,
+     "c": 14,
+     "f": 14,
+     "na": 480
+    },
+    {
+     "n": "Rolled & Steel-Cut Oatmeal",
+     "serv": "42 g",
+     "k": 160,
+     "p": 5,
+     "c": 28,
+     "f": 2.5,
+     "na": 125
+    }
+   ]
+  },
+  {
+   "name": "Bakery",
+   "items": [
+    {
+     "n": "Butter Croissant",
+     "serv": "62 g",
+     "k": 250,
+     "p": 5,
+     "c": 26,
+     "f": 14,
+     "na": 300
+    },
+    {
+     "n": "Chocolate Croissant",
+     "serv": "80 g",
+     "k": 300,
+     "p": 5,
+     "c": 34,
+     "f": 18,
+     "na": 300
+    },
+    {
+     "n": "Cheese Danish",
+     "serv": "80 g",
+     "k": 290,
+     "p": 7,
+     "c": 33,
+     "f": 14,
+     "na": 400
+    },
+    {
+     "n": "Plain Bagel",
+     "serv": "100 g",
+     "k": 250,
+     "p": 9,
+     "c": 51,
+     "f": 1,
+     "na": 540
+    },
+    {
+     "n": "Everything Bagel",
+     "serv": "102 g",
+     "k": 270,
+     "p": 10,
+     "c": 52,
+     "f": 2.5,
+     "na": 530
+    },
+    {
+     "n": "Banana, Walnut & Pecan Loaf",
+     "serv": "113 g",
+     "k": 380,
+     "p": 6,
+     "c": 46,
+     "f": 20,
+     "na": 300
+    },
+    {
+     "n": "Iced Lemon Loaf",
+     "serv": "115 g",
+     "k": 410,
+     "p": 5,
+     "c": 59,
+     "f": 17,
+     "na": 270
+    },
+    {
+     "n": "Blueberry Streusel Muffin",
+     "serv": "105 g",
+     "k": 370,
+     "p": 5,
+     "c": 47,
+     "f": 18,
+     "na": 330
+    },
+    {
+     "n": "Cinnamon Coffee Cake",
+     "serv": "100 g",
+     "k": 380,
+     "p": 4,
+     "c": 57,
+     "f": 15,
+     "na": 270
+    }
+   ]
+  },
+  {
+   "name": "Treats",
+   "items": [
+    {
+     "n": "Birthday Cake Pop",
+     "serv": "38 g",
+     "k": 160,
+     "p": 2,
+     "c": 21,
+     "f": 8,
+     "na": 95
+    },
+    {
+     "n": "Chocolate Chip Cookie",
+     "serv": "80 g",
+     "k": 370,
+     "p": 5,
+     "c": 47,
+     "f": 19,
+     "na": 230
+    },
+    {
+     "n": "Double Chocolate Brownie",
+     "serv": "104 g",
+     "k": 480,
+     "p": 6,
+     "c": 55,
+     "f": 28,
+     "na": 220
+    }
+   ]
+  },
+  {
+   "name": "Lunch & Protein Boxes",
+   "items": [
+    {
+     "n": "Crispy Grilled Cheese on Sourdough",
+     "serv": "143 g",
+     "k": 520,
+     "p": 21,
+     "c": 47,
+     "f": 27,
+     "na": 1040
+    },
+    {
+     "n": "Tomato & Mozzarella on Focaccia",
+     "serv": "153 g",
+     "k": 360,
+     "p": 15,
+     "c": 47,
+     "f": 12,
+     "na": 590
+    },
+    {
+     "n": "Honeycrisp Apples & Cheese Trio Protein Box",
+     "serv": "225 g",
+     "k": 470,
+     "p": 22,
+     "c": 36,
+     "f": 27,
+     "na": 830
+    },
+    {
+     "n": "Cheese Trio Protein Box",
+     "serv": "135 g",
+     "k": 520,
+     "p": 20,
+     "c": 59,
+     "f": 24,
+     "na": 710
+    }
+   ]
+  }
+ ]
+}

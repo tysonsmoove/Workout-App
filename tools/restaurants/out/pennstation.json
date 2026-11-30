@@ -1,0 +1,2319 @@
+{
+ "id": "pennstation",
+ "name": "Penn Station East Coast Subs",
+ "source": "https://www.penn-station.com/menu_nutrition.php",
+ "sources": [
+  "https://www.penn-station.com/menu_nutrition.php"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "page prints no date; fetched November 2026",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Sides",
+   "items": [
+    {
+     "n": "Fries",
+     "v": [
+      {
+       "s": "Small",
+       "serv": "5.5 oz",
+       "k": 378,
+       "p": 3.1,
+       "c": 34,
+       "f": 26,
+       "na": 496
+      },
+      {
+       "s": "Medium",
+       "serv": "9.5 oz",
+       "k": 654,
+       "p": 5.3,
+       "c": 58.6,
+       "f": 45,
+       "na": 859
+      },
+      {
+       "s": "Large",
+       "serv": "18.3 oz",
+       "k": 1260,
+       "p": 10.2,
+       "c": 112.8,
+       "f": 87,
+       "na": 1655
+      }
+     ]
+    },
+    {
+     "n": "Bacon Cheese Sauce",
+     "serv": "1",
+     "k": 135,
+     "p": 4,
+     "c": 9,
+     "f": 10,
+     "na": 915
+    }
+   ]
+  },
+  {
+   "name": "Desserts",
+   "items": [
+    {
+     "n": "Cookie",
+     "serv": "4 oz",
+     "k": 560,
+     "p": 4,
+     "c": 64,
+     "f": 32,
+     "na": 280
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Lemonade",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "16 oz",
+       "k": 141,
+       "p": 0.1,
+       "c": 36.8,
+       "f": 0.1,
+       "na": 9
+      },
+      {
+       "s": "Large",
+       "serv": "24 oz",
+       "k": 212,
+       "p": 0.2,
+       "c": 55.2,
+       "f": 0.15,
+       "na": 14
+      },
+      {
+       "s": "Half Gallon",
+       "serv": "Half Gallon",
+       "k": 565.3,
+       "p": 0.53,
+       "c": 147.2,
+       "f": 0.4,
+       "na": 37.3
+      }
+     ]
+    },
+    {
+     "n": "Sweet Tea",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "16 oz",
+       "k": 149,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 14
+      },
+      {
+       "s": "Large",
+       "serv": "24 oz",
+       "k": 224,
+       "p": 0,
+       "c": 58.6,
+       "f": 0,
+       "na": 21
+      },
+      {
+       "s": "Half Gallon",
+       "serv": "Half Gallon",
+       "k": 597.3,
+       "p": 0,
+       "c": 156.3,
+       "f": 0,
+       "na": 56
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "build": [
+  {
+   "name": "Sub, Snack",
+   "steps": [
+    {
+     "name": "Bread",
+     "max": 1,
+     "items": [
+      {
+       "n": "Bread",
+       "serv": "1.61 oz",
+       "k": 117,
+       "p": 4,
+       "c": 21,
+       "f": 2,
+       "na": 274
+      },
+      {
+       "n": "Multi-Grain Bread",
+       "serv": "1.61 oz",
+       "k": 127,
+       "p": 4.1,
+       "c": 20,
+       "f": 2.5,
+       "na": 234
+      }
+     ]
+    },
+    {
+     "name": "Meat (numbers are per 1 oz; this size has 1.0 oz of meat)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Steak",
+       "serv": "1 oz",
+       "k": 35,
+       "p": 5.5,
+       "c": 0.25,
+       "f": 1.25,
+       "na": 125
+      },
+      {
+       "n": "Chicken",
+       "serv": "1 oz",
+       "k": 30,
+       "p": 6.6,
+       "c": 0,
+       "f": 0.4,
+       "na": 19
+      },
+      {
+       "n": "Turkey (white)",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 5.5,
+       "c": 0.5,
+       "f": 0.5,
+       "na": 270
+      },
+      {
+       "n": "Ham",
+       "serv": "1 oz",
+       "k": 33.3,
+       "p": 4.7,
+       "c": 0.66,
+       "f": 1.16,
+       "na": 263
+      },
+      {
+       "n": "Bacon",
+       "serv": "1 slice .53 oz",
+       "k": 70,
+       "p": 4,
+       "c": 0,
+       "f": 6,
+       "na": 220
+      },
+      {
+       "n": "Salami",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 5,
+       "c": 0,
+       "f": 11,
+       "na": 500
+      },
+      {
+       "n": "Pepperoni",
+       "serv": "1 oz",
+       "k": 140,
+       "p": 5,
+       "c": 0,
+       "f": 13,
+       "na": 490
+      },
+      {
+       "n": "Sausage",
+       "serv": "1 oz",
+       "k": 87,
+       "p": 4.5,
+       "c": 0.7,
+       "f": 7.34,
+       "na": 260
+      },
+      {
+       "n": "Corned Beef",
+       "serv": "1 oz",
+       "k": 73,
+       "p": 11.6,
+       "c": 0.7,
+       "f": 2.2,
+       "na": 603
+      },
+      {
+       "n": "Artichokes",
+       "serv": "1 oz",
+       "k": 7,
+       "p": 0.5,
+       "c": 1.2,
+       "f": 0.04,
+       "na": 97
+      }
+     ]
+    },
+    {
+     "name": "Cheese",
+     "max": 0,
+     "items": [
+      {
+       "n": "Swiss",
+       "serv": ".5 oz",
+       "k": 54,
+       "p": 3.8,
+       "c": 0.77,
+       "f": 3.9,
+       "na": 10
+      },
+      {
+       "n": "Provolone",
+       "serv": ".5 oz",
+       "k": 51,
+       "p": 3.5,
+       "c": 0.51,
+       "f": 4.1,
+       "na": 126.5
+      },
+      {
+       "n": "American",
+       "serv": ".5 oz",
+       "k": 50,
+       "p": 2.5,
+       "c": 0.5,
+       "f": 4.5,
+       "na": 255
+      }
+     ]
+    },
+    {
+     "name": "Veggies",
+     "max": 0,
+     "items": [
+      {
+       "n": "Mushrooms (Grilled)",
+       "serv": ".5 oz",
+       "k": 4,
+       "p": 0.45,
+       "c": 0.65,
+       "f": 0.06,
+       "na": 0.67
+      },
+      {
+       "n": "Banana Peppers (Grilled)",
+       "serv": ".5 oz",
+       "k": 3.9,
+       "p": 0.1,
+       "c": 0.9,
+       "f": 0.03,
+       "na": 0
+      },
+      {
+       "n": "Yellow Onions (Grilled)",
+       "serv": "1 oz",
+       "k": 11.3,
+       "p": 0.34,
+       "c": 2.6,
+       "f": 0.05,
+       "na": 0.95
+      },
+      {
+       "n": "Green Peppers (Grilled)",
+       "serv": ".5 oz",
+       "k": 3.9,
+       "p": 0.12,
+       "c": 0.91,
+       "f": 0.03,
+       "na": 0
+      },
+      {
+       "n": "Lettuce",
+       "serv": ".38 oz",
+       "k": 1.5,
+       "p": 0.1,
+       "c": 0.32,
+       "f": 0.02,
+       "na": 1
+      },
+      {
+       "n": "Tomato",
+       "serv": ".5 oz",
+       "k": 2.5,
+       "p": 0.18,
+       "c": 0.82,
+       "f": 0.3,
+       "na": 1.4
+      },
+      {
+       "n": "Pickles",
+       "serv": ".25 oz",
+       "k": 1,
+       "p": 0.1,
+       "c": 0.25,
+       "f": 0,
+       "na": 25.5
+      },
+      {
+       "n": "Red Onions",
+       "serv": ".25 oz",
+       "k": 3,
+       "p": 0.08,
+       "c": 0.66,
+       "f": 0.01,
+       "na": 0.5
+      }
+     ]
+    },
+    {
+     "name": "Condiments",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pizza Sauce",
+       "serv": ".5 oz",
+       "k": 7,
+       "p": 0.23,
+       "c": 1.1,
+       "f": 0,
+       "na": 58.3
+      },
+      {
+       "n": "Honey Mustard",
+       "serv": ".25 oz",
+       "k": 33.3,
+       "p": 0.24,
+       "c": 1.2,
+       "f": 3.1,
+       "na": 43.2
+      },
+      {
+       "n": "Mayonnaise",
+       "serv": ".5 oz",
+       "k": 98,
+       "p": 0,
+       "c": 0,
+       "f": 10.5,
+       "na": 97.7
+      },
+      {
+       "n": "Thousand Island",
+       "serv": ".75 oz",
+       "k": 111,
+       "p": 0,
+       "c": 3,
+       "f": 11.3,
+       "na": 155.3
+      },
+      {
+       "n": "Spicy Brown Mustard",
+       "serv": ".25 oz",
+       "k": 10.6,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 108
+      },
+      {
+       "n": "Oregano",
+       "serv": ".00 oz",
+       "k": 0.33,
+       "p": 0.01,
+       "c": 0.07,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Olive Oil & Vinegar",
+       "serv": ".38 oz",
+       "k": 45,
+       "p": 0,
+       "c": 0,
+       "f": 5.2,
+       "na": 0
+      },
+      {
+       "n": "Sauerkraut",
+       "serv": "1 oz",
+       "k": 3.7,
+       "p": 0,
+       "c": 0.75,
+       "f": 0,
+       "na": 244
+      },
+      {
+       "n": "Parmesan Cheese",
+       "serv": ".38 oz",
+       "k": 62,
+       "p": 5,
+       "c": 1.1,
+       "f": 4.5,
+       "na": 180
+      },
+      {
+       "n": "Teriyaki",
+       "serv": ".38 oz",
+       "k": 2.8,
+       "p": 0,
+       "c": 0.55,
+       "f": 0,
+       "na": 183
+      },
+      {
+       "n": "Avocado Spread",
+       "serv": "1 oz",
+       "k": 99,
+       "p": 1,
+       "c": 5,
+       "f": 9,
+       "na": 59.7
+      },
+      {
+       "n": "Ranch Dressing",
+       "serv": ".75 oz",
+       "k": 90,
+       "p": 0.12,
+       "c": 1.1,
+       "f": 9.5,
+       "na": 168
+      }
+     ]
+    },
+    {
+     "name": "Butter Flavored Oil",
+     "max": 0,
+     "items": [
+      {
+       "n": "Butter on Select Items",
+       "serv": ".16 oz",
+       "k": 39,
+       "p": 0,
+       "c": 0,
+       "f": 4.5,
+       "na": 36
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sub, Small",
+   "steps": [
+    {
+     "name": "Bread",
+     "max": 1,
+     "items": [
+      {
+       "n": "Bread",
+       "serv": "3.23 oz",
+       "k": 234.4,
+       "p": 8.1,
+       "c": 42,
+       "f": 3.9,
+       "na": 548
+      },
+      {
+       "n": "Multi-Grain Bread",
+       "serv": "3.23 oz",
+       "k": 254.1,
+       "p": 8.1,
+       "c": 40,
+       "f": 5,
+       "na": 467
+      }
+     ]
+    },
+    {
+     "name": "Meat (numbers are per 1 oz; this size has 2.5 oz of meat)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Steak",
+       "serv": "1 oz",
+       "k": 35,
+       "p": 5.5,
+       "c": 0.25,
+       "f": 1.25,
+       "na": 125
+      },
+      {
+       "n": "Chicken",
+       "serv": "1 oz",
+       "k": 30,
+       "p": 6.6,
+       "c": 0,
+       "f": 0.4,
+       "na": 19
+      },
+      {
+       "n": "Turkey (white)",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 5.5,
+       "c": 0.5,
+       "f": 0.5,
+       "na": 270
+      },
+      {
+       "n": "Ham",
+       "serv": "1 oz",
+       "k": 33.3,
+       "p": 4.7,
+       "c": 0.66,
+       "f": 1.16,
+       "na": 263
+      },
+      {
+       "n": "Bacon",
+       "serv": "1 slice .53 oz",
+       "k": 70,
+       "p": 4,
+       "c": 0,
+       "f": 6,
+       "na": 220
+      },
+      {
+       "n": "Salami",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 5,
+       "c": 0,
+       "f": 11,
+       "na": 500
+      },
+      {
+       "n": "Pepperoni",
+       "serv": "1 oz",
+       "k": 140,
+       "p": 5,
+       "c": 0,
+       "f": 13,
+       "na": 490
+      },
+      {
+       "n": "Sausage",
+       "serv": "1 oz",
+       "k": 87,
+       "p": 4.5,
+       "c": 0.7,
+       "f": 7.34,
+       "na": 260
+      },
+      {
+       "n": "Corned Beef",
+       "serv": "1 oz",
+       "k": 73,
+       "p": 11.6,
+       "c": 0.7,
+       "f": 2.2,
+       "na": 603
+      },
+      {
+       "n": "Artichokes",
+       "serv": "1 oz",
+       "k": 7,
+       "p": 0.5,
+       "c": 1.2,
+       "f": 0.04,
+       "na": 97
+      }
+     ]
+    },
+    {
+     "name": "Cheese",
+     "max": 0,
+     "items": [
+      {
+       "n": "Swiss",
+       "serv": "1 oz",
+       "k": 108,
+       "p": 7.6,
+       "c": 1.5,
+       "f": 7.8,
+       "na": 20
+      },
+      {
+       "n": "Provolone",
+       "serv": "1 oz",
+       "k": 102,
+       "p": 7,
+       "c": 1,
+       "f": 8.2,
+       "na": 253
+      },
+      {
+       "n": "American",
+       "serv": "1 oz",
+       "k": 100,
+       "p": 5,
+       "c": 1,
+       "f": 9,
+       "na": 510
+      }
+     ]
+    },
+    {
+     "name": "Veggies",
+     "max": 0,
+     "items": [
+      {
+       "n": "Mushrooms (Grilled)",
+       "serv": "1 oz",
+       "k": 8,
+       "p": 0.9,
+       "c": 1.3,
+       "f": 0.12,
+       "na": 1.3
+      },
+      {
+       "n": "Banana Peppers (Grilled)",
+       "serv": "1 oz",
+       "k": 7.9,
+       "p": 0.24,
+       "c": 1.8,
+       "f": 0.06,
+       "na": 0
+      },
+      {
+       "n": "Yellow Onions (Grilled)",
+       "serv": "2 oz",
+       "k": 23,
+       "p": 0.68,
+       "c": 5.3,
+       "f": 0.11,
+       "na": 2
+      },
+      {
+       "n": "Green Peppers (Grilled)",
+       "serv": "1 oz",
+       "k": 7.9,
+       "p": 0.24,
+       "c": 1.8,
+       "f": 0.06,
+       "na": 0
+      },
+      {
+       "n": "Lettuce",
+       "serv": ".75 oz",
+       "k": 3,
+       "p": 0.2,
+       "c": 0.63,
+       "f": 0.03,
+       "na": 2
+      },
+      {
+       "n": "Tomato",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0.37,
+       "c": 1.6,
+       "f": 0.6,
+       "na": 2.7
+      },
+      {
+       "n": "Pickles",
+       "serv": ".5 oz",
+       "k": 2,
+       "p": 0.2,
+       "c": 0.5,
+       "f": 0,
+       "na": 51
+      },
+      {
+       "n": "Red Onions",
+       "serv": ".5 oz",
+       "k": 6,
+       "p": 0.16,
+       "c": 1.3,
+       "f": 0.03,
+       "na": 1
+      }
+     ]
+    },
+    {
+     "name": "Condiments",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pizza Sauce",
+       "serv": "1 oz",
+       "k": 14,
+       "p": 0.45,
+       "c": 2.3,
+       "f": 0,
+       "na": 117
+      },
+      {
+       "n": "Honey Mustard",
+       "serv": ".5 oz",
+       "k": 67,
+       "p": 0.48,
+       "c": 2.4,
+       "f": 6.2,
+       "na": 86
+      },
+      {
+       "n": "Mayonnaise",
+       "serv": "1 oz",
+       "k": 196,
+       "p": 0,
+       "c": 0,
+       "f": 21,
+       "na": 196
+      },
+      {
+       "n": "Thousand Island",
+       "serv": "1.5 oz",
+       "k": 222,
+       "p": 0,
+       "c": 6,
+       "f": 23,
+       "na": 311
+      },
+      {
+       "n": "Spicy Brown Mustard",
+       "serv": ".5 oz",
+       "k": 21,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 215
+      },
+      {
+       "n": "Oregano",
+       "serv": ".01 oz.",
+       "k": 0.7,
+       "p": 0.02,
+       "c": 0.13,
+       "f": 0.01,
+       "na": 0
+      },
+      {
+       "n": "Olive Oil & Vinegar",
+       "serv": ".75 oz",
+       "k": 89,
+       "p": 0,
+       "c": 0,
+       "f": 10,
+       "na": 0
+      },
+      {
+       "n": "Sauerkraut",
+       "serv": "2.5 oz",
+       "k": 9.1,
+       "p": 0,
+       "c": 1.9,
+       "f": 0,
+       "na": 609
+      },
+      {
+       "n": "Parmesan Cheese",
+       "serv": ".75 oz",
+       "k": 124,
+       "p": 10,
+       "c": 2.3,
+       "f": 9,
+       "na": 360
+      },
+      {
+       "n": "Teriyaki",
+       "serv": ".75 oz",
+       "k": 5.6,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 366
+      },
+      {
+       "n": "Avocado Spread",
+       "serv": "2 oz",
+       "k": 198,
+       "p": 2,
+       "c": 9.9,
+       "f": 17.9,
+       "na": 119.4
+      },
+      {
+       "n": "Ranch Dressing",
+       "serv": "1.5 oz",
+       "k": 180,
+       "p": 0.24,
+       "c": 2.3,
+       "f": 19,
+       "na": 336
+      }
+     ]
+    },
+    {
+     "name": "Butter Flavored Oil",
+     "max": 0,
+     "items": [
+      {
+       "n": "Butter on Select Items",
+       "serv": ".16 oz",
+       "k": 39,
+       "p": 0,
+       "c": 0,
+       "f": 4.5,
+       "na": 36
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sub, Regular",
+   "steps": [
+    {
+     "name": "Bread",
+     "max": 1,
+     "items": [
+      {
+       "n": "Bread",
+       "serv": "4.84 oz",
+       "k": 352,
+       "p": 12.2,
+       "c": 63,
+       "f": 5.9,
+       "na": 823
+      },
+      {
+       "n": "Multi-Grain Bread",
+       "serv": "4.84 oz",
+       "k": 381,
+       "p": 12.2,
+       "c": 60,
+       "f": 7.5,
+       "na": 701
+      }
+     ]
+    },
+    {
+     "name": "Meat (numbers are per 1 oz; this size has 4.0 oz of meat)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Steak",
+       "serv": "1 oz",
+       "k": 35,
+       "p": 5.5,
+       "c": 0.25,
+       "f": 1.25,
+       "na": 125
+      },
+      {
+       "n": "Chicken",
+       "serv": "1 oz",
+       "k": 30,
+       "p": 6.6,
+       "c": 0,
+       "f": 0.4,
+       "na": 19
+      },
+      {
+       "n": "Turkey (white)",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 5.5,
+       "c": 0.5,
+       "f": 0.5,
+       "na": 270
+      },
+      {
+       "n": "Ham",
+       "serv": "1 oz",
+       "k": 33.3,
+       "p": 4.7,
+       "c": 0.66,
+       "f": 1.16,
+       "na": 263
+      },
+      {
+       "n": "Bacon",
+       "serv": "1 slice .53 oz",
+       "k": 70,
+       "p": 4,
+       "c": 0,
+       "f": 6,
+       "na": 220
+      },
+      {
+       "n": "Salami",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 5,
+       "c": 0,
+       "f": 11,
+       "na": 500
+      },
+      {
+       "n": "Pepperoni",
+       "serv": "1 oz",
+       "k": 140,
+       "p": 5,
+       "c": 0,
+       "f": 13,
+       "na": 490
+      },
+      {
+       "n": "Sausage",
+       "serv": "1 oz",
+       "k": 87,
+       "p": 4.5,
+       "c": 0.7,
+       "f": 7.34,
+       "na": 260
+      },
+      {
+       "n": "Corned Beef",
+       "serv": "1 oz",
+       "k": 73,
+       "p": 11.6,
+       "c": 0.7,
+       "f": 2.2,
+       "na": 603
+      },
+      {
+       "n": "Artichokes",
+       "serv": "1 oz",
+       "k": 7,
+       "p": 0.5,
+       "c": 1.2,
+       "f": 0.04,
+       "na": 97
+      }
+     ]
+    },
+    {
+     "name": "Cheese",
+     "max": 0,
+     "items": [
+      {
+       "n": "Swiss",
+       "serv": "1.5 oz",
+       "k": 162,
+       "p": 11.4,
+       "c": 2.3,
+       "f": 11.7,
+       "na": 30
+      },
+      {
+       "n": "Provolone",
+       "serv": "1.5 oz",
+       "k": 153,
+       "p": 10.5,
+       "c": 1.5,
+       "f": 12.3,
+       "na": 380
+      },
+      {
+       "n": "American",
+       "serv": "1.5 oz",
+       "k": 150,
+       "p": 7.5,
+       "c": 1.5,
+       "f": 13.5,
+       "na": 765
+      }
+     ]
+    },
+    {
+     "name": "Veggies",
+     "max": 0,
+     "items": [
+      {
+       "n": "Mushrooms (Grilled)",
+       "serv": "1.5 oz",
+       "k": 12,
+       "p": 1.4,
+       "c": 1.9,
+       "f": 0.18,
+       "na": 2
+      },
+      {
+       "n": "Banana Peppers (Grilled)",
+       "serv": "1.5 oz",
+       "k": 11.8,
+       "p": 0.36,
+       "c": 2.7,
+       "f": 0.09,
+       "na": 0
+      },
+      {
+       "n": "Yellow Onions (Grilled)",
+       "serv": "3 oz",
+       "k": 34,
+       "p": 1,
+       "c": 7.9,
+       "f": 0.16,
+       "na": 2.8
+      },
+      {
+       "n": "Green Peppers (Grilled)",
+       "serv": "1.5 oz",
+       "k": 12,
+       "p": 0.36,
+       "c": 2.7,
+       "f": 0.09,
+       "na": 0
+      },
+      {
+       "n": "Lettuce",
+       "serv": "1.13 oz",
+       "k": 4.5,
+       "p": 0.29,
+       "c": 0.95,
+       "f": 0.05,
+       "na": 3
+      },
+      {
+       "n": "Tomato",
+       "serv": "1.5 oz",
+       "k": 7.5,
+       "p": 0.6,
+       "c": 2.5,
+       "f": 0.9,
+       "na": 4
+      },
+      {
+       "n": "Pickles",
+       "serv": ".75 oz",
+       "k": 3,
+       "p": 0.3,
+       "c": 0.75,
+       "f": 0,
+       "na": 77
+      },
+      {
+       "n": "Red Onions",
+       "serv": ".75 oz",
+       "k": 9,
+       "p": 0.24,
+       "c": 2,
+       "f": 0.04,
+       "na": 1.5
+      }
+     ]
+    },
+    {
+     "name": "Condiments",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pizza Sauce",
+       "serv": "1.5 oz",
+       "k": 21,
+       "p": 0.68,
+       "c": 3.4,
+       "f": 0,
+       "na": 175
+      },
+      {
+       "n": "Honey Mustard",
+       "serv": ".75 oz",
+       "k": 100,
+       "p": 0.73,
+       "c": 3.6,
+       "f": 9.3,
+       "na": 130
+      },
+      {
+       "n": "Mayonnaise",
+       "serv": "1.5 oz",
+       "k": 293,
+       "p": 0,
+       "c": 0,
+       "f": 32,
+       "na": 293
+      },
+      {
+       "n": "Thousand Island",
+       "serv": "2.25 oz",
+       "k": 333,
+       "p": 0,
+       "c": 9,
+       "f": 34,
+       "na": 466
+      },
+      {
+       "n": "Spicy Brown Mustard",
+       "serv": ".75 oz",
+       "k": 32,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 323
+      },
+      {
+       "n": "Oregano",
+       "serv": ".01 oz",
+       "k": 1,
+       "p": 0.03,
+       "c": 0.2,
+       "f": 0.01,
+       "na": 0
+      },
+      {
+       "n": "Olive Oil & Vinegar",
+       "serv": "1.13 oz",
+       "k": 134,
+       "p": 0,
+       "c": 0,
+       "f": 16,
+       "na": 0
+      },
+      {
+       "n": "Sauerkraut",
+       "serv": "4 oz",
+       "k": 14.6,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 974
+      },
+      {
+       "n": "Parmesan Cheese",
+       "serv": "1.13 oz",
+       "k": 186,
+       "p": 15.3,
+       "c": 3.4,
+       "f": 14,
+       "na": 542
+      },
+      {
+       "n": "Teriyaki",
+       "serv": "1.13 oz",
+       "k": 8.3,
+       "p": 0,
+       "c": 1.6,
+       "f": 0,
+       "na": 549
+      },
+      {
+       "n": "Avocado Spread",
+       "serv": "3 oz",
+       "k": 297,
+       "p": 3,
+       "c": 14.9,
+       "f": 26.9,
+       "na": 179
+      },
+      {
+       "n": "Ranch Dressing",
+       "serv": "2.25 oz",
+       "k": 270,
+       "p": 0.36,
+       "c": 3.4,
+       "f": 28.4,
+       "na": 504
+      }
+     ]
+    },
+    {
+     "name": "Butter Flavored Oil",
+     "max": 0,
+     "items": [
+      {
+       "n": "Butter on Select Items",
+       "serv": ".16 oz",
+       "k": 39,
+       "p": 0,
+       "c": 0,
+       "f": 4.5,
+       "na": 36
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sub, Large",
+   "steps": [
+    {
+     "name": "Bread",
+     "max": 1,
+     "items": [
+      {
+       "n": "Bread",
+       "serv": "6.46 oz",
+       "k": 469,
+       "p": 16,
+       "c": 84,
+       "f": 7.8,
+       "na": 1097
+      },
+      {
+       "n": "Multi-Grain Bread",
+       "serv": "6.46 oz",
+       "k": 508.3,
+       "p": 16.2,
+       "c": 80,
+       "f": 9.9,
+       "na": 934.5
+      }
+     ]
+    },
+    {
+     "name": "Meat (numbers are per 1 oz; this size has 5.5 oz of meat)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Steak",
+       "serv": "1 oz",
+       "k": 35,
+       "p": 5.5,
+       "c": 0.25,
+       "f": 1.25,
+       "na": 125
+      },
+      {
+       "n": "Chicken",
+       "serv": "1 oz",
+       "k": 30,
+       "p": 6.6,
+       "c": 0,
+       "f": 0.4,
+       "na": 19
+      },
+      {
+       "n": "Turkey (white)",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 5.5,
+       "c": 0.5,
+       "f": 0.5,
+       "na": 270
+      },
+      {
+       "n": "Ham",
+       "serv": "1 oz",
+       "k": 33.3,
+       "p": 4.7,
+       "c": 0.66,
+       "f": 1.16,
+       "na": 263
+      },
+      {
+       "n": "Bacon",
+       "serv": "1 slice .53 oz",
+       "k": 70,
+       "p": 4,
+       "c": 0,
+       "f": 6,
+       "na": 220
+      },
+      {
+       "n": "Salami",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 5,
+       "c": 0,
+       "f": 11,
+       "na": 500
+      },
+      {
+       "n": "Pepperoni",
+       "serv": "1 oz",
+       "k": 140,
+       "p": 5,
+       "c": 0,
+       "f": 13,
+       "na": 490
+      },
+      {
+       "n": "Sausage",
+       "serv": "1 oz",
+       "k": 87,
+       "p": 4.5,
+       "c": 0.7,
+       "f": 7.34,
+       "na": 260
+      },
+      {
+       "n": "Corned Beef",
+       "serv": "1 oz",
+       "k": 73,
+       "p": 11.6,
+       "c": 0.7,
+       "f": 2.2,
+       "na": 603
+      },
+      {
+       "n": "Artichokes",
+       "serv": "1 oz",
+       "k": 7,
+       "p": 0.5,
+       "c": 1.2,
+       "f": 0.04,
+       "na": 97
+      }
+     ]
+    },
+    {
+     "name": "Cheese",
+     "max": 0,
+     "items": [
+      {
+       "n": "Swiss",
+       "serv": "2 oz",
+       "k": 216,
+       "p": 15,
+       "c": 3.1,
+       "f": 15.6,
+       "na": 40
+      },
+      {
+       "n": "Provolone",
+       "serv": "2 oz",
+       "k": 204,
+       "p": 14,
+       "c": 2,
+       "f": 16.4,
+       "na": 506
+      },
+      {
+       "n": "American",
+       "serv": "2 oz",
+       "k": 200,
+       "p": 10,
+       "c": 2,
+       "f": 18,
+       "na": 1020
+      }
+     ]
+    },
+    {
+     "name": "Veggies",
+     "max": 0,
+     "items": [
+      {
+       "n": "Mushrooms (Grilled)",
+       "serv": "2 oz",
+       "k": 16,
+       "p": 1.8,
+       "c": 2.6,
+       "f": 0.24,
+       "na": 2.7
+      },
+      {
+       "n": "Banana Peppers (Grilled)",
+       "serv": "2 oz",
+       "k": 15.8,
+       "p": 0.48,
+       "c": 3.6,
+       "f": 0.12,
+       "na": 0
+      },
+      {
+       "n": "Yellow Onions (Grilled)",
+       "serv": "4 oz",
+       "k": 45.3,
+       "p": 1.4,
+       "c": 10.6,
+       "f": 0.2,
+       "na": 3.8
+      },
+      {
+       "n": "Green Peppers (Grilled)",
+       "serv": "2 oz",
+       "k": 15.8,
+       "p": 0.48,
+       "c": 3.6,
+       "f": 0.12,
+       "na": 0
+      },
+      {
+       "n": "Lettuce",
+       "serv": "1.5 oz",
+       "k": 6,
+       "p": 0.4,
+       "c": 1.3,
+       "f": 0.06,
+       "na": 4
+      },
+      {
+       "n": "Tomato",
+       "serv": "2 oz",
+       "k": 10,
+       "p": 0.73,
+       "c": 3.3,
+       "f": 1.2,
+       "na": 5.5
+      },
+      {
+       "n": "Pickles",
+       "serv": "1 oz",
+       "k": 4,
+       "p": 0.4,
+       "c": 1,
+       "f": 0,
+       "na": 102
+      },
+      {
+       "n": "Red Onions",
+       "serv": "1 oz",
+       "k": 12,
+       "p": 0.3,
+       "c": 2.6,
+       "f": 0.05,
+       "na": 2
+      }
+     ]
+    },
+    {
+     "name": "Condiments",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pizza Sauce",
+       "serv": "2 oz",
+       "k": 28,
+       "p": 0.91,
+       "c": 4.6,
+       "f": 0,
+       "na": 233.3
+      },
+      {
+       "n": "Honey Mustard",
+       "serv": "1 oz",
+       "k": 133.3,
+       "p": 0.97,
+       "c": 4.9,
+       "f": 12.4,
+       "na": 173
+      },
+      {
+       "n": "Mayonnaise",
+       "serv": "2 oz",
+       "k": 391,
+       "p": 0,
+       "c": 0,
+       "f": 42,
+       "na": 391
+      },
+      {
+       "n": "Thousand Island",
+       "serv": "3 oz",
+       "k": 444,
+       "p": 0,
+       "c": 12,
+       "f": 45,
+       "na": 621
+      },
+      {
+       "n": "Spicy Brown Mustard",
+       "serv": "1 oz",
+       "k": 42.4,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 430
+      },
+      {
+       "n": "Oregano",
+       "serv": "0.01 oz",
+       "k": 1.3,
+       "p": 0.04,
+       "c": 0.3,
+       "f": 0.01,
+       "na": 0
+      },
+      {
+       "n": "Olive Oil & Vinegar",
+       "serv": "1.5 oz",
+       "k": 179,
+       "p": 0,
+       "c": 0,
+       "f": 21,
+       "na": 0
+      },
+      {
+       "n": "Sauerkraut",
+       "serv": "5.5 oz",
+       "k": 20,
+       "p": 0,
+       "c": 4.1,
+       "f": 0,
+       "na": 1339
+      },
+      {
+       "n": "Parmesan Cheese",
+       "serv": "1.5 oz",
+       "k": 247.5,
+       "p": 20.3,
+       "c": 4.5,
+       "f": 18,
+       "na": 720
+      },
+      {
+       "n": "Teriyaki",
+       "serv": "1.5 oz",
+       "k": 11,
+       "p": 0,
+       "c": 2.2,
+       "f": 0,
+       "na": 732
+      },
+      {
+       "n": "Avocado Spread",
+       "serv": "4 oz",
+       "k": 396,
+       "p": 4,
+       "c": 19.9,
+       "f": 35.8,
+       "na": 239
+      },
+      {
+       "n": "Ranch Dressing",
+       "serv": "3 oz",
+       "k": 360,
+       "p": 0.48,
+       "c": 4.5,
+       "f": 37.8,
+       "na": 672
+      }
+     ]
+    },
+    {
+     "name": "Butter Flavored Oil",
+     "max": 0,
+     "items": [
+      {
+       "n": "Butter on Select Items",
+       "serv": ".16 oz",
+       "k": 39,
+       "p": 0,
+       "c": 0,
+       "f": 4.5,
+       "na": 36
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Wrap",
+   "steps": [
+    {
+     "name": "Wrap",
+     "max": 1,
+     "items": [
+      {
+       "n": "Wrap",
+       "serv": "3.6 oz",
+       "k": 330,
+       "p": 7,
+       "c": 50,
+       "f": 14,
+       "na": 766
+      }
+     ]
+    },
+    {
+     "name": "Meat (numbers are per 1 oz; this size has 4.0 oz of meat)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Steak",
+       "serv": "1 oz",
+       "k": 35,
+       "p": 5.5,
+       "c": 0.25,
+       "f": 1.25,
+       "na": 125
+      },
+      {
+       "n": "Chicken",
+       "serv": "1 oz",
+       "k": 30,
+       "p": 6.6,
+       "c": 0,
+       "f": 0.4,
+       "na": 19
+      },
+      {
+       "n": "Turkey (white)",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 5.5,
+       "c": 0.5,
+       "f": 0.5,
+       "na": 270
+      },
+      {
+       "n": "Ham",
+       "serv": "1 oz",
+       "k": 33.3,
+       "p": 4.7,
+       "c": 0.66,
+       "f": 1.16,
+       "na": 263
+      },
+      {
+       "n": "Bacon",
+       "serv": "1 slice .53 oz",
+       "k": 70,
+       "p": 4,
+       "c": 0,
+       "f": 6,
+       "na": 220
+      },
+      {
+       "n": "Salami",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 5,
+       "c": 0,
+       "f": 11,
+       "na": 500
+      },
+      {
+       "n": "Pepperoni",
+       "serv": "1 oz",
+       "k": 140,
+       "p": 5,
+       "c": 0,
+       "f": 13,
+       "na": 490
+      },
+      {
+       "n": "Sausage",
+       "serv": "1 oz",
+       "k": 87,
+       "p": 4.5,
+       "c": 0.7,
+       "f": 7.34,
+       "na": 260
+      },
+      {
+       "n": "Corned Beef",
+       "serv": "1 oz",
+       "k": 73,
+       "p": 11.6,
+       "c": 0.7,
+       "f": 2.2,
+       "na": 603
+      },
+      {
+       "n": "Artichokes",
+       "serv": "1 oz",
+       "k": 7,
+       "p": 0.5,
+       "c": 1.2,
+       "f": 0.04,
+       "na": 97
+      }
+     ]
+    },
+    {
+     "name": "Cheese",
+     "max": 0,
+     "items": [
+      {
+       "n": "Swiss",
+       "serv": "1.5 oz",
+       "k": 162,
+       "p": 11.4,
+       "c": 2.3,
+       "f": 11.7,
+       "na": 30
+      },
+      {
+       "n": "Provolone",
+       "serv": "1.5 oz",
+       "k": 152,
+       "p": 10.5,
+       "c": 1.5,
+       "f": 12.3,
+       "na": 380
+      },
+      {
+       "n": "American",
+       "serv": "1.5 oz",
+       "k": 150,
+       "p": 7.5,
+       "c": 1.5,
+       "f": 13.5,
+       "na": 765
+      }
+     ]
+    },
+    {
+     "name": "Veggies",
+     "max": 0,
+     "items": [
+      {
+       "n": "Mushrooms (Grilled)",
+       "serv": "1.5 oz",
+       "k": 12,
+       "p": 1.4,
+       "c": 1.9,
+       "f": 0.18,
+       "na": 2
+      },
+      {
+       "n": "Banana Peppers (Grilled)",
+       "serv": "1.5 oz",
+       "k": 11.8,
+       "p": 0.36,
+       "c": 2.7,
+       "f": 0.09,
+       "na": 0
+      },
+      {
+       "n": "Yellow Onions (Grilled)",
+       "serv": "3 oz",
+       "k": 34,
+       "p": 1,
+       "c": 7.9,
+       "f": 0.16,
+       "na": 2.8
+      },
+      {
+       "n": "Green Peppers (Grilled)",
+       "serv": "1.5 oz",
+       "k": 12,
+       "p": 0.36,
+       "c": 2.7,
+       "f": 0.09,
+       "na": 0
+      },
+      {
+       "n": "Lettuce",
+       "serv": "1.13 oz",
+       "k": 4.5,
+       "p": 0.29,
+       "c": 0.95,
+       "f": 0.05,
+       "na": 3
+      },
+      {
+       "n": "Tomato",
+       "serv": "1.5 oz",
+       "k": 7.5,
+       "p": 0.6,
+       "c": 2.5,
+       "f": 0.9,
+       "na": 4
+      },
+      {
+       "n": "Pickles",
+       "serv": ".75 oz",
+       "k": 3,
+       "p": 0.3,
+       "c": 0.75,
+       "f": 0,
+       "na": 77
+      },
+      {
+       "n": "Red Onions",
+       "serv": ".75 oz",
+       "k": 9,
+       "p": 0.24,
+       "c": 2,
+       "f": 0.04,
+       "na": 1.5
+      }
+     ]
+    },
+    {
+     "name": "Condiments",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pizza Sauce",
+       "serv": "1.5 oz",
+       "k": 21,
+       "p": 0.68,
+       "c": 3.4,
+       "f": 0,
+       "na": 175
+      },
+      {
+       "n": "Honey Mustard",
+       "serv": ".75 oz",
+       "k": 100,
+       "p": 0.73,
+       "c": 3.6,
+       "f": 9.3,
+       "na": 130
+      },
+      {
+       "n": "Mayonnaise",
+       "serv": "1.5 oz",
+       "k": 293,
+       "p": 0,
+       "c": 0,
+       "f": 32,
+       "na": 293
+      },
+      {
+       "n": "Thousand Island",
+       "serv": "2.25 oz",
+       "k": 333,
+       "p": 0,
+       "c": 9,
+       "f": 34,
+       "na": 466
+      },
+      {
+       "n": "Spicy Brown Mustard",
+       "serv": ".75 oz",
+       "k": 32,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 323
+      },
+      {
+       "n": "Oregano",
+       "serv": ".01 oz",
+       "k": 1,
+       "p": 0.03,
+       "c": 0.2,
+       "f": 0.01,
+       "na": 0
+      },
+      {
+       "n": "Olive Oil & Vinegar",
+       "serv": "1.13 oz",
+       "k": 134,
+       "p": 0,
+       "c": 0,
+       "f": 16,
+       "na": 0
+      },
+      {
+       "n": "Sauerkraut",
+       "serv": "4 oz",
+       "k": 14.6,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 974
+      },
+      {
+       "n": "Parmesan Cheese",
+       "serv": "1.13 oz",
+       "k": 186,
+       "p": 15.3,
+       "c": 3.4,
+       "f": 14,
+       "na": 542
+      },
+      {
+       "n": "Teriyaki",
+       "serv": "1.13 oz",
+       "k": 8.3,
+       "p": 0,
+       "c": 1.6,
+       "f": 0,
+       "na": 549
+      },
+      {
+       "n": "Avocado Spread",
+       "serv": "3 oz",
+       "k": 297,
+       "p": 3,
+       "c": 14.9,
+       "f": 26.9,
+       "na": 179
+      },
+      {
+       "n": "Ranch Dressing",
+       "serv": "2.25 oz",
+       "k": 270,
+       "p": 0.36,
+       "c": 3.4,
+       "f": 28.4,
+       "na": 504
+      },
+      {
+       "n": "Caesar Dressing",
+       "serv": "1.5 oz",
+       "k": 266,
+       "p": 4,
+       "c": 4,
+       "f": 28,
+       "na": 598
+      }
+     ]
+    },
+    {
+     "name": "Butter Flavored Oil",
+     "max": 0,
+     "items": [
+      {
+       "n": "Butter on Select Items",
+       "serv": ".16 oz",
+       "k": 39,
+       "p": 0,
+       "c": 0,
+       "f": 4.53,
+       "na": 35.55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Salad",
+   "steps": [
+    {
+     "name": "Meat (numbers are per 1 oz; this size has 4.0 oz of meat)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Steak",
+       "serv": "1 oz",
+       "k": 35,
+       "p": 5.5,
+       "c": 0.25,
+       "f": 1.25,
+       "na": 125
+      },
+      {
+       "n": "Chicken",
+       "serv": "1 oz",
+       "k": 30,
+       "p": 6.6,
+       "c": 0,
+       "f": 0.4,
+       "na": 19
+      },
+      {
+       "n": "Turkey (white)",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 5.5,
+       "c": 0.5,
+       "f": 0.5,
+       "na": 270
+      },
+      {
+       "n": "Ham",
+       "serv": "1 oz",
+       "k": 33.3,
+       "p": 4.7,
+       "c": 0.66,
+       "f": 1.16,
+       "na": 263
+      },
+      {
+       "n": "Bacon",
+       "serv": "1 slice .53 oz",
+       "k": 70,
+       "p": 4,
+       "c": 0,
+       "f": 6,
+       "na": 220
+      },
+      {
+       "n": "Salami",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 5,
+       "c": 0,
+       "f": 11,
+       "na": 500
+      },
+      {
+       "n": "Pepperoni",
+       "serv": "1 oz",
+       "k": 140,
+       "p": 5,
+       "c": 0,
+       "f": 13,
+       "na": 490
+      },
+      {
+       "n": "Sausage",
+       "serv": "1 oz",
+       "k": 87,
+       "p": 4.5,
+       "c": 0.7,
+       "f": 7.34,
+       "na": 260
+      },
+      {
+       "n": "Corned Beef",
+       "serv": "1 oz",
+       "k": 73,
+       "p": 11.6,
+       "c": 0.7,
+       "f": 2.2,
+       "na": 603
+      },
+      {
+       "n": "Artichokes",
+       "serv": "1 oz",
+       "k": 7,
+       "p": 0.5,
+       "c": 1.2,
+       "f": 0.04,
+       "na": 97
+      }
+     ]
+    },
+    {
+     "name": "Cheese",
+     "max": 0,
+     "items": [
+      {
+       "n": "Swiss",
+       "serv": "1 oz",
+       "k": 108,
+       "p": 7.6,
+       "c": 1.5,
+       "f": 7.8,
+       "na": 20
+      },
+      {
+       "n": "Provolone",
+       "serv": "1 oz",
+       "k": 102,
+       "p": 7,
+       "c": 1,
+       "f": 8.2,
+       "na": 253
+      },
+      {
+       "n": "American",
+       "serv": "1 oz",
+       "k": 100,
+       "p": 5,
+       "c": 1,
+       "f": 9,
+       "na": 510
+      }
+     ]
+    },
+    {
+     "name": "Veggies",
+     "max": 0,
+     "items": [
+      {
+       "n": "Mushrooms (Grilled)",
+       "serv": "1.5 oz",
+       "k": 12,
+       "p": 1.4,
+       "c": 1.9,
+       "f": 0.18,
+       "na": 2
+      },
+      {
+       "n": "Banana Peppers (Grilled)",
+       "serv": "1.5 oz",
+       "k": 11.8,
+       "p": 0.36,
+       "c": 2.7,
+       "f": 0.09,
+       "na": 0
+      },
+      {
+       "n": "Yellow Onions (Grilled)",
+       "serv": "3 oz",
+       "k": 34,
+       "p": 1,
+       "c": 7.9,
+       "f": 0.16,
+       "na": 2.8
+      },
+      {
+       "n": "Green Peppers (Grilled)",
+       "serv": "1.5 oz",
+       "k": 12,
+       "p": 0.36,
+       "c": 2.7,
+       "f": 0.09,
+       "na": 0
+      },
+      {
+       "n": "Lettuce",
+       "serv": "5 oz",
+       "k": 20,
+       "p": 1.3,
+       "c": 4.2,
+       "f": 0.2,
+       "na": 13.3
+      },
+      {
+       "n": "Tomato",
+       "serv": "1.5 oz",
+       "k": 7.5,
+       "p": 0.6,
+       "c": 2.5,
+       "f": 0.9,
+       "na": 4
+      },
+      {
+       "n": "Pickles",
+       "serv": ".75 oz",
+       "k": 3,
+       "p": 0.3,
+       "c": 0.75,
+       "f": 0,
+       "na": 77
+      },
+      {
+       "n": "Red Onions",
+       "serv": ".75 oz",
+       "k": 9,
+       "p": 0.24,
+       "c": 2,
+       "f": 0.04,
+       "na": 1.5
+      }
+     ]
+    },
+    {
+     "name": "Condiments",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pizza Sauce",
+       "serv": "1.5 oz",
+       "k": 21,
+       "p": 0.68,
+       "c": 3.4,
+       "f": 0,
+       "na": 175
+      },
+      {
+       "n": "Honey Mustard",
+       "serv": ".75 oz",
+       "k": 100,
+       "p": 0.73,
+       "c": 3.6,
+       "f": 9.3,
+       "na": 130
+      },
+      {
+       "n": "Mayonnaise",
+       "serv": "1.5 oz",
+       "k": 293,
+       "p": 0,
+       "c": 0,
+       "f": 32,
+       "na": 293
+      },
+      {
+       "n": "Thousand Island",
+       "serv": "2.25 oz",
+       "k": 333,
+       "p": 0,
+       "c": 9,
+       "f": 34,
+       "na": 466
+      },
+      {
+       "n": "Spicy Brown Mustard",
+       "serv": ".75 oz",
+       "k": 32,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 323
+      },
+      {
+       "n": "Oregano",
+       "serv": ".01 oz",
+       "k": 1,
+       "p": 0.03,
+       "c": 0.2,
+       "f": 0.01,
+       "na": 0
+      },
+      {
+       "n": "Olive Oil & Vinegar",
+       "serv": "1.13 oz",
+       "k": 134,
+       "p": 0,
+       "c": 0,
+       "f": 16,
+       "na": 0
+      },
+      {
+       "n": "Sauerkraut",
+       "serv": "4 oz",
+       "k": 14.6,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 974
+      },
+      {
+       "n": "Parmesean Cheese",
+       "serv": "1.13 oz",
+       "k": 186,
+       "p": 15.3,
+       "c": 3.4,
+       "f": 14,
+       "na": 542
+      },
+      {
+       "n": "Teriyaki",
+       "serv": "1.13 oz",
+       "k": 8.3,
+       "p": 0,
+       "c": 1.6,
+       "f": 0,
+       "na": 549
+      },
+      {
+       "n": "Avocado Spread",
+       "serv": "3 oz",
+       "k": 297,
+       "p": 3,
+       "c": 14.9,
+       "f": 26.9,
+       "na": 179
+      },
+      {
+       "n": "Ranch Dressing",
+       "serv": "2.25 oz",
+       "k": 270,
+       "p": 0.36,
+       "c": 3.4,
+       "f": 28.4,
+       "na": 504
+      },
+      {
+       "n": "Caesar Dressing",
+       "serv": "1.5 oz",
+       "k": 266,
+       "p": 4,
+       "c": 4,
+       "f": 28,
+       "na": 598
+      }
+     ]
+    },
+    {
+     "name": "Butter Flavored Oil",
+     "max": 0,
+     "items": [
+      {
+       "n": "Butter on Select Items",
+       "serv": ".16 oz",
+       "k": 39,
+       "p": 0,
+       "c": 0,
+       "f": 4.5,
+       "na": 36
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

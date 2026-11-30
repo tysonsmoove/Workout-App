@@ -1,0 +1,1619 @@
+{
+ "id": "dunkin",
+ "name": "Dunkin'",
+ "source": "https://www.dunkindonuts.com/en/menu/nutrition",
+ "sources": [
+  "https://www.dunkindonuts.com/en/menu/nutrition",
+  "https://assets.ctfassets.net/ubkcphxhphh0/7rROjtYxvOHQdLBTpamhuC/bbe6e300983a1fb1b5beb76ab4879556/DD_W8_nutrition_guide.pdf"
+ ],
+ "asOf": "2026-10",
+ "asOfNote": "PDF says \"last updated on 10-28-2026\"",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Hot Coffee",
+   "items": [
+    {
+     "n": "Hot Coffee, Black",
+     "v": [
+      {
+       "s": "Small",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 5
+      },
+      {
+       "s": "Medium",
+       "k": 5,
+       "p": 1,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Large",
+       "k": 5,
+       "p": 1,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Extra Large",
+       "k": 5,
+       "p": 1,
+       "c": 0,
+       "f": 0,
+       "na": 15
+      }
+     ]
+    },
+    {
+     "n": "Hot Coffee with Cream",
+     "v": [
+      {
+       "s": "Small",
+       "k": 60,
+       "p": 1,
+       "c": 1,
+       "f": 6,
+       "na": 30
+      },
+      {
+       "s": "Medium",
+       "k": 90,
+       "p": 2,
+       "c": 1,
+       "f": 9,
+       "na": 40
+      },
+      {
+       "s": "Large",
+       "k": 120,
+       "p": 2,
+       "c": 2,
+       "f": 12,
+       "na": 55
+      },
+      {
+       "s": "Extra Large",
+       "k": 150,
+       "p": 3,
+       "c": 2,
+       "f": 15,
+       "na": 65
+      }
+     ]
+    },
+    {
+     "n": "Hot Coffee with Cream and Sugar",
+     "v": [
+      {
+       "s": "Small",
+       "k": 130,
+       "p": 1,
+       "c": 18,
+       "f": 6,
+       "na": 30
+      },
+      {
+       "s": "Medium",
+       "k": 190,
+       "p": 2,
+       "c": 27,
+       "f": 9,
+       "na": 40
+      },
+      {
+       "s": "Large",
+       "k": 260,
+       "p": 2,
+       "c": 37,
+       "f": 12,
+       "na": 55
+      },
+      {
+       "s": "Extra Large",
+       "k": 320,
+       "p": 3,
+       "c": 46,
+       "f": 15,
+       "na": 65
+      }
+     ]
+    },
+    {
+     "n": "Hot Coffee with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 20,
+       "p": 1,
+       "c": 1,
+       "f": 1,
+       "na": 20
+      },
+      {
+       "s": "Medium",
+       "k": 30,
+       "p": 2,
+       "c": 2,
+       "f": 1.5,
+       "na": 25
+      },
+      {
+       "s": "Large",
+       "k": 40,
+       "p": 2,
+       "c": 3,
+       "f": 2,
+       "na": 35
+      },
+      {
+       "s": "Extra Large",
+       "k": 50,
+       "p": 3,
+       "c": 4,
+       "f": 2.5,
+       "na": 45
+      }
+     ]
+    },
+    {
+     "n": "Hot Coffee with Oatmilk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 15,
+       "p": 1,
+       "c": 3,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "s": "Medium",
+       "k": 30,
+       "p": 1,
+       "c": 5,
+       "f": 1,
+       "na": 35
+      },
+      {
+       "s": "Large",
+       "k": 45,
+       "p": 1,
+       "c": 8,
+       "f": 1.5,
+       "na": 50
+      },
+      {
+       "s": "Extra Large",
+       "k": 60,
+       "p": 1,
+       "c": 10,
+       "f": 1.5,
+       "na": 65
+      }
+     ]
+    },
+    {
+     "n": "Hot Coffee with Almondmilk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 15,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Medium",
+       "k": 25,
+       "p": 1,
+       "c": 4,
+       "f": 0.5,
+       "na": 45
+      },
+      {
+       "s": "Large",
+       "k": 35,
+       "p": 1,
+       "c": 5,
+       "f": 1,
+       "na": 65
+      },
+      {
+       "s": "Extra Large",
+       "k": 45,
+       "p": 1,
+       "c": 7,
+       "f": 1.5,
+       "na": 85
+      }
+     ]
+    },
+    {
+     "n": "Caramel Swirl Hot Coffee with Cream",
+     "v": [
+      {
+       "s": "Small",
+       "k": 170,
+       "p": 3,
+       "c": 27,
+       "f": 6,
+       "na": 60
+      },
+      {
+       "s": "Medium",
+       "k": 260,
+       "p": 4,
+       "c": 40,
+       "f": 9,
+       "na": 90
+      },
+      {
+       "s": "Large",
+       "k": 340,
+       "p": 5,
+       "c": 53,
+       "f": 12,
+       "na": 120
+      },
+      {
+       "s": "Extra Large",
+       "k": 420,
+       "p": 6,
+       "c": 67,
+       "f": 15,
+       "na": 150
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Iced Coffee & Cold Brew",
+   "items": [
+    {
+     "n": "Iced Coffee, Black",
+     "v": [
+      {
+       "s": "Small",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Medium",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Large",
+       "k": 5,
+       "p": 1,
+       "c": 0,
+       "f": 0,
+       "na": 20
+      }
+     ]
+    },
+    {
+     "n": "Iced Coffee with Cream",
+     "v": [
+      {
+       "s": "Small",
+       "k": 60,
+       "p": 1,
+       "c": 1,
+       "f": 6,
+       "na": 30
+      },
+      {
+       "s": "Medium",
+       "k": 90,
+       "p": 2,
+       "c": 1,
+       "f": 9,
+       "na": 45
+      },
+      {
+       "s": "Large",
+       "k": 120,
+       "p": 2,
+       "c": 2,
+       "f": 12,
+       "na": 65
+      }
+     ]
+    },
+    {
+     "n": "Iced Coffee with Cream and Sugar",
+     "v": [
+      {
+       "s": "Small",
+       "k": 130,
+       "p": 1,
+       "c": 18,
+       "f": 6,
+       "na": 30
+      },
+      {
+       "s": "Medium",
+       "k": 190,
+       "p": 2,
+       "c": 27,
+       "f": 9,
+       "na": 45
+      },
+      {
+       "s": "Large",
+       "k": 260,
+       "p": 2,
+       "c": 37,
+       "f": 12,
+       "na": 65
+      }
+     ]
+    },
+    {
+     "n": "Iced Coffee with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 20,
+       "p": 1,
+       "c": 1,
+       "f": 1,
+       "na": 25
+      },
+      {
+       "s": "Medium",
+       "k": 30,
+       "p": 2,
+       "c": 2,
+       "f": 1.5,
+       "na": 35
+      },
+      {
+       "s": "Large",
+       "k": 40,
+       "p": 3,
+       "c": 3,
+       "f": 2,
+       "na": 45
+      }
+     ]
+    },
+    {
+     "n": "Iced Coffee with Oatmilk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 15,
+       "p": 1,
+       "c": 3,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Medium",
+       "k": 30,
+       "p": 1,
+       "c": 5,
+       "f": 1,
+       "na": 40
+      },
+      {
+       "s": "Large",
+       "k": 45,
+       "p": 1,
+       "c": 8,
+       "f": 1.5,
+       "na": 60
+      }
+     ]
+    },
+    {
+     "n": "Iced Coffee with Almondmilk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 15,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 30
+      },
+      {
+       "s": "Medium",
+       "k": 25,
+       "p": 1,
+       "c": 4,
+       "f": 0.5,
+       "na": 50
+      },
+      {
+       "s": "Large",
+       "k": 35,
+       "p": 1,
+       "c": 5,
+       "f": 1,
+       "na": 75
+      }
+     ]
+    },
+    {
+     "n": "Caramel Swirl Iced Coffee with Cream",
+     "v": [
+      {
+       "s": "Small",
+       "k": 170,
+       "p": 3,
+       "c": 27,
+       "f": 6,
+       "na": 65
+      },
+      {
+       "s": "Medium",
+       "k": 260,
+       "p": 4,
+       "c": 40,
+       "f": 9,
+       "na": 95
+      },
+      {
+       "s": "Large",
+       "k": 340,
+       "p": 5,
+       "c": 53,
+       "f": 12,
+       "na": 130
+      }
+     ]
+    },
+    {
+     "n": "French Vanilla Swirl Iced Coffee with Cream",
+     "v": [
+      {
+       "s": "Small",
+       "k": 170,
+       "p": 2,
+       "c": 26,
+       "f": 6,
+       "na": 60
+      },
+      {
+       "s": "Medium",
+       "k": 250,
+       "p": 4,
+       "c": 40,
+       "f": 9,
+       "na": 90
+      },
+      {
+       "s": "Large",
+       "k": 340,
+       "p": 5,
+       "c": 53,
+       "f": 12,
+       "na": 120
+      }
+     ]
+    },
+    {
+     "n": "Cold Brew Coffee, Black",
+     "v": [
+      {
+       "s": "Small",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Medium",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Large",
+       "k": 5,
+       "p": 1,
+       "c": 0,
+       "f": 0,
+       "na": 20
+      }
+     ]
+    },
+    {
+     "n": "Cold Brew Coffee with Cream",
+     "v": [
+      {
+       "s": "Small",
+       "k": 60,
+       "p": 1,
+       "c": 1,
+       "f": 6,
+       "na": 30
+      },
+      {
+       "s": "Medium",
+       "k": 90,
+       "p": 2,
+       "c": 1,
+       "f": 9,
+       "na": 45
+      },
+      {
+       "s": "Large",
+       "k": 120,
+       "p": 2,
+       "c": 2,
+       "f": 12,
+       "na": 65
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hot Espresso Drinks",
+   "items": [
+    {
+     "n": "Hot Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 120,
+       "p": 6,
+       "c": 9,
+       "f": 6,
+       "na": 85
+      },
+      {
+       "s": "Medium",
+       "k": 170,
+       "p": 9,
+       "c": 14,
+       "f": 9,
+       "na": 125
+      },
+      {
+       "s": "Large",
+       "k": 230,
+       "p": 12,
+       "c": 19,
+       "f": 12,
+       "na": 170
+      }
+     ]
+    },
+    {
+     "n": "Hot Latte with Skim Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 70,
+       "p": 6,
+       "c": 10,
+       "f": 0,
+       "na": 85
+      },
+      {
+       "s": "Medium",
+       "k": 100,
+       "p": 9,
+       "c": 15,
+       "f": 0,
+       "na": 125
+      },
+      {
+       "s": "Large",
+       "k": 130,
+       "p": 12,
+       "c": 20,
+       "f": 0,
+       "na": 170
+      }
+     ]
+    },
+    {
+     "n": "Hot Latte with Oatmilk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 90,
+       "p": 1,
+       "c": 16,
+       "f": 2.5,
+       "na": 90
+      },
+      {
+       "s": "Medium",
+       "k": 130,
+       "p": 2,
+       "c": 24,
+       "f": 4,
+       "na": 135
+      },
+      {
+       "s": "Large",
+       "k": 180,
+       "p": 3,
+       "c": 32,
+       "f": 5,
+       "na": 180
+      }
+     ]
+    },
+    {
+     "n": "Hot Latte with Almondmilk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 70,
+       "p": 1,
+       "c": 11,
+       "f": 2,
+       "na": 120
+      },
+      {
+       "s": "Medium",
+       "k": 100,
+       "p": 1,
+       "c": 17,
+       "f": 3,
+       "na": 180
+      },
+      {
+       "s": "Large",
+       "k": 130,
+       "p": 2,
+       "c": 23,
+       "f": 3.5,
+       "na": 240
+      }
+     ]
+    },
+    {
+     "n": "Caramel Swirl Hot Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 230,
+       "p": 7,
+       "c": 35,
+       "f": 6,
+       "na": 120
+      },
+      {
+       "s": "Medium",
+       "k": 340,
+       "p": 11,
+       "c": 53,
+       "f": 9,
+       "na": 180
+      },
+      {
+       "s": "Large",
+       "k": 450,
+       "p": 14,
+       "c": 70,
+       "f": 12,
+       "na": 240
+      }
+     ]
+    },
+    {
+     "n": "Chai Hot Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 200,
+       "p": 6,
+       "c": 29,
+       "f": 6,
+       "na": 100
+      },
+      {
+       "s": "Medium",
+       "k": 290,
+       "p": 9,
+       "c": 43,
+       "f": 9,
+       "na": 150
+      },
+      {
+       "s": "Large",
+       "k": 390,
+       "p": 12,
+       "c": 57,
+       "f": 12,
+       "na": 200
+      }
+     ]
+    },
+    {
+     "n": "Cappuccino with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 80,
+       "p": 4,
+       "c": 7,
+       "f": 4,
+       "na": 60
+      },
+      {
+       "s": "Medium",
+       "k": 120,
+       "p": 6,
+       "c": 10,
+       "f": 6,
+       "na": 85
+      },
+      {
+       "s": "Large",
+       "k": 160,
+       "p": 8,
+       "c": 13,
+       "f": 8,
+       "na": 115
+      }
+     ]
+    },
+    {
+     "n": "Americano",
+     "v": [
+      {
+       "s": "Small",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Medium",
+       "k": 10,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Large",
+       "k": 10,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Iced Espresso Drinks",
+   "items": [
+    {
+     "n": "Iced Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 120,
+       "p": 6,
+       "c": 9,
+       "f": 6,
+       "na": 90
+      },
+      {
+       "s": "Medium",
+       "k": 170,
+       "p": 9,
+       "c": 14,
+       "f": 9,
+       "na": 135
+      },
+      {
+       "s": "Large",
+       "k": 230,
+       "p": 12,
+       "c": 19,
+       "f": 12,
+       "na": 180
+      }
+     ]
+    },
+    {
+     "n": "Iced Latte with Skim Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 70,
+       "p": 6,
+       "c": 10,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "s": "Medium",
+       "k": 100,
+       "p": 9,
+       "c": 15,
+       "f": 0,
+       "na": 135
+      },
+      {
+       "s": "Large",
+       "k": 130,
+       "p": 12,
+       "c": 20,
+       "f": 0,
+       "na": 180
+      }
+     ]
+    },
+    {
+     "n": "Iced Latte with Oatmilk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 90,
+       "p": 1,
+       "c": 16,
+       "f": 2.5,
+       "na": 100
+      },
+      {
+       "s": "Medium",
+       "k": 130,
+       "p": 2,
+       "c": 24,
+       "f": 4,
+       "na": 150
+      },
+      {
+       "s": "Large",
+       "k": 180,
+       "p": 3,
+       "c": 32,
+       "f": 5,
+       "na": 200
+      }
+     ]
+    },
+    {
+     "n": "Iced Latte with Almondmilk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 70,
+       "p": 1,
+       "c": 11,
+       "f": 2,
+       "na": 130
+      },
+      {
+       "s": "Medium",
+       "k": 100,
+       "p": 1,
+       "c": 17,
+       "f": 3,
+       "na": 190
+      },
+      {
+       "s": "Large",
+       "k": 130,
+       "p": 2,
+       "c": 23,
+       "f": 3.5,
+       "na": 260
+      }
+     ]
+    },
+    {
+     "n": "Caramel Swirl Iced Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 230,
+       "p": 7,
+       "c": 35,
+       "f": 6,
+       "na": 125
+      },
+      {
+       "s": "Medium",
+       "k": 340,
+       "p": 11,
+       "c": 53,
+       "f": 9,
+       "na": 190
+      },
+      {
+       "s": "Large",
+       "k": 450,
+       "p": 14,
+       "c": 70,
+       "f": 12,
+       "na": 250
+      }
+     ]
+    },
+    {
+     "n": "French Vanilla Swirl Iced Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 220,
+       "p": 7,
+       "c": 35,
+       "f": 6,
+       "na": 120
+      },
+      {
+       "s": "Medium",
+       "k": 330,
+       "p": 11,
+       "c": 52,
+       "f": 9,
+       "na": 180
+      },
+      {
+       "s": "Large",
+       "k": 450,
+       "p": 14,
+       "c": 70,
+       "f": 12,
+       "na": 240
+      }
+     ]
+    },
+    {
+     "n": "Mocha Swirl Iced Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 220,
+       "p": 7,
+       "c": 35,
+       "f": 6,
+       "na": 110
+      },
+      {
+       "s": "Medium",
+       "k": 330,
+       "p": 10,
+       "c": 52,
+       "f": 10,
+       "na": 160
+      },
+      {
+       "s": "Large",
+       "k": 440,
+       "p": 13,
+       "c": 69,
+       "f": 13,
+       "na": 220
+      }
+     ]
+    },
+    {
+     "n": "Caramel Craze Signature Iced Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 300,
+       "p": 8,
+       "c": 43,
+       "f": 11,
+       "na": 130
+      },
+      {
+       "s": "Medium",
+       "k": 410,
+       "p": 11,
+       "c": 61,
+       "f": 14,
+       "na": 190
+      },
+      {
+       "s": "Large",
+       "k": 530,
+       "p": 15,
+       "c": 79,
+       "f": 17,
+       "na": 250
+      }
+     ]
+    },
+    {
+     "n": "Chai Iced Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 200,
+       "p": 6,
+       "c": 29,
+       "f": 6,
+       "na": 110
+      },
+      {
+       "s": "Medium",
+       "k": 290,
+       "p": 9,
+       "c": 43,
+       "f": 9,
+       "na": 160
+      },
+      {
+       "s": "Large",
+       "k": 390,
+       "p": 12,
+       "c": 57,
+       "f": 12,
+       "na": 220
+      }
+     ]
+    },
+    {
+     "n": "Matcha Iced Latte with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 170,
+       "p": 7,
+       "c": 22,
+       "f": 6,
+       "na": 85
+      },
+      {
+       "s": "Medium",
+       "k": 250,
+       "p": 10,
+       "c": 33,
+       "f": 9,
+       "na": 130
+      },
+      {
+       "s": "Large",
+       "k": 340,
+       "p": 13,
+       "c": 44,
+       "f": 12,
+       "na": 170
+      }
+     ]
+    },
+    {
+     "n": "Caramel Swirl Iced Macchiato with Whole Milk",
+     "v": [
+      {
+       "s": "Small",
+       "k": 190,
+       "p": 5,
+       "c": 33,
+       "f": 4,
+       "na": 105
+      },
+      {
+       "s": "Medium",
+       "k": 290,
+       "p": 8,
+       "c": 49,
+       "f": 6,
+       "na": 150
+      },
+      {
+       "s": "Large",
+       "k": 380,
+       "p": 11,
+       "c": 65,
+       "f": 8,
+       "na": 200
+      }
+     ]
+    },
+    {
+     "n": "Iced Americano",
+     "v": [
+      {
+       "s": "Small",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Medium",
+       "k": 10,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 30
+      },
+      {
+       "s": "Large",
+       "k": 10,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 40
+      }
+     ]
+    },
+    {
+     "n": "Brown Sugar Shakin' Espresso",
+     "v": [
+      {
+       "s": "Small",
+       "k": 120,
+       "p": 1,
+       "c": 26,
+       "f": 1.5,
+       "na": 70
+      },
+      {
+       "s": "Medium",
+       "k": 180,
+       "p": 1,
+       "c": 40,
+       "f": 2,
+       "na": 105
+      },
+      {
+       "s": "Large",
+       "k": 230,
+       "p": 2,
+       "c": 51,
+       "f": 2.5,
+       "na": 135
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Teas, Refreshers & Frozen",
+   "items": [
+    {
+     "n": "Iced Tea Unsweetened",
+     "v": [
+      {
+       "s": "Small",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Medium",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "s": "Large",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 25
+      }
+     ]
+    },
+    {
+     "n": "Iced Tea Sweetened",
+     "v": [
+      {
+       "s": "Small",
+       "k": 70,
+       "p": 0,
+       "c": 17,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Medium",
+       "k": 100,
+       "p": 0,
+       "c": 26,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "s": "Large",
+       "k": 140,
+       "p": 0,
+       "c": 35,
+       "f": 0,
+       "na": 25
+      }
+     ]
+    },
+    {
+     "n": "Strawberry Dragonfruit Dunkin' Refresher",
+     "v": [
+      {
+       "s": "Small",
+       "k": 80,
+       "p": 0,
+       "c": 19,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Medium",
+       "k": 130,
+       "p": 1,
+       "c": 29,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Large",
+       "k": 170,
+       "p": 1,
+       "c": 39,
+       "f": 0,
+       "na": 20
+      }
+     ]
+    },
+    {
+     "n": "Mango Pineapple Dunkin' Refresher",
+     "v": [
+      {
+       "s": "Small",
+       "k": 90,
+       "p": 0,
+       "c": 21,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "s": "Medium",
+       "k": 130,
+       "p": 1,
+       "c": 32,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Large",
+       "k": 170,
+       "p": 1,
+       "c": 42,
+       "f": 0,
+       "na": 25
+      }
+     ]
+    },
+    {
+     "n": "Original Hot Chocolate",
+     "v": [
+      {
+       "s": "Small",
+       "k": 220,
+       "p": 2,
+       "c": 40,
+       "f": 7,
+       "na": 210
+      },
+      {
+       "s": "Medium",
+       "k": 330,
+       "p": 3,
+       "c": 59,
+       "f": 10,
+       "na": 320
+      },
+      {
+       "s": "Large",
+       "k": 460,
+       "p": 4,
+       "c": 82,
+       "f": 14,
+       "na": 440
+      },
+      {
+       "s": "Extra Large",
+       "k": 500,
+       "p": 4,
+       "c": 89,
+       "f": 15,
+       "na": 480
+      }
+     ]
+    },
+    {
+     "n": "Coffee Chiller with Cream",
+     "v": [
+      {
+       "s": "Small",
+       "k": 390,
+       "p": 3,
+       "c": 57,
+       "f": 17,
+       "na": 100
+      },
+      {
+       "s": "Medium",
+       "k": 540,
+       "p": 5,
+       "c": 71,
+       "f": 26,
+       "na": 150
+      },
+      {
+       "s": "Large",
+       "k": 720,
+       "p": 6,
+       "c": 95,
+       "f": 35,
+       "na": 200
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sandwiches & Wraps",
+   "items": [
+    {
+     "n": "Bacon, Egg and Cheese on Croissant",
+     "serv": "1 sandwich",
+     "k": 520,
+     "p": 19,
+     "c": 34,
+     "f": 34,
+     "na": 870
+    },
+    {
+     "n": "Bacon, Egg and Cheese on English Muffin",
+     "serv": "1 sandwich",
+     "k": 420,
+     "p": 19,
+     "c": 39,
+     "f": 21,
+     "na": 900
+    },
+    {
+     "n": "Bacon, Egg and Cheese on a Plain Bagel",
+     "serv": "1 sandwich",
+     "k": 540,
+     "p": 24,
+     "c": 67,
+     "f": 19,
+     "na": 1260
+    },
+    {
+     "n": "Sausage, Egg and Cheese on English Muffin",
+     "serv": "1 sandwich",
+     "k": 560,
+     "p": 21,
+     "c": 40,
+     "f": 35,
+     "na": 1140
+    },
+    {
+     "n": "Sausage, Egg and Cheese on a Plain Bagel",
+     "serv": "1 sandwich",
+     "k": 680,
+     "p": 26,
+     "c": 68,
+     "f": 34,
+     "na": 1500
+    },
+    {
+     "n": "Egg and Cheese on English Muffin",
+     "serv": "1 sandwich",
+     "k": 340,
+     "p": 14,
+     "c": 38,
+     "f": 15,
+     "na": 650
+    },
+    {
+     "n": "Sourdough Breakfast Sandwich",
+     "serv": "1 sandwich",
+     "k": 630,
+     "p": 30,
+     "c": 58,
+     "f": 31,
+     "na": 1300
+    },
+    {
+     "n": "Bacon, Egg and Cheese Wake-Up Wrap",
+     "serv": "1 wrap",
+     "k": 220,
+     "p": 10,
+     "c": 15,
+     "f": 13,
+     "na": 590
+    },
+    {
+     "n": "Sausage, Egg and Cheese Wake-Up Wrap",
+     "serv": "1 wrap",
+     "k": 280,
+     "p": 10,
+     "c": 15,
+     "f": 20,
+     "na": 690
+    },
+    {
+     "n": "Egg and Cheese Wake-Up Wrap",
+     "serv": "1 wrap",
+     "k": 180,
+     "p": 7,
+     "c": 14,
+     "f": 10,
+     "na": 470
+    },
+    {
+     "n": "Hash Browns",
+     "serv": "6 pieces",
+     "k": 110,
+     "p": 1,
+     "c": 13,
+     "f": 6,
+     "na": 360
+    },
+    {
+     "n": "Avocado Toast",
+     "serv": "1 piece",
+     "k": 240,
+     "p": 6,
+     "c": 34,
+     "f": 11,
+     "na": 530
+    }
+   ]
+  },
+  {
+   "name": "Bagels & Bakery",
+   "items": [
+    {
+     "n": "Plain Bagel",
+     "serv": "1 bagel",
+     "k": 300,
+     "p": 11,
+     "c": 64,
+     "f": 1,
+     "na": 620
+    },
+    {
+     "n": "Everything Bagel",
+     "serv": "1 bagel",
+     "k": 340,
+     "p": 12,
+     "c": 67,
+     "f": 3,
+     "na": 630
+    },
+    {
+     "n": "Classic Plain Cream Cheese Spread",
+     "serv": "1 unit",
+     "k": 120,
+     "p": 2,
+     "c": 3,
+     "f": 12,
+     "na": 200
+    },
+    {
+     "n": "Plain Butter Croissant",
+     "serv": "1 croissant",
+     "k": 280,
+     "p": 6,
+     "c": 31,
+     "f": 15,
+     "na": 240
+    },
+    {
+     "n": "Blueberry Muffin",
+     "serv": "1 muffin",
+     "k": 460,
+     "p": 6,
+     "c": 77,
+     "f": 15,
+     "na": 390
+    }
+   ]
+  },
+  {
+   "name": "Donuts & Munchkins",
+   "items": [
+    {
+     "n": "Glazed Donut",
+     "serv": "1 donut",
+     "k": 240,
+     "p": 4,
+     "c": 33,
+     "f": 11,
+     "na": 270
+    },
+    {
+     "n": "Boston Kreme Donut",
+     "serv": "1 donut",
+     "k": 270,
+     "p": 5,
+     "c": 39,
+     "f": 11,
+     "na": 320
+    },
+    {
+     "n": "Chocolate Frosted Donut",
+     "serv": "1 donut",
+     "k": 260,
+     "p": 4,
+     "c": 34,
+     "f": 11,
+     "na": 290
+    },
+    {
+     "n": "Strawberry Frosted with Sprinkles Donut",
+     "serv": "1 donut",
+     "k": 270,
+     "p": 4,
+     "c": 37,
+     "f": 12,
+     "na": 280
+    },
+    {
+     "n": "Jelly Donut",
+     "serv": "1 donut",
+     "k": 250,
+     "p": 4,
+     "c": 36,
+     "f": 10,
+     "na": 290
+    },
+    {
+     "n": "Old Fashioned Donut",
+     "serv": "1 donut",
+     "k": 310,
+     "p": 4,
+     "c": 30,
+     "f": 19,
+     "na": 320
+    },
+    {
+     "n": "Glazed Chocolate Donut",
+     "serv": "1 donut",
+     "k": 370,
+     "p": 4,
+     "c": 41,
+     "f": 23,
+     "na": 420
+    },
+    {
+     "n": "Glazed Munchkins",
+     "serv": "1 donut hole",
+     "k": 60,
+     "p": 1,
+     "c": 7,
+     "f": 3,
+     "na": 60
+    }
+   ]
+  }
+ ]
+}

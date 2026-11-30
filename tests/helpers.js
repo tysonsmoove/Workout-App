@@ -141,6 +141,8 @@ function fakeDb() {
 function capStub() {
   window.__sampleMode = window.__sampleMode || 'ok'; window.__dlMode = window.__dlMode || 'ok';
   window.__asked = []; window.__saved = []; window.__uses = [];
+  // which canned answer a prompt gets: the photo sorter, the menu reader, the label reader, or the meal estimate
+  const reply = input => (/First decide what the photo shows/.test(input) ? window.__snapReply : /photo of a restaurant menu/.test(input) ? window.__menuReply : /Nutrition Facts/.test(input) ? window.__labelReply : window.__mealReply);
   const ask = async (input, opts) => {
     const list = opts && opts.images ? [].concat(Array.from(opts.images)) : [], imgs = [];
     for (const b of list) { const bm = await createImageBitmap(b); imgs.push({ w: bm.width, h: bm.height, type: b.type, size: b.size }); }
@@ -148,9 +150,9 @@ function capStub() {
     if (window.__sampleMode === 'declined') throw { code: 'not_granted', message: 'the viewer said no' };
     if (window.__sampleMode === 'rate') throw { code: 'rate_limited', message: 'slow down' };
     if (window.__sampleMode === 'fail') throw { code: 'invalid_json', message: 'not JSON', text: 'sorry' };
-    if (window.__sampleMode === 'fenced') throw { code: 'invalid_json', message: 'not JSON', text: 'Here is the estimate:\n```json\n' + JSON.stringify(/Nutrition Facts/.test(input) ? window.__labelReply : window.__mealReply) + '\n```' };
+    if (window.__sampleMode === 'fenced') throw { code: 'invalid_json', message: 'not JSON', text: 'Here is the estimate:\n```json\n' + JSON.stringify(reply(input)) + '\n```' };
     if (list.length && window.__noImages) throw { code: 'images_unavailable', message: 'no images here' };
-    return JSON.parse(JSON.stringify(/Nutrition Facts/.test(input) ? window.__labelReply : window.__mealReply));
+    return JSON.parse(JSON.stringify(reply(input)));
   };
   const sample = async (input, opts) => ({ text: JSON.stringify(await ask(input, opts)), truncated: false });
   sample.json = ask;

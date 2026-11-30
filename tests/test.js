@@ -77,7 +77,7 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   await page.click('#tabs a[data-tab="train"]'); await page.waitForSelector('#w-chestpress');
   check('T4 draft survives tab switch', await val(page, '#w-chestpress') === '75' && await val(page, '#tmMin') === '18');
   await page.click('.datebar [data-date="2026-11-02"]'); await page.waitForSelector('#todayTitle');
-  check('T4 yesterday header', (await txt(page, '#todayTitle')).startsWith('Mon Nov 2') && (await txt(page, '#liftDate')).startsWith('Yesterday'));
+  check('T4 yesterday header', (await txt(page, '#today .daytitle')).includes('Mon Nov 2') && (await txt(page, '#liftDate')).startsWith('Yesterday'));
   check('T4 yesterday form blank', await val(page, '#tmMin') === '' && await val(page, '#w-chestpress') === '');
   check('T4 yesterday save label', (await txt(page, '#saveBtn')) === 'Save Yesterday');
   await page.click('.datebar [data-date="2026-11-03"]');
@@ -199,7 +199,7 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   check('P2 why says all sets hit 12', (await details(page, 'chestpress')).includes('All 3 sets hit 12. Up 5 lb.'));
   await page.reload(); await page.waitForSelector('#w-chestpress');
   check('P2 revisit does not stack increases', (await txt(page, '[data-usew="chestpress"]')) === 'Use 75 lb');
-  await page.fill('#datePick', '2026-10-30'); await page.$eval('#datePick', e => e.dispatchEvent(new Event('change', { bubbles: true }))); await page.waitForSelector('#todayTitle');
+  await pickDay(page, '2026-10-30'); await page.waitForSelector('#todayTitle');
   check('T10 backdated header', (await txt(page, '#todayTitle')).startsWith('Fri Oct 30'));
   check('T10 backdated save label', (await txt(page, '#saveBtn')) === 'Save Fri Oct 30');
   await page.click('#kindSeg [data-kind="push"]'); await page.waitForSelector('#w-chestpress');
@@ -283,11 +283,11 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   check('D new week resets lifts to 0/3', await txt(page, '#liftCount') === '0/3');
   await page.clock.setSystemTime(T('2026-11-01T05:30:00Z')); await page.reload(); await page.waitForSelector('#todayLine'); // Nov 1 01:30 EDT (DST ends 02:00)
   check('D DST morning Nov 1', (await txt(page, '#todayLine')).startsWith('Sun Nov 1'));
-  check('D datebar on DST day spans Oct 26 to Nov 1', await page.$$eval('.datebar [data-date]', bs => bs.map(b => b.dataset.date).join(',')) === '2026-10-26,2026-10-27,2026-10-28,2026-10-29,2026-10-30,2026-10-31,2026-11-01');
+  check('D datebar on DST day spans Oct 26 to Nov 1', await page.$$eval('.datebar .wk[data-ws="2026-10-26"] [data-date]', bs => bs.map(b => b.dataset.date).join(',')) === '2026-10-26,2026-10-27,2026-10-28,2026-10-29,2026-10-30,2026-10-31,2026-11-01');
   await page.clock.setSystemTime(T('2027-01-01T06:00:00Z')); await page.reload(); await page.waitForSelector('#todayLine'); // Jan 1 2027 01:00 Indy
   check('D year change today', (await txt(page, '#todayLine')).startsWith('Fri Jan 1'));
   await page.click('.datebar [data-date="2026-12-31"]');
-  check('D yesterday across year shows Dec 31 2026', (await txt(page, '#todayTitle')).includes('Dec 31 2026') && (await txt(page, '#liftDate')).includes('Yesterday') && (await txt(page, '#liftDate')).includes('Dec 31 2026'));
+  check('D yesterday across year shows Dec 31 2026', (await txt(page, '#today .daytitle')).includes('Dec 31 2026') && (await txt(page, '#liftDate')).includes('Yesterday') && (await txt(page, '#liftDate')).includes('Dec 31 2026'));
   await ctx.close();
 
   // ---------- Scenario C: layouts ----------

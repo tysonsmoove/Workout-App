@@ -1,0 +1,1225 @@
+{
+ "id": "kfc",
+ "name": "KFC",
+ "source": "https://www.kfc.com/full-nutrition-guide",
+ "sources": [
+  "https://www.kfc.com/full-nutrition-guide"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "Page prints \"Last Updated: 11/23/2026\"",
+ "evidence": "transcribed",
+ "groups": [
+  {
+   "name": "Chicken",
+   "items": [
+    {
+     "n": "Original Recipe Chicken",
+     "v": [
+      {
+       "s": "Breast",
+       "serv": "1 piece",
+       "k": 390,
+       "p": 39,
+       "c": 11,
+       "f": 21,
+       "na": 1190
+      },
+      {
+       "s": "Thigh",
+       "serv": "1 piece",
+       "k": 280,
+       "p": 19,
+       "c": 8,
+       "f": 19,
+       "na": 910
+      },
+      {
+       "s": "Drumstick",
+       "serv": "1 piece",
+       "k": 130,
+       "p": 12,
+       "c": 4,
+       "f": 8,
+       "na": 430
+      },
+      {
+       "s": "Whole Wing",
+       "serv": "1 piece",
+       "k": 130,
+       "p": 10,
+       "c": 3,
+       "f": 8,
+       "na": 380
+      }
+     ]
+    },
+    {
+     "n": "Extra Crispy Chicken",
+     "v": [
+      {
+       "s": "Breast",
+       "serv": "1 piece",
+       "k": 530,
+       "p": 35,
+       "c": 18,
+       "f": 35,
+       "na": 1150
+      },
+      {
+       "s": "Thigh",
+       "serv": "1 piece",
+       "k": 330,
+       "p": 22,
+       "c": 9,
+       "f": 23,
+       "na": 700
+      },
+      {
+       "s": "Drumstick",
+       "serv": "1 piece",
+       "k": 170,
+       "p": 10,
+       "c": 5,
+       "f": 12,
+       "na": 390
+      },
+      {
+       "s": "Whole Wing",
+       "serv": "1 piece",
+       "k": 170,
+       "p": 10,
+       "c": 5,
+       "f": 13,
+       "na": 340
+      }
+     ]
+    },
+    {
+     "n": "Kentucky Grilled Chicken",
+     "v": [
+      {
+       "s": "Breast",
+       "serv": "1 piece",
+       "k": 210,
+       "p": 38,
+       "c": 0,
+       "f": 7,
+       "na": 710
+      },
+      {
+       "s": "Thigh",
+       "serv": "1 piece",
+       "k": 150,
+       "p": 17,
+       "c": 0,
+       "f": 9,
+       "na": 420
+      },
+      {
+       "s": "Drumstick",
+       "serv": "1 piece",
+       "k": 80,
+       "p": 11,
+       "c": 0,
+       "f": 4,
+       "na": 220
+      },
+      {
+       "s": "Whole Wing",
+       "serv": "1 piece",
+       "k": 70,
+       "p": 9,
+       "c": 0,
+       "f": 3,
+       "na": 180
+      }
+     ]
+    },
+    {
+     "n": "Spicy Crispy Chicken",
+     "v": [
+      {
+       "s": "Breast",
+       "serv": "1 piece",
+       "k": 350,
+       "p": 30,
+       "c": 11,
+       "f": 20,
+       "na": 1100
+      },
+      {
+       "s": "Thigh",
+       "serv": "1 piece",
+       "k": 270,
+       "p": 13,
+       "c": 10,
+       "f": 20,
+       "na": 720
+      },
+      {
+       "s": "Drumstick",
+       "serv": "1 piece",
+       "k": 130,
+       "p": 9,
+       "c": 5,
+       "f": 8,
+       "na": 420
+      },
+      {
+       "s": "Whole Wing",
+       "serv": "1 piece",
+       "k": 120,
+       "p": 7,
+       "c": 5,
+       "f": 8,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "n": "Original Recipe Tender",
+     "serv": "1 tender",
+     "k": 170,
+     "p": 11,
+     "c": 20,
+     "f": 6,
+     "na": 400
+    },
+    {
+     "n": "Kentucky Fried Nuggets",
+     "serv": "1 nugget",
+     "k": 35,
+     "p": 3,
+     "c": 1,
+     "f": 1.5,
+     "na": 140
+    }
+   ]
+  },
+  {
+   "name": "Sandwiches",
+   "items": [
+    {
+     "n": "Classic Chicken Sandwich",
+     "k": 650,
+     "p": 34,
+     "c": 49,
+     "f": 35,
+     "na": 1260
+    },
+    {
+     "n": "Spicy Chicken Sandwich",
+     "k": 620,
+     "p": 34,
+     "c": 49,
+     "f": 33,
+     "na": 2140
+    },
+    {
+     "n": "KFC Snacker",
+     "k": 350,
+     "p": 15,
+     "c": 39,
+     "f": 16,
+     "na": 730
+    },
+    {
+     "n": "Twister",
+     "k": 680,
+     "p": 29,
+     "c": 74,
+     "f": 31,
+     "na": 1360
+    }
+   ]
+  },
+  {
+   "name": "Pot Pie and Bowls",
+   "items": [
+    {
+     "n": "Chicken Pot Pie",
+     "k": 720,
+     "p": 26,
+     "c": 60,
+     "f": 41,
+     "na": 1750
+    },
+    {
+     "n": "KFC Famous Bowl",
+     "k": 590,
+     "p": 31,
+     "c": 67,
+     "f": 22,
+     "na": 2160
+    }
+   ]
+  },
+  {
+   "name": "Homestyle Sides",
+   "items": [
+    {
+     "n": "Secret Recipe Fries",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 320,
+       "p": 5,
+       "c": 41,
+       "f": 15,
+       "na": 1100
+      },
+      {
+       "s": "Family",
+       "k": 840,
+       "p": 13,
+       "c": 108,
+       "f": 40,
+       "na": 2890
+      }
+     ]
+    },
+    {
+     "n": "Mashed Potatoes With Gravy",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 130,
+       "p": 3,
+       "c": 20,
+       "f": 4.5,
+       "na": 520
+      },
+      {
+       "s": "Family",
+       "k": 590,
+       "p": 12,
+       "c": 88,
+       "f": 21,
+       "na": 2590
+      }
+     ]
+    },
+    {
+     "n": "Mashed Potatoes",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 110,
+       "p": 2,
+       "c": 17,
+       "f": 3.5,
+       "na": 330
+      },
+      {
+       "s": "Family",
+       "k": 460,
+       "p": 9,
+       "c": 72,
+       "f": 15,
+       "na": 1410
+      }
+     ]
+    },
+    {
+     "n": "Macaroni & Cheese",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 140,
+       "p": 5,
+       "c": 17,
+       "f": 6,
+       "na": 590
+      },
+      {
+       "s": "Family",
+       "k": 540,
+       "p": 18,
+       "c": 66,
+       "f": 23,
+       "na": 2220
+      }
+     ]
+    },
+    {
+     "n": "Coleslaw",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 170,
+       "p": 1,
+       "c": 14,
+       "f": 12,
+       "na": 180
+      },
+      {
+       "s": "Family",
+       "k": 640,
+       "p": 4,
+       "c": 54,
+       "f": 46,
+       "na": 670
+      }
+     ]
+    },
+    {
+     "n": "Sweet Kernel Corn",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 70,
+       "p": 2,
+       "c": 16,
+       "f": 0.5,
+       "na": 0
+      },
+      {
+       "s": "Family",
+       "k": 280,
+       "p": 10,
+       "c": 67,
+       "f": 2.5,
+       "na": 10
+      }
+     ]
+    },
+    {
+     "n": "Corn on the Cob",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 70,
+       "p": 2,
+       "c": 17,
+       "f": 0.5,
+       "na": 0
+      },
+      {
+       "s": "Family",
+       "k": 280,
+       "p": 9,
+       "c": 67,
+       "f": 2,
+       "na": 15
+      }
+     ]
+    },
+    {
+     "n": "Green Beans",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 25,
+       "p": 1,
+       "c": 5,
+       "f": 0,
+       "na": 300
+      },
+      {
+       "s": "Family",
+       "k": 80,
+       "p": 4,
+       "c": 15,
+       "f": 0,
+       "na": 930
+      }
+     ]
+    },
+    {
+     "n": "BBQ Baked Beans",
+     "v": [
+      {
+       "s": "Individual",
+       "k": 190,
+       "p": 11,
+       "c": 34,
+       "f": 1,
+       "na": 650
+      },
+      {
+       "s": "Family",
+       "k": 830,
+       "p": 47,
+       "c": 148,
+       "f": 5,
+       "na": 2810
+      }
+     ]
+    },
+    {
+     "n": "Biscuit",
+     "k": 180,
+     "p": 4,
+     "c": 22,
+     "f": 8,
+     "na": 520
+    },
+    {
+     "n": "KFC Cornbread Muffin",
+     "k": 210,
+     "p": 3,
+     "c": 28,
+     "f": 9,
+     "na": 240
+    },
+    {
+     "n": "Cheese Curds",
+     "k": 350,
+     "p": 17,
+     "c": 17,
+     "f": 23,
+     "na": 640
+    },
+    {
+     "n": "Cheese Curd Snack Box",
+     "k": 340,
+     "p": 25,
+     "c": 15,
+     "f": 20,
+     "na": 1010
+    }
+   ]
+  },
+  {
+   "name": "Salads (does not include dressing or croutons)",
+   "items": [
+    {
+     "n": "Caesar Side Salad",
+     "k": 40,
+     "p": 3,
+     "c": 2,
+     "f": 2,
+     "na": 90
+    },
+    {
+     "n": "House Side Salad",
+     "k": 15,
+     "p": 1,
+     "c": 3,
+     "f": 0,
+     "na": 10
+    }
+   ]
+  },
+  {
+   "name": "Dressing and Croutons",
+   "items": [
+    {
+     "n": "KFC Creamy Parmesan Caesar Dressing",
+     "k": 260,
+     "p": 2,
+     "c": 4,
+     "f": 26,
+     "na": 540
+    },
+    {
+     "n": "Heinz Buttermilk Dressing",
+     "k": 160,
+     "p": 0,
+     "c": 1,
+     "f": 17,
+     "na": 220
+    },
+    {
+     "n": "Hidden Valley The Original Ranch Fat Free Dressing",
+     "k": 35,
+     "p": 1,
+     "c": 8,
+     "f": 0,
+     "na": 410
+    },
+    {
+     "n": "Marzetti Light Italian Dressing",
+     "k": 15,
+     "p": 0,
+     "c": 2,
+     "f": 0.5,
+     "na": 510
+    },
+    {
+     "n": "Parmesan Garlic Croutons",
+     "k": 60,
+     "p": 2,
+     "c": 8,
+     "f": 3,
+     "na": 135
+    }
+   ]
+  },
+  {
+   "name": "Dipping Sauces & Condiments",
+   "items": [
+    {
+     "n": "KFC Sauce - Dipping Sauce Cup",
+     "k": 90,
+     "p": 0,
+     "c": 5,
+     "f": 8,
+     "na": 170
+    },
+    {
+     "n": "Ranch - Dipping Sauce Cup",
+     "k": 130,
+     "p": 0,
+     "c": 2,
+     "f": 14,
+     "na": 240
+    },
+    {
+     "n": "Honey Mustard - Dipping Sauce Cup",
+     "k": 110,
+     "p": 0,
+     "c": 6,
+     "f": 9,
+     "na": 120
+    },
+    {
+     "n": "BBQ - Dipping Sauce Cup",
+     "k": 45,
+     "p": 0,
+     "c": 11,
+     "f": 0,
+     "na": 150
+    },
+    {
+     "n": "Buffalo Ranch - Dipping Sauce Cup",
+     "k": 120,
+     "p": 1,
+     "c": 2,
+     "f": 13,
+     "na": 290
+    },
+    {
+     "n": "Comeback Sauce - Dipping Sauce Cup",
+     "k": 120,
+     "p": 0,
+     "c": 2,
+     "f": 12,
+     "na": 340
+    },
+    {
+     "n": "Sticky Chicky Sweet n' Sour Dipping Sauce Cup",
+     "k": 45,
+     "p": 0,
+     "c": 11,
+     "f": 0,
+     "na": 180
+    },
+    {
+     "n": "Honey Sauce Packet",
+     "k": 30,
+     "p": 0,
+     "c": 8,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Ketchup",
+     "k": 30,
+     "p": 0,
+     "c": 8,
+     "f": 0,
+     "na": 250
+    },
+    {
+     "n": "Colonel's Buttery Spread",
+     "k": 35,
+     "p": 0,
+     "c": 0,
+     "f": 4,
+     "na": 35
+    }
+   ]
+  },
+  {
+   "name": "Desserts",
+   "items": [
+    {
+     "n": "Apple Turnover",
+     "k": 230,
+     "p": 2,
+     "c": 32,
+     "f": 10,
+     "na": 140
+    },
+    {
+     "n": "Chocolate Chunk Cookie",
+     "k": 190,
+     "p": 2,
+     "c": 26,
+     "f": 9,
+     "na": 105
+    },
+    {
+     "n": "Café Valley Chocolate Chip Cake",
+     "serv": "1 slice",
+     "k": 300,
+     "p": 4,
+     "c": 39,
+     "f": 15,
+     "na": 260
+    },
+    {
+     "n": "Café Valley Lemon Cake",
+     "serv": "1 slice",
+     "k": 220,
+     "p": 2,
+     "c": 30,
+     "f": 10,
+     "na": 170
+    }
+   ]
+  },
+  {
+   "name": "Kids Meal",
+   "items": [
+    {
+     "n": "Kentucky Fried Chicken Nuggets Kids Meal",
+     "k": 170,
+     "p": 17,
+     "c": 7,
+     "f": 8,
+     "na": 690
+    },
+    {
+     "n": "Original Recipe Tenders Kids Meal",
+     "k": 350,
+     "p": 21,
+     "c": 39,
+     "f": 12,
+     "na": 810
+    },
+    {
+     "n": "Milk 1%",
+     "k": 90,
+     "p": 7,
+     "c": 10,
+     "f": 2,
+     "na": 105
+    },
+    {
+     "n": "Chocolate Milk 1%",
+     "k": 150,
+     "p": 7,
+     "c": 26,
+     "f": 2.5,
+     "na": 170
+    },
+    {
+     "n": "Capri Sun 100% Juice Fruit Punch",
+     "k": 80,
+     "p": 0,
+     "c": 21,
+     "f": 0,
+     "na": 25
+    }
+   ]
+  },
+  {
+   "name": "Beverages",
+   "items": [
+    {
+     "n": "Pepsi",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 41,
+       "f": 0,
+       "na": 30
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 200,
+       "p": 0,
+       "c": 55,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 250,
+       "p": 0,
+       "c": 69,
+       "f": 0,
+       "na": 55
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 380,
+       "p": 0,
+       "c": 104,
+       "f": 0,
+       "na": 80
+      }
+     ]
+    },
+    {
+     "n": "Pepsi Zero Sugar",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 95
+      }
+     ]
+    },
+    {
+     "n": "Mountain Dew",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 160,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 220,
+       "p": 0,
+       "c": 59,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 270,
+       "p": 0,
+       "c": 73,
+       "f": 0,
+       "na": 85
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 410,
+       "p": 0,
+       "c": 110,
+       "f": 0,
+       "na": 125
+      }
+     ]
+    },
+    {
+     "n": "Diet Mountain Dew",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 55
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 10,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 10,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 140
+      }
+     ]
+    },
+    {
+     "n": "Dr Pepper",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 190,
+       "p": 0,
+       "c": 52,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 240,
+       "p": 0,
+       "c": 65,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 360,
+       "p": 0,
+       "c": 98,
+       "f": 0,
+       "na": 110
+      }
+     ]
+    },
+    {
+     "n": "Starry",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 200,
+       "p": 0,
+       "c": 52,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 240,
+       "p": 0,
+       "c": 65,
+       "f": 0,
+       "na": 55
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 370,
+       "p": 0,
+       "c": 97,
+       "f": 0,
+       "na": 85
+      }
+     ]
+    },
+    {
+     "n": "Mug Root Beer",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 140,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 190,
+       "p": 0,
+       "c": 52,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 240,
+       "p": 0,
+       "c": 65,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 360,
+       "p": 0,
+       "c": 98,
+       "f": 0,
+       "na": 110
+      }
+     ]
+    },
+    {
+     "n": "Tropicana Fruit Punch",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 170,
+       "p": 0,
+       "c": 45,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 230,
+       "p": 0,
+       "c": 60,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 280,
+       "p": 0,
+       "c": 75,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 420,
+       "p": 0,
+       "c": 113,
+       "f": 0,
+       "na": 90
+      }
+     ]
+    },
+    {
+     "n": "Tropicana Pink Lemonade",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 40,
+       "f": 0,
+       "na": 160
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 210,
+       "p": 0,
+       "c": 53,
+       "f": 0,
+       "na": 210
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 260,
+       "p": 0,
+       "c": 67,
+       "f": 0,
+       "na": 260
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 390,
+       "p": 0,
+       "c": 100,
+       "f": 0,
+       "na": 390
+      }
+     ]
+    },
+    {
+     "n": "Lipton Brisk Sweet Iced Tea",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 80,
+       "p": 0,
+       "c": 22,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 110,
+       "p": 0,
+       "c": 29,
+       "f": 0,
+       "na": 65
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 130,
+       "p": 0,
+       "c": 36,
+       "f": 0,
+       "na": 80
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 200,
+       "p": 0,
+       "c": 54,
+       "f": 0,
+       "na": 120
+      }
+     ]
+    },
+    {
+     "n": "Lipton Brisk Unsweetened No Lemon Iced Tea",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 115
+      }
+     ]
+    },
+    {
+     "n": "Southern Iced Tea",
+     "v": [
+      {
+       "s": "12 fl oz",
+       "serv": "12 fl oz",
+       "k": 210,
+       "p": 1,
+       "c": 51,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz",
+       "k": 280,
+       "p": 2,
+       "c": 69,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz",
+       "k": 350,
+       "p": 2,
+       "c": 86,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz",
+       "k": 530,
+       "p": 4,
+       "c": 128,
+       "f": 0,
+       "na": 65
+      }
+     ]
+    },
+    {
+     "n": "Classic Lemonade",
+     "serv": "20 fl oz",
+     "k": 140,
+     "p": 0,
+     "c": 39,
+     "f": 0,
+     "na": 130
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,885 @@
+{
+ "id": "dominos",
+ "name": "Domino's",
+ "source": "https://cache.dominos.com/olo/6_168_0/assets/build/market/US/_en/pdf/DominosNutritionGuide.pdf",
+ "sources": [
+  "https://cache.dominos.com/olo/6_168_0/assets/build/market/US/_en/pdf/DominosNutritionGuide.pdf",
+  "https://www.dominos.com/en/pages/content/nutritional/cal-o-meter"
+ ],
+ "asOf": "2025-11",
+ "asOfNote": "PDF cover says \"November 2025\"",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Specialty Pizzas (Hand Tossed, per slice)",
+   "items": [
+    {
+     "n": "The People's Pizza - Deluxe",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 360,
+       "p": 14,
+       "c": 38,
+       "f": 16,
+       "na": 700
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 390,
+       "p": 15,
+       "c": 39,
+       "f": 19,
+       "na": 780
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 340,
+       "p": 13,
+       "c": 35,
+       "f": 16,
+       "na": 680
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 450,
+       "p": 18,
+       "c": 46,
+       "f": 21,
+       "na": 900
+      }
+     ]
+    },
+    {
+     "n": "ExtravaganZZa Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 400,
+       "p": 16,
+       "c": 38,
+       "f": 19,
+       "na": 900
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 440,
+       "p": 18,
+       "c": 40,
+       "f": 22,
+       "na": 1040
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 380,
+       "p": 16,
+       "c": 36,
+       "f": 19,
+       "na": 900
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 500,
+       "p": 21,
+       "c": 47,
+       "f": 25,
+       "na": 1220
+      }
+     ]
+    },
+    {
+     "n": "Honolulu Hawaiian Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 350,
+       "p": 15,
+       "c": 39,
+       "f": 15,
+       "na": 780
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 380,
+       "p": 17,
+       "c": 40,
+       "f": 17,
+       "na": 910
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 330,
+       "p": 14,
+       "c": 36,
+       "f": 14,
+       "na": 760
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 430,
+       "p": 19,
+       "c": 47,
+       "f": 18,
+       "na": 1010
+      }
+     ]
+    },
+    {
+     "n": "MeatZZa Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 390,
+       "p": 16,
+       "c": 38,
+       "f": 19,
+       "na": 870
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 420,
+       "p": 18,
+       "c": 38,
+       "f": 21,
+       "na": 1000
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 370,
+       "p": 15,
+       "c": 34,
+       "f": 18,
+       "na": 850
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 480,
+       "p": 20,
+       "c": 45,
+       "f": 24,
+       "na": 1160
+      }
+     ]
+    },
+    {
+     "n": "Memphis BBQ Chicken Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 360,
+       "p": 15,
+       "c": 41,
+       "f": 14,
+       "na": 680
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 410,
+       "p": 18,
+       "c": 44,
+       "f": 17,
+       "na": 800
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 350,
+       "p": 15,
+       "c": 39,
+       "f": 14,
+       "na": 680
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 460,
+       "p": 20,
+       "c": 51,
+       "f": 18,
+       "na": 880
+      }
+     ]
+    },
+    {
+     "n": "Pacific Veggie Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 330,
+       "p": 13,
+       "c": 38,
+       "f": 13,
+       "na": 620
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 360,
+       "p": 14,
+       "c": 39,
+       "f": 15,
+       "na": 730
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 310,
+       "p": 12,
+       "c": 35,
+       "f": 13,
+       "na": 630
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 400,
+       "p": 16,
+       "c": 46,
+       "f": 16,
+       "na": 790
+      }
+     ]
+    },
+    {
+     "n": "Philly Cheese Steak Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 340,
+       "p": 14,
+       "c": 36,
+       "f": 15,
+       "na": 790
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 370,
+       "p": 15,
+       "c": 37,
+       "f": 16,
+       "na": 890
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 310,
+       "p": 13,
+       "c": 33,
+       "f": 13,
+       "na": 720
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 400,
+       "p": 17,
+       "c": 43,
+       "f": 17,
+       "na": 920
+      }
+     ]
+    },
+    {
+     "n": "Spicy Chicken Bacon Ranch Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 390,
+       "p": 16,
+       "c": 34,
+       "f": 21,
+       "na": 1110
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 480,
+       "p": 19,
+       "c": 38,
+       "f": 27,
+       "na": 1280
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 410,
+       "p": 16,
+       "c": 34,
+       "f": 22,
+       "na": 1090
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 530,
+       "p": 21,
+       "c": 44,
+       "f": 29,
+       "na": 1410
+      }
+     ]
+    },
+    {
+     "n": "Spinach & Feta Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 340,
+       "p": 14,
+       "c": 36,
+       "f": 15,
+       "na": 620
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 370,
+       "p": 15,
+       "c": 37,
+       "f": 17,
+       "na": 710
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 320,
+       "p": 13,
+       "c": 33,
+       "f": 15,
+       "na": 610
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 420,
+       "p": 17,
+       "c": 43,
+       "f": 19,
+       "na": 770
+      }
+     ]
+    },
+    {
+     "n": "Ultimate Pepperoni Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 380,
+       "p": 16,
+       "c": 38,
+       "f": 18,
+       "na": 850
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 420,
+       "p": 17,
+       "c": 38,
+       "f": 21,
+       "na": 960
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 360,
+       "p": 15,
+       "c": 34,
+       "f": 18,
+       "na": 830
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 480,
+       "p": 20,
+       "c": 45,
+       "f": 23,
+       "na": 1110
+      }
+     ]
+    },
+    {
+     "n": "Wisconsin 6 Cheese Pizza",
+     "v": [
+      {
+       "s": "Small (10\")",
+       "serv": "1/4 pizza",
+       "k": 340,
+       "p": 14,
+       "c": 38,
+       "f": 14,
+       "na": 660
+      },
+      {
+       "s": "Medium (12\")",
+       "serv": "1/5 pizza",
+       "k": 390,
+       "p": 17,
+       "c": 39,
+       "f": 18,
+       "na": 790
+      },
+      {
+       "s": "Large (14\")",
+       "serv": "1/8 pizza",
+       "k": 330,
+       "p": 14,
+       "c": 35,
+       "f": 15,
+       "na": 670
+      },
+      {
+       "s": "Extra Large (16\")",
+       "serv": "1/8 pizza",
+       "k": 440,
+       "p": 19,
+       "c": 46,
+       "f": 19,
+       "na": 880
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chicken",
+   "items": [
+    {
+     "n": "Boneless Chicken",
+     "serv": "3 pieces",
+     "k": 170,
+     "p": 9,
+     "c": 18,
+     "f": 7,
+     "na": 660
+    },
+    {
+     "n": "Plain Wings (No sauce)",
+     "serv": "4 pieces",
+     "k": 250,
+     "p": 14,
+     "c": 8,
+     "f": 20,
+     "na": 720
+    },
+    {
+     "n": "Hot Buffalo Wings",
+     "serv": "4 pieces",
+     "k": 260,
+     "p": 15,
+     "c": 9,
+     "f": 20,
+     "na": 1520
+    },
+    {
+     "n": "Mild Buffalo Wings",
+     "serv": "4 pieces",
+     "k": 260,
+     "p": 15,
+     "c": 10,
+     "f": 20,
+     "na": 1420
+    },
+    {
+     "n": "Honey BBQ Wings",
+     "serv": "4 pieces",
+     "k": 310,
+     "p": 15,
+     "c": 22,
+     "f": 20,
+     "na": 940
+    },
+    {
+     "n": "Garlic Parmesan Wings",
+     "serv": "4 pieces",
+     "k": 390,
+     "p": 15,
+     "c": 10,
+     "f": 34,
+     "na": 960
+    },
+    {
+     "n": "Sweet Mango Habanero Wings",
+     "serv": "4 pieces",
+     "k": 310,
+     "p": 15,
+     "c": 21,
+     "f": 20,
+     "na": 790
+    },
+    {
+     "n": "Classic Hot Buffalo Loaded Chicken",
+     "serv": "4 pieces",
+     "k": 190,
+     "p": 9,
+     "c": 14,
+     "f": 11,
+     "na": 1030
+    },
+    {
+     "n": "Crispy Bacon & Tomato Loaded Chicken",
+     "serv": "4 pieces",
+     "k": 260,
+     "p": 11,
+     "c": 14,
+     "f": 17,
+     "na": 810
+    },
+    {
+     "n": "Sweet BBQ Bacon Loaded Chicken",
+     "serv": "4 pieces",
+     "k": 210,
+     "p": 11,
+     "c": 20,
+     "f": 10,
+     "na": 790
+    }
+   ]
+  },
+  {
+   "name": "Breads",
+   "items": [
+    {
+     "n": "Garlic Bread Bites",
+     "serv": "4 pieces",
+     "k": 210,
+     "p": 5,
+     "c": 27,
+     "f": 9,
+     "na": 200
+    },
+    {
+     "n": "Parmesan Bread Bites",
+     "serv": "4 pieces",
+     "k": 210,
+     "p": 5,
+     "c": 27,
+     "f": 9,
+     "na": 220
+    },
+    {
+     "n": "Stuffed Cheesy Bread",
+     "serv": "1 piece",
+     "k": 150,
+     "p": 6,
+     "c": 16,
+     "f": 7,
+     "na": 250
+    },
+    {
+     "n": "Bacon & Jalapeno Stuffed Cheesy Bread",
+     "serv": "1 piece",
+     "k": 170,
+     "p": 7,
+     "c": 17,
+     "f": 8,
+     "na": 350
+    },
+    {
+     "n": "Pepperoni Stuffed Cheesy Bread",
+     "serv": "1 piece",
+     "k": 170,
+     "p": 7,
+     "c": 16,
+     "f": 8,
+     "na": 310
+    },
+    {
+     "n": "Spinach & Feta Stuffed Cheesy Bread",
+     "serv": "1 piece",
+     "k": 160,
+     "p": 6,
+     "c": 17,
+     "f": 7,
+     "na": 270
+    }
+   ]
+  },
+  {
+   "name": "Loaded Tots",
+   "items": [
+    {
+     "n": "Cheddar Bacon Loaded Tots",
+     "serv": "1/4 of loaded tots",
+     "k": 240,
+     "p": 7,
+     "c": 17,
+     "f": 16,
+     "na": 590
+    },
+    {
+     "n": "Melty 3-Cheese Loaded Tots",
+     "serv": "1/4 of loaded tots",
+     "k": 210,
+     "p": 6,
+     "c": 17,
+     "f": 13,
+     "na": 510
+    },
+    {
+     "n": "Philly Cheese Steak Loaded Tots",
+     "serv": "1/4 of loaded tots",
+     "k": 200,
+     "p": 6,
+     "c": 18,
+     "f": 12,
+     "na": 530
+    }
+   ]
+  },
+  {
+   "name": "Oven-Baked Sandwiches",
+   "items": [
+    {
+     "n": "Buffalo Chicken Sandwich",
+     "serv": "1/2 sandwich",
+     "k": 420,
+     "p": 20,
+     "c": 39,
+     "f": 20,
+     "na": 1300
+    },
+    {
+     "n": "Chicken Bacon Ranch Sandwich",
+     "serv": "1/2 sandwich",
+     "k": 450,
+     "p": 23,
+     "c": 37,
+     "f": 22,
+     "na": 1190
+    },
+    {
+     "n": "Chicken Parm Sandwich",
+     "serv": "1/2 sandwich",
+     "k": 400,
+     "p": 24,
+     "c": 38,
+     "f": 15,
+     "na": 1050
+    },
+    {
+     "n": "Italian Sandwich",
+     "serv": "1/2 sandwich",
+     "k": 420,
+     "p": 21,
+     "c": 37,
+     "f": 20,
+     "na": 1530
+    },
+    {
+     "n": "Philly Cheese Steak Sandwich",
+     "serv": "1/2 sandwich",
+     "k": 380,
+     "p": 20,
+     "c": 38,
+     "f": 15,
+     "na": 1280
+    },
+    {
+     "n": "Sweet & Spicy Chicken Habanero Sandwich",
+     "serv": "1/2 sandwich",
+     "k": 390,
+     "p": 21,
+     "c": 44,
+     "f": 14,
+     "na": 1080
+    }
+   ]
+  },
+  {
+   "name": "Penne Pasta",
+   "items": [
+    {
+     "n": "Chicken Alfredo Pasta",
+     "v": [
+      {
+       "s": "1/2 bread bowl",
+       "k": 660,
+       "p": 22,
+       "c": 87,
+       "f": 24,
+       "na": 950
+      },
+      {
+       "s": "1 Dish",
+       "k": 590,
+       "p": 24,
+       "c": 60,
+       "f": 28,
+       "na": 1020
+      }
+     ]
+    },
+    {
+     "n": "Italian Sausage Marinara Pasta",
+     "v": [
+      {
+       "s": "1/2 bread bowl",
+       "k": 700,
+       "p": 23,
+       "c": 89,
+       "f": 28,
+       "na": 1050
+      },
+      {
+       "s": "1 Dish",
+       "k": 680,
+       "p": 26,
+       "c": 65,
+       "f": 35,
+       "na": 1230
+      }
+     ]
+    },
+    {
+     "n": "5-Cheese Mac & Cheese",
+     "serv": "1 dish",
+     "k": 830,
+     "p": 30,
+     "c": 64,
+     "f": 50,
+     "na": 1680
+    },
+    {
+     "n": "Spicy Buffalo 5-Cheese Mac & Cheese",
+     "serv": "1 dish",
+     "k": 840,
+     "p": 31,
+     "c": 64,
+     "f": 50,
+     "na": 2090
+    }
+   ]
+  },
+  {
+   "name": "Salads",
+   "items": [
+    {
+     "n": "Classic Garden Salad",
+     "serv": "1.5 cup",
+     "k": 80,
+     "p": 3,
+     "c": 8,
+     "f": 4,
+     "na": 125
+    },
+    {
+     "n": "Chicken Caesar Salad",
+     "serv": "1 container",
+     "k": 220,
+     "p": 19,
+     "c": 14,
+     "f": 8,
+     "na": 490
+    }
+   ]
+  },
+  {
+   "name": "Desserts",
+   "items": [
+    {
+     "n": "Chocolate Lava Crunch Cake",
+     "serv": "1 cake",
+     "k": 350,
+     "p": 4,
+     "c": 47,
+     "f": 17,
+     "na": 180
+    },
+    {
+     "n": "Marbled Cookie Brownie",
+     "serv": "1 brownie",
+     "k": 200,
+     "p": 2,
+     "c": 26,
+     "f": 10,
+     "na": 125
+    },
+    {
+     "n": "Cinnamon Bread Bites",
+     "serv": "4 pieces",
+     "k": 230,
+     "p": 5,
+     "c": 30,
+     "f": 9,
+     "na": 160
+    }
+   ]
+  },
+  {
+   "name": "Dipping Cups",
+   "items": [
+    {
+     "n": "Ranch Dipping Cup",
+     "serv": "1 cup",
+     "k": 160,
+     "p": 0,
+     "c": 1,
+     "f": 17,
+     "na": 300
+    },
+    {
+     "n": "Garlic Dipping Cup",
+     "serv": "1 cup",
+     "k": 250,
+     "p": 0,
+     "c": 0,
+     "f": 28,
+     "na": 170
+    },
+    {
+     "n": "Marinara Dipping Cup",
+     "serv": "1 cup",
+     "k": 30,
+     "p": 0,
+     "c": 6,
+     "f": 0,
+     "na": 290
+    },
+    {
+     "n": "Blue Cheese Dipping Cup",
+     "serv": "1 cup",
+     "k": 200,
+     "p": 1,
+     "c": 2,
+     "f": 21,
+     "na": 270
+    },
+    {
+     "n": "Sweet Icing Dipping Cup",
+     "serv": "1 cup",
+     "k": 220,
+     "p": 0,
+     "c": 52,
+     "f": 4,
+     "na": 110
+    }
+   ]
+  }
+ ]
+}

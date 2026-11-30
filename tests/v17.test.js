@@ -144,7 +144,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('F once the day is logged it is one row on the Today card, and the check-in is gone (version 18)', (await txt(page, '[data-row="prog"]')).includes('Full Body A') && (await txt(page, '[data-row="prog"]')).includes('6 lifts · 15 sets · lift day') && !(await has(page, '#checkin')) && (await page.evaluate(() => !document.getElementById('liftSheet'))) && (await txt(page, '#addBtn')) === 'Add to today');
     // a past day shows no check-in and no switch, so the log comes first
     await page.click('.datebar [data-date="' + TUE + '"]'); await page.waitForFunction(() => !document.getElementById('checkin'));
-    check('F a past day shows no check-in: its card is titled with the date and still has the switch and Add', (await has(page, '#modeSwitch')) && !(await has(page, '#checkin')) && (await txt(page, '#todayTitle')) === 'Tue Dec 8' && (await txt(page, '#addBtn')) === 'Add to Tue Dec 8');
+    check('F a past day shows no check-in: its card is titled with the date and still has the switch and Add', (await has(page, '#modeSwitch')) && !(await has(page, '#checkin')) && (await txt(page, '#today .daytitle')) === 'YesterdayTue Dec 8' && (await txt(page, '#addBtn')) === 'Add to Tue Dec 8');
     await ctx.close();
     // short on time: three lifts, the rest under "More lifts"
     await open({ me: 'tyson', init: local(seedDocs()) });

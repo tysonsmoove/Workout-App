@@ -1,0 +1,692 @@
+{
+ "id": "noodles",
+ "name": "Noodles & Company",
+ "source": "https://www.noodles.com/sites/default/files/2026-05/NTR_0526_R3.pdf",
+ "sources": [
+  "https://www.noodles.com/sites/default/files/2026-05/NTR_0526_R3.pdf"
+ ],
+ "asOf": "2026-05",
+ "asOfNote": "PDF footer code NTR.0526 (May 2026); file is in the 2026-05 folder on noodles.com",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Culinary Classics",
+   "items": [
+    {
+     "n": "Chili Garlic Ramen",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 820,
+       "p": 23,
+       "c": 111,
+       "f": 31,
+       "na": 2850
+      },
+      {
+       "s": "Small",
+       "k": 410,
+       "p": 12,
+       "c": 55,
+       "f": 15,
+       "na": 1430
+      }
+     ]
+    },
+    {
+     "n": "Pad Thai",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1040,
+       "p": 20,
+       "c": 143,
+       "f": 42,
+       "na": 2020
+      },
+      {
+       "s": "Small",
+       "k": 520,
+       "p": 10,
+       "c": 72,
+       "f": 21,
+       "na": 1010
+      }
+     ]
+    },
+    {
+     "n": "Japanese Pan Noodles",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 640,
+       "p": 20,
+       "c": 114,
+       "f": 12,
+       "na": 2010
+      },
+      {
+       "s": "Small",
+       "k": 320,
+       "p": 10,
+       "c": 57,
+       "f": 6,
+       "na": 1000
+      }
+     ]
+    },
+    {
+     "n": "Basil Pesto Cavatappi",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 840,
+       "p": 24,
+       "c": 103,
+       "f": 41,
+       "na": 1140
+      },
+      {
+       "s": "Small",
+       "k": 420,
+       "p": 12,
+       "c": 51,
+       "f": 20,
+       "na": 570
+      }
+     ]
+    },
+    {
+     "n": "Buttery Parmesan Noodles",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 760,
+       "p": 22,
+       "c": 98,
+       "f": 34,
+       "na": 330
+      },
+      {
+       "s": "Small",
+       "k": 370,
+       "p": 11,
+       "c": 49,
+       "f": 17,
+       "na": 160
+      }
+     ]
+    },
+    {
+     "n": "Pasta Fresca",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 640,
+       "p": 21,
+       "c": 103,
+       "f": 20,
+       "na": 1240
+      },
+      {
+       "s": "Small",
+       "k": 320,
+       "p": 10,
+       "c": 52,
+       "f": 10,
+       "na": 620
+      }
+     ]
+    },
+    {
+     "n": "Roasted Garlic Cream Tortelloni",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 770,
+       "p": 36,
+       "c": 72,
+       "f": 38,
+       "na": 2400
+      },
+      {
+       "s": "Small",
+       "k": 380,
+       "p": 18,
+       "c": 36,
+       "f": 19,
+       "na": 1200
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chef-Curated with Protein",
+   "items": [
+    {
+     "n": "Chicken Artichoke & Asparagus Rigatoni",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 980,
+       "p": 49,
+       "c": 101,
+       "f": 44,
+       "na": 1280
+      },
+      {
+       "s": "Small",
+       "k": 570,
+       "p": 38,
+       "c": 51,
+       "f": 25,
+       "na": 910
+      }
+     ]
+    },
+    {
+     "n": "Indonesian Peanut Chicken Sauté",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1070,
+       "p": 46,
+       "c": 146,
+       "f": 33,
+       "na": 2350
+      },
+      {
+       "s": "Small",
+       "k": 610,
+       "p": 36,
+       "c": 72,
+       "f": 19,
+       "na": 1450
+      }
+     ]
+    },
+    {
+     "n": "Rigatoni Rosa with Parmesan Chicken",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 900,
+       "p": 45,
+       "c": 113,
+       "f": 30,
+       "na": 1640
+      },
+      {
+       "s": "Small",
+       "k": 550,
+       "p": 34,
+       "c": 60,
+       "f": 19,
+       "na": 1280
+      }
+     ]
+    },
+    {
+     "n": "Crispy Chicken Bacon Alfredo",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1150,
+       "p": 50,
+       "c": 105,
+       "f": 59,
+       "na": 1840
+      },
+      {
+       "s": "Small",
+       "k": 680,
+       "p": 36,
+       "c": 57,
+       "f": 35,
+       "na": 1380
+      }
+     ]
+    },
+    {
+     "n": "Spicy Korean Steak Noodles",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 960,
+       "p": 31,
+       "c": 150,
+       "f": 25,
+       "na": 3400
+      },
+      {
+       "s": "Small",
+       "k": 550,
+       "p": 23,
+       "c": 76,
+       "f": 16,
+       "na": 1890
+      }
+     ]
+    },
+    {
+     "n": "Chicken Parmesan",
+     "k": 940,
+     "p": 51,
+     "c": 115,
+     "f": 32,
+     "na": 1840
+    },
+    {
+     "n": "Spaghetti & Meatballs",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 980,
+       "p": 35,
+       "c": 102,
+       "f": 48,
+       "na": 1580
+      },
+      {
+       "s": "Small",
+       "k": 670,
+       "p": 25,
+       "c": 53,
+       "f": 39,
+       "na": 1180
+      }
+     ]
+    },
+    {
+     "n": "Cajun Shrimp Fettuccine",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1050,
+       "p": 36,
+       "c": 98,
+       "f": 57,
+       "na": 1770
+      },
+      {
+       "s": "Small",
+       "k": 560,
+       "p": 23,
+       "c": 49,
+       "f": 30,
+       "na": 1200
+      }
+     ]
+    },
+    {
+     "n": "Lemon Garlic Shrimp Scampi",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1050,
+       "p": 33,
+       "c": 104,
+       "f": 60,
+       "na": 1400
+      },
+      {
+       "s": "Small",
+       "k": 550,
+       "p": 21,
+       "c": 52,
+       "f": 30,
+       "na": 860
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mac & Cheese",
+   "items": [
+    {
+     "n": "Creamy Cheddar Mac",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1050,
+       "p": 46,
+       "c": 120,
+       "f": 43,
+       "na": 1910
+      },
+      {
+       "s": "Small",
+       "k": 520,
+       "p": 23,
+       "c": 60,
+       "f": 22,
+       "na": 950
+      }
+     ]
+    },
+    {
+     "n": "Buffalo Chicken Ranch Mac",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1380,
+       "p": 70,
+       "c": 128,
+       "f": 61,
+       "na": 3450
+      },
+      {
+       "s": "Small",
+       "k": 790,
+       "p": 49,
+       "c": 64,
+       "f": 32,
+       "na": 2000
+      }
+     ]
+    },
+    {
+     "n": "Pulled Pork BBQ Mac",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1240,
+       "p": 63,
+       "c": 137,
+       "f": 49,
+       "na": 2580
+      },
+      {
+       "s": "Small",
+       "k": 690,
+       "p": 41,
+       "c": 69,
+       "f": 27,
+       "na": 1530
+      }
+     ]
+    },
+    {
+     "n": "Garlic Bacon Crunch Mac",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 1290,
+       "p": 55,
+       "c": 128,
+       "f": 63,
+       "na": 2310
+      },
+      {
+       "s": "Small",
+       "k": 640,
+       "p": 28,
+       "c": 64,
+       "f": 31,
+       "na": 1160
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Salad & Soup",
+   "items": [
+    {
+     "n": "Chicken Caesar Salad",
+     "k": 670,
+     "p": 42,
+     "c": 18,
+     "f": 49,
+     "na": 1510
+    },
+    {
+     "n": "Mediterranean Chicken Salad",
+     "k": 430,
+     "p": 36,
+     "c": 34,
+     "f": 17,
+     "na": 1700
+    },
+    {
+     "n": "Chicken Noodle Soup",
+     "k": 360,
+     "p": 30,
+     "c": 41,
+     "f": 10,
+     "na": 2320
+    }
+   ]
+  },
+  {
+   "name": "Proteins (add-on)",
+   "items": [
+    {
+     "n": "Parmesan-Crusted Chicken",
+     "k": 190,
+     "p": 22,
+     "c": 8,
+     "f": 8,
+     "na": 920
+    },
+    {
+     "n": "Grilled Chicken",
+     "k": 150,
+     "p": 27,
+     "c": 0,
+     "f": 4,
+     "na": 540
+    },
+    {
+     "n": "Sautéed Shrimp",
+     "k": 40,
+     "p": 10,
+     "c": 0,
+     "f": 0,
+     "na": 310
+    },
+    {
+     "n": "Marinated Steak",
+     "k": 140,
+     "p": 14,
+     "c": 3,
+     "f": 7,
+     "na": 390
+    },
+    {
+     "n": "Pulled Pork",
+     "k": 130,
+     "p": 20,
+     "c": 1,
+     "f": 5,
+     "na": 480
+    },
+    {
+     "n": "Oven-Roasted Meatballs",
+     "k": 360,
+     "p": 16,
+     "c": 5,
+     "f": 31,
+     "na": 780
+    },
+    {
+     "n": "Seasoned Tofu",
+     "k": 230,
+     "p": 20,
+     "c": 6,
+     "f": 15,
+     "na": 500
+    }
+   ]
+  },
+  {
+   "name": "Sides",
+   "items": [
+    {
+     "n": "Potstickers with Dipping Sauce",
+     "k": 330,
+     "p": 14,
+     "c": 47,
+     "f": 8,
+     "na": 1690
+    },
+    {
+     "n": "Cheesy Garlic Bread with Marinara",
+     "k": 610,
+     "p": 21,
+     "c": 78,
+     "f": 25,
+     "na": 1610
+    },
+    {
+     "n": "Korean BBQ Meatballs",
+     "k": 440,
+     "p": 16,
+     "c": 16,
+     "f": 34,
+     "na": 1340
+    },
+    {
+     "n": "Garden Salad",
+     "k": 70,
+     "p": 1,
+     "c": 5,
+     "f": 6,
+     "na": 125
+    },
+    {
+     "n": "Caesar Salad (side)",
+     "k": 230,
+     "p": 4,
+     "c": 8,
+     "f": 21,
+     "na": 470
+    },
+    {
+     "n": "Creamy Cheddar Mac (side)",
+     "k": 260,
+     "p": 11,
+     "c": 30,
+     "f": 11,
+     "na": 480
+    },
+    {
+     "n": "Lemon Parmesan Broccoli",
+     "k": 140,
+     "p": 3,
+     "c": 4,
+     "f": 13,
+     "na": 350
+    },
+    {
+     "n": "Chicken Noodle Soup (side)",
+     "k": 120,
+     "p": 13,
+     "c": 11,
+     "f": 3.5,
+     "na": 840
+    },
+    {
+     "n": "Baguette",
+     "k": 170,
+     "p": 7,
+     "c": 33,
+     "f": 1.5,
+     "na": 410
+    }
+   ]
+  },
+  {
+   "name": "Desserts",
+   "items": [
+    {
+     "n": "Rice Crispy",
+     "k": 540,
+     "p": 6,
+     "c": 87,
+     "f": 19,
+     "na": 460
+    },
+    {
+     "n": "Chocolate Chunk Cookie",
+     "k": 450,
+     "p": 6,
+     "c": 64,
+     "f": 21,
+     "na": 290
+    },
+    {
+     "n": "Snoodle Doodle Cookie",
+     "k": 450,
+     "p": 6,
+     "c": 64,
+     "f": 20,
+     "na": 290
+    }
+   ]
+  },
+  {
+   "name": "Kids Meals",
+   "items": [
+    {
+     "n": "Kids Buttery Parmesan Noodles",
+     "k": 370,
+     "p": 11,
+     "c": 49,
+     "f": 17,
+     "na": 210
+    },
+    {
+     "n": "Kids Creamy Cheddar Mac",
+     "k": 520,
+     "p": 23,
+     "c": 60,
+     "f": 22,
+     "na": 950
+    },
+    {
+     "n": "Kids Spaghetti & Meatballs",
+     "k": 520,
+     "p": 19,
+     "c": 51,
+     "f": 26,
+     "na": 760
+    },
+    {
+     "n": "Kids Grilled Chicken Breast with Dipping Marinara",
+     "k": 170,
+     "p": 27,
+     "c": 3,
+     "f": 5,
+     "na": 640
+    },
+    {
+     "n": "Kids Broccoli",
+     "k": 15,
+     "p": 2,
+     "c": 3,
+     "f": 0,
+     "na": 15
+    },
+    {
+     "n": "Kids Applesauce",
+     "k": 70,
+     "p": 0,
+     "c": 16,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Kids Rice Crispy",
+     "k": 130,
+     "p": 1,
+     "c": 22,
+     "f": 5,
+     "na": 115
+    }
+   ]
+  }
+ ]
+}

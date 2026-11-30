@@ -1,0 +1,518 @@
+{
+ "id": "fiveguys",
+ "name": "Five Guys",
+ "source": "https://www.fiveguys.com/wp-content/uploads/2025/07/five-guys-us-nutrition-allergen-guide-english-1-final.pdf",
+ "sources": [
+  "https://www.fiveguys.com/wp-content/uploads/2025/07/five-guys-us-nutrition-allergen-guide-english-1-final.pdf",
+  "https://www.fiveguys.com/nutritional-allergy-information/"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "PDF has no printed date; fetched November 2026 (file metadata: modified 2026-09-02)",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Meat",
+   "items": [
+    {
+     "n": "Hamburger Patty",
+     "serv": "65 g",
+     "k": 302,
+     "p": 16,
+     "c": 0,
+     "f": 17,
+     "na": 50
+    },
+    {
+     "n": "Mini Patty",
+     "serv": "35 g",
+     "k": 163,
+     "p": 9,
+     "c": 0,
+     "f": 9,
+     "na": 27
+    },
+    {
+     "n": "Bacon (2 pieces) (Supplier S)",
+     "serv": "14 g",
+     "k": 70,
+     "p": 5,
+     "c": 0,
+     "f": 6,
+     "na": 210
+    },
+    {
+     "n": "Bacon (2 pieces) (Supplier D)",
+     "serv": "14 g",
+     "k": 73,
+     "p": 6,
+     "c": 0,
+     "f": 5,
+     "na": 213
+    },
+    {
+     "n": "Hot Dog (Supplier H)",
+     "serv": "90 g",
+     "k": 280,
+     "p": 11,
+     "c": 1,
+     "f": 26,
+     "na": 800
+    },
+    {
+     "n": "Hot Dog (Supplier K)",
+     "serv": "90 g",
+     "k": 260,
+     "p": 11,
+     "c": 1,
+     "f": 24,
+     "na": 750
+    }
+   ]
+  },
+  {
+   "name": "Bun",
+   "items": [
+    {
+     "n": "Hamburger Bun",
+     "serv": "77 g",
+     "k": 240,
+     "p": 7,
+     "c": 35,
+     "f": 8,
+     "na": 310
+    },
+    {
+     "n": "Mini Bun",
+     "serv": "37 g",
+     "k": 120,
+     "p": 3,
+     "c": 20,
+     "f": 3,
+     "na": 170
+    },
+    {
+     "n": "Hot Dog Bun",
+     "serv": "71 g",
+     "k": 220,
+     "p": 6,
+     "c": 33,
+     "f": 7,
+     "na": 290
+    }
+   ]
+  },
+  {
+   "name": "Fries",
+   "items": [
+    {
+     "n": "Five Guys Style Fries",
+     "v": [
+      {
+       "s": "Little",
+       "serv": "227 g",
+       "k": 526,
+       "p": 8,
+       "c": 72,
+       "f": 23,
+       "na": 531
+      },
+      {
+       "s": "Regular",
+       "serv": "411 g",
+       "k": 953,
+       "p": 15,
+       "c": 131,
+       "f": 41,
+       "na": 962
+      },
+      {
+       "s": "Large",
+       "serv": "567 g",
+       "k": 1314,
+       "p": 20,
+       "c": 181,
+       "f": 57,
+       "na": 1327
+      }
+     ]
+    },
+    {
+     "n": "Cajun Style Fries",
+     "v": [
+      {
+       "s": "Little",
+       "serv": "232 g",
+       "k": 540,
+       "p": 8,
+       "c": 75,
+       "f": 28,
+       "na": 862
+      },
+      {
+       "s": "Regular",
+       "serv": "416 g",
+       "k": 967,
+       "p": 15,
+       "c": 134,
+       "f": 41,
+       "na": 1293
+      },
+      {
+       "s": "Large",
+       "serv": "572 g",
+       "k": 1328,
+       "p": 20,
+       "c": 184,
+       "f": 57,
+       "na": 1658
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Toppings",
+   "items": [
+    {
+     "n": "Cheese (1 slice) (Supplier K)",
+     "serv": "19 g",
+     "k": 70,
+     "p": 4,
+     "c": 0.5,
+     "f": 6,
+     "na": 300
+    },
+    {
+     "n": "Cheese (1 slice) (Supplier S)",
+     "serv": "19 g",
+     "k": 70,
+     "p": 3,
+     "c": 1,
+     "f": 6,
+     "na": 330
+    },
+    {
+     "n": "Mayonnaise (Supplier K)",
+     "serv": "14 g",
+     "k": 111,
+     "p": 0,
+     "c": 0,
+     "f": 11,
+     "na": 70
+    },
+    {
+     "n": "Mayonnaise (Supplier S)",
+     "serv": "14 g",
+     "k": 103,
+     "p": 0,
+     "c": 0,
+     "f": 11,
+     "na": 69
+    },
+    {
+     "n": "Ketchup",
+     "serv": "17 g",
+     "k": 30,
+     "p": 0,
+     "c": 5,
+     "f": 0,
+     "na": 160
+    },
+    {
+     "n": "Mustard",
+     "serv": "5 g",
+     "k": 0,
+     "p": 0,
+     "c": 0,
+     "f": 0,
+     "na": 55
+    },
+    {
+     "n": "Lettuce",
+     "serv": "30 g",
+     "k": 3,
+     "p": 0,
+     "c": 1,
+     "f": 0,
+     "na": 3
+    },
+    {
+     "n": "Tomatoes",
+     "serv": "52 g",
+     "k": 8,
+     "p": 0.5,
+     "c": 2,
+     "f": 0,
+     "na": 3
+    },
+    {
+     "n": "Pickles (Supplier M)",
+     "serv": "28 g",
+     "k": 0,
+     "p": 0,
+     "c": 0,
+     "f": 0,
+     "na": 260
+    },
+    {
+     "n": "Onions / Grilled Onions",
+     "serv": "26 g",
+     "k": 11,
+     "p": 0,
+     "c": 2,
+     "f": 0,
+     "na": 1
+    },
+    {
+     "n": "Grilled Mushrooms",
+     "serv": "21 g",
+     "k": 6,
+     "p": 0,
+     "c": 1,
+     "f": 0,
+     "na": 50
+    },
+    {
+     "n": "Jalapeño Peppers",
+     "serv": "11 g",
+     "k": 3,
+     "p": 0,
+     "c": 0.5,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Green Peppers",
+     "serv": "25 g",
+     "k": 3,
+     "p": 0,
+     "c": 1,
+     "f": 0,
+     "na": 1
+    },
+    {
+     "n": "Relish",
+     "serv": "15 g",
+     "k": 16,
+     "p": 0,
+     "c": 4,
+     "f": 0,
+     "na": 85
+    },
+    {
+     "n": "BBQ Sauce",
+     "serv": "28 g",
+     "k": 49,
+     "p": 0.5,
+     "c": 15,
+     "f": 0,
+     "na": 400
+    },
+    {
+     "n": "A.1. Sauce",
+     "serv": "17 g",
+     "k": 15,
+     "p": 0,
+     "c": 3,
+     "f": 0,
+     "na": 280
+    },
+    {
+     "n": "Hot Sauce",
+     "serv": "5 g",
+     "k": 0,
+     "p": 0,
+     "c": 0,
+     "f": 0,
+     "na": 200
+    }
+   ]
+  },
+  {
+   "name": "Milkshakes",
+   "items": [
+    {
+     "n": "Vanilla Shake Base",
+     "serv": "315 g",
+     "k": 524,
+     "p": 10,
+     "c": 65,
+     "f": 25,
+     "na": 317
+    },
+    {
+     "n": "Whipped Cream (Supplier S)",
+     "serv": "7 g",
+     "k": 7,
+     "p": 0,
+     "c": 1,
+     "f": 1.5,
+     "na": 0
+    },
+    {
+     "n": "Shake Mix-In: Chocolate",
+     "serv": "50 g",
+     "k": 133,
+     "p": 2,
+     "c": 30,
+     "f": 2,
+     "na": 30
+    },
+    {
+     "n": "Shake Mix-In: Strawberry",
+     "serv": "80 g",
+     "k": 107,
+     "p": 0.5,
+     "c": 28,
+     "f": 0.5,
+     "na": 12
+    },
+    {
+     "n": "Shake Mix-In: Banana Marinade",
+     "serv": "120 g",
+     "k": 174,
+     "p": 0.5,
+     "c": 43,
+     "f": 0,
+     "na": 31
+    },
+    {
+     "n": "Shake Mix-In: Coffee",
+     "serv": "17 g",
+     "k": 27,
+     "p": 0.5,
+     "c": 7,
+     "f": 0.5,
+     "na": 105
+    },
+    {
+     "n": "Shake Mix-In: Salted Caramel",
+     "serv": "50 g",
+     "k": 155,
+     "p": 0.5,
+     "c": 37,
+     "f": 0.5,
+     "na": 290
+    },
+    {
+     "n": "Shake Mix-In: Peanut Butter",
+     "serv": "50 g",
+     "k": 322,
+     "p": 9,
+     "c": 9,
+     "f": 29,
+     "na": 218
+    },
+    {
+     "n": "Shake Mix-In: Oreo Cookie Pieces",
+     "serv": "25 g",
+     "k": 120,
+     "p": 1,
+     "c": 18,
+     "f": 5,
+     "na": 86
+    },
+    {
+     "n": "Shake Mix-In: Oreo Crème",
+     "serv": "50 g",
+     "k": 320,
+     "p": 0,
+     "c": 23,
+     "f": 25,
+     "na": 48
+    },
+    {
+     "n": "Shake Mix-In: Reese’s Peanut Butter Cup",
+     "serv": "28 g",
+     "k": 150,
+     "p": 3,
+     "c": 15,
+     "f": 8,
+     "na": 98
+    },
+    {
+     "n": "Shake Mix-In: Blackberry Sauce",
+     "serv": "60 g",
+     "k": 80,
+     "p": 0,
+     "c": 20,
+     "f": 0,
+     "na": 0
+    }
+   ]
+  },
+  {
+   "name": "Sauces & Other",
+   "items": [
+    {
+     "n": "Five Guys Sauce",
+     "serv": "35 g",
+     "k": 169,
+     "p": 0.5,
+     "c": 4,
+     "f": 15,
+     "na": 300
+    },
+    {
+     "n": "Cheese Sauce",
+     "serv": "90 g",
+     "k": 92,
+     "p": 4,
+     "c": 7,
+     "f": 6,
+     "na": 622
+    },
+    {
+     "n": "Peanuts (1 oz)",
+     "serv": "30 g",
+     "k": 170,
+     "p": 7,
+     "c": 5,
+     "f": 14,
+     "na": 180
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Chocolate Milk",
+     "serv": "245 g",
+     "k": 150,
+     "p": 8,
+     "c": 23,
+     "f": 2.5,
+     "na": 180
+    },
+    {
+     "n": "Low Fat Milk",
+     "serv": "213 g",
+     "k": 90,
+     "p": 7,
+     "c": 10,
+     "f": 2,
+     "na": 90
+    },
+    {
+     "n": "Apple Juice",
+     "serv": "177 g",
+     "k": 35,
+     "p": 0,
+     "c": 9,
+     "f": 0,
+     "na": 15
+    },
+    {
+     "n": "Orange Juice Blend",
+     "serv": "300 g",
+     "k": 140,
+     "p": 1,
+     "c": 34,
+     "f": 0,
+     "na": 5
+    }
+   ]
+  }
+ ]
+}

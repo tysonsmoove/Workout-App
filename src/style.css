@@ -844,3 +844,8 @@ button:active:not(:disabled), a.act:active, .tabbar a:active, .subnav a:active {
 .buildfoot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); background: var(--card); padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px)); margin-bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); display: grid; gap: 8px; }
 .estrow.kept { background: var(--accent-soft); border-radius: 10px; padding: 10px 8px; }
 .esthead .tick { flex: none; min-height: 40px; width: 40px; }
+button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; border-radius: 8px; color: inherit; }
+.stepper input[type=time] { width: 100%; min-width: 0; min-height: 34px; padding: 2px 4px; text-align: center; font-size: 1rem; }
+.ov .steppers { grid-template-columns: minmax(0, 1fr); }
+.ov .stepper .stv { grid-template-columns: 44px minmax(0, 1fr); align-items: center; justify-items: stretch; gap: 8px; }
+.today, #fuelDay { overflow-x: clip; } /* the sliding day never pokes out of its card */

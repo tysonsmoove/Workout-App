@@ -1,0 +1,700 @@
+{
+ "id": "wingstop",
+ "name": "Wingstop",
+ "source": "https://www.wingstop.com/nutrition",
+ "sources": [
+  "https://www.wingstop.com/nutrition",
+  "https://s3.amazonaws.com/wingstop.com/assets/static/WSR18-0009-Corporate-NutritionalGuide-JumboWings-HR_OFFICAL.pdf"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "PDF prints no date; fetched 2026-11-30 (PDF file metadata: created 2025-04-11)",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Wings",
+   "items": [
+    {
+     "n": "Classic Wings",
+     "v": [
+      {
+       "s": "Atomic",
+       "serv": "1ea (38.77g)",
+       "k": 90,
+       "p": 10,
+       "c": 1,
+       "f": 5,
+       "na": 220
+      },
+      {
+       "s": "Cajun",
+       "serv": "1ea (38.86g)",
+       "k": 90,
+       "p": 10,
+       "c": 0,
+       "f": 5,
+       "na": 310
+      },
+      {
+       "s": "Garlic Parmesan",
+       "serv": "1ea (35.65g)",
+       "k": 120,
+       "p": 10,
+       "c": 1,
+       "f": 8,
+       "na": 75
+      },
+      {
+       "s": "Hawaiian",
+       "serv": "1ea (39.28g)",
+       "k": 100,
+       "p": 10,
+       "c": 3,
+       "f": 5,
+       "na": 85
+      },
+      {
+       "s": "Hickory Smoked BBQ",
+       "serv": "1ea (39.78g)",
+       "k": 100,
+       "p": 10,
+       "c": 4,
+       "f": 5,
+       "na": 150
+      },
+      {
+       "s": "Hot Honey Rub",
+       "serv": "1ea (36g)",
+       "k": 120,
+       "p": 10,
+       "c": 2,
+       "f": 8,
+       "na": 160
+      },
+      {
+       "s": "Lemon Pepper",
+       "serv": "1ea (34.91g)",
+       "k": 120,
+       "p": 10,
+       "c": 0,
+       "f": 8,
+       "na": 210
+      },
+      {
+       "s": "Louisiana Rub",
+       "serv": "1ea (33.99g)",
+       "k": 110,
+       "p": 10,
+       "c": 0,
+       "f": 7,
+       "na": 140
+      },
+      {
+       "s": "Mango Habanero",
+       "serv": "1ea (39.28g)",
+       "k": 100,
+       "p": 10,
+       "c": 4,
+       "f": 5,
+       "na": 80
+      },
+      {
+       "s": "Mild",
+       "serv": "1ea (38.04g)",
+       "k": 120,
+       "p": 10,
+       "c": 0,
+       "f": 8,
+       "na": 160
+      },
+      {
+       "s": "Original Hot",
+       "serv": "1ea (38.29g)",
+       "k": 90,
+       "p": 10,
+       "c": 0,
+       "f": 5,
+       "na": 230
+      },
+      {
+       "s": "Plain",
+       "serv": "1ea (30.78g)",
+       "k": 90,
+       "p": 10,
+       "c": 0,
+       "f": 5,
+       "na": 30
+      },
+      {
+       "s": "Spicy Korean Q",
+       "serv": "1ea (39.11g)",
+       "k": 100,
+       "p": 10,
+       "c": 3,
+       "f": 5,
+       "na": 135
+      }
+     ]
+    },
+    {
+     "n": "Boneless Wings",
+     "v": [
+      {
+       "s": "Atomic",
+       "serv": "1ea (33.53g)",
+       "k": 90,
+       "p": 4,
+       "c": 7,
+       "f": 4.5,
+       "na": 380
+      },
+      {
+       "s": "Cajun",
+       "serv": "1ea (33.6g)",
+       "k": 80,
+       "p": 4,
+       "c": 6,
+       "f": 4.5,
+       "na": 450
+      },
+      {
+       "s": "Garlic Parmesan",
+       "serv": "1ea (31.04g)",
+       "k": 110,
+       "p": 4,
+       "c": 6,
+       "f": 7,
+       "na": 260
+      },
+      {
+       "s": "Hawaiian",
+       "serv": "1ea (33.94g)",
+       "k": 90,
+       "p": 4,
+       "c": 8,
+       "f": 4.5,
+       "na": 270
+      },
+      {
+       "s": "Hickory Smoked BBQ",
+       "serv": "1ea (34.34g)",
+       "k": 90,
+       "p": 5,
+       "c": 9,
+       "f": 4.5,
+       "na": 330
+      },
+      {
+       "s": "Hot Honey Rub",
+       "serv": "1ea (32g)",
+       "k": 110,
+       "p": 4,
+       "c": 8,
+       "f": 7,
+       "na": 360
+      },
+      {
+       "s": "Lemon Pepper",
+       "serv": "1ea (29.98g)",
+       "k": 110,
+       "p": 4,
+       "c": 6,
+       "f": 7,
+       "na": 290
+      },
+      {
+       "s": "Louisiana Rub",
+       "serv": "1ea (29.25g)",
+       "k": 100,
+       "p": 4,
+       "c": 6,
+       "f": 6,
+       "na": 260
+      },
+      {
+       "s": "Mango Habanero",
+       "serv": "1ea (33.94g)",
+       "k": 90,
+       "p": 4,
+       "c": 9,
+       "f": 4.5,
+       "na": 270
+      },
+      {
+       "s": "Mild",
+       "serv": "1ea (32.94g)",
+       "k": 110,
+       "p": 4,
+       "c": 6,
+       "f": 7,
+       "na": 330
+      },
+      {
+       "s": "Original Hot",
+       "serv": "1ea (33.15g)",
+       "k": 80,
+       "p": 4,
+       "c": 6,
+       "f": 4.5,
+       "na": 390
+      },
+      {
+       "s": "Plain",
+       "serv": "1ea (27.14g)",
+       "k": 80,
+       "p": 4,
+       "c": 6,
+       "f": 4.5,
+       "na": 230
+      },
+      {
+       "s": "Spicy Korean Q",
+       "serv": "1ea (33.81g)",
+       "k": 90,
+       "p": 5,
+       "c": 8,
+       "f": 4.5,
+       "na": 320
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tenders & Sandwich",
+   "items": [
+    {
+     "n": "Chicken Tenders",
+     "v": [
+      {
+       "s": "Atomic",
+       "serv": "1ea (73.81g)",
+       "k": 150,
+       "p": 10,
+       "c": 12,
+       "f": 7,
+       "na": 850
+      },
+      {
+       "s": "Cajun",
+       "serv": "1ea (74g)",
+       "k": 150,
+       "p": 10,
+       "c": 11,
+       "f": 7,
+       "na": 1020
+      },
+      {
+       "s": "Garlic Parmesan",
+       "serv": "1ea (67.58g)",
+       "k": 210,
+       "p": 10,
+       "c": 11,
+       "f": 14,
+       "na": 550
+      },
+      {
+       "s": "Hawaiian",
+       "serv": "1ea (74.85g)",
+       "k": 160,
+       "p": 10,
+       "c": 16,
+       "f": 7,
+       "na": 580
+      },
+      {
+       "s": "Hickory Smoked BBQ",
+       "serv": "1ea (75.84g)",
+       "k": 170,
+       "p": 10,
+       "c": 17,
+       "f": 7,
+       "na": 710
+      },
+      {
+       "s": "Hot Honey Rub",
+       "serv": "1ea (70g)",
+       "k": 220,
+       "p": 10,
+       "c": 14,
+       "f": 14,
+       "na": 780
+      },
+      {
+       "s": "Lemon Pepper",
+       "serv": "1ea (64.93g)",
+       "k": 200,
+       "p": 10,
+       "c": 10,
+       "f": 13,
+       "na": 620
+      },
+      {
+       "s": "Louisiana Rub",
+       "serv": "1ea (63.12g)",
+       "k": 180,
+       "p": 10,
+       "c": 10,
+       "f": 12,
+       "na": 540
+      },
+      {
+       "s": "Mango Habanero",
+       "serv": "1ea (74.85g)",
+       "k": 170,
+       "p": 10,
+       "c": 17,
+       "f": 7,
+       "na": 570
+      },
+      {
+       "s": "Mild",
+       "serv": "1ea (72.35g)",
+       "k": 200,
+       "p": 10,
+       "c": 10,
+       "f": 14,
+       "na": 730
+      },
+      {
+       "s": "Original Hot",
+       "serv": "1ea (72.86g)",
+       "k": 140,
+       "p": 10,
+       "c": 10,
+       "f": 7,
+       "na": 870
+      },
+      {
+       "s": "Plain",
+       "serv": "1ea (57.84g)",
+       "k": 140,
+       "p": 10,
+       "c": 10,
+       "f": 7,
+       "na": 470
+      },
+      {
+       "s": "Spicy Korean Q",
+       "serv": "1ea (74.51g)",
+       "k": 170,
+       "p": 10,
+       "c": 16,
+       "f": 7,
+       "na": 680
+      }
+     ]
+    },
+    {
+     "n": "Chicken Sandwich",
+     "v": [
+      {
+       "s": "Atomic",
+       "serv": "1ea (305g)",
+       "k": 650,
+       "p": 33,
+       "c": 74,
+       "f": 24,
+       "na": 3230
+      },
+      {
+       "s": "Cajun",
+       "serv": "1ea (306g)",
+       "k": 640,
+       "p": 33,
+       "c": 70,
+       "f": 25,
+       "na": 3940
+      },
+      {
+       "s": "Garlic Parmesan",
+       "serv": "1ea (280g)",
+       "k": 890,
+       "p": 34,
+       "c": 71,
+       "f": 52,
+       "na": 2060
+      },
+      {
+       "s": "Hawaiian",
+       "serv": "1ea (309g)",
+       "k": 710,
+       "p": 33,
+       "c": 90,
+       "f": 24,
+       "na": 2150
+      },
+      {
+       "s": "Hickory Smoked BBQ",
+       "serv": "1ea (313g)",
+       "k": 730,
+       "p": 34,
+       "c": 96,
+       "f": 24,
+       "na": 2680
+      },
+      {
+       "s": "Hot Honey Rub",
+       "serv": "1ea (289g)",
+       "k": 930,
+       "p": 33,
+       "c": 81,
+       "f": 51,
+       "na": 2970
+      },
+      {
+       "s": "Lemon Pepper",
+       "serv": "1ea (270g)",
+       "k": 850,
+       "p": 32,
+       "c": 67,
+       "f": 50,
+       "na": 2320
+      },
+      {
+       "s": "Louisiana Rub",
+       "serv": "1ea (263g)",
+       "k": 790,
+       "p": 32,
+       "c": 67,
+       "f": 43,
+       "na": 2020
+      },
+      {
+       "s": "Mango Habanero",
+       "serv": "1ea (309g)",
+       "k": 740,
+       "p": 32,
+       "c": 94,
+       "f": 24,
+       "na": 2120
+      },
+      {
+       "s": "Mild",
+       "serv": "1ea (299g)",
+       "k": 870,
+       "p": 32,
+       "c": 67,
+       "f": 52,
+       "na": 2750
+      },
+      {
+       "s": "Original Hot",
+       "serv": "1ea (301g)",
+       "k": 630,
+       "p": 33,
+       "c": 68,
+       "f": 25,
+       "na": 3340
+      },
+      {
+       "s": "Plain",
+       "serv": "1ea (241g)",
+       "k": 610,
+       "p": 32,
+       "c": 66,
+       "f": 24,
+       "na": 1720
+      },
+      {
+       "s": "Spicy Korean Q",
+       "serv": "1ea (308g)",
+       "k": 720,
+       "p": 34,
+       "c": 90,
+       "f": 24,
+       "na": 2570
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sides",
+   "items": [
+    {
+     "n": "Seasoned Fries",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "10oz (191g)",
+       "k": 500,
+       "p": 8,
+       "c": 69,
+       "f": 21,
+       "na": 620
+      },
+      {
+       "s": "Large",
+       "serv": "18oz (346g)",
+       "k": 900,
+       "p": 14,
+       "c": 126,
+       "f": 37,
+       "na": 1060
+      }
+     ]
+    },
+    {
+     "n": "Cheese Fries",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "10oz (255g)",
+       "k": 580,
+       "p": 9,
+       "c": 75,
+       "f": 27,
+       "na": 1190
+      },
+      {
+       "s": "Large",
+       "serv": "18oz (442g)",
+       "k": 1020,
+       "p": 15,
+       "c": 134,
+       "f": 47,
+       "na": 1910
+      }
+     ]
+    },
+    {
+     "n": "Buffalo Ranch Fries",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "10oz (249g)",
+       "k": 610,
+       "p": 8,
+       "c": 71,
+       "f": 32,
+       "na": 1720
+      },
+      {
+       "s": "Large",
+       "serv": "18oz (434g)",
+       "k": 1070,
+       "p": 15,
+       "c": 129,
+       "f": 55,
+       "na": 2710
+      }
+     ]
+    },
+    {
+     "n": "Louisiana Voodoo Fries",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "10oz (283g)",
+       "k": 680,
+       "p": 9,
+       "c": 75,
+       "f": 38,
+       "na": 1270
+      },
+      {
+       "s": "Large",
+       "serv": "18oz (483g)",
+       "k": 1180,
+       "p": 16,
+       "c": 133,
+       "f": 64,
+       "na": 1870
+      }
+     ]
+    },
+    {
+     "n": "Fried Corn",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "5ea (154g)",
+       "k": 200,
+       "p": 6,
+       "c": 24,
+       "f": 9,
+       "na": 300
+      },
+      {
+       "s": "Large",
+       "serv": "10ea (308g)",
+       "k": 400,
+       "p": 12,
+       "c": 48,
+       "f": 18,
+       "na": 600
+      }
+     ]
+    },
+    {
+     "n": "Veggie Sticks Celery",
+     "serv": "5 Sticks (56g)",
+     "k": 10,
+     "p": 1,
+     "c": 1.5,
+     "f": 0,
+     "na": 45
+    },
+    {
+     "n": "Veggie Sticks Carrots",
+     "serv": "5 Sticks (66g)",
+     "k": 25,
+     "p": 1,
+     "c": 6.5,
+     "f": 0,
+     "na": 45
+    },
+    {
+     "n": "Brownie",
+     "serv": "1ea (98g)",
+     "k": 430,
+     "p": 6,
+     "c": 49,
+     "f": 24,
+     "na": 160
+    }
+   ]
+  },
+  {
+   "name": "Dips",
+   "items": [
+    {
+     "n": "Ranch Dip",
+     "serv": "3.25oz Cup (85g)",
+     "k": 320,
+     "p": 1,
+     "c": 2,
+     "f": 34,
+     "na": 870
+    },
+    {
+     "n": "Blue Cheese Dip",
+     "serv": "3.25oz Cup (86g)",
+     "k": 330,
+     "p": 4,
+     "c": 4,
+     "f": 33,
+     "na": 570
+    },
+    {
+     "n": "Honey Mustard Dip",
+     "serv": "3.25oz Cup (93g)",
+     "k": 390,
+     "p": 0,
+     "c": 18,
+     "f": 33,
+     "na": 660
+    },
+    {
+     "n": "Cheddar Cheese Sauce Dip",
+     "serv": "3.25oz Cup (96g)",
+     "k": 120,
+     "p": 2,
+     "c": 8,
+     "f": 9,
+     "na": 850
+    }
+   ]
+  }
+ ]
+}

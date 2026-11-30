@@ -1,0 +1,895 @@
+{
+ "id": "burgerking",
+ "name": "Burger King",
+ "source": "https://www.bk.com/nutrition-explorer",
+ "sources": [
+  "https://www.bk.com/nutrition-explorer",
+  "https://kjfd81ul.apicdn.sanity.io/v2026-04-24/data/query/prod_bk_us"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "Latest item update stamp in the Nutrition Explorer data is 2026-11-24",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Flame Grilled Burgers",
+   "items": [
+    {
+     "n": "Whopper",
+     "k": 710,
+     "p": 34,
+     "c": 57,
+     "f": 42,
+     "na": 1250
+    },
+    {
+     "n": "Whopper with Cheese",
+     "k": 790,
+     "p": 37,
+     "c": 58,
+     "f": 49,
+     "na": 1660
+    },
+    {
+     "n": "Impossible Whopper",
+     "k": 670,
+     "p": 32,
+     "c": 64,
+     "f": 35,
+     "na": 1490
+    },
+    {
+     "n": "Double Whopper",
+     "k": 980,
+     "p": 56,
+     "c": 57,
+     "f": 62,
+     "na": 1320
+    },
+    {
+     "n": "Triple Whopper",
+     "k": 1250,
+     "p": 78,
+     "c": 57,
+     "f": 82,
+     "na": 1380
+    },
+    {
+     "n": "Bacon King",
+     "k": 1260,
+     "p": 69,
+     "c": 58,
+     "f": 84,
+     "na": 2330
+    },
+    {
+     "n": "Whopper Jr.",
+     "k": 340,
+     "p": 15,
+     "c": 30,
+     "f": 19,
+     "na": 630
+    },
+    {
+     "n": "Whopper Jr. with Cheese",
+     "k": 380,
+     "p": 17,
+     "c": 31,
+     "f": 23,
+     "na": 810
+    },
+    {
+     "n": "Hamburger",
+     "k": 260,
+     "p": 14,
+     "c": 29,
+     "f": 10,
+     "na": 600
+    },
+    {
+     "n": "Cheeseburger",
+     "k": 300,
+     "p": 16,
+     "c": 30,
+     "f": 14,
+     "na": 810
+    },
+    {
+     "n": "Double Cheeseburger",
+     "k": 460,
+     "p": 27,
+     "c": 31,
+     "f": 25,
+     "na": 1040
+    },
+    {
+     "n": "Bacon Cheeseburger",
+     "k": 350,
+     "p": 19,
+     "c": 30,
+     "f": 17,
+     "na": 980
+    },
+    {
+     "n": "Bacon Double Cheeseburger",
+     "k": 500,
+     "p": 30,
+     "c": 31,
+     "f": 29,
+     "na": 1210
+    },
+    {
+     "n": "Rodeo Burger",
+     "k": 340,
+     "p": 15,
+     "c": 40,
+     "f": 13,
+     "na": 520
+    }
+   ]
+  },
+  {
+   "name": "Chicken & Fish",
+   "items": [
+    {
+     "n": "Original Chicken Sandwich",
+     "k": 680,
+     "p": 23,
+     "c": 63,
+     "f": 39,
+     "na": 1380
+    },
+    {
+     "n": "Royal Crispy Chicken",
+     "k": 600,
+     "p": 31,
+     "c": 54,
+     "f": 31,
+     "na": 1330
+    },
+    {
+     "n": "Spicy Royal Crispy Chicken",
+     "k": 760,
+     "p": 31,
+     "c": 58,
+     "f": 47,
+     "na": 1580
+    },
+    {
+     "n": "Bacon and Swiss Royal Crispy Chicken",
+     "k": 740,
+     "p": 39,
+     "c": 56,
+     "f": 43,
+     "na": 1920
+    },
+    {
+     "n": "Chicken Jr.",
+     "k": 440,
+     "p": 13,
+     "c": 39,
+     "f": 27,
+     "na": 700
+    },
+    {
+     "n": "Flame-Grilled Chicken Sandwich",
+     "k": 410,
+     "p": 35,
+     "c": 43,
+     "f": 15,
+     "na": 940
+    },
+    {
+     "n": "Royal Crispy Wrap",
+     "k": 310,
+     "p": 15,
+     "c": 28,
+     "f": 17,
+     "na": 790
+    },
+    {
+     "n": "Spicy Royal Crispy Wrap",
+     "k": 390,
+     "p": 15,
+     "c": 30,
+     "f": 25,
+     "na": 920
+    },
+    {
+     "n": "Big Fish",
+     "k": 570,
+     "p": 19,
+     "c": 58,
+     "f": 30,
+     "na": 1270
+    },
+    {
+     "n": "Chicken Nuggets",
+     "v": [
+      {
+       "s": "4 pc",
+       "k": 210,
+       "p": 11,
+       "c": 12,
+       "f": 13,
+       "na": 360
+      },
+      {
+       "s": "6 pc",
+       "k": 310,
+       "p": 16,
+       "c": 19,
+       "f": 19,
+       "na": 550
+      },
+      {
+       "s": "10 pc",
+       "k": 520,
+       "p": 26,
+       "c": 31,
+       "f": 32,
+       "na": 910
+      },
+      {
+       "s": "20 pc",
+       "k": 1030,
+       "p": 53,
+       "c": 62,
+       "f": 64,
+       "na": 1820
+      }
+     ]
+    },
+    {
+     "n": "Chicken Fries",
+     "v": [
+      {
+       "s": "4 pc",
+       "k": 110,
+       "p": 7,
+       "c": 8,
+       "f": 6,
+       "na": 330
+      },
+      {
+       "s": "8 pc",
+       "k": 220,
+       "p": 13,
+       "c": 16,
+       "f": 12,
+       "na": 680
+      },
+      {
+       "s": "12 pc",
+       "k": 340,
+       "p": 20,
+       "c": 25,
+       "f": 18,
+       "na": 1030
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sides",
+   "items": [
+    {
+     "n": "French Fries",
+     "v": [
+      {
+       "s": "Value",
+       "k": 230,
+       "p": 3,
+       "c": 31,
+       "f": 10,
+       "na": 200
+      },
+      {
+       "s": "Small",
+       "k": 300,
+       "p": 4,
+       "c": 40,
+       "f": 13,
+       "na": 270
+      },
+      {
+       "s": "Medium",
+       "k": 370,
+       "p": 5,
+       "c": 50,
+       "f": 17,
+       "na": 330
+      },
+      {
+       "s": "Large",
+       "k": 440,
+       "p": 6,
+       "c": 60,
+       "f": 20,
+       "na": 400
+      }
+     ]
+    },
+    {
+     "n": "Onion Rings",
+     "v": [
+      {
+       "s": "Value",
+       "k": 170,
+       "p": 2,
+       "c": 22,
+       "f": 8,
+       "na": 300
+      },
+      {
+       "s": "Small",
+       "k": 230,
+       "p": 3,
+       "c": 31,
+       "f": 11,
+       "na": 410
+      },
+      {
+       "s": "Medium",
+       "k": 290,
+       "p": 4,
+       "c": 39,
+       "f": 13,
+       "na": 530
+      },
+      {
+       "s": "Large",
+       "k": 430,
+       "p": 5,
+       "c": 57,
+       "f": 20,
+       "na": 770
+      }
+     ]
+    },
+    {
+     "n": "Mozzarella Fries",
+     "v": [
+      {
+       "s": "4 pc",
+       "k": 220,
+       "p": 10,
+       "c": 24,
+       "f": 12,
+       "na": 790
+      },
+      {
+       "s": "8 pc",
+       "k": 440,
+       "p": 19,
+       "c": 48,
+       "f": 24,
+       "na": 1570
+      },
+      {
+       "s": "12 pc",
+       "k": 660,
+       "p": 29,
+       "c": 71,
+       "f": 36,
+       "na": 2270
+      }
+     ]
+    },
+    {
+     "n": "Mott's Applesauce",
+     "k": 50,
+     "p": 0,
+     "c": 13,
+     "f": 0,
+     "na": 0
+    }
+   ]
+  },
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "Sausage, Egg, & Cheese Croissan'wich",
+     "k": 500,
+     "p": 19,
+     "c": 28,
+     "f": 34,
+     "na": 1040
+    },
+    {
+     "n": "Bacon, Egg, & Cheese Croissan'wich",
+     "k": 360,
+     "p": 15,
+     "c": 28,
+     "f": 21,
+     "na": 810
+    },
+    {
+     "n": "Ham, Egg, & Cheese Croissan'wich",
+     "k": 350,
+     "p": 18,
+     "c": 29,
+     "f": 19,
+     "na": 1000
+    },
+    {
+     "n": "Egg & Cheese Croissan'wich",
+     "k": 310,
+     "p": 12,
+     "c": 28,
+     "f": 17,
+     "na": 640
+    },
+    {
+     "n": "Double Sausage, Egg, & Cheese Croissan'wich",
+     "k": 730,
+     "p": 28,
+     "c": 30,
+     "f": 55,
+     "na": 1660
+    },
+    {
+     "n": "Sausage, Egg, & Cheese Biscuit",
+     "k": 560,
+     "p": 20,
+     "c": 32,
+     "f": 39,
+     "na": 1580
+    },
+    {
+     "n": "Bacon, Egg, & Cheese Biscuit",
+     "k": 420,
+     "p": 16,
+     "c": 31,
+     "f": 26,
+     "na": 1340
+    },
+    {
+     "n": "Sausage Biscuit",
+     "k": 440,
+     "p": 12,
+     "c": 30,
+     "f": 30,
+     "na": 1150
+    },
+    {
+     "n": "Egg-Normous Burrito",
+     "k": 800,
+     "p": 35,
+     "c": 67,
+     "f": 44,
+     "na": 2010
+    },
+    {
+     "n": "Breakfast Burrito Jr.",
+     "k": 420,
+     "p": 16,
+     "c": 29,
+     "f": 26,
+     "na": 1090
+    },
+    {
+     "n": "Pancake Platter",
+     "k": 400,
+     "p": 5,
+     "c": 74,
+     "f": 9,
+     "na": 690
+    },
+    {
+     "n": "Pancake & Sausage Platter",
+     "k": 580,
+     "p": 12,
+     "c": 75,
+     "f": 26,
+     "na": 1090
+    },
+    {
+     "n": "French Toast Sticks",
+     "v": [
+      {
+       "s": "3 pc",
+       "k": 340,
+       "p": 4,
+       "c": 52,
+       "f": 13,
+       "na": 210
+      },
+      {
+       "s": "5 pc",
+       "k": 500,
+       "p": 6,
+       "c": 71,
+       "f": 21,
+       "na": 340
+      }
+     ]
+    },
+    {
+     "n": "Hash Browns",
+     "v": [
+      {
+       "s": "Small",
+       "k": 270,
+       "p": 2,
+       "c": 29,
+       "f": 16,
+       "na": 570
+      },
+      {
+       "s": "Medium",
+       "k": 510,
+       "p": 4,
+       "c": 55,
+       "f": 30,
+       "na": 1060
+      },
+      {
+       "s": "Large",
+       "k": 700,
+       "p": 6,
+       "c": 76,
+       "f": 42,
+       "na": 1460
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Drinks & Coffee",
+   "items": [
+    {
+     "n": "Coca-Cola",
+     "v": [
+      {
+       "s": "Value",
+       "k": 140,
+       "p": 0,
+       "c": 39,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Small",
+       "k": 180,
+       "p": 0,
+       "c": 50,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "Medium",
+       "k": 270,
+       "p": 0,
+       "c": 70,
+       "f": 0,
+       "na": 65
+      },
+      {
+       "s": "Large",
+       "k": 320,
+       "p": 0,
+       "c": 88,
+       "f": 0,
+       "na": 80
+      }
+     ]
+    },
+    {
+     "n": "Diet Coke",
+     "v": [
+      {
+       "s": "Value",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Small",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "Medium",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "Large",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 85
+      }
+     ]
+    },
+    {
+     "n": "Sprite",
+     "v": [
+      {
+       "s": "Value",
+       "k": 130,
+       "p": 0,
+       "c": 35,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Small",
+       "k": 170,
+       "p": 0,
+       "c": 45,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "Medium",
+       "k": 260,
+       "p": 0,
+       "c": 68,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "Large",
+       "k": 310,
+       "p": 0,
+       "c": 81,
+       "f": 0,
+       "na": 80
+      }
+     ]
+    },
+    {
+     "n": "Dr Pepper",
+     "v": [
+      {
+       "s": "Value",
+       "k": 130,
+       "p": 0,
+       "c": 36,
+       "f": 0,
+       "na": 35
+      },
+      {
+       "s": "Small",
+       "k": 170,
+       "p": 0,
+       "c": 46,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "Medium",
+       "k": 260,
+       "p": 0,
+       "c": 70,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "Large",
+       "k": 310,
+       "p": 0,
+       "c": 82,
+       "f": 0,
+       "na": 85
+      }
+     ]
+    },
+    {
+     "n": "Sweetened Iced Tea",
+     "v": [
+      {
+       "s": "Value",
+       "k": 90,
+       "p": 0,
+       "c": 22,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Small",
+       "k": 130,
+       "p": 0,
+       "c": 32,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Medium",
+       "k": 170,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "s": "Large",
+       "k": 240,
+       "p": 0,
+       "c": 59,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    },
+    {
+     "n": "Minute Maid Lemonade",
+     "v": [
+      {
+       "s": "Small",
+       "k": 190,
+       "p": 0,
+       "c": 50,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "Medium",
+       "k": 290,
+       "p": 0,
+       "c": 76,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "Large",
+       "k": 340,
+       "p": 0,
+       "c": 90,
+       "f": 0,
+       "na": 80
+      }
+     ]
+    },
+    {
+     "n": "Coke Freezee King",
+     "v": [
+      {
+       "s": "Small",
+       "k": 100,
+       "p": 0,
+       "c": 26,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "Medium",
+       "k": 130,
+       "p": 0,
+       "c": 35,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "Large",
+       "k": 160,
+       "p": 0,
+       "c": 44,
+       "f": 0,
+       "na": 65
+      }
+     ]
+    },
+    {
+     "n": "Plain Iced Coffee",
+     "v": [
+      {
+       "s": "Small",
+       "k": 150,
+       "p": 1,
+       "c": 21,
+       "f": 7,
+       "na": 35
+      },
+      {
+       "s": "Medium",
+       "k": 200,
+       "p": 2,
+       "c": 27,
+       "f": 9,
+       "na": 45
+      },
+      {
+       "s": "Large",
+       "k": 260,
+       "p": 2,
+       "c": 35,
+       "f": 12,
+       "na": 60
+      }
+     ]
+    },
+    {
+     "n": "Simply Orange Juice",
+     "k": 160,
+     "p": 2,
+     "c": 35,
+     "f": 1.5,
+     "na": 0
+    },
+    {
+     "n": "Fat Free Milk",
+     "k": 100,
+     "p": 10,
+     "c": 15,
+     "f": 0,
+     "na": 140
+    }
+   ]
+  },
+  {
+   "name": "Sweets",
+   "items": [
+    {
+     "n": "Chocolate Shake",
+     "k": 590,
+     "p": 13,
+     "c": 103,
+     "f": 14,
+     "na": 420
+    },
+    {
+     "n": "Vanilla Shake",
+     "k": 560,
+     "p": 12,
+     "c": 96,
+     "f": 14,
+     "na": 400
+    },
+    {
+     "n": "Strawberry Shake",
+     "k": 610,
+     "p": 12,
+     "c": 110,
+     "f": 14,
+     "na": 420
+    },
+    {
+     "n": "Classic Oreo Shake",
+     "k": 640,
+     "p": 13,
+     "c": 109,
+     "f": 17,
+     "na": 460
+    },
+    {
+     "n": "HERSHEY'S Sundae Pie",
+     "k": 310,
+     "p": 3,
+     "c": 32,
+     "f": 18,
+     "na": 230
+    },
+    {
+     "n": "Soft Serve Cone",
+     "k": 200,
+     "p": 5,
+     "c": 33,
+     "f": 5,
+     "na": 150
+    },
+    {
+     "n": "2 Chocolate Chip Cookies",
+     "k": 320,
+     "p": 4,
+     "c": 46,
+     "f": 15,
+     "na": 220
+    }
+   ]
+  }
+ ]
+}

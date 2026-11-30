@@ -352,7 +352,7 @@ const logAct = async (page, k, opts = {}) => {
   await fill(page, '#hkText', 'just some words');
   check('M unrecognizable text is refused with a reason', (await txt(page, '#hkPreview')).includes('Nothing here looks like Health numbers') && await page.$eval('#hkGo', b => b.disabled));
   await fill(page, '#hkText', 'date: 2026-11-02\nexercise: 12\nsteps: 3000'); await page.click('#hkGo'); await page.waitForSelector('#ov', { state: 'hidden' });
-  check('M a paste for another day goes to that day and shows it', (await txt(page, '#todayTitle')).startsWith('Mon Nov 2') && (await kv(page, 'profiles/jacquie/sessions/2026-11-02')).acts[0].min === 12 && await txt(page, '#actCount') === '2/3');
+  check('M a paste for another day goes to that day and shows it', (await txt(page, '#today .daytitle')).includes('Mon Nov 2') && (await kv(page, 'profiles/jacquie/sessions/2026-11-02')).acts[0].min === 12 && await txt(page, '#actCount') === '2/3');
   await switchTo(page, 'tyson'); await go(page, 'train'); await pickDate(page, '2026-11-03');
   await page.click('[data-a="health"]'); await fill(page, '#hkText', 'date: 2026-11-03\nexercise: 50\nsteps: 9000\nweight: 199');
   check('M on the lifting program a day with no lift takes Watch minutes as a top-up', (await txt(page, '#hkPreview')).includes('Adds 50 min of movement to the day') && await has(page, '[data-a="hk-toggle"][data-k="move"]'));

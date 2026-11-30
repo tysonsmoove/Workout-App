@@ -1,0 +1,2131 @@
+{
+ "id": "subway",
+ "name": "Subway",
+ "source": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf",
+ "sources": [
+  "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf",
+  "https://www.subway.com/en-us/menunutrition/nutrition"
+ ],
+ "asOf": "2026-10",
+ "asOfNote": "PDF header prints \"U.S. NUTRITION INFORMATION October 2026\"",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Cheesesteaks",
+   "items": [
+    {
+     "n": "Steak Philly",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "192 g",
+       "k": 510,
+       "p": 28,
+       "c": 43,
+       "f": 25,
+       "na": 1320
+      },
+      {
+       "s": "Wrap",
+       "serv": "295 g",
+       "k": 710,
+       "p": 46,
+       "c": 56,
+       "f": 35,
+       "na": 1970
+      },
+      {
+       "s": "Salad",
+       "serv": "409 g",
+       "k": 450,
+       "p": 24,
+       "c": 13,
+       "f": 35,
+       "na": 1070
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "403 g",
+       "k": 630,
+       "p": 43,
+       "c": 14,
+       "f": 47,
+       "na": 1940
+      }
+     ]
+    },
+    {
+     "n": "Chipotle Philly",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "198 g",
+       "k": 490,
+       "p": 30,
+       "c": 44,
+       "f": 22,
+       "na": 1440
+      },
+      {
+       "s": "Wrap",
+       "serv": "300 g",
+       "k": 700,
+       "p": 47,
+       "c": 56,
+       "f": 32,
+       "na": 2090
+      },
+      {
+       "s": "Salad",
+       "serv": "415 g",
+       "k": 400,
+       "p": 25,
+       "c": 14,
+       "f": 29,
+       "na": 1250
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "415 g",
+       "k": 600,
+       "p": 46,
+       "c": 15,
+       "f": 41,
+       "na": 2170
+      }
+     ]
+    },
+    {
+     "n": "Steak & Bacon",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "213 g",
+       "k": 590,
+       "p": 36,
+       "c": 44,
+       "f": 30,
+       "na": 1280
+      },
+      {
+       "s": "Wrap",
+       "serv": "330 g",
+       "k": 880,
+       "p": 58,
+       "c": 58,
+       "f": 46,
+       "na": 2100
+      },
+      {
+       "s": "Salad",
+       "serv": "430 g",
+       "k": 510,
+       "p": 32,
+       "c": 15,
+       "f": 37,
+       "na": 1070
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "430 g",
+       "k": 720,
+       "p": 54,
+       "c": 16,
+       "f": 50,
+       "na": 1680
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chicken",
+   "items": [
+    {
+     "n": "Grilled Chicken",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "247 g",
+       "k": 510,
+       "p": 31,
+       "c": 43,
+       "f": 24,
+       "na": 830
+      },
+      {
+       "s": "Wrap",
+       "serv": "349 g",
+       "k": 680,
+       "p": 48,
+       "c": 55,
+       "f": 31,
+       "na": 1240
+      },
+      {
+       "s": "Salad",
+       "serv": "415 g",
+       "k": 450,
+       "p": 26,
+       "c": 12,
+       "f": 34,
+       "na": 580
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "415 g",
+       "k": 620,
+       "p": 48,
+       "c": 11,
+       "f": 44,
+       "na": 950
+      }
+     ]
+    },
+    {
+     "n": "Chicken & Bacon Ranch",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "262 g",
+       "k": 580,
+       "p": 35,
+       "c": 44,
+       "f": 29,
+       "na": 1230
+      },
+      {
+       "s": "Wrap",
+       "serv": "379 g",
+       "k": 840,
+       "p": 55,
+       "c": 57,
+       "f": 45,
+       "na": 1990
+      },
+      {
+       "s": "Salad",
+       "serv": "430 g",
+       "k": 490,
+       "p": 30,
+       "c": 14,
+       "f": 36,
+       "na": 1010
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "445 g",
+       "k": 760,
+       "p": 55,
+       "c": 14,
+       "f": 55,
+       "na": 1740
+      }
+     ]
+    },
+    {
+     "n": "Honey Mustard Chicken",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "259 g",
+       "k": 480,
+       "p": 30,
+       "c": 47,
+       "f": 20,
+       "na": 1240
+      },
+      {
+       "s": "Wrap",
+       "serv": "361 g",
+       "k": 670,
+       "p": 45,
+       "c": 58,
+       "f": 29,
+       "na": 1830
+      },
+      {
+       "s": "Salad",
+       "serv": "426 g",
+       "k": 370,
+       "p": 25,
+       "c": 18,
+       "f": 24,
+       "na": 1050
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "438 g",
+       "k": 570,
+       "p": 45,
+       "c": 18,
+       "f": 36,
+       "na": 1770
+      }
+     ]
+    },
+    {
+     "n": "Sweet Onion Chicken Teriyaki",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "256 g",
+       "k": 430,
+       "p": 29,
+       "c": 55,
+       "f": 11,
+       "na": 1250
+      },
+      {
+       "s": "Wrap",
+       "serv": "372 g",
+       "k": 630,
+       "p": 44,
+       "c": 77,
+       "f": 18,
+       "na": 1830
+      },
+      {
+       "s": "Salad",
+       "serv": "423 g",
+       "k": 300,
+       "p": 23,
+       "c": 33,
+       "f": 10,
+       "na": 1090
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "432 g",
+       "k": 470,
+       "p": 42,
+       "c": 40,
+       "f": 18,
+       "na": 1850
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Italians",
+   "items": [
+    {
+     "n": "B.M.T.",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "237 g",
+       "k": 590,
+       "p": 26,
+       "c": 44,
+       "f": 35,
+       "na": 1470
+      },
+      {
+       "s": "Wrap",
+       "serv": "332 g",
+       "k": 870,
+       "p": 38,
+       "c": 58,
+       "f": 54,
+       "na": 2470
+      },
+      {
+       "s": "Salad",
+       "serv": "404 g",
+       "k": 530,
+       "p": 21,
+       "c": 13,
+       "f": 45,
+       "na": 1220
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "394 g",
+       "k": 800,
+       "p": 38,
+       "c": 14,
+       "f": 66,
+       "na": 2230
+      }
+     ]
+    },
+    {
+     "n": "Spicy Italian",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "236 g",
+       "k": 660,
+       "p": 26,
+       "c": 44,
+       "f": 43,
+       "na": 1660
+      },
+      {
+       "s": "Wrap",
+       "serv": "326 g",
+       "k": 1010,
+       "p": 37,
+       "c": 58,
+       "f": 70,
+       "na": 2780
+      },
+      {
+       "s": "Salad",
+       "serv": "404 g",
+       "k": 600,
+       "p": 21,
+       "c": 13,
+       "f": 53,
+       "na": 1410
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "389 g",
+       "k": 930,
+       "p": 37,
+       "c": 13,
+       "f": 82,
+       "na": 2540
+      }
+     ]
+    },
+    {
+     "n": "5 Meat Italian",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "300 g",
+       "k": 660,
+       "p": 39,
+       "c": 46,
+       "f": 36,
+       "na": 1910
+      },
+      {
+       "s": "Wrap",
+       "serv": "459 g",
+       "k": 1000,
+       "p": 65,
+       "c": 61,
+       "f": 56,
+       "na": 3350
+      },
+      {
+       "s": "Salad",
+       "serv": "468 g",
+       "k": 600,
+       "p": 34,
+       "c": 14,
+       "f": 46,
+       "na": 1660
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "521 g",
+       "k": 930,
+       "p": 65,
+       "c": 17,
+       "f": 68,
+       "na": 3110
+      }
+     ]
+    },
+    {
+     "n": "Meatball Marinara",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "233 g",
+       "k": 550,
+       "p": 26,
+       "c": 52,
+       "f": 27,
+       "na": 1330
+      },
+      {
+       "s": "Wrap",
+       "serv": "401 g",
+       "k": 890,
+       "p": 39,
+       "c": 76,
+       "f": 50,
+       "na": 2230
+      },
+      {
+       "s": "Salad (with MVP Parmesan Vinaigrette)",
+       "serv": "478 g",
+       "k": 520,
+       "p": 22,
+       "c": 25,
+       "f": 38,
+       "na": 1310
+      },
+      {
+       "s": "Protein Bowl (with MVP Parmesan Vinaigrette)",
+       "serv": "541 g",
+       "k": 850,
+       "p": 40,
+       "c": 36,
+       "f": 63,
+       "na": 2250
+      }
+     ]
+    },
+    {
+     "n": "Meatball Pepperoni",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "262 g",
+       "k": 670,
+       "p": 32,
+       "c": 56,
+       "f": 37,
+       "na": 1820
+      },
+      {
+       "s": "Wrap",
+       "serv": "436 g",
+       "k": 1050,
+       "p": 45,
+       "c": 77,
+       "f": 64,
+       "na": 2820
+      },
+      {
+       "s": "Salad (with MVP Parmesan Vinaigrette)",
+       "serv": "496 g",
+       "k": 600,
+       "p": 25,
+       "c": 25,
+       "f": 46,
+       "na": 1600
+      },
+      {
+       "s": "Protein Bowl (with MVP Parmesan Vinaigrette)",
+       "serv": "577 g",
+       "k": 1010,
+       "p": 46,
+       "c": 38,
+       "f": 77,
+       "na": 2830
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Deli Classics",
+   "items": [
+    {
+     "n": "Oven-Roasted Turkey",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "229 g",
+       "k": 470,
+       "p": 25,
+       "c": 42,
+       "f": 22,
+       "na": 1120
+      },
+      {
+       "s": "Wrap",
+       "serv": "318 g",
+       "k": 610,
+       "p": 37,
+       "c": 54,
+       "f": 28,
+       "na": 1780
+      },
+      {
+       "s": "Salad",
+       "serv": "397 g",
+       "k": 400,
+       "p": 20,
+       "c": 11,
+       "f": 32,
+       "na": 870
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "380 g",
+       "k": 540,
+       "p": 37,
+       "c": 10,
+       "f": 40,
+       "na": 1540
+      }
+     ]
+    },
+    {
+     "n": "Black Forest Ham",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "229 g",
+       "k": 480,
+       "p": 25,
+       "c": 44,
+       "f": 22,
+       "na": 1160
+      },
+      {
+       "s": "Wrap",
+       "serv": "318 g",
+       "k": 630,
+       "p": 35,
+       "c": 58,
+       "f": 30,
+       "na": 1850
+      },
+      {
+       "s": "Salad",
+       "serv": "397 g",
+       "k": 410,
+       "p": 20,
+       "c": 13,
+       "f": 33,
+       "na": 910
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "380 g",
+       "k": 560,
+       "p": 35,
+       "c": 13,
+       "f": 41,
+       "na": 1610
+      }
+     ]
+    },
+    {
+     "n": "Roast Beef",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "244 g",
+       "k": 490,
+       "p": 30,
+       "c": 44,
+       "f": 22,
+       "na": 1100
+      },
+      {
+       "s": "Wrap",
+       "serv": "346 g",
+       "k": 670,
+       "p": 46,
+       "c": 58,
+       "f": 29,
+       "na": 1720
+      },
+      {
+       "s": "Salad",
+       "serv": "411 g",
+       "k": 430,
+       "p": 25,
+       "c": 13,
+       "f": 32,
+       "na": 840
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "408 g",
+       "k": 590,
+       "p": 46,
+       "c": 14,
+       "f": 40,
+       "na": 1480
+      }
+     ]
+    },
+    {
+     "n": "Cold Cut Combo",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "237 g",
+       "k": 520,
+       "p": 24,
+       "c": 43,
+       "f": 28,
+       "na": 1290
+      },
+      {
+       "s": "Wrap",
+       "serv": "332 g",
+       "k": 720,
+       "p": 33,
+       "c": 55,
+       "f": 42,
+       "na": 2110
+      },
+      {
+       "s": "Salad",
+       "serv": "404 g",
+       "k": 460,
+       "p": 19,
+       "c": 11,
+       "f": 38,
+       "na": 1040
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "394 g",
+       "k": 650,
+       "p": 33,
+       "c": 11,
+       "f": 53,
+       "na": 1870
+      }
+     ]
+    },
+    {
+     "n": "Tuna",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "233 g",
+       "k": 560,
+       "p": 27,
+       "c": 42,
+       "f": 32,
+       "na": 920
+      },
+      {
+       "s": "Wrap",
+       "serv": "339 g",
+       "k": 910,
+       "p": 39,
+       "c": 53,
+       "f": 61,
+       "na": 1430
+      },
+      {
+       "s": "Salad",
+       "serv": "387 g",
+       "k": 400,
+       "p": 21,
+       "c": 10,
+       "f": 31,
+       "na": 600
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "387 g",
+       "k": 730,
+       "p": 39,
+       "c": 9,
+       "f": 61,
+       "na": 1120
+      }
+     ]
+    },
+    {
+     "n": "Veggie Delite",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "188 g",
+       "k": 310,
+       "p": 16,
+       "c": 40,
+       "f": 10,
+       "na": 580
+      },
+      {
+       "s": "Wrap",
+       "serv": "219 g",
+       "k": 400,
+       "p": 15,
+       "c": 54,
+       "f": 15,
+       "na": 810
+      },
+      {
+       "s": "Salad",
+       "serv": "313 g",
+       "k": 140,
+       "p": 9,
+       "c": 10,
+       "f": 8,
+       "na": 290
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Clubs",
+   "items": [
+    {
+     "n": "All American Club",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "242 g",
+       "k": 540,
+       "p": 28,
+       "c": 45,
+       "f": 28,
+       "na": 1520
+      },
+      {
+       "s": "Wrap",
+       "serv": "345 g",
+       "k": 770,
+       "p": 43,
+       "c": 58,
+       "f": 41,
+       "na": 2360
+      },
+      {
+       "s": "Salad",
+       "serv": "410 g",
+       "k": 470,
+       "p": 23,
+       "c": 13,
+       "f": 38,
+       "na": 1270
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "405 g",
+       "k": 680,
+       "p": 41,
+       "c": 15,
+       "f": 52,
+       "na": 2320
+      }
+     ]
+    },
+    {
+     "n": "Subway Club",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "263 g",
+       "k": 500,
+       "p": 31,
+       "c": 43,
+       "f": 23,
+       "na": 1520
+      },
+      {
+       "s": "Wrap",
+       "serv": "386 g",
+       "k": 700,
+       "p": 48,
+       "c": 59,
+       "f": 31,
+       "na": 2440
+      },
+      {
+       "s": "Salad",
+       "serv": "430 g",
+       "k": 440,
+       "p": 25,
+       "c": 14,
+       "f": 33,
+       "na": 1300
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "418 g",
+       "k": 410,
+       "p": 45,
+       "c": 16,
+       "f": 20,
+       "na": 2270
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Local Favorites",
+   "items": [
+    {
+     "n": "Big Hot Pastrami",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "232 g",
+       "k": 620,
+       "p": 27,
+       "c": 43,
+       "f": 38,
+       "na": 1990
+      },
+      {
+       "s": "Wrap",
+       "serv": "377 g",
+       "k": 1030,
+       "p": 42,
+       "c": 55,
+       "f": 72,
+       "na": 3040
+      },
+      {
+       "s": "Salad",
+       "serv": "463 g",
+       "k": 470,
+       "p": 23,
+       "c": 14,
+       "f": 38,
+       "na": 1840
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "512 g",
+       "k": 870,
+       "p": 40,
+       "c": 15,
+       "f": 73,
+       "na": 3270
+      }
+     ]
+    },
+    {
+     "n": "B.L.T.",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "171 g",
+       "k": 480,
+       "p": 18,
+       "c": 42,
+       "f": 26,
+       "na": 800
+      },
+      {
+       "s": "Wrap",
+       "serv": "232 g",
+       "k": 730,
+       "p": 29,
+       "c": 54,
+       "f": 44,
+       "na": 1340
+      },
+      {
+       "s": "Salad",
+       "serv": "345 g",
+       "k": 420,
+       "p": 13,
+       "c": 11,
+       "f": 36,
+       "na": 540
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "276 g",
+       "k": 560,
+       "p": 22,
+       "c": 10,
+       "f": 49,
+       "na": 880
+      }
+     ]
+    },
+    {
+     "n": "Buffalo Chicken",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "265 g",
+       "k": 460,
+       "p": 29,
+       "c": 45,
+       "f": 19,
+       "na": 1650
+      },
+      {
+       "s": "Wrap",
+       "serv": "385 g",
+       "k": 640,
+       "p": 45,
+       "c": 58,
+       "f": 26,
+       "na": 2580
+      },
+      {
+       "s": "Salad",
+       "serv": "536 g",
+       "k": 540,
+       "p": 44,
+       "c": 18,
+       "f": 34,
+       "na": 2590
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "414 g",
+       "k": 380,
+       "p": 35,
+       "c": 14,
+       "f": 21,
+       "na": 2420
+      }
+     ]
+    },
+    {
+     "n": "Oven-Roasted Turkey & Ham",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "230 g",
+       "k": 460,
+       "p": 26,
+       "c": 41,
+       "f": 22,
+       "na": 1110
+      },
+      {
+       "s": "Wrap",
+       "serv": "318 g",
+       "k": 620,
+       "p": 36,
+       "c": 56,
+       "f": 28,
+       "na": 1810
+      },
+      {
+       "s": "Salad",
+       "serv": "397 g",
+       "k": 400,
+       "p": 20,
+       "c": 12,
+       "f": 32,
+       "na": 890
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "380 g",
+       "k": 540,
+       "p": 36,
+       "c": 12,
+       "f": 40,
+       "na": 1570
+      }
+     ]
+    },
+    {
+     "n": "Pizza Sub",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "173 g",
+       "k": 480,
+       "p": 21,
+       "c": 45,
+       "f": 24,
+       "na": 1310
+      },
+      {
+       "s": "Wrap",
+       "serv": "240 g",
+       "k": 730,
+       "p": 28,
+       "c": 57,
+       "f": 43,
+       "na": 2090
+      },
+      {
+       "s": "Salad",
+       "serv": "376 g",
+       "k": 320,
+       "p": 17,
+       "c": 14,
+       "f": 23,
+       "na": 990
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "366 g",
+       "k": 580,
+       "p": 29,
+       "c": 17,
+       "f": 44,
+       "na": 1910
+      }
+     ]
+    },
+    {
+     "n": "Veggie Patty",
+     "v": [
+      {
+       "s": "6-inch sub",
+       "serv": "263 g",
+       "k": 470,
+       "p": 19,
+       "c": 58,
+       "f": 19,
+       "na": 1100
+      },
+      {
+       "s": "Wrap",
+       "serv": "379 g",
+       "k": 740,
+       "p": 25,
+       "c": 88,
+       "f": 33,
+       "na": 1650
+      },
+      {
+       "s": "Salad",
+       "serv": "395 g",
+       "k": 300,
+       "p": 13,
+       "c": 28,
+       "f": 17,
+       "na": 810
+      },
+      {
+       "s": "Protein Bowl",
+       "serv": "404 g",
+       "k": 540,
+       "p": 22,
+       "c": 44,
+       "f": 33,
+       "na": 1540
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fresh Fit",
+   "items": [
+    {
+     "n": "Black Forest Ham",
+     "serv": "6-inch sub on multigrain with all fresh vegetables, 219 g",
+     "k": 280,
+     "p": 19,
+     "c": 42,
+     "f": 5,
+     "na": 850
+    },
+    {
+     "n": "Grilled Chicken",
+     "serv": "6-inch sub on multigrain with all fresh vegetables, 233 g",
+     "k": 300,
+     "p": 26,
+     "c": 40,
+     "f": 5,
+     "na": 570
+    },
+    {
+     "n": "Oven Roasted Turkey",
+     "serv": "6-inch sub on multigrain with all fresh vegetables, 219 g",
+     "k": 270,
+     "p": 20,
+     "c": 40,
+     "f": 4,
+     "na": 810
+    },
+    {
+     "n": "Roast Beef",
+     "serv": "6-inch sub on multigrain with all fresh vegetables, 233 g",
+     "k": 300,
+     "p": 25,
+     "c": 42,
+     "f": 4,
+     "na": 780
+    },
+    {
+     "n": "Rotisserie-Style Chicken",
+     "serv": "6-inch sub on multigrain with all fresh vegetables, 233 g",
+     "k": 310,
+     "p": 24,
+     "c": 40,
+     "f": 6,
+     "na": 750
+    },
+    {
+     "n": "Veggie Delite",
+     "serv": "6-inch sub on multigrain with all fresh vegetables, 162 g",
+     "k": 220,
+     "p": 10,
+     "c": 40,
+     "f": 3,
+     "na": 360
+    },
+    {
+     "n": "Veggie Patty",
+     "serv": "6-inch sub on multigrain with all fresh vegetables, 247 g",
+     "k": 390,
+     "p": 16,
+     "c": 57,
+     "f": 12,
+     "na": 680
+    }
+   ]
+  },
+  {
+   "name": "Protein Pockets",
+   "items": [
+    {
+     "n": "Baja Chicken",
+     "serv": "184 g",
+     "k": 330,
+     "p": 24,
+     "c": 30,
+     "f": 13,
+     "na": 750
+    },
+    {
+     "n": "Italian Trio",
+     "serv": "192 g",
+     "k": 480,
+     "p": 22,
+     "c": 32,
+     "f": 29,
+     "na": 1580
+    },
+    {
+     "n": "Peppercorn Ranch Chicken",
+     "serv": "190 g",
+     "k": 330,
+     "p": 24,
+     "c": 30,
+     "f": 13,
+     "na": 800
+    },
+    {
+     "n": "Turkey & Ham",
+     "serv": "193 g",
+     "k": 320,
+     "p": 21,
+     "c": 32,
+     "f": 11,
+     "na": 1260
+    }
+   ]
+  },
+  {
+   "name": "Kids' Mini Subs",
+   "items": [
+    {
+     "n": "Veggie Delite",
+     "serv": "108 g",
+     "k": 140,
+     "p": 6,
+     "c": 27,
+     "f": 2,
+     "na": 240
+    },
+    {
+     "n": "Black Forest Ham",
+     "serv": "137 g",
+     "k": 180,
+     "p": 11,
+     "c": 28,
+     "f": 3,
+     "na": 480
+    },
+    {
+     "n": "Oven Roasted Turkey",
+     "serv": "137 g",
+     "k": 170,
+     "p": 12,
+     "c": 27,
+     "f": 2,
+     "na": 460
+    }
+   ]
+  },
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "Bacon, Egg & Cheese",
+     "v": [
+      {
+       "s": "6-inch Artisan Italian",
+       "serv": "193 g",
+       "k": 550,
+       "p": 26,
+       "c": 43,
+       "f": 30,
+       "na": 1200
+      },
+      {
+       "s": "6-inch Artisan Flatbread",
+       "serv": "189 g",
+       "k": 520,
+       "p": 23,
+       "c": 43,
+       "f": 28,
+       "na": 980
+      },
+      {
+       "s": "12-inch Wrap",
+       "serv": "325 g",
+       "k": 900,
+       "p": 42,
+       "c": 57,
+       "f": 56,
+       "na": 1790
+      }
+     ]
+    },
+    {
+     "n": "Black Forest Ham, Egg & Cheese",
+     "v": [
+      {
+       "s": "6-inch Artisan Italian",
+       "serv": "214 g",
+       "k": 510,
+       "p": 27,
+       "c": 44,
+       "f": 25,
+       "na": 1330
+      },
+      {
+       "s": "6-inch Artisan Flatbread",
+       "serv": "210 g",
+       "k": 490,
+       "p": 24,
+       "c": 44,
+       "f": 23,
+       "na": 1120
+      },
+      {
+       "s": "12-inch Wrap",
+       "serv": "366 g",
+       "k": 820,
+       "p": 44,
+       "c": 58,
+       "f": 46,
+       "na": 2060
+      }
+     ]
+    },
+    {
+     "n": "Egg & Cheese",
+     "v": [
+      {
+       "s": "6-inch Artisan Italian",
+       "serv": "178 g",
+       "k": 470,
+       "p": 21,
+       "c": 42,
+       "f": 24,
+       "na": 1020
+      },
+      {
+       "s": "6-inch Artisan Flatbread",
+       "serv": "174 g",
+       "k": 440,
+       "p": 18,
+       "c": 42,
+       "f": 22,
+       "na": 810
+      },
+      {
+       "s": "12-inch Wrap",
+       "serv": "295 g",
+       "k": 740,
+       "p": 32,
+       "c": 55,
+       "f": 44,
+       "na": 1440
+      }
+     ]
+    },
+    {
+     "n": "Steak, Egg & Cheese",
+     "v": [
+      {
+       "s": "6-inch Artisan Italian",
+       "serv": "214 g",
+       "k": 530,
+       "p": 30,
+       "c": 43,
+       "f": 26,
+       "na": 1250
+      },
+      {
+       "s": "6-inch Artisan Flatbread",
+       "serv": "210 g",
+       "k": 500,
+       "p": 27,
+       "c": 43,
+       "f": 24,
+       "na": 1040
+      },
+      {
+       "s": "12-inch Wrap",
+       "serv": "366 g",
+       "k": 860,
+       "p": 48,
+       "c": 57,
+       "f": 48,
+       "na": 1890
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Pizza (8-inch)",
+   "items": [
+    {
+     "n": "Cheese",
+     "serv": "293 g",
+     "k": 700,
+     "p": 29,
+     "c": 95,
+     "f": 22,
+     "na": 1370
+    },
+    {
+     "n": "Bacon",
+     "serv": "308 g",
+     "k": 780,
+     "p": 34,
+     "c": 96,
+     "f": 28,
+     "na": 1540
+    },
+    {
+     "n": "Meatball",
+     "serv": "330 g",
+     "k": 810,
+     "p": 35,
+     "c": 98,
+     "f": 31,
+     "na": 1590
+    },
+    {
+     "n": "Pepperoni",
+     "serv": "311 g",
+     "k": 780,
+     "p": 33,
+     "c": 96,
+     "f": 29,
+     "na": 1660
+    }
+   ]
+  },
+  {
+   "name": "Sliders",
+   "items": [
+    {
+     "n": "Ham & Jack (includes Pepper Jack Cheese)",
+     "serv": "71 g",
+     "k": 160,
+     "p": 10,
+     "c": 21,
+     "f": 4,
+     "na": 550
+    },
+    {
+     "n": "Italian Spice (includes American Cheese and MVP Parmesan Vinaigrette)",
+     "serv": "72 g",
+     "k": 250,
+     "p": 9,
+     "c": 21,
+     "f": 15,
+     "na": 740
+    },
+    {
+     "n": "Little Cheesesteak (includes American Cheese and Baja Chipotle Sauce)",
+     "serv": "71 g",
+     "k": 180,
+     "p": 8,
+     "c": 21,
+     "f": 7,
+     "na": 450
+    },
+    {
+     "n": "Turkey (includes Pepper Jack Cheese and Mayonnaise)",
+     "serv": "88 g",
+     "k": 230,
+     "p": 12,
+     "c": 20,
+     "f": 12,
+     "na": 690
+    }
+   ]
+  },
+  {
+   "name": "Cookies & Sides",
+   "items": [
+    {
+     "n": "Chocolate Chip Cookie",
+     "serv": "45 g",
+     "k": 210,
+     "p": 2,
+     "c": 30,
+     "f": 10,
+     "na": 120
+    },
+    {
+     "n": "Double Chocolate Cookie",
+     "serv": "45 g",
+     "k": 210,
+     "p": 2,
+     "c": 29,
+     "f": 9,
+     "na": 125
+    },
+    {
+     "n": "Oatmeal Raisin Cookie",
+     "serv": "45 g",
+     "k": 200,
+     "p": 3,
+     "c": 30,
+     "f": 8,
+     "na": 110
+    },
+    {
+     "n": "Naturally Flavored Raspberry Cheesecake Cookie",
+     "serv": "45 g",
+     "k": 210,
+     "p": 2,
+     "c": 29,
+     "f": 9,
+     "na": 115
+    },
+    {
+     "n": "White Chip Macadamia Nut Cookie",
+     "serv": "45 g",
+     "k": 210,
+     "p": 2,
+     "c": 28,
+     "f": 10,
+     "na": 125
+    },
+    {
+     "n": "Applesauce",
+     "serv": "90 g",
+     "k": 70,
+     "p": 0,
+     "c": 16,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Hash Browns",
+     "serv": "108 g",
+     "k": 190,
+     "p": 3,
+     "c": 24,
+     "f": 9,
+     "na": 600
+    }
+   ]
+  },
+  {
+   "name": "Soup",
+   "items": [
+    {
+     "n": "Broccoli Cheddar",
+     "serv": "8 oz bowl, 227 g",
+     "k": 200,
+     "p": 9,
+     "c": 16,
+     "f": 13,
+     "na": 960
+    },
+    {
+     "n": "Chicken Noodle",
+     "serv": "8 oz bowl, 227 g",
+     "k": 70,
+     "p": 7,
+     "c": 6,
+     "f": 3,
+     "na": 1160
+    },
+    {
+     "n": "Loaded Baked Potato with Bacon",
+     "serv": "8 oz bowl, 227 g",
+     "k": 200,
+     "p": 9,
+     "c": 17,
+     "f": 14,
+     "na": 910
+    }
+   ]
+  }
+ ],
+ "build": [
+  {
+   "name": "Sub, 6-inch",
+   "steps": [
+    {
+     "name": "Bread",
+     "max": 1,
+     "items": [
+      {
+       "n": "6\" Artisan Italian Bread",
+       "serv": "71 g",
+       "k": 210,
+       "p": 8,
+       "c": 39,
+       "f": 2,
+       "na": 380
+      },
+      {
+       "n": "6\" Hearty Multigrain Bread",
+       "serv": "71 g",
+       "k": 200,
+       "p": 9,
+       "c": 36,
+       "f": 3,
+       "na": 350
+      },
+      {
+       "n": "6\" Italian Herbs & Cheese Bread",
+       "serv": "82 g",
+       "k": 250,
+       "p": 10,
+       "c": 42,
+       "f": 5,
+       "na": 580
+      },
+      {
+       "n": "6\" Jalapeño Cheddar Bread",
+       "serv": "82 g",
+       "k": 240,
+       "p": 9,
+       "c": 39,
+       "f": 5,
+       "na": 500
+      },
+      {
+       "n": "6\" Artisan Flatbread",
+       "serv": "78 g",
+       "k": 220,
+       "p": 6,
+       "c": 39,
+       "f": 4,
+       "na": 380
+      }
+     ]
+    },
+    {
+     "name": "Protein",
+     "max": 0,
+     "items": [
+      {
+       "n": "All-American Club Meats (Ham, Turkey, Bacon)",
+       "serv": "72 g",
+       "k": 140,
+       "p": 15,
+       "c": 2,
+       "f": 7,
+       "na": 650
+      },
+      {
+       "n": "Bacon (2 strips)",
+       "serv": "15 g",
+       "k": 80,
+       "p": 5,
+       "c": 1,
+       "f": 6,
+       "na": 170
+      },
+      {
+       "n": "Black Forest Ham",
+       "serv": "57 g",
+       "k": 70,
+       "p": 10,
+       "c": 2,
+       "f": 2,
+       "na": 490
+      },
+      {
+       "n": "Cold Cut Combo Meats",
+       "serv": "64 g",
+       "k": 110,
+       "p": 9,
+       "c": 1,
+       "f": 8,
+       "na": 620
+      },
+      {
+       "n": "Egg Patty",
+       "serv": "85 g",
+       "k": 180,
+       "p": 10,
+       "c": 2,
+       "f": 15,
+       "na": 220
+      },
+      {
+       "n": "Genoa Salami (3 slices)",
+       "serv": "18 g",
+       "k": 70,
+       "p": 3,
+       "c": 1,
+       "f": 6,
+       "na": 260
+      },
+      {
+       "n": "Grilled Chicken",
+       "serv": "71 g",
+       "k": 80,
+       "p": 16,
+       "c": 1,
+       "f": 2,
+       "na": 210
+      },
+      {
+       "n": "Grilled Chicken, Sweet Onion Teriyaki Glazed",
+       "serv": "85 g",
+       "k": 110,
+       "p": 16,
+       "c": 9,
+       "f": 2,
+       "na": 350
+      },
+      {
+       "n": "Meatballs",
+       "serv": "136 g",
+       "k": 250,
+       "p": 12,
+       "c": 13,
+       "f": 17,
+       "na": 700
+      },
+      {
+       "n": "Oven-Roasted Turkey",
+       "serv": "57 g",
+       "k": 50,
+       "p": 11,
+       "c": 1,
+       "f": 0,
+       "na": 450
+      },
+      {
+       "n": "Pastrami",
+       "serv": "113 g",
+       "k": 320,
+       "p": 15,
+       "c": 2,
+       "f": 29,
+       "na": 850
+      },
+      {
+       "n": "Pepperoni, (3 slices)",
+       "serv": "18 g",
+       "k": 80,
+       "p": 3,
+       "c": 1,
+       "f": 7,
+       "na": 290
+      },
+      {
+       "n": "Roast Beef",
+       "serv": "71 g",
+       "k": 80,
+       "p": 15,
+       "c": 2,
+       "f": 2,
+       "na": 420
+      },
+      {
+       "n": "Rotisserie-Style Chicken",
+       "serv": "71 g",
+       "k": 90,
+       "p": 15,
+       "c": 0,
+       "f": 4,
+       "na": 400
+      },
+      {
+       "n": "Steak (no cheese)",
+       "serv": "71 g",
+       "k": 110,
+       "p": 17,
+       "c": 2,
+       "f": 5,
+       "na": 450
+      },
+      {
+       "n": "Subway Club Meats (Turkey, Ham, Roast Beef)",
+       "serv": "92 g",
+       "k": 100,
+       "p": 17,
+       "c": 3,
+       "f": 3,
+       "na": 690
+      },
+      {
+       "n": "Tuna",
+       "serv": "74 g",
+       "k": 250,
+       "p": 12,
+       "c": 0,
+       "f": 23,
+       "na": 310
+      },
+      {
+       "n": "Veggie Patty",
+       "serv": "85 g",
+       "k": 170,
+       "p": 6,
+       "c": 17,
+       "f": 9,
+       "na": 320
+      }
+     ]
+    },
+    {
+     "name": "Cheese",
+     "max": 0,
+     "items": [
+      {
+       "n": "American",
+       "serv": "23 g",
+       "k": 80,
+       "p": 4,
+       "c": 1,
+       "f": 7,
+       "na": 420
+      },
+      {
+       "n": "Monterey Cheddar, Shredded",
+       "serv": "28 g",
+       "k": 110,
+       "p": 7,
+       "c": 1,
+       "f": 9,
+       "na": 170
+      },
+      {
+       "n": "Parmesan Grated",
+       "serv": "1 g",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "n": "Pepperjack",
+       "serv": "28 g",
+       "k": 100,
+       "p": 5,
+       "c": 1,
+       "f": 8,
+       "na": 480
+      },
+      {
+       "n": "Provolone",
+       "serv": "25 g",
+       "k": 90,
+       "p": 6,
+       "c": 1,
+       "f": 7,
+       "na": 220
+      }
+     ]
+    },
+    {
+     "name": "Vegetables",
+     "max": 0,
+     "items": [
+      {
+       "n": "Avocado, Sliced",
+       "serv": "28 g",
+       "k": 45,
+       "p": 1,
+       "c": 2,
+       "f": 4,
+       "na": 0
+      },
+      {
+       "n": "Avocado, Smashed",
+       "serv": "35 g",
+       "k": 70,
+       "p": 1,
+       "c": 3,
+       "f": 6,
+       "na": 130
+      },
+      {
+       "n": "Banana Peppers (3 rings)",
+       "serv": "4 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 65
+      },
+      {
+       "n": "Cucumbers (3 slices)",
+       "serv": "14 g",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Green Chiles",
+       "serv": "14 g",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 95
+      },
+      {
+       "n": "Green Peppers (3 strips)",
+       "serv": "7 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Jalapeno Peppers (3 rings)",
+       "serv": "4 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "n": "Lettuce",
+       "serv": "21 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Olives, Black (3 rings)",
+       "serv": "3 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "n": "Onions",
+       "serv": "7 g",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Pickles, Crinkle (3 chips)",
+       "serv": "12 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 160
+      },
+      {
+       "n": "Spinach, Baby",
+       "serv": "7 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 5
+      },
+      {
+       "n": "Tomatoes (3 wheels)",
+       "serv": "35 g",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 0
+      }
+     ]
+    },
+    {
+     "name": "Sauces",
+     "max": 0,
+     "items": [
+      {
+       "n": "Baja Chipotle",
+       "serv": "14 g",
+       "k": 70,
+       "p": 0,
+       "c": 1,
+       "f": 7,
+       "na": 125
+      },
+      {
+       "n": "BBQ Sauce",
+       "serv": "14 g",
+       "k": 25,
+       "p": 0,
+       "c": 6,
+       "f": 0,
+       "na": 115
+      },
+      {
+       "n": "Frank's RedHot Buffalo Sauce",
+       "serv": "14 g",
+       "k": 0,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 440
+      },
+      {
+       "n": "Giardiniera",
+       "serv": "28 g",
+       "k": 80,
+       "p": 0,
+       "c": 1,
+       "f": 9,
+       "na": 340
+      },
+      {
+       "n": "Honey Mustard",
+       "serv": "14 g",
+       "k": 60,
+       "p": 0,
+       "c": 3,
+       "f": 5,
+       "na": 125
+      },
+      {
+       "n": "Hot Honey Sauce",
+       "serv": "14 g",
+       "k": 30,
+       "p": 0,
+       "c": 8,
+       "f": 0,
+       "na": 120
+      },
+      {
+       "n": "Mayonnaise",
+       "serv": "14 g",
+       "k": 100,
+       "p": 0,
+       "c": 0,
+       "f": 11,
+       "na": 65
+      },
+      {
+       "n": "Mustard, Yellow",
+       "serv": "14 g",
+       "k": 10,
+       "p": 0,
+       "c": 1,
+       "f": 1,
+       "na": 170
+      },
+      {
+       "n": "Olive Oil Blend",
+       "serv": "5 g",
+       "k": 45,
+       "p": 0,
+       "c": 0,
+       "f": 5,
+       "na": 0
+      },
+      {
+       "n": "Olive Oil Blend & Vinegar",
+       "serv": "9 g",
+       "k": 45,
+       "p": 0,
+       "c": 0,
+       "f": 5,
+       "na": 0
+      },
+      {
+       "n": "MVP Parmesan Vinaigrette",
+       "serv": "14 g",
+       "k": 60,
+       "p": 0,
+       "c": 1,
+       "f": 6,
+       "na": 140
+      },
+      {
+       "n": "Peppercorn Ranch",
+       "serv": "14 g",
+       "k": 80,
+       "p": 0,
+       "c": 1,
+       "f": 8,
+       "na": 100
+      },
+      {
+       "n": "Red Wine Vinegar",
+       "serv": "4 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Roasted Garlic Aioli",
+       "serv": "14 g",
+       "k": 80,
+       "p": 0,
+       "c": 1,
+       "f": 9,
+       "na": 150
+      },
+      {
+       "n": "Sweet Onion Teriyaki",
+       "serv": "14 g",
+       "k": 30,
+       "p": 0,
+       "c": 7,
+       "f": 0,
+       "na": 130
+      }
+     ]
+    },
+    {
+     "name": "Seasonings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pepper, Black",
+       "serv": "0 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Oregano",
+       "serv": "0 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Salt",
+       "serv": "0 g",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 160
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -152,7 +152,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const sc0 = await scores(), ses0 = await sessionsRaw();
     const t0 = await page.evaluate(() => ({ plan: document.getElementById('tmrPlan').textContent, morning: document.getElementById('tmrMorning').textContent, chips: Array.from(document.querySelectorAll('#tomorrow [data-a="dayplan-set"]')).map(b => b.textContent.replace(/^\S+\s/, '')), on: document.querySelectorAll('#tomorrow [data-a="dayplan-set"].on').length, next: window.MorningLaps.DAYS[window.MorningLaps.nextDayKey('2026-12-10')].name }));
     check('T for the lifting program tomorrow shows the next lift and about how long', t0.plan === t0.next + ' · about 45 min not planned yet' && t0.next === 'Full Body A', JSON.stringify(t0));
-    check('T one line for the morning, from the morning plan times', t0.morning === 'Healthplex opens 5:15 · up at 6:00 · lights out by 10:30 tonight', t0.morning);
+    check('T one line for the morning, from the morning plan times', t0.morning === 'Healthplex opens 5:15 · up at 6:00 · lights out by 10:30 for 7.5 h', t0.morning);
     check('T his plan chips: Lift, Express, Cardio, Recovery, Rest, Long work day, none chosen yet', same(t0.chips, ['Lift', 'Express', 'Cardio', 'Recovery', 'Rest', 'Long work day']) && t0.on === 0, JSON.stringify(t0.chips));
     check('T showing the evening card wrote nothing', (await writes(page)).length === 0);
     await page.click('#tomorrow [data-a="dayplan-set"][data-v="express"]'); await waitPlan('tyson', THU, 'express');
@@ -191,7 +191,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await ctx.close();
     // Friday evening: tomorrow is a weekend
     await open({ me: 'tyson', time: FRI_EVE, init: local(rich()) });
-    check('T before a weekend day the morning line uses the 7:00 opening', (await txt(page, '#tmrMorning')) === 'Healthplex opens 7:00 · up at 6:30 · lights out by 10:30 tonight');
+    check('T before a weekend day the morning line uses the 7:00 opening', (await txt(page, '#tmrMorning')) === 'Healthplex opens 7:00 · up at 6:30 · lights out by 10:30 for 7.5 h');
     await ctx.close();
     // Jacquie
     await open({ me: 'jacquie', time: EVENING, init: local(rich()) });

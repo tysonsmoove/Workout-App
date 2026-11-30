@@ -1,0 +1,956 @@
+{
+ "id": "tacobell",
+ "name": "Taco Bell",
+ "source": "https://www.tacobell.com/nutrition/info",
+ "sources": [
+  "https://www.tacobell.com/nutrition/info"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "Page prints \"Last Updated: 11/24/2026\"",
+ "evidence": "transcribed",
+ "groups": [
+  {
+   "name": "Tacos",
+   "items": [
+    {
+     "n": "Crunchy Taco",
+     "k": 170,
+     "p": 7,
+     "c": 13,
+     "f": 9,
+     "na": 310
+    },
+    {
+     "n": "Crunchy Taco Supreme",
+     "k": 190,
+     "p": 8,
+     "c": 16,
+     "f": 10,
+     "na": 320
+    },
+    {
+     "n": "Soft Taco",
+     "v": [
+      {
+       "s": "Beef",
+       "k": 180,
+       "p": 9,
+       "c": 18,
+       "f": 8,
+       "na": 500
+      },
+      {
+       "s": "Chicken",
+       "k": 160,
+       "p": 12,
+       "c": 16,
+       "f": 5,
+       "na": 510
+      }
+     ]
+    },
+    {
+     "n": "Soft Taco Supreme",
+     "v": [
+      {
+       "s": "Beef",
+       "k": 200,
+       "p": 9,
+       "c": 21,
+       "f": 9,
+       "na": 520
+      },
+      {
+       "s": "Chicken",
+       "k": 180,
+       "p": 12,
+       "c": 19,
+       "f": 6,
+       "na": 520
+      }
+     ]
+    },
+    {
+     "n": "Nacho Cheese Doritos Locos Taco",
+     "k": 170,
+     "p": 7,
+     "c": 13,
+     "f": 10,
+     "na": 370
+    },
+    {
+     "n": "Nacho Cheese Doritos Locos Taco Supreme",
+     "k": 190,
+     "p": 8,
+     "c": 15,
+     "f": 11,
+     "na": 380
+    },
+    {
+     "n": "Chalupa Supreme",
+     "v": [
+      {
+       "s": "Beef",
+       "k": 350,
+       "p": 12,
+       "c": 32,
+       "f": 20,
+       "na": 570
+      },
+      {
+       "s": "Chicken",
+       "k": 330,
+       "p": 15,
+       "c": 30,
+       "f": 17,
+       "na": 580
+      },
+      {
+       "s": "Steak",
+       "k": 340,
+       "p": 15,
+       "c": 30,
+       "f": 18,
+       "na": 590
+      },
+      {
+       "s": "Black Bean",
+       "k": 340,
+       "p": 10,
+       "c": 36,
+       "f": 17,
+       "na": 450
+      }
+     ]
+    },
+    {
+     "n": "Cheesy Gordita Crunch",
+     "k": 480,
+     "p": 20,
+     "c": 44,
+     "f": 26,
+     "na": 830
+    },
+    {
+     "n": "Double Stacked Taco",
+     "k": 320,
+     "p": 10,
+     "c": 34,
+     "f": 16,
+     "na": 610
+    },
+    {
+     "n": "Spicy Potato Soft Taco",
+     "k": 240,
+     "p": 5,
+     "c": 28,
+     "f": 11,
+     "na": 470
+    }
+   ]
+  },
+  {
+   "name": "Burritos",
+   "items": [
+    {
+     "n": "Bean Burrito",
+     "k": 360,
+     "p": 13,
+     "c": 54,
+     "f": 10,
+     "na": 1080
+    },
+    {
+     "n": "Beefy 5-Layer Burrito",
+     "k": 490,
+     "p": 17,
+     "c": 65,
+     "f": 18,
+     "na": 1290
+    },
+    {
+     "n": "Burrito Supreme",
+     "v": [
+      {
+       "s": "Beef",
+       "k": 390,
+       "p": 16,
+       "c": 52,
+       "f": 14,
+       "na": 1160
+      },
+      {
+       "s": "Chicken",
+       "k": 370,
+       "p": 19,
+       "c": 49,
+       "f": 11,
+       "na": 1170
+      },
+      {
+       "s": "Steak",
+       "k": 380,
+       "p": 19,
+       "c": 50,
+       "f": 12,
+       "na": 1180
+      }
+     ]
+    },
+    {
+     "n": "Cheesy Bean & Rice Burrito",
+     "k": 400,
+     "p": 9,
+     "c": 56,
+     "f": 16,
+     "na": 950
+    },
+    {
+     "n": "Cheesy Double Beef Burrito",
+     "k": 560,
+     "p": 20,
+     "c": 64,
+     "f": 25,
+     "na": 1340
+    },
+    {
+     "n": "Chicken Enchilada Burrito",
+     "k": 370,
+     "p": 18,
+     "c": 50,
+     "f": 11,
+     "na": 1150
+    },
+    {
+     "n": "Grilled Cheese Burrito",
+     "v": [
+      {
+       "s": "Beef",
+       "k": 690,
+       "p": 25,
+       "c": 68,
+       "f": 36,
+       "na": 1480
+      },
+      {
+       "s": "Chicken",
+       "k": 670,
+       "p": 28,
+       "c": 66,
+       "f": 33,
+       "na": 1490
+      },
+      {
+       "s": "Steak",
+       "k": 680,
+       "p": 28,
+       "c": 66,
+       "f": 34,
+       "na": 1500
+      },
+      {
+       "s": "Black Bean",
+       "k": 680,
+       "p": 23,
+       "c": 72,
+       "f": 33,
+       "na": 1360
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cantina Chicken Menu",
+   "items": [
+    {
+     "n": "Cantina Chicken Bowl",
+     "k": 580,
+     "p": 26,
+     "c": 55,
+     "f": 29,
+     "na": 1320
+    },
+    {
+     "n": "Cantina Chicken Burrito",
+     "k": 530,
+     "p": 24,
+     "c": 44,
+     "f": 28,
+     "na": 1190
+    },
+    {
+     "n": "Cantina Chicken Crispy Taco",
+     "k": 270,
+     "p": 15,
+     "c": 19,
+     "f": 15,
+     "na": 520
+    },
+    {
+     "n": "Cantina Chicken Soft Taco",
+     "k": 210,
+     "p": 12,
+     "c": 19,
+     "f": 10,
+     "na": 530
+    },
+    {
+     "n": "Cantina Chicken Rolled Quesadilla",
+     "k": 570,
+     "p": 33,
+     "c": 46,
+     "f": 28,
+     "na": 1410
+    }
+   ]
+  },
+  {
+   "name": "Nachos",
+   "items": [
+    {
+     "n": "Chips and Nacho Cheese Sauce",
+     "k": 220,
+     "p": 3,
+     "c": 24,
+     "f": 13,
+     "na": 280
+    },
+    {
+     "n": "Nachos BellGrande",
+     "v": [
+      {
+       "s": "Beef",
+       "k": 730,
+       "p": 17,
+       "c": 81,
+       "f": 38,
+       "na": 1180
+      },
+      {
+       "s": "Chicken",
+       "k": 710,
+       "p": 20,
+       "c": 79,
+       "f": 35,
+       "na": 1190
+      },
+      {
+       "s": "Steak",
+       "k": 720,
+       "p": 20,
+       "c": 79,
+       "f": 36,
+       "na": 1200
+      }
+     ]
+    },
+    {
+     "n": "Loaded Beef Nachos",
+     "k": 440,
+     "p": 12,
+     "c": 45,
+     "f": 24,
+     "na": 910
+    }
+   ]
+  },
+  {
+   "name": "Quesadillas",
+   "items": [
+    {
+     "n": "Quesadilla",
+     "v": [
+      {
+       "s": "Cheese",
+       "k": 440,
+       "p": 18,
+       "c": 43,
+       "f": 22,
+       "na": 980
+      },
+      {
+       "s": "Chicken",
+       "k": 490,
+       "p": 26,
+       "c": 44,
+       "f": 23,
+       "na": 1240
+      },
+      {
+       "s": "Steak",
+       "k": 500,
+       "p": 26,
+       "c": 44,
+       "f": 24,
+       "na": 1260
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Specialties",
+   "items": [
+    {
+     "n": "Crunchwrap Supreme",
+     "k": 530,
+     "p": 15,
+     "c": 74,
+     "f": 20,
+     "na": 1210
+    },
+    {
+     "n": "Black Bean Crunchwrap Supreme",
+     "k": 520,
+     "p": 13,
+     "c": 78,
+     "f": 17,
+     "na": 1090
+    },
+    {
+     "n": "Mexican Pizza",
+     "k": 530,
+     "p": 19,
+     "c": 51,
+     "f": 27,
+     "na": 1000
+    },
+    {
+     "n": "Veggie Mexican Pizza",
+     "k": 460,
+     "p": 14,
+     "c": 48,
+     "f": 23,
+     "na": 740
+    },
+    {
+     "n": "Cheesy Roll Up",
+     "k": 170,
+     "p": 8,
+     "c": 18,
+     "f": 8,
+     "na": 420
+    },
+    {
+     "n": "3-Cheese Chicken Flatbread Melt",
+     "k": 320,
+     "p": 20,
+     "c": 30,
+     "f": 14,
+     "na": 750
+    },
+    {
+     "n": "Stacker",
+     "k": 390,
+     "p": 17,
+     "c": 43,
+     "f": 17,
+     "na": 1060
+    },
+    {
+     "n": "Veggie Bowl",
+     "k": 510,
+     "p": 13,
+     "c": 60,
+     "f": 25,
+     "na": 1040
+    }
+   ]
+  },
+  {
+   "name": "Luxe Value Menu",
+   "items": [
+    {
+     "n": "Beefy Potato Loaded Griller",
+     "k": 480,
+     "p": 12,
+     "c": 56,
+     "f": 23,
+     "na": 1120
+    },
+    {
+     "n": "Avocado Ranch Chicken Stacker",
+     "k": 350,
+     "p": 16,
+     "c": 40,
+     "f": 15,
+     "na": 890
+    },
+    {
+     "n": "Chicken Crunchadilla",
+     "k": 280,
+     "p": 15,
+     "c": 27,
+     "f": 12,
+     "na": 650
+    },
+    {
+     "n": "Crispy Chicken Roll Up",
+     "k": 280,
+     "p": 13,
+     "c": 27,
+     "f": 13,
+     "na": 710
+    },
+    {
+     "n": "Crunchwrap Dipper",
+     "k": 270,
+     "p": 7,
+     "c": 26,
+     "f": 15,
+     "na": 610
+    },
+    {
+     "n": "Mini Taco Salad",
+     "k": 280,
+     "p": 9,
+     "c": 27,
+     "f": 15,
+     "na": 490
+    },
+    {
+     "n": "Chips and Nacho Supreme Dip",
+     "k": 360,
+     "p": 10,
+     "c": 37,
+     "f": 19,
+     "na": 720
+    }
+   ]
+  },
+  {
+   "name": "Sides & Sweets",
+   "items": [
+    {
+     "n": "Nacho Fries",
+     "v": [
+      {
+       "s": "Regular",
+       "k": 350,
+       "p": 4,
+       "c": 36,
+       "f": 21,
+       "na": 790
+      },
+      {
+       "s": "Large",
+       "k": 500,
+       "p": 6,
+       "c": 52,
+       "f": 29,
+       "na": 1090
+      }
+     ]
+    },
+    {
+     "n": "Cheesy Fiesta Potatoes",
+     "k": 240,
+     "p": 3,
+     "c": 29,
+     "f": 12,
+     "na": 520
+    },
+    {
+     "n": "Black Beans & Rice",
+     "k": 160,
+     "p": 4,
+     "c": 25,
+     "f": 4.5,
+     "na": 370
+    },
+    {
+     "n": "Black Beans",
+     "k": 50,
+     "p": 3,
+     "c": 7,
+     "f": 1.5,
+     "na": 140
+    },
+    {
+     "n": "Pintos N Cheese",
+     "k": 170,
+     "p": 9,
+     "c": 19,
+     "f": 6,
+     "na": 680
+    },
+    {
+     "n": "Cinnamon Twists",
+     "k": 170,
+     "p": 2,
+     "c": 27,
+     "f": 6,
+     "na": 150
+    },
+    {
+     "n": "Cinnabon Delights",
+     "v": [
+      {
+       "s": "2 Pack",
+       "k": 170,
+       "p": 2,
+       "c": 15,
+       "f": 11,
+       "na": 70
+      },
+      {
+       "s": "12 Pack (serves 4)",
+       "k": 1010,
+       "p": 11,
+       "c": 88,
+       "f": 68,
+       "na": 430
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Breakfast (Regional)",
+   "items": [
+    {
+     "n": "Breakfast Crunchwrap",
+     "v": [
+      {
+       "s": "Bacon",
+       "k": 660,
+       "p": 21,
+       "c": 54,
+       "f": 40,
+       "na": 1370
+      },
+      {
+       "s": "Sausage",
+       "k": 740,
+       "p": 21,
+       "c": 55,
+       "f": 49,
+       "na": 1270
+      },
+      {
+       "s": "Steak",
+       "k": 650,
+       "p": 24,
+       "c": 55,
+       "f": 38,
+       "na": 1410
+      }
+     ]
+    },
+    {
+     "n": "Breakfast Quesadilla",
+     "v": [
+      {
+       "s": "Bacon",
+       "k": 500,
+       "p": 25,
+       "c": 42,
+       "f": 26,
+       "na": 1240
+      },
+      {
+       "s": "Sausage",
+       "k": 500,
+       "p": 23,
+       "c": 42,
+       "f": 27,
+       "na": 1110
+      },
+      {
+       "s": "Steak",
+       "k": 500,
+       "p": 28,
+       "c": 43,
+       "f": 23,
+       "na": 1290
+      }
+     ]
+    },
+    {
+     "n": "Cheesy Toasted Breakfast Burrito",
+     "v": [
+      {
+       "s": "Bacon",
+       "k": 350,
+       "p": 13,
+       "c": 38,
+       "f": 16,
+       "na": 900
+      },
+      {
+       "s": "Sausage",
+       "k": 350,
+       "p": 10,
+       "c": 38,
+       "f": 17,
+       "na": 770
+      },
+      {
+       "s": "Fiesta Potato",
+       "k": 340,
+       "p": 9,
+       "c": 44,
+       "f": 14,
+       "na": 770
+      }
+     ]
+    },
+    {
+     "n": "Grande Toasted Breakfast Burrito",
+     "v": [
+      {
+       "s": "Bacon",
+       "k": 570,
+       "p": 23,
+       "c": 52,
+       "f": 29,
+       "na": 1310
+      },
+      {
+       "s": "Sausage",
+       "k": 570,
+       "p": 21,
+       "c": 52,
+       "f": 30,
+       "na": 1180
+      },
+      {
+       "s": "Steak",
+       "k": 560,
+       "p": 26,
+       "c": 53,
+       "f": 27,
+       "na": 1360
+      }
+     ]
+    },
+    {
+     "n": "Hash Brown Toasted Breakfast Burrito",
+     "v": [
+      {
+       "s": "Bacon",
+       "k": 580,
+       "p": 20,
+       "c": 53,
+       "f": 31,
+       "na": 1350
+      },
+      {
+       "s": "Sausage",
+       "k": 580,
+       "p": 18,
+       "c": 53,
+       "f": 32,
+       "na": 1220
+      },
+      {
+       "s": "Steak",
+       "k": 570,
+       "p": 24,
+       "c": 54,
+       "f": 29,
+       "na": 1400
+      }
+     ]
+    },
+    {
+     "n": "Hash Brown",
+     "k": 170,
+     "p": 2,
+     "c": 14,
+     "f": 11,
+     "na": 330
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Mtn Dew Baja Blast Freeze",
+     "v": [
+      {
+       "s": "16 oz",
+       "serv": "16 fl oz",
+       "k": 150,
+       "p": 0,
+       "c": 41,
+       "f": 0,
+       "na": 45
+      },
+      {
+       "s": "20 oz",
+       "serv": "20 fl oz",
+       "k": 190,
+       "p": 0,
+       "c": 51,
+       "f": 0,
+       "na": 55
+      }
+     ]
+    },
+    {
+     "n": "Mtn Dew Baja Blast",
+     "v": [
+      {
+       "s": "16 oz",
+       "serv": "16 fl oz",
+       "k": 220,
+       "p": 0,
+       "c": 59,
+       "f": 0,
+       "na": 65
+      },
+      {
+       "s": "20 oz",
+       "serv": "20 fl oz",
+       "k": 280,
+       "p": 0,
+       "c": 74,
+       "f": 0,
+       "na": 80
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 420,
+       "p": 0,
+       "c": 111,
+       "f": 0,
+       "na": 120
+      }
+     ]
+    },
+    {
+     "n": "Mtn Dew Baja Blast Zero Sugar",
+     "v": [
+      {
+       "s": "16 oz",
+       "serv": "16 fl oz",
+       "k": 5,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "s": "20 oz",
+       "serv": "20 fl oz",
+       "k": 10,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 85
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 15,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 125
+      }
+     ]
+    },
+    {
+     "n": "Pepsi",
+     "v": [
+      {
+       "s": "16 oz",
+       "serv": "16 fl oz",
+       "k": 200,
+       "p": 0,
+       "c": 55,
+       "f": 0,
+       "na": 40
+      },
+      {
+       "s": "20 oz",
+       "serv": "20 fl oz",
+       "k": 250,
+       "p": 0,
+       "c": 69,
+       "f": 0,
+       "na": 50
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 380,
+       "p": 0,
+       "c": 103,
+       "f": 0,
+       "na": 80
+      }
+     ]
+    },
+    {
+     "n": "Diet Pepsi",
+     "v": [
+      {
+       "s": "16 oz",
+       "serv": "16 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "s": "20 oz",
+       "serv": "20 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 95
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 140
+      }
+     ]
+    },
+    {
+     "n": "Lipton Unsweetened Iced Tea",
+     "v": [
+      {
+       "s": "16 oz",
+       "serv": "16 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 140
+      },
+      {
+       "s": "20 oz",
+       "serv": "20 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 180
+      },
+      {
+       "s": "30 oz",
+       "serv": "30 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 270
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 // day rollover, the season tally, coach gains, calorie floors, plural food search, stale lead changes,
 // open sections surviving a redraw, forms surviving a refused save, a dead connection, and odd stored values.
 // Run: node tests/review.test.js  (see tests/helpers.js for the local server it expects)
-const { chromium, check, T, newPage, val, txt, has, fill, go, score, fakeDb, finish } = require('./helpers');
+const { chromium, check, T, newPage, val, txt, has, fill, go, score, fakeDb, finish, pickDay } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const seen = page => page.evaluate(() => window.__seen.slice());
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
@@ -34,7 +34,7 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
       'localStorage.setItem("ml.drafts",' + JSON.stringify(JSON.stringify({ '2026-11-01': { kindSel: 'cardio', tm: { minutes: '11', title: '' }, notes: '', ex: {}, swaps: {}, extra: {}, countAs: null, closed: {}, created: 1, updatedAt: Date.parse('2026-10-01T12:00:00Z'), recovered: false, fromRecord: false } })) + ');}' }));
     await go(page, 'history'); await page.click('details[data-hdate="2026-10-13"] summary'); await page.click('[data-edit="2026-10-13"]'); await page.waitForSelector('#tmMin');
     await fill(page, '#tmMin', 33);
-    await page.click('h1'); await fill(page, '#datePick', '2026-11-03'); await page.waitForFunction(() => window.MorningLaps.state.selDate === '2026-11-03');
+    await page.click('h1'); await pickDay(page, '2026-11-03'); await page.waitForFunction(() => window.MorningLaps.state.selDate === '2026-11-03');
     const d1 = await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts') || '{}'));
     check('R1 an edit to a three-week-old day survives leaving that day', !!d1['2026-10-13'] && d1['2026-10-13'].tm.minutes === '33', JSON.stringify(Object.keys(d1)));
     check('R1 a draft untouched for a month is dropped', !d1['2026-11-01']);

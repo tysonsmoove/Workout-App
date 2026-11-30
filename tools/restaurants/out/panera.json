@@ -1,0 +1,1157 @@
+{
+ "id": "panera",
+ "name": "Panera Bread",
+ "source": "https://www.panerabread.com/content/dam/panerabread/documents/c10-26-nutrition-guide.pdf",
+ "sources": [
+  "https://www.panerabread.com/content/dam/panerabread/documents/c10-26-nutrition-guide.pdf",
+  "https://www.panerabread.com/en-us/menu/nutritious-eating/allergen-and-nutrition-information.html"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "PDF header prints \"Effective: 11/4/2026 Edition: 1\" on every page",
+ "evidence": "transcribed",
+ "groups": [
+  {
+   "name": "Bagels & Spreads",
+   "items": [
+    {
+     "n": "Plain Bagel",
+     "serv": "1 Bagel",
+     "k": 280,
+     "p": 7,
+     "c": 59,
+     "f": 1,
+     "na": 590
+    },
+    {
+     "n": "Everything Bagel",
+     "serv": "1 Bagel",
+     "k": 300,
+     "p": 8,
+     "c": 61,
+     "f": 2.5,
+     "na": 720
+    },
+    {
+     "n": "Asiago Cheese Bagel",
+     "serv": "1 Bagel",
+     "k": 350,
+     "p": 14,
+     "c": 55,
+     "f": 9,
+     "na": 660
+    },
+    {
+     "n": "Cinnamon Crunch Bagel",
+     "serv": "1 Bagel",
+     "k": 430,
+     "p": 13,
+     "c": 78,
+     "f": 7,
+     "na": 460
+    },
+    {
+     "n": "Blueberry Bagel",
+     "serv": "1 Bagel",
+     "k": 290,
+     "p": 10,
+     "c": 60,
+     "f": 1.5,
+     "na": 570
+    },
+    {
+     "n": "Plain Cream Cheese Spread",
+     "serv": "1 Container",
+     "k": 110,
+     "p": 3,
+     "c": 3,
+     "f": 10,
+     "na": 150
+    }
+   ]
+  },
+  {
+   "name": "Breakfast",
+   "items": [
+    {
+     "n": "Bacon, Egg & Cheese on Artisan Ciabatta",
+     "serv": "1 Sandwich",
+     "k": 470,
+     "p": 23,
+     "c": 51,
+     "f": 20,
+     "na": 830
+    },
+    {
+     "n": "Sausage, Egg & Cheese on Artisan Ciabatta",
+     "serv": "1 Sandwich",
+     "k": 610,
+     "p": 28,
+     "c": 51,
+     "f": 33,
+     "na": 1080
+    },
+    {
+     "n": "Bacon, Egg & Cheese on Croissant",
+     "serv": "1 Sandwich",
+     "k": 480,
+     "p": 22,
+     "c": 33,
+     "f": 29,
+     "na": 730
+    },
+    {
+     "n": "Sausage, Egg & Cheese on Croissant",
+     "serv": "1 Sandwich",
+     "k": 620,
+     "p": 26,
+     "c": 33,
+     "f": 42,
+     "na": 990
+    },
+    {
+     "n": "Four Cheese Souffle",
+     "serv": "1 Souffle",
+     "k": 470,
+     "p": 14,
+     "c": 36,
+     "f": 30,
+     "na": 830
+    },
+    {
+     "n": "Spinach & Bacon Souffle",
+     "serv": "1 Souffle",
+     "k": 550,
+     "p": 19,
+     "c": 36,
+     "f": 37,
+     "na": 940
+    },
+    {
+     "n": "Steel Cut Oatmeal with Strawberries, Pecans & Cinnamon Crunch Topping",
+     "serv": "1 Bowl",
+     "k": 330,
+     "p": 8,
+     "c": 51,
+     "f": 13,
+     "na": 170
+    }
+   ]
+  },
+  {
+   "name": "Sandwiches",
+   "items": [
+    {
+     "n": "Chicken Bacon Rancher on Black Pepper Focaccia",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 510,
+       "p": 26,
+       "c": 44,
+       "f": 26,
+       "na": 1220
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 1010,
+       "p": 52,
+       "c": 87,
+       "f": 51,
+       "na": 2440
+      }
+     ]
+    },
+    {
+     "n": "Bacon Turkey Bravo Sandwich on Tomato Basil",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 430,
+       "p": 24,
+       "c": 40,
+       "f": 20,
+       "na": 1210
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 860,
+       "p": 47,
+       "c": 80,
+       "f": 39,
+       "na": 2430
+      }
+     ]
+    },
+    {
+     "n": "Toasted Frontega Chicken on Black Pepper Focaccia",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 430,
+       "p": 20,
+       "c": 43,
+       "f": 19,
+       "na": 1220
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 860,
+       "p": 40,
+       "c": 87,
+       "f": 39,
+       "na": 2430
+      }
+     ]
+    },
+    {
+     "n": "Chipotle Chicken Avo Melt on Black Pepper Focaccia Round",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 500,
+       "p": 21,
+       "c": 45,
+       "f": 26,
+       "na": 1270
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 1000,
+       "p": 43,
+       "c": 90,
+       "f": 52,
+       "na": 2550
+      }
+     ]
+    },
+    {
+     "n": "Grilled Chicken & Avo BLT on Country Rustic Sourdough",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 470,
+       "p": 24,
+       "c": 33,
+       "f": 27,
+       "na": 870
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 940,
+       "p": 48,
+       "c": 66,
+       "f": 55,
+       "na": 1750
+      }
+     ]
+    },
+    {
+     "n": "Smokehouse BBQ Chicken on Artisan Ciabatta",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 410,
+       "p": 22,
+       "c": 56,
+       "f": 11,
+       "na": 1200
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 820,
+       "p": 45,
+       "c": 113,
+       "f": 21,
+       "na": 2390
+      }
+     ]
+    },
+    {
+     "n": "Toasted Italiano on Baguette",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 670,
+       "p": 29,
+       "c": 65,
+       "f": 32,
+       "na": 2060
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 1330,
+       "p": 58,
+       "c": 130,
+       "f": 64,
+       "na": 4110
+      }
+     ]
+    },
+    {
+     "n": "Ciabatta Cheesesteak on Ciabatta",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 580,
+       "p": 26,
+       "c": 58,
+       "f": 27,
+       "na": 1040
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 1160,
+       "p": 52,
+       "c": 117,
+       "f": 54,
+       "na": 2090
+      }
+     ]
+    },
+    {
+     "n": "Turkey & Cheddar on Country Rustic Sourdough",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 420,
+       "p": 20,
+       "c": 31,
+       "f": 24,
+       "na": 1060
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 840,
+       "p": 40,
+       "c": 63,
+       "f": 47,
+       "na": 2110
+      }
+     ]
+    },
+    {
+     "n": "Tuna Salad on Country Rustic Sourdough",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 300,
+       "p": 12,
+       "c": 30,
+       "f": 14,
+       "na": 600
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 590,
+       "p": 24,
+       "c": 60,
+       "f": 29,
+       "na": 1200
+      }
+     ]
+    },
+    {
+     "n": "Mediterranean Veggie on Tomato Basil",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 260,
+       "p": 9,
+       "c": 41,
+       "f": 7,
+       "na": 630
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 520,
+       "p": 18,
+       "c": 83,
+       "f": 14,
+       "na": 1260
+      }
+     ]
+    },
+    {
+     "n": "Grilled Cheese on Classic White Loaf",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Sandwich",
+       "k": 400,
+       "p": 16,
+       "c": 37,
+       "f": 21,
+       "na": 1270
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Sandwich",
+       "k": 810,
+       "p": 32,
+       "c": 74,
+       "f": 42,
+       "na": 2540
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Salads",
+   "items": [
+    {
+     "n": "Caesar Salad",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Salad",
+       "k": 270,
+       "p": 7,
+       "c": 11,
+       "f": 22,
+       "na": 700
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Salad",
+       "k": 530,
+       "p": 14,
+       "c": 22,
+       "f": 44,
+       "na": 1390
+      }
+     ]
+    },
+    {
+     "n": "Caesar with Chicken Salad",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Salad",
+       "k": 340,
+       "p": 18,
+       "c": 14,
+       "f": 23,
+       "na": 1310
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Salad",
+       "k": 670,
+       "p": 35,
+       "c": 27,
+       "f": 47,
+       "na": 2620
+      }
+     ]
+    },
+    {
+     "n": "Greek Salad",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Salad",
+       "k": 310,
+       "p": 4,
+       "c": 9,
+       "f": 30,
+       "na": 700
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Salad",
+       "k": 630,
+       "p": 8,
+       "c": 17,
+       "f": 59,
+       "na": 1400
+      }
+     ]
+    },
+    {
+     "n": "Greek Salad with Chicken",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Salad",
+       "k": 380,
+       "p": 15,
+       "c": 11,
+       "f": 31,
+       "na": 1320
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Salad",
+       "k": 760,
+       "p": 30,
+       "c": 22,
+       "f": 62,
+       "na": 2630
+      }
+     ]
+    },
+    {
+     "n": "Fuji Apple Chicken Salad",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Salad",
+       "k": 350,
+       "p": 14,
+       "c": 24,
+       "f": 22,
+       "na": 890
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Salad",
+       "k": 710,
+       "p": 28,
+       "c": 49,
+       "f": 44,
+       "na": 1770
+      }
+     ]
+    },
+    {
+     "n": "Asian Sesame Chicken Salad",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Salad",
+       "k": 260,
+       "p": 15,
+       "c": 17,
+       "f": 15,
+       "na": 950
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Salad",
+       "k": 530,
+       "p": 29,
+       "c": 35,
+       "f": 31,
+       "na": 1900
+      }
+     ]
+    },
+    {
+     "n": "Green Goddess Cobb Salad with Chicken",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Salad",
+       "k": 290,
+       "p": 20,
+       "c": 15,
+       "f": 17,
+       "na": 990
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Salad",
+       "k": 580,
+       "p": 40,
+       "c": 30,
+       "f": 34,
+       "na": 1980
+      }
+     ]
+    },
+    {
+     "n": "Southwest Chicken Ranch Salad",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Salad",
+       "k": 400,
+       "p": 15,
+       "c": 20,
+       "f": 30,
+       "na": 1040
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Salad",
+       "k": 810,
+       "p": 30,
+       "c": 40,
+       "f": 59,
+       "na": 2080
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Market Bowls",
+   "items": [
+    {
+     "n": "Sesame Ginger Chicken Market Bowl",
+     "v": [
+      {
+       "s": "Half",
+       "serv": "1/2 Bowl",
+       "k": 470,
+       "p": 19,
+       "c": 47,
+       "f": 22,
+       "na": 1600
+      },
+      {
+       "s": "Whole",
+       "serv": "1 Bowl",
+       "k": 930,
+       "p": 38,
+       "c": 95,
+       "f": 44,
+       "na": 3200
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Soups & Mac",
+   "items": [
+    {
+     "n": "Broccoli Cheddar Soup",
+     "v": [
+      {
+       "s": "Cup",
+       "serv": "1 Cup",
+       "k": 280,
+       "p": 8,
+       "c": 17,
+       "f": 20,
+       "na": 1010
+      },
+      {
+       "s": "Bowl",
+       "serv": "1 1/2 Cups",
+       "k": 420,
+       "p": 12,
+       "c": 25,
+       "f": 31,
+       "na": 1520
+      },
+      {
+       "s": "Bread Bowl",
+       "serv": "1 Bread bowl with soup",
+       "k": 930,
+       "p": 29,
+       "c": 152,
+       "f": 23,
+       "na": 2350
+      }
+     ]
+    },
+    {
+     "n": "Vegetarian Creamy Tomato Soup with Croissant Croutons",
+     "v": [
+      {
+       "s": "Cup",
+       "serv": "1 Cup",
+       "k": 240,
+       "p": 3,
+       "c": 21,
+       "f": 16,
+       "na": 760
+      },
+      {
+       "s": "Bowl",
+       "serv": "1 1/2 Cups",
+       "k": 340,
+       "p": 4,
+       "c": 30,
+       "f": 23,
+       "na": 1110
+      },
+      {
+       "s": "Bread Bowl",
+       "serv": "1 Bread bowl with soup",
+       "k": 880,
+       "p": 24,
+       "c": 157,
+       "f": 18,
+       "na": 2100
+      }
+     ]
+    },
+    {
+     "n": "Homestyle Chicken Noodle Soup",
+     "v": [
+      {
+       "s": "Cup",
+       "serv": "1 cup",
+       "k": 120,
+       "p": 10,
+       "c": 14,
+       "f": 3,
+       "na": 1050
+      },
+      {
+       "s": "Bowl",
+       "serv": "1 bowl",
+       "k": 180,
+       "p": 14,
+       "c": 21,
+       "f": 4.5,
+       "na": 1570
+      },
+      {
+       "s": "Bread Bowl",
+       "serv": "1 bread bowl with soup",
+       "k": 770,
+       "p": 30,
+       "c": 150,
+       "f": 5,
+       "na": 2380
+      }
+     ]
+    },
+    {
+     "n": "Bistro French Onion Soup",
+     "v": [
+      {
+       "s": "Cup",
+       "serv": "1 Cup",
+       "k": 200,
+       "p": 6,
+       "c": 22,
+       "f": 10,
+       "na": 1210
+      },
+      {
+       "s": "Bowl",
+       "serv": "1 1/2 Cups",
+       "k": 300,
+       "p": 10,
+       "c": 33,
+       "f": 14,
+       "na": 1820
+      },
+      {
+       "s": "Bread Bowl",
+       "serv": "1 Bread bowl with soup",
+       "k": 850,
+       "p": 27,
+       "c": 158,
+       "f": 12,
+       "na": 2550
+      }
+     ]
+    },
+    {
+     "n": "Mac & Cheese",
+     "v": [
+      {
+       "s": "Cup",
+       "serv": "About 1 Cup",
+       "k": 490,
+       "p": 16,
+       "c": 34,
+       "f": 32,
+       "na": 1150
+      },
+      {
+       "s": "Bowl",
+       "serv": "About 2 Cups",
+       "k": 980,
+       "p": 32,
+       "c": 68,
+       "f": 64,
+       "na": 2300
+      },
+      {
+       "s": "Bread Bowl",
+       "serv": "1 Bread bowl with mac & cheese",
+       "k": 1140,
+       "p": 37,
+       "c": 170,
+       "f": 34,
+       "na": 2490
+      }
+     ]
+    },
+    {
+     "n": "Bacon Mac & Cheese",
+     "v": [
+      {
+       "s": "Cup",
+       "serv": "About 1 Cup",
+       "k": 530,
+       "p": 18,
+       "c": 34,
+       "f": 35,
+       "na": 1310
+      },
+      {
+       "s": "Bowl",
+       "serv": "About 2 Cups",
+       "k": 1050,
+       "p": 36,
+       "c": 68,
+       "f": 71,
+       "na": 2620
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sides",
+   "items": [
+    {
+     "n": "French Baguette - Side Portion",
+     "serv": "3 1/2 inch slice",
+     "k": 190,
+     "p": 6,
+     "c": 41,
+     "f": 0.5,
+     "na": 410
+    },
+    {
+     "n": "Kettle Cooked Potato Chips",
+     "serv": "1 package",
+     "k": 150,
+     "p": 2,
+     "c": 17,
+     "f": 9,
+     "na": 75
+    },
+    {
+     "n": "Apple",
+     "serv": "1 Apple",
+     "k": 80,
+     "p": 0,
+     "c": 22,
+     "f": 0,
+     "na": 0
+    },
+    {
+     "n": "Greek Yogurt with Berries",
+     "serv": "1 Parfait",
+     "k": 250,
+     "p": 15,
+     "c": 27,
+     "f": 10,
+     "na": 80
+    }
+   ]
+  },
+  {
+   "name": "Pastries & Sweets",
+   "items": [
+    {
+     "n": "Chocolate Chipper Cookie",
+     "serv": "1 Cookie",
+     "k": 390,
+     "p": 4,
+     "c": 52,
+     "f": 18,
+     "na": 330
+    },
+    {
+     "n": "Kitchen Sink Cookie",
+     "serv": "1 Cookie",
+     "k": 810,
+     "p": 7,
+     "c": 100,
+     "f": 42,
+     "na": 840
+    },
+    {
+     "n": "Brownie",
+     "serv": "1 Brownie",
+     "k": 520,
+     "p": 7,
+     "c": 70,
+     "f": 24,
+     "na": 230
+    },
+    {
+     "n": "Blueberry Muffin",
+     "serv": "1 Muffin",
+     "k": 530,
+     "p": 7,
+     "c": 75,
+     "f": 22,
+     "na": 410
+    },
+    {
+     "n": "Cinnamon Roll",
+     "serv": "1 Roll",
+     "k": 580,
+     "p": 7,
+     "c": 97,
+     "f": 18,
+     "na": 420
+    },
+    {
+     "n": "Chocolate Croissant",
+     "serv": "1 Croissant",
+     "k": 410,
+     "p": 7,
+     "c": 51,
+     "f": 20,
+     "na": 330
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Caffe Latte",
+     "v": [
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz (473 mL)",
+       "k": 130,
+       "p": 8,
+       "c": 12,
+       "f": 5,
+       "na": 110
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 160,
+       "p": 10,
+       "c": 15,
+       "f": 6,
+       "na": 135
+      }
+     ]
+    },
+    {
+     "n": "Caramel Latte",
+     "v": [
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz (473 mL)",
+       "k": 320,
+       "p": 9,
+       "c": 50,
+       "f": 9,
+       "na": 250
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 400,
+       "p": 11,
+       "c": 64,
+       "f": 10,
+       "na": 320
+      }
+     ]
+    },
+    {
+     "n": "Mocha Latte",
+     "v": [
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz (473 mL)",
+       "k": 340,
+       "p": 10,
+       "c": 54,
+       "f": 10,
+       "na": 170
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 430,
+       "p": 13,
+       "c": 69,
+       "f": 11,
+       "na": 210
+      }
+     ]
+    },
+    {
+     "n": "Chai Tea Latte",
+     "v": [
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz (473 mL)",
+       "k": 230,
+       "p": 10,
+       "c": 33,
+       "f": 6,
+       "na": 130
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 280,
+       "p": 12,
+       "c": 42,
+       "f": 7,
+       "na": 160
+      }
+     ]
+    },
+    {
+     "n": "Signature Hot Chocolate",
+     "v": [
+      {
+       "s": "16 fl oz",
+       "serv": "16 fl oz (473 mL)",
+       "k": 340,
+       "p": 10,
+       "c": 53,
+       "f": 10,
+       "na": 160
+      },
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 420,
+       "p": 13,
+       "c": 68,
+       "f": 11,
+       "na": 200
+      }
+     ]
+    },
+    {
+     "n": "Cafe Frozen Java",
+     "v": [
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 440,
+       "p": 8,
+       "c": 73,
+       "f": 13,
+       "na": 190
+      }
+     ]
+    },
+    {
+     "n": "Strawberry Smoothie with Greek Yogurt",
+     "serv": "16 fl oz (473 mL)",
+     "k": 260,
+     "p": 12,
+     "c": 43,
+     "f": 4.5,
+     "na": 70
+    },
+    {
+     "n": "Strawberry Banana Smoothie with Greek Yogurt",
+     "serv": "16 fl oz (473 mL)",
+     "k": 250,
+     "p": 7,
+     "c": 51,
+     "f": 2.5,
+     "na": 40
+    },
+    {
+     "n": "Mango Smoothie with Greek Yogurt",
+     "serv": "16 fl oz (473 mL)",
+     "k": 300,
+     "p": 13,
+     "c": 51,
+     "f": 5,
+     "na": 75
+    },
+    {
+     "n": "Agave Lemonade",
+     "v": [
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 210,
+       "p": 0,
+       "c": 52,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz (887 mL)",
+       "k": 320,
+       "p": 0,
+       "c": 78,
+       "f": 0,
+       "na": 20
+      }
+     ]
+    },
+    {
+     "n": "Sweet Iced Tea",
+     "v": [
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 170,
+       "p": 0,
+       "c": 45,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz (887 mL)",
+       "k": 260,
+       "p": 0,
+       "c": 68,
+       "f": 0,
+       "na": 25
+      }
+     ]
+    },
+    {
+     "n": "Unsweetened Iced Tea",
+     "v": [
+      {
+       "s": "20 fl oz",
+       "serv": "20 fl oz (591 mL)",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 20
+      },
+      {
+       "s": "30 fl oz",
+       "serv": "30 fl oz (887 mL)",
+       "k": 10,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 25
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2741 @@
+{
+ "id": "qdoba",
+ "name": "Qdoba",
+ "source": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf",
+ "sources": [
+  "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf",
+  "https://www.qdoba.com/nutrition-allergens"
+ ],
+ "asOf": "2026-11",
+ "asOfNote": "PDF titled \"Nutrition Facts 2026\", file name Nutrition_11.3.26 (3 Nov 2026), PDF created 10 Nov 2026",
+ "evidence": "downloaded",
+ "groups": [
+  {
+   "name": "Signature Eats",
+   "items": [
+    {
+     "n": "Chicken Queso Bowl",
+     "serv": "468 g",
+     "k": 750,
+     "p": 43,
+     "c": 74,
+     "f": 33,
+     "na": 1820
+    },
+    {
+     "n": "Chicken Queso Burrito",
+     "serv": "569 g",
+     "k": 1050,
+     "p": 51,
+     "c": 126,
+     "f": 40,
+     "na": 2580
+    },
+    {
+     "n": "Citrus Lime Chicken Salad",
+     "serv": "421 g",
+     "k": 520,
+     "p": 31,
+     "c": 46,
+     "f": 26,
+     "na": 1210
+    },
+    {
+     "n": "Double Protein Bowl, Chicken",
+     "serv": "546 g",
+     "k": 690,
+     "p": 51,
+     "c": 42,
+     "f": 38,
+     "na": 1930
+    },
+    {
+     "n": "Double Protein Bowl, Steak",
+     "serv": "553 g",
+     "k": 1030,
+     "p": 52,
+     "c": 47,
+     "f": 71,
+     "na": 2250
+    },
+    {
+     "n": "Fajita Vegan Bowl",
+     "serv": "482 g",
+     "k": 510,
+     "p": 16,
+     "c": 79,
+     "f": 16,
+     "na": 1380
+    },
+    {
+     "n": "Impossible Taco Salad (select locations)",
+     "serv": "400 g",
+     "k": 510,
+     "p": 31,
+     "c": 46,
+     "f": 23,
+     "na": 1200
+    },
+    {
+     "n": "Keto Bowl, Chicken",
+     "serv": "340 g",
+     "k": 410,
+     "p": 29,
+     "c": 12,
+     "f": 29,
+     "na": 1120
+    },
+    {
+     "n": "Keto Bowl, Steak",
+     "serv": "340 g",
+     "k": 580,
+     "p": 30,
+     "c": 15,
+     "f": 45,
+     "na": 1280
+    },
+    {
+     "n": "Keto Bowl, Brisket Birria",
+     "serv": "340 g",
+     "k": 360,
+     "p": 24,
+     "c": 14,
+     "f": 24,
+     "na": 1140
+    },
+    {
+     "n": "Quesabirria Burrito",
+     "serv": "569 g",
+     "k": 980,
+     "p": 46,
+     "c": 124,
+     "f": 35,
+     "na": 2630
+    },
+    {
+     "n": "Quesabirria Quesadilla",
+     "serv": "456 g",
+     "k": 1080,
+     "p": 55,
+     "c": 67,
+     "f": 67,
+     "na": 2440
+    },
+    {
+     "n": "Southwest Steak Burrito",
+     "serv": "498 g",
+     "k": 1220,
+     "p": 43,
+     "c": 134,
+     "f": 58,
+     "na": 2480
+    },
+    {
+     "n": "Street Style Chicken Tacos (3), Flour",
+     "serv": "311 g",
+     "k": 550,
+     "p": 29,
+     "c": 48,
+     "f": 28,
+     "na": 1720
+    },
+    {
+     "n": "Street Style Pork Carnitas Tacos (3), Flour",
+     "serv": "238 g",
+     "k": 360,
+     "p": 22,
+     "c": 40,
+     "f": 13,
+     "na": 1510
+    }
+   ]
+  },
+  {
+   "name": "Chips & Dips",
+   "items": [
+    {
+     "n": "Tortilla Chips",
+     "serv": "4 oz",
+     "k": 560,
+     "p": 7,
+     "c": 75,
+     "f": 26,
+     "na": 220
+    },
+    {
+     "n": "Hand Crafted Guacamole",
+     "v": [
+      {
+       "s": "2 oz",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 1,
+       "c": 5,
+       "f": 8,
+       "na": 190
+      },
+      {
+       "s": "4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 2,
+       "c": 9,
+       "f": 15,
+       "na": 380
+      }
+     ]
+    },
+    {
+     "n": "Three Cheese Queso",
+     "v": [
+      {
+       "s": "2 oz",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 3,
+       "c": 3,
+       "f": 8,
+       "na": 340
+      },
+      {
+       "s": "4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 6,
+       "c": 5,
+       "f": 17,
+       "na": 670
+      }
+     ]
+    },
+    {
+     "n": "Queso Diablo",
+     "v": [
+      {
+       "s": "2 oz",
+       "serv": "2 oz",
+       "k": 90,
+       "p": 2,
+       "c": 3,
+       "f": 7,
+       "na": 320
+      },
+      {
+       "s": "4 oz",
+       "serv": "4 oz",
+       "k": 180,
+       "p": 5,
+       "c": 6,
+       "f": 15,
+       "na": 650
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tortillas & Shells",
+   "items": [
+    {
+     "n": "Flour Tortilla, 12.5 inch",
+     "serv": "102 g",
+     "k": 300,
+     "p": 8,
+     "c": 52,
+     "f": 7,
+     "na": 760
+    },
+    {
+     "n": "Flour Tortilla, 10 inch",
+     "serv": "71 g",
+     "k": 210,
+     "p": 6,
+     "c": 36,
+     "f": 5,
+     "na": 490
+    },
+    {
+     "n": "Flour Tortilla, 5.5 inch (taco)",
+     "serv": "24 g",
+     "k": 70,
+     "p": 2,
+     "c": 12,
+     "f": 1.5,
+     "na": 170
+    },
+    {
+     "n": "Crispy Taco Shell",
+     "serv": "13 g",
+     "k": 60,
+     "p": 1,
+     "c": 8,
+     "f": 2.5,
+     "na": 0
+    },
+    {
+     "n": "Crunchy Tortilla Shell",
+     "serv": "73 g",
+     "k": 390,
+     "p": 7,
+     "c": 41,
+     "f": 22,
+     "na": 150
+    }
+   ]
+  },
+  {
+   "name": "Rice & Beans",
+   "items": [
+    {
+     "n": "Cilantro Lime Rice",
+     "serv": "4 oz",
+     "k": 190,
+     "p": 3,
+     "c": 38,
+     "f": 2.5,
+     "na": 390
+    },
+    {
+     "n": "Seasoned Brown Rice",
+     "serv": "4 oz",
+     "k": 170,
+     "p": 4,
+     "c": 36,
+     "f": 1.5,
+     "na": 250
+    },
+    {
+     "n": "Black Beans",
+     "serv": "4 oz",
+     "k": 140,
+     "p": 9,
+     "c": 24,
+     "f": 1,
+     "na": 330
+    },
+    {
+     "n": "Pinto Beans",
+     "serv": "4 oz",
+     "k": 130,
+     "p": 8,
+     "c": 23,
+     "f": 1,
+     "na": 350
+    }
+   ]
+  },
+  {
+   "name": "Proteins",
+   "items": [
+    {
+     "n": "Grilled Adobo Chicken",
+     "serv": "3.5 oz",
+     "k": 190,
+     "p": 19,
+     "c": 2,
+     "f": 12,
+     "na": 440
+    },
+    {
+     "n": "Grilled Steak",
+     "serv": "3.5 oz",
+     "k": 360,
+     "p": 20,
+     "c": 5,
+     "f": 28,
+     "na": 600
+    },
+    {
+     "n": "Ground Beef",
+     "serv": "3.5 oz",
+     "k": 180,
+     "p": 16,
+     "c": 3,
+     "f": 10,
+     "na": 630
+    },
+    {
+     "n": "Pork Carnitas",
+     "serv": "3.5 oz",
+     "k": 100,
+     "p": 14,
+     "c": 1,
+     "f": 4.5,
+     "na": 570
+    },
+    {
+     "n": "Brisket Birria",
+     "serv": "3.5 oz",
+     "k": 140,
+     "p": 15,
+     "c": 3,
+     "f": 7,
+     "na": 450
+    },
+    {
+     "n": "Plant-Based Impossible (select locations)",
+     "serv": "3.1 oz",
+     "k": 170,
+     "p": 13,
+     "c": 8,
+     "f": 9,
+     "na": 350
+    }
+   ]
+  },
+  {
+   "name": "Salsas",
+   "items": [
+    {
+     "n": "Pico de Gallo",
+     "serv": "1 oz",
+     "k": 5,
+     "p": 0,
+     "c": 1,
+     "f": 0,
+     "na": 70
+    },
+    {
+     "n": "Chile Corn Salsa",
+     "serv": "1 oz",
+     "k": 25,
+     "p": 1,
+     "c": 5,
+     "f": 0,
+     "na": 75
+    },
+    {
+     "n": "Salsa Verde",
+     "serv": "1 oz",
+     "k": 5,
+     "p": 0,
+     "c": 1,
+     "f": 0,
+     "na": 240
+    },
+    {
+     "n": "Salsa Roja",
+     "serv": "1 oz",
+     "k": 5,
+     "p": 0,
+     "c": 2,
+     "f": 0,
+     "na": 110
+    },
+    {
+     "n": "Roasted Tomato Salsa",
+     "serv": "1 oz",
+     "k": 5,
+     "p": 0,
+     "c": 1,
+     "f": 0,
+     "na": 210
+    },
+    {
+     "n": "Habanero Salsa",
+     "serv": "1 oz",
+     "k": 5,
+     "p": 0,
+     "c": 2,
+     "f": 0,
+     "na": 110
+    }
+   ]
+  },
+  {
+   "name": "Toppings & Dressings",
+   "items": [
+    {
+     "n": "Shredded Cheese",
+     "serv": "1 oz",
+     "k": 110,
+     "p": 7,
+     "c": 1,
+     "f": 9,
+     "na": 180
+    },
+    {
+     "n": "Sour Cream",
+     "serv": "1 oz",
+     "k": 50,
+     "p": 1,
+     "c": 3,
+     "f": 5,
+     "na": 10
+    },
+    {
+     "n": "Fajita Veggies",
+     "serv": "2 oz",
+     "k": 40,
+     "p": 1,
+     "c": 3,
+     "f": 3,
+     "na": 115
+    },
+    {
+     "n": "Cotija Cheese",
+     "serv": "0.25 oz",
+     "k": 25,
+     "p": 1,
+     "c": 0,
+     "f": 2,
+     "na": 95
+    },
+    {
+     "n": "Pickled Jalapenos",
+     "serv": "1 oz",
+     "k": 15,
+     "p": 0,
+     "c": 3,
+     "f": 0,
+     "na": 90
+    },
+    {
+     "n": "Pickled Red Onion",
+     "serv": "0.8 oz",
+     "k": 10,
+     "p": 0,
+     "c": 3,
+     "f": 0,
+     "na": 75
+    },
+    {
+     "n": "Tortilla Strips",
+     "serv": "0.5 oz",
+     "k": 70,
+     "p": 1,
+     "c": 8,
+     "f": 4.5,
+     "na": 35
+    },
+    {
+     "n": "Chile Crema",
+     "serv": "1 oz",
+     "k": 130,
+     "p": 0,
+     "c": 1,
+     "f": 14,
+     "na": 290
+    },
+    {
+     "n": "Citrus Vinaigrette",
+     "serv": "1.5 oz",
+     "k": 100,
+     "p": 0,
+     "c": 7,
+     "f": 8,
+     "na": 330
+    },
+    {
+     "n": "Picante Ranch Dressing",
+     "serv": "1.5 oz",
+     "k": 90,
+     "p": 1,
+     "c": 3,
+     "f": 10,
+     "na": 210
+    }
+   ]
+  },
+  {
+   "name": "Breakfast (select locations)",
+   "items": [
+    {
+     "n": "Eggs",
+     "serv": "6 oz",
+     "k": 230,
+     "p": 19,
+     "c": 2,
+     "f": 16,
+     "na": 440
+    },
+    {
+     "n": "Seasoned Potatoes",
+     "serv": "2 oz",
+     "k": 100,
+     "p": 1,
+     "c": 12,
+     "f": 0,
+     "na": 240
+    },
+    {
+     "n": "Bacon",
+     "v": [
+      {
+       "s": "1 oz",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 9,
+       "c": 1,
+       "f": 8,
+       "na": 430
+      },
+      {
+       "s": "2 oz",
+       "serv": "2 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 17,
+       "na": 860
+      }
+     ]
+    },
+    {
+     "n": "Chorizo",
+     "v": [
+      {
+       "s": "1.5 oz",
+       "serv": "1.5 oz",
+       "k": 130,
+       "p": 7,
+       "c": 2,
+       "f": 10,
+       "na": 410
+      },
+      {
+       "s": "3 oz",
+       "serv": "3 oz",
+       "k": 260,
+       "p": 14,
+       "c": 5,
+       "f": 20,
+       "na": 820
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kid's Menu",
+   "items": [
+    {
+     "n": "Kid's Grilled Chicken",
+     "serv": "1.75 oz",
+     "k": 90,
+     "p": 10,
+     "c": 1,
+     "f": 6,
+     "na": 220
+    },
+    {
+     "n": "Kid's Grilled Steak",
+     "serv": "1.75 oz",
+     "k": 180,
+     "p": 10,
+     "c": 2,
+     "f": 14,
+     "na": 300
+    },
+    {
+     "n": "Kid's Tortilla Chips",
+     "serv": "2 oz",
+     "k": 280,
+     "p": 3,
+     "c": 37,
+     "f": 13,
+     "na": 110
+    },
+    {
+     "n": "Kid's Side of Black Beans with Cheese",
+     "serv": "77 g",
+     "k": 150,
+     "p": 9,
+     "c": 13,
+     "f": 7,
+     "na": 290
+    },
+    {
+     "n": "Apple Sauce, Natural",
+     "serv": "111 g",
+     "k": 50,
+     "p": 0,
+     "c": 13,
+     "f": 0,
+     "na": 0
+    }
+   ]
+  },
+  {
+   "name": "Desserts",
+   "items": [
+    {
+     "n": "Double Chocolate Brownie",
+     "serv": "91 g",
+     "k": 390,
+     "p": 6,
+     "c": 49,
+     "f": 19,
+     "na": 150
+    },
+    {
+     "n": "Chocolate Chunk Cookie",
+     "serv": "57 g",
+     "k": 250,
+     "p": 3,
+     "c": 34,
+     "f": 11,
+     "na": 180
+    }
+   ]
+  },
+  {
+   "name": "Drinks",
+   "items": [
+    {
+     "n": "Coca-Cola",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "20 fl oz",
+       "k": 240,
+       "p": 0,
+       "c": 67,
+       "f": 0,
+       "na": 80
+      },
+      {
+       "s": "Large",
+       "serv": "30 fl oz",
+       "k": 360,
+       "p": 0,
+       "c": 100,
+       "f": 0,
+       "na": 120
+      }
+     ]
+    },
+    {
+     "n": "Diet Coke",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "20 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 65
+      },
+      {
+       "s": "Large",
+       "serv": "30 fl oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 100
+      }
+     ]
+    },
+    {
+     "n": "Sprite",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "20 fl oz",
+       "k": 260,
+       "p": 0,
+       "c": 67,
+       "f": 0,
+       "na": 60
+      },
+      {
+       "s": "Large",
+       "serv": "30 fl oz",
+       "k": 400,
+       "p": 0,
+       "c": 101,
+       "f": 0,
+       "na": 90
+      }
+     ]
+    },
+    {
+     "n": "Gold Peak Classic Blend Tea",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "20 fl oz",
+       "k": 10,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 25
+      },
+      {
+       "s": "Large",
+       "serv": "30 fl oz",
+       "k": 15,
+       "p": 0,
+       "c": 4,
+       "f": 0,
+       "na": 40
+      }
+     ]
+    },
+    {
+     "n": "Gold Peak Classic Sweet Tea",
+     "v": [
+      {
+       "s": "Regular",
+       "serv": "20 fl oz",
+       "k": 160,
+       "p": 0,
+       "c": 41,
+       "f": 0,
+       "na": 15
+      },
+      {
+       "s": "Large",
+       "serv": "30 fl oz",
+       "k": 230,
+       "p": 0,
+       "c": 61,
+       "f": 0,
+       "na": 25
+      }
+     ]
+    },
+    {
+     "n": "Milk, White Lowfat 1%",
+     "serv": "8 fl oz",
+     "k": 100,
+     "p": 8,
+     "c": 12,
+     "f": 2.5,
+     "na": 105
+    },
+    {
+     "n": "Milk, Chocolate Lowfat 1%",
+     "serv": "8 fl oz",
+     "k": 160,
+     "p": 9,
+     "c": 25,
+     "f": 2.5,
+     "na": 160
+    },
+    {
+     "n": "Minute Maid Kid's Apple Juice Box",
+     "serv": "6 fl oz",
+     "k": 80,
+     "p": 0,
+     "c": 21,
+     "f": 0,
+     "na": 15
+    }
+   ]
+  }
+ ],
+ "build": [
+  {
+   "name": "Burrito bowl",
+   "steps": [
+    {
+     "name": "Rice",
+     "max": 1,
+     "items": [
+      {
+       "n": "Cilantro Lime Rice",
+       "serv": "4 oz",
+       "k": 190,
+       "p": 3,
+       "c": 38,
+       "f": 2.5,
+       "na": 390
+      },
+      {
+       "n": "Seasoned Brown Rice",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 4,
+       "c": 36,
+       "f": 1.5,
+       "na": 250
+      }
+     ]
+    },
+    {
+     "name": "Beans",
+     "max": 1,
+     "items": [
+      {
+       "n": "Black Beans",
+       "serv": "4 oz",
+       "k": 140,
+       "p": 9,
+       "c": 24,
+       "f": 1,
+       "na": 330
+      },
+      {
+       "n": "Pinto Beans",
+       "serv": "4 oz",
+       "k": 130,
+       "p": 8,
+       "c": 23,
+       "f": 1,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "name": "Protein",
+     "max": 0,
+     "items": [
+      {
+       "n": "Grilled Adobo Chicken",
+       "serv": "3.5 oz",
+       "k": 190,
+       "p": 19,
+       "c": 2,
+       "f": 12,
+       "na": 440
+      },
+      {
+       "n": "Grilled Steak",
+       "serv": "3.5 oz",
+       "k": 360,
+       "p": 20,
+       "c": 5,
+       "f": 28,
+       "na": 600
+      },
+      {
+       "n": "Ground Beef",
+       "serv": "3.5 oz",
+       "k": 180,
+       "p": 16,
+       "c": 3,
+       "f": 10,
+       "na": 630
+      },
+      {
+       "n": "Pork Carnitas",
+       "serv": "3.5 oz",
+       "k": 100,
+       "p": 14,
+       "c": 1,
+       "f": 4.5,
+       "na": 570
+      },
+      {
+       "n": "Brisket Birria",
+       "serv": "3.5 oz",
+       "k": 140,
+       "p": 15,
+       "c": 3,
+       "f": 7,
+       "na": 450
+      },
+      {
+       "n": "Plant-Based Impossible (select locations)",
+       "serv": "3.1 oz",
+       "k": 170,
+       "p": 13,
+       "c": 8,
+       "f": 9,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "name": "Queso",
+     "max": 0,
+     "items": [
+      {
+       "n": "Three Cheese Queso",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 3,
+       "c": 3,
+       "f": 8,
+       "na": 340
+      },
+      {
+       "n": "Queso Diablo",
+       "serv": "2 oz",
+       "k": 90,
+       "p": 2,
+       "c": 3,
+       "f": 7,
+       "na": 320
+      }
+     ]
+    },
+    {
+     "name": "Salsas",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pico de Gallo",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "n": "Chile Corn Salsa",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 1,
+       "c": 5,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "n": "Salsa Verde",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 240
+      },
+      {
+       "n": "Salsa Roja",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 110
+      },
+      {
+       "n": "Roasted Tomato Salsa",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 210
+      },
+      {
+       "n": "Habanero Salsa",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 110
+      }
+     ]
+    },
+    {
+     "name": "Toppings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Hand Crafted Guacamole",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 1,
+       "c": 5,
+       "f": 8,
+       "na": 190
+      },
+      {
+       "n": "Shredded Cheese",
+       "serv": "1 oz",
+       "k": 110,
+       "p": 7,
+       "c": 1,
+       "f": 9,
+       "na": 180
+      },
+      {
+       "n": "Sour Cream",
+       "serv": "1 oz",
+       "k": 50,
+       "p": 1,
+       "c": 3,
+       "f": 5,
+       "na": 10
+      },
+      {
+       "n": "Fajita Veggies",
+       "serv": "2 oz",
+       "k": 40,
+       "p": 1,
+       "c": 3,
+       "f": 3,
+       "na": 115
+      },
+      {
+       "n": "Romaine Lettuce",
+       "serv": "0.25 oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Cotija Cheese",
+       "serv": "0.25 oz",
+       "k": 25,
+       "p": 1,
+       "c": 0,
+       "f": 2,
+       "na": 95
+      },
+      {
+       "n": "Pickled Jalapenos",
+       "serv": "1 oz",
+       "k": 15,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "n": "Pickled Red Onion",
+       "serv": "0.8 oz",
+       "k": 10,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "n": "Chopped Cilantro",
+       "serv": "0.12 oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Tortilla Strips",
+       "serv": "0.5 oz",
+       "k": 70,
+       "p": 1,
+       "c": 8,
+       "f": 4.5,
+       "na": 35
+      },
+      {
+       "n": "Chile Crema",
+       "serv": "1 oz",
+       "k": 130,
+       "p": 0,
+       "c": 1,
+       "f": 14,
+       "na": 290
+      }
+     ]
+    },
+    {
+     "name": "Dressings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Citrus Vinaigrette",
+       "serv": "1.5 oz",
+       "k": 100,
+       "p": 0,
+       "c": 7,
+       "f": 8,
+       "na": 330
+      },
+      {
+       "n": "Picante Ranch Dressing",
+       "serv": "1.5 oz",
+       "k": 90,
+       "p": 1,
+       "c": 3,
+       "f": 10,
+       "na": 210
+      }
+     ]
+    },
+    {
+     "name": "Breakfast items (select locations)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Eggs",
+       "serv": "6 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 16,
+       "na": 440
+      },
+      {
+       "n": "Seasoned Potatoes",
+       "serv": "2 oz",
+       "k": 100,
+       "p": 1,
+       "c": 12,
+       "f": 0,
+       "na": 240
+      },
+      {
+       "n": "Bacon, 1 oz",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 9,
+       "c": 1,
+       "f": 8,
+       "na": 430
+      },
+      {
+       "n": "Bacon, 2 oz",
+       "serv": "2 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 17,
+       "na": 860
+      },
+      {
+       "n": "Chorizo, 1.5 oz",
+       "serv": "1.5 oz",
+       "k": 130,
+       "p": 7,
+       "c": 2,
+       "f": 10,
+       "na": 410
+      },
+      {
+       "n": "Chorizo, 3 oz",
+       "serv": "3 oz",
+       "k": 260,
+       "p": 14,
+       "c": 5,
+       "f": 20,
+       "na": 820
+      }
+     ]
+    },
+    {
+     "name": "Sides",
+     "max": 0,
+     "items": [
+      {
+       "n": "Tortilla Chips",
+       "serv": "4 oz",
+       "k": 560,
+       "p": 7,
+       "c": 75,
+       "f": 26,
+       "na": 220
+      },
+      {
+       "n": "Hand Crafted Guacamole, 4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 2,
+       "c": 9,
+       "f": 15,
+       "na": 380
+      },
+      {
+       "n": "Three Cheese Queso, 4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 6,
+       "c": 5,
+       "f": 17,
+       "na": 670
+      },
+      {
+       "n": "Queso Diablo, 4 oz",
+       "serv": "4 oz",
+       "k": 180,
+       "p": 5,
+       "c": 6,
+       "f": 15,
+       "na": 650
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Burrito",
+   "steps": [
+    {
+     "name": "Tortilla",
+     "max": 1,
+     "items": [
+      {
+       "n": "Flour Tortilla, 12.5 inch",
+       "serv": "102 g",
+       "k": 300,
+       "p": 8,
+       "c": 52,
+       "f": 7,
+       "na": 760
+      },
+      {
+       "n": "Flour Tortilla, 10 inch",
+       "serv": "71 g",
+       "k": 210,
+       "p": 6,
+       "c": 36,
+       "f": 5,
+       "na": 490
+      }
+     ]
+    },
+    {
+     "name": "Rice",
+     "max": 1,
+     "items": [
+      {
+       "n": "Cilantro Lime Rice",
+       "serv": "4 oz",
+       "k": 190,
+       "p": 3,
+       "c": 38,
+       "f": 2.5,
+       "na": 390
+      },
+      {
+       "n": "Seasoned Brown Rice",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 4,
+       "c": 36,
+       "f": 1.5,
+       "na": 250
+      }
+     ]
+    },
+    {
+     "name": "Beans",
+     "max": 1,
+     "items": [
+      {
+       "n": "Black Beans",
+       "serv": "4 oz",
+       "k": 140,
+       "p": 9,
+       "c": 24,
+       "f": 1,
+       "na": 330
+      },
+      {
+       "n": "Pinto Beans",
+       "serv": "4 oz",
+       "k": 130,
+       "p": 8,
+       "c": 23,
+       "f": 1,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "name": "Protein",
+     "max": 0,
+     "items": [
+      {
+       "n": "Grilled Adobo Chicken",
+       "serv": "3.5 oz",
+       "k": 190,
+       "p": 19,
+       "c": 2,
+       "f": 12,
+       "na": 440
+      },
+      {
+       "n": "Grilled Steak",
+       "serv": "3.5 oz",
+       "k": 360,
+       "p": 20,
+       "c": 5,
+       "f": 28,
+       "na": 600
+      },
+      {
+       "n": "Ground Beef",
+       "serv": "3.5 oz",
+       "k": 180,
+       "p": 16,
+       "c": 3,
+       "f": 10,
+       "na": 630
+      },
+      {
+       "n": "Pork Carnitas",
+       "serv": "3.5 oz",
+       "k": 100,
+       "p": 14,
+       "c": 1,
+       "f": 4.5,
+       "na": 570
+      },
+      {
+       "n": "Brisket Birria",
+       "serv": "3.5 oz",
+       "k": 140,
+       "p": 15,
+       "c": 3,
+       "f": 7,
+       "na": 450
+      },
+      {
+       "n": "Plant-Based Impossible (select locations)",
+       "serv": "3.1 oz",
+       "k": 170,
+       "p": 13,
+       "c": 8,
+       "f": 9,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "name": "Queso",
+     "max": 0,
+     "items": [
+      {
+       "n": "Three Cheese Queso",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 3,
+       "c": 3,
+       "f": 8,
+       "na": 340
+      },
+      {
+       "n": "Queso Diablo",
+       "serv": "2 oz",
+       "k": 90,
+       "p": 2,
+       "c": 3,
+       "f": 7,
+       "na": 320
+      }
+     ]
+    },
+    {
+     "name": "Salsas",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pico de Gallo",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "n": "Chile Corn Salsa",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 1,
+       "c": 5,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "n": "Salsa Verde",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 240
+      },
+      {
+       "n": "Salsa Roja",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 110
+      },
+      {
+       "n": "Roasted Tomato Salsa",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 210
+      },
+      {
+       "n": "Habanero Salsa",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 110
+      }
+     ]
+    },
+    {
+     "name": "Toppings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Hand Crafted Guacamole",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 1,
+       "c": 5,
+       "f": 8,
+       "na": 190
+      },
+      {
+       "n": "Shredded Cheese",
+       "serv": "1 oz",
+       "k": 110,
+       "p": 7,
+       "c": 1,
+       "f": 9,
+       "na": 180
+      },
+      {
+       "n": "Sour Cream",
+       "serv": "1 oz",
+       "k": 50,
+       "p": 1,
+       "c": 3,
+       "f": 5,
+       "na": 10
+      },
+      {
+       "n": "Fajita Veggies",
+       "serv": "2 oz",
+       "k": 40,
+       "p": 1,
+       "c": 3,
+       "f": 3,
+       "na": 115
+      },
+      {
+       "n": "Romaine Lettuce",
+       "serv": "0.25 oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Cotija Cheese",
+       "serv": "0.25 oz",
+       "k": 25,
+       "p": 1,
+       "c": 0,
+       "f": 2,
+       "na": 95
+      },
+      {
+       "n": "Pickled Jalapenos",
+       "serv": "1 oz",
+       "k": 15,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "n": "Pickled Red Onion",
+       "serv": "0.8 oz",
+       "k": 10,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "n": "Chopped Cilantro",
+       "serv": "0.12 oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Tortilla Strips",
+       "serv": "0.5 oz",
+       "k": 70,
+       "p": 1,
+       "c": 8,
+       "f": 4.5,
+       "na": 35
+      },
+      {
+       "n": "Chile Crema",
+       "serv": "1 oz",
+       "k": 130,
+       "p": 0,
+       "c": 1,
+       "f": 14,
+       "na": 290
+      }
+     ]
+    },
+    {
+     "name": "Dressings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Citrus Vinaigrette",
+       "serv": "1.5 oz",
+       "k": 100,
+       "p": 0,
+       "c": 7,
+       "f": 8,
+       "na": 330
+      },
+      {
+       "n": "Picante Ranch Dressing",
+       "serv": "1.5 oz",
+       "k": 90,
+       "p": 1,
+       "c": 3,
+       "f": 10,
+       "na": 210
+      }
+     ]
+    },
+    {
+     "name": "Breakfast items (select locations)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Eggs",
+       "serv": "6 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 16,
+       "na": 440
+      },
+      {
+       "n": "Seasoned Potatoes",
+       "serv": "2 oz",
+       "k": 100,
+       "p": 1,
+       "c": 12,
+       "f": 0,
+       "na": 240
+      },
+      {
+       "n": "Bacon, 1 oz",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 9,
+       "c": 1,
+       "f": 8,
+       "na": 430
+      },
+      {
+       "n": "Bacon, 2 oz",
+       "serv": "2 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 17,
+       "na": 860
+      },
+      {
+       "n": "Chorizo, 1.5 oz",
+       "serv": "1.5 oz",
+       "k": 130,
+       "p": 7,
+       "c": 2,
+       "f": 10,
+       "na": 410
+      },
+      {
+       "n": "Chorizo, 3 oz",
+       "serv": "3 oz",
+       "k": 260,
+       "p": 14,
+       "c": 5,
+       "f": 20,
+       "na": 820
+      }
+     ]
+    },
+    {
+     "name": "Sides",
+     "max": 0,
+     "items": [
+      {
+       "n": "Tortilla Chips",
+       "serv": "4 oz",
+       "k": 560,
+       "p": 7,
+       "c": 75,
+       "f": 26,
+       "na": 220
+      },
+      {
+       "n": "Hand Crafted Guacamole, 4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 2,
+       "c": 9,
+       "f": 15,
+       "na": 380
+      },
+      {
+       "n": "Three Cheese Queso, 4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 6,
+       "c": 5,
+       "f": 17,
+       "na": 670
+      },
+      {
+       "n": "Queso Diablo, 4 oz",
+       "serv": "4 oz",
+       "k": 180,
+       "p": 5,
+       "c": 6,
+       "f": 15,
+       "na": 650
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Salad",
+   "steps": [
+    {
+     "name": "Base",
+     "max": 0,
+     "items": [
+      {
+       "n": "Romaine Lettuce for Salad",
+       "serv": "3.5 oz",
+       "k": 15,
+       "p": 1,
+       "c": 3,
+       "f": 0,
+       "na": 10
+      },
+      {
+       "n": "Crunchy Tortilla Shell",
+       "serv": "73 g",
+       "k": 390,
+       "p": 7,
+       "c": 41,
+       "f": 22,
+       "na": 150
+      }
+     ]
+    },
+    {
+     "name": "Rice",
+     "max": 1,
+     "items": [
+      {
+       "n": "Cilantro Lime Rice",
+       "serv": "4 oz",
+       "k": 190,
+       "p": 3,
+       "c": 38,
+       "f": 2.5,
+       "na": 390
+      },
+      {
+       "n": "Seasoned Brown Rice",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 4,
+       "c": 36,
+       "f": 1.5,
+       "na": 250
+      }
+     ]
+    },
+    {
+     "name": "Beans",
+     "max": 1,
+     "items": [
+      {
+       "n": "Black Beans",
+       "serv": "4 oz",
+       "k": 140,
+       "p": 9,
+       "c": 24,
+       "f": 1,
+       "na": 330
+      },
+      {
+       "n": "Pinto Beans",
+       "serv": "4 oz",
+       "k": 130,
+       "p": 8,
+       "c": 23,
+       "f": 1,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "name": "Protein",
+     "max": 0,
+     "items": [
+      {
+       "n": "Grilled Adobo Chicken",
+       "serv": "3.5 oz",
+       "k": 190,
+       "p": 19,
+       "c": 2,
+       "f": 12,
+       "na": 440
+      },
+      {
+       "n": "Grilled Steak",
+       "serv": "3.5 oz",
+       "k": 360,
+       "p": 20,
+       "c": 5,
+       "f": 28,
+       "na": 600
+      },
+      {
+       "n": "Ground Beef",
+       "serv": "3.5 oz",
+       "k": 180,
+       "p": 16,
+       "c": 3,
+       "f": 10,
+       "na": 630
+      },
+      {
+       "n": "Pork Carnitas",
+       "serv": "3.5 oz",
+       "k": 100,
+       "p": 14,
+       "c": 1,
+       "f": 4.5,
+       "na": 570
+      },
+      {
+       "n": "Brisket Birria",
+       "serv": "3.5 oz",
+       "k": 140,
+       "p": 15,
+       "c": 3,
+       "f": 7,
+       "na": 450
+      },
+      {
+       "n": "Plant-Based Impossible (select locations)",
+       "serv": "3.1 oz",
+       "k": 170,
+       "p": 13,
+       "c": 8,
+       "f": 9,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "name": "Queso",
+     "max": 0,
+     "items": [
+      {
+       "n": "Three Cheese Queso",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 3,
+       "c": 3,
+       "f": 8,
+       "na": 340
+      },
+      {
+       "n": "Queso Diablo",
+       "serv": "2 oz",
+       "k": 90,
+       "p": 2,
+       "c": 3,
+       "f": 7,
+       "na": 320
+      }
+     ]
+    },
+    {
+     "name": "Salsas",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pico de Gallo",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "n": "Chile Corn Salsa",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 1,
+       "c": 5,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "n": "Salsa Verde",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 240
+      },
+      {
+       "n": "Salsa Roja",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 110
+      },
+      {
+       "n": "Roasted Tomato Salsa",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 210
+      },
+      {
+       "n": "Habanero Salsa",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 110
+      }
+     ]
+    },
+    {
+     "name": "Toppings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Hand Crafted Guacamole",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 1,
+       "c": 5,
+       "f": 8,
+       "na": 190
+      },
+      {
+       "n": "Shredded Cheese",
+       "serv": "1 oz",
+       "k": 110,
+       "p": 7,
+       "c": 1,
+       "f": 9,
+       "na": 180
+      },
+      {
+       "n": "Sour Cream",
+       "serv": "1 oz",
+       "k": 50,
+       "p": 1,
+       "c": 3,
+       "f": 5,
+       "na": 10
+      },
+      {
+       "n": "Fajita Veggies",
+       "serv": "2 oz",
+       "k": 40,
+       "p": 1,
+       "c": 3,
+       "f": 3,
+       "na": 115
+      },
+      {
+       "n": "Romaine Lettuce",
+       "serv": "0.25 oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Cotija Cheese",
+       "serv": "0.25 oz",
+       "k": 25,
+       "p": 1,
+       "c": 0,
+       "f": 2,
+       "na": 95
+      },
+      {
+       "n": "Pickled Jalapenos",
+       "serv": "1 oz",
+       "k": 15,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "n": "Pickled Red Onion",
+       "serv": "0.8 oz",
+       "k": 10,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "n": "Chopped Cilantro",
+       "serv": "0.12 oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Tortilla Strips",
+       "serv": "0.5 oz",
+       "k": 70,
+       "p": 1,
+       "c": 8,
+       "f": 4.5,
+       "na": 35
+      },
+      {
+       "n": "Chile Crema",
+       "serv": "1 oz",
+       "k": 130,
+       "p": 0,
+       "c": 1,
+       "f": 14,
+       "na": 290
+      }
+     ]
+    },
+    {
+     "name": "Dressings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Citrus Vinaigrette",
+       "serv": "1.5 oz",
+       "k": 100,
+       "p": 0,
+       "c": 7,
+       "f": 8,
+       "na": 330
+      },
+      {
+       "n": "Picante Ranch Dressing",
+       "serv": "1.5 oz",
+       "k": 90,
+       "p": 1,
+       "c": 3,
+       "f": 10,
+       "na": 210
+      }
+     ]
+    },
+    {
+     "name": "Breakfast items (select locations)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Eggs",
+       "serv": "6 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 16,
+       "na": 440
+      },
+      {
+       "n": "Seasoned Potatoes",
+       "serv": "2 oz",
+       "k": 100,
+       "p": 1,
+       "c": 12,
+       "f": 0,
+       "na": 240
+      },
+      {
+       "n": "Bacon, 1 oz",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 9,
+       "c": 1,
+       "f": 8,
+       "na": 430
+      },
+      {
+       "n": "Bacon, 2 oz",
+       "serv": "2 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 17,
+       "na": 860
+      },
+      {
+       "n": "Chorizo, 1.5 oz",
+       "serv": "1.5 oz",
+       "k": 130,
+       "p": 7,
+       "c": 2,
+       "f": 10,
+       "na": 410
+      },
+      {
+       "n": "Chorizo, 3 oz",
+       "serv": "3 oz",
+       "k": 260,
+       "p": 14,
+       "c": 5,
+       "f": 20,
+       "na": 820
+      }
+     ]
+    },
+    {
+     "name": "Sides",
+     "max": 0,
+     "items": [
+      {
+       "n": "Tortilla Chips",
+       "serv": "4 oz",
+       "k": 560,
+       "p": 7,
+       "c": 75,
+       "f": 26,
+       "na": 220
+      },
+      {
+       "n": "Hand Crafted Guacamole, 4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 2,
+       "c": 9,
+       "f": 15,
+       "na": 380
+      },
+      {
+       "n": "Three Cheese Queso, 4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 6,
+       "c": 5,
+       "f": 17,
+       "na": 670
+      },
+      {
+       "n": "Queso Diablo, 4 oz",
+       "serv": "4 oz",
+       "k": 180,
+       "p": 5,
+       "c": 6,
+       "f": 15,
+       "na": 650
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Nachos",
+   "steps": [
+    {
+     "name": "Chips",
+     "max": 1,
+     "items": [
+      {
+       "n": "Tortilla Chips",
+       "serv": "4 oz",
+       "k": 560,
+       "p": 7,
+       "c": 75,
+       "f": 26,
+       "na": 220
+      }
+     ]
+    },
+    {
+     "name": "Queso",
+     "max": 1,
+     "items": [
+      {
+       "n": "Three Cheese Queso, 4 oz",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 6,
+       "c": 5,
+       "f": 17,
+       "na": 670
+      },
+      {
+       "n": "Queso Diablo, 4 oz",
+       "serv": "4 oz",
+       "k": 180,
+       "p": 5,
+       "c": 6,
+       "f": 15,
+       "na": 650
+      }
+     ]
+    },
+    {
+     "name": "Rice",
+     "max": 1,
+     "items": [
+      {
+       "n": "Cilantro Lime Rice",
+       "serv": "4 oz",
+       "k": 190,
+       "p": 3,
+       "c": 38,
+       "f": 2.5,
+       "na": 390
+      },
+      {
+       "n": "Seasoned Brown Rice",
+       "serv": "4 oz",
+       "k": 170,
+       "p": 4,
+       "c": 36,
+       "f": 1.5,
+       "na": 250
+      }
+     ]
+    },
+    {
+     "name": "Beans",
+     "max": 1,
+     "items": [
+      {
+       "n": "Black Beans",
+       "serv": "4 oz",
+       "k": 140,
+       "p": 9,
+       "c": 24,
+       "f": 1,
+       "na": 330
+      },
+      {
+       "n": "Pinto Beans",
+       "serv": "4 oz",
+       "k": 130,
+       "p": 8,
+       "c": 23,
+       "f": 1,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "name": "Protein",
+     "max": 0,
+     "items": [
+      {
+       "n": "Grilled Adobo Chicken",
+       "serv": "3.5 oz",
+       "k": 190,
+       "p": 19,
+       "c": 2,
+       "f": 12,
+       "na": 440
+      },
+      {
+       "n": "Grilled Steak",
+       "serv": "3.5 oz",
+       "k": 360,
+       "p": 20,
+       "c": 5,
+       "f": 28,
+       "na": 600
+      },
+      {
+       "n": "Ground Beef",
+       "serv": "3.5 oz",
+       "k": 180,
+       "p": 16,
+       "c": 3,
+       "f": 10,
+       "na": 630
+      },
+      {
+       "n": "Pork Carnitas",
+       "serv": "3.5 oz",
+       "k": 100,
+       "p": 14,
+       "c": 1,
+       "f": 4.5,
+       "na": 570
+      },
+      {
+       "n": "Brisket Birria",
+       "serv": "3.5 oz",
+       "k": 140,
+       "p": 15,
+       "c": 3,
+       "f": 7,
+       "na": 450
+      },
+      {
+       "n": "Plant-Based Impossible (select locations)",
+       "serv": "3.1 oz",
+       "k": 170,
+       "p": 13,
+       "c": 8,
+       "f": 9,
+       "na": 350
+      }
+     ]
+    },
+    {
+     "name": "Salsas",
+     "max": 0,
+     "items": [
+      {
+       "n": "Pico de Gallo",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 70
+      },
+      {
+       "n": "Chile Corn Salsa",
+       "serv": "1 oz",
+       "k": 25,
+       "p": 1,
+       "c": 5,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "n": "Salsa Verde",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 240
+      },
+      {
+       "n": "Salsa Roja",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 110
+      },
+      {
+       "n": "Roasted Tomato Salsa",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 1,
+       "f": 0,
+       "na": 210
+      },
+      {
+       "n": "Habanero Salsa",
+       "serv": "1 oz",
+       "k": 5,
+       "p": 0,
+       "c": 2,
+       "f": 0,
+       "na": 110
+      }
+     ]
+    },
+    {
+     "name": "Toppings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Hand Crafted Guacamole",
+       "serv": "2 oz",
+       "k": 80,
+       "p": 1,
+       "c": 5,
+       "f": 8,
+       "na": 190
+      },
+      {
+       "n": "Shredded Cheese",
+       "serv": "1 oz",
+       "k": 110,
+       "p": 7,
+       "c": 1,
+       "f": 9,
+       "na": 180
+      },
+      {
+       "n": "Sour Cream",
+       "serv": "1 oz",
+       "k": 50,
+       "p": 1,
+       "c": 3,
+       "f": 5,
+       "na": 10
+      },
+      {
+       "n": "Fajita Veggies",
+       "serv": "2 oz",
+       "k": 40,
+       "p": 1,
+       "c": 3,
+       "f": 3,
+       "na": 115
+      },
+      {
+       "n": "Romaine Lettuce",
+       "serv": "0.25 oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Cotija Cheese",
+       "serv": "0.25 oz",
+       "k": 25,
+       "p": 1,
+       "c": 0,
+       "f": 2,
+       "na": 95
+      },
+      {
+       "n": "Pickled Jalapenos",
+       "serv": "1 oz",
+       "k": 15,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 90
+      },
+      {
+       "n": "Pickled Red Onion",
+       "serv": "0.8 oz",
+       "k": 10,
+       "p": 0,
+       "c": 3,
+       "f": 0,
+       "na": 75
+      },
+      {
+       "n": "Chopped Cilantro",
+       "serv": "0.12 oz",
+       "k": 0,
+       "p": 0,
+       "c": 0,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Tortilla Strips",
+       "serv": "0.5 oz",
+       "k": 70,
+       "p": 1,
+       "c": 8,
+       "f": 4.5,
+       "na": 35
+      },
+      {
+       "n": "Chile Crema",
+       "serv": "1 oz",
+       "k": 130,
+       "p": 0,
+       "c": 1,
+       "f": 14,
+       "na": 290
+      }
+     ]
+    },
+    {
+     "name": "Dressings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Citrus Vinaigrette",
+       "serv": "1.5 oz",
+       "k": 100,
+       "p": 0,
+       "c": 7,
+       "f": 8,
+       "na": 330
+      },
+      {
+       "n": "Picante Ranch Dressing",
+       "serv": "1.5 oz",
+       "k": 90,
+       "p": 1,
+       "c": 3,
+       "f": 10,
+       "na": 210
+      }
+     ]
+    },
+    {
+     "name": "Breakfast items (select locations)",
+     "max": 0,
+     "items": [
+      {
+       "n": "Eggs",
+       "serv": "6 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 16,
+       "na": 440
+      },
+      {
+       "n": "Seasoned Potatoes",
+       "serv": "2 oz",
+       "k": 100,
+       "p": 1,
+       "c": 12,
+       "f": 0,
+       "na": 240
+      },
+      {
+       "n": "Bacon, 1 oz",
+       "serv": "1 oz",
+       "k": 120,
+       "p": 9,
+       "c": 1,
+       "f": 8,
+       "na": 430
+      },
+      {
+       "n": "Bacon, 2 oz",
+       "serv": "2 oz",
+       "k": 230,
+       "p": 19,
+       "c": 2,
+       "f": 17,
+       "na": 860
+      },
+      {
+       "n": "Chorizo, 1.5 oz",
+       "serv": "1.5 oz",
+       "k": 130,
+       "p": 7,
+       "c": 2,
+       "f": 10,
+       "na": 410
+      },
+      {
+       "n": "Chorizo, 3 oz",
+       "serv": "3 oz",
+       "k": 260,
+       "p": 14,
+       "c": 5,
+       "f": 20,
+       "na": 820
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kid's meal",
+   "steps": [
+    {
+     "name": "Base",
+     "max": 0,
+     "items": [
+      {
+       "n": "Flour Tortilla, 5.5 inch",
+       "serv": "24 g",
+       "k": 70,
+       "p": 2,
+       "c": 12,
+       "f": 1.5,
+       "na": 170
+      },
+      {
+       "n": "Tortilla Chips",
+       "serv": "2 oz",
+       "k": 280,
+       "p": 3,
+       "c": 37,
+       "f": 13,
+       "na": 110
+      }
+     ]
+    },
+    {
+     "name": "Rice",
+     "max": 1,
+     "items": [
+      {
+       "n": "Cilantro Lime Rice",
+       "serv": "2 oz",
+       "k": 90,
+       "p": 2,
+       "c": 19,
+       "f": 1.5,
+       "na": 190
+      },
+      {
+       "n": "Seasoned Brown Rice",
+       "serv": "2 oz",
+       "k": 90,
+       "p": 2,
+       "c": 18,
+       "f": 1,
+       "na": 125
+      }
+     ]
+    },
+    {
+     "name": "Beans",
+     "max": 1,
+     "items": [
+      {
+       "n": "Black Beans",
+       "serv": "2 oz",
+       "k": 70,
+       "p": 5,
+       "c": 12,
+       "f": 0,
+       "na": 170
+      },
+      {
+       "n": "Pinto Beans",
+       "serv": "2 oz",
+       "k": 70,
+       "p": 4,
+       "c": 12,
+       "f": 0,
+       "na": 180
+      }
+     ]
+    },
+    {
+     "name": "Protein",
+     "max": 0,
+     "items": [
+      {
+       "n": "Grilled Chicken",
+       "serv": "1.75 oz",
+       "k": 90,
+       "p": 10,
+       "c": 1,
+       "f": 6,
+       "na": 220
+      },
+      {
+       "n": "Grilled Steak",
+       "serv": "1.75 oz",
+       "k": 180,
+       "p": 10,
+       "c": 2,
+       "f": 14,
+       "na": 300
+      },
+      {
+       "n": "Pork Carnitas",
+       "serv": "2 oz",
+       "k": 60,
+       "p": 8,
+       "c": 0,
+       "f": 2.5,
+       "na": 320
+      }
+     ]
+    },
+    {
+     "name": "Toppings",
+     "max": 0,
+     "items": [
+      {
+       "n": "Shredded Cheese",
+       "serv": "0.5 oz",
+       "k": 60,
+       "p": 3,
+       "c": 0,
+       "f": 4.5,
+       "na": 90
+      },
+      {
+       "n": "Three Cheese Queso",
+       "serv": "1 oz",
+       "k": 40,
+       "p": 1,
+       "c": 1,
+       "f": 4,
+       "na": 170
+      },
+      {
+       "n": "Sour Cream",
+       "serv": "1 oz",
+       "k": 50,
+       "p": 1,
+       "c": 3,
+       "f": 5,
+       "na": 10
+      },
+      {
+       "n": "Hand Smashed Guac",
+       "serv": "1 oz",
+       "k": 40,
+       "p": 1,
+       "c": 2,
+       "f": 4,
+       "na": 95
+      }
+     ]
+    },
+    {
+     "name": "Sides",
+     "max": 0,
+     "items": [
+      {
+       "n": "Apple Sauce, Natural",
+       "serv": "111 g",
+       "k": 50,
+       "p": 0,
+       "c": 13,
+       "f": 0,
+       "na": 0
+      },
+      {
+       "n": "Side of Black Beans with Cheese",
+       "serv": "77 g",
+       "k": 150,
+       "p": 9,
+       "c": 13,
+       "f": 7,
+       "na": 290
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

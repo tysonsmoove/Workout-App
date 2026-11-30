@@ -30,14 +30,15 @@ function sleepForm(pid, date) {
   const s = sleepOn(pid, date), u = sleepUsual(pid);
   return { pid, date, bed: s && hmValid(s.bed) ? s.bed : u.bed, wake: s && hmValid(s.wake) ? s.wake : u.wake, feel: s ? s.feel || null : null };
 }
-function sleepFieldsHTML(pid, date) {
+function sleepFieldsHTML(pid, date, exact) { // exact: in the sheet the two times can also be typed to the minute
   const f = sleepForm(pid, date), mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960;
   const step = (k, label, v) => '<div class="stepper" role="group" aria-label="' + label + '">' +
-    '<button type="button" data-a="sleep-step" data-f="' + k + '" data-d="-15" aria-label="' + label + ', 15 minutes earlier">−</button><span class="stv"><span class="tiny muted">' + (k === 'bed' ? 'Bed' : 'Up') + '</span><b class="num" id="sleep' + (k === 'bed' ? 'Bed' : 'Wake') + '">' + clock12(v) + '</b></span>' +
+    '<button type="button" data-a="sleep-step" data-f="' + k + '" data-d="-15" aria-label="' + label + ', 15 minutes earlier">−</button>' + (exact ? '<label class="stv"><span class="tiny muted">' + (k === 'bed' ? 'Bed' : 'Up') + '</span><input type="time" class="num" id="sx' + (k === 'bed' ? 'Bed' : 'Wake') + '" data-ovf="' + k + '" value="' + v + '" aria-label="' + label + '"></label>'
+      : '<button type="button" class="stv" data-a="sleep-open" data-day="' + date + '" data-keep="1" aria-label="' + label + ' ' + clock12(v) + '. Set the exact time"><span class="tiny muted">' + (k === 'bed' ? 'Bed' : 'Up') + '</span><b class="num" id="sleep' + (k === 'bed' ? 'Bed' : 'Wake') + '">' + clock12(v) + '</b></button>') +
     '<button type="button" data-a="sleep-step" data-f="' + k + '" data-d="15" aria-label="' + label + ', 15 minutes later">+</button></div>';
   return '<div class="steppers">' + step('bed', 'Bedtime', f.bed) + step('wake', 'Wake time', f.wake) + '</div>' +
     '<div class="row sleepfoot"><div class="chips sleepfeel" role="group" aria-label="How it felt">' + SLEEP_FEEL.map(c => '<button type="button" data-a="sleep-feel" data-v="' + c[0] + '" class="' + (f.feel === c[0] ? 'on' : '') + '" aria-pressed="' + (f.feel === c[0]) + '">' + c[2] + '</button>').join('') + '</div>' +
-    '<button type="button" class="small on" id="sleepSave" data-a="sleep-save" data-day="' + date + '"' + (ok ? '' : ' disabled') + '>Save <span class="num" id="sleepTotal">' + (ok ? hmText(mins) : '') + '</span></button></div>';
+    '<button type="button" class="small on" id="' + (exact ? 'sxSave' : 'sleepSave') + '" data-a="sleep-save" data-day="' + date + '"' + (ok ? '' : ' disabled') + '>Save <span class="num" id="' + (exact ? 'sxTotal' : 'sleepTotal') + '">' + (ok ? hmText(mins) : '') + '</span></button></div>';
 }
 // On the Today card: the question until noon, one line once it is saved, a quiet way in on any other day.
 function sleepCardHTML(pid, date) {
@@ -50,16 +51,21 @@ function sleepCardHTML(pid, date) {
 const sleepAddHTML = (pid, date) => (date <= todayIso() && !sleepOn(pid, date) && !(date === todayIso() && hourNow() < 12) ? '<button type="button" class="quiet" id="sleepAdd" data-a="sleep-open" data-day="' + date + '">Add ' + (date === todayIso() ? 'last night\'s' : 'that night\'s') + ' sleep</button>' : '');
 OV.sleep = {
   html: o => { const pid = me(), s = sleepOn(pid, o.date);
-    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sleep" id="sleepSheet">' + ovHead('😴 Sleep', 'The night before ' + esc(o.date === todayIso() ? 'today' : nice(o.date)) + ' · goal ' + goalText(pid)) + sleepFieldsHTML(pid, o.date) +
+    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sleep" id="sleepSheet">' + ovHead('😴 Sleep', 'The night before ' + esc(o.date === todayIso() ? 'today' : nice(o.date)) + ' · goal ' + goalText(pid)) + sleepFieldsHTML(pid, o.date, true) +
       (s && s.src === 'health' ? '<p class="tiny muted">From Apple Health: ' + hmText(s.mins) + ' asleep. Saving here replaces it with these times.</p>' : '') +
       (s ? '<div class="row"><button type="button" class="small danger" id="sleepDel" data-a="sleep-del" data-day="' + o.date + '">Remove</button></div>' : '') + '</div>'; }
 };
-ACT['sleep-open'] = el => { const date = el.dataset.day; if (!validIso(date) || date > todayIso()) return; state.sleepForm = null; openOv({ type: 'sleep', date }); };
+ACT['sleep-open'] = el => { const date = el.dataset.day; if (!validIso(date) || date > todayIso()) return; if (!el.dataset.keep) state.sleepForm = null; openOv({ type: 'sleep', date }); }; // from the card's own times, what was set there is kept
+function sleepTyped(k, v) { // a time typed to the minute in the sheet: the total and Save follow without a redraw
+  const o = state.ov; if (!o || o.type !== 'sleep' || !hmValid(v)) return;
+  const f = Object.assign({}, sleepForm(me(), o.date)); f[k] = v; state.sleepForm = f;
+  const mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960, t = $('#sxTotal'), b = $('#sxSave'); if (t) t.textContent = ok ? hmText(mins) : ''; if (b) b.disabled = !ok;
+}
 const sleepDate = () => (state.ov && state.ov.type === 'sleep' ? state.ov.date : state.selDate);
 function sleepRedraw(sel) { if (state.ov && state.ov.type === 'sleep') { renderOv(); const b = sel && $('#ov ' + sel); if (b) b.focus({ preventScroll: true }); } else render(sel); }
 ACT['sleep-step'] = el => {
   const pid = me(), f = Object.assign({}, sleepForm(pid, sleepDate())), k = el.dataset.f === 'wake' ? 'wake' : 'bed', d = Number(el.dataset.d) < 0 ? -15 : 15;
-  f[k] = hmOf(Math.round(hmMin(f[k]) / 15) * 15 + d); state.sleepForm = f;
+  f[k] = hmOf(hmMin(f[k]) + d); state.sleepForm = f;
   sleepRedraw('[data-a="sleep-step"][data-f="' + k + '"][data-d="' + d + '"]');
 };
 ACT['sleep-feel'] = el => {
