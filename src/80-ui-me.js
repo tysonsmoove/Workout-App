@@ -48,7 +48,7 @@ function renderMe() {
     (atHealthplex(pid) ? '' : '<div class="row"><button type="button" class="small" id="gymHp" data-a="gym-hp">' + HEALTHPLEX + '</button><span class="tiny muted">one tap, if that is your gym</span></div>') +
     '<p class="tiny muted">Shown next to the date at the top and in the morning plan. Leave it empty to show no gym.</p></section>';
 
-  h += sleepGoalHTML(pid);
+  h += sleepGoalHTML(pid) + tabPosHTML();
   h += '<section class="card stack" id="bodyCard"><div class="row between"><h3>Daily targets</h3>' + (g.ready ? '<span class="chip good">' + (g.kcalSrc === 'doctor' ? 'doctor' : 'estimate') + '</span>' : '<span class="chip warn">placeholder</span>') + '</div>' +
     '<div class="kv"><span>Calories</span><b id="tKcal">' + commas(g.kcal) + '</b><span class="muted">Counts between</span><b class="muted">' + commas(g.lo) + '–' + commas(g.hi) + '</b><span>Water</span><b id="tWater">' + g.waterOz + ' oz</b><span>Protein</span><b id="tProtein">' + g.protein + ' g</b><span class="muted">Carbs · fat guide</span><b class="muted">' + g.carbs + ' · ' + g.fat + ' g</b></div>' +
     (lockedDiffer ? '<div class="banner" id="lockedTargets"><span><b>This week, locked:</b> ' + commas(wk.kcal) + ' calories (counts ' + commas(wk.lo) + '–' + commas(wk.hi) + ') · ' + wk.waterOz + ' oz water · ' + wk.protein + ' g protein.</span><span><span class="chip accent">' + mon + '</span> the numbers above. The week already running is scored on the locked ones.</span></div>' : '<p class="tiny muted" id="lockedTargets">These are also this week\'s locked targets. A change here starts the next Monday.</p>') +

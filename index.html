@@ -55,13 +55,13 @@
 :root[data-shape="round"] { --r: 20px; }
 
 * { box-sizing: border-box; }
-html { scroll-padding-top: calc(12px + env(safe-area-inset-top, 0px)); scroll-padding-bottom: calc(var(--bar-h) + 40px + env(safe-area-inset-bottom, 0px)); }
+html { scroll-padding-top: calc(12px + env(safe-area-inset-top, 0px)); scroll-padding-bottom: calc(var(--bar-h) + var(--lift, 0px) + 40px + env(safe-area-inset-bottom, 0px)); }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: .9375rem; line-height: 1.4; margin: 0; }
 :root[data-backdrop="dots"] body { background-image: radial-gradient(circle, hsl(var(--ah) var(--as) var(--al) / .14) 1.5px, transparent 1.7px); background-size: 18px 18px; }
 :root[data-backdrop="stripes"] body { background-image: repeating-linear-gradient(135deg, hsl(var(--ah) var(--as) var(--al) / .07) 0 12px, transparent 12px 24px); }
 :root[data-backdrop="checkers"] body { background-image: conic-gradient(hsl(var(--nh) 10% 50% / .09) 25%, transparent 0 50%, hsl(var(--nh) 10% 50% / .09) 0 75%, transparent 0); background-size: 28px 28px; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px calc(var(--bar-h) + 34px + env(safe-area-inset-bottom, 0px)); }
+.wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px calc(var(--bar-h) + var(--lift, 0px) + 28px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 900px) { .wrap { max-width: 640px; } }
 h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.05; text-wrap: balance; }
 h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: .01em; text-transform: var(--caps); }
@@ -364,7 +364,7 @@ pre.code { padding: 8px 10px; margin: 6px 0; overflow-x: auto; line-height: 1.5;
 .whocard.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 @keyframes pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: none; } }
 .fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
-.toast { position: fixed; left: 50%; bottom: calc(var(--bar-h) + 26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 500; z-index: 45; max-width: calc(100vw - 32px); text-align: center; font-size: .875rem; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--bar-h) + var(--lift, 0px) + 28px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 500; z-index: 45; max-width: calc(100vw - 32px); text-align: center; font-size: .875rem; }
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background .12s, color .12s; }
   .restbar.done { animation: flash .5s ease 4; }
@@ -749,7 +749,7 @@ details.tmr > summary { min-height: 32px; }
 @media (prefers-reduced-transparency: reduce) { .glass { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* the tab bar: a floating capsule above the home indicator */
-.tabbar { position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0 auto; width: calc(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); max-width: 500px;
+.tabbar { position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(var(--lift, 0px) + 12px + env(safe-area-inset-bottom, 0px)); margin: 0 auto; width: calc(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); max-width: 500px;
   height: var(--bar-h); border-radius: 999px; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tabbar a { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 2px; text-decoration: none; color: var(--tab-ink); border-radius: 999px; min-width: 0; -webkit-tap-highlight-color: transparent; }
 .tabbar a svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -766,7 +766,7 @@ details.tmr > summary { min-height: 32px; }
 /* the bar and the Today pill step aside for a sheet, the guide and live mode */
 .ov-root:not([hidden]) ~ .tabbar, .wm:not([hidden]) ~ .tabbar, .ov-root:not([hidden]) ~ .todaypill, .wm:not([hidden]) ~ .todaypill { visibility: hidden; opacity: 0; pointer-events: none; }
 .nopid .tabbar, .nopid .todaypill { visibility: hidden; }
-.todaypill { position: fixed; z-index: 19; left: 50%; transform: translateX(-50%); bottom: calc(var(--bar-h) + 20px + env(safe-area-inset-bottom, 0px)); min-height: 36px; padding: 6px 18px; border-radius: 999px; color: var(--tab-on); font-weight: 600; font-size: .875rem; }
+.todaypill { position: fixed; z-index: 19; left: 50%; transform: translateX(-50%); bottom: calc(var(--bar-h) + var(--lift, 0px) + 22px + env(safe-area-inset-bottom, 0px)); min-height: 36px; padding: 6px 18px; border-radius: 999px; color: var(--tab-on); font-weight: 600; font-size: .875rem; }
 .todaypill[hidden] { display: none; }
 
 /* the day: title, month, a strip of week pages that scrolls sideways and snaps */
@@ -855,6 +855,18 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .ov .stepper .stv { grid-template-columns: 44px minmax(0, 1fr); align-items: center; justify-items: stretch; gap: 8px; }
 .today, #fuelDay { overflow-x: clip; } /* the sliding day never pokes out of its card */
 
+/* ---------- Version 22: docked to what can be seen ---------- */
+/* --lift is how far the frame's bottom is below the visible screen (64-dock.js). Everything at the bottom rises by it. */
+.docksentinel { position: fixed; inset: 0; pointer-events: none; visibility: hidden; z-index: -1; }
+.ov-root { bottom: var(--lift, 0px); }
+.wm { bottom: var(--lift, 0px); height: auto; }
+.kbd .tabbar, .kbd .todaypill { visibility: hidden; opacity: 0; pointer-events: none; }
+/* the bar under the header instead: the same capsule, in the flow of the page, so it covers nothing */
+.tabtop .tabbar { position: sticky; top: calc(6px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: auto; width: 100%; max-width: none; margin: 4px 0 2px; z-index: 6; }
+.tabtop .wrap { padding-bottom: calc(var(--lift, 0px) + 20px + env(safe-area-inset-bottom, 0px)); }
+.tabtop .toast { bottom: calc(var(--lift, 0px) + 20px + env(safe-area-inset-bottom, 0px)); }
+.tabtop .todaypill { bottom: calc(var(--lift, 0px) + 16px + env(safe-area-inset-bottom, 0px)); }
+
 </style>
 
 <div class="wrap">
@@ -868,6 +880,7 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
   </header>
   <main id="main"></main>
 </div>
+<div id="dockSentinel" class="docksentinel" aria-hidden="true"></div>
 <div id="ov" class="ov-root" hidden></div>
 <div id="gd" class="ov-root gd-root" hidden></div>
 <canvas id="fx" class="fx" aria-hidden="true"></canvas>
@@ -5702,8 +5715,9 @@ function tabbarChrome() {
 let barY = 0, barT = 0;
 window.addEventListener('scroll', () => {
   const nav = $('#tabs'), y = window.scrollY; if (!nav) return;
-  if (reducedMotion()) { nav.classList.remove('mini'); barY = y; return; }
-  if (y > barY + 4 && y > 24) nav.classList.add('mini'); else if (y < barY - 4) nav.classList.remove('mini');
+  if (reducedMotion() || tabPos() === 'top') { nav.classList.remove('mini'); barY = y; return; }
+  // full size again on any scroll up, at the top of the page, and soon after scrolling stops
+  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4) nav.classList.add('mini');
   barY = y; clearTimeout(barT); barT = setTimeout(() => nav.classList.remove('mini'), 320);
 }, { passive: true });
 // each tab keeps its own place on the page
@@ -5763,6 +5777,80 @@ document.addEventListener('touchend', () => {
   else if (g.kind === 'month') { if (Math.abs(g.dx) >= 56) monthNav(g.dx < 0 ? 1 : -1); }
 });
 document.addEventListener('touchcancel', () => { const g = gest.cur; gest.cur = null; if (g && g.kind === 'sheet') sheetBack(g.sheet); });
+
+/* ---- 64-dock.js ---- */
+/* ---------- Version 22: keeping the tab bar on the part of the screen that can be seen ---------- */
+// The page can be drawn in a frame that is taller than what the phone shows (the host app's own header pushes the
+// frame down), and on iOS a closed keyboard can leave the visual viewport shifted. Either way "the bottom of the
+// frame" is below the screen, and a bar fixed there cannot be tapped. So the visible bottom is measured two ways,
+// and everything docked to the bottom (the bar, the Today pill, toasts, sheets, live mode) is lifted by the difference.
+// How far the bottom of the frame is below the last visible pixel. Pure, so it can be tested with plain numbers:
+//   innerHeight: the frame's own height; vvTop + vvHeight: the visual viewport's bottom edge;
+//   ioBottom: the bottom of the part of a full-frame sentinel that is really on screen (it sees through parent frames).
+function dockOffset(m) {
+  const h = Number(m && m.innerHeight); if (!(h > 0)) return 0;
+  const seen = [];
+  if (isFinite(m.vvTop) && isFinite(m.vvHeight) && m.vvHeight > 0) seen.push(Number(m.vvTop) + Number(m.vvHeight));
+  if (isFinite(m.ioBottom) && m.ioBottom > 0) seen.push(Number(m.ioBottom));
+  const bottom = seen.length ? Math.min.apply(null, seen) : h;
+  return Math.max(0, Math.round(h - Math.min(bottom, h)));
+}
+const dock = { io: null, ioBottom: NaN, lift: 0, t: [] };
+const dockField = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select')); };
+function dockNow() {
+  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement;
+  // with the keyboard up the bar would ride on top of it, over what is being typed: it steps aside until the keyboard goes
+  root.classList.toggle('kbd', lift > 120 && dockField());
+  if (lift === dock.lift) return;
+  dock.lift = lift; root.style.setProperty('--lift', lift + 'px');
+}
+// The sentinel is asked again: an IntersectionObserver only speaks when a threshold is crossed.
+function dockLook() {
+  const s = document.getElementById('dockSentinel');
+  if (dock.io && s) { dock.io.unobserve(s); dock.io.observe(s); }
+  dockNow();
+}
+// After the keyboard closes iOS can leave the visual viewport offset. A scroll to where the page already is makes it
+// settle. Looked at a few times over two seconds, because the keyboard takes its time to leave.
+function dockSettle() {
+  dock.t.forEach(clearTimeout);
+  dock.t = [60, 250, 500, 900, 1400, 2000].map(ms => setTimeout(() => {
+    const vv = window.visualViewport;
+    if (vv && vv.offsetTop > 0 && !dockField()) window.scrollTo(window.scrollX, window.scrollY);
+    dockLook();
+  }, ms));
+}
+function dockStart() {
+  const s = document.getElementById('dockSentinel');
+  if (s && window.IntersectionObserver) {
+    const steps = []; for (let i = 0; i <= 100; i++) steps.push(i / 100);
+    dock.io = new IntersectionObserver(es => { const e = es[es.length - 1]; dock.ioBottom = e && e.isIntersecting && e.intersectionRect.height > 0 ? e.intersectionRect.bottom : NaN; dockNow(); }, { threshold: steps });
+    dock.io.observe(s);
+  }
+  ['scroll', 'resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, dockLook, { passive: true }));
+  if (window.visualViewport) ['resize', 'scroll'].forEach(ev => window.visualViewport.addEventListener(ev, dockLook, { passive: true }));
+  document.addEventListener('focusin', dockLook);
+  document.addEventListener('focusout', () => { dockLook(); dockSettle(); });
+  // a sheet opening or closing: the two overlay roots and live mode change their hidden attribute
+  if (window.MutationObserver) ['ov', 'gd', 'wm'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { dockLook(); setTimeout(dockLook, 300); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
+  dockNow(); dockSettle();
+}
+/* --- where the bar sits: at the bottom, or (a way out if the bottom ever misbehaves) under the header --- */
+const tabPos = () => (lsGet('ml.tabpos', 'bottom') === 'top' ? 'top' : 'bottom'); // kept on this device only
+function tabPosApply() {
+  const top = tabPos() === 'top', nav = $('#tabs'), root = document.documentElement, head = document.querySelector('header.top'), toast = $('#toast');
+  root.classList.toggle('tabtop', top);
+  if (top && head && nav.previousElementSibling !== head) head.insertAdjacentElement('afterend', nav);
+  if (!top && toast && nav.nextElementSibling !== toast) toast.insertAdjacentElement('beforebegin', nav);
+  if (top) nav.classList.remove('mini');
+}
+function tabPosHTML() {
+  const cur = tabPos();
+  return '<section class="card stack" id="tabPosCard"><h3>Tab bar position</h3><div class="seg" role="group" aria-label="Tab bar position">' +
+    [['bottom', 'Bottom (default)'], ['top', 'Top']].map(o => '<button type="button" data-a="tabpos" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
+    '<p class="tiny muted">If the bar at the bottom is ever cut off or hard to reach, Top puts it under the title. Saved on this phone only.</p></section>';
+}
+ACT.tabpos = el => { const v = el.dataset.v === 'top' ? 'top' : 'bottom'; lsSet('ml.tabpos', v); tabPosApply(); render('[data-a="tabpos"][data-v="' + v + '"]'); dockLook(); };
 
 /* ---- 65-workout.js ---- */
 /* ---------- Workout mode: a full-screen, guided session ---------- */
@@ -8174,7 +8262,7 @@ function renderMe() {
     (atHealthplex(pid) ? '' : '<div class="row"><button type="button" class="small" id="gymHp" data-a="gym-hp">' + HEALTHPLEX + '</button><span class="tiny muted">one tap, if that is your gym</span></div>') +
     '<p class="tiny muted">Shown next to the date at the top and in the morning plan. Leave it empty to show no gym.</p></section>';
 
-  h += sleepGoalHTML(pid);
+  h += sleepGoalHTML(pid) + tabPosHTML();
   h += '<section class="card stack" id="bodyCard"><div class="row between"><h3>Daily targets</h3>' + (g.ready ? '<span class="chip good">' + (g.kcalSrc === 'doctor' ? 'doctor' : 'estimate') + '</span>' : '<span class="chip warn">placeholder</span>') + '</div>' +
     '<div class="kv"><span>Calories</span><b id="tKcal">' + commas(g.kcal) + '</b><span class="muted">Counts between</span><b class="muted">' + commas(g.lo) + '–' + commas(g.hi) + '</b><span>Water</span><b id="tWater">' + g.waterOz + ' oz</b><span>Protein</span><b id="tProtein">' + g.protein + ' g</b><span class="muted">Carbs · fat guide</span><b class="muted">' + g.carbs + ' · ' + g.fat + ' g</b></div>' +
     (lockedDiffer ? '<div class="banner" id="lockedTargets"><span><b>This week, locked:</b> ' + commas(wk.kcal) + ' calories (counts ' + commas(wk.lo) + '–' + commas(wk.hi) + ') · ' + wk.waterOz + ' oz water · ' + wk.protein + ' g protein.</span><span><span class="chip accent">' + mon + '</span> the numbers above. The week already running is scored on the locked ones.</span></div>' : '<p class="tiny muted" id="lockedTargets">These are also this week\'s locked targets. A change here starts the next Monday.</p>') +
@@ -8702,7 +8790,7 @@ function route() {
   if (changed && !jump) window.scrollTo(0, tabScroll[tab] || 0);
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }
-window.MorningLaps = { restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,
@@ -8710,7 +8798,7 @@ window.MorningLaps = { restDb, loadRests, searchRest, chainOf, chainPick, buildS
 (function boot() {
   const saved = lsGet('ml.me', null);
   state.pid = PIDS.includes(saved) ? saved : null;
-  applySkin(); glassCheck();
+  applySkin(); glassCheck(); tabPosApply(); dockStart();
   if (window.matchMedia) { const mq = matchMedia('(prefers-reduced-transparency: reduce)'); if (mq.addEventListener) mq.addEventListener('change', glassCheck); }
   window.addEventListener('hashchange', route);
   // a phone left open overnight: when it comes back to the front on a new day, move "today" forward

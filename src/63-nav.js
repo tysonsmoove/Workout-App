@@ -136,8 +136,9 @@ function tabbarChrome() {
 let barY = 0, barT = 0;
 window.addEventListener('scroll', () => {
   const nav = $('#tabs'), y = window.scrollY; if (!nav) return;
-  if (reducedMotion()) { nav.classList.remove('mini'); barY = y; return; }
-  if (y > barY + 4 && y > 24) nav.classList.add('mini'); else if (y < barY - 4) nav.classList.remove('mini');
+  if (reducedMotion() || tabPos() === 'top') { nav.classList.remove('mini'); barY = y; return; }
+  // full size again on any scroll up, at the top of the page, and soon after scrolling stops
+  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4) nav.classList.add('mini');
   barY = y; clearTimeout(barT); barT = setTimeout(() => nav.classList.remove('mini'), 320);
 }, { passive: true });
 // each tab keeps its own place on the page
