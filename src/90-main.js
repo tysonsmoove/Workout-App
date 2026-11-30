@@ -52,7 +52,7 @@ function render(focusSel) {
   main.innerHTML = html; drawnTab = tab;
   main.querySelectorAll('details').forEach(d => { if (open[detKey(d)]) d.open = true; });
   bind(main);
-  if (liftOpen()) renderOv(); // the lift sheet shows the same day as the page under it: it is redrawn with it
+  if (liftOpen() || (state.ov && state.ov.type === 'plan')) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
   if (focusSel) { const el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) el.scrollIntoView({ block: 'start' }); }

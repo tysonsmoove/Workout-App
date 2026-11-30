@@ -133,15 +133,16 @@ function checkinSuggest(pid, date) {
 const cardioOptions = pid => atHealthplex(pid) ? [['hptrack', 'Track walk'], ['hprun', 'Track run/walk'], ['treadmill', 'Treadmill (Fitness+)'], ['bike', 'Bike'], ['elliptical', 'Elliptical'], ['hpswim', 'Lap swim']] : [['treadmill', 'Treadmill (Fitness+)'], ['bike', 'Bike'], ['elliptical', 'Elliptical'], ['walkbrisk', 'Brisk walk']];
 // A pick-your-own check-in choice as stages (for live mode) and as parts (for the "Log it" sheet).
 // `blocked`: the choice has a part with no safe option. `note`: a safe stand-in was used.
-function ciStages(pid, choice) {
-  const first = (keys, min) => { const k = keys.find(x => safeAct(pid, x)); return { k: k || keys[0], min, swapped: !!k && k !== keys[0], none: !k, from: keys[0] }; };
+function ciStages(pid, choice, opt) {
+  const first = (keys, min) => { if (opt && keys.includes(opt)) return { k: opt, min, swapped: false, none: false, from: keys[0] }; // planned, or picked by hand
+    const k = keys.find(x => safeAct(pid, x)); return { k: k || keys[0], min, swapped: !!k && k !== keys[0], none: !k, from: keys[0] }; };
   const opts = keys => keys.map(k => [k, ACTS[k].name]);
   if (choice === 'good') {
     const a = first(['hptrack', 'hpbike'], 10), c = first(['hpcircuit'], 15);
     return { stages: [stageFor(a.k, a.min), stageFor(c.k, c.min)], parts: [{ opts: opts(['hptrack', 'hpbike']), k: a.k, min: 10 }, { opts: opts(['hpcircuit']), k: 'hpcircuit', min: 15 }],
       blocked: c.none ? whyNot(pid, 'hpcircuit') : a.none ? whyNot(pid, a.from) : '', note: a.swapped ? ACTS[a.k].name + ' instead: ' + whyNot(pid, a.from) : '' };
   }
-  if (choice === 'low') { const a = first(['hppool', 'hpbike'], 15); return { stages: [stageFor(a.k, a.min)], parts: [{ opts: opts(['hppool', 'hpbike']), k: a.k, min: 15 }], blocked: a.none ? whyNot(pid, a.from) : '', note: a.swapped ? ACTS[a.k].name + ' instead: ' + whyNot(pid, a.from) : '' }; }
+  if (choice === 'low') { const keys = ['hppool', 'hpbike'].concat(opt === 'hpswim' ? ['hpswim'] : []), a = first(keys, 15); return { stages: [stageFor(a.k, a.min)], parts: [{ opts: opts(keys), k: a.k, min: 15 }], blocked: a.none ? whyNot(pid, a.from) : '', note: a.swapped ? ACTS[a.k].name + ' instead: ' + whyNot(pid, a.from) : '' }; }
   return { stages: [{ type: 'stretch', act: 'stretchfull', name: 'Gentle stretch', min: 10, rounds: 2 }, { type: 'heat', act: 'hpsauna', name: 'Sauna, steam or whirlpool', min: 10 }], parts: STRETCH_PART, heat: true, blocked: '', note: '' };
 }
 const STRETCH_PART = [{ opts: [['stretchfull', 'Stretch']], k: 'stretchfull', min: 10 }];
@@ -150,7 +151,7 @@ function ciPreview(pid, date, choice, opt) {
   const program = P(pid).plan === 'program';
   if (choice === 'rest') return { title: 'Rest day', time: '', moves: ['Doesn\'t count as activity' + (program ? ' and doesn\'t move the rotation.' : '.')], rest: true };
   if (!program) {
-    const s = ciStages(pid, choice), mins = sum(s.stages, x => x.min);
+    const s = ciStages(pid, choice, opt), mins = sum(s.stages, x => x.min);
     return { title: choice === 'good' ? 'Easy cardio, then the machines' : choice === 'low' ? 'Easy and short' : 'Stretch, then heat', time: 'about ' + mins + ' min', moves: s.stages.map(x => x.name + ' · ' + x.min + ' min'), warn: s.blocked, note: s.note,
       plan: stagePlan(choice === 'good' ? 'Feeling good' : choice === 'low' ? 'Low energy' : 'Recovery', choice, s.stages), sheet: { parts: s.parts, heat: !!s.heat } };
   }

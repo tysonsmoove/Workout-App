@@ -22,8 +22,9 @@ function planOpts(pid, chip) {
 const planAct = (pid, p) => { const o = planOpts(pid, p.plan); return o.some(x => x[0] === p.act) ? p.act : o.length ? o[0][0] : null; };
 // Which lift a planned lift day would be: the rotation moves on once for every lift planned between tomorrow and that day.
 function planLiftKind(pid, date) {
-  const t = todayIso(); let k = nextDayKey(date <= t ? date : addDays(t, 1), pid);
-  for (let d = addDays(t, 1); d < date; d = addDays(d, 1)) { const p = planOn(pid, d); if (p && (p.plan === 'lift' || p.plan === 'express')) k = nextAfter(k, pid); }
+  const t = todayIso(), lift = d => { const p = planOn(pid, d); return !!p && (p.plan === 'lift' || p.plan === 'express'); }; let k = nextDayKey(date <= t ? date : addDays(t, 1), pid);
+  if (date > t && lift(t) && !dayInfo(pid, t).logged && !isEvening()) k = nextAfter(k, pid); // today's own lift, still to come
+  for (let d = addDays(t, 1); d < date; d = addDays(d, 1)) if (lift(d)) k = nextAfter(k, pid);
   return k;
 }
 const COURT = 'Pickleball, racquetball or tennis';
@@ -40,8 +41,9 @@ function planText(pid, p, date) {
 }
 const lower1 = s => /^[A-Z][a-z]/.test(s) && !/^(Full Body|Push|Pull|Legs|Express)/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 const WHEN = { am: 'morning', pm: 'evening' };
-const together = (pid, date) => { const o = otherPid(pid), a = planOn(pid, date), b = planOn(o, date); return !!(a && b && a.with === o && b.with === pid && TOGETHER.includes(planAct(pid, a)) && planAct(pid, a) === planAct(o, b)); };
-const planShort = (pid, p, date) => lower1(planText(pid, p, date).title) + (WHEN[p.when] ? ', ' + WHEN[p.when] : '');
+const whenOf = p => p && (p.when === 'am' || p.when === 'pm') ? p.when : '';
+const together = (pid, date) => { const o = otherPid(pid), a = planOn(pid, date), b = planOn(o, date); return !!(a && b && a.with === o && b.with === pid && TOGETHER.includes(planAct(pid, a)) && planAct(pid, a) === planAct(o, b) && whenOf(a) === whenOf(b)); };
+const planShort = (pid, p, date) => lower1(planText(pid, p, date).title) + (whenOf(p) ? ', ' + WHEN[whenOf(p)] : '');
 // the plan a day starts from when nothing was chosen: the next lift, or the check-in's own suggestion
 const planDefault = (pid, date) => ({ plan: P(pid).plan === 'program' ? 'lift' : checkinSuggest(pid, date).choice });
 async function savePlan(pid, date, patch) { // patch: fields to set (null removes one); a null patch removes the plan
@@ -52,12 +54,12 @@ async function savePlan(pid, date, patch) { // patch: fields to set (null remove
   return write(PATH.plan(pid, date), doc);
 }
 const planDateOk = date => validIso(date) && date >= todayIso() && date <= addDays(todayIso(), 14);
-const planRedraw = sel => { render(sel); if (state.ov && state.ov.type === 'plan') renderOv(); };
+const planRedraw = sel => render(sel); // render() redraws an open plan sheet with the page
 ACT['dayplan-set'] = async el => { const pid = me(), date = el.dataset.day, v = el.dataset.v, cur = planOn(pid, date); if (!planDateOk(date) || !planChips(pid).some(c => c[0] === v)) return;
   if (await savePlan(pid, date, cur && cur.plan === v ? null : { plan: v, act: null, with: null, by: null })) planRedraw('[data-a="dayplan-set"][data-day="' + date + '"][data-v="' + v + '"]'); }; // a second tap on the chosen chip takes the plan away
 ACT['dayplan-act'] = async el => { const pid = me(), date = el.dataset.day, cur = planOn(pid, date), v = el.dataset.v; if (!cur || !planDateOk(date) || !planOpts(pid, cur.plan).some(o => o[0] === v)) return;
   if (await savePlan(pid, date, { act: v, with: null })) planRedraw('[data-a="dayplan-act"][data-day="' + date + '"][data-v="' + v + '"]'); };
-ACT['dayplan-when'] = async el => { const pid = me(), date = el.dataset.day, cur = planOn(pid, date), v = el.dataset.v; if (!cur || !planDateOk(date) || !WHEN[v]) return;
+ACT['dayplan-when'] = async el => { const pid = me(), date = el.dataset.day, cur = planOn(pid, date), v = el.dataset.v; if (!cur || !planDateOk(date) || (v !== 'am' && v !== 'pm')) return;
   if (await savePlan(pid, date, { when: cur.when === v ? null : v })) planRedraw('[data-a="dayplan-when"][data-day="' + date + '"][data-v="' + v + '"]'); };
 // Join: the same thing, at the same time, for you; both plans are tagged with the other person.
 ACT['dayplan-join'] = async el => {
@@ -65,8 +67,10 @@ ACT['dayplan-join'] = async el => {
   const act = planAct(o, op); if (!TOGETHER.includes(act)) return;
   const program = P(pid).plan === 'program', chip = program ? (act === 'hppool' ? 'recovery' : 'cardio') : act === 'hptrack' || act === 'hpcourt' ? 'good' : 'low';
   if (!planOpts(pid, chip).some(x => x[0] === act)) { toast('That one needs the Healthplex as your gym.'); return; }
-  if (!(await savePlan(pid, date, { plan: chip, act, when: op.when || null, with: o, by: null }))) return;
-  await write(PATH.plan(o, date), Object.assign({}, op, { act, with: pid })); // their plan keeps its own time stamp
+  if (!(await savePlan(pid, date, { plan: chip, act, when: whenOf(op) || null, with: o, by: null }))) return;
+  const now = planOn(o, date); // their plan as it is now: it may have changed while yours was being saved
+  if (!now || planAct(o, now) !== act || whenOf(now) !== whenOf(op)) { await savePlan(pid, date, { with: null }); planRedraw('#tmrOther'); toast(P(o).name + ' just changed that plan. Have another look.', 3400); return; }
+  if (!(await write(PATH.plan(o, date), Object.assign({}, now, { act, with: pid })))) { await savePlan(pid, date, { with: null }); planRedraw('#tmrOther'); return; } // their plan keeps its own time stamp
   planRedraw('#tmrOther'); toast('Planned together with ' + P(o).name + '.');
 };
 // the chips for one day: what, made of what, and when
@@ -74,7 +78,7 @@ function planEditHTML(pid, date) {
   const cur = planOn(pid, date), opts = cur ? planOpts(pid, cur.plan) : [], act = cur ? planAct(pid, cur) : null, at = 'data-day="' + date + '"';
   return '<div class="chips wrapc planchips" data-planchips="' + date + '" role="group" aria-label="Plan for ' + nice(date) + '">' + planChips(pid).map(c => '<button type="button" data-a="dayplan-set" ' + at + ' data-v="' + c[0] + '" class="' + (cur && cur.plan === c[0] ? 'on' : '') + '" aria-pressed="' + !!(cur && cur.plan === c[0]) + '"><span aria-hidden="true">' + c[1] + '</span> ' + c[2] + '</button>').join('') + '</div>' +
     (opts.length ? '<div class="chips wrapc planopts" data-planopts="' + date + '" role="group" aria-label="Made of">' + opts.map(o => '<button type="button" data-a="dayplan-act" ' + at + ' data-v="' + o[0] + '" class="' + (act === o[0] ? 'on' : '') + '" aria-pressed="' + (act === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' : '') +
-    (cur && cur.plan !== 'rest' ? '<div class="chips wrapc planwhen" data-planwhen="' + date + '" role="group" aria-label="When">' + Object.keys(WHEN).map(w => '<button type="button" data-a="dayplan-when" ' + at + ' data-v="' + w + '" class="' + (cur.when === w ? 'on' : '') + '" aria-pressed="' + (cur.when === w) + '">' + (w === 'am' ? 'Morning' : 'Evening') + '</button>').join('') + '</div>' : '');
+    (cur && cur.plan !== 'rest' ? '<div class="chips wrapc planwhen" data-planwhen="' + date + '" role="group" aria-label="When">' + Object.keys(WHEN).map(w => '<button type="button" data-a="dayplan-when" ' + at + ' data-v="' + w + '" class="' + (whenOf(cur) === w ? 'on' : '') + '" aria-pressed="' + (whenOf(cur) === w) + '">' + (w === 'am' ? 'Morning' : 'Evening') + '</button>').join('') + '</div>' : '');
 }
 // the other person's plan for that day, in one line, with Join where it is something two can do
 function otherPlanHTML(pid, date, id) {
@@ -85,7 +89,7 @@ function otherPlanHTML(pid, date, id) {
 }
 function morningLine(pid, date, p) {
   const wk = isWeekend(date), hp = atHealthplex(pid), program = P(pid).plan === 'program', rest = !!(p && p.plan === 'rest'), bits = [];
-  if (p && p.when === 'pm') { if (hp) bits.push('Healthplex open until ' + (wk ? '8' : '10') + ' p.m.'); }
+  if (whenOf(p) === 'pm') { if (hp) bits.push('Healthplex open until ' + (wk ? '8' : '10') + ' p.m.'); }
   else { if (hp && !rest) bits.push('Healthplex opens ' + (wk ? '7:00' : '5:15')); if (program) bits.push('up at ' + (wk || rest ? '6:30' : '6:00')); }
   if (program) bits.push('lights out by 10:30 tonight');
   return bits.join(' · ');
@@ -132,7 +136,7 @@ function ciFrom(pid, date) {
     why = program ? (choice === 'short' ? 'Long work day: Express, about 25 min.' : 'Long work day: keep it short and easy.') : 'Long day: keep it easy and short.';
   } else if (act === 'hpcourt') why = COURT + (together(pid, date) ? ' together' : '') + '. Log it under "Class or game".';
   else if (together(pid, date)) why = tx.title + ' with ' + P(otherPid(pid)).name + '.';
-  const night = typeof p.at === 'string' && validIso(tzFmt.format(new Date(p.at))) && tzFmt.format(new Date(p.at)) < date;
+  const at = typeof p.at === 'string' ? new Date(p.at) : null, night = !!at && !isNaN(at) && tzFmt.format(at) < date;
   return { choice, why, tag: night ? 'Planned last night' : 'Planned', planned: true, opt: act };
 }
 
@@ -178,7 +182,7 @@ function dayItems(pid, date) {
   return out;
 }
 ACT.cheer = async el => {
-  const from = me(), to = otherPid(from), date = el.dataset.day, item = el.dataset.item, id = cheerId(from, date, item), sel = '[data-a="cheer"][data-item="' + item + '"]';
+  const from = me(), to = otherPid(from), date = el.dataset.day, item = el.dataset.item, id = cheerId(from, date, item), sel = '[data-a="cheer"][data-item="' + (window.CSS && CSS.escape ? CSS.escape(item) : String(item).replace(/["\\]/g, '')) + '"]';
   if (state.cheers[id]) { if (await write('cheers/' + id, null)) { render(sel); toast('Cheer taken back.'); } return; }
   const it = dayItems(to, date).find(x => x.id === item); if (!it || !validIso(date)) return;
   if (await write('cheers/' + id, { v: 1, from, to, date, item, what: it.what, at: new Date().toISOString() })) { render(sel); toast('Cheer sent to ' + P(to).name + '.'); }
@@ -194,12 +198,13 @@ function otherTodayHTML(pid, id) {
 const cheerVisit = {};
 function cheerNews(pid) {
   const seen = lsGet('ml.cheersSeen', {})[pid] || [], from = addDays(todayIso(), -2);
-  return Object.keys(state.cheers).map(id => Object.assign({ id }, state.cheers[id])).filter(c => c.to === pid && c.from === otherPid(pid) && validIso(c.date) && c.date >= from && (cheerVisit[pid + c.id] || !seen.includes(c.id))).sort((a, b) => (a.at || '') < (b.at || '') ? -1 : 1).slice(-3);
+  return Object.keys(state.cheers).map(id => Object.assign({ id }, state.cheers[id])).filter(c => c.to === pid && c.from === otherPid(pid) && validIso(c.date) && c.date >= from && (cheerVisit[pid + c.id] || !seen.includes(c.id))).sort((a, b) => String(a.at || '') < String(b.at || '') ? -1 : 1);
 }
 function cheerLinesHTML(pid) {
-  const news = cheerNews(pid); if (!news.length) return '';
-  news.forEach(c => { cheerVisit[pid + c.id] = 1; });
-  setTimeout(() => { const all = lsGet('ml.cheersSeen', {}), seen = all[pid] || [], add = news.map(c => c.id).filter(id => !seen.includes(id)); if (add.length) { all[pid] = seen.concat(add).slice(-200); lsSet('ml.cheersSeen', all); } }, 0); // remembered on this phone only
+  if (!state.pid) return ''; // nobody chosen on this phone yet: nothing to show, nothing to remember
+  const all = cheerNews(pid), news = all.slice(-3); if (!all.length) return '';
+  all.forEach(c => { cheerVisit[pid + c.id] = 1; });
+  setTimeout(() => { const mem = lsGet('ml.cheersSeen', {}), seen = mem[pid] || [], add = all.map(c => c.id).filter(id => !seen.includes(id)); if (add.length) { mem[pid] = seen.concat(add).slice(-200); lsSet('ml.cheersSeen', mem); } }, 0); // remembered on this phone only
   return '<div class="cheernews" id="cheerNews">' + news.map(c => '<p class="cheerline" data-cheer="' + esc(c.id) + '"><span aria-hidden="true">👏</span> ' + esc(P(c.from).name) + ' cheered your ' + esc(c.what || 'workout') + (c.date !== todayIso() ? ' <span class="muted">· ' + nice(c.date) + '</span>' : '') + '</p>').join('') + '</div>';
 }
 
@@ -273,7 +278,9 @@ function noteFrom(pid, mon, data) { // what came back, checked: three lines and 
   DAY_KEYS.forEach((k, i) => { const v = data.plan && typeof data.plan[k] === 'string' ? data.plan[k].trim().toLowerCase() : ''; if (chips.includes(v)) plan[addDays(mon, i)] = v; });
   return { v: 1, ws: mon, well, fix, ahead, plan, at: new Date().toISOString() };
 }
-const noteOf = (pid, mon) => { const n = state.data[pid].notes[mon]; return n && typeof n.well === 'string' && typeof n.fix === 'string' && typeof n.ahead === 'string' ? n : null; };
+const noteOf = (pid, mon) => { const n = state.data[pid].notes[mon]; if (!n || typeof n.well !== 'string' || typeof n.fix !== 'string' || typeof n.ahead !== 'string') return null;
+  const plan = {}; Object.keys(n.plan && typeof n.plan === 'object' ? n.plan : {}).forEach(d => { if (validIso(d) && typeof n.plan[d] === 'string' && planChips(pid).some(c => c[0] === n.plan[d])) plan[d] = n.plan[d]; });
+  return Object.assign({}, n, { plan }); };
 // the days of the note's plan that are still open: not planned by the person, not logged, not in the past
 const noteOpen = (pid, n) => Object.keys(n.plan || {}).filter(d => validIso(d) && d >= todayIso() && !planOn(pid, d) && !dayInfo(pid, d).logged && planChips(pid).some(c => c[0] === n.plan[d]) && n.plan[d] !== 'long').sort();
 function coachNoteHTML(pid) {
@@ -290,11 +297,15 @@ function coachNoteHTML(pid) {
 }
 ACT['note-write'] = async () => {
   const pid = me(), mon = noteWeek(); if (!mon || noteOf(pid, mon) || state.noteBusy) return;
+  if (!state.ready) { toast('Still loading your log. Try again in a moment.', 3200); return; }
+  const kept = state.noteKept && state.noteKept.pid === pid && state.noteKept.mon === mon ? state.noteKept.doc : null; // written already, but the save did not go through
+  if (kept) { if (await write(PATH.note(pid, mon), kept)) { state.noteKept = null; render('#noteUse'); } return; }
   state.noteBusy = true; state.noteErr = null; render('#noteWrite');
   const r = await askJson(notePrompt(pid, mon)); state.noteBusy = false;
   const doc = r.ok && !noteOf(pid, mon) ? noteFrom(pid, mon, r.data) : null;
+  if (doc) state.noteKept = { pid, mon, doc };
   if (!doc) { state.noteErr = { pid, msg: !r.ok && r.why === 'busy' ? 'The note couldn\'t be written right now. Try again in a little while.' : 'The note couldn\'t be written.' }; if (!caps.sample) toast('The note couldn\'t be written here.', 3200); render('#noteWrite'); return; }
-  if (await write(PATH.note(pid, mon), doc)) render('#noteUse'); else render();
+  if (await write(PATH.note(pid, mon), doc)) { state.noteKept = null; render('#noteUse'); } else render();
 };
 ACT['note-use'] = async () => {
   const pid = me(), mon = noteWeek(), n = mon && noteOf(pid, mon); if (!n) return;

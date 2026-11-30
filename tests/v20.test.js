@@ -398,6 +398,56 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('N an answer that is not the three lines asked for is not stored either', (await kv(page, 'profiles/tyson/notes/' + MON2)) === null && /couldn't be written/.test((await card()).err));
   });
 
+  // ---------- R: found in review ----------
+  await section('R', async () => {
+    // a planned option carries into a pick-your-own check-in
+    const d1 = rich(); d1.kv['profiles/jacquie/plans/' + THU] = { v: 1, date: THU, plan: 'low', act: 'hpswim', with: 'tyson', at: WED + 'T23:00:00Z' }; d1.kv['profiles/tyson/plans/' + THU] = { v: 1, date: THU, plan: 'cardio', act: 'hpswim', with: 'jacquie', at: WED + 'T22:30:00Z' };
+    await open({ me: 'jacquie', time: T(THU + 'T12:00:00Z'), init: local(d1) });
+    const sug = await page.evaluate(() => Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent, c.querySelector('[data-ci-why]').textContent]));
+    await page.click('[data-a="ci-pick"][data-v="low"]'); await page.waitForSelector('#ciPreview');
+    const pv = await page.evaluate(() => ({ moves: Array.from(document.querySelectorAll('#ciMoves li')).map(l => l.textContent), plain: window.MorningLaps.ciPreview('jacquie', '2026-12-10', 'low').moves, bike: window.MorningLaps.ciPreview('jacquie', '2026-12-10', 'good', 'hpbike').moves[0] }));
+    check('R her joined lap swim is what her check-in opens on the next day, not the default pool walk', same(sug, [['low', 'Planned last night', 'Lap swim with Tyson.']]) && same(pv.moves, ['Lap swim, easy · 15 min']) && same(pv.plain, ['Therapy pool walk · 15 min']) && /^Recumbent bike/.test(pv.bike), JSON.stringify([sug, pv]));
+    await page.click('#ciLog'); await page.waitForSelector('#cilogSave');
+    check('R and "Log it" logs that activity', (await page.$eval('#cilogOpts0 .on', b => b.textContent)) === 'Lap swim, easy');
+    await ctx.close();
+    // a lift planned for today moves the rotation on for the days after it, until the evening
+    const d2 = rich(); ['2026-12-09', '2026-12-10', '2026-12-11'].forEach(d => { d2.kv['profiles/tyson/plans/' + d] = { v: 1, date: d, plan: 'lift', at: '2026-12-08T23:00:00Z' }; });
+    for (const [name, time, want] of [['in the morning', NOON, ['Full Body A', 'Full Body B', 'Full Body A']], ['in the evening, with today\'s lift not logged', EVENING, ['Full Body A', 'Full Body A', 'Full Body B']]]) {
+      await open({ me: 'tyson', time, init: local(d2) });
+      const got = await page.evaluate(() => ['2026-12-09', '2026-12-10', '2026-12-11'].map(d => window.MorningLaps.planText('tyson', { plan: 'lift' }, d).title));
+      check('R three lifts planned in a row, ' + name + ': ' + want.join(', '), same(got, want), JSON.stringify(got));
+      await ctx.close();
+    }
+    // colors of a ticked row and a given cheer; together needs the same time; stored documents that are not what they should be
+    const d3 = rich(); d3.kv['profiles/jacquie/sessions/' + WED] = { v: 2, date: WED, kind: 'activity', acts: [act(WED, 'hptrack', 'Track walk', 20)], savedAt: WED + 'T15:00:00Z', updatedAt: WED + 'T15:00:00Z' };
+    d3.kv['profiles/jacquie/plans/' + THU] = { v: 1, date: THU, plan: 'good', when: 'pm', at: WED + 'T20:00:00Z' };
+    for (let i = 0; i < 5; i++) d3.kv['cheers/jacquie_' + WED + '_x' + i] = { v: 1, from: 'jacquie', to: 'tyson', date: WED, item: 'x' + i, what: 'thing ' + i, at: WED + 'T1' + i + ':00:00Z' };
+    await open({ me: 'tyson', time: EVENING, init: local(d3) });
+    const five = await page.evaluate(() => Array.from(document.querySelectorAll('#cheerNews .cheerline')).map(p => p.textContent.trim().slice(-7)));
+    await page.waitForFunction(() => ((JSON.parse(localStorage.getItem('ml.cheersSeen') || '{}')).tyson || []).length === 5);
+    check('R with five new cheers the last three are shown and all five are remembered as shown', same(five, ['thing 2', 'thing 3', 'thing 4']));
+    await page.click('#nightList .ntick:nth-child(1)'); await page.click('#otherToday .cheerbtn'); await page.waitForFunction(() => document.querySelector('#otherToday .cheerbtn.on'));
+    const col = await page.evaluate(() => { const t = getComputedStyle(document.querySelector('#nightList .ntick.on')), c = getComputedStyle(document.querySelector('#otherToday .cheerbtn.on')), lab = getComputedStyle(document.querySelector('#nightList .ntick.on').lastElementChild); return { tickBg: t.backgroundColor, label: lab.color, cheer: [c.color, c.backgroundColor], card: getComputedStyle(document.getElementById('today')).backgroundColor }; });
+    check('R a ticked row keeps the card\'s background and a given cheer keeps readable text', /rgba\(0, 0, 0, 0\)|transparent/.test(col.tickBg) && col.label !== col.card && col.cheer[0] !== col.cheer[1], JSON.stringify(col));
+    await page.click('#tmrOtherJoin'); await page.waitForFunction(() => window.MorningLaps.together('tyson', '2026-12-10'));
+    await page.click('#tomorrow [data-a="dayplan-when"][data-v="am"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-10'] || {}).when === 'am');
+    check('R after Join, moving your plan to the morning is no longer "together" for either of you', same(await page.evaluate(() => [window.MorningLaps.together('tyson', '2026-12-10'), window.MorningLaps.together('jacquie', '2026-12-10'), document.getElementById('tmrState').textContent]), [false, false, 'planned']));
+    await go(page, 'program'); await page.click('.wkday[data-day="' + SAT + '"]'); await page.waitForSelector('#planSheet');
+    await page.evaluate(() => { const M = window.MorningLaps; M.state.data.jacquie.plans['2026-12-12'] = { v: 1, date: '2026-12-12', plan: 'low', at: '2026-12-09T20:00:00Z' }; window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    check('R an open plan sheet follows a change made on the other phone', (await page.evaluate(() => (document.getElementById('planOther') || { firstChild: {} }).firstChild.textContent)) === 'Jacquie: therapy pool' && await has(page, '#planOtherJoin'));
+    await ctx.close();
+    const d4 = rich(); d4.kv['profiles/tyson/plans/' + MON2] = { v: 1, date: MON2, plan: 'cardio', when: 'constructor', at: 'garbage' }; d4.kv['profiles/jacquie/plans/' + MON2] = { v: 1, date: MON2, plan: 'nonsense', at: 5 };
+    d4.kv['profiles/tyson/notes/' + MON2] = { v: 1, ws: MON2, well: 'a', fix: 'b', ahead: 'c', plan: { '2026-12-16': 5, 'x': 'lift', '2026-12-17': 'lift' }, at: 'x' }; d4.kv['cheers/odd'] = { v: 1, from: 'jacquie', to: 'tyson', date: 'no', item: '"', what: 7 };
+    await open({ me: 'tyson', time: MON_7AM, init: 'window.__sampleMode="ok";' + local(d4) + STUB });
+    const odd = await page.evaluate(() => ({ sug: Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent]), note: (document.getElementById('notePlan') || {}).textContent, other: !!document.getElementById('tmrOther'), text: document.getElementById('main').textContent }));
+    check('R stored documents that are not what they should be never stop the page from drawing', same(odd.sug, [['tired', 'Planned']]) && odd.note === 'Thu lift' && !/undefined|NaN|function/.test(odd.text), JSON.stringify([odd.sug, odd.note]));
+    // the note is not asked for before the log is loaded
+    await ctx.close();
+    await open({ me: 'tyson', time: SUN_6PM, init: 'window.__sampleMode="ok";window.__mealReply={"well":"a","fix":"b","ahead":"c","plan":{}};' + local(rich()) + STUB });
+    await page.evaluate(() => { window.MorningLaps.state.ready = false; }); await page.click('#noteWrite'); await page.waitForTimeout(200);
+    check('R the coach note is not asked for while the log cannot be saved to', (await page.evaluate(() => window.__asked.length)) === 0 && /Still loading/.test(await txt(page, '#toast')) && await has(page, '#noteWrite'));
+  });
+
   // ---------- S: smoke: every tab and every new card and sheet, both profiles, 390 px ----------
   await section('S', async () => {
     const ds = rich(); ds.kv['profiles/jacquie/plans/' + MON2] = { v: 1, date: MON2, plan: 'good', when: 'am', at: SUN + 'T20:00:00Z' }; ds.kv['profiles/tyson/plans/' + MON2] = { v: 1, date: MON2, plan: 'long', at: SUN + 'T20:00:00Z' };

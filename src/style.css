@@ -717,6 +717,7 @@ details.tmr > summary { min-height: 32px; }
 .nlist { display: grid; gap: 2px; }
 .ntick { display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: transparent; padding: 6px 0; min-height: 40px; border-radius: 6px; font-weight: 400; }
 .ntick .nbox { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line); display: inline-grid; place-items: center; font-size: .8125rem; font-weight: 700; color: var(--accent-ink); }
+.ntick.on { background: transparent; color: inherit; border-color: transparent; }
 .ntick.on .nbox { background: var(--accent); border-color: var(--accent); }
 .ntick.on > span:last-child { color: var(--muted); text-decoration: line-through; }
 #nightText { width: 100%; font: inherit; font-size: 1rem; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
@@ -735,7 +736,7 @@ details.tmr > summary { min-height: 32px; }
 .orow { gap: 8px; flex-wrap: nowrap; }
 .orow > span { min-width: 0; }
 .cheerbtn { flex: none; min-height: 40px; }
-.cheerbtn.on { background: var(--accent-soft); border-color: transparent; }
+.cheerbtn.on { background: var(--accent-soft); border-color: transparent; color: var(--fg); }
 .cheernews { display: grid; gap: 2px; }
 .cheerline { margin: 0; font-size: .875rem; background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; }
 :root[data-motion="subtle"] .cheerline, :root[data-motion="full"] .cheerline { animation: mlFade .2s ease both; }
