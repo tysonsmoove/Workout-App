@@ -67,11 +67,13 @@ function fillFoodResults() {
     return;
   }
   const res = searchFoods(q, 40), rh = searchRest(q, 5); o.results = res; o.rhits = rh;
+  const sc = box.closest('.ov'), top = sc ? sc.scrollTop : 0; // a redraw (the restaurant list arriving) keeps the place in the list
   const head = foodDb.state === 'loading' ? '<p class="muted tiny" style="padding:6px 0">Loading the food list…</p>' : foodDb.state === 'error' ? '<p class="muted tiny" style="padding:6px 0">The food list could not load. Showing your own foods only.</p>' : '';
   // the closest foods first, then what restaurants call by that name, then the rest of the foods
   const foodRow = (f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }, cut = rh.length ? Math.min(6, res.length) : res.length;
   box.innerHTML = head + res.slice(0, cut).map(foodRow).join('') + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div>' + (res.length > cut ? '<div class="eyebrow" style="padding:4px 0">More foods</div>' : '') : '') + res.slice(cut).map((f, i) => foodRow(f, i + cut)).join('') +
     (!res.length && !rh.length && foodDb.state === 'ready' ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : '');
+  if (sc && top) sc.scrollTop = top;
 }
 const mealSeg = o => '<div class="seg" aria-label="Meal">' + MEALS.map(m => '<button type="button" data-a="ov-meal" data-v="' + m[0] + '" class="' + (o.meal === m[0] ? 'on' : '') + '" aria-pressed="' + (o.meal === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
 ACT['ov-meal'] = el => { state.ov.meal = el.dataset.v; renderOv(); };
