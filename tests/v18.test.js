@@ -132,7 +132,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('T on 390 × 844 a fresh Train shows the Today card with the check-in and the switch without scrolling (Tyson)', t.vw === 390 && t.vh === 844 && t.y === 0 && t.inCard && t.today[0] >= 0 && t.sw[0] >= t.today[0] && t.sw[1] <= 844 && t.ci[1] <= 844 && t.cards === 5 && t.title === 'Today', JSON.stringify(t));
         check('T the header is the date chip with the Log it / Go live switch on its right, on one line', Math.abs((t.chip[0] + t.chip[1]) / 2 - (t.sw[0] + t.sw[1]) / 2) <= 4 && t.chip[3] <= t.sw[2] && t.sw[3] <= t.today[3] && same(await page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Log it:true', 'Go live:false']), JSON.stringify([t.chip, t.sw]));
     check('T "Add to today" is a full-width button under the check-in, also on the first screen', t.add[1] <= 844 && t.add[0] >= t.ci[1] && t.add[3] - t.add[2] >= (t.today[3] - t.today[2]) - 40 && (await txt(page, '#addBtn')) === 'Add to today', JSON.stringify(t.add));
-    check('T below the card there is only the Coach row: one closed line for the deload offer, one for the goal nudge', same(t.kids, ['subnav', 'today', 'coach']) && t.coachRows.length === 2 && t.coachRows[0][0] === 'deloadBanner' && t.coachRows[1][0] === 'nudgeCard' && t.coachRows.every(r => r[1] === false && r[2] <= 44), JSON.stringify([t.kids, t.coachRows]));
+    check('T below the card there is only the Coach row: one closed line for the deload offer, one for the goal nudge', same(t.kids, ['subnav', 'today', 'otherToday', 'coach']) && t.coachRows.length === 2 && t.coachRows[0][0] === 'deloadBanner' && t.coachRows[1][0] === 'nudgeCard' && t.coachRows.every(r => r[1] === false && r[2] <= 44), JSON.stringify([t.kids, t.coachRows]));
     check('T the lift form, the week strip, the sauna chip and the morning plan are not on Train', t.gone.length === 0 && t.grid === 0 && !t.weekCard && !t.text.includes('Sauna, steam or whirlpool after?') && !t.text.includes('Morning plan'), JSON.stringify(t.gone));
     await page.click('#nudgeCard summary');
     check('T a tap opens a Coach line with its buttons', await page.evaluate(() => document.getElementById('nudgeCard').open && document.querySelector('#nudgeCard [data-a="nudge-yes"]').getBoundingClientRect().height > 0));
@@ -142,14 +142,14 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await go(page, 'train'); await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));
     const j = await lay();
     check('T the same for Jacquie: Today card, check-in and switch on the first screen', j.y === 0 && j.inCard && j.today[0] >= 0 && j.sw[1] <= 844 && j.ci[1] <= 844 && j.add[1] <= 844 && j.cards === 4 && j.title === 'Today', JSON.stringify(j));
-    check('T her always-open activity grid and the "This week" card are gone from Train', same(j.kids, ['subnav', 'today', 'coach']) && j.grid === 0 && !j.weekCard && j.h <= 1300, JSON.stringify([j.kids, j.grid, j.h]));
+    check('T her always-open activity grid and the "This week" card are gone from Train', same(j.kids, ['subnav', 'today', 'otherToday', 'coach']) && j.grid === 0 && !j.weekCard && j.h <= 1300, JSON.stringify([j.kids, j.grid, j.h]));
     await go(page, 'program');
     check('T (her Plan tab is unchanged: she had no morning plan to move)', (await txt(page, '#main')).includes('Move 3 day') && !(await has(page, '#morningPlan')));
     await ctx.close();
     // a pick-your-own profile whose gym is not the Healthplex: no check-in, the same card
     await open({ me: 'jacquie', init: local(seedDocs({ jGym: '' })) });
     const n = await lay();
-    check('T with another gym (or none) she has the same card and switch, no check-in, and "Add to today"', n.today && n.sw && !n.ci && n.add[1] <= 844 && (await txt(page, '#todayEmpty')) === 'Nothing logged yet today.' && same(n.kids, ['subnav', 'today', 'coach']), JSON.stringify(n.kids));
+    check('T with another gym (or none) she has the same card and switch, no check-in, and "Add to today"', n.today && n.sw && !n.ci && n.add[1] <= 844 && (await txt(page, '#todayEmpty')) === 'Nothing logged yet today.' && same(n.kids, ['subnav', 'today', 'otherToday', 'coach']), JSON.stringify(n.kids));
     await go(page, 'me');
     check('T her one-tap Healthplex gym button on Me is still there', (await txt(page, '#gymHp')).includes('Healthplex'));
   });
@@ -361,7 +361,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const jr = await rows(), jh = await pageH(), rec = await kv(page, 'profiles/jacquie/sessions/' + WED);
     check('J two activities are two rows, and her Train is no taller than 1,300 px: ' + jh, same(jr, ['Light machine circuit | 15 min', 'Track walk | 20 min · 1.0 mi']) && jh <= 1300 && (await inView('#addBtn')) && rec.acts.length === 2 && !rec.checkin, JSON.stringify([jr, jh]));
     check('J the day line says what it counts as', (await txt(page, '#dayLine')) === '35 min logged · counts as an active day');
-    check('J nothing else is on her Train: no grid, no week card', (await page.evaluate(() => document.querySelectorAll('#main .acts, #main .weekdots, #main .datebar').length === 0 && Array.from(document.getElementById('main').children).filter(e => !e.classList.contains('banner')).map(e => e.id || e.className).join(',') === 'subnav,today,coach')));
+    check('J nothing else is on her Train: no grid, no week card', (await page.evaluate(() => document.querySelectorAll('#main .acts, #main .weekdots, #main .datebar').length === 0 && Array.from(document.getElementById('main').children).filter(e => !e.classList.contains('banner')).map(e => e.id || e.className).join(',') === 'subnav,today,otherToday,coach')));
     await ctx.close();
     await open({ me: 'jacquie', init: local(seedDocs({ jGym: '' })) }); // not at the Healthplex
     await tap('#addBtn'); await tap('#addLift'); await page.waitForSelector('#actLog');
