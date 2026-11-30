@@ -185,7 +185,7 @@ function renderGuide(fresh) {
   gdEl.innerHTML = '<div class="ov tall gd' + (fresh ? ' gdin' : '') + '" role="dialog" aria-modal="true" aria-label="How to: ' + esc(name) + '" id="guideSheet" data-guide="' + g.key + '"><div class="ls-head"><div class="ls-t"><h2 id="guideTitle">' + esc(name) + '</h2><div class="tiny muted" id="guideSub">' + esc(gdSub(g.key)) + '</div></div>' +
     '<button type="button" class="xbtn" id="guideClose" data-a="guide-close" aria-label="Close the guide">×</button></div>' +
     '<div class="gd-body" data-scroll>' + figHTML(g.key, 'gd', name) + guideCardHTML(g.key, ctx) + '</div></div>';
-  document.body.style.overflow = 'hidden'; figKick();
+  addGrab(gdEl); document.body.style.overflow = 'hidden'; figKick();
   const s2 = gdEl.querySelector('.gd-body'); if (s2 && top) s2.scrollTop = top;
   if (fresh) { const x = $('#guideClose'); if (x) x.focus({ preventScroll: true }); } else gdRefocus(keep);
 }

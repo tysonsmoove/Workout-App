@@ -1,7 +1,7 @@
 /* ---------- Train: shared pieces ---------- */
 function subnav() {
   const plan = P(me()).plan, a = (tab, label) => '<a href="#' + tab + '" class="' + (state.tab === tab ? 'on' : '') + '">' + label + '</a>';
-  return '<div class="subnav" role="navigation" aria-label="Train sections">' + a('train', 'Log') + a('program', plan === 'program' ? 'Program' : 'Plan') + a('history', 'History') + '</div>';
+  return '<div class="subnav seg3" role="navigation" aria-label="Train sections">' + a('train', 'Log') + a('program', plan === 'program' ? 'Program' : 'Plan') + a('history', 'History') + '</div>';
 }
 function dotClass(date, mode) {
   const pid = me();
@@ -11,18 +11,10 @@ function dotClass(date, mode) {
   if (d && draftHasContent(d)) c += ' draft';
   return c;
 }
-function renderDatebar(mode) {
-  const t = todayIso(); let out = '<div class="datebar" aria-label="Last 7 days"' + (mode ? ' data-mode="' + mode + '"' : '') + '>';
-  for (let i = 6; i >= 0; i--) {
-    const d = addDays(t, -i);
-    out += '<button type="button" data-date="' + d + '" class="' + (d === state.selDate ? 'sel' : '') + '" aria-label="' + nice(d) + '" aria-pressed="' + (d === state.selDate) + '"><span>' + DOW[dow(d)] + '</span><b>' + Number(d.slice(8)) + '</b><span class="dot ' + dotClass(d, mode) + '"></span></button>';
-  }
-  return out + '</div>';
-}
 function dateHead(label, mode) {
   const date = state.selDate;
   return '<div class="head"><div><div class="eyebrow">' + label + '</div><h2>' + rel(date) + (rel(date) !== nice(date) ? ' <span class="muted" style="font-size:.9375rem;letter-spacing:0;text-transform:none;font-family:var(--body);font-weight:500">' + nice(date) + '</span>' : '') + '</h2></div>' +
-    '<input type="date" id="datePick" aria-label="Pick another day" value="' + date + '" max="' + todayIso() + '"></div>' + renderDatebar(mode);
+    '</div>' + dayStripHTML(mode);
 }
 const hkLineHTML = date => { const t = healthLine(me(), date); return t ? '<p class="tiny muted" id="hkLine" style="margin-top:-4px">' + esc(t) + '</p>' : ''; };
 function statusText(date) {

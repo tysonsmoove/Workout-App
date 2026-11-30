@@ -12,6 +12,7 @@ function renderOv() {
   if (same) root.querySelectorAll('details[open][data-dk]').forEach(d => { open[d.dataset.dk] = true; });
   root.hidden = false; root.className = 'ov-root' + (def.center ? ' center' : ''); root.dataset.type = o.type;
   root.innerHTML = def.html(o);
+  if (!def.center) addGrab(root); // every bottom sheet has a grab handle
   if (same) { root.querySelectorAll('details[data-dk]').forEach(d => { if (open[d.dataset.dk]) d.open = true; }); const s2 = root.querySelector('[data-scroll]') || root.firstElementChild; if (s2 && top) s2.scrollTop = top; }
   document.body.style.overflow = 'hidden';
   if (def.after) def.after(o);

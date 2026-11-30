@@ -182,6 +182,7 @@ function applySkin() {
   root.dataset.shape = SHAPES[p.skin.shape] ? p.skin.shape : 'soft';
   root.dataset.backdrop = BACKDROPS[p.skin.backdrop] ? p.skin.backdrop : 'plain';
   root.dataset.motion = motionOf(me()); // the stylesheet keys every animation off this
+  tabInk(); // the tab bar's active color, readable over anything
   loadFont(p.skin.font);
 }
 function avStyle(pid) { const v = skinVars(P(pid).skin); return '--ph:' + v.ah + ';--ps:' + v.as + '%;--pl:' + v.al + '%;--pld:' + v.ald + '%' + (v.ink ? ';--pink:' + v.ink : ''); }

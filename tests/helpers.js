@@ -14,7 +14,7 @@ const T = iso => new Date(iso);
 // first, and a call that names something on the page behind an open lift sheet closes the sheet first. The version
 // 18 suite runs with it off and goes through the real buttons.
 const LIFT_SEL = /#(w-|r-|tmMin|tmTitle|notes\b|saveBtn|delBtn|kindSeg|statusLine|whyLine|savenote|saveStatus|savebar|countAs|discardDraft|logForm|wmStart|moreLifts|liftSheet|details-|rest\b|restTime|restLabel)|\[data-(menu|usew|same|repeat|collapse|expand|field|prog|sum|last|hold|kind|act=|menufor|optional|ex[=\]])|\.ex\b|\.menu\b|\.menubtn|\.exrx|\.sessopts|\.exlast|\.exhold|\.exprog|\.logrow|\.savebar|\.collapsed-sum|data-a="(stall|timer)|\.sess \.status|#liftDate|\.stall|data-stall/;
-const DAY_SEL = /\.datebar|#datePick/;
+const DAY_SEL = /a^/; // version 21: the week strip is on the page, so no sheet has to be opened to reach a day
 const ADD_SEL = /data-a="health"|#add(Rest|Lift|Cardio|Recovery|More|Grid)\b/;
 const MENU_SEL = /\.act\b|\.acts\b|data-a="(act|surprise|filter|filter-quick|filter-fav|hp-flip|hp-start)"|data-hpback|data-pain|data-tag/;
 async function ensure(page, sel, opts) {
@@ -33,7 +33,6 @@ async function ensure(page, sel, opts) {
   if (st.ov === want || (st.ov && !mine)) return;
   if (st.ov) await close();
   if (want === 'lift') { await page.__raw.evaluate(() => window.MorningLaps.openLift()); await page.__raw.waitForSelector('#liftSheet'); }
-  else if (want === 'day') { await page.__raw.click('#dateChip'); await page.__raw.waitForSelector('#ov .datebar'); }
   else if (want === 'add') { await page.__raw.click('#addBtn'); await page.__raw.waitForSelector('#addGrid'); }
   else { await page.__raw.click('#addBtn'); await page.__raw.click('#addMore'); await page.__raw.click('#moreAll'); await page.__raw.waitForSelector('#moreList .acts'); }
 }
@@ -52,13 +51,28 @@ async function liftSheet(page) {
 }
 // A lift, treadmill or rest entry has been saved for the selected day (and its sheet has closed). how: 'synced' or 'local'.
 const savedWait = (page, how) => (page.__raw || page).waitForFunction(h => { const M = window.MorningLaps, st = M.state.status[M.state.selDate]; return !M.state.ov && !!st && (h ? st.s === h : st.s === 'synced' || st.s === 'local'); }, how || null);
-// Switch Train to another day through the date chip.
+// Switch Train or Fuel to another day: a pill of the week strip when the strip reaches that day, otherwise the month view.
 async function pickDay(page, iso) {
   const p = page.__raw || page;
   if (await p.$('#liftSheet')) { await p.click('#liftClose'); await p.waitForSelector('#liftSheet', { state: 'detached' }); }
-  await p.click('#dateChip'); await p.waitForSelector('#ov .datebar');
-  if (await p.$('#ov [data-date="' + iso + '"]')) await p.click('#ov [data-date="' + iso + '"]'); else await p.fill('#datePick', iso); // filling a date field fires its change event
+  if (await p.$('#dayStrip [data-date="' + iso + '"]')) await p.click('#dayStrip [data-date="' + iso + '"]');
+  else {
+    await p.click('#monthBtn'); await p.waitForSelector('#monthSheet');
+    for (let i = 0; i < 30 && !(await p.$('#monthGrid [data-date="' + iso + '"]')); i++) {
+      const dir = await p.evaluate(d => (d.slice(0, 7) < window.MorningLaps.state.ov.ym ? '#monthPrev' : '#monthNext'), iso);
+      await p.click(dir);
+    }
+    await p.click('#monthGrid [data-date="' + iso + '"]');
+  }
   await p.waitForFunction(d => window.MorningLaps.state.selDate === d && !window.MorningLaps.state.ov, iso);
+}
+// A real touch swipe from one point to another, through the browser's own input pipeline.
+async function swipe(page, x1, y1, x2, y2, ms = 160, steps = 8) {
+  const cdp = page.__cdp || (page.__cdp = await page.context().newCDPSession(page)), wait = ms2 => new Promise(r => setTimeout(r, ms2));
+  const pt = (x, y) => [{ x: Math.round(x), y: Math.round(y), id: 1, radiusX: 4, radiusY: 4, force: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(x1, y1) });
+  for (let i = 1; i <= steps; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps) }); await wait(ms / steps); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 async function newPage(browser, { time, width = 390, height = 844, init, me = 'tyson', scheme = 'light', reducedMotion = 'no-preference', legacy = module.exports.legacyDefault } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, isMobile: width < 900, hasTouch: width < 900, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion });
@@ -177,4 +191,4 @@ function finish(label) {
   fails.forEach(f => console.log(' - ' + f.name + ' ' + f.detail));
   return fails.length;
 }
-module.exports = { chromium, URL, results, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, capStub, finish, liftSheet, pickDay, savedWait, legacyDefault: false };
+module.exports = { chromium, URL, results, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, capStub, finish, liftSheet, pickDay, swipe, savedWait, legacyDefault: false };

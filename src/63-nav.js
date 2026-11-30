@@ -1,0 +1,195 @@
+/* ---------- Version 21: the week strip, the month view, day swipes, the tab bar, sheet gestures ---------- */
+// Dates are picked in the page, never through the browser's date field: a strip of week pages that scrolls sideways
+// and snaps, a month grid in a sheet, and a swipe on the day itself. Nothing here writes: picking a day only changes
+// what the page shows.
+const STRIP_BACK = 8, STRIP_FWD = 1; // the strip reaches 8 weeks back and 1 week ahead (for planning)
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY_LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const monthLabel = iso => MONTH_NAMES[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4);
+const dayMin = () => addDays(weekStart(todayIso()), -7 * STRIP_BACK);
+const dayMax = () => addDays(weekStart(todayIso()), 7 * STRIP_FWD + 6);
+const isFuture = date => date > todayIso();
+// the Mondays the strip has a page for: an older selected day (History's Edit, the month view) gets its own page in front
+function stripWeeks() {
+  const first = dayMin(), sel = weekStart(state.selDate), out = [];
+  if (sel < first) out.push(sel);
+  for (let i = 0; i <= STRIP_BACK + STRIP_FWD; i++) out.push(addDays(first, 7 * i));
+  return out;
+}
+// One dot per day. Train: filled for a day with something logged, a ring for a day that is planned, nothing for an open day.
+// Fuel: filled for a day with food or water logged.
+function dayDot(pid, date, mode) {
+  if (mode === 'fuel') { const c = dotClass(date, 'fuel'); return c ? 'on ' + c : ''; }
+  const c = dotClass(date, mode).trim(), rec = state.sessions[date];
+  if (c) return 'on ' + c;
+  if (rec) return 'on rest';
+  return date >= todayIso() && planOn(pid, date) ? 'plan' : '';
+}
+const dotWord = c => !c ? 'nothing logged' : c === 'plan' ? 'planned' : /draft/.test(c) && !/lift|cardio|part|rest/.test(c) ? 'unsaved draft' : 'logged';
+function dayPillHTML(pid, date, mode, t) {
+  const c = dayDot(pid, date, mode), sel = date === state.selDate;
+  return '<button type="button" class="dpill' + (sel ? ' sel' : '') + (date === t ? ' today' : '') + (date > t ? ' fut' : '') + '" data-date="' + date + '" aria-pressed="' + sel + '" aria-label="' + (date === t ? 'Today, ' : '') + nice(date) + ', ' + dotWord(c) + '"' + (date > dayMax() ? ' disabled' : '') + '>' +
+    '<span class="dl" aria-hidden="true">' + DAY_LETTER[dow(date)] + '</span><b>' + Number(date.slice(8)) + '</b><span class="dot ' + c + '"></span></button>';
+}
+// the week the strip is showing: the selected day's own week, until the strip is swiped
+const stripShown = weeks => (state.stripWs && weeks.includes(state.stripWs) ? state.stripWs : weekStart(state.selDate));
+const weekMonth = ws => { const s = state.selDate; return s >= ws && s <= addDays(ws, 6) ? s : addDays(ws, 3); }; // the month a week belongs to: its Thursday's
+function dayStripHTML(mode) {
+  const pid = me(), t = todayIso(), weeks = stripWeeks(), shown = stripShown(weeks), m = monthLabel(weekMonth(shown));
+  return '<div class="daynav"><button type="button" class="monthbtn" id="monthBtn" data-a="month-open" aria-haspopup="dialog" aria-label="' + m + '. Open the month"><b id="monthLabel">' + m + '</b><span class="dc" aria-hidden="true">▾</span></button>' +
+    '<div class="datebar wstrip" id="dayStrip" role="group" aria-label="Days, a week at a time" data-mode="' + (mode || '') + '" tabindex="-1">' +
+    weeks.map(ws => '<div class="wk" data-ws="' + ws + '">' + [0, 1, 2, 3, 4, 5, 6].map(i => dayPillHTML(pid, addDays(ws, i), mode, t)).join('') + '</div>').join('') + '</div></div>';
+}
+// After a redraw the strip is put back on the week it was showing, and listens for a swipe to another week.
+let stripT = 0;
+function stripPlace() {
+  const el = $('#dayStrip'); if (!el) return;
+  const weeks = stripWeeks(), page = el.querySelector('.wk[data-ws="' + stripShown(weeks) + '"]');
+  if (page) el.scrollLeft = page.offsetLeft - el.offsetLeft;
+  el.addEventListener('scroll', () => {
+    clearTimeout(stripT);
+    stripT = setTimeout(() => {
+      const w = el.clientWidth, i = w ? Math.round(el.scrollLeft / w) : 0, ws = stripWeeks()[i]; if (!ws) return;
+      state.stripWs = ws; const lab = $('#monthLabel'); if (lab) lab.textContent = monthLabel(weekMonth(ws));
+    }, 90);
+  }, { passive: true });
+}
+// The slide of a day change: the content moves the way the finger did. Off: no motion (the stylesheet drops every animation).
+function daySlide() {
+  const dir = state.daySlide; state.daySlide = null; if (!dir) return;
+  document.querySelectorAll('#main .daybody').forEach(el => { el.classList.remove('slide-l', 'slide-r'); void el.offsetWidth; el.classList.add(dir === 'l' ? 'slide-l' : 'slide-r'); });
+}
+function navAfterRender() { stripPlace(); daySlide(); }
+// one day back or forward, from a swipe: left is the day before, right is the day after
+function dayStep(d) {
+  const to = addDays(state.selDate, d), lo = state.selDate < dayMin() ? state.selDate : dayMin();
+  if (to < lo || to > dayMax()) { toast(to > dayMax() ? 'That is as far ahead as plans go.' : 'Older days are in the month view.', 2200); return; }
+  pickDay(to, d < 0 ? 'l' : 'r');
+}
+ACT['day-today'] = () => pickDay(todayIso());
+
+/* --- the month view --- */
+const ymOf = iso => iso.slice(0, 7);
+const ymAdd = (ym, n) => { const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + n, d = new Date(Date.UTC(y, m, 1)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+const ymMin = () => ymAdd(ymOf(todayIso()), -24), ymMax = () => ymOf(dayMax());
+OV.month = {
+  html: o => {
+    const pid = me(), t = todayIso(), first = o.ym + '-01', lead = (dow(first) + 6) % 7, days = new Date(Date.UTC(Number(o.ym.slice(0, 4)), Number(o.ym.slice(5, 7)), 0)).getUTCDate();
+    let cells = '';
+    for (let i = 0; i < lead; i++) cells += '<span></span>';
+    for (let d = 1; d <= days; d++) cells += dayPillHTML(pid, o.ym + '-' + String(d).padStart(2, '0'), o.mode, t);
+    return '<div class="ov monthsheet" role="dialog" aria-modal="true" aria-label="Pick a day" id="monthSheet">' +
+      '<div class="ov-head"><button type="button" class="xbtn" id="monthPrev" data-a="month-nav" data-d="-1" aria-label="The month before"' + (o.ym <= ymMin() ? ' disabled' : '') + '>‹</button>' +
+      '<h2 id="monthTitle" aria-live="polite">' + monthLabel(first) + '</h2>' +
+      '<button type="button" class="xbtn" id="monthNext" data-a="month-nav" data-d="1" aria-label="The month after"' + (o.ym >= ymMax() ? ' disabled' : '') + '>›</button></div>' +
+      '<div class="mgrid mhead" aria-hidden="true">' + [1, 2, 3, 4, 5, 6, 0].map(i => '<span>' + DAY_LETTER[i] + '</span>').join('') + '</div>' +
+      '<div class="mgrid datebar" id="monthGrid" data-mode="' + (o.mode || '') + '">' + cells + '</div>' +
+      '<div class="row between"><span class="tiny muted" id="monthKey"><span class="dot on cardio"></span> logged' + (o.mode === 'fuel' ? '' : ' · <span class="dot plan"></span> planned') + '</span>' +
+      (state.selDate !== t || o.ym !== ymOf(t) ? '<button type="button" class="small" id="monthToday" data-a="day-today">Today</button>' : '') + '<button type="button" class="small" data-a="ov-close">Close</button></div></div>';
+  },
+  after: () => bind(ovRoot)
+};
+ACT['month-open'] = () => openOv({ type: 'month', ym: ymOf(state.stripWs && stripWeeks().includes(state.stripWs) ? weekMonth(state.stripWs) : state.selDate), mode: state.tab === 'fuel' ? 'fuel' : '' });
+function monthNav(d) {
+  const o = state.ov; if (!o || o.type !== 'month') return;
+  const to = ymAdd(o.ym, d); if (to < ymMin() || to > ymMax()) return;
+  o.ym = to; renderOv();
+}
+ACT['month-nav'] = el => { const d = Number(el.dataset.d), id = d < 0 ? '#monthPrev' : '#monthNext'; monthNav(d); const b = $(id); if (b && !b.disabled) b.focus({ preventScroll: true }); };
+
+/* --- the tab bar --- */
+// The glass bar's colors are worked out, not guessed: the accent is moved only as far as it needs to keep 4.5:1 against
+// the bar with black or with white beneath it. These two fills are the same numbers the stylesheet uses for --glass.
+const GLASS = { light: { fill: [255, 255, 255], a: 0.72 }, dark: { fill: [28, 28, 30], a: 0.8 } }, BUBBLE_A = 0.16;
+const gxLin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+const gxLum = r => 0.2126 * gxLin(r[0]) + 0.7152 * gxLin(r[1]) + 0.0722 * gxLin(r[2]);
+const gxOver = (top, a, under) => top.map((v, i) => v * a + under[i] * (1 - a));
+const gxRatio = (a, b) => (Math.max(gxLum(a), gxLum(b)) + 0.05) / (Math.min(gxLum(a), gxLum(b)) + 0.05);
+function gxHsl(h, s, l) {
+  s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+// the worst the bar can be for a color: black or white beneath the fill, with the active bubble's tint on top
+const gxWorst = (ink, theme, accent) => Math.min.apply(null, [[0, 0, 0], [255, 255, 255]].map(b => { const base = gxOver(GLASS[theme].fill, GLASS[theme].a, b); return gxRatio(ink, accent ? gxOver(accent, BUBBLE_A, base) : base); }));
+function tabOn(h, s, l0, theme) {
+  const accent = gxHsl(h, s, l0), step = theme === 'light' ? -1 : 1;
+  for (let l = l0; l >= 3 && l <= 98; l += step) if (gxWorst(gxHsl(h, s, l), theme, accent) >= 4.5) return l;
+  return theme === 'light' ? 3 : 98;
+}
+function tabInk() {
+  const v = skinVars(P(me()).skin), st = document.documentElement.style;
+  st.setProperty('--tab-on-l', tabOn(v.ah, v.as, v.al, 'light') + '%'); st.setProperty('--tab-on-d', tabOn(v.ah, v.as, v.ald, 'dark') + '%');
+}
+// where the blur is not there to carry it, the bar is a solid card
+const glassOk = () => !!(window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'))) && !(window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches);
+function glassCheck() { document.documentElement.classList.toggle('noglass', !glassOk()); }
+const TOP_TABS = ['train', 'fuel', 'compete', 'me'];
+const topTab = tab => (['train', 'program', 'history'].includes(tab) ? 'train' : tab);
+function tabbarChrome() {
+  const nav = $('#tabs'), top = topTab(state.tab), t = todayIso(), pill = $('#todayPill');
+  nav.style.setProperty('--i', Math.max(0, TOP_TABS.indexOf(top)));
+  nav.querySelectorAll('a').forEach(a => { const on = a.dataset.tab === top; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (pill) pill.hidden = !((state.tab === 'train' || state.tab === 'fuel') && state.selDate !== t);
+}
+// scrolling down shrinks the bar to its icons; scrolling up, or stopping, brings the labels back
+let barY = 0, barT = 0;
+window.addEventListener('scroll', () => {
+  const nav = $('#tabs'), y = window.scrollY; if (!nav) return;
+  if (reducedMotion()) { nav.classList.remove('mini'); barY = y; return; }
+  if (y > barY + 4 && y > 24) nav.classList.add('mini'); else if (y < barY - 4) nav.classList.remove('mini');
+  barY = y; clearTimeout(barT); barT = setTimeout(() => nav.classList.remove('mini'), 320);
+}, { passive: true });
+// each tab keeps its own place on the page
+const tabScroll = {};
+
+/* --- touch: swipe a sheet down to close it, swipe the day sideways, swipe the month view --- */
+function addGrab(root) { const sh = root.querySelector('.ov'); if (sh && !sh.querySelector(':scope > .grab')) sh.insertAdjacentHTML('afterbegin', '<div class="grab" aria-hidden="true"></div>'); }
+const gest = { cur: null };
+function atScrollTop(el, sheet) { for (let n = el; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollTop > 0) return false; if (n === sheet) break; } return true; }
+const sheetLocked = root => { if (root.id === 'gd') return false; const o = state.ov, def = o && OV[o.type]; return !def || !!(def.locked && def.locked(o)); };
+function sheetBack(sh) { if (!sh) return; sh.style.transition = reducedMotion() ? '' : 'transform .18s ease-out'; sh.style.transform = ''; setTimeout(() => { sh.style.transition = ''; }, 200); }
+document.addEventListener('touchstart', e => {
+  gest.cur = null; if (e.touches.length !== 1) return;
+  const t = e.touches[0], el = e.target, sheet = el.closest && el.closest('#ov .ov, #gd .ov'), g = { x: t.clientX, y: t.clientY, t0: Date.now(), kind: '', dx: 0, dy: 0 };
+  if (sheet) {
+    const root = sheet.parentNode; if (root.classList.contains('center') || sheetLocked(root)) return;
+    if (el.closest('input[type=range], textarea, select, [data-nodrag]')) return;
+    g.sheet = sheet; g.root = root; g.top = atScrollTop(el, sheet); g.h = sheet.offsetHeight; g.kind = 'sheet?'; g.month = root.id === 'ov' && !!state.ov && state.ov.type === 'month';
+  } else {
+    if (state.ov || state.guide || wm || (state.tab !== 'train' && state.tab !== 'fuel')) return; // never while a sheet or live mode is open
+    if (!el.closest || !el.closest('[data-swipe]') || el.closest('.wstrip, input, textarea, select, [data-noswipe]')) return;
+    const a = document.activeElement; if (a && a.matches && a.matches('input, textarea, select')) return; // nor while a field has the cursor
+    g.kind = 'day?';
+  }
+  gest.cur = g;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  const g = gest.cur; if (!g || !e.touches.length) return;
+  const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, ax = Math.abs(dx), ay = Math.abs(dy);
+  if (g.kind === 'sheet?') {
+    if (ax < 8 && ay < 8) return;
+    if (g.month && ax > ay * 1.5) g.kind = 'month';
+    else if (dy > 0 && ay > ax && g.top) g.kind = 'sheet';
+    else { gest.cur = null; return; }
+  }
+  if (g.kind === 'day?') {
+    if (ax < 10 && ay < 10) return;
+    if (ax > ay * 1.5) g.kind = 'day'; else { gest.cur = null; return; } // a mostly vertical move is a scroll
+  }
+  g.dx = dx; g.dy = dy;
+  if (g.kind === 'sheet') {
+    if (e.cancelable) e.preventDefault();
+    if (!reducedMotion() && document.contains(g.sheet)) { g.sheet.style.transition = ''; g.sheet.style.transform = 'translateY(' + Math.max(0, dy) + 'px)'; }
+  }
+}, { passive: false });
+document.addEventListener('touchend', () => {
+  const g = gest.cur; gest.cur = null; if (!g) return;
+  if (g.kind === 'sheet') {
+    const ms = Math.max(1, Date.now() - g.t0), far = g.dy > g.h * 0.25, flick = g.dy > 40 && ms < 350 && g.dy / ms > 0.45;
+    if (!document.contains(g.sheet)) return;
+    if ((far || flick) && !sheetLocked(g.root)) { g.sheet.style.transform = ''; if (g.root.id === 'gd') guideClose(); else closeOv(); } // the same close as a tap outside: the lift sheet keeps its draft
+    else sheetBack(g.sheet);
+  } else if (g.kind === 'day') { if (Math.abs(g.dx) >= 56) dayStep(g.dx < 0 ? -1 : 1); }
+  else if (g.kind === 'month') { if (Math.abs(g.dx) >= 56) monthNav(g.dx < 0 ? 1 : -1); }
+});
+document.addEventListener('touchcancel', () => { const g = gest.cur; gest.cur = null; if (g && g.kind === 'sheet') sheetBack(g.sheet); });

@@ -11,7 +11,10 @@ function renderFuel() {
   const pid = me(), date = state.selDate, live = goalsFor(pid), g = weekGoals(pid, weekStart(date)), mg = macroGuide(g.kcal, g.protein), t = dayTotals(pid, date), day = foodDay(pid, date);
   const prot = Math.round(t.n[1]), protAt = Math.ceil(g.protein * 0.9), changed = live.kcal !== g.kcal || live.waterOz !== g.waterOz || live.protein !== g.protein;
   const left = g.kcal - t.kcal, over = t.kcal > g.hi, inRange = t.count > 0 && t.kcal >= g.lo && t.kcal <= g.hi, water = Math.round(t.water);
-  let h = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div></section>';
+  const wrap = (head, body) => '<div class="daywrap" id="fuelDay" data-swipe>' + head + '<div class="daybody daywrap">' + body + '</div></div>';
+  if (isFuture(date)) return wrap('<section class="card sess">' + dateHead('Food and water for', 'fuel') + '</section>', '<section class="card"><p class="muted" id="fuelFuture">Food and water are logged on the day itself. Plans for this day are on Train.</p></section>');
+  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div></section>';
+  let h = '';
   if (!live.ready) h += '<div class="banner accent"><span>These targets are placeholders: 2,000 calories and ' + g.waterOz + ' oz of water. Add your numbers, or your doctor\'s, to get your own.</span><div class="row"><button type="button" class="small" data-a="go-body">Set my targets</button></div></div>';
   h += '<section class="card stack"><div class="rings">' +
     '<div class="ringbox">' + ringSVG(t.kcal / g.kcal, over ? 'over' : '') + '<div class="ringtxt"><b id="kcalLeft">' + commas(Math.abs(left)) + '</b><span>' + (left >= 0 ? 'calories left' : 'over target') + '</span></div><div class="tiny muted num">' + commas(t.kcal) + ' of ' + commas(g.kcal) + '</div></div>' +
@@ -33,7 +36,7 @@ function renderFuel() {
   h += '</section>';
   if (t.count) h += '<details class="card plain" data-dk="dayfacts"><summary>Nutrition facts for the whole day</summary><div style="margin-top:10px">' + factsHTML(t.n, 'Everything logged ' + (rel(date) === nice(date) ? nice(date) : rel(date).toLowerCase()) + ' · ' + t.count + ' item' + (t.count === 1 ? '' : 's')) + '</div></details>';
   h += '<p class="tiny muted">Food data: U.S. Department of Agriculture, FoodData Central' + (foodDb.list ? ' · ' + commas(foodDb.list.length) + ' foods' : '') + '. Brand recipes change, so check the package when it matters.</p>';
-  return h;
+  return wrap(head, h);
 }
 ACT['go-body'] = () => { state.scrollTo = 'bodyCard'; if (state.tab === 'me') render(); else location.hash = 'me'; };
 ACT.water = async el => {
@@ -43,7 +46,7 @@ ACT.water = async el => {
   const now = dayTotals(pid, date).water, hit = had < g.waterOz && now >= g.waterOz;
   celebrate(hit ? 'Water goal reached: ' + Math.round(now) + ' oz.' : (oz > 0 ? '+' : '−') + Math.abs(oz) + ' oz · ' + Math.round(now) + ' of ' + g.waterOz, { force: hit, ms: 1800, before });
 };
-ACT['food-add'] = el => openOv({ type: 'food', meal: el.dataset.meal || mealByClock(), date: state.selDate, q: '' });
+ACT['food-add'] = el => { if (isFuture(state.selDate)) { toast('Food is logged on the day itself.'); return; } openOv({ type: 'food', meal: el.dataset.meal || mealByClock(), date: state.selDate, q: '' }); };
 ACT['food-item'] = el => {
   const it = (foodDay(me(), state.selDate).items || []).find(x => x.id === el.dataset.id); if (!it) return;
   openOv({ type: 'fooditem', item: it, meal: it.meal, date: state.selDate, qty: fmtQty(it.qty) });

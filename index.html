@@ -27,7 +27,7 @@
   --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --caps: uppercase; --track: .02em;
   --r: 12px;
-  --nav-h: 44px;
+  --bar-h: 64px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -55,13 +55,13 @@
 :root[data-shape="round"] { --r: 20px; }
 
 * { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--nav-h) + 12px + env(safe-area-inset-top, 0px)); scroll-padding-bottom: 96px; }
+html { scroll-padding-top: calc(12px + env(safe-area-inset-top, 0px)); scroll-padding-bottom: calc(var(--bar-h) + 40px + env(safe-area-inset-bottom, 0px)); }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: .9375rem; line-height: 1.4; margin: 0; }
 :root[data-backdrop="dots"] body { background-image: radial-gradient(circle, hsl(var(--ah) var(--as) var(--al) / .14) 1.5px, transparent 1.7px); background-size: 18px 18px; }
 :root[data-backdrop="stripes"] body { background-image: repeating-linear-gradient(135deg, hsl(var(--ah) var(--as) var(--al) / .07) 0 12px, transparent 12px 24px); }
 :root[data-backdrop="checkers"] body { background-image: conic-gradient(hsl(var(--nh) 10% 50% / .09) 25%, transparent 0 50%, hsl(var(--nh) 10% 50% / .09) 0 75%, transparent 0); background-size: 28px 28px; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px 16px; }
+.wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px calc(var(--bar-h) + 34px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 900px) { .wrap { max-width: 640px; } }
 h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.05; text-wrap: balance; }
 h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: .01em; text-transform: var(--caps); }
@@ -76,26 +76,23 @@ a { color: inherit; }
 /* before a profile is known: hold the page back rather than flash the wrong person's log */
 .nopid .wrap > * { visibility: hidden; }
 .nopid .wrap::before { content: "Morning Laps"; display: block; padding: 28vh 0 0; text-align: center; font-family: var(--display); font-size: 1.5rem; font-weight: 700; color: var(--muted, currentColor); letter-spacing: .02em; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 6px; }
-.who { display: flex; align-items: center; gap: 8px; border-radius: 999px; padding: 3px 12px 3px 3px; min-height: 40px; background: var(--card); font-weight: 600; }
-.who::after { content: "▾"; font-size: .75rem; color: var(--muted); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 2px; }
+.top-t { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.who { display: flex; align-items: center; border-radius: 50%; padding: 3px; min-height: 44px; min-width: 44px; justify-content: center; background: var(--card); flex: none; }
 .av { --ph: 3; --ps: 65%; --pl: 47%; --pld: 57%; width: 34px; height: 34px; border-radius: 50%; flex: none; display: inline-grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.0625rem; line-height: 1;
   color: var(--pink, #fff); background: hsl(var(--ph) var(--ps) calc(var(--pl) * (1 - var(--dk)) + var(--pld) * var(--dk))); }
 .av.lg { width: 56px; height: 56px; font-size: 1.75rem; }
 .av.sm { width: 26px; height: 26px; font-size: .875rem; }
-.strip { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: .8125rem; color: var(--muted); padding-bottom: 6px; min-height: 26px; }
+.strip { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; font-size: .8125rem; color: var(--muted); min-height: 22px; }
 .strip b { color: var(--fg); font-variant-numeric: tabular-nums; font-weight: 600; }
 .strip a { margin-left: auto; text-decoration: none; }
 .pips { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: 4px; }
 .pip { width: 9px; height: 4px; border-radius: 2px; background: var(--line); }
 .pip.on { background: var(--good); }
 .pip.lift.on { background: var(--accent); }
-nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); height: var(--nav-h); }
-nav.tabs a { text-decoration: none; color: var(--muted); font-family: var(--display); font-weight: 600; font-size: 1rem; text-transform: var(--caps); letter-spacing: .06em; text-align: center; display: flex; align-items: center; justify-content: center; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-nav.tabs a.on { color: var(--fg); border-bottom-color: var(--accent); }
-.subnav { display: flex; gap: 4px; }
-.subnav a { text-decoration: none; color: var(--muted); font-size: .875rem; font-weight: 500; padding: 5px 12px; border-radius: 999px; min-height: 32px; display: inline-flex; align-items: center; }
-.subnav a.on { background: var(--fg); color: var(--bg); }
+.subnav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 11px; background: var(--soft); }
+.subnav a { text-decoration: none; color: var(--muted); font-size: .875rem; font-weight: 600; padding: 5px 8px; border-radius: 8px; min-height: 34px; display: flex; align-items: center; justify-content: center; }
+.subnav a.on { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(10, 14, 20, .14); }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 main { display: grid; gap: 12px; padding-top: 10px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
@@ -138,16 +135,6 @@ label.f { display: grid; gap: 3px; font-size: .6875rem; color: var(--muted); tex
 /* session heading */
 .sess { display: grid; gap: 8px; }
 .sess .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.sess .head input[type=date] { width: auto; min-height: 36px; padding: 4px 8px; font-size: 1rem; } /* 16px keeps iOS from zooming the page on focus */
-.datebar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-.datebar button { padding: 4px 0; min-height: 46px; display: grid; gap: 1px; justify-items: center; font-weight: 500; font-size: .6875rem; color: var(--muted); border-color: transparent; background: var(--soft); border-radius: 8px; }
-.datebar button b { font-family: var(--display); font-size: 1.0625rem; color: var(--fg); }
-.datebar button.sel { border-color: var(--fg); background: var(--card); }
-.datebar button .dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
-.datebar button .dot.lift { background: var(--accent); }
-.datebar button .dot.part { background: var(--warn); }
-.datebar button .dot.cardio { background: var(--good); }
-.datebar button .dot.draft { border: 2px solid var(--warn); }
 .status { font-size: .8125rem; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
 /* the workout sheet (lifting program) */
@@ -377,7 +364,7 @@ pre.code { padding: 8px 10px; margin: 6px 0; overflow-x: auto; line-height: 1.5;
 .whocard.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 @keyframes pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: none; } }
 .fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
-.toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 500; z-index: 45; max-width: calc(100vw - 32px); text-align: center; font-size: .875rem; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--bar-h) + 26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 500; z-index: 45; max-width: calc(100vw - 32px); text-align: center; font-size: .875rem; }
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background .12s, color .12s; }
   .restbar.done { animation: flash .5s ease 4; }
@@ -566,10 +553,6 @@ span.wm-pip { display: inline-grid; place-items: center; height: 48px; }
 /* ---------- Version 18: the Today card, the Add sheet, the lift sheet ---------- */
 .today { gap: 10px; }
 .today-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.datechip { display: inline-flex; align-items: baseline; gap: 6px; min-height: 40px; padding: 4px 12px; border-radius: 999px; background: var(--soft); border-color: transparent; min-width: 0; }
-.datechip b { font-family: var(--display); font-size: 1.25rem; font-weight: 700; text-transform: var(--caps); letter-spacing: var(--track); white-space: nowrap; }
-.datechip .muted { font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.datechip .dc { font-size: .75rem; color: var(--muted); }
 .today-head .modesw { flex: none; }
 .today-head .modesw button { min-height: 34px; padding: 4px 10px; white-space: nowrap; }
 .trows { display: grid; }
@@ -750,23 +733,102 @@ details.tmr > summary { min-height: 32px; }
 .cnote p { margin: 0; }
 
 
+/* ---------- Version 21: a phone app's chrome ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the glass material: see-through, blurred, a light top edge, a hairline all round, a soft shadow. The fills are the
+   same numbers 63-nav.js uses to work out the tab colors; they sit above the spec's .55 so text holds 4.5:1 over anything. */
+:root { --glass: rgba(255, 255, 255, .72); --glass-hi: rgba(255, 255, 255, .8); --glass-line: rgba(10, 14, 20, .14); --glass-shadow: 0 10px 28px rgba(10, 14, 20, .2), 0 2px 6px rgba(10, 14, 20, .1);
+  --tab-ink: #3A3F45; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-l, 30%)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass: rgba(28, 28, 30, .8); --glass-hi: rgba(255, 255, 255, .16); --glass-line: rgba(255, 255, 255, .14); --glass-shadow: 0 10px 28px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
+  --tab-ink: #ECEDF0; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-d, 80%)); } }
+:root[data-theme="dark"] { --glass: rgba(28, 28, 30, .8); --glass-hi: rgba(255, 255, 255, .16); --glass-line: rgba(255, 255, 255, .14); --glass-shadow: 0 10px 28px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
+  --tab-ink: #ECEDF0; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-d, 80%)); }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 0; box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 .5px var(--glass-line), var(--glass-shadow); }
+.noglass .glass { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--card); } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* the tab bar: a floating capsule above the home indicator */
+.tabbar { position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0 auto; width: calc(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); max-width: 500px;
+  height: var(--bar-h); border-radius: 999px; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tabbar a { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 2px; text-decoration: none; color: var(--tab-ink); border-radius: 999px; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.tabbar a svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar a span { font-size: .71875rem; font-weight: 600; line-height: 1.1; letter-spacing: .01em; max-height: 14px; overflow: hidden; }
+.tabbar a.on { color: var(--tab-on); }
+.tb-bub { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4); border-radius: 999px; background: hsl(var(--ah) var(--as) calc(var(--al) * (1 - var(--dk)) + var(--ald) * var(--dk)) / .16);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 .5px var(--glass-line); transform: translateX(calc(var(--i, 0) * 100%)); }
+.tabbar.mini { height: 48px; }
+.tabbar.mini a span { max-height: 0; opacity: 0; }
+:root[data-motion="subtle"] .tb-bub { transition: transform .25s ease; }
+:root[data-motion="full"] .tb-bub { transition: transform .32s cubic-bezier(.3, 1.45, .55, 1); } /* a slight springy settle */
+:root[data-motion="subtle"] .tabbar, :root[data-motion="full"] .tabbar { transition: height .2s ease, opacity .15s ease; }
+:root[data-motion="subtle"] .tabbar a span, :root[data-motion="full"] .tabbar a span { transition: opacity .15s ease, max-height .2s ease; }
+/* the bar and the Today pill step aside for a sheet, the guide and live mode */
+.ov-root:not([hidden]) ~ .tabbar, .wm:not([hidden]) ~ .tabbar, .ov-root:not([hidden]) ~ .todaypill, .wm:not([hidden]) ~ .todaypill { visibility: hidden; opacity: 0; pointer-events: none; }
+.nopid .tabbar, .nopid .todaypill { visibility: hidden; }
+.todaypill { position: fixed; z-index: 19; left: 50%; transform: translateX(-50%); bottom: calc(var(--bar-h) + 20px + env(safe-area-inset-bottom, 0px)); min-height: 36px; padding: 6px 18px; border-radius: 999px; color: var(--tab-on); font-weight: 600; font-size: .875rem; }
+.todaypill[hidden] { display: none; }
+
+/* the day: title, month, a strip of week pages that scrolls sideways and snaps */
+.daytitle { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.daytitle h2 { font-size: 1.375rem; white-space: nowrap; }
+.daytitle .muted { font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.daynav { display: grid; gap: 4px; min-width: 0; }
+.monthbtn { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 2px 8px 2px 2px; border: 0; background: transparent; border-radius: 8px; font-size: .8125rem; }
+.monthbtn b { font-weight: 600; }
+.monthbtn .dc { font-size: .6875rem; color: var(--muted); }
+.wstrip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; margin: 0 -4px; }
+.wstrip::-webkit-scrollbar { display: none; }
+.wk { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 0 4px; }
+.dpill { display: grid; justify-items: center; gap: 1px; padding: 5px 0 6px; min-height: 58px; min-width: 0; border: 0; background: transparent; border-radius: 999px; color: var(--fg); }
+.dpill .dl { font-size: .6875rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
+.dpill b { font-family: var(--display); font-size: 1.125rem; font-weight: 600; line-height: 1.15; }
+.dpill.today b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+.dpill.fut .dl, .dpill.fut b { color: var(--muted); }
+.dpill.sel { background: var(--fg); color: var(--bg); }
+.dpill.sel .dl, .dpill.sel b { color: var(--bg); }
+.dpill:disabled { opacity: .35; }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: transparent; box-sizing: border-box; }
+.dot.on { background: var(--good); }
+.dot.on.lift { background: var(--accent); }
+.dot.on.part, .dot.on.draft { background: var(--warn); }
+.dot.on.rest { background: var(--muted); }
+.dot.plan { border: 1.5px solid var(--accent); }
+.dpill.sel .dot.on { background: var(--bg); }
+.dpill.sel .dot.plan { border-color: var(--bg); }
+.daywrap { display: grid; gap: 12px; min-width: 0; }
+[data-swipe] { touch-action: pan-y; }
+@keyframes dayL { from { opacity: .25; transform: translateX(28px); } }
+@keyframes dayR { from { opacity: .25; transform: translateX(-28px); } }
+.daybody.slide-l { animation: dayL .2s ease-out both; }
+.daybody.slide-r { animation: dayR .2s ease-out both; }
+/* the month view */
+.monthsheet .ov-head h2 { flex: 1; text-align: center; }
+.mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.mhead span { text-align: center; font-size: .6875rem; font-weight: 600; color: var(--muted); }
+.mgrid .dpill { min-height: 46px; padding: 4px 0; border-radius: 12px; }
+.mgrid .dpill .dl { display: none; }
+#monthKey .dot { margin-right: 2px; }
+
+/* sheets: a grab handle; rows and buttons answer a press */
+.grab { width: 38px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; margin: -4px auto -4px; flex: none; }
+.ov.liftsheet > .grab, .ov.gd > .grab { margin: 8px auto 0; }
+.ov { will-change: transform; }
+button:active:not(:disabled), a.act:active, .tabbar a:active, .subnav a:active { background-image: linear-gradient(hsl(var(--nh) 10% calc(10% + 80% * var(--dk)) / .1), hsl(var(--nh) 10% calc(10% + 80% * var(--dk)) / .1)); }
+:root[data-motion="subtle"] button:active:not(:disabled), :root[data-motion="full"] button:active:not(:disabled), :root[data-motion="subtle"] .tabbar a:active, :root[data-motion="full"] .tabbar a:active { transform: scale(.975); }
+:root[data-motion="subtle"] .todaypill:active, :root[data-motion="full"] .todaypill:active { transform: translateX(-50%) scale(.975); }
+
 </style>
 
 <div class="wrap">
   <header class="top">
-    <div>
-      <div class="eyebrow" id="todayLine">Loading</div>
+    <div class="top-t">
       <h1>Morning Laps</h1>
+      <div class="sr" id="todayLine">Loading</div>
+      <div class="strip" id="strip"></div>
     </div>
     <button type="button" class="who" id="whoBtn" data-a="who" aria-label="Switch profile"></button>
   </header>
-  <div class="strip" id="strip"></div>
-  <nav class="tabs" id="tabs" aria-label="Sections">
-    <a href="#train" data-tab="train" class="on">Train</a>
-    <a href="#fuel" data-tab="fuel">Fuel</a>
-    <a href="#compete" data-tab="compete">Compete</a>
-    <a href="#me" data-tab="me">Me</a>
-  </nav>
   <main id="main"></main>
 </div>
 <div id="ov" class="ov-root" hidden></div>
@@ -774,6 +836,14 @@ details.tmr > summary { min-height: 32px; }
 <canvas id="fx" class="fx" aria-hidden="true"></canvas>
 <div id="sweep" class="sweep" aria-hidden="true" hidden><i></i><b>✓</b></div>
 <div id="wm" class="wm" role="dialog" aria-modal="true" aria-label="Workout" hidden></div>
+<button type="button" class="glass todaypill" id="todayPill" data-a="day-today" hidden>Today</button>
+<nav class="tabbar glass" id="tabs" aria-label="Sections">
+  <span class="tb-bub" aria-hidden="true"></span>
+  <a href="#train" data-tab="train" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5M7 6.5v11M17 6.5v11M20 9.5v5M7 12h10"/></svg><span>Train</span></a>
+  <a href="#fuel" data-tab="fuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v4a2.2 2.2 0 0 0 4.4 0v-4M7.2 3.5v17M17.5 20.5v-17c-2 1.4-3 3.800-3 7v2.500h3"/></svg><span>Fuel</span></a>
+  <a href="#compete" data-tab="compete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.200a2.800 2.800 0 0 0 2.800 3.600M16 6h2.800a2.800 2.800 0 0 1-2.800 3.600M12 13v4M8.500 20.500h7M9.500 17h5"/></svg><span>Compete</span></a>
+  <a href="#me" data-tab="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.600"/><path d="M5 20.500c.800-3.700 3.600-5.700 7-5.700s6.200 2 7 5.700"/></svg><span>Me</span></a>
+</nav>
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
@@ -964,6 +1034,7 @@ function applySkin() {
   root.dataset.shape = SHAPES[p.skin.shape] ? p.skin.shape : 'soft';
   root.dataset.backdrop = BACKDROPS[p.skin.backdrop] ? p.skin.backdrop : 'plain';
   root.dataset.motion = motionOf(me()); // the stylesheet keys every animation off this
+  tabInk(); // the tab bar's active color, readable over anything
   loadFont(p.skin.font);
 }
 function avStyle(pid) { const v = skinVars(P(pid).skin); return '--ph:' + v.ah + ';--ps:' + v.as + '%;--pl:' + v.al + '%;--pld:' + v.ald + '%' + (v.ink ? ';--pink:' + v.ink : ''); }
@@ -2549,6 +2620,7 @@ function renderOv() {
   if (same) root.querySelectorAll('details[open][data-dk]').forEach(d => { open[d.dataset.dk] = true; });
   root.hidden = false; root.className = 'ov-root' + (def.center ? ' center' : ''); root.dataset.type = o.type;
   root.innerHTML = def.html(o);
+  if (!def.center) addGrab(root); // every bottom sheet has a grab handle
   if (same) { root.querySelectorAll('details[data-dk]').forEach(d => { if (open[d.dataset.dk]) d.open = true; }); const s2 = root.querySelector('[data-scroll]') || root.firstElementChild; if (s2 && top) s2.scrollTop = top; }
   document.body.style.overflow = 'hidden';
   if (def.after) def.after(o);
@@ -4386,7 +4458,7 @@ const GUIDE = {
 /* ---------- Train: shared pieces ---------- */
 function subnav() {
   const plan = P(me()).plan, a = (tab, label) => '<a href="#' + tab + '" class="' + (state.tab === tab ? 'on' : '') + '">' + label + '</a>';
-  return '<div class="subnav" role="navigation" aria-label="Train sections">' + a('train', 'Log') + a('program', plan === 'program' ? 'Program' : 'Plan') + a('history', 'History') + '</div>';
+  return '<div class="subnav seg3" role="navigation" aria-label="Train sections">' + a('train', 'Log') + a('program', plan === 'program' ? 'Program' : 'Plan') + a('history', 'History') + '</div>';
 }
 function dotClass(date, mode) {
   const pid = me();
@@ -4396,18 +4468,10 @@ function dotClass(date, mode) {
   if (d && draftHasContent(d)) c += ' draft';
   return c;
 }
-function renderDatebar(mode) {
-  const t = todayIso(); let out = '<div class="datebar" aria-label="Last 7 days"' + (mode ? ' data-mode="' + mode + '"' : '') + '>';
-  for (let i = 6; i >= 0; i--) {
-    const d = addDays(t, -i);
-    out += '<button type="button" data-date="' + d + '" class="' + (d === state.selDate ? 'sel' : '') + '" aria-label="' + nice(d) + '" aria-pressed="' + (d === state.selDate) + '"><span>' + DOW[dow(d)] + '</span><b>' + Number(d.slice(8)) + '</b><span class="dot ' + dotClass(d, mode) + '"></span></button>';
-  }
-  return out + '</div>';
-}
 function dateHead(label, mode) {
   const date = state.selDate;
   return '<div class="head"><div><div class="eyebrow">' + label + '</div><h2>' + rel(date) + (rel(date) !== nice(date) ? ' <span class="muted" style="font-size:.9375rem;letter-spacing:0;text-transform:none;font-family:var(--body);font-weight:500">' + nice(date) + '</span>' : '') + '</h2></div>' +
-    '<input type="date" id="datePick" aria-label="Pick another day" value="' + date + '" max="' + todayIso() + '"></div>' + renderDatebar(mode);
+    '</div>' + dayStripHTML(mode);
 }
 const hkLineHTML = date => { const t = healthLine(me(), date); return t ? '<p class="tiny muted" id="hkLine" style="margin-top:-4px">' + esc(t) + '</p>' : ''; };
 function statusText(date) {
@@ -4953,25 +5017,23 @@ function dayLineText(pid, date) {
   return 'A day counts at ' + mm + ' minutes of movement.';
 }
 function todayHTML() {
-  const pid = me(), date = state.selDate, isToday = date === todayIso(), rows = todayRows(pid, date), going = wmResumable(pid, date);
-  let h = '<section class="card stack today" id="today"><div class="today-head"><button type="button" class="datechip" id="dateChip" data-a="day-open" aria-haspopup="dialog" aria-label="' + (isToday ? 'Today, ' : '') + nice(date) + '. Change the day">' +
-    '<b id="todayTitle">' + (isToday ? 'Today' : nice(date)) + '</b>' + (isToday ? '<span class="muted">' + nice(date) + '</span>' : '') + '<span class="dc" aria-hidden="true">▾</span></button>' + modeSwitchHTML(pid) + '</div>';
+  const pid = me(), date = state.selDate, t = todayIso(), isToday = date === t, future = date > t, rows = future ? [] : todayRows(pid, date), going = future ? null : wmResumable(pid, date);
+  const title = isToday ? 'Today' : date === addDays(t, 1) ? 'Tomorrow' : rel(date);
+  let h = '<section class="card stack today" id="today" data-swipe><div class="today-head"><div class="daytitle"><h2 id="todayTitle">' + title + '</h2>' + (title !== nice(date) ? '<span class="muted" id="todaySub">' + nice(date) + '</span>' : '') + '</div>' + (future ? '' : modeSwitchHTML(pid)) + '</div>' +
+    dayStripHTML('') + '<div class="daybody stack">';
+  if (future) { // a day that has not come yet: only its plan
+    const p = planOn(pid, date);
+    return h + '<div class="stack" id="futureDay"><div class="eyebrow">Plan this day</div><p class="tiny muted" id="futureLine">' + (p ? esc(planText(pid, p, date).title) + ' · planned' : 'Nothing planned yet.') + '</p>' + planEditHTML(pid, date) + otherPlanHTML(pid, date, 'futOther') +
+      '<p class="tiny muted" id="futureNote">Logging opens on the day itself.</p></div></div></section>' + coachHTML();
+  }
   if (going) h += '<div class="trow going" id="wmGoing"><span class="tr-i" aria-hidden="true">⏱️</span><span class="tr-t"><b>Workout in progress</b><span class="tiny muted">' + esc(going.title) + '</span></span><button type="button" class="small on" id="wmResume" data-a="wm-resume">Resume workout</button></div>';
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
   h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'today' : nice(date)) + '</button>' +
-    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</section>';
+    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
   return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '') + coachHTML();
 }
 
-/* --- the date sheet: the last 7 days and the date picker --- */
-OV.day = {
-  html: () => '<div class="ov" role="dialog" aria-modal="true" aria-label="Pick a day">' + ovHead('Pick a day', 'Showing ' + rel(state.selDate).toLowerCase() + (rel(state.selDate) !== nice(state.selDate) ? ', ' + nice(state.selDate) : '')) + renderDatebar() +
-    '<label class="f">Another day<input type="date" id="datePick" aria-label="Pick another day" value="' + state.selDate + '" max="' + todayIso() + '"></label>' +
-    (state.selDate !== todayIso() ? '<div class="row"><button type="button" class="small" id="dayToday" data-date="' + todayIso() + '">Back to today</button></div>' : '') + '</div>',
-  after: () => bind(ovRoot)
-};
-ACT['day-open'] = () => openOv({ type: 'day' });
 
 /* --- the Add sheet: four choices --- */
 // Cardio for the picker. A lifting profile keeps its list; a pick-your-own profile gets the gentle equivalents, safest first.
@@ -5016,7 +5078,7 @@ OV.add = {
     return h;
   }
 };
-ACT['add-open'] = () => openOv({ type: 'add', date: state.selDate });
+ACT['add-open'] = () => { if (isFuture(state.selDate)) { toast('Logging opens on the day itself.'); return; } openOv({ type: 'add', date: state.selDate }); };
 ACT['add-back'] = () => { state.ov.step = null; renderOv(); };
 ACT['cilog-back'] = () => { const o = state.ov; if (o && o.from === 'add') openOv({ type: 'add', date: o.date }); else closeOv(); }; // back to the four choices it came from
 function openCilog(date, felt, title, parts, heat, from) { // the short "Log it" sheet: the same one the check-in opens
@@ -5436,6 +5498,203 @@ ACT['cilog-save'] = async () => {
   const di = dayInfo(me(), date);
   celebrate((min ? min + ' min logged. ' : '') + (heat ? heat.min + ' min of ' + ACTS[heat.k].name.toLowerCase() + ' as recovery. ' : '') + (min ? (di.active ? 'That is an active day.' : 'Not an active day yet.') : ''), { before, force: di.active && min > 0 });
 };
+
+/* ---- 63-nav.js ---- */
+/* ---------- Version 21: the week strip, the month view, day swipes, the tab bar, sheet gestures ---------- */
+// Dates are picked in the page, never through the browser's date field: a strip of week pages that scrolls sideways
+// and snaps, a month grid in a sheet, and a swipe on the day itself. Nothing here writes: picking a day only changes
+// what the page shows.
+const STRIP_BACK = 8, STRIP_FWD = 1; // the strip reaches 8 weeks back and 1 week ahead (for planning)
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY_LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const monthLabel = iso => MONTH_NAMES[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4);
+const dayMin = () => addDays(weekStart(todayIso()), -7 * STRIP_BACK);
+const dayMax = () => addDays(weekStart(todayIso()), 7 * STRIP_FWD + 6);
+const isFuture = date => date > todayIso();
+// the Mondays the strip has a page for: an older selected day (History's Edit, the month view) gets its own page in front
+function stripWeeks() {
+  const first = dayMin(), sel = weekStart(state.selDate), out = [];
+  if (sel < first) out.push(sel);
+  for (let i = 0; i <= STRIP_BACK + STRIP_FWD; i++) out.push(addDays(first, 7 * i));
+  return out;
+}
+// One dot per day. Train: filled for a day with something logged, a ring for a day that is planned, nothing for an open day.
+// Fuel: filled for a day with food or water logged.
+function dayDot(pid, date, mode) {
+  if (mode === 'fuel') { const c = dotClass(date, 'fuel'); return c ? 'on ' + c : ''; }
+  const c = dotClass(date, mode).trim(), rec = state.sessions[date];
+  if (c) return 'on ' + c;
+  if (rec) return 'on rest';
+  return date >= todayIso() && planOn(pid, date) ? 'plan' : '';
+}
+const dotWord = c => !c ? 'nothing logged' : c === 'plan' ? 'planned' : /draft/.test(c) && !/lift|cardio|part|rest/.test(c) ? 'unsaved draft' : 'logged';
+function dayPillHTML(pid, date, mode, t) {
+  const c = dayDot(pid, date, mode), sel = date === state.selDate;
+  return '<button type="button" class="dpill' + (sel ? ' sel' : '') + (date === t ? ' today' : '') + (date > t ? ' fut' : '') + '" data-date="' + date + '" aria-pressed="' + sel + '" aria-label="' + (date === t ? 'Today, ' : '') + nice(date) + ', ' + dotWord(c) + '"' + (date > dayMax() ? ' disabled' : '') + '>' +
+    '<span class="dl" aria-hidden="true">' + DAY_LETTER[dow(date)] + '</span><b>' + Number(date.slice(8)) + '</b><span class="dot ' + c + '"></span></button>';
+}
+// the week the strip is showing: the selected day's own week, until the strip is swiped
+const stripShown = weeks => (state.stripWs && weeks.includes(state.stripWs) ? state.stripWs : weekStart(state.selDate));
+const weekMonth = ws => { const s = state.selDate; return s >= ws && s <= addDays(ws, 6) ? s : addDays(ws, 3); }; // the month a week belongs to: its Thursday's
+function dayStripHTML(mode) {
+  const pid = me(), t = todayIso(), weeks = stripWeeks(), shown = stripShown(weeks), m = monthLabel(weekMonth(shown));
+  return '<div class="daynav"><button type="button" class="monthbtn" id="monthBtn" data-a="month-open" aria-haspopup="dialog" aria-label="' + m + '. Open the month"><b id="monthLabel">' + m + '</b><span class="dc" aria-hidden="true">▾</span></button>' +
+    '<div class="datebar wstrip" id="dayStrip" role="group" aria-label="Days, a week at a time" data-mode="' + (mode || '') + '" tabindex="-1">' +
+    weeks.map(ws => '<div class="wk" data-ws="' + ws + '">' + [0, 1, 2, 3, 4, 5, 6].map(i => dayPillHTML(pid, addDays(ws, i), mode, t)).join('') + '</div>').join('') + '</div></div>';
+}
+// After a redraw the strip is put back on the week it was showing, and listens for a swipe to another week.
+let stripT = 0;
+function stripPlace() {
+  const el = $('#dayStrip'); if (!el) return;
+  const weeks = stripWeeks(), page = el.querySelector('.wk[data-ws="' + stripShown(weeks) + '"]');
+  if (page) el.scrollLeft = page.offsetLeft - el.offsetLeft;
+  el.addEventListener('scroll', () => {
+    clearTimeout(stripT);
+    stripT = setTimeout(() => {
+      const w = el.clientWidth, i = w ? Math.round(el.scrollLeft / w) : 0, ws = stripWeeks()[i]; if (!ws) return;
+      state.stripWs = ws; const lab = $('#monthLabel'); if (lab) lab.textContent = monthLabel(weekMonth(ws));
+    }, 90);
+  }, { passive: true });
+}
+// The slide of a day change: the content moves the way the finger did. Off: no motion (the stylesheet drops every animation).
+function daySlide() {
+  const dir = state.daySlide; state.daySlide = null; if (!dir) return;
+  document.querySelectorAll('#main .daybody').forEach(el => { el.classList.remove('slide-l', 'slide-r'); void el.offsetWidth; el.classList.add(dir === 'l' ? 'slide-l' : 'slide-r'); });
+}
+function navAfterRender() { stripPlace(); daySlide(); }
+// one day back or forward, from a swipe: left is the day before, right is the day after
+function dayStep(d) {
+  const to = addDays(state.selDate, d), lo = state.selDate < dayMin() ? state.selDate : dayMin();
+  if (to < lo || to > dayMax()) { toast(to > dayMax() ? 'That is as far ahead as plans go.' : 'Older days are in the month view.', 2200); return; }
+  pickDay(to, d < 0 ? 'l' : 'r');
+}
+ACT['day-today'] = () => pickDay(todayIso());
+
+/* --- the month view --- */
+const ymOf = iso => iso.slice(0, 7);
+const ymAdd = (ym, n) => { const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + n, d = new Date(Date.UTC(y, m, 1)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+const ymMin = () => ymAdd(ymOf(todayIso()), -24), ymMax = () => ymOf(dayMax());
+OV.month = {
+  html: o => {
+    const pid = me(), t = todayIso(), first = o.ym + '-01', lead = (dow(first) + 6) % 7, days = new Date(Date.UTC(Number(o.ym.slice(0, 4)), Number(o.ym.slice(5, 7)), 0)).getUTCDate();
+    let cells = '';
+    for (let i = 0; i < lead; i++) cells += '<span></span>';
+    for (let d = 1; d <= days; d++) cells += dayPillHTML(pid, o.ym + '-' + String(d).padStart(2, '0'), o.mode, t);
+    return '<div class="ov monthsheet" role="dialog" aria-modal="true" aria-label="Pick a day" id="monthSheet">' +
+      '<div class="ov-head"><button type="button" class="xbtn" id="monthPrev" data-a="month-nav" data-d="-1" aria-label="The month before"' + (o.ym <= ymMin() ? ' disabled' : '') + '>‹</button>' +
+      '<h2 id="monthTitle" aria-live="polite">' + monthLabel(first) + '</h2>' +
+      '<button type="button" class="xbtn" id="monthNext" data-a="month-nav" data-d="1" aria-label="The month after"' + (o.ym >= ymMax() ? ' disabled' : '') + '>›</button></div>' +
+      '<div class="mgrid mhead" aria-hidden="true">' + [1, 2, 3, 4, 5, 6, 0].map(i => '<span>' + DAY_LETTER[i] + '</span>').join('') + '</div>' +
+      '<div class="mgrid datebar" id="monthGrid" data-mode="' + (o.mode || '') + '">' + cells + '</div>' +
+      '<div class="row between"><span class="tiny muted" id="monthKey"><span class="dot on cardio"></span> logged' + (o.mode === 'fuel' ? '' : ' · <span class="dot plan"></span> planned') + '</span>' +
+      (state.selDate !== t || o.ym !== ymOf(t) ? '<button type="button" class="small" id="monthToday" data-a="day-today">Today</button>' : '') + '<button type="button" class="small" data-a="ov-close">Close</button></div></div>';
+  },
+  after: () => bind(ovRoot)
+};
+ACT['month-open'] = () => openOv({ type: 'month', ym: ymOf(state.stripWs && stripWeeks().includes(state.stripWs) ? weekMonth(state.stripWs) : state.selDate), mode: state.tab === 'fuel' ? 'fuel' : '' });
+function monthNav(d) {
+  const o = state.ov; if (!o || o.type !== 'month') return;
+  const to = ymAdd(o.ym, d); if (to < ymMin() || to > ymMax()) return;
+  o.ym = to; renderOv();
+}
+ACT['month-nav'] = el => { const d = Number(el.dataset.d), id = d < 0 ? '#monthPrev' : '#monthNext'; monthNav(d); const b = $(id); if (b && !b.disabled) b.focus({ preventScroll: true }); };
+
+/* --- the tab bar --- */
+// The glass bar's colors are worked out, not guessed: the accent is moved only as far as it needs to keep 4.5:1 against
+// the bar with black or with white beneath it. These two fills are the same numbers the stylesheet uses for --glass.
+const GLASS = { light: { fill: [255, 255, 255], a: 0.72 }, dark: { fill: [28, 28, 30], a: 0.8 } }, BUBBLE_A = 0.16;
+const gxLin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+const gxLum = r => 0.2126 * gxLin(r[0]) + 0.7152 * gxLin(r[1]) + 0.0722 * gxLin(r[2]);
+const gxOver = (top, a, under) => top.map((v, i) => v * a + under[i] * (1 - a));
+const gxRatio = (a, b) => (Math.max(gxLum(a), gxLum(b)) + 0.05) / (Math.min(gxLum(a), gxLum(b)) + 0.05);
+function gxHsl(h, s, l) {
+  s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+// the worst the bar can be for a color: black or white beneath the fill, with the active bubble's tint on top
+const gxWorst = (ink, theme, accent) => Math.min.apply(null, [[0, 0, 0], [255, 255, 255]].map(b => { const base = gxOver(GLASS[theme].fill, GLASS[theme].a, b); return gxRatio(ink, accent ? gxOver(accent, BUBBLE_A, base) : base); }));
+function tabOn(h, s, l0, theme) {
+  const accent = gxHsl(h, s, l0), step = theme === 'light' ? -1 : 1;
+  for (let l = l0; l >= 3 && l <= 98; l += step) if (gxWorst(gxHsl(h, s, l), theme, accent) >= 4.5) return l;
+  return theme === 'light' ? 3 : 98;
+}
+function tabInk() {
+  const v = skinVars(P(me()).skin), st = document.documentElement.style;
+  st.setProperty('--tab-on-l', tabOn(v.ah, v.as, v.al, 'light') + '%'); st.setProperty('--tab-on-d', tabOn(v.ah, v.as, v.ald, 'dark') + '%');
+}
+// where the blur is not there to carry it, the bar is a solid card
+const glassOk = () => !!(window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'))) && !(window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches);
+function glassCheck() { document.documentElement.classList.toggle('noglass', !glassOk()); }
+const TOP_TABS = ['train', 'fuel', 'compete', 'me'];
+const topTab = tab => (['train', 'program', 'history'].includes(tab) ? 'train' : tab);
+function tabbarChrome() {
+  const nav = $('#tabs'), top = topTab(state.tab), t = todayIso(), pill = $('#todayPill');
+  nav.style.setProperty('--i', Math.max(0, TOP_TABS.indexOf(top)));
+  nav.querySelectorAll('a').forEach(a => { const on = a.dataset.tab === top; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (pill) pill.hidden = !((state.tab === 'train' || state.tab === 'fuel') && state.selDate !== t);
+}
+// scrolling down shrinks the bar to its icons; scrolling up, or stopping, brings the labels back
+let barY = 0, barT = 0;
+window.addEventListener('scroll', () => {
+  const nav = $('#tabs'), y = window.scrollY; if (!nav) return;
+  if (reducedMotion()) { nav.classList.remove('mini'); barY = y; return; }
+  if (y > barY + 4 && y > 24) nav.classList.add('mini'); else if (y < barY - 4) nav.classList.remove('mini');
+  barY = y; clearTimeout(barT); barT = setTimeout(() => nav.classList.remove('mini'), 320);
+}, { passive: true });
+// each tab keeps its own place on the page
+const tabScroll = {};
+
+/* --- touch: swipe a sheet down to close it, swipe the day sideways, swipe the month view --- */
+function addGrab(root) { const sh = root.querySelector('.ov'); if (sh && !sh.querySelector(':scope > .grab')) sh.insertAdjacentHTML('afterbegin', '<div class="grab" aria-hidden="true"></div>'); }
+const gest = { cur: null };
+function atScrollTop(el, sheet) { for (let n = el; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollTop > 0) return false; if (n === sheet) break; } return true; }
+const sheetLocked = root => { if (root.id === 'gd') return false; const o = state.ov, def = o && OV[o.type]; return !def || !!(def.locked && def.locked(o)); };
+function sheetBack(sh) { if (!sh) return; sh.style.transition = reducedMotion() ? '' : 'transform .18s ease-out'; sh.style.transform = ''; setTimeout(() => { sh.style.transition = ''; }, 200); }
+document.addEventListener('touchstart', e => {
+  gest.cur = null; if (e.touches.length !== 1) return;
+  const t = e.touches[0], el = e.target, sheet = el.closest && el.closest('#ov .ov, #gd .ov'), g = { x: t.clientX, y: t.clientY, t0: Date.now(), kind: '', dx: 0, dy: 0 };
+  if (sheet) {
+    const root = sheet.parentNode; if (root.classList.contains('center') || sheetLocked(root)) return;
+    if (el.closest('input[type=range], textarea, select, [data-nodrag]')) return;
+    g.sheet = sheet; g.root = root; g.top = atScrollTop(el, sheet); g.h = sheet.offsetHeight; g.kind = 'sheet?'; g.month = root.id === 'ov' && !!state.ov && state.ov.type === 'month';
+  } else {
+    if (state.ov || state.guide || wm || (state.tab !== 'train' && state.tab !== 'fuel')) return; // never while a sheet or live mode is open
+    if (!el.closest || !el.closest('[data-swipe]') || el.closest('.wstrip, input, textarea, select, [data-noswipe]')) return;
+    const a = document.activeElement; if (a && a.matches && a.matches('input, textarea, select')) return; // nor while a field has the cursor
+    g.kind = 'day?';
+  }
+  gest.cur = g;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  const g = gest.cur; if (!g || !e.touches.length) return;
+  const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, ax = Math.abs(dx), ay = Math.abs(dy);
+  if (g.kind === 'sheet?') {
+    if (ax < 8 && ay < 8) return;
+    if (g.month && ax > ay * 1.5) g.kind = 'month';
+    else if (dy > 0 && ay > ax && g.top) g.kind = 'sheet';
+    else { gest.cur = null; return; }
+  }
+  if (g.kind === 'day?') {
+    if (ax < 10 && ay < 10) return;
+    if (ax > ay * 1.5) g.kind = 'day'; else { gest.cur = null; return; } // a mostly vertical move is a scroll
+  }
+  g.dx = dx; g.dy = dy;
+  if (g.kind === 'sheet') {
+    if (e.cancelable) e.preventDefault();
+    if (!reducedMotion() && document.contains(g.sheet)) { g.sheet.style.transition = ''; g.sheet.style.transform = 'translateY(' + Math.max(0, dy) + 'px)'; }
+  }
+}, { passive: false });
+document.addEventListener('touchend', () => {
+  const g = gest.cur; gest.cur = null; if (!g) return;
+  if (g.kind === 'sheet') {
+    const ms = Math.max(1, Date.now() - g.t0), far = g.dy > g.h * 0.25, flick = g.dy > 40 && ms < 350 && g.dy / ms > 0.45;
+    if (!document.contains(g.sheet)) return;
+    if ((far || flick) && !sheetLocked(g.root)) { g.sheet.style.transform = ''; if (g.root.id === 'gd') guideClose(); else closeOv(); } // the same close as a tap outside: the lift sheet keeps its draft
+    else sheetBack(g.sheet);
+  } else if (g.kind === 'day') { if (Math.abs(g.dx) >= 56) dayStep(g.dx < 0 ? -1 : 1); }
+  else if (g.kind === 'month') { if (Math.abs(g.dx) >= 56) monthNav(g.dx < 0 ? 1 : -1); }
+});
+document.addEventListener('touchcancel', () => { const g = gest.cur; gest.cur = null; if (g && g.kind === 'sheet') sheetBack(g.sheet); });
 
 /* ---- 65-workout.js ---- */
 /* ---------- Workout mode: a full-screen, guided session ---------- */
@@ -6051,7 +6310,7 @@ function renderGuide(fresh) {
   gdEl.innerHTML = '<div class="ov tall gd' + (fresh ? ' gdin' : '') + '" role="dialog" aria-modal="true" aria-label="How to: ' + esc(name) + '" id="guideSheet" data-guide="' + g.key + '"><div class="ls-head"><div class="ls-t"><h2 id="guideTitle">' + esc(name) + '</h2><div class="tiny muted" id="guideSub">' + esc(gdSub(g.key)) + '</div></div>' +
     '<button type="button" class="xbtn" id="guideClose" data-a="guide-close" aria-label="Close the guide">×</button></div>' +
     '<div class="gd-body" data-scroll>' + figHTML(g.key, 'gd', name) + guideCardHTML(g.key, ctx) + '</div></div>';
-  document.body.style.overflow = 'hidden'; figKick();
+  addGrab(gdEl); document.body.style.overflow = 'hidden'; figKick();
   const s2 = gdEl.querySelector('.gd-body'); if (s2 && top) s2.scrollTop = top;
   if (fresh) { const x = $('#guideClose'); if (x) x.focus({ preventScroll: true }); } else gdRefocus(keep);
 }
@@ -6441,7 +6700,10 @@ function renderFuel() {
   const pid = me(), date = state.selDate, live = goalsFor(pid), g = weekGoals(pid, weekStart(date)), mg = macroGuide(g.kcal, g.protein), t = dayTotals(pid, date), day = foodDay(pid, date);
   const prot = Math.round(t.n[1]), protAt = Math.ceil(g.protein * 0.9), changed = live.kcal !== g.kcal || live.waterOz !== g.waterOz || live.protein !== g.protein;
   const left = g.kcal - t.kcal, over = t.kcal > g.hi, inRange = t.count > 0 && t.kcal >= g.lo && t.kcal <= g.hi, water = Math.round(t.water);
-  let h = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div></section>';
+  const wrap = (head, body) => '<div class="daywrap" id="fuelDay" data-swipe>' + head + '<div class="daybody daywrap">' + body + '</div></div>';
+  if (isFuture(date)) return wrap('<section class="card sess">' + dateHead('Food and water for', 'fuel') + '</section>', '<section class="card"><p class="muted" id="fuelFuture">Food and water are logged on the day itself. Plans for this day are on Train.</p></section>');
+  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div></section>';
+  let h = '';
   if (!live.ready) h += '<div class="banner accent"><span>These targets are placeholders: 2,000 calories and ' + g.waterOz + ' oz of water. Add your numbers, or your doctor\'s, to get your own.</span><div class="row"><button type="button" class="small" data-a="go-body">Set my targets</button></div></div>';
   h += '<section class="card stack"><div class="rings">' +
     '<div class="ringbox">' + ringSVG(t.kcal / g.kcal, over ? 'over' : '') + '<div class="ringtxt"><b id="kcalLeft">' + commas(Math.abs(left)) + '</b><span>' + (left >= 0 ? 'calories left' : 'over target') + '</span></div><div class="tiny muted num">' + commas(t.kcal) + ' of ' + commas(g.kcal) + '</div></div>' +
@@ -6463,7 +6725,7 @@ function renderFuel() {
   h += '</section>';
   if (t.count) h += '<details class="card plain" data-dk="dayfacts"><summary>Nutrition facts for the whole day</summary><div style="margin-top:10px">' + factsHTML(t.n, 'Everything logged ' + (rel(date) === nice(date) ? nice(date) : rel(date).toLowerCase()) + ' · ' + t.count + ' item' + (t.count === 1 ? '' : 's')) + '</div></details>';
   h += '<p class="tiny muted">Food data: U.S. Department of Agriculture, FoodData Central' + (foodDb.list ? ' · ' + commas(foodDb.list.length) + ' foods' : '') + '. Brand recipes change, so check the package when it matters.</p>';
-  return h;
+  return wrap(head, h);
 }
 ACT['go-body'] = () => { state.scrollTo = 'bodyCard'; if (state.tab === 'me') render(); else location.hash = 'me'; };
 ACT.water = async el => {
@@ -6473,7 +6735,7 @@ ACT.water = async el => {
   const now = dayTotals(pid, date).water, hit = had < g.waterOz && now >= g.waterOz;
   celebrate(hit ? 'Water goal reached: ' + Math.round(now) + ' oz.' : (oz > 0 ? '+' : '−') + Math.abs(oz) + ' oz · ' + Math.round(now) + ' of ' + g.waterOz, { force: hit, ms: 1800, before });
 };
-ACT['food-add'] = el => openOv({ type: 'food', meal: el.dataset.meal || mealByClock(), date: state.selDate, q: '' });
+ACT['food-add'] = el => { if (isFuture(state.selDate)) { toast('Food is logged on the day itself.'); return; } openOv({ type: 'food', meal: el.dataset.meal || mealByClock(), date: state.selDate, q: '' }); };
 ACT['food-item'] = el => {
   const it = (foodDay(me(), state.selDate).items || []).find(x => x.id === el.dataset.id); if (!it) return;
   openOv({ type: 'fooditem', item: it, meal: it.meal, date: state.selDate, qty: fmtQty(it.qty) });
@@ -7530,10 +7792,9 @@ function stripHTML() {
 function renderChrome() {
   const pid = me(), p = P(pid), t = todayIso();
   $('#todayLine').textContent = nice(t) + (p.place ? ' · ' + p.place : '');
-  $('#whoBtn').innerHTML = avatarHTML(pid) + '<span>' + esc(p.name) + '</span>';
+  $('#whoBtn').innerHTML = avatarHTML(pid) + '<span class="sr">' + esc(p.name) + '</span>';
   $('#strip').innerHTML = stripHTML();
-  const top = ['train', 'program', 'history'].includes(state.tab) ? 'train' : state.tab;
-  document.querySelectorAll('#tabs a').forEach(a => { const on = a.dataset.tab === top; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  tabbarChrome();
 }
 function banners() {
   let html = '';
@@ -7567,7 +7828,8 @@ function render(focusSel) {
   main.innerHTML = html; drawnTab = tab;
   main.querySelectorAll('details').forEach(d => { if (open[detKey(d)]) d.open = true; });
   bind(main);
-  if (liftOpen() || (state.ov && state.ov.type === 'plan')) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
+  navAfterRender(); // the week strip goes back to the week it was showing
+  if (liftOpen() || (state.ov && (state.ov.type === 'plan' || state.ov.type === 'month'))) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
   if (focusSel) { const el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) el.scrollIntoView({ block: 'start' }); }
@@ -7589,7 +7851,7 @@ function refreshLive(date) {
     const sb2 = el.querySelector('[data-same]'); if (sb2) sb2.hidden = !qf.same;
     const cs = el.querySelector('[data-sum]'); if (cs) cs.innerHTML = sm.line ? '<b>' + esc(sm.line) + '</b> · ' + sm.loggedN + '/' + nSets + ' logged' : 'Nothing logged';
   });
-  document.querySelectorAll('.datebar [data-date]').forEach(b => { const dot = b.querySelector('.dot'); if (dot) dot.className = 'dot ' + dotClass(b.dataset.date, b.parentNode.dataset.mode); });
+  document.querySelectorAll('.datebar [data-date]').forEach(b => { const dot = b.querySelector('.dot'); if (dot) dot.className = 'dot ' + dayDot(me(), b.dataset.date, b.closest('.datebar').dataset.mode); });
   const ca = $('#countAs'); if (ca && m.countAs == null) { const r = parseDraft(date, m); ca.checked = r.kind === 'strength' ? r.auto : false; }
 }
 
@@ -7707,15 +7969,16 @@ function menuAction(act, b) {
   if (act === 'collapse') { const d = draft(date); d.closed[key] = true; state.menu = null; persistDrafts(); render('[data-menu="' + key + '"]'); return; }
   if (act === 'expand') { const d = draft(date); delete d.closed[key]; state.menu = null; persistDrafts(); render('[data-menu="' + key + '"]'); return; }
 }
-function pickDay(v) { // from the 7-day strip or the date picker, on Fuel's card or in the date sheet
-  const sheet = !!(state.ov && state.ov.type === 'day');
-  state.selDate = v; state.confirmRemove = null; state.menu = null; state.ci = null; persistDrafts();
+function pickDay(v, slide) { // from the week strip, the month view, the Today pill or a swipe
+  const sheet = !!(state.ov && state.ov.type === 'month'), was = state.selDate;
+  if (!validIso(v) || v > dayMax()) return;
+  if (v !== was) state.daySlide = slide || (v < was ? 'l' : 'r');
+  state.selDate = v; state.stripWs = null; state.confirmRemove = null; state.menu = null; state.ci = null; persistDrafts();
   if (sheet) closeOv();
-  render(sheet ? '#dateChip' : undefined);
+  render(sheet ? '#monthBtn' : undefined);
 }
 function bind(root) {
   const all = sel => root.querySelectorAll(sel), one = sel => root.querySelector(sel);
-  const dp = one('#datePick'); if (dp) dp.addEventListener('change', e => { const v = e.target.value; if (validIso(v) && v <= todayIso()) pickDay(v); else if (v) toast('Pick today or an earlier day.'); });
   all('[data-date]').forEach(b => b.addEventListener('click', () => pickDay(b.dataset.date)));
   all('#kindSeg [data-kind]').forEach(b => b.addEventListener('click', () => { const d = draft(state.selDate); d.kindSel = b.dataset.kind; d.recovered = false; state.menu = null; persistDrafts(); render(); }));
   all('[data-menu]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const key = b.dataset.menu; if (state.menu && state.menu.key === key) { state.menu = null; render('[data-menu="' + key + '"]'); } else { state.menu = { key, view: 'main' }; render('.menu [role="menuitem"]'); } }));
@@ -7779,12 +8042,13 @@ function save() {
 const TABS = ['train', 'program', 'history', 'fuel', 'compete', 'me'];
 function route() {
   const h = (location.hash || '#train').slice(1), tab = TABS.includes(h) ? h : 'train', changed = tab !== state.tab;
+  if (changed && state.tab) tabScroll[state.tab] = window.scrollY;
   state.tab = tab; state.confirmRemove = null; state.menu = null; typing = false;
   const jump = state.scrollTo, then = state.afterRoute; state.afterRoute = null;
   if (changed && state.guide) guideClose(); // a guide belongs to the screen it was opened from
   if (changed && liftOpen()) closeOv(); // the lift sheet belongs to Train
   render();
-  if (changed && !jump) window.scrollTo(0, 0);
+  if (changed && !jump) window.scrollTo(0, tabScroll[tab] || 0);
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }
 window.MorningLaps = { state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
@@ -7795,7 +8059,8 @@ window.MorningLaps = { state, P, weekScore, coach, goalsFor, badgesFor, searchFo
 (function boot() {
   const saved = lsGet('ml.me', null);
   state.pid = PIDS.includes(saved) ? saved : null;
-  applySkin();
+  applySkin(); glassCheck();
+  if (window.matchMedia) { const mq = matchMedia('(prefers-reduced-transparency: reduce)'); if (mq.addEventListener) mq.addEventListener('change', glassCheck); }
   window.addEventListener('hashchange', route);
   // a phone left open overnight: when it comes back to the front on a new day, move "today" forward
   const wake = () => { if (document.visibilityState === 'hidden') { flushAccount(); return; } if (!rollDay()) return; render(); newDay(); };

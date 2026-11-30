@@ -46,25 +46,23 @@ function dayLineText(pid, date) {
   return 'A day counts at ' + mm + ' minutes of movement.';
 }
 function todayHTML() {
-  const pid = me(), date = state.selDate, isToday = date === todayIso(), rows = todayRows(pid, date), going = wmResumable(pid, date);
-  let h = '<section class="card stack today" id="today"><div class="today-head"><button type="button" class="datechip" id="dateChip" data-a="day-open" aria-haspopup="dialog" aria-label="' + (isToday ? 'Today, ' : '') + nice(date) + '. Change the day">' +
-    '<b id="todayTitle">' + (isToday ? 'Today' : nice(date)) + '</b>' + (isToday ? '<span class="muted">' + nice(date) + '</span>' : '') + '<span class="dc" aria-hidden="true">▾</span></button>' + modeSwitchHTML(pid) + '</div>';
+  const pid = me(), date = state.selDate, t = todayIso(), isToday = date === t, future = date > t, rows = future ? [] : todayRows(pid, date), going = future ? null : wmResumable(pid, date);
+  const title = isToday ? 'Today' : date === addDays(t, 1) ? 'Tomorrow' : rel(date);
+  let h = '<section class="card stack today" id="today" data-swipe><div class="today-head"><div class="daytitle"><h2 id="todayTitle">' + title + '</h2>' + (title !== nice(date) ? '<span class="muted" id="todaySub">' + nice(date) + '</span>' : '') + '</div>' + (future ? '' : modeSwitchHTML(pid)) + '</div>' +
+    dayStripHTML('') + '<div class="daybody stack">';
+  if (future) { // a day that has not come yet: only its plan
+    const p = planOn(pid, date);
+    return h + '<div class="stack" id="futureDay"><div class="eyebrow">Plan this day</div><p class="tiny muted" id="futureLine">' + (p ? esc(planText(pid, p, date).title) + ' · planned' : 'Nothing planned yet.') + '</p>' + planEditHTML(pid, date) + otherPlanHTML(pid, date, 'futOther') +
+      '<p class="tiny muted" id="futureNote">Logging opens on the day itself.</p></div></div></section>' + coachHTML();
+  }
   if (going) h += '<div class="trow going" id="wmGoing"><span class="tr-i" aria-hidden="true">⏱️</span><span class="tr-t"><b>Workout in progress</b><span class="tiny muted">' + esc(going.title) + '</span></span><button type="button" class="small on" id="wmResume" data-a="wm-resume">Resume workout</button></div>';
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
   h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'today' : nice(date)) + '</button>' +
-    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</section>';
+    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
   return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '') + coachHTML();
 }
 
-/* --- the date sheet: the last 7 days and the date picker --- */
-OV.day = {
-  html: () => '<div class="ov" role="dialog" aria-modal="true" aria-label="Pick a day">' + ovHead('Pick a day', 'Showing ' + rel(state.selDate).toLowerCase() + (rel(state.selDate) !== nice(state.selDate) ? ', ' + nice(state.selDate) : '')) + renderDatebar() +
-    '<label class="f">Another day<input type="date" id="datePick" aria-label="Pick another day" value="' + state.selDate + '" max="' + todayIso() + '"></label>' +
-    (state.selDate !== todayIso() ? '<div class="row"><button type="button" class="small" id="dayToday" data-date="' + todayIso() + '">Back to today</button></div>' : '') + '</div>',
-  after: () => bind(ovRoot)
-};
-ACT['day-open'] = () => openOv({ type: 'day' });
 
 /* --- the Add sheet: four choices --- */
 // Cardio for the picker. A lifting profile keeps its list; a pick-your-own profile gets the gentle equivalents, safest first.
@@ -109,7 +107,7 @@ OV.add = {
     return h;
   }
 };
-ACT['add-open'] = () => openOv({ type: 'add', date: state.selDate });
+ACT['add-open'] = () => { if (isFuture(state.selDate)) { toast('Logging opens on the day itself.'); return; } openOv({ type: 'add', date: state.selDate }); };
 ACT['add-back'] = () => { state.ov.step = null; renderOv(); };
 ACT['cilog-back'] = () => { const o = state.ov; if (o && o.from === 'add') openOv({ type: 'add', date: o.date }); else closeOv(); }; // back to the four choices it came from
 function openCilog(date, felt, title, parts, heat, from) { // the short "Log it" sheet: the same one the check-in opens

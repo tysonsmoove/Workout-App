@@ -15,10 +15,9 @@ function stripHTML() {
 function renderChrome() {
   const pid = me(), p = P(pid), t = todayIso();
   $('#todayLine').textContent = nice(t) + (p.place ? ' · ' + p.place : '');
-  $('#whoBtn').innerHTML = avatarHTML(pid) + '<span>' + esc(p.name) + '</span>';
+  $('#whoBtn').innerHTML = avatarHTML(pid) + '<span class="sr">' + esc(p.name) + '</span>';
   $('#strip').innerHTML = stripHTML();
-  const top = ['train', 'program', 'history'].includes(state.tab) ? 'train' : state.tab;
-  document.querySelectorAll('#tabs a').forEach(a => { const on = a.dataset.tab === top; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  tabbarChrome();
 }
 function banners() {
   let html = '';
@@ -52,7 +51,8 @@ function render(focusSel) {
   main.innerHTML = html; drawnTab = tab;
   main.querySelectorAll('details').forEach(d => { if (open[detKey(d)]) d.open = true; });
   bind(main);
-  if (liftOpen() || (state.ov && state.ov.type === 'plan')) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
+  navAfterRender(); // the week strip goes back to the week it was showing
+  if (liftOpen() || (state.ov && (state.ov.type === 'plan' || state.ov.type === 'month'))) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
   if (focusSel) { const el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) el.scrollIntoView({ block: 'start' }); }
@@ -74,7 +74,7 @@ function refreshLive(date) {
     const sb2 = el.querySelector('[data-same]'); if (sb2) sb2.hidden = !qf.same;
     const cs = el.querySelector('[data-sum]'); if (cs) cs.innerHTML = sm.line ? '<b>' + esc(sm.line) + '</b> · ' + sm.loggedN + '/' + nSets + ' logged' : 'Nothing logged';
   });
-  document.querySelectorAll('.datebar [data-date]').forEach(b => { const dot = b.querySelector('.dot'); if (dot) dot.className = 'dot ' + dotClass(b.dataset.date, b.parentNode.dataset.mode); });
+  document.querySelectorAll('.datebar [data-date]').forEach(b => { const dot = b.querySelector('.dot'); if (dot) dot.className = 'dot ' + dayDot(me(), b.dataset.date, b.closest('.datebar').dataset.mode); });
   const ca = $('#countAs'); if (ca && m.countAs == null) { const r = parseDraft(date, m); ca.checked = r.kind === 'strength' ? r.auto : false; }
 }
 
@@ -192,15 +192,16 @@ function menuAction(act, b) {
   if (act === 'collapse') { const d = draft(date); d.closed[key] = true; state.menu = null; persistDrafts(); render('[data-menu="' + key + '"]'); return; }
   if (act === 'expand') { const d = draft(date); delete d.closed[key]; state.menu = null; persistDrafts(); render('[data-menu="' + key + '"]'); return; }
 }
-function pickDay(v) { // from the 7-day strip or the date picker, on Fuel's card or in the date sheet
-  const sheet = !!(state.ov && state.ov.type === 'day');
-  state.selDate = v; state.confirmRemove = null; state.menu = null; state.ci = null; persistDrafts();
+function pickDay(v, slide) { // from the week strip, the month view, the Today pill or a swipe
+  const sheet = !!(state.ov && state.ov.type === 'month'), was = state.selDate;
+  if (!validIso(v) || v > dayMax()) return;
+  if (v !== was) state.daySlide = slide || (v < was ? 'l' : 'r');
+  state.selDate = v; state.stripWs = null; state.confirmRemove = null; state.menu = null; state.ci = null; persistDrafts();
   if (sheet) closeOv();
-  render(sheet ? '#dateChip' : undefined);
+  render(sheet ? '#monthBtn' : undefined);
 }
 function bind(root) {
   const all = sel => root.querySelectorAll(sel), one = sel => root.querySelector(sel);
-  const dp = one('#datePick'); if (dp) dp.addEventListener('change', e => { const v = e.target.value; if (validIso(v) && v <= todayIso()) pickDay(v); else if (v) toast('Pick today or an earlier day.'); });
   all('[data-date]').forEach(b => b.addEventListener('click', () => pickDay(b.dataset.date)));
   all('#kindSeg [data-kind]').forEach(b => b.addEventListener('click', () => { const d = draft(state.selDate); d.kindSel = b.dataset.kind; d.recovered = false; state.menu = null; persistDrafts(); render(); }));
   all('[data-menu]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const key = b.dataset.menu; if (state.menu && state.menu.key === key) { state.menu = null; render('[data-menu="' + key + '"]'); } else { state.menu = { key, view: 'main' }; render('.menu [role="menuitem"]'); } }));
@@ -264,12 +265,13 @@ function save() {
 const TABS = ['train', 'program', 'history', 'fuel', 'compete', 'me'];
 function route() {
   const h = (location.hash || '#train').slice(1), tab = TABS.includes(h) ? h : 'train', changed = tab !== state.tab;
+  if (changed && state.tab) tabScroll[state.tab] = window.scrollY;
   state.tab = tab; state.confirmRemove = null; state.menu = null; typing = false;
   const jump = state.scrollTo, then = state.afterRoute; state.afterRoute = null;
   if (changed && state.guide) guideClose(); // a guide belongs to the screen it was opened from
   if (changed && liftOpen()) closeOv(); // the lift sheet belongs to Train
   render();
-  if (changed && !jump) window.scrollTo(0, 0);
+  if (changed && !jump) window.scrollTo(0, tabScroll[tab] || 0);
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }
 window.MorningLaps = { state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
@@ -280,7 +282,8 @@ window.MorningLaps = { state, P, weekScore, coach, goalsFor, badgesFor, searchFo
 (function boot() {
   const saved = lsGet('ml.me', null);
   state.pid = PIDS.includes(saved) ? saved : null;
-  applySkin();
+  applySkin(); glassCheck();
+  if (window.matchMedia) { const mq = matchMedia('(prefers-reduced-transparency: reduce)'); if (mq.addEventListener) mq.addEventListener('change', glassCheck); }
   window.addEventListener('hashchange', route);
   // a phone left open overnight: when it comes back to the front on a new day, move "today" forward
   const wake = () => { if (document.visibilityState === 'hidden') { flushAccount(); return; } if (!rollDay()) return; render(); newDay(); };
