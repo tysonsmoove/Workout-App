@@ -812,3 +812,19 @@ details.tmr > summary { min-height: 32px; }
 button:active:not(:disabled), a.act:active, .tabbar a:active, .subnav a:active { background-image: linear-gradient(hsl(var(--nh) 10% calc(10% + 80% * var(--dk)) / .1), hsl(var(--nh) 10% calc(10% + 80% * var(--dk)) / .1)); }
 :root[data-motion="subtle"] button:active:not(:disabled), :root[data-motion="full"] button:active:not(:disabled), :root[data-motion="subtle"] .tabbar a:active, :root[data-motion="full"] .tabbar a:active { transform: scale(.975); }
 :root[data-motion="subtle"] .todaypill:active, :root[data-motion="full"] .todaypill:active { transform: translateX(-50%) scale(.975); }
+
+/* ---------- Version 21: sleep ---------- */
+.sleepask { padding: 10px 12px; border-radius: 12px; background: var(--soft); gap: 8px; }
+.steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stepper { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.stepper .stv { flex: 1; min-width: 0; display: grid; justify-items: center; line-height: 1.15; }
+.stepper button { width: 36px; min-height: 36px; padding: 0; border-radius: 50%; flex: none; font-size: 1.125rem; line-height: 1; }
+.stepper b { text-align: center; white-space: nowrap; font-size: .9375rem; }
+.stepper > b { flex: 1; }
+.sleepfoot { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+.sleepfeel { overflow: visible; }
+.sleepfeel button { min-height: 34px; padding: 4px 10px; }
+#sleepSave { flex: none; min-height: 34px; white-space: nowrap; }
+.sleepline { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 10px; background: var(--soft); font-size: .875rem; }
+.sleepline .tr-c { margin-left: auto; color: var(--muted); font-size: 1.125rem; }
+#sleepCard .stepper { width: 150px; flex: none; }

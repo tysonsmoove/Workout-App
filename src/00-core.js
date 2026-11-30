@@ -75,7 +75,7 @@ const AVATARS = ['', '🏁', '🏎️', '🔥', '⚡', '💪', '🌸', '🌷', '
 
 /* ---------- State ---------- */
 const blankSettings = () => ({ startDate: null, maxed: {}, swaps: {}, goal: GOAL });
-const blankData = () => ({ profile: null, sessions: {}, settings: blankSettings(), food: {}, health: {}, weekgoals: {}, meals: {}, plans: {}, notes: {} });
+const blankData = () => ({ profile: null, sessions: {}, settings: blankSettings(), food: {}, health: {}, weekgoals: {}, meals: {}, plans: {}, notes: {}, sleep: {} });
 const state = {
   pid: null,
   data: { tyson: blankData(), jacquie: blankData() },
@@ -208,6 +208,8 @@ const PATH = {
   plan: (pid, d) => 'profiles/' + pid + '/plans/' + d,
   notesCol: pid => 'profiles/' + pid + '/notes',                                     // the Sunday coach note, one per week
   note: (pid, ws) => 'profiles/' + pid + '/notes/' + ws,
+  sleepCol: pid => 'profiles/' + pid + '/sleep',                                     // one night per morning; private to that person, never scored
+  sleep: (pid, d) => 'profiles/' + pid + '/sleep/' + d,
   profile: pid => 'profiles/' + pid
 };
 function slot(path) { // where a document lives in state: { map, key } or { obj, field }
@@ -224,6 +226,7 @@ function slot(path) { // where a document lives in state: { map, key } or { obj,
     if (s[2] === 'meals' && s.length === 4) return { map: D.meals, key: s[3] };
     if (s[2] === 'plans' && s.length === 4) return { map: D.plans, key: s[3] };
     if (s[2] === 'notes' && s.length === 4) return { map: D.notes, key: s[3] };
+    if (s[2] === 'sleep' && s.length === 4) return { map: D.sleep, key: s[3] };
     if (s[2] === 'settings' && s[3] === 'program') return { obj: D, field: 'settings', dflt: blankSettings };
   }
   if (s[0] === 'foods' && s.length === 2) return { map: state.customFoods, key: s[1] };
@@ -246,7 +249,7 @@ function replaceCol(colPath, entries) {
   else if (colPath === 'results') { host = state; field = 'results'; }
   else if (colPath === 'iou') { host = state; field = 'iou'; }
   else if (colPath === 'cheers') { host = state; field = 'cheers'; }
-  else if (s[0] === 'profiles' && state.data[s[1]] && (s[2] === 'sessions' || s[2] === 'food' || s[2] === 'health' || s[2] === 'weekgoals' || s[2] === 'meals' || s[2] === 'plans' || s[2] === 'notes')) { host = state.data[s[1]]; field = s[2]; }
+  else if (s[0] === 'profiles' && state.data[s[1]] && (s[2] === 'sessions' || s[2] === 'food' || s[2] === 'health' || s[2] === 'weekgoals' || s[2] === 'meals' || s[2] === 'plans' || s[2] === 'notes' || s[2] === 'sleep')) { host = state.data[s[1]]; field = s[2]; }
   if (!host) return;
   const m = {}; entries.forEach(e => { m[e[0]] = e[1]; }); host[field] = m; bump();
 }
@@ -447,6 +450,6 @@ async function connect() {
     subOwn(acctPath, d => { state.acct = Object.assign({}, d, acctLocal); });
     subOwn(acctDraftsPath, d => { if (!resolved) state.acctDrafts = d; });
   }
-  PIDS.forEach(pid => { subCol(PATH.sessions(pid)); subCol(PATH.foodCol(pid)); subCol(PATH.healthCol(pid)); subCol(PATH.weekgoalsCol(pid)); subCol(PATH.mealsCol(pid)); subCol(PATH.plansCol(pid)); subCol(PATH.notesCol(pid)); subDoc(PATH.settings(pid)); subDoc(PATH.profile(pid)); });
+  PIDS.forEach(pid => { subCol(PATH.sessions(pid)); subCol(PATH.foodCol(pid)); subCol(PATH.healthCol(pid)); subCol(PATH.weekgoalsCol(pid)); subCol(PATH.mealsCol(pid)); subCol(PATH.plansCol(pid)); subCol(PATH.notesCol(pid)); subCol(PATH.sleepCol(pid)); subDoc(PATH.settings(pid)); subDoc(PATH.profile(pid)); });
   subCol('foods'); subCol('results'); subCol('iou'); subCol('cheers'); subDoc('comp/settings');
 }

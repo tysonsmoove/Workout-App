@@ -91,7 +91,7 @@ function morningLine(pid, date, p) {
   const wk = isWeekend(date), hp = atHealthplex(pid), program = P(pid).plan === 'program', rest = !!(p && p.plan === 'rest'), bits = [];
   if (whenOf(p) === 'pm') { if (hp) bits.push('Healthplex open until ' + (wk ? '8' : '10') + ' p.m.'); }
   else { if (hp && !rest) bits.push('Healthplex opens ' + (wk ? '7:00' : '5:15')); if (program) bits.push('up at ' + (wk || rest ? '6:30' : '6:00')); }
-  if (program) bits.push('lights out by 10:30 tonight');
+  if (program) bits.push('lights out by ' + clockShort(lightsOut(pid)) + ' for ' + goalText(pid));
   return bits.join(' · ');
 }
 
@@ -128,7 +128,7 @@ function tomorrowHTML(pid) {
 }
 // The check-in's starting choice: the plan made for this day, or the usual suggestion. A long day never starts on a full lift.
 function ciFrom(pid, date) {
-  const base = checkinSuggest(pid, date), p = planOn(pid, date); if (!p) return base;
+  const base = sleepNudge(pid, date, checkinSuggest(pid, date)), p = planOn(pid, date); if (!p) return base;
   const program = P(pid).plan === 'program', tx = planText(pid, p, date), act = planAct(pid, p);
   let choice = program ? { lift: 'strong', express: 'short', cardio: 'tired', recovery: 'sore', rest: 'rest' }[p.plan] : p.plan, why = tx.title + (tx.time ? ', ' + tx.time : '') + '.';
   if (p.plan === 'long') {
@@ -137,6 +137,7 @@ function ciFrom(pid, date) {
   } else if (act === 'hpcourt') why = COURT + (together(pid, date) ? ' together' : '') + '. Log it under "Class or game".';
   else if (together(pid, date)) why = tx.title + ' with ' + P(otherPid(pid)).name + '.';
   const at = typeof p.at === 'string' ? new Date(p.at) : null, night = !!at && !isNaN(at) && tzFmt.format(at) < date;
+  if (sleepNudge(pid, date, { choice, why }).choice !== choice) return sleepNudge(pid, date, { choice, why }); // a short night outranks last night's plan for the full lift
   return { choice, why, tag: night ? 'Planned last night' : 'Planned', planned: true, opt: act };
 }
 
@@ -241,7 +242,7 @@ function patternsFor(pid) {
   });
 }
 function patternsHTML(pid) {
-  const p = patternsFor(pid); if (!p.length) return '';
+  const p = patternsFor(pid).concat(sleepPatterns(pid)); if (!p.length) return '';
   return '<section class="card stack" id="patterns"><div class="row between"><h3>Your patterns</h3><span class="tiny muted">from your own logs</span></div><ul class="rules" id="patternList">' + p.map(x => '<li data-pat="' + x.id + '">' + esc(x.text) + '</li>').join('') + '</ul></section>';
 }
 
@@ -315,4 +316,4 @@ ACT['note-use'] = async () => {
 };
 // The Tomorrow section opens at 5 p.m. and the note card comes and goes with the clock: look once a minute.
 let planClock = '';
-setInterval(() => { const k = (isEvening() ? 'e' : 'd') + (noteWeek() || ''); if (planClock && k !== planClock && state.ready) render(); planClock = k; }, 60000);
+setInterval(() => { const k = (isEvening() ? 'e' : hourNow() < 12 ? 'm' : 'd') + (noteWeek() || ''); if (planClock && k !== planClock && state.ready) render(); planClock = k; }, 60000);

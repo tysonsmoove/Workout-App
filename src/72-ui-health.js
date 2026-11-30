@@ -18,7 +18,7 @@ function shortcutStepsHTML() {
     '<li>Optional: add <b>Open URLs</b> with the link to this page, so the shortcut finishes by opening Morning Laps.</li>' +
     '<li>Tap <b>Done</b>, then run it once. iOS asks whether Shortcuts may read each kind of Health data. Choose <b>Allow</b> each time.</li>' +
     '<li>Come back here, tap <b>Import from Health</b>, tap the box, choose <b>Paste</b>, then <b>Import</b>.</li></ol>' +
-    '<p class="tiny muted">Any line can be left out; the app imports what it finds and shows you exactly what it understood before anything is saved. If a number is missing, open the Health app, tap your picture, then Apps, then Shortcuts, and switch on what the shortcut reads. Apple lets Shortcuts read daily totals but not the list of workouts, so movement comes from your Watch\'s Exercise Minutes. For one-tap use, add the shortcut to your Home Screen.</p>';
+    '<p class="tiny muted">Any line can be left out; the app imports what it finds and shows you exactly what it understood before anything is saved. If a number is missing, open the Health app, tap your picture, then Apps, then Shortcuts, and switch on what the shortcut reads. Sleep: the app also reads a line like <code>sleep: 7h 12m</code> (or <code>sleep: 7.2</code>) and fills last night with it, but sleep steps are not part of this recipe, because they could not be tested on an iPhone. Log sleep by hand on the Today card. Apple lets Shortcuts read daily totals but not the list of workouts, so movement comes from your Watch\'s Exercise Minutes. For one-tap use, add the shortcut to your Home Screen.</p>';
 }
 function refreshHealthPreview() {
   const o = state.ov, box = $('#hkPreview'), btn = $('#hkGo'); if (!o || o.type !== 'health' || !box) return;
@@ -30,14 +30,14 @@ function refreshHealthPreview() {
   else {
     h += '<div class="eyebrow">For ' + esc(nice(plan.date)) + (parsed.date ? '' : ' · no date in the paste, so the day selected in the app') + '</div>';
     plan.rows.forEach(r => {
-      const on = r.can && o.use[r.k] !== false;
+      const on = hkOn(o.use, r);
       h += '<div class="hkrow">' + (r.can ? '<button type="button" class="tick' + (on ? ' on' : '') + '" data-a="hk-toggle" data-k="' + r.k + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Included' : 'Skipped') + ': ' + esc(r.title) + '">' + (on ? '✓' : '') + '</button>' : '<span class="tick off" aria-hidden="true">–</span>') +
         '<div><b>' + esc(r.title) + '</b><div class="tiny muted">' + esc(r.sub) + '</div></div></div>';
     });
   }
   if (parsed.unknown.length) h += '<p class="tiny muted">Not understood and skipped: ' + parsed.unknown.slice(0, 4).map(x => '“' + esc(x) + '”').join(', ') + (parsed.unknown.length > 4 ? ' and ' + (parsed.unknown.length - 4) + ' more' : '') + '.</p>';
   box.innerHTML = h;
-  const go = !plan.err && (plan.stats || plan.rows.some(r => r.can && o.use[r.k] !== false));
+  const go = !plan.err && (plan.stats || plan.rows.some(r => hkOn(o.use, r)));
   if (btn) { btn.disabled = !go; btn.textContent = plan.err ? 'Import' : 'Import for ' + hkWhen(plan.date); }
 }
 OV.health = {
@@ -52,7 +52,7 @@ OV.health = {
   after: () => { refreshHealthPreview(); const box = $('#hkText'); if (box && document.activeElement !== box) box.focus({ preventScroll: true }); }
 };
 ACT.health = () => openOv({ type: 'health', text: '', use: {} });
-ACT['hk-toggle'] = el => { const o = state.ov, k = el.dataset.k; o.use[k] = o.use[k] === false; refreshHealthPreview(); };
+ACT['hk-toggle'] = el => { const o = state.ov, k = el.dataset.k, row = healthPlan(me(), parseHealthPaste(o.text), state.selDate).rows.find(r => r.k === k); o.use[k] = row ? !hkOn(o.use, row) : o.use[k] === false; refreshHealthPreview(); };
 ACT['hk-import'] = async () => {
   const o = state.ov, pid = me(), parsed = parseHealthPaste(o.text), plan = healthPlan(pid, parsed, state.selDate);
   if (plan.err) { toast(plan.err, 3400); return; }

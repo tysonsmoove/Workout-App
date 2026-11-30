@@ -221,7 +221,7 @@ function statsFor(pid) {
     const recs = recordsOf(pid), t = todayIso(), other = otherPid(pid), food = state.data[pid].food;
     const activeDates = recs.filter(r => dayInfo(pid, r.date).active).map(r => r.date);
     const s = { activeDays: activeDates.length, minutes: sum(recs, r => dayInfo(pid, r.date).minutes), liftDays: recs.filter(r => r.n.qualifies).length, restDays: recs.filter(r => r.n.kind === 'rest').length,
-      three: false, goalWeeks: 0, goalRun: 0, bestScore: 0, water5: false, fuel5: false, triple: false, teamDay: false, teamWeek: false };
+      rested: restedWeek(pid), three: false, goalWeeks: 0, goalRun: 0, bestScore: 0, water5: false, fuel5: false, triple: false, teamDay: false, teamWeek: false };
     let run = 0, prev = null; s.streak = 0; s.comeback = false;
     activeDates.forEach(d => { run = prev && addDays(prev, 1) === d ? run + 1 : 1; if (prev && toUTC(d) - toUTC(prev) >= 8 * 86400000) s.comeback = true; s.streak = Math.max(s.streak, run); prev = d; });
     const kinds = new Set(); recs.forEach(r => dayInfo(pid, r.date).kinds.forEach(k => kinds.add(k))); s.kinds = kinds.size;
@@ -252,6 +252,7 @@ function statsFor(pid) {
 }
 // plan: only shown for that workout style. has: earned. prog: short progress text while locked.
 const BADGES = [
+  { id: 'rested', icon: '😴', name: 'Well Rested', desc: 'Hit your sleep goal 5 nights in one week.', has: s => s.rested, mine: true },
   { id: 'green', icon: '🟢', name: 'Green Flag', desc: 'Log your first active day.', has: s => s.activeDays >= 1 },
   { id: 'three', icon: '3️⃣', name: 'Hat Trick', desc: 'Three active days in one week.', has: s => s.three },
   { id: 'goal', icon: '🎯', name: 'Goal Week', desc: 'Fill your whole Move score in a week.', has: s => s.goalWeeks >= 1 },
@@ -299,7 +300,7 @@ function weekRecap(pid, ws) {
       let prev = null; for (let j = idx - 1; j >= 0 && prev == null; j--) { const q = recs[j]; if (!q.rec.deload && q.n.ex[k] && q.n.ex[k].w != null) prev = q.n.ex[k].w; }
       if (prev == null) return; const up = ex.inc < 0 ? prev - e.w : e.w - prev;
       if (up > 0 && (!best || up > best.up)) best = { k, up, w: e.w, name: ex.name }; }); });
-    const badges = BADGES.filter(b => typeof kept[b.id] === 'string' && kept[b.id] >= ws && kept[b.id] <= we).map(b => ({ id: b.id, icon: b.icon, name: b.name }));
+    const badges = BADGES.filter(b => !b.mine && typeof kept[b.id] === 'string' && kept[b.id] >= ws && kept[b.id] <= we).map(b => ({ id: b.id, icon: b.icon, name: b.name }));
     return { ws, active: sc.active, lifts: sc.lifts, minutes: sc.minutes, best, calDays: f.days.filter(d => d.cal >= 1).length, waterDays: f.days.filter(d => d.water >= 1).length, badges, total: sc.total, plan: f.plan };
   });
 }

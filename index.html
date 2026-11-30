@@ -818,6 +818,22 @@ button:active:not(:disabled), a.act:active, .tabbar a:active, .subnav a:active {
 :root[data-motion="subtle"] button:active:not(:disabled), :root[data-motion="full"] button:active:not(:disabled), :root[data-motion="subtle"] .tabbar a:active, :root[data-motion="full"] .tabbar a:active { transform: scale(.975); }
 :root[data-motion="subtle"] .todaypill:active, :root[data-motion="full"] .todaypill:active { transform: translateX(-50%) scale(.975); }
 
+/* ---------- Version 21: sleep ---------- */
+.sleepask { padding: 10px 12px; border-radius: 12px; background: var(--soft); gap: 8px; }
+.steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stepper { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.stepper .stv { flex: 1; min-width: 0; display: grid; justify-items: center; line-height: 1.15; }
+.stepper button { width: 36px; min-height: 36px; padding: 0; border-radius: 50%; flex: none; font-size: 1.125rem; line-height: 1; }
+.stepper b { text-align: center; white-space: nowrap; font-size: .9375rem; }
+.stepper > b { flex: 1; }
+.sleepfoot { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+.sleepfeel { overflow: visible; }
+.sleepfeel button { min-height: 34px; padding: 4px 10px; }
+#sleepSave { flex: none; min-height: 34px; white-space: nowrap; }
+.sleepline { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 10px; background: var(--soft); font-size: .875rem; }
+.sleepline .tr-c { margin-left: auto; color: var(--muted); font-size: 1.125rem; }
+#sleepCard .stepper { width: 150px; flex: none; }
+
 </style>
 
 <div class="wrap">
@@ -927,7 +943,7 @@ const AVATARS = ['', '🏁', '🏎️', '🔥', '⚡', '💪', '🌸', '🌷', '
 
 /* ---------- State ---------- */
 const blankSettings = () => ({ startDate: null, maxed: {}, swaps: {}, goal: GOAL });
-const blankData = () => ({ profile: null, sessions: {}, settings: blankSettings(), food: {}, health: {}, weekgoals: {}, meals: {}, plans: {}, notes: {} });
+const blankData = () => ({ profile: null, sessions: {}, settings: blankSettings(), food: {}, health: {}, weekgoals: {}, meals: {}, plans: {}, notes: {}, sleep: {} });
 const state = {
   pid: null,
   data: { tyson: blankData(), jacquie: blankData() },
@@ -1060,6 +1076,8 @@ const PATH = {
   plan: (pid, d) => 'profiles/' + pid + '/plans/' + d,
   notesCol: pid => 'profiles/' + pid + '/notes',                                     // the Sunday coach note, one per week
   note: (pid, ws) => 'profiles/' + pid + '/notes/' + ws,
+  sleepCol: pid => 'profiles/' + pid + '/sleep',                                     // one night per morning; private to that person, never scored
+  sleep: (pid, d) => 'profiles/' + pid + '/sleep/' + d,
   profile: pid => 'profiles/' + pid
 };
 function slot(path) { // where a document lives in state: { map, key } or { obj, field }
@@ -1076,6 +1094,7 @@ function slot(path) { // where a document lives in state: { map, key } or { obj,
     if (s[2] === 'meals' && s.length === 4) return { map: D.meals, key: s[3] };
     if (s[2] === 'plans' && s.length === 4) return { map: D.plans, key: s[3] };
     if (s[2] === 'notes' && s.length === 4) return { map: D.notes, key: s[3] };
+    if (s[2] === 'sleep' && s.length === 4) return { map: D.sleep, key: s[3] };
     if (s[2] === 'settings' && s[3] === 'program') return { obj: D, field: 'settings', dflt: blankSettings };
   }
   if (s[0] === 'foods' && s.length === 2) return { map: state.customFoods, key: s[1] };
@@ -1098,7 +1117,7 @@ function replaceCol(colPath, entries) {
   else if (colPath === 'results') { host = state; field = 'results'; }
   else if (colPath === 'iou') { host = state; field = 'iou'; }
   else if (colPath === 'cheers') { host = state; field = 'cheers'; }
-  else if (s[0] === 'profiles' && state.data[s[1]] && (s[2] === 'sessions' || s[2] === 'food' || s[2] === 'health' || s[2] === 'weekgoals' || s[2] === 'meals' || s[2] === 'plans' || s[2] === 'notes')) { host = state.data[s[1]]; field = s[2]; }
+  else if (s[0] === 'profiles' && state.data[s[1]] && (s[2] === 'sessions' || s[2] === 'food' || s[2] === 'health' || s[2] === 'weekgoals' || s[2] === 'meals' || s[2] === 'plans' || s[2] === 'notes' || s[2] === 'sleep')) { host = state.data[s[1]]; field = s[2]; }
   if (!host) return;
   const m = {}; entries.forEach(e => { m[e[0]] = e[1]; }); host[field] = m; bump();
 }
@@ -1299,7 +1318,7 @@ async function connect() {
     subOwn(acctPath, d => { state.acct = Object.assign({}, d, acctLocal); });
     subOwn(acctDraftsPath, d => { if (!resolved) state.acctDrafts = d; });
   }
-  PIDS.forEach(pid => { subCol(PATH.sessions(pid)); subCol(PATH.foodCol(pid)); subCol(PATH.healthCol(pid)); subCol(PATH.weekgoalsCol(pid)); subCol(PATH.mealsCol(pid)); subCol(PATH.plansCol(pid)); subCol(PATH.notesCol(pid)); subDoc(PATH.settings(pid)); subDoc(PATH.profile(pid)); });
+  PIDS.forEach(pid => { subCol(PATH.sessions(pid)); subCol(PATH.foodCol(pid)); subCol(PATH.healthCol(pid)); subCol(PATH.weekgoalsCol(pid)); subCol(PATH.mealsCol(pid)); subCol(PATH.plansCol(pid)); subCol(PATH.notesCol(pid)); subCol(PATH.sleepCol(pid)); subDoc(PATH.settings(pid)); subDoc(PATH.profile(pid)); });
   subCol('foods'); subCol('results'); subCol('iou'); subCol('cheers'); subDoc('comp/settings');
 }
 
@@ -2153,7 +2172,7 @@ function statsFor(pid) {
     const recs = recordsOf(pid), t = todayIso(), other = otherPid(pid), food = state.data[pid].food;
     const activeDates = recs.filter(r => dayInfo(pid, r.date).active).map(r => r.date);
     const s = { activeDays: activeDates.length, minutes: sum(recs, r => dayInfo(pid, r.date).minutes), liftDays: recs.filter(r => r.n.qualifies).length, restDays: recs.filter(r => r.n.kind === 'rest').length,
-      three: false, goalWeeks: 0, goalRun: 0, bestScore: 0, water5: false, fuel5: false, triple: false, teamDay: false, teamWeek: false };
+      rested: restedWeek(pid), three: false, goalWeeks: 0, goalRun: 0, bestScore: 0, water5: false, fuel5: false, triple: false, teamDay: false, teamWeek: false };
     let run = 0, prev = null; s.streak = 0; s.comeback = false;
     activeDates.forEach(d => { run = prev && addDays(prev, 1) === d ? run + 1 : 1; if (prev && toUTC(d) - toUTC(prev) >= 8 * 86400000) s.comeback = true; s.streak = Math.max(s.streak, run); prev = d; });
     const kinds = new Set(); recs.forEach(r => dayInfo(pid, r.date).kinds.forEach(k => kinds.add(k))); s.kinds = kinds.size;
@@ -2184,6 +2203,7 @@ function statsFor(pid) {
 }
 // plan: only shown for that workout style. has: earned. prog: short progress text while locked.
 const BADGES = [
+  { id: 'rested', icon: '😴', name: 'Well Rested', desc: 'Hit your sleep goal 5 nights in one week.', has: s => s.rested, mine: true },
   { id: 'green', icon: '🟢', name: 'Green Flag', desc: 'Log your first active day.', has: s => s.activeDays >= 1 },
   { id: 'three', icon: '3️⃣', name: 'Hat Trick', desc: 'Three active days in one week.', has: s => s.three },
   { id: 'goal', icon: '🎯', name: 'Goal Week', desc: 'Fill your whole Move score in a week.', has: s => s.goalWeeks >= 1 },
@@ -2231,7 +2251,7 @@ function weekRecap(pid, ws) {
       let prev = null; for (let j = idx - 1; j >= 0 && prev == null; j--) { const q = recs[j]; if (!q.rec.deload && q.n.ex[k] && q.n.ex[k].w != null) prev = q.n.ex[k].w; }
       if (prev == null) return; const up = ex.inc < 0 ? prev - e.w : e.w - prev;
       if (up > 0 && (!best || up > best.up)) best = { k, up, w: e.w, name: ex.name }; }); });
-    const badges = BADGES.filter(b => typeof kept[b.id] === 'string' && kept[b.id] >= ws && kept[b.id] <= we).map(b => ({ id: b.id, icon: b.icon, name: b.name }));
+    const badges = BADGES.filter(b => !b.mine && typeof kept[b.id] === 'string' && kept[b.id] >= ws && kept[b.id] <= we).map(b => ({ id: b.id, icon: b.icon, name: b.name }));
     return { ws, active: sc.active, lifts: sc.lifts, minutes: sc.minutes, best, calDays: f.days.filter(d => d.cal >= 1).length, waterDays: f.days.filter(d => d.water >= 1).length, badges, total: sc.total, plan: f.plan };
   });
 }
@@ -2487,9 +2507,18 @@ const HK_KEYS = {
   steps: 'steps', step: 'steps', stepcount: 'steps',
   active: 'active', activecalories: 'active', activeenergy: 'active', activecal: 'active', activecals: 'active', calories: 'active',
   distance: 'distance', walkingrunningdistance: 'distance', walkingdistance: 'distance', miles: 'distance',
-  water: 'water', weight: 'weight', bodymass: 'weight', bodyweight: 'weight'
+  water: 'water', weight: 'weight', bodymass: 'weight', bodyweight: 'weight',
+  sleep: 'sleep', asleep: 'sleep', timeasleep: 'sleep', sleepanalysis: 'sleep', slept: 'sleep'
 };
-const HK_RANGE = { exercise: [0, 1440], steps: [0, 200000], active: [0, 20000], distance: [0, 200], water: [0, 700], weight: [60, 700] };
+const HK_RANGE = { exercise: [0, 1440], steps: [0, 200000], active: [0, 20000], distance: [0, 200], water: [0, 700], weight: [60, 700], sleep: [1, 960] };
+// Sleep in minutes from "7.2" (hours), "7h 12m", "7:12", "7 hr 12 min" or "432 min". A bare number over 24 is minutes.
+function hkSleep(s) {
+  const t = String(s).toLowerCase().trim(); let m;
+  if ((m = /^(\d{1,2}):([0-5]\d)(?::\d\d)?\b/.exec(t))) return Number(m[1]) * 60 + Number(m[2]);
+  if ((m = /(\d+(?:[.,]\d+)?)\s*h(?:ours?|rs?)?\b\.?\s*(?:(\d+(?:[.,]\d+)?)\s*m(?:in(?:ute)?s?)?\b)?/.exec(t))) return Number(m[1].replace(',', '.')) * 60 + (m[2] ? Number(m[2].replace(',', '.')) : 0);
+  if ((m = /(\d+(?:[.,]\d+)?)\s*m(?:in(?:ute)?s?)?\b/.exec(t))) return Number(m[1].replace(',', '.'));
+  const n = hkNumber(t); return n == null ? null : n > 24 ? n : n * 60;
+}
 const HK_NUM = /-?\d[\d,]*(?:\.\d+)?/;
 function hkNumber(s) { // the first number on the line, tolerant of thousands separators and a decimal comma
   const m = HK_NUM.exec(s); if (!m) return null;
@@ -2525,13 +2554,13 @@ function parseHealthPaste(text) {
     const c = line.indexOf(':'); let key = null, rest = line;
     if (c > 0) { const label = line.slice(0, c).toLowerCase().replace(/[^a-z]/g, ''), k = Object.prototype.hasOwnProperty.call(HK_KEYS, label) ? HK_KEYS[label] : null; if (k) { key = k; rest = line.slice(c + 1).trim(); cur = k; } }
     if (!key) { // no known label: another sample for the label above, or something else entirely
-      if (cur && cur !== 'date' && c < 0 && hkNumber(line) != null) key = cur;
+      if (cur && cur !== 'date' && (c < 0 || (cur === 'sleep' && /^\d{1,2}:[0-5]\d/.test(line))) && hkNumber(line) != null) key = cur;
       else { cur = null; if (!/^morning laps/i.test(line)) out.unknown.push(line.slice(0, 60)); return; }
     }
     if (key === 'date') { out.dateRaw = rest; out.date = hkDate(rest); if (rest && !out.date) out.unknown.push(line.slice(0, 60)); return; }
     if (!rest) return; // an empty value: Health had nothing for that type today
-    const n = hkNumber(rest); if (n == null) { out.unknown.push(line.slice(0, 60)); return; }
-    const v = hkConvert(key, n, rest.replace(HK_NUM, ' '));
+    const n = key === 'sleep' ? hkSleep(rest) : hkNumber(rest); if (n == null) { out.unknown.push(line.slice(0, 60)); return; }
+    const v = key === 'sleep' ? n : hkConvert(key, n, rest.replace(HK_NUM, ' '));
     if (key === 'weight') { if (out.vals.weight == null) out.vals.weight = v; } // several weigh-ins: the first listed (latest) wins
     else out.vals[key] = (out.vals[key] || 0) + v;                               // several samples of a total: add them up
   });
@@ -2541,6 +2570,7 @@ function parseHealthPaste(text) {
   });
   return out;
 }
+const hkOn = (use, r) => !!r.can && (r.ask ? use[r.k] === true : use[r.k] !== false); // a row that replaces something typed by hand starts unticked
 const healthDay = (pid, date) => state.data[pid].health[date] || null;
 function healthStatsText(v) {
   const bits = [];
@@ -2575,6 +2605,13 @@ function healthPlan(pid, parsed, fallbackDate) {
     const cur = p.weighIns[date], title = 'Weight: ' + v.weight + ' lb';
     rows.push(cur !== v.weight ? { k: 'weight', can: true, title, sub: 'Logs a weigh-in for ' + nice(date) + (cur ? ', replacing ' + cur + ' lb.' : '.') } : { k: 'weight', can: false, title, sub: 'Already logged.' });
   }
+  if (v.sleep != null) { // last night's sleep belongs to the morning of the paste's date; an entry made by hand is only replaced when asked
+    const cur = sleepOn(pid, date), title = 'Sleep: ' + hmText(v.sleep);
+    if (!cur) rows.push({ k: 'sleep', can: true, title, sub: 'Fills the night before ' + nice(date) + '.' });
+    else if (cur.mins === v.sleep) rows.push({ k: 'sleep', can: false, title, sub: 'Already logged.' });
+    else if (cur.src === 'health') rows.push({ k: 'sleep', can: true, title, sub: 'Replaces the ' + hmText(cur.mins) + ' imported earlier.' });
+    else rows.push({ k: 'sleep', can: true, ask: true, title, sub: 'You logged ' + hmText(cur.mins) + ' by hand. Tick this to replace it.' });
+  }
   const stats = healthStatsText(v);
   if (stats) rows.push({ k: 'stats', can: false, title: stats, sub: 'Saved with the day.' });
   return { date, rows, err: null, stats: !!stats };
@@ -2592,13 +2629,16 @@ async function applyHealthImport(pid, plan, parsed, use) {
   }
   if (wantMove) { const r = await syncWatch(date); if (r === 'added') did.push(move.extra + ' min of movement'); else if (r === 'removed') did.push('movement updated'); }
   for (const row of plan.rows) {
-    if (!row.can || use[row.k] === false) continue;
+    if (!hkOn(use, row)) continue;
     if (row.k === 'water') {
       const path = PATH.food(pid, date), cur = getDoc(path) || { v: 1, date, items: [], water: 0 };
       if (await write(path, Object.assign({}, cur, { water: v.water, updatedAt: now }))) did.push(v.water + ' oz of water');
     } else if (row.k === 'weight') {
       const patch = { weighIns: {} }; patch.weighIns[date] = v.weight;
       if (await saveProfile(pid, patch)) did.push('weight ' + v.weight + ' lb');
+    } else if (row.k === 'sleep') {
+      const cur = sleepOn(pid, date);
+      if (await write(PATH.sleep(pid, date), { v: 1, date, bed: null, wake: null, mins: v.sleep, hours: Math.round(v.sleep / 60 * 100) / 100, feel: cur ? cur.feel || null : null, src: 'health', at: now })) did.push('sleep ' + hmText(v.sleep));
     }
   }
   if (stats) did.push('activity totals');
@@ -4924,7 +4964,7 @@ function renderHistory() {
     if (n.phase && !fb) line.push('Phase ' + n.phase);
     if (CHECKIN_WORDS[r.rec.checkin]) line.push('Felt: ' + CHECKIN_WORDS[r.rec.checkin]);
     if (r.rec.deload && n.kind === 'strength') line.push('deload');
-    h += '<details class="hi" data-hdate="' + r.date + '"><summary><div class="hdate num">' + nice(r.date).replace(/^(\w+) /, '$1<br>') + '</div><div><b>' + esc(what) + '</b><div class="tiny muted">' + esc(line.join(' · ') || '—') + '</div></div>' + chip + '</summary><div class="hbody">';
+    h += '<details class="hi" data-hdate="' + r.date + '"><summary><div class="hdate num">' + nice(r.date).replace(/^(\w+) /, '$1<br>') + '</div><div><b>' + esc(what) + '</b><div class="tiny muted">' + esc(line.join(' · ') || '—') + '</div></div>' + chip + '</summary><div class="hbody">' + sleepRowHTML(me(), r.date);
     if (n.ambiguous) h += '<p class="tiny" style="color:var(--warn)">Saved as a lift day by the earlier version, but it has no lifting sets. Treated as ' + (n.kind === 'cardio' ? 'treadmill only' : 'no activity') + ' until you edit it.</p>';
     if (n.legacy && n.keys.length) h += '<p class="tiny muted">Saved by the earlier version: blank sets were stored as 0 and are shown as not logged.</p>';
     if (n.tm && n.tm.title) h += '<p>' + esc(n.tm.title) + '</p>';
@@ -5020,7 +5060,7 @@ function todayHTML() {
   const pid = me(), date = state.selDate, t = todayIso(), isToday = date === t, future = date > t, rows = future ? [] : todayRows(pid, date), going = future ? null : wmResumable(pid, date);
   const title = isToday ? 'Today' : date === addDays(t, 1) ? 'Tomorrow' : rel(date);
   let h = '<section class="card stack today" id="today" data-swipe><div class="today-head"><div class="daytitle"><h2 id="todayTitle">' + title + '</h2>' + (title !== nice(date) ? '<span class="muted" id="todaySub">' + nice(date) + '</span>' : '') + '</div>' + (future ? '' : modeSwitchHTML(pid)) + '</div>' +
-    dayStripHTML('') + '<div class="daybody stack">';
+    dayStripHTML('') + '<div class="daybody stack">' + sleepCardHTML(pid, date);
   if (future) { // a day that has not come yet: only its plan
     const p = planOn(pid, date);
     return h + '<div class="stack" id="futureDay"><div class="eyebrow">Plan this day</div><p class="tiny muted" id="futureLine">' + (p ? esc(planText(pid, p, date).title) + ' · planned' : 'Nothing planned yet.') + '</p>' + planEditHTML(pid, date) + otherPlanHTML(pid, date, 'futOther') +
@@ -5030,7 +5070,7 @@ function todayHTML() {
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
   h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'today' : nice(date)) + '</button>' +
-    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
+    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + sleepAddHTML(pid, date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
   return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '') + coachHTML();
 }
 
@@ -6460,7 +6500,7 @@ function morningLine(pid, date, p) {
   const wk = isWeekend(date), hp = atHealthplex(pid), program = P(pid).plan === 'program', rest = !!(p && p.plan === 'rest'), bits = [];
   if (whenOf(p) === 'pm') { if (hp) bits.push('Healthplex open until ' + (wk ? '8' : '10') + ' p.m.'); }
   else { if (hp && !rest) bits.push('Healthplex opens ' + (wk ? '7:00' : '5:15')); if (program) bits.push('up at ' + (wk || rest ? '6:30' : '6:00')); }
-  if (program) bits.push('lights out by 10:30 tonight');
+  if (program) bits.push('lights out by ' + clockShort(lightsOut(pid)) + ' for ' + goalText(pid));
   return bits.join(' · ');
 }
 
@@ -6497,7 +6537,7 @@ function tomorrowHTML(pid) {
 }
 // The check-in's starting choice: the plan made for this day, or the usual suggestion. A long day never starts on a full lift.
 function ciFrom(pid, date) {
-  const base = checkinSuggest(pid, date), p = planOn(pid, date); if (!p) return base;
+  const base = sleepNudge(pid, date, checkinSuggest(pid, date)), p = planOn(pid, date); if (!p) return base;
   const program = P(pid).plan === 'program', tx = planText(pid, p, date), act = planAct(pid, p);
   let choice = program ? { lift: 'strong', express: 'short', cardio: 'tired', recovery: 'sore', rest: 'rest' }[p.plan] : p.plan, why = tx.title + (tx.time ? ', ' + tx.time : '') + '.';
   if (p.plan === 'long') {
@@ -6506,6 +6546,7 @@ function ciFrom(pid, date) {
   } else if (act === 'hpcourt') why = COURT + (together(pid, date) ? ' together' : '') + '. Log it under "Class or game".';
   else if (together(pid, date)) why = tx.title + ' with ' + P(otherPid(pid)).name + '.';
   const at = typeof p.at === 'string' ? new Date(p.at) : null, night = !!at && !isNaN(at) && tzFmt.format(at) < date;
+  if (sleepNudge(pid, date, { choice, why }).choice !== choice) return sleepNudge(pid, date, { choice, why }); // a short night outranks last night's plan for the full lift
   return { choice, why, tag: night ? 'Planned last night' : 'Planned', planned: true, opt: act };
 }
 
@@ -6610,7 +6651,7 @@ function patternsFor(pid) {
   });
 }
 function patternsHTML(pid) {
-  const p = patternsFor(pid); if (!p.length) return '';
+  const p = patternsFor(pid).concat(sleepPatterns(pid)); if (!p.length) return '';
   return '<section class="card stack" id="patterns"><div class="row between"><h3>Your patterns</h3><span class="tiny muted">from your own logs</span></div><ul class="rules" id="patternList">' + p.map(x => '<li data-pat="' + x.id + '">' + esc(x.text) + '</li>').join('') + '</ul></section>';
 }
 
@@ -6684,7 +6725,136 @@ ACT['note-use'] = async () => {
 };
 // The Tomorrow section opens at 5 p.m. and the note card comes and goes with the clock: look once a minute.
 let planClock = '';
-setInterval(() => { const k = (isEvening() ? 'e' : 'd') + (noteWeek() || ''); if (planClock && k !== planClock && state.ready) render(); planClock = k; }, 60000);
+setInterval(() => { const k = (isEvening() ? 'e' : hourNow() < 12 ? 'm' : 'd') + (noteWeek() || ''); if (planClock && k !== planClock && state.ready) render(); planClock = k; }, 60000);
+
+/* ---- 68-sleep.js ---- */
+/* ---------- Version 21: sleep ---------- */
+// One entry per person per morning at profiles/<pid>/sleep/<date>, where the date is the morning the person woke up:
+//   { v, date, bed: 'HH:MM' | null, wake: 'HH:MM' | null, mins, hours, feel: 'rough' | 'ok' | 'rested' | null, src: 'manual' | 'health', at }
+// Sleep is private: it is drawn only for the person it belongs to, never on Compete, and nothing in the score reads it.
+const SLEEP_FEEL = [['rough', '😩', 'Rough'], ['ok', '🙂', 'OK'], ['rested', '😌', 'Rested']];
+const SLEEP_SHORT = 360; // under 6 hours: the check-in steps down from the full lift
+const sleepOn = (pid, date) => { const s = state.data[pid].sleep[date]; return s && typeof s === 'object' && isNum(s.mins) && s.mins > 0 && s.mins <= 960 ? s : null; };
+const sleepGoal = pid => { const g = Number(P(pid).sleepGoal); return g >= 4 && g <= 12 ? g : 7.5; };
+const hmText = mins => { const m = Math.round(mins), h = Math.floor(m / 60); return h + ' h' + (m % 60 ? ' ' + (m % 60) + ' m' : ''); };
+const hmValid = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const hmMin = s => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+const hmOf = m => { const v = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); };
+const clock12 = s => { const m = hmMin(s), h = Math.floor(m / 60); return ((h + 11) % 12 + 1) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
+const clockShort = s => clock12(s).replace(/ (am|pm)$/, '');
+const sleepSpan = (bed, wake) => ((hmMin(wake) - hmMin(bed)) % 1440 + 1440) % 1440; // minutes from bedtime to waking, across midnight
+const feelWord = f => { const x = SLEEP_FEEL.find(c => c[0] === f); return x ? x[2] : ''; };
+const sleepText = s => hmText(s.mins) + (feelWord(s.feel) ? ' · ' + feelWord(s.feel) : '');
+// the times the steppers start from: the last night logged by hand, else lights out for the goal before the usual wake-up
+function sleepUsual(pid) {
+  const all = state.data[pid].sleep, d = Object.keys(all).sort().reverse().find(k => all[k] && all[k].src !== 'health' && hmValid(all[k].bed) && hmValid(all[k].wake));
+  if (d) return { bed: all[d].bed, wake: all[d].wake };
+  const wake = P(pid).plan === 'program' ? '06:00' : '06:30';
+  return { bed: hmOf(hmMin(wake) - sleepGoal(pid) * 60), wake };
+}
+const lightsOut = pid => hmOf(hmMin(P(pid).plan === 'program' ? '06:00' : '06:30') - sleepGoal(pid) * 60);
+const goalText = pid => { const g = sleepGoal(pid); return (Math.round(g * 100) / 100) + ' h'; };
+// the form being filled in (in memory only): what was typed for this person and night, else the saved entry, else the usual times
+function sleepForm(pid, date) {
+  const f = state.sleepForm; if (f && f.pid === pid && f.date === date) return f;
+  const s = sleepOn(pid, date), u = sleepUsual(pid);
+  return { pid, date, bed: s && hmValid(s.bed) ? s.bed : u.bed, wake: s && hmValid(s.wake) ? s.wake : u.wake, feel: s ? s.feel || null : null };
+}
+function sleepFieldsHTML(pid, date) {
+  const f = sleepForm(pid, date), mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960;
+  const step = (k, label, v) => '<div class="stepper" role="group" aria-label="' + label + '">' +
+    '<button type="button" data-a="sleep-step" data-f="' + k + '" data-d="-15" aria-label="' + label + ', 15 minutes earlier">−</button><span class="stv"><span class="tiny muted">' + (k === 'bed' ? 'Bed' : 'Up') + '</span><b class="num" id="sleep' + (k === 'bed' ? 'Bed' : 'Wake') + '">' + clock12(v) + '</b></span>' +
+    '<button type="button" data-a="sleep-step" data-f="' + k + '" data-d="15" aria-label="' + label + ', 15 minutes later">+</button></div>';
+  return '<div class="steppers">' + step('bed', 'Bedtime', f.bed) + step('wake', 'Wake time', f.wake) + '</div>' +
+    '<div class="row sleepfoot"><div class="chips sleepfeel" role="group" aria-label="How it felt">' + SLEEP_FEEL.map(c => '<button type="button" data-a="sleep-feel" data-v="' + c[0] + '" class="' + (f.feel === c[0] ? 'on' : '') + '" aria-pressed="' + (f.feel === c[0]) + '">' + c[2] + '</button>').join('') + '</div>' +
+    '<button type="button" class="small on" id="sleepSave" data-a="sleep-save" data-day="' + date + '"' + (ok ? '' : ' disabled') + '>Save <span class="num" id="sleepTotal">' + (ok ? hmText(mins) : '') + '</span></button></div>';
+}
+// On the Today card: the question until noon, one line once it is saved, a quiet way in on any other day.
+function sleepCardHTML(pid, date) {
+  if (date > todayIso()) return '';
+  const s = sleepOn(pid, date);
+  if (s) return '<button type="button" class="sleepline" id="sleepLine" data-a="sleep-open" data-day="' + date + '" aria-label="Sleep: ' + esc(sleepText(s)) + '. Edit"><span aria-hidden="true">😴</span> <b>' + esc(sleepText(s)) + '</b>' + (s.src === 'health' ? ' <span class="chip">Health</span>' : '') + '<span class="tr-c" aria-hidden="true">›</span></button>';
+  if (date === todayIso() && hourNow() < 12) return '<div class="sleepask stack" id="sleepAsk"><h3>How\'d you sleep?</h3>' + sleepFieldsHTML(pid, date) + '</div>';
+  return '';
+}
+const sleepAddHTML = (pid, date) => (date <= todayIso() && !sleepOn(pid, date) && !(date === todayIso() && hourNow() < 12) ? '<button type="button" class="quiet" id="sleepAdd" data-a="sleep-open" data-day="' + date + '">Add ' + (date === todayIso() ? 'last night\'s' : 'that night\'s') + ' sleep</button>' : '');
+OV.sleep = {
+  html: o => { const pid = me(), s = sleepOn(pid, o.date);
+    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sleep" id="sleepSheet">' + ovHead('😴 Sleep', 'The night before ' + esc(o.date === todayIso() ? 'today' : nice(o.date)) + ' · goal ' + goalText(pid)) + sleepFieldsHTML(pid, o.date) +
+      (s && s.src === 'health' ? '<p class="tiny muted">From Apple Health: ' + hmText(s.mins) + ' asleep. Saving here replaces it with these times.</p>' : '') +
+      (s ? '<div class="row"><button type="button" class="small danger" id="sleepDel" data-a="sleep-del" data-day="' + o.date + '">Remove</button></div>' : '') + '</div>'; }
+};
+ACT['sleep-open'] = el => { const date = el.dataset.day; if (!validIso(date) || date > todayIso()) return; state.sleepForm = null; openOv({ type: 'sleep', date }); };
+const sleepDate = () => (state.ov && state.ov.type === 'sleep' ? state.ov.date : state.selDate);
+function sleepRedraw(sel) { if (state.ov && state.ov.type === 'sleep') { renderOv(); const b = sel && $('#ov ' + sel); if (b) b.focus({ preventScroll: true }); } else render(sel); }
+ACT['sleep-step'] = el => {
+  const pid = me(), f = Object.assign({}, sleepForm(pid, sleepDate())), k = el.dataset.f === 'wake' ? 'wake' : 'bed', d = Number(el.dataset.d) < 0 ? -15 : 15;
+  f[k] = hmOf(Math.round(hmMin(f[k]) / 15) * 15 + d); state.sleepForm = f;
+  sleepRedraw('[data-a="sleep-step"][data-f="' + k + '"][data-d="' + d + '"]');
+};
+ACT['sleep-feel'] = el => {
+  const pid = me(), f = Object.assign({}, sleepForm(pid, sleepDate())), v = el.dataset.v; if (!feelWord(v)) return;
+  f.feel = f.feel === v ? null : v; state.sleepForm = f;
+  sleepRedraw('[data-a="sleep-feel"][data-v="' + v + '"]');
+};
+ACT['sleep-save'] = async el => {
+  const pid = me(), date = el.dataset.day; if (!validIso(date) || date > todayIso()) return;
+  const f = sleepForm(pid, date), mins = sleepSpan(f.bed, f.wake); if (!(mins > 0 && mins <= 960)) { toast('Check the two times: that is more than 16 hours.'); return; }
+  const before = scoreSnapshot(), doc = { v: 1, date, bed: f.bed, wake: f.wake, mins, hours: Math.round(mins / 60 * 100) / 100, feel: f.feel || null, src: 'manual', at: new Date().toISOString() };
+  if (!(await write(PATH.sleep(pid, date), doc))) return;
+  state.sleepForm = null; if (state.ov && state.ov.type === 'sleep') closeOv();
+  render('#sleepLine'); celebrate('Sleep saved: ' + sleepText(doc) + '.', { ms: 2200, before });
+};
+ACT['sleep-del'] = async el => {
+  const pid = me(), date = el.dataset.day; if (!sleepOn(pid, date)) return;
+  if (!(await write(PATH.sleep(pid, date), null))) return;
+  state.sleepForm = null; closeOv(); settle(); render(); toast('Sleep removed for ' + hkWhen(date) + '.');
+};
+// The check-in listens: after a night under 6 hours the full lift steps down to Express (pick-your-own: to easy and short).
+// It is only where the check-in starts; every choice can still be tapped.
+function sleepNudge(pid, date, r) {
+  const s = sleepOn(pid, date); if (!s || s.mins >= SLEEP_SHORT) return r;
+  const said = 'Slept ' + hmText(s.mins);
+  if (P(pid).plan === 'program') return r.choice === 'strong' ? { choice: 'short', why: said + '. Express today, about 25 min.', sleep: true } : Object.assign({}, r, { why: said + '. ' + r.why, sleep: true });
+  return r.choice === 'good' ? { choice: 'low', why: said + '. Keep it easy and short.', sleep: true } : Object.assign({}, r, { why: said + '. ' + r.why, sleep: true });
+}
+// History: the night before that day, in one row
+const sleepRowHTML = (pid, date) => { const s = sleepOn(pid, date); return s ? '<p class="tiny hsleep" data-hsleep="' + date + '"><span aria-hidden="true">😴</span> Slept ' + esc(sleepText(s)) + (hmValid(s.bed) && hmValid(s.wake) ? ' <span class="muted">· ' + clock12(s.bed) + ' to ' + clock12(s.wake) + '</span>' : s.src === 'health' ? ' <span class="muted">· from Apple Health</span>' : '') + '</p>' : ''; };
+// Patterns: the last two weeks in one line, and, with 4 weeks of nights, one thing the logs support.
+function sleepPatterns(pid) {
+  return cached('sleeppat:' + pid, () => {
+    const t = todayIso(), all = state.data[pid].sleep, days = Object.keys(all).filter(d => validIso(d) && d <= t && sleepOn(pid, d)).sort(), out = [], goal = sleepGoal(pid) * 60;
+    const two = days.filter(d => d > addDays(t, -14));
+    if (two.length >= 3) { const avg = sum(two, d => all[d].mins) / two.length, met = two.filter(d => all[d].mins >= goal).length;
+      out.push({ id: 'sleep2w', text: 'Sleep, last 2 weeks: ' + hmText(avg) + ' a night over ' + two.length + ' nights logged. Goal of ' + goalText(pid) + ' met ' + met + ' time' + (met === 1 ? '' : 's') + '.' }); }
+    if (days.length >= 20 && toUTC(t) - toUTC(days[0]) >= 27 * 86400000) { // 4 weeks of nights: does a longer night go with a lift (or an active day)?
+      const program = P(pid).plan === 'program', did = d => { const rec = state.data[pid].sessions[d]; return program ? !!(rec && normalize(rec).kind === 'strength') : dayInfo(pid, d).active; };
+      const past = days.filter(d => d < t), long = past.filter(d => all[d].mins >= 420), short = past.filter(d => all[d].mins < 420);
+      if (long.length >= 5 && short.length >= 5) {
+        const a = long.filter(did).length, b = short.filter(did).length, ra = a / long.length, rb = b / short.length, what = program ? 'lift' : 'are active';
+        if (ra - rb >= 0.2) out.push({ id: 'sleepfx', text: 'You ' + what + ' more after 7+ hours: ' + a + ' of ' + long.length + ' mornings, against ' + b + ' of ' + short.length + ' after less.' });
+        else if (rb - ra >= 0.2) out.push({ id: 'sleepfx', text: 'You ' + what + ' as often after a short night: ' + b + ' of ' + short.length + ' mornings under 7 hours, against ' + a + ' of ' + long.length + ' after more.' });
+      }
+    }
+    return out;
+  });
+}
+// the Well Rested badge: the sleep goal on 5 nights of one week (Monday to Sunday mornings)
+function restedWeek(pid) {
+  const all = state.data[pid].sleep, goal = sleepGoal(pid) * 60, by = {};
+  Object.keys(all).forEach(d => { if (validIso(d) && sleepOn(pid, d) && all[d].mins >= goal) { const ws = weekStart(d); by[ws] = (by[ws] || 0) + 1; } });
+  return Object.keys(by).some(ws => by[ws] >= 5);
+}
+/* --- Me: the sleep goal --- */
+function sleepGoalHTML(pid) {
+  const g = sleepGoal(pid), wake = P(pid).plan === 'program' ? '06:00' : '06:30';
+  return '<section class="card stack" id="sleepCard"><div class="row between"><h3>Sleep goal</h3><div class="stepper" role="group" aria-label="Sleep goal"><button type="button" data-a="sleepgoal" data-d="-0.25" aria-label="A quarter hour less"' + (g <= 4 ? ' disabled' : '') + '>−</button><b class="num" id="sleepGoalVal">' + goalText(pid) + '</b><button type="button" data-a="sleepgoal" data-d="0.25" aria-label="A quarter hour more"' + (g >= 12 ? ' disabled' : '') + '>+</button></div></div>' +
+    '<p class="tiny muted" id="sleepGoalHint">Lights out ' + clockShort(lightsOut(pid)) + ', up ' + clockShort(wake) + ' = ' + goalText(pid) + '. Sleep is yours alone: it never shows for ' + esc(P(otherPid(pid)).name) + ' and never changes points.</p></section>';
+}
+ACT.sleepgoal = async el => {
+  const pid = me(), d = Number(el.dataset.d) < 0 ? -0.25 : 0.25, g = Math.max(4, Math.min(12, Math.round((sleepGoal(pid) + d) * 4) / 4));
+  if (await saveProfile(pid, { sleepGoal: g })) { settle(); render('[data-a="sleepgoal"][data-d="' + d + '"]'); }
+};
 
 /* ---- 70-ui-fuel.js ---- */
 /* ---------- Fuel: calories, water, food log ---------- */
@@ -6958,7 +7128,7 @@ function shortcutStepsHTML() {
     '<li>Optional: add <b>Open URLs</b> with the link to this page, so the shortcut finishes by opening Morning Laps.</li>' +
     '<li>Tap <b>Done</b>, then run it once. iOS asks whether Shortcuts may read each kind of Health data. Choose <b>Allow</b> each time.</li>' +
     '<li>Come back here, tap <b>Import from Health</b>, tap the box, choose <b>Paste</b>, then <b>Import</b>.</li></ol>' +
-    '<p class="tiny muted">Any line can be left out; the app imports what it finds and shows you exactly what it understood before anything is saved. If a number is missing, open the Health app, tap your picture, then Apps, then Shortcuts, and switch on what the shortcut reads. Apple lets Shortcuts read daily totals but not the list of workouts, so movement comes from your Watch\'s Exercise Minutes. For one-tap use, add the shortcut to your Home Screen.</p>';
+    '<p class="tiny muted">Any line can be left out; the app imports what it finds and shows you exactly what it understood before anything is saved. If a number is missing, open the Health app, tap your picture, then Apps, then Shortcuts, and switch on what the shortcut reads. Sleep: the app also reads a line like <code>sleep: 7h 12m</code> (or <code>sleep: 7.2</code>) and fills last night with it, but sleep steps are not part of this recipe, because they could not be tested on an iPhone. Log sleep by hand on the Today card. Apple lets Shortcuts read daily totals but not the list of workouts, so movement comes from your Watch\'s Exercise Minutes. For one-tap use, add the shortcut to your Home Screen.</p>';
 }
 function refreshHealthPreview() {
   const o = state.ov, box = $('#hkPreview'), btn = $('#hkGo'); if (!o || o.type !== 'health' || !box) return;
@@ -6970,14 +7140,14 @@ function refreshHealthPreview() {
   else {
     h += '<div class="eyebrow">For ' + esc(nice(plan.date)) + (parsed.date ? '' : ' · no date in the paste, so the day selected in the app') + '</div>';
     plan.rows.forEach(r => {
-      const on = r.can && o.use[r.k] !== false;
+      const on = hkOn(o.use, r);
       h += '<div class="hkrow">' + (r.can ? '<button type="button" class="tick' + (on ? ' on' : '') + '" data-a="hk-toggle" data-k="' + r.k + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Included' : 'Skipped') + ': ' + esc(r.title) + '">' + (on ? '✓' : '') + '</button>' : '<span class="tick off" aria-hidden="true">–</span>') +
         '<div><b>' + esc(r.title) + '</b><div class="tiny muted">' + esc(r.sub) + '</div></div></div>';
     });
   }
   if (parsed.unknown.length) h += '<p class="tiny muted">Not understood and skipped: ' + parsed.unknown.slice(0, 4).map(x => '“' + esc(x) + '”').join(', ') + (parsed.unknown.length > 4 ? ' and ' + (parsed.unknown.length - 4) + ' more' : '') + '.</p>';
   box.innerHTML = h;
-  const go = !plan.err && (plan.stats || plan.rows.some(r => r.can && o.use[r.k] !== false));
+  const go = !plan.err && (plan.stats || plan.rows.some(r => hkOn(o.use, r)));
   if (btn) { btn.disabled = !go; btn.textContent = plan.err ? 'Import' : 'Import for ' + hkWhen(plan.date); }
 }
 OV.health = {
@@ -6992,7 +7162,7 @@ OV.health = {
   after: () => { refreshHealthPreview(); const box = $('#hkText'); if (box && document.activeElement !== box) box.focus({ preventScroll: true }); }
 };
 ACT.health = () => openOv({ type: 'health', text: '', use: {} });
-ACT['hk-toggle'] = el => { const o = state.ov, k = el.dataset.k; o.use[k] = o.use[k] === false; refreshHealthPreview(); };
+ACT['hk-toggle'] = el => { const o = state.ov, k = el.dataset.k, row = healthPlan(me(), parseHealthPaste(o.text), state.selDate).rows.find(r => r.k === k); o.use[k] = row ? !hkOn(o.use, row) : o.use[k] === false; refreshHealthPreview(); };
 ACT['hk-import'] = async () => {
   const o = state.ov, pid = me(), parsed = parseHealthPaste(o.text), plan = healthPlan(pid, parsed, state.selDate);
   if (plan.err) { toast(plan.err, 3400); return; }
@@ -7532,6 +7702,7 @@ function renderMe() {
     (atHealthplex(pid) ? '' : '<div class="row"><button type="button" class="small" id="gymHp" data-a="gym-hp">' + HEALTHPLEX + '</button><span class="tiny muted">one tap, if that is your gym</span></div>') +
     '<p class="tiny muted">Shown next to the date at the top and in the morning plan. Leave it empty to show no gym.</p></section>';
 
+  h += sleepGoalHTML(pid);
   h += '<section class="card stack" id="bodyCard"><div class="row between"><h3>Daily targets</h3>' + (g.ready ? '<span class="chip good">' + (g.kcalSrc === 'doctor' ? 'doctor' : 'estimate') + '</span>' : '<span class="chip warn">placeholder</span>') + '</div>' +
     '<div class="kv"><span>Calories</span><b id="tKcal">' + commas(g.kcal) + '</b><span class="muted">Counts between</span><b class="muted">' + commas(g.lo) + '–' + commas(g.hi) + '</b><span>Water</span><b id="tWater">' + g.waterOz + ' oz</b><span>Protein</span><b id="tProtein">' + g.protein + ' g</b><span class="muted">Carbs · fat guide</span><b class="muted">' + g.carbs + ' · ' + g.fat + ' g</b></div>' +
     (lockedDiffer ? '<div class="banner" id="lockedTargets"><span><b>This week, locked:</b> ' + commas(wk.kcal) + ' calories (counts ' + commas(wk.lo) + '–' + commas(wk.hi) + ') · ' + wk.waterOz + ' oz water · ' + wk.protein + ' g protein.</span><span><span class="chip accent">' + mon + '</span> the numbers above. The week already running is scored on the locked ones.</span></div>' : '<p class="tiny muted" id="lockedTargets">These are also this week\'s locked targets. A change here starts the next Monday.</p>') +
@@ -7675,7 +7846,7 @@ function backupDocs() {
   PIDS.forEach(pid => {
     const D = state.data[pid];
     one(PATH.profile(pid)); one(PATH.settings(pid));
-    [['sessions', PATH.session], ['food', PATH.food], ['health', PATH.health], ['weekgoals', PATH.weekgoal], ['meals', PATH.meal], ['plans', PATH.plan], ['notes', PATH.note]].forEach(c => Object.keys(D[c[0]]).sort().forEach(id => { docs[c[1](pid, id)] = D[c[0]][id]; }));
+    [['sessions', PATH.session], ['food', PATH.food], ['health', PATH.health], ['weekgoals', PATH.weekgoal], ['meals', PATH.meal], ['plans', PATH.plan], ['notes', PATH.note], ['sleep', PATH.sleep]].forEach(c => Object.keys(D[c[0]]).sort().forEach(id => { docs[c[1](pid, id)] = D[c[0]][id]; }));
   });
   [['foods', state.customFoods], ['results', state.results], ['iou', state.iou], ['cheers', state.cheers]].forEach(c => Object.keys(c[1]).sort().forEach(id => { docs[c[0] + '/' + id] = c[1][id]; }));
   one('comp/settings');
@@ -7905,7 +8076,7 @@ document.addEventListener('change', onFormInput);
 // one click handler for every data-a action, in the page and in overlays
 // Actions that save one thing per tap. A second tap while the first is still saving is dropped, so a slow
 // connection cannot log the same food or activity twice. Water is left out on purpose: tapping it twice means two glasses.
-const ONE_AT_A_TIME = ['dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
+const ONE_AT_A_TIME = ['sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
 const busy = {};
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;

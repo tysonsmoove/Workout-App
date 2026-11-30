@@ -14,9 +14,18 @@ const HK_KEYS = {
   steps: 'steps', step: 'steps', stepcount: 'steps',
   active: 'active', activecalories: 'active', activeenergy: 'active', activecal: 'active', activecals: 'active', calories: 'active',
   distance: 'distance', walkingrunningdistance: 'distance', walkingdistance: 'distance', miles: 'distance',
-  water: 'water', weight: 'weight', bodymass: 'weight', bodyweight: 'weight'
+  water: 'water', weight: 'weight', bodymass: 'weight', bodyweight: 'weight',
+  sleep: 'sleep', asleep: 'sleep', timeasleep: 'sleep', sleepanalysis: 'sleep', slept: 'sleep'
 };
-const HK_RANGE = { exercise: [0, 1440], steps: [0, 200000], active: [0, 20000], distance: [0, 200], water: [0, 700], weight: [60, 700] };
+const HK_RANGE = { exercise: [0, 1440], steps: [0, 200000], active: [0, 20000], distance: [0, 200], water: [0, 700], weight: [60, 700], sleep: [1, 960] };
+// Sleep in minutes from "7.2" (hours), "7h 12m", "7:12", "7 hr 12 min" or "432 min". A bare number over 24 is minutes.
+function hkSleep(s) {
+  const t = String(s).toLowerCase().trim(); let m;
+  if ((m = /^(\d{1,2}):([0-5]\d)(?::\d\d)?\b/.exec(t))) return Number(m[1]) * 60 + Number(m[2]);
+  if ((m = /(\d+(?:[.,]\d+)?)\s*h(?:ours?|rs?)?\b\.?\s*(?:(\d+(?:[.,]\d+)?)\s*m(?:in(?:ute)?s?)?\b)?/.exec(t))) return Number(m[1].replace(',', '.')) * 60 + (m[2] ? Number(m[2].replace(',', '.')) : 0);
+  if ((m = /(\d+(?:[.,]\d+)?)\s*m(?:in(?:ute)?s?)?\b/.exec(t))) return Number(m[1].replace(',', '.'));
+  const n = hkNumber(t); return n == null ? null : n > 24 ? n : n * 60;
+}
 const HK_NUM = /-?\d[\d,]*(?:\.\d+)?/;
 function hkNumber(s) { // the first number on the line, tolerant of thousands separators and a decimal comma
   const m = HK_NUM.exec(s); if (!m) return null;
@@ -52,13 +61,13 @@ function parseHealthPaste(text) {
     const c = line.indexOf(':'); let key = null, rest = line;
     if (c > 0) { const label = line.slice(0, c).toLowerCase().replace(/[^a-z]/g, ''), k = Object.prototype.hasOwnProperty.call(HK_KEYS, label) ? HK_KEYS[label] : null; if (k) { key = k; rest = line.slice(c + 1).trim(); cur = k; } }
     if (!key) { // no known label: another sample for the label above, or something else entirely
-      if (cur && cur !== 'date' && c < 0 && hkNumber(line) != null) key = cur;
+      if (cur && cur !== 'date' && (c < 0 || (cur === 'sleep' && /^\d{1,2}:[0-5]\d/.test(line))) && hkNumber(line) != null) key = cur;
       else { cur = null; if (!/^morning laps/i.test(line)) out.unknown.push(line.slice(0, 60)); return; }
     }
     if (key === 'date') { out.dateRaw = rest; out.date = hkDate(rest); if (rest && !out.date) out.unknown.push(line.slice(0, 60)); return; }
     if (!rest) return; // an empty value: Health had nothing for that type today
-    const n = hkNumber(rest); if (n == null) { out.unknown.push(line.slice(0, 60)); return; }
-    const v = hkConvert(key, n, rest.replace(HK_NUM, ' '));
+    const n = key === 'sleep' ? hkSleep(rest) : hkNumber(rest); if (n == null) { out.unknown.push(line.slice(0, 60)); return; }
+    const v = key === 'sleep' ? n : hkConvert(key, n, rest.replace(HK_NUM, ' '));
     if (key === 'weight') { if (out.vals.weight == null) out.vals.weight = v; } // several weigh-ins: the first listed (latest) wins
     else out.vals[key] = (out.vals[key] || 0) + v;                               // several samples of a total: add them up
   });
@@ -68,6 +77,7 @@ function parseHealthPaste(text) {
   });
   return out;
 }
+const hkOn = (use, r) => !!r.can && (r.ask ? use[r.k] === true : use[r.k] !== false); // a row that replaces something typed by hand starts unticked
 const healthDay = (pid, date) => state.data[pid].health[date] || null;
 function healthStatsText(v) {
   const bits = [];
@@ -102,6 +112,13 @@ function healthPlan(pid, parsed, fallbackDate) {
     const cur = p.weighIns[date], title = 'Weight: ' + v.weight + ' lb';
     rows.push(cur !== v.weight ? { k: 'weight', can: true, title, sub: 'Logs a weigh-in for ' + nice(date) + (cur ? ', replacing ' + cur + ' lb.' : '.') } : { k: 'weight', can: false, title, sub: 'Already logged.' });
   }
+  if (v.sleep != null) { // last night's sleep belongs to the morning of the paste's date; an entry made by hand is only replaced when asked
+    const cur = sleepOn(pid, date), title = 'Sleep: ' + hmText(v.sleep);
+    if (!cur) rows.push({ k: 'sleep', can: true, title, sub: 'Fills the night before ' + nice(date) + '.' });
+    else if (cur.mins === v.sleep) rows.push({ k: 'sleep', can: false, title, sub: 'Already logged.' });
+    else if (cur.src === 'health') rows.push({ k: 'sleep', can: true, title, sub: 'Replaces the ' + hmText(cur.mins) + ' imported earlier.' });
+    else rows.push({ k: 'sleep', can: true, ask: true, title, sub: 'You logged ' + hmText(cur.mins) + ' by hand. Tick this to replace it.' });
+  }
   const stats = healthStatsText(v);
   if (stats) rows.push({ k: 'stats', can: false, title: stats, sub: 'Saved with the day.' });
   return { date, rows, err: null, stats: !!stats };
@@ -119,13 +136,16 @@ async function applyHealthImport(pid, plan, parsed, use) {
   }
   if (wantMove) { const r = await syncWatch(date); if (r === 'added') did.push(move.extra + ' min of movement'); else if (r === 'removed') did.push('movement updated'); }
   for (const row of plan.rows) {
-    if (!row.can || use[row.k] === false) continue;
+    if (!hkOn(use, row)) continue;
     if (row.k === 'water') {
       const path = PATH.food(pid, date), cur = getDoc(path) || { v: 1, date, items: [], water: 0 };
       if (await write(path, Object.assign({}, cur, { water: v.water, updatedAt: now }))) did.push(v.water + ' oz of water');
     } else if (row.k === 'weight') {
       const patch = { weighIns: {} }; patch.weighIns[date] = v.weight;
       if (await saveProfile(pid, patch)) did.push('weight ' + v.weight + ' lb');
+    } else if (row.k === 'sleep') {
+      const cur = sleepOn(pid, date);
+      if (await write(PATH.sleep(pid, date), { v: 1, date, bed: null, wake: null, mins: v.sleep, hours: Math.round(v.sleep / 60 * 100) / 100, feel: cur ? cur.feel || null : null, src: 'health', at: now })) did.push('sleep ' + hmText(v.sleep));
     }
   }
   if (stats) did.push('activity totals');
