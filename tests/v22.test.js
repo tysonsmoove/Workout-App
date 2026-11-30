@@ -328,9 +328,63 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // 6: the provisional toast says which week it is about
     await open({ me: 'tyson', time: T('2026-12-07T15:00:00Z'), init: local(rich()) });
     const toast = await page.evaluate(() => document.getElementById('toast').textContent);
-    check('F6 the provisional score toast starts with "Last week:"', /^Last week: .*(leads|tied).*late entries count through Tuesday/.test(toast), toast);
+    check('F6 the provisional score toast starts with "Last week:"', /^Last week: provisional, .*(leads|tied).*late entries count through Tuesday/.test(toast), toast);
   });
 
+  // ---------- S: smoke, both profiles, light and dark ----------
+  await section('S', async () => {
+    const ds = withSleep(rich()); ds.kv['profiles/tyson/sleep/' + WED] = { v: 1, date: WED, bed: '22:30', wake: '06:00', mins: 450, hours: 7.5, feel: 'ok', src: 'manual', at: WED + 'T11:00:00Z' };
+    ds.kv['restaurants/rbaz'] = { v: 1, name: 'Bazbeaux Pizza', city: 'Indianapolis', items: [{ id: 'i1', n: 'Margherita', serv: '2 slices', k: 520, p: 22, c: 60, f: 20, checked: false }], createdBy: 'tyson', createdAt: TUE + 'T20:00:00Z' };
+    ['tyson', 'jacquie'].forEach(p => { ds.kv['profiles/' + p + '/plans/' + WED] = { v: 1, date: WED, plan: p === 'tyson' ? 'express' : 'good', at: TUE + 'T23:00:00Z' }; ds.kv['profiles/' + p + '/plans/' + THU] = { v: 1, date: THU, plan: p === 'tyson' ? 'lift' : 'low', at: WED + 'T15:00:00Z' }; });
+    delete ds.sessions[WED]; delete ds.kv['profiles/jacquie/sessions/' + WED];
+    const all = { seen: [], bad: [], wide: [], w: [] };
+    for (const scheme of ['light', 'dark']) {
+      await open({ me: 'tyson', time: EVENING, scheme, init: 'window.__sampleMode="ok";' + local(ds) + STUB });
+      await switchTo(page, 'jacquie'); await page.waitForTimeout(300); await switchTo(page, 'tyson'); await page.waitForTimeout(500);
+      await watchWrites(page);
+      const junk = t => /undefined|NaN|\[object/.test(t);
+      const look = async (name, s) => { const o = await page.evaluate(q => { const e = document.querySelector(q); return e ? { w: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, e.scrollWidth - e.clientWidth), t: e.textContent, vw: innerWidth, vh: innerHeight, dark: getComputedStyle(document.documentElement).getPropertyValue('--dk').trim() } : null; }, s); const n = scheme + ' ' + name; if (!o) { all.bad.push('missing:' + n); return; } all.seen.push(n); if (o.w > 0 && !/strip$/.test(name)) all.wide.push(n + ':' + o.w); if (junk(o.t)) all.bad.push('text:' + n); if (o.vw !== 390 || o.vh !== 844) all.bad.push('size:' + n); if ((o.dark === '1') !== (scheme === 'dark')) all.bad.push('theme:' + n); };
+      const sheet = async (name, fn, s) => { try { await fn(); await look(name, s || '#ov .ov'); } catch (e) { all.bad.push('open:' + scheme + ' ' + name + ' ' + String(e.message).split('\n')[0]); } if (await page.evaluate(() => !!window.MorningLaps.state.guide)) await page.click('#guideClose'); for (let i = 0; i < 4 && (await ovType()); i++) await page.evaluate(() => { const b = document.querySelector('#ov [data-a="ov-close"]'); if (b) b.click(); else document.getElementById('ov').click(); }); };
+      for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
+        for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); }
+        await go(page, 'train'); await look(who + ' planned row', '#planRow'); await look(who + ' week strip', '#dayStrip'); await look(who + ' tab bar', '#tabs'); await look(who + ' tomorrow', '#tomorrow');
+        await sheet(who + ' month view', async () => { await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); });
+        await sheet(who + ' Add', async () => { await page.click('#addBtn'); await page.waitForSelector('#addGrid'); });
+        await sheet(who + ' Something else', async () => { await page.click('#addBtn'); await page.click('#addMore'); await page.waitForSelector('#moreList'); });
+        await sheet(who + ' cardio log', async () => { await page.click('#addBtn'); await page.click('#addCardio'); await page.waitForSelector('#cilogSave'); });
+        await sheet(who + ' Import from Health', async () => { await page.click('#addBtn'); await page.click('[data-a="health"]'); await page.waitForSelector('#hkText'); });
+        await sheet(who + ' night list', async () => { await page.click('#nightEdit'); await page.waitForSelector('#nightText'); });
+        await sheet(who + ' sleep sheet', async () => { await page.click('#sleepLine, #sleepAdd'); await page.waitForSelector('#sleepSheet'); });
+        await sheet(who + ' profile chooser', async () => { await page.click('#whoBtn'); await page.waitForSelector('[data-a="who-pick"]'); });
+        if (who === 'tyson') { await sheet('lift sheet', async () => { await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); });
+          await sheet('guide', async () => { await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); await page.click('#liftSheet [data-a="guide-open"]'); await page.waitForSelector('#guideSheet'); }, '#guideSheet'); }
+        await pickDay(page, SAT); await look(who + ' a day ahead', '#futureDay'); await page.click('#todayPill'); await page.waitForFunction(d => window.MorningLaps.state.selDate === d, WED);
+        await go(page, 'program'); await sheet(who + ' plan sheet', async () => { await page.click('.wkday[data-day="' + SAT + '"]'); await page.waitForSelector('#planSheet'); });
+        await go(page, 'me'); await look(who + ' sleep goal', '#sleepCard'); await look(who + ' tab bar position', '#tabPosCard');
+        await go(page, 'fuel'); await look(who + ' Fuel strip', '#fuelDay #dayStrip');
+        await sheet(who + ' Add food', async () => { await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); await page.waitForFunction(() => window.MorningLaps.restDb.state === 'ready' && window.MorningLaps.foodCount() > 0); await page.fill('#foodQ', 'chicken sandwich'); await page.waitForSelector('#foodRestHits'); });
+        await sheet(who + ' Quick add', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="food-quick"]'); await page.waitForSelector('[data-a="quick-save"]'); });
+        await sheet(who + ' Describe it', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="describe-open"]'); await page.waitForSelector('#descText'); });
+        await sheet(who + ' Restaurants', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.waitForSelector('#restAll .fooditem'); });
+        await sheet(who + ' a chain', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="culvers"]'); await page.waitForSelector('#restSheet .restgroup'); });
+        await sheet(who + ' a chain item', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="culvers"]'); await page.$eval('.restgroup', d => { d.open = true; }); await page.click('[data-a="rest-item"]'); await page.waitForSelector('#restAdd'); });
+        await sheet(who + ' a builder', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="qdoba"]'); await page.click('[data-a="rest-build"]'); await page.waitForSelector('#buildSheet'); });
+        await sheet(who + ' a place of ours', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.waitForSelector('#restItems'); });
+      }
+      all.w = all.w.concat(await writes(page));
+      // the bar under the header, both profiles
+      await go(page, 'me'); await page.click('[data-a="tabpos"][data-v="top"]'); await page.waitForFunction(() => document.documentElement.classList.contains('tabtop'));
+      for (const tab of ['train', 'fuel', 'compete', 'me']) { await page.evaluate(() => scrollTo(0, 0)); await page.click('#tabs a[data-tab="' + tab + '"]'); await page.waitForFunction(t => window.MorningLaps.state.tab === t, tab); await look('bar on top, ' + tab, '#main'); }
+      all.w = all.w.concat(await writes(page));
+      await page.click('[data-a="tabpos"][data-v="bottom"]');
+      // live mode
+      await switchTo(page, 'tyson'); await go(page, 'train'); await page.click('#planStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await look('live lift from the planned row', '#wm');
+      await ctx.close();
+    }
+    check('S smoke: every tab, sheet, the planned row, the bar on top and live mode drew for both profiles at 390 × 844 in light and in dark (' + all.seen.length + ' screens)', all.bad.length === 0 && all.seen.length >= 130, all.bad.join(' ') + ' | ' + all.seen.length);
+    check('S nothing scrolls sideways', all.wide.length === 0, all.wide.join(' '));
+    check('S nothing was written just from showing a screen', all.w.length === 0, JSON.stringify(all.w));
+  });
   check('no console errors in any section', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 
   await browser.close();
