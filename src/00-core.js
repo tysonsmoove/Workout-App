@@ -81,6 +81,7 @@ const state = {
   data: { tyson: blankData(), jacquie: blankData() },
   customFoods: {},
   comp: { start: null, stakes: '' },   // also, when set: stakesBy { monday: text }, countdown { date, label, setAt }
+  rests: {},          // id -> a restaurant we added ({ name, city, items }), or fix-<chain> -> our corrected numbers for a chain's items
   cheers: {},         // id -> { from, to, date, item }: a cheer on something the other person logged. Never part of a score
   results: {},        // week start -> final result, once a finished week is closed
   have: {},           // path -> the stored document, for the one-per-person documents (settings, profile, shared settings); null when there is none
@@ -233,6 +234,7 @@ function slot(path) { // where a document lives in state: { map, key } or { obj,
   if (s[0] === 'results' && s.length === 2) return { map: state.results, key: s[1] };
   if (s[0] === 'iou' && s.length === 2) return { map: state.iou, key: s[1] };
   if (s[0] === 'cheers' && s.length === 2) return { map: state.cheers, key: s[1] };
+  if (s[0] === 'restaurants' && s.length === 2) return { map: state.rests, key: s[1] };
   if (path === 'comp/settings') return { obj: state, field: 'comp', dflt: () => ({ start: null, stakes: '' }) };
   return null;
 }
@@ -249,6 +251,7 @@ function replaceCol(colPath, entries) {
   else if (colPath === 'results') { host = state; field = 'results'; }
   else if (colPath === 'iou') { host = state; field = 'iou'; }
   else if (colPath === 'cheers') { host = state; field = 'cheers'; }
+  else if (colPath === 'restaurants') { host = state; field = 'rests'; }
   else if (s[0] === 'profiles' && state.data[s[1]] && (s[2] === 'sessions' || s[2] === 'food' || s[2] === 'health' || s[2] === 'weekgoals' || s[2] === 'meals' || s[2] === 'plans' || s[2] === 'notes' || s[2] === 'sleep')) { host = state.data[s[1]]; field = s[2]; }
   if (!host) return;
   const m = {}; entries.forEach(e => { m[e[0]] = e[1]; }); host[field] = m; bump();
@@ -395,7 +398,7 @@ function rollDay() {
   state.today = t; return true;
 }
 function findLocalOnly() {
-  const docs = localDocs(); const only = Object.keys(docs).filter(p => (/\/\d{4}-\d{2}-\d{2}$/.test(p) || /^profiles\/[a-z]+$/.test(p) || /^foods\/[A-Za-z0-9]+$/.test(p) || /^profiles\/[a-z]+\/meals\/[A-Za-z0-9]+$/.test(p)) && p.indexOf('results/') !== 0 && p.indexOf('/weekgoals/') < 0 && p.indexOf('/plans/') < 0 && p.indexOf('/notes/') < 0 && slot(p) && !getDoc(p)); // results and week locks are made fresh, never imported
+  const docs = localDocs(); const only = Object.keys(docs).filter(p => (/\/\d{4}-\d{2}-\d{2}$/.test(p) || /^profiles\/[a-z]+$/.test(p) || /^foods\/[A-Za-z0-9]+$/.test(p) || /^restaurants\/[A-Za-z0-9-]+$/.test(p) || /^profiles\/[a-z]+\/meals\/[A-Za-z0-9]+$/.test(p)) && p.indexOf('results/') !== 0 && p.indexOf('/weekgoals/') < 0 && p.indexOf('/plans/') < 0 && p.indexOf('/notes/') < 0 && slot(p) && !getDoc(p)); // results and week locks are made fresh, never imported
   state.localOnly = only.length ? only : null;
 }
 async function importLocal() {
@@ -451,5 +454,5 @@ async function connect() {
     subOwn(acctDraftsPath, d => { if (!resolved) state.acctDrafts = d; });
   }
   PIDS.forEach(pid => { subCol(PATH.sessions(pid)); subCol(PATH.foodCol(pid)); subCol(PATH.healthCol(pid)); subCol(PATH.weekgoalsCol(pid)); subCol(PATH.mealsCol(pid)); subCol(PATH.plansCol(pid)); subCol(PATH.notesCol(pid)); subCol(PATH.sleepCol(pid)); subDoc(PATH.settings(pid)); subDoc(PATH.profile(pid)); });
-  subCol('foods'); subCol('results'); subCol('iou'); subCol('cheers'); subDoc('comp/settings');
+  subCol('foods'); subCol('results'); subCol('iou'); subCol('cheers'); subCol('restaurants'); subDoc('comp/settings');
 }

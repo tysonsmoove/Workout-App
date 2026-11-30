@@ -828,3 +828,19 @@ button:active:not(:disabled), a.act:active, .tabbar a:active, .subnav a:active {
 .sleepline { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 10px; background: var(--soft); font-size: .875rem; }
 .sleepline .tr-c { margin-left: auto; color: var(--muted); font-size: 1.125rem; }
 #sleepCard .stepper { width: 150px; flex: none; }
+
+/* ---------- Version 21: Snap a meal and restaurants ---------- */
+.filebtn.snapbtn { width: 100%; min-height: 46px; font-family: var(--display); font-size: 1.0625rem; font-weight: 700; text-transform: var(--caps); letter-spacing: .05em; }
+.chip.rest { font-size: .6875rem; font-weight: 600; padding: 0 5px; vertical-align: 1px; background: var(--accent-soft); color: var(--fg); }
+.portx { overflow: visible; gap: 6px; }
+.portx button { min-height: 34px; min-width: 52px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.restgroup > summary { font-weight: 600; min-height: 40px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.restgroup { border-top: 1px solid var(--line); padding-top: 2px; }
+.mealrow .star { flex: none; width: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 1.125rem; border-color: transparent; background: transparent; color: var(--muted); }
+.mealrow .star.on { color: var(--gold); background: transparent; }
+.usualbtn { width: 100%; min-height: 46px; text-transform: none; letter-spacing: 0; font-family: var(--body); font-size: .9375rem; font-weight: 600; }
+.bstep button { min-height: 36px; }
+.bstep button .num { opacity: .7; }
+.buildfoot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); background: var(--card); padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px)); margin-bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.estrow.kept { background: var(--accent-soft); border-radius: 10px; padding: 10px 8px; }
+.esthead .tick { flex: none; min-height: 40px; width: 40px; }

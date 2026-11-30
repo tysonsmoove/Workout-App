@@ -266,10 +266,10 @@ OV.describe = {
     if (o.step === 'busy') return head + '<p id="descBusy" role="status">Estimating…</p><p class="tiny muted">' + EST_NOTE + '</p></div>';
     if (o.step === 'list') {
       const n = o.items.length, numIn = (i, k, label, v) => '<label class="f">' + label + '<input type="number" inputmode="decimal" min="0" data-di="' + i + '" data-dk="' + k + '" value="' + esc(v == null ? '' : v) + '"></label>';
-      return head + mealSeg(o) + '<p class="tiny muted" id="descNote">' + EST_NOTE + ' Change any number, or remove what you did not have.</p>' +
+      return head + mealSeg(o) + '<p class="tiny muted" id="descNote">' + EST_NOTE + ' Change any number, or remove what you did not have.</p>' + (o.plate ? '<p class="tiny muted" id="plateNote">' + PLATE_NOTE + '</p>' : '') +
         '<div id="descList">' + o.items.map((r, i) => '<div class="estrow" data-est="' + i + '"><div class="esthead"><input type="text" maxlength="60" data-di="' + i + '" data-dk="name" value="' + esc(r.name) + '" aria-label="Item ' + (i + 1) + ' name"><button type="button" class="small" data-a="describe-rm" data-i="' + i + '" aria-label="Remove ' + esc(r.name) + '">Remove</button></div>' +
           '<input type="text" maxlength="40" data-di="' + i + '" data-dk="portion" value="' + esc(r.portion) + '" placeholder="Portion" aria-label="Item ' + (i + 1) + ' portion">' +
-          '<div class="estnums">' + numIn(i, 'kcal', 'Cal', r.kcal) + numIn(i, 'p', 'Protein g', r.p) + numIn(i, 'c', 'Carbs g', r.c) + numIn(i, 'f', 'Fat g', r.f) + '</div></div>').join('') + '</div>' +
+          '<div class="estnums">' + numIn(i, 'kcal', 'Cal', r.kcal) + numIn(i, 'p', 'Protein g', r.p) + numIn(i, 'c', 'Carbs g', r.c) + numIn(i, 'f', 'Fat g', r.f) + '</div>' + portxHTML(r, i) + '</div>').join('') + '</div>' +
         '<p class="tiny muted num" id="descTotal">' + n + ' item' + (n === 1 ? '' : 's') + ' · ' + commas(estKcal(o)) + ' cal, estimated</p>' +
         '<div class="row"><button type="button" class="primary" id="descLog" data-a="describe-log"' + (n ? '' : ' disabled') + '>' + estLogLabel(o) + '</button><button type="button" class="small" data-a="describe-again">Start over</button><button type="button" class="small" data-a="food-back">Back</button></div></div>';
     }

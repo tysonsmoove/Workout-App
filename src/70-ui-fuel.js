@@ -13,7 +13,7 @@ function renderFuel() {
   const left = g.kcal - t.kcal, over = t.kcal > g.hi, inRange = t.count > 0 && t.kcal >= g.lo && t.kcal <= g.hi, water = Math.round(t.water);
   const wrap = (head, body) => '<div class="daywrap" id="fuelDay" data-swipe>' + head + '<div class="daybody daywrap">' + body + '</div></div>';
   if (isFuture(date)) return wrap('<section class="card sess">' + dateHead('Food and water for', 'fuel') + '</section>', '<section class="card"><p class="muted" id="fuelFuture">Food and water are logged on the day itself. Plans for this day are on Train.</p></section>');
-  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div></section>';
+  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div>' + (snapOk() ? '<div class="row" id="fuelSnap">' + snapButton() + '</div>' : '') + '</section>';
   let h = '';
   if (!live.ready) h += '<div class="banner accent"><span>These targets are placeholders: 2,000 calories and ' + g.waterOz + ' oz of water. Add your numbers, or your doctor\'s, to get your own.</span><div class="row"><button type="button" class="small" data-a="go-body">Set my targets</button></div></div>';
   h += '<section class="card stack"><div class="rings">' +
@@ -66,20 +66,20 @@ function fillFoodResults() {
       (rec.length ? '<div class="eyebrow" style="padding:4px 0">Recent · tap to add again</div>' + rec.map((it, i) => row('food-again', i, it.name, it.n[0], fmtQty(it.qty) + ' × ' + it.unit, estTag(it))).join('') : '');
     return;
   }
-  const res = searchFoods(q, 40); o.results = res;
+  const res = searchFoods(q, 40), rh = searchRest(q, 5); o.results = res; o.rhits = rh;
   const head = foodDb.state === 'loading' ? '<p class="muted tiny" style="padding:6px 0">Loading the food list…</p>' : foodDb.state === 'error' ? '<p class="muted tiny" style="padding:6px 0">The food list could not load. Showing your own foods only.</p>' : '';
-  box.innerHTML = head + (res.length ? res.map((f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }).join('')
-    : (foodDb.state === 'ready' ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : ''));
+  box.innerHTML = head + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div><div class="eyebrow" style="padding:4px 0">Foods</div>' : '') + (res.length ? res.map((f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }).join('')
+    : (foodDb.state === 'ready' && !rh.length ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : ''));
 }
 const mealSeg = o => '<div class="seg" aria-label="Meal">' + MEALS.map(m => '<button type="button" data-a="ov-meal" data-v="' + m[0] + '" class="' + (o.meal === m[0] ? 'on' : '') + '" aria-pressed="' + (o.meal === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
 ACT['ov-meal'] = el => { state.ov.meal = el.dataset.v; renderOv(); };
 OV.food = {
-  html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Add food">' + ovHead('Add food', rel(o.date)) + mealSeg(o) +
+  html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Add food">' + ovHead('Add food', rel(o.date)) + (snapOk() ? '<div class="row" id="foodSnap">' + snapButton() + '</div>' : '') + mealSeg(o) +
     '<input type="search" id="foodQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search: banana, chicken breast, pizza" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search foods">' +
-    '<div class="row" id="foodTools"><button type="button" class="small" data-a="food-quick">Quick add calories</button>' + fileButton('scan', 'Scan barcode', true) +
+    '<div class="row" id="foodTools"><button type="button" class="small" id="foodRests" data-a="rests-open">Restaurants</button><button type="button" class="small" data-a="food-quick">Quick add calories</button>' + fileButton('scan', 'Scan barcode', true) +
       (caps.sample ? '<button type="button" class="small" data-a="describe-open">Describe it</button>' : '') + '<button type="button" class="small" data-a="food-custom">Create a food</button></div>' +
     '<div id="foodRes" class="results" aria-live="polite"></div></div>',
-  after: o => { const loaded = loadFoods(); fillFoodResults(); const q = $('#foodQ'); if (q && !o.keepBlur) q.focus({ preventScroll: true }); loaded.then(() => { if (state.ov && state.ov.type === 'food') fillFoodResults(); }); } // start the load first, so the hint says it is loading
+  after: o => { const loaded = loadFoods(); loadRests().then(() => { if (state.ov && state.ov.type === 'food' && String(state.ov.q || '').trim()) fillFoodResults(); }); fillFoodResults(); const q = $('#foodQ'); if (q && !o.keepBlur) q.focus({ preventScroll: true }); loaded.then(() => { if (state.ov && state.ov.type === 'food') fillFoodResults(); }); } // start the load first, so the hint says it is loading
 };
 /* ---------- Saved meals and "copy from yesterday": a whole meal in one save, celebrated once ---------- */
 const mealWord = (m, n, kcal) => n + ' item' + (n === 1 ? '' : 's') + ', ' + commas(kcal) + ' cal';
@@ -159,7 +159,7 @@ function refreshFoodItem() {
 OV.fooditem = {
   html: o => {
     const editing = !!o.item, name = editing ? o.item.name : o.food.name;
-    let h = '<div class="ov" role="dialog" aria-modal="true" aria-label="' + esc(name) + '">' + ovHead(esc(name), editing ? 'Logged ' + rel(o.date).toLowerCase() + (o.item.src === 'Estimate' ? ' · an estimate' : '') : o.food.src === 'Yours' ? 'Your food' : 'USDA ' + o.food.src) +
+    let h = '<div class="ov" role="dialog" aria-modal="true" aria-label="' + esc(name) + '">' + ovHead(esc(name), editing ? 'Logged ' + rel(o.date).toLowerCase() + (o.item.src === 'Estimate' ? ' · an estimate' : '') : o.food.src === 'Yours' ? 'Your food' : 'USDA ' + o.food.src) + (o.snapped ? '<p class="tiny muted" id="snapMatch">Your photo looked like ' + esc(o.snapped) + '. These numbers are the USDA\'s, not a guess from the photo. Wrong food? Go back and search.</p>' : '') +
       '<div class="formgrid"><label class="f">How many<input type="number" id="fQty" data-ovf="qty" inputmode="decimal" min="0" step="0.25" value="' + esc(o.qty) + '"></label>';
     h += editing ? '<label class="f">Portion<input type="text" value="' + esc(o.item.unit) + '" disabled></label>'
       : '<label class="f">Portion<select id="fPortion" data-ovf="pi">' + o.food.portions.map((p, i) => '<option value="' + i + '"' + (Number(o.pi) === i ? ' selected' : '') + '>' + esc(portionText(p)) + '</option>').join('') + '</select></label>';

@@ -185,7 +185,7 @@ function normBarcode(text, format) {
 }
 function findByBarcode(code) { return code ? Object.keys(state.customFoods).find(id => state.customFoods[id] && state.customFoods[id].barcode === code) || null : null; }
 // an item logged from an estimate says so wherever it is listed
-const estTag = it => it && it.src === 'Estimate' ? ' <span class="chip est">est.</span>' : '';
+const estTag = it => (it && it.restName ? ' <span class="chip rest">' + esc(it.restName) + '</span>' : '') + (it && it.src === 'Estimate' ? ' <span class="chip est">est.</span>' : ''); // and the restaurant it came from
 
 // nutrients for qty × the chosen portion
 function amountNutrients(food, portion, qty) {
