@@ -391,37 +391,47 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     const dr = await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-11-21'].ex);
     check('FB both fills land in the draft', dr.shoulderpress.reps.join() === '8,10,10' && dr.shoulderpress.w === '50' && dr.latraise.reps.join() === '12,12,9');
     // rest timer (the fills above logged sets for today, so it is already running: dismiss it and start clean)
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB logging those sets started it', await page.$eval('#rest', r => !r.hidden));
     await page.click('[data-a="timer-x"]');
     await page.evaluate(() => { document.getElementById('tmMin').__mark = 1; document.querySelector('.ex[data-ex="pushdown"]').__mark = 1; });
     await page.focus('#r-pushdown-0'); await page.keyboard.type('1');
     check('FB typing a digit alone does not start it', await page.$eval('#rest', r => r.hidden));
     await page.keyboard.type('2'); await page.focus('#r-pushdown-1');
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB leaving the field with a set logged starts 90 seconds for a main lift', await page.$eval('#rest', r => !r.hidden) && await txt(page, '#restTime') === '1:30' && (await txt(page, '#restLabel')).includes('Cable triceps pushdown'), await txt(page, '#restTime'));
     await page.clock.fastForward(10000);
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB it counts down', await txt(page, '#restTime') === '1:20');
     await page.click('[data-a="timer-add"]');
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB +15 s adds fifteen seconds', await txt(page, '#restTime') === '1:35');
     await page.keyboard.type('11');
     check('FB it runs without a re-render, so typing keeps its place', await page.evaluate(() => document.getElementById('tmMin').__mark === 1 && document.querySelector('.ex[data-ex="pushdown"]').__mark === 1 && document.activeElement.id === 'r-pushdown-1') && await val(page, '#r-pushdown-1') === '11');
     await page.clock.fastForward(96000);
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB at zero it flashes and buzzes, with no sound', await page.$eval('#rest', r => r.classList.contains('done')) && (await txt(page, '#restLabel')).includes('Rest over') && await page.evaluate(() => window.__vib.length === 1 && !document.querySelector('audio') && !/AudioContext|new Audio\(/.test(document.documentElement.innerHTML)), await txt(page, '#restLabel'));
     await page.click('[data-a="timer-x"]');
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB the dismiss button hides it', await page.$eval('#rest', r => r.hidden));
     await page.click('h1'); await page.click('#kindSeg [data-kind="pull"]'); await page.waitForSelector('#r-crunch-0');
     await fill(page, '#r-crunch-0', 15); await page.focus('#r-crunch-1');
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB core and bodyweight moves get 60 seconds', await txt(page, '#restTime') === '1:00');
     await page.click('[data-a="timer-x"]'); await page.click('h1');
     await go(page, 'program'); await page.click('[data-a="rest-len"][data-v="120"]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.settings')).rest === 120);
     check('FB the Program tab offers 60, 90 or 120', (await page.$$eval('[data-a="rest-len"]', els => els.map(e => e.dataset.v))).join() === '60,90,120' && await page.$eval('[data-a="rest-len"][data-v="120"]', b => b.classList.contains('on')));
     await go(page, 'train'); await page.waitForSelector('#r-latpull-0'); await fill(page, '#w-latpull', 80); await fill(page, '#r-latpull-0', 10); await page.focus('#r-latpull-1');
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB a main lift now rests 120 seconds', await txt(page, '#restTime') === '2:00');
     await fill(page, '#r-legraise-0', 10); await page.focus('#r-legraise-1');
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB core stays at 60', await txt(page, '#restTime') === '1:00');
     const box = await page.evaluate(() => { const r = document.getElementById('rest').getBoundingClientRect(), s = document.getElementById('savebar').getBoundingClientRect(); return { above: r.bottom <= s.top + 1, inView: r.top >= 0 && r.right <= innerWidth && r.left >= 0 }; });
     check('FB it sits just above the save bar', box.above && box.inView, JSON.stringify(box));
     await page.click('[data-a="timer-x"]'); await page.click('h1'); await pickDate(page, '2026-11-20'); await page.waitForSelector('#r-shoulderpress-0');
     await fill(page, '#w-shoulderpress', 50); await fill(page, '#r-shoulderpress-0', 10); await page.focus('#r-shoulderpress-1');
+    await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB filling in a past day does not start a timer', await page.$eval('#rest', r => r.hidden));
   });
 
