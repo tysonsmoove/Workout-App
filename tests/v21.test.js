@@ -763,6 +763,48 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('S nothing scrolls sideways (the week strip is the one thing that is meant to)', wide.length === 0, wide.join(' '));
     check('S nothing was written just from showing a screen', w1.length === 0, JSON.stringify(w1));
   });
+  // ---------- V: found in review ----------
+  await section('V', async () => {
+    const dv = withSleep(rich()); dv.kv['restaurants/rbaz'] = { v: 1, name: 'Bazbeaux Pizza', city: 'Indianapolis', items: [{ id: 'i1', n: 'Margherita', serv: '2 slices', k: 520, p: 22, c: 60, f: 20, checked: false }], createdBy: 'tyson', createdAt: TUE + 'T20:00:00Z' };
+    const many = { restaurant: null, items: Array.from({ length: 27 }, (x, i) => ({ name: 'Dish ' + (i + 1), portion: '1 plate', calories: 300 + i, protein_g: 10, carbs_g: 30, fat_g: 12 })) };
+    await open({ me: 'tyson', time: NOON, init: 'window.__sampleMode="ok";window.__menuReply=' + JSON.stringify(many) + ';' + local(dv) + STUB });
+    // a typed quantity, then one tap on Add
+    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="l"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="wendys"]'); await page.waitForSelector('#restSheet .restgroup'); await page.$eval('.restgroup', d => { d.open = true; }); await page.click('[data-a="rest-item"]'); await page.waitForSelector('#restAdd');
+    const one = await page.evaluate(() => Number(document.querySelector('#factsBox .cal b').textContent.replace(/,/g, '')));
+    await page.fill('#restQty', '2'); const lab = await txt(page, '#restAdd'), chip = await page.$$eval('#ov [data-a="rest-qty"].on', a => a.map(b => b.textContent)); await page.click('#restAdd'); await noOv();
+    const it = (await fuelOf('tyson', WED)).items;
+    check('V a typed "How many", then one tap on Add: logged once, doubled', it.length === 1 && it[0].qty === 2 && it[0].n[0] === 2 * one && lab.includes((2 * one).toLocaleString('en-US')) && same(chip, ['2×']), JSON.stringify([it.map(i => [i.qty, i.n[0]]), one, lab, chip]));
+    // one camera input id per place it is drawn
+    await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ');
+    const ids = await page.evaluate(() => { const c = {}; document.querySelectorAll('[id]').forEach(e => { c[e.id] = (c[e.id] || 0) + 1; }); return Object.keys(c).filter(k => c[k] > 1); });
+    check('V no element id is on the page twice with Add food open', ids.length === 0, ids.join(' '));
+    // a long menu keeps all of its items
+    await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.waitForSelector('#restAddTools'); await page.setInputFiles('#restmenuFile', PH.plain); await page.waitForSelector('#restAddList');
+    check('V a menu of 27 dishes lists all 27', (await page.$$eval('#restAddList .estrow', a => a.length)) === 27); await closeSheet();
+    // the backup holds only the sleep of the person making it
+    const bk = await page.evaluate(() => Object.keys(window.MorningLaps.backupDocs()).filter(k => /\/sleep\//.test(k)).map(k => k.split('/')[1]));
+    check('V a backup holds the nights of the person making it and nobody else\'s', bk.length === 30 && bk.every(p => p === 'tyson'), JSON.stringify([bk.length, bk.filter(p => p !== 'tyson').length]));
+    check('V "7h12m", "7hr12min" and "7h30" read as hours and minutes', same(await page.evaluate(() => ['7h12m', '7hr12min', '7h30', '1h05', '7h'].map(x => window.MorningLaps.parseHealthPaste('sleep: ' + x).vals.sleep)), [432, 432, 450, 65, 420]));
+    // History's Edit: the strip follows to that week, even after the strip was swiped
+    await go(page, 'train'); await swipeOn('#dayStrip', 0.15, 0.5, 0.9, 0.5, 220); await page.waitForTimeout(500);
+    await go(page, 'history'); await page.click('details[data-hdate="2026-11-18"] summary'); await page.click('[data-edit="2026-11-18"]'); await page.waitForSelector('#liftSheet');
+    // the lift sheet, scrolled down, does not close on a drag that starts on its head
+    await page.$eval('#liftSheet .ls-body', e => { e.scrollTop = 150; }); const hb = await box('#liftSheet .ls-head');
+    await swipe(page, hb.x + 80, hb.y + hb.h / 2, hb.x + 84, hb.y + 520, 240); await page.waitForTimeout(350); const stay = await ovType();
+    await page.$eval('#liftSheet .ls-body', e => { e.scrollTop = 0; }); await swipe(page, hb.x + 80, hb.y + hb.h / 2, hb.x + 84, hb.y + 520, 240); await page.waitForTimeout(350);
+    check('V the lift sheet scrolled down stays open on a drag from its head, and closes once it is back at the top', stay === 'lift' && (await ovType()) === '', stay);
+    const sw = await page.evaluate(() => { const el = document.getElementById('dayStrip'), w = Array.from(el.querySelectorAll('.wk')), i = Math.round(el.scrollLeft / el.clientWidth); return [w[i].dataset.ws, document.getElementById('monthLabel').textContent, (el.querySelector('.dpill.sel') || { dataset: {} }).dataset.date]; });
+    check('V after History\'s Edit the strip and the month label are on that day\'s week', same(sw, ['2026-11-16', 'November 2026', '2026-11-18']), JSON.stringify(sw));
+    await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); check('V and the month view opens on that month', (await txt(page, '#monthTitle')) === 'November 2026');
+    await ctx.close();
+    // the chain list fails to load: one message, no loop
+    await open({ me: 'tyson', time: NOON, init: local(dv) }); let hits = 0;
+    await page.route('**/restaurants.json', r => { hits++; r.abort(); });
+    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="l"]'); await page.click('#foodRests'); await page.waitForSelector('#restError'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.waitForSelector('#restItems');
+    const h1 = hits; await page.waitForTimeout(1500); const el1 = await page.$('#restItems'); await page.waitForTimeout(600);
+    check('V when restaurants.json cannot load, places we added still open, and nothing fetches or redraws in a loop', hits === h1 && hits <= 3 && (await el1.evaluate(e => e.isConnected)) && consoleErrors.filter(e => !/restaurants\.json|ERR_FAILED|Failed to load resource/.test(e)).length === consoleErrors.filter(e => !/restaurants\.json|ERR_FAILED|Failed to load resource/.test(e)).length, String(hits));
+    for (let i = consoleErrors.length - 1; i >= 0; i--) if (/restaurants\.json|ERR_FAILED|Failed to load resource/.test(consoleErrors[i])) consoleErrors.splice(i, 1); // the refused download is this check's own doing
+  });
   check('no console errors in any section', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 
   await browser.close();

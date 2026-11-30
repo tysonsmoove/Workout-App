@@ -32,7 +32,7 @@ function dayPillHTML(pid, date, mode, t) {
     '<span class="dl" aria-hidden="true">' + DAY_LETTER[dow(date)] + '</span><b>' + Number(date.slice(8)) + '</b><span class="dot ' + c + '"></span></button>';
 }
 // the week the strip is showing: the selected day's own week, until the strip is swiped
-const stripShown = weeks => (state.stripWs && weeks.includes(state.stripWs) ? state.stripWs : weekStart(state.selDate));
+const stripShown = weeks => (state.stripWs && state.stripFor === state.selDate && weeks.includes(state.stripWs) ? state.stripWs : weekStart(state.selDate)); // a swiped-to week holds only while the selected day is the one it was swiped from
 const weekMonth = ws => { const s = state.selDate; return s >= ws && s <= addDays(ws, 6) ? s : addDays(ws, 3); }; // the month a week belongs to: its Thursday's
 function dayStripHTML(mode) {
   const pid = me(), t = todayIso(), weeks = stripWeeks(), shown = stripShown(weeks), m = monthLabel(weekMonth(shown));
@@ -49,8 +49,9 @@ function stripPlace() {
   el.addEventListener('scroll', () => {
     clearTimeout(stripT);
     stripT = setTimeout(() => {
-      const w = el.clientWidth, i = w ? Math.round(el.scrollLeft / w) : 0, ws = stripWeeks()[i]; if (!ws) return;
-      state.stripWs = ws; const lab = $('#monthLabel'); if (lab) lab.textContent = monthLabel(weekMonth(ws));
+      const w = el.clientWidth; if (!el.isConnected || !w) return; // the page was redrawn since
+      const ws = stripWeeks()[Math.round(el.scrollLeft / w)]; if (!ws) return;
+      state.stripWs = ws; state.stripFor = state.selDate; const lab = $('#monthLabel'); if (lab) lab.textContent = monthLabel(weekMonth(ws));
     }, 90);
   }, { passive: true });
 }
@@ -89,7 +90,7 @@ OV.month = {
   },
   after: () => bind(ovRoot)
 };
-ACT['month-open'] = () => openOv({ type: 'month', ym: ymOf(state.stripWs && stripWeeks().includes(state.stripWs) ? weekMonth(state.stripWs) : state.selDate), mode: state.tab === 'fuel' ? 'fuel' : '' });
+ACT['month-open'] = () => openOv({ type: 'month', ym: ymOf(weekMonth(stripShown(stripWeeks()))), mode: state.tab === 'fuel' ? 'fuel' : '' });
 function monthNav(d) {
   const o = state.ov; if (!o || o.type !== 'month') return;
   const to = ymAdd(o.ym, d); if (to < ymMin() || to > ymMax()) return;
@@ -145,7 +146,10 @@ const tabScroll = {};
 /* --- touch: swipe a sheet down to close it, swipe the day sideways, swipe the month view --- */
 function addGrab(root) { const sh = root.querySelector('.ov'); if (sh && !sh.querySelector(':scope > .grab')) sh.insertAdjacentHTML('afterbegin', '<div class="grab" aria-hidden="true"></div>'); }
 const gest = { cur: null };
-function atScrollTop(el, sheet) { for (let n = el; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollTop > 0) return false; if (n === sheet) break; } return true; }
+function atScrollTop(el, sheet) { // nothing under the finger is scrolled, and neither is the sheet's own scrolling part (the lift sheet's body, with its head and foot outside it)
+  for (let n = el; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollTop > 0) return false; if (n === sheet) break; }
+  return !Array.from(sheet.querySelectorAll('[data-scroll]')).some(s => s.scrollTop > 0);
+}
 const sheetLocked = root => { if (root.id === 'gd') return false; const o = state.ov, def = o && OV[o.type]; return !def || !!(def.locked && def.locked(o)); };
 function sheetBack(sh) { if (!sh) return; sh.style.transition = reducedMotion() ? '' : 'transform .18s ease-out'; sh.style.transform = ''; setTimeout(() => { sh.style.transition = ''; }, 200); }
 document.addEventListener('touchstart', e => {

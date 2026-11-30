@@ -6,7 +6,7 @@ function backupDocs() {
   PIDS.forEach(pid => {
     const D = state.data[pid];
     one(PATH.profile(pid)); one(PATH.settings(pid));
-    [['sessions', PATH.session], ['food', PATH.food], ['health', PATH.health], ['weekgoals', PATH.weekgoal], ['meals', PATH.meal], ['plans', PATH.plan], ['notes', PATH.note], ['sleep', PATH.sleep]].forEach(c => Object.keys(D[c[0]]).sort().forEach(id => { docs[c[1](pid, id)] = D[c[0]][id]; }));
+    [['sessions', PATH.session], ['food', PATH.food], ['health', PATH.health], ['weekgoals', PATH.weekgoal], ['meals', PATH.meal], ['plans', PATH.plan], ['notes', PATH.note], ['sleep', PATH.sleep]].filter(c => c[0] !== 'sleep' || pid === me()).forEach(c => Object.keys(D[c[0]]).sort().forEach(id => { docs[c[1](pid, id)] = D[c[0]][id]; }));
   });
   [['foods', state.customFoods], ['results', state.results], ['iou', state.iou], ['cheers', state.cheers], ['restaurants', state.rests]].forEach(c => Object.keys(c[1]).sort().forEach(id => { docs[c[0] + '/' + id] = c[1][id]; }));
   one('comp/settings');

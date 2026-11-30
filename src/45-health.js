@@ -22,7 +22,7 @@ const HK_RANGE = { exercise: [0, 1440], steps: [0, 200000], active: [0, 20000], 
 function hkSleep(s) {
   const t = String(s).toLowerCase().trim(); let m;
   if ((m = /^(\d{1,2}):([0-5]\d)(?::\d\d)?\b/.exec(t))) return Number(m[1]) * 60 + Number(m[2]);
-  if ((m = /(\d+(?:[.,]\d+)?)\s*h(?:ours?|rs?)?\b\.?\s*(?:(\d+(?:[.,]\d+)?)\s*m(?:in(?:ute)?s?)?\b)?/.exec(t))) return Number(m[1].replace(',', '.')) * 60 + (m[2] ? Number(m[2].replace(',', '.')) : 0);
+  if ((m = /(\d+(?:[.,]\d+)?)\s*h(?:ours?|rs?)?(?![a-z])\.?\s*(?:(\d+(?:[.,]\d+)?)\s*(?:m(?:in(?:ute)?s?)?)?(?![a-z\d]))?/.exec(t))) return Number(m[1].replace(',', '.')) * 60 + (m[2] ? Number(m[2].replace(',', '.')) : 0);
   if ((m = /(\d+(?:[.,]\d+)?)\s*m(?:in(?:ute)?s?)?\b/.exec(t))) return Number(m[1].replace(',', '.'));
   const n = hkNumber(t); return n == null ? null : n > 24 ? n : n * 60;
 }

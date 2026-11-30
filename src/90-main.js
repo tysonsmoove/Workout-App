@@ -159,7 +159,7 @@ function onOvInput(e) {
   else if (o.type === 'health') { if (typed) refreshHealthPreview(); }
   else if (o.type === 'rests' && key === 'q') { if (typed) fillRests(); }
   else if (o.type === 'sleep' && (key === 'bed' || key === 'wake')) sleepTyped(key, el.value);
-  else if (o.type === 'restitem') { if (key === 'vi' || key === 'qty' && !typed) renderOv(); else refreshRestItem(); }
+  else if (o.type === 'restitem') { if (key === 'vi') renderOv(); else refreshRestItem(); }
   else if (o.type === 'restadd' && key === 'to') renderOv();
   else if (o.type === 'fooditem') refreshFoodItem(); // patches the label and button text in place
   else if (o.type === 'cilog') refreshCilog(); // labels follow the typing

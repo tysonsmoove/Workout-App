@@ -78,7 +78,7 @@ function fillFoodResults() {
 const mealSeg = o => '<div class="seg" aria-label="Meal">' + MEALS.map(m => '<button type="button" data-a="ov-meal" data-v="' + m[0] + '" class="' + (o.meal === m[0] ? 'on' : '') + '" aria-pressed="' + (o.meal === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
 ACT['ov-meal'] = el => { state.ov.meal = el.dataset.v; renderOv(); };
 OV.food = {
-  html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Add food">' + ovHead('Add food', rel(o.date)) + (snapOk() ? '<div class="row" id="foodSnap">' + snapButton() + '</div>' : '') + mealSeg(o) +
+  html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Add food">' + ovHead('Add food', rel(o.date)) + (snapOk() ? '<div class="row" id="foodSnap">' + snapButton('snapFileSheet') + '</div>' : '') + mealSeg(o) +
     '<div class="row" style="flex-wrap:nowrap"><input type="search" id="foodQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search: banana, chicken breast, pizza" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search foods" style="flex:1;min-width:0"><button type="button" class="small" id="foodRests" data-a="rests-open" style="flex:none;min-height:40px">Restaurants</button></div>' +
     '<div class="row" id="foodTools"><button type="button" class="small" data-a="food-quick">Quick add calories</button>' + fileButton('scan', 'Scan barcode', true) +
       (caps.sample ? '<button type="button" class="small" data-a="describe-open">Describe it</button>' : '') + '<button type="button" class="small" data-a="food-custom">Create a food</button></div>' +

@@ -32,7 +32,7 @@ async function shrinkPhoto(file) {
 }
 // A button that opens the camera or the photo library. The file input covers the button, so the tap lands on the
 // input itself, which is the one way that opens the picker on every iPhone.
-const fileButton = (kind, label, camera, cls) => '<label class="filebtn ' + (cls || 'small') + '">' + label + '<input type="file" id="' + kind + 'File" data-file="' + kind + '" accept="image/*"' + (camera ? ' capture="environment"' : '') + ' aria-label="' + label + '"></label>';
+const fileButton = (kind, label, camera, cls, id) => '<label class="filebtn ' + (cls || 'small') + '">' + label + '<input type="file" id="' + (id || kind + 'File') + '" data-file="' + kind + '" accept="image/*"' + (camera ? ' capture="environment"' : '') + ' aria-label="' + label + '"></label>';
 const FILES = {}; // data-file="kind" on a file input routes the chosen photo here
 document.addEventListener('change', e => {
   const el = e.target; if (!el || el.type !== 'file' || !el.dataset || !FILES[el.dataset.file]) return;
@@ -241,11 +241,11 @@ function describePrompt(text, photo) {
     '- Use the restaurant\'s published serving when you know it, otherwise a typical restaurant portion. Numbers only, no units.\n' +
     '- If this does not describe food, answer with an empty array.';
 }
-function estimateItems(d) { // Claude's list, checked: at most 20 rows, each with a name and sane calories
+function estimateItems(d, max) { // Claude's list, checked: at most 20 rows, each with a name and sane calories
   const arr = Array.isArray(d) ? d : d && Array.isArray(d.items) ? d.items : null; if (!arr) return [];
   const num = x => { const n = typeof x === 'string' && x.trim() !== '' ? Number(x) : x; return typeof n === 'number' && isFinite(n) && n >= 0 ? n : null; };
   const grams = x => { const n = num(x); return n == null || n > 1000 ? '' : String(Math.round(n * 10) / 10); };
-  return arr.slice(0, 20).map(x => {
+  return arr.slice(0, max || 20).map(x => {
     if (!x || typeof x !== 'object') return null;
     const name = typeof x.name === 'string' ? x.name.trim().replace(/\s+/g, ' ').slice(0, 60) : '', kcal = num(x.calories); if (!name || kcal == null || kcal > 5000) return null;
     return { name, portion: typeof x.portion === 'string' ? x.portion.trim().replace(/\s+/g, ' ').slice(0, 40) : '', kcal: String(Math.round(kcal)), p: grams(x.protein_g), c: grams(x.carbs_g), f: grams(x.fat_g) };
