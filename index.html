@@ -871,6 +871,40 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .planacts { gap: 8px; }
 .planacts .small { min-height: 36px; padding: 6px 14px; }
 
+/* ---------- Version 23: customize, the step builder, the Restaurants hub ---------- */
+.snaprow { flex-wrap: nowrap; align-items: stretch; }
+.snaprow .filebtn.snapbtn { flex: 1 1 auto; width: auto; min-width: 0; }
+.snaprow #fuelRests { flex: 1 1 0; min-height: 46px; }
+.snaprow .filebtn + #fuelRests { flex: 0 0 auto; }
+.fooditem .fsub { display: block; line-height: 1.3; }
+.fooditem.placerow { grid-template-columns: 40px 1fr; align-items: center; column-gap: 10px; }
+.fooditem.placerow .fn, .fooditem.placerow .fq { grid-column: 2; }
+.fooditem.placerow .mono { grid-column: 1; grid-row: 1 / span 2; }
+.mono { grid-row: span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-family: var(--display); font-weight: 700; font-size: 1rem; letter-spacing: .02em; }
+.mealrow .openit { width: 40px; min-height: 40px; padding: 0; font-size: 1.25rem; line-height: 1; }
+.ings { display: grid; }
+.ingrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); min-height: 44px; }
+.ingrow:first-child { border-top: 0; }
+.ingrow .in { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.2; }
+.lvseg { flex: none; }
+.lvseg button { min-height: 32px; padding: 3px 8px; font-size: .8125rem; white-space: nowrap; }
+.bprog { display: flex; gap: 4px; min-width: 0; min-height: 40px; overflow: hidden; }
+.bprog button { flex: 1 1 0; min-width: 0; border: 0; background: transparent; padding: 6px 0 2px; min-height: 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; color: var(--muted); font-size: .6875rem; }
+.bprog button i { display: block; height: 5px; border-radius: 3px; background: var(--line); }
+.bprog button.done i { background: var(--muted); }
+.bprog button.on i { background: var(--accent); }
+.bprog button.on { color: var(--fg); font-weight: 600; }
+.bprog button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bopt { border-top: 1px solid var(--line); padding-bottom: 2px; }
+.bopt:first-child { border-top: 0; }
+.results .bopt .fooditem { border-top: 0; }
+.bopt .tick { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border: 1.5px solid var(--line); border-radius: 50%; font-size: .75rem; vertical-align: -3px; }
+.bopt.on .tick { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.bopt .lvseg { margin: 0 0 8px 28px; display: inline-flex; }
+.stepbuild #rbTotal { font-family: var(--display); font-size: 1.25rem; font-weight: 700; margin: 0; }
+.buildfoot #rbFit { margin: 2px 0 6px; }
+#restFit { margin-top: -4px; }
+
 </style>
 
 <div class="wrap">
@@ -2505,7 +2539,7 @@ function normBarcode(text, format) {
 }
 function findByBarcode(code) { return code ? Object.keys(state.customFoods).find(id => state.customFoods[id] && state.customFoods[id].barcode === code) || null : null; }
 // an item logged from an estimate says so wherever it is listed
-const estTag = it => (it && it.restName ? ' <span class="chip rest">' + esc(it.restName) + '</span>' : '') + (it && it.src === 'Estimate' ? ' <span class="chip est">est.</span>' : ''); // and the restaurant it came from
+const estTag = it => (it && it.restName && String(it.name).indexOf(it.restName) !== 0 ? ' <span class="chip rest">' + esc(it.restName) + '</span>' : '') + (it && (it.src === 'Estimate' || it.est) ? ' <span class="chip est">est.</span>' : ''); // and the restaurant it came from
 
 // nutrients for qty × the chosen portion
 function amountNutrients(food, portion, qty) {
@@ -7037,7 +7071,7 @@ function renderFuel() {
   const left = g.kcal - t.kcal, over = t.kcal > g.hi, inRange = t.count > 0 && t.kcal >= g.lo && t.kcal <= g.hi, water = Math.round(t.water);
   const wrap = (head, body) => '<div class="daywrap" id="fuelDay" data-swipe>' + head + '<div class="daybody daywrap">' + body + '</div></div>';
   if (isFuture(date)) return wrap('<section class="card sess">' + dateHead('Food and water for', 'fuel') + '</section>', '<section class="card"><p class="muted" id="fuelFuture">Food and water are logged on the day itself. Plans for this day are on Train.</p></section>');
-  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div>' + (snapOk() ? '<div class="row" id="fuelSnap">' + snapButton() + '</div>' : '') + '</section>';
+  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div>' + '<div class="row snaprow" id="fuelSnap">' + (snapOk() ? snapButton() : '') + '<button type="button" class="second" id="fuelRests" data-a="fuel-rests">Restaurants</button></div></section>';
   let h = '';
   if (!live.ready) h += '<div class="banner accent"><span>These targets are placeholders: 2,000 calories and ' + g.waterOz + ' oz of water. Add your numbers, or your doctor\'s, to get your own.</span><div class="row"><button type="button" class="small" data-a="go-body">Set my targets</button></div></div>';
   h += '<section class="card stack"><div class="rings">' +
@@ -7052,7 +7086,7 @@ function renderFuel() {
   MEALS.forEach(m => {
     const items = (day.items || []).filter(it => it.meal === m[0]), kc = sum(items, it => (it.n && it.n[0]) || 0), yest = mealItems(pid, addDays(date, -1), m[0]);
     h += '<div class="meal" data-mealsec="' + m[0] + '"><div class="mh"><h3>' + m[1] + (items.length ? ' <span class="muted num" style="font-weight:400;font-size:.875rem">' + commas(kc) + ' cal</span>' : '') + '</h3><button type="button" class="small" data-a="food-add" data-meal="' + m[0] + '" aria-label="Add food to ' + m[1] + '">+ Add</button></div>' +
-      items.map(it => '<button type="button" class="fooditem" data-a="food-item" data-id="' + esc(it.id) + '"><span class="fn">' + esc(it.name) + estTag(it) + '</span><span class="fk">' + commas((it.n && it.n[0]) || 0) + '</span><span class="fq">' + esc(fmtQty(it.qty) + ' × ' + it.unit) + '</span></button>').join('') +
+      items.map(it => '<button type="button" class="fooditem" data-a="food-item" data-id="' + esc(it.id) + '"><span class="fn">' + esc(it.name) + estTag(it) + '</span><span class="fk">' + (it.est ? '≈ ' : '') + commas((it.n && it.n[0]) || 0) + '</span><span class="fq">' + (it.sub ? '<span class="fsub">' + esc(it.sub) + '</span>' : esc(fmtQty(it.qty) + ' × ' + it.unit)) + '</span></button>').join('') +
       // repeat meals in one tap: the same meal from the day before, or keep this one under a name
       (yest.length || items.length ? '<div class="mealtools">' + (yest.length ? '<button type="button" class="quiet" data-a="meal-copy" data-meal="' + m[0] + '">' + (items.length ? 'Add yesterday\'s ' + m[1].toLowerCase() + ' again' : 'Copy from yesterday') + '</button>' : '') +
         (items.length ? '<button type="button" class="quiet" data-a="meal-saveas" data-meal="' + m[0] + '">Save as a meal</button>' : '') + '</div>' : '') + '</div>';
@@ -7071,8 +7105,13 @@ ACT.water = async el => {
   celebrate(hit ? 'Water goal reached: ' + Math.round(now) + ' oz.' : (oz > 0 ? '+' : '−') + Math.abs(oz) + ' oz · ' + Math.round(now) + ' of ' + g.waterOz, { force: hit, ms: 1800, before });
 };
 ACT['food-add'] = el => { if (isFuture(state.selDate)) { toast('Food is logged on the day itself.'); return; } openOv({ type: 'food', meal: el.dataset.meal || mealByClock(), date: state.selDate, q: '' }); };
-ACT['food-item'] = el => {
-  const it = (foodDay(me(), state.selDate).items || []).find(x => x.id === el.dataset.id); if (!it) return;
+ACT['food-item'] = async el => {
+  const date = state.selDate, it = (foodDay(me(), date).items || []).find(x => x.id === el.dataset.id); if (!it) return;
+  if (it.rest && !localRest(it.rest)) { // a chain item opens the way it was ordered: the builder or Customize, with the same picks
+    if (restDb.state !== 'ready') await loadRests();
+    if (state.ov || state.selDate !== date) return;
+    const ov = orderOv(it, date); if (ov) { openOv(ov); return; }
+  }
   openOv({ type: 'fooditem', item: it, meal: it.meal, date: state.selDate, qty: fmtQty(it.qty) });
 };
 
@@ -7087,16 +7126,17 @@ function fillFoodResults() {
     const meals = savedMeals(me());
     box.innerHTML = '<p class="muted tiny" style="padding:6px 0">' + hint + '</p>' +
       (meals.length ? '<div class="eyebrow" style="padding:4px 0">My meals · tap to add all of it</div><div id="myMeals">' + meals.map(ml => '<div class="mealrow" data-mealrow="' + esc(ml.id) + '"><button type="button" class="fooditem" data-a="meal-add" data-id="' + esc(ml.id) + '"><span class="fn">' + esc(ml.name || 'Meal') + '</span><span class="fk num">' + commas(itemsKcal(ml.items)) + '</span><span class="fq">' + ml.items.length + ' item' + (ml.items.length === 1 ? '' : 's') + '</span></button><button type="button" class="small" data-a="meal-edit" data-id="' + esc(ml.id) + '" aria-label="Rename or delete ' + esc(ml.name || 'meal') + '">Edit</button></div>').join('') + '</div>' : '') +
-      (rec.length ? '<div class="eyebrow" style="padding:4px 0">Recent · tap to add again</div>' + rec.map((it, i) => row('food-again', i, it.name, it.n[0], fmtQty(it.qty) + ' × ' + it.unit, estTag(it))).join('') : '');
+      (rec.length ? '<div class="eyebrow" style="padding:4px 0">Recent · tap to add again</div><div id="recentRows">' + rec.map((it, i) => { const r = row('food-again', i, it.name, it.n[0], it.sub || fmtQty(it.qty) + ' × ' + (it.unit || 'serving'), estTag(it)); return orderCan(it) ? '<div class="mealrow">' + r + '<button type="button" class="small openit" data-a="food-again-open" data-i="' + i + '" aria-label="Customize ' + esc(it.name) + '">›</button></div>' : r; }).join('') + '</div>' : '');
     return;
   }
-  const res = searchFoods(q, 40), rh = searchRest(q, 5); o.results = res; o.rhits = rh;
+  // old USDA entries for a chain we carry with its own numbers are left out (foods.json itself is not changed)
+  const named = chainsFor(q), res = searchFoods(q, 40).filter(f => !(f.name && restDb.state === 'ready' && !f.customId && chainNamed(f.name.toLowerCase()))), rh = searchRest(q, named.length ? 8 : 5); o.results = res; o.rhits = rh;
   const sc = box.closest('.ov'), top = sc ? sc.scrollTop : 0; // a redraw (the restaurant list arriving) keeps the place in the list
   const head = foodDb.state === 'loading' ? '<p class="muted tiny" style="padding:6px 0">Loading the food list…</p>' : foodDb.state === 'error' ? '<p class="muted tiny" style="padding:6px 0">The food list could not load. Showing your own foods only.</p>' : '';
   // the closest foods first, then what restaurants call by that name, then the rest of the foods
-  const foodRow = (f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }, cut = rh.length ? Math.min(6, res.length) : res.length;
-  box.innerHTML = head + res.slice(0, cut).map(foodRow).join('') + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div>' + (res.length > cut ? '<div class="eyebrow" style="padding:4px 0">More foods</div>' : '') : '') + res.slice(cut).map((f, i) => foodRow(f, i + cut)).join('') +
-    (!res.length && !rh.length && foodDb.state === 'ready' ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : '');
+  const foodRow = (f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }, cut = named.length ? 0 : rh.length ? Math.min(6, res.length) : res.length; // a search that names a chain puts that chain first
+  box.innerHTML = head + (named.length ? '<div id="chainOpen">' + named.map(c => '<button type="button" class="fooditem placerow" data-a="chain-open" data-id="' + esc(c.id) + '">' + monoTile(c.id, c.name) + '<span class="fn">Open ' + esc(c.name) + '</span><span class="fq">Its whole menu, with official numbers</span></button>').join('') + '</div>' : '') + res.slice(0, cut).map(foodRow).join('') + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div>' + (res.length > cut ? '<div class="eyebrow" style="padding:4px 0">' + (cut ? 'More foods' : 'Foods') + '</div>' : '') : '') + res.slice(cut).map((f, i) => foodRow(f, i + cut)).join('') +
+    (!res.length && !rh.length && !named.length && foodDb.state === 'ready' ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : '');
   if (sc && top) sc.scrollTop = top;
 }
 const mealSeg = o => '<div class="seg" aria-label="Meal">' + MEALS.map(m => '<button type="button" data-a="ov-meal" data-v="' + m[0] + '" class="' + (o.meal === m[0] ? 'on' : '') + '" aria-pressed="' + (o.meal === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
@@ -7131,7 +7171,7 @@ ACT['meal-save'] = async () => {
   if (!name) { toast('Give the meal a name.'); return; }
   if (!src.length) { toast('That meal has nothing in it now.'); closeOv(); return; }
   // the meal keeps its own copy of each item, with the nutrition it was logged with: later edits to a day or a food do not reach it
-  const items = src.map(it => ({ name: it.name, qty: it.qty, unit: it.unit, grams: it.grams == null ? null : it.grams, src: it.src || '', n: (it.n || []).slice() }));
+  const items = src.map(it => { const x = { name: it.name, qty: it.qty, unit: it.unit, grams: it.grams == null ? null : it.grams, src: it.src || '', n: (it.n || []).slice() }; ['sub', 'est', 'rest', 'restName', 'rc', 'rb'].forEach(k => { if (it[k] != null) x[k] = JSON.parse(JSON.stringify(it[k])); }); return x; });
   const ok = await write(PATH.meal(pid, uid()), { v: 1, name, items, createdAt: new Date().toISOString() }); if (!ok) return;
   closeOv(); render(); toast('Saved "' + name + '": ' + mealWord(o.meal, items.length, itemsKcal(items)) + '. Find it under My meals when you add food.', 3800);
 };
@@ -7832,6 +7872,10 @@ function loadRests() {
   restDb.promise = fetch('restaurants.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => {
       restDb.chains = (j.chains || []).filter(c => c && c.id && c.name && Array.isArray(c.groups));
+      restDb.chains.forEach(c => { // ingredient lists arrive packed: [index into c.ix, on, index, on, ...]
+        const open = x => { if (x && Array.isArray(x.ing) && typeof x.ing[0] === 'number' && c.ix) { const a = []; for (let i = 0; i + 1 < x.ing.length; i += 2) { const g = c.ix[x.ing[i]]; if (g) a.push(Object.assign({}, g, { on: !!x.ing[i + 1] })); } x.ing = a; } };
+        c.groups.forEach(g => g.items.forEach(it => { open(it); (it.v || []).forEach(open); }));
+      });
       restDb.flat = []; restDb.chains.forEach(c => c.groups.forEach((g, gi) => g.items.forEach((it, ii) => restDb.flat.push({ rid: c.id, gi, ii, lc: (it.n + ' ' + c.name).toLowerCase() }))));
       restDb.state = 'ready';
     }).catch(() => { restDb.state = 'error'; });
@@ -7842,7 +7886,7 @@ const chainOf = id => (restDb.chains || []).find(c => c.id === id) || null;
 const localRest = id => { const d = state.rests[id]; return d && typeof d === 'object' && !d.chain && typeof d.name === 'string' && d.name.trim() ? d : null; };
 const localItems = d => (Array.isArray(d.items) ? d.items.filter(x => x && typeof x.n === 'string' && isNum(x.k)) : []);
 const restName = id => { const c = chainOf(id), l = localRest(id); return c ? c.name : l ? l.name : ''; };
-const sourceLine = c => 'Official nutrition · ' + c.name + ' · as of ' + asOfText(c.asOf);
+const sourceLine = c => 'Official nutrition · ' + c.name + (c.vendor ? ' (table by ' + c.vendor + ', linked from its site)' : '') + ' · as of ' + asOfText(c.asOf);
 // every place, chains and our own together, A to Z
 function restAll() {
   const out = (restDb.chains || []).map(c => ({ id: c.id, name: c.name, chain: true, sub: 'Official nutrition · as of ' + asOfText(c.asOf) }));
@@ -7899,7 +7943,7 @@ ACT['rest-hit'] = el => {
 function fillRests() {
   const o = state.ov, box = $('#restList'); if (!o || o.type !== 'rests' || !box) return;
   const q = String(o.q || '').trim(), pid = me(), all = restAll(), favs = restFavs(pid);
-  const row = r => '<div class="mealrow"><button type="button" class="fooditem" data-a="place-open" data-id="' + esc(r.id) + '"><span class="fn">' + esc(r.name) + '</span><span class="fq">' + esc(r.sub) + '</span></button>' +
+  const row = r => '<div class="mealrow"><button type="button" class="fooditem placerow" data-a="place-open" data-id="' + esc(r.id) + '">' + monoTile(r.id, r.name) + '<span class="fn">' + esc(r.name) + '</span><span class="fq">' + esc(r.sub) + '</span></button>' +
     '<button type="button" class="small star' + (favs.includes(r.id) ? ' on' : '') + '" data-a="rest-fav" data-id="' + esc(r.id) + '" aria-pressed="' + favs.includes(r.id) + '" aria-label="' + (favs.includes(r.id) ? 'Remove ' : 'Add ') + esc(r.name) + (favs.includes(r.id) ? ' from' : ' to') + ' favorites">' + (favs.includes(r.id) ? '★' : '☆') + '</button></div>';
   const note = restDb.state === 'loading' ? '<p class="muted tiny" id="restLoading">Loading the restaurant list…</p>' : restDb.state === 'error' ? '<p class="muted tiny" id="restError">The chain list could not load. Places you added still work.</p>' : '';
   if (q) {
@@ -7908,16 +7952,17 @@ function fillRests() {
       (hits.length ? '<div class="eyebrow">Menu items</div><div class="results" id="restHits">' + hits.map(restHitRow).join('') + '</div>' : '') + (!places.length && !hits.length && restDb.state !== 'loading' ? '<p class="muted" id="restNone">No match for “' + esc(q) + '”. Add it as a restaurant below.</p>' : '');
     return;
   }
-  const by = id => all.find(r => r.id === id), rec = restRecent().map(by).filter(Boolean), fav = favs.map(by).filter(Boolean);
-  box.innerHTML = note + (rec.length ? '<div class="eyebrow">Recent</div><div class="results" id="restRecent">' + rec.map(row).join('') + '</div>' : '') +
+  const by = id => all.find(r => r.id === id), fav = favs.map(by).filter(Boolean), rec = restRecent().filter(id => !favs.includes(id)).map(by).filter(Boolean); // a favorite is not listed again under Recent
+  box.innerHTML = note + usualRows(pid, savedMeals(pid).filter(m => m.rest && restName(m.rest))) +
     (fav.length ? '<div class="eyebrow">Favorites</div><div class="results" id="restFavs">' + fav.map(row).join('') + '</div>' : '') +
+    (rec.length ? '<div class="eyebrow">Recent</div><div class="results" id="restRecent">' + rec.map(row).join('') + '</div>' : '') +
     '<div class="eyebrow">All, A to Z</div><div class="results" id="restAll">' + all.map(row).join('') + '</div>';
 }
 OV.rests = {
-  html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Restaurants" id="restsSheet">' + ovHead('Restaurants', 'Chains with official numbers, and places we add') +
+  html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Restaurants" id="restsSheet">' + ovHead('Restaurants', 'Chains with official numbers, and places we add') + mealSeg(o) +
     '<input type="search" id="restQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search a place or a menu item" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search restaurants and menu items">' +
     '<div id="restList" class="stack" aria-live="polite"></div>' +
-    '<div class="row"><button type="button" class="small" id="restNewBtn" data-a="rest-new">Add a restaurant</button><button type="button" class="small" data-a="food-back">Back</button></div></div>',
+    '<div class="row"><button type="button" class="small" id="restNewBtn" data-a="rest-new">Add a restaurant</button><button type="button" class="small" data-a="food-back">' + (o.back ? 'Back' : 'Close') + '</button></div></div>',
   after: () => { const p = loadRests(); fillRests(); p.then(() => { if (state.ov && state.ov.type === 'rests') fillRests(); }); }
 };
 ACT['rests-open'] = () => { const o = state.ov; openOv({ type: 'rests', q: '', meal: o.meal, date: o.date, back: eatBack(o) }); };
@@ -7940,8 +7985,8 @@ OV.rest = {
     if (c) {
       h += '<p class="tiny muted" id="restSource">' + esc(sourceLine(c)) + ' · <a href="' + esc(c.source) + '" target="_blank" rel="noopener noreferrer">source</a></p>' + (c.note ? '<p class="tiny muted" id="restNote">' + esc(c.note) + '</p>' : '');
       if (c.build && c.build.length) h += '<div class="eyebrow">Build your own</div><div class="chips wrapc" id="restBuilders">' + c.build.map((b, i) => '<button type="button" data-a="rest-build" data-i="' + i + '">' + esc(b.name) + '</button>').join('') + '</div>';
-      h += c.groups.map((g, gi) => '<details class="plain restgroup" data-dk="rg' + gi + '"' + (gi === 0 && !(c.build && c.build.length) ? ' open' : '') + '><summary>' + esc(g.name) + ' <span class="muted tiny">' + g.items.length + '</span></summary><div class="results">' +
-        g.items.map((it, ii) => { const p = chainPick(c, gi, ii, 0); return '<button type="button" class="fooditem" data-a="rest-item" data-g="' + gi + '" data-i="' + ii + '"><span class="fn">' + esc(it.n) + (p.fixed ? ' <span class="chip">ours</span>' : '') + '</span><span class="fk num">' + commas(Math.round(p.vals.k)) + '</span><span class="fq">' + esc(it.v ? it.v.length + ' sizes · from ' + varLabel(it.v[0]) : p.serv) + '</span></button>'; }).join('') + '</div></details>').join('');
+      h += '<input type="search" id="menuQ" data-ovf="mq" value="' + esc(o.mq || '') + '" placeholder="Search ' + esc(c.name) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search this menu">' +
+        '<div class="seg" id="menuSort" role="group" aria-label="Sort the menu">' + MENU_SORTS.map(s => '<button type="button" data-a="menu-sort" data-v="' + s[0] + '" class="' + ((o.sort || 'pop') === s[0] ? 'on' : '') + '" aria-pressed="' + ((o.sort || 'pop') === s[0]) + '">' + s[1] + '</button>').join('') + '</div><div id="menuList"></div>';
     } else {
       const items = localItems(d);
       h += '<p class="tiny muted" id="restSource">A place we added. Numbers are estimates until one of us checks them.</p>' +
@@ -7951,16 +7996,16 @@ OV.rest = {
     if (today.length) h += '<div class="row"><button type="button" class="small" id="usualSave" data-a="usual-save">Save ' + (o.date === todayIso() ? 'today\'s' : 'this day\'s') + ' ' + today.length + ' item' + (today.length === 1 ? '' : 's') + ' as my usual</button></div>';
     return h + '<div class="row"><button type="button" class="small" data-a="food-back">Back</button>' + (d ? '<button type="button" class="small" data-a="rest-rename">Rename</button>' : '') + '</div></div>';
   },
-  after: () => { if (restDb.state === 'idle' || restDb.state === 'loading') loadRests().then(() => { if (state.ov && state.ov.type === 'rest') renderOv(); }); } // never after a failed load: that would fetch and redraw without end
+  after: () => { fillMenu(); if (restDb.state === 'idle' || restDb.state === 'loading') loadRests().then(() => { if (state.ov && state.ov.type === 'rest') renderOv(); }); } // never after a failed load: that would fetch and redraw without end
 };
 const restBack = o => Object.assign({}, o, { keepBlur: true });
-ACT['rest-item'] = el => { const o = state.ov; openOv({ type: 'restitem', rid: o.id, gi: Number(el.dataset.g), ii: Number(el.dataset.i), vi: '0', qty: '1', meal: o.meal, date: o.date, back: restBack(o) }); };
+ACT['rest-item'] = el => { const o = state.ov; openOv({ type: 'restitem', rid: o.id, gi: Number(el.dataset.g), ii: Number(el.dataset.i), vi: '0', qty: '1', mods: {}, milk: '', meal: o.meal, date: o.date, back: restBack(o) }); };
 ACT['rest-litem'] = el => { const o = state.ov; openOv({ type: 'restitem', rid: o.id, lid: el.dataset.id, qty: '1', meal: o.meal, date: o.date, back: restBack(o) }); };
-ACT['rest-build'] = el => { const o = state.ov; openOv({ type: 'restbuild', rid: o.id, bi: Number(el.dataset.i), pick: {}, meal: o.meal, date: o.date, back: restBack(o) }); };
+ACT['rest-build'] = el => { const o = state.ov; openOv({ type: 'restbuild', rid: o.id, bi: Number(el.dataset.i), pick: {}, dbl: {}, step: 0, meal: o.meal, date: o.date, back: restBack(o) }); };
 ACT['usual-save'] = async () => {
   const o = state.ov, pid = me(), src = orderToday(pid, o.date, o.id), rname = restName(o.id); if (!src.length || !rname) return;
-  const items = src.map(it => ({ name: it.name, qty: it.qty, unit: it.unit, grams: null, src: it.src || '', rest: it.rest, restName: it.restName, n: (it.n || []).slice() }));
-  const old = myUsuals(pid, o.id)[0], id = old ? old.id : uid(), name = P(pid).name + '\'s usual · ' + rname; // one usual per place: saving again replaces it
+  const items = src.map(it => { const x = { name: it.name, qty: it.qty, unit: it.unit, grams: null, src: it.src || '', rest: it.rest, restName: it.restName, n: (it.n || []).slice() }; ['sub', 'est', 'rc', 'rb'].forEach(k => { if (it[k] != null) x[k] = JSON.parse(JSON.stringify(it[k])); }); return x; });
+  const old = myUsuals(pid, o.id).find(m => !m.custom), id = old ? old.id : uid(), name = P(pid).name + '\'s usual · ' + rname; // one usual per place: saving again replaces it
   if (!(await write(PATH.meal(pid, id), { v: 1, name, rest: o.id, usual: true, items, createdAt: new Date().toISOString() }))) return;
   renderOv(); toast('Saved "' + name + '": ' + mealWord(o.meal, items.length, itemsKcal(items)) + '. One tap logs it again.', 3600);
 };
@@ -7968,16 +8013,39 @@ ACT['usual-save'] = async () => {
 /* --- one item: sizes, how many, the numbers, and "Wrong? Fix it for us" --- */
 function restItemOf(o) { // what the sheet is showing: { name, serv, vals, src, est, c, d, x, pick }
   const c = chainOf(o.rid);
-  if (c && o.lid == null) { const p = chainPick(c, o.gi, o.ii, o.vi); return p ? { c, pick: p, name: p.name, serv: p.serv, vals: p.vals, src: p.fixed ? 'Ours' : 'Official', est: false } : null; }
+  if (c && o.lid == null) {
+    const p = chainPick(c, o.gi, o.ii, o.vi); if (!p) return null;
+    const ing = p.v.ing || p.it.ing || null, canMilk = milkCan(c, p.it, p.v), ms = canMilk && !p.fixed ? milkSwap(c, p.it, p.v, o.milk) : null;
+    const cs = custSum(ms ? ms.vals : p.vals, ing, o.mods), words = (ms ? [o.milk] : []).concat(cs.words);
+    return { c, pick: p, ing, canMilk, name: p.name, serv: p.serv, vals: cs.vals, base: p.vals, src: p.fixed ? 'Ours' : 'Official', est: false, approx: cs.est || !!(ms && ms.est), carbsEst: !!(ms && ms.carbsEst), words, milk: ms ? o.milk : '' };
+  }
   const d = localRest(o.rid), x = d && localItems(d).find(y => y.id === o.lid); return x ? { d, x, name: x.n, serv: x.serv || '1 serving', vals: x, src: x.checked ? 'Checked' : 'Estimate', est: !x.checked } : null;
 }
 const restQty = o => (Number(o.qty) > 0 ? Number(o.qty) : 0);
-const restAddLabel = (o, r) => 'Add to ' + MEAL_NAME[o.meal] + ' · ' + commas(restN(r.vals, restQty(o))[0]) + ' cal';
+const restAddLabel = (o, r) => (o.editId ? 'Save changes' : 'Add to ' + MEAL_NAME[o.meal]) + ' · ' + approx(r.approx) + commas(restN(r.vals, restQty(o))[0]) + ' cal';
+const restFit = (o, r) => { const n = restN(r.vals, restQty(o)); return fitLine(me(), o.date, n[NI.kcal], n[NI.protein], o.editWas); };
+const custNote = r => (r.words && r.words.length ? r.words.join(' · ') : '');
+function ingRowsHTML(o, r) { // the ingredients of the item: what it comes with, and what can be added
+  if (!r.ing || !r.ing.length) return '';
+  const row = (g, i) => { const lvs = ingLevels(g), def = g.on ? 'reg' : 'none', cur = (o.mods && o.mods[g.n]) || def, b = ingBase(g);
+    return '<div class="ingrow" data-ing="' + i + '"><span class="in">' + esc(g.n) + (b ? ' <span class="num tiny muted">' + approx(b.est) + commas(Math.round(b.v.k)) + ' cal</span>' + (b.est ? ' <span class="chip est">est.</span>' : '') : '') + '</span>' +
+      (lvs.length ? '<div class="seg lvseg" role="group" aria-label="' + esc(g.n) + '">' + lvs.map(l => '<button type="button" data-a="ing-lv" data-i="' + i + '" data-v="' + l + '" class="' + (cur === l ? 'on' : '') + '" aria-pressed="' + (cur === l) + '">' + (lvs.length === 2 ? (l === 'none' ? (g.on ? 'No' : 'Off') : (g.on ? 'Yes' : 'Add')) : LV_WORD[l] + (l !== 'reg' && l !== 'none' && !(g.lvn && g.lvn[l]) ? ' ≈' : '')) + '</button>').join('') + '</div>' : '<span class="tiny muted">included</span>') + '</div>'; };
+  const on = [], off = []; r.ing.forEach((g, i) => (g.on ? on : off).push(row(g, i)));
+  const picked = r.ing.filter(g => !g.on && o.mods && o.mods[g.n] && o.mods[g.n] !== 'none').length;
+  return '<div id="ingBox">' + (on.length ? '<div class="eyebrow">Comes with</div><div class="ings" id="ingOn">' + on.join('') + '</div>' : '') +
+    (off.length ? '<details class="plain" data-dk="ingadd"' + (picked || off.length <= 6 ? ' open' : '') + '><summary>Add-ons <span class="muted tiny">' + off.length + '</span></summary><div class="ings" id="ingOff">' + off.join('') + '</div></details>' : '') + '</div>';
+}
+ACT['ing-lv'] = el => {
+  const o = state.ov, r = restItemOf(o), g = r && r.ing && r.ing[Number(el.dataset.i)]; if (!g) return;
+  o.mods = o.mods || {}; const def = g.on ? 'reg' : 'none'; if (el.dataset.v === def) delete o.mods[g.n]; else o.mods[g.n] = el.dataset.v;
+  renderOv(); const again = $('#ov [data-a="ing-lv"][data-i="' + el.dataset.i + '"][data-v="' + el.dataset.v + '"]'); if (again) again.focus({ preventScroll: true });
+};
 function refreshRestItem() {
   const o = state.ov, r = o && o.type === 'restitem' ? restItemOf(o) : null; if (!r || o.edit) return;
   const box = $('#factsBox'), btn = $('#restAdd');
   if (box) box.innerHTML = factsHTML(restN(r.vals, restQty(o)), fmtQty(restQty(o)) + ' × ' + r.serv);
   if (btn) { btn.textContent = restAddLabel(o, r); btn.disabled = !(restQty(o) > 0); }
+  const fit = $('#restFit'); if (fit) fit.textContent = restFit(o, r);
   document.querySelectorAll('#ov [data-a="rest-qty"]').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === restQty(o))); // patched in place: a redraw here would swallow the tap on Add
 }
 const numField = (k, label, v) => '<label class="f">' + label + '<input type="number" inputmode="decimal" min="0" data-ovf="' + k + '" value="' + esc(v == null ? '' : v) + '"></label>';
@@ -7986,7 +8054,7 @@ OV.restitem = {
     const r = restItemOf(o), name = r ? r.name : 'Item';
     let h = '<div class="ov" role="dialog" aria-modal="true" aria-label="' + esc(name) + '" id="restItemSheet">';
     if (!r) return h + ovHead('Item', '') + '<p class="muted">That item is not on the menu any more.</p><div class="row"><button type="button" class="small" data-a="food-back">Back</button></div></div>';
-    h += ovHead(esc(r.pick ? r.pick.it.n : r.x.n), esc(r.c ? r.c.name : r.d.name) + (r.est ? ' · estimate' : r.src === 'Checked' ? ' · checked by us' : r.src === 'Ours' ? ' · our numbers' : ' · official'));
+    h += ovHead(esc(r.pick ? r.pick.it.n : r.x.n), esc(r.c ? r.c.name : r.d.name) + (r.est || r.approx ? ' · estimate' : r.src === 'Checked' ? ' · checked by us' : r.src === 'Ours' ? ' · our numbers' : ' · official'));
     if (o.edit) { // our own numbers: a correction to a chain item, or an edit of an item of ours
       return h + (r.c ? '<p class="tiny muted">Our own numbers for this item. The chain\'s published numbers stay as they are.</p>' : '<label class="f">Name<input type="text" data-ovf="en" maxlength="60" value="' + esc(o.en) + '"></label><label class="f">Portion<input type="text" data-ovf="es" maxlength="40" value="' + esc(o.es) + '" placeholder="1 plate"></label>') +
         '<div class="estnums">' + numField('ek', 'Cal', o.ek) + numField('ep', 'Protein g', o.ep) + numField('ec', 'Carbs g', o.ec) + numField('ef', 'Fat g', o.ef) + '</div>' + numField('ena', 'Sodium mg (optional)', o.ena) +
@@ -7997,19 +8065,43 @@ OV.restitem = {
     if (r.pick && r.pick.it.v) h += '<label class="f">Size<select id="restVar" data-ovf="vi">' + r.pick.it.v.map((v, i) => '<option value="' + i + '"' + (Number(o.vi) === i ? ' selected' : '') + '>' + esc(varLabel(v)) + '</option>').join('') + '</select></label>';
     h += '<div class="formgrid"><label class="f">How many<input type="number" id="restQty" data-ovf="qty" inputmode="decimal" min="0" step="0.5" value="' + esc(o.qty) + '"></label><label class="f">Portion<input type="text" value="' + esc(r.serv) + '" disabled></label></div>' +
       '<div class="chips portx" role="group" aria-label="How many">' + [0.5, 1, 1.5, 2].map(m => '<button type="button" data-a="rest-qty" data-v="' + m + '" class="' + (restQty(o) === m ? 'on' : '') + '">' + (m === 0.5 ? '½' : m) + '×</button>').join('') + '</div>' + mealSeg(o) +
+      (r.canMilk && !r.pick.fixed ? '<label class="f">Milk<select id="restMilk" data-ovf="milk"><option value="">' + esc(r.pick.v.m) + ' (standard)</option>' + MILKS.map(m => '<option value="' + esc(m) + '"' + (o.milk === m ? ' selected' : '') + '>' + esc(m) + (milkRow(r.c, r.pick.it.n, r.pick.v.s, m) ? '' : ' · est.') + '</option>').join('') + '</select></label>' : '') +
+      ingRowsHTML(o, r) +
+      (custNote(r) ? '<p class="tiny" id="custLine"><b>' + esc(custNote(r)) + '</b>' + (r.approx ? ' <span class="chip est">est.</span>' : '') + '</p>' : '') +
+      (r.milk ? '<p class="tiny muted" id="milkNote">' + (r.approx ? 'An estimate: this drink\'s own numbers plus the difference ' + esc(r.milk) + ' makes in a Starbucks Caffè Latte of the same size, scaled down when this drink has less milk (judged by its protein next to the latte\'s).' : 'Calories, protein and fat are Starbucks\' own for ' + esc(r.milk) + '. It gives no carbs for other milks, so carbs are worked out from the calories.') + '</p>' : '') +
       '<div id="factsBox">' + factsHTML(restN(r.vals, restQty(o)), fmtQty(restQty(o)) + ' × ' + r.serv) + '</div>' +
+      (r.c ? '<p class="tiny muted" id="restFit">' + esc(restFit(o, r)) + '</p>' : '') +
       (r.c ? '<p class="tiny muted" id="restItemSource">' + (r.pick.fixed ? 'Our own numbers. ' : '') + esc(sourceLine(r.c)) + '</p>' : '<p class="tiny muted" id="restItemSource">' + (r.est ? 'An estimate. Fix the numbers when you know better.' : 'Checked by one of us.') + '</p>') +
-      '<div class="row"><button type="button" class="primary" id="restAdd" data-a="rest-add"' + (restQty(o) > 0 ? '' : ' disabled') + '>' + restAddLabel(o, r) + '</button><button type="button" class="small" data-a="food-back">Back</button></div>' +
-      '<div class="row"><button type="button" class="quiet" id="restFix" data-a="rest-edit">' + (r.c ? 'Wrong? Fix it for us' : 'Edit, rename or mark checked') + '</button></div></div>';
+      (r.c && r.ing ? '<p class="tiny muted" id="ingSource">Ingredient numbers: ' + esc(r.c.name) + '\'s own' + (r.pick.it.ingAsOf || r.pick.v.ingAsOf ? ', as of ' + asOfText(r.pick.v.ingAsOf || r.pick.it.ingAsOf) : '') + '. "est." and "≈" mark a USDA amount for a small topping, or half and double for Light and Extra.</p>' : '') +
+      '<div class="row"><button type="button" class="primary" id="restAdd" data-a="rest-add"' + (restQty(o) > 0 ? '' : ' disabled') + '>' + restAddLabel(o, r) + '</button>' + (o.editId ? '<button type="button" class="small danger" id="restRemove" data-a="order-del">Remove</button>' : '<button type="button" class="small" data-a="food-back">Back</button>') + '</div>' +
+      (r.c && !o.editId ? (o.usualAsk ? '<div class="row" id="usualAsk" style="flex-wrap:nowrap"><input type="text" id="usualName" data-ovf="usualName" maxlength="40" value="' + esc(o.usualName || '') + '" aria-label="Name for this usual" style="flex:1;min-width:0"><button type="button" class="small" id="usualOneSave" data-a="usual-one">Save</button></div>' : '<div class="row"><button type="button" class="small" id="usualOne" data-a="usual-ask">Save as my usual</button></div>') : '') +
+      (o.editId ? '' : '<div class="row"><button type="button" class="quiet" id="restFix" data-a="rest-edit">' + (r.c ? 'Wrong? Fix it for us' : 'Edit, rename or mark checked') + '</button></div>') + '</div>';
     return h;
   }
 };
 ACT['rest-qty'] = el => { state.ov.qty = String(el.dataset.v); renderOv(); };
 ACT['rest-add'] = async () => {
   const o = state.ov, r = restItemOf(o), q = restQty(o); if (!r || !(q > 0)) { toast('Enter how many.'); return; }
-  const before = scoreSnapshot(), rname = r.c ? r.c.name : r.d.name;
-  const ok = await addFoodItem(o.date, { id: uid(), name: r.name, meal: o.meal, qty: q, unit: r.serv, grams: null, src: r.src, rest: o.rid, restName: rname, n: restN(r.vals, q) }); if (!ok) return;
-  closeOv(); render(); celebrate('Added to ' + MEAL_NAME[o.meal] + ': ' + r.name + ', ' + rname + '.', { before });
+  const before = scoreSnapshot(), rname = r.c ? r.c.name : r.d.name, item = restEntry(o, r, q);
+  const ok = o.editId ? await changeFoodItem(o.date, o.editId, Object.assign(item, { id: o.editId })) : await addFoodItem(o.date, item); if (!ok) return;
+  const was = o.editId; closeOv(); render(); celebrate((was ? 'Updated: ' : 'Added to ' + MEAL_NAME[o.meal] + ': ') + r.name + ', ' + rname + '.', { before });
+};
+function restEntry(o, r, q) { // the entry as it is logged: the numbers of this moment, and the picks so it can be opened again
+  const item = { id: uid(), name: r.name, meal: o.meal, qty: q, unit: r.serv, grams: null, src: r.src, rest: o.rid, restName: r.c ? r.c.name : r.d.name, n: restN(r.vals, q) };
+  if (r.c) {
+    const mods = {}; (r.ing || []).forEach(g => { const lv = o.mods && o.mods[g.n]; if (lv && lv !== (g.on ? 'reg' : 'none') && ingLevels(g).includes(lv)) mods[g.n] = lv; });
+    item.rc = { g: r.pick.g.name, n: r.pick.it.n, v: r.pick.it.v ? varLabel(r.pick.v) : '', mods }; if (r.milk) item.rc.milk = r.milk;
+    if (custNote(r)) item.sub = custNote(r).slice(0, 160); if (r.approx) item.est = true;
+  }
+  return item;
+}
+ACT['usual-ask'] = () => { const o = state.ov, r = restItemOf(o); if (!r) return; o.usualAsk = true; o.usualName = (r.pick.it.n + (custNote(r) ? ', my way' : '')).slice(0, 40); renderOv(); const f = $('#usualName'); if (f) { f.focus({ preventScroll: true }); f.select(); } };
+ACT['usual-one'] = async () => {
+  const o = state.ov, pid = me(), r = restItemOf(o), q = restQty(o), name = String(o.usualName || '').trim().slice(0, 40); if (!r || !r.c) return;
+  if (!name) { toast('Give it a name.'); return; } if (!(q > 0)) { toast('Enter how many.'); return; }
+  const it = restEntry(o, r, q); delete it.id; delete it.meal;
+  if (!(await write(PATH.meal(pid, uid()), { v: 1, name, rest: o.rid, usual: true, custom: true, items: [it], createdAt: new Date().toISOString() }))) return;
+  o.usualAsk = false; renderOv(); toast('Saved "' + name + '". One tap logs it from Restaurants.', 3400);
 };
 ACT['rest-edit'] = () => {
   const o = state.ov, r = restItemOf(o); if (!r) return; const v = r.vals;
@@ -8054,35 +8146,36 @@ ACT['rest-litem-del'] = async () => {
 };
 
 /* --- build your own: every ingredient with its own published numbers, added up --- */
-function buildSum(b, pick) {
-  const t = { k: 0, p: 0, c: 0, f: 0, na: 0 }, names = [];
-  b.steps.forEach((st, si) => st.items.forEach((it, ii) => { if (!pick[si + ':' + ii]) return; names.push(it.n); ['k', 'p', 'c', 'f'].forEach(k => { t[k] += it[k]; }); if (isNum(it.na)) t.na += it.na; }));
-  return { k: Math.round(t.k * 100) / 100, p: Math.round(t.p * 100) / 100, c: Math.round(t.c * 100) / 100, f: Math.round(t.f * 100) / 100, na: Math.round(t.na * 100) / 100, names };
-}
-const buildLine = t => commas(Math.round(t.k)) + ' cal · ' + fmtN(t.p) + ' g protein · ' + fmtN(t.c) + ' g carbs · ' + fmtN(t.f) + ' g fat · ' + commas(Math.round(t.na)) + ' mg sodium';
+function buildSum(b, pick, dbl) { return buildCalc(b, pick, dbl); }
+const buildLine = t => approx(t.est) + commas(Math.round(t.k)) + ' cal · ' + fmtN(t.p) + ' g protein · ' + fmtN(t.c) + ' g carbs · ' + fmtN(t.f) + ' g fat · ' + commas(Math.round(t.na)) + ' mg sodium';
 OV.restbuild = {
   html: o => {
     const c = chainOf(o.rid), b = c && c.build && c.build[o.bi];
     if (!b) return '<div class="ov" role="dialog" aria-modal="true" aria-label="Build your own">' + ovHead('Build your own', '') + '<p class="muted">Loading…</p></div>';
-    const t = buildSum(b, o.pick);
+    if (b.kind) return builderHTML(o, c, b); // the chains that order step by step: one step per screen
+    const t = buildSum(b, o.pick, o.dbl);
     return '<div class="ov tall buildsheet" role="dialog" aria-modal="true" aria-label="' + esc(c.name + ' ' + b.name) + '" id="buildSheet">' + ovHead(esc(b.name), esc(c.name) + ' · by ingredient') + mealSeg(o) +
       b.steps.map((st, si) => '<div class="eyebrow">' + esc(st.name) + (st.max === 1 ? ' · pick one' : '') + '</div><div class="chips wrapc bstep" data-step="' + si + '">' + st.items.map((it, ii) => { const on = !!o.pick[si + ':' + ii]; return '<button type="button" data-a="rb-pick" data-s="' + si + '" data-i="' + ii + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + esc(it.n) + ' <span class="num tiny">' + Math.round(it.k) + '</span></button>'; }).join('') + '</div>').join('') +
       '<p class="tiny muted">' + esc(sourceLine(c)) + '</p>' +
-      '<div class="buildfoot"><p class="num" id="rbTotal" aria-live="polite">' + (t.names.length ? buildLine(t) : 'Nothing picked yet') + '</p><div class="row"><button type="button" class="primary" id="rbAdd" data-a="rb-add"' + (t.names.length ? '' : ' disabled') + '>Add to ' + MEAL_NAME[o.meal] + (t.names.length ? ' · ' + commas(Math.round(t.k)) + ' cal' : '') + '</button><button type="button" class="small" data-a="food-back">Back</button></div></div></div>';
+      '<div class="buildfoot"><p class="num" id="rbTotal" aria-live="polite">' + (t.names.length ? buildLine(t) : 'Nothing picked yet') + '</p>' + (t.names.length ? '<p class="tiny muted" id="rbFit">' + esc(fitLine(me(), o.date, t.k, t.p, o.editWas)) + '</p>' : '') +
+      '<div class="row"><button type="button" class="primary" id="rbAdd" data-a="rb-add"' + (t.names.length ? '' : ' disabled') + '>' + (o.editId ? 'Save changes' : 'Add to ' + MEAL_NAME[o.meal]) + (t.names.length ? ' · ' + commas(Math.round(t.k)) + ' cal' : '') + '</button>' + (o.editId ? '<button type="button" class="small danger" id="rbRemove" data-a="order-del">Remove</button>' : '<button type="button" class="small" data-a="food-back">Back</button>') + '</div></div></div>';
   }
 };
 ACT['rb-pick'] = el => {
   const o = state.ov, c = chainOf(o.rid), b = c && c.build[o.bi], si = Number(el.dataset.s), ii = Number(el.dataset.i), key = si + ':' + ii; if (!b || !b.steps[si] || !b.steps[si].items[ii]) return;
-  const was = !!o.pick[key];
-  if (b.steps[si].max === 1) b.steps[si].items.forEach((it, j) => { delete o.pick[si + ':' + j]; });
-  if (was) delete o.pick[key]; else o.pick[key] = true;
+  const st = b.steps[si], was = !!o.pick[key], n = st.items.filter((it, j) => o.pick[si + ':' + j]).length;
+  if (!was && st.max === 2 && n >= 2) { toast('Up to two here. Take one off first.'); return; }
+  if (st.max === 1) st.items.forEach((it, j) => { delete o.pick[si + ':' + j]; });
+  if (was) delete o.pick[key]; else o.pick[key] = 'reg';
+  if (o.dbl && !st.items.some((it, j) => o.pick[si + ':' + j])) delete o.dbl[si];
   renderOv(); const again = $('#ov [data-a="rb-pick"][data-s="' + si + '"][data-i="' + ii + '"]'); if (again) again.focus({ preventScroll: true });
 };
 ACT['rb-add'] = async () => {
-  const o = state.ov, c = chainOf(o.rid), b = c && c.build[o.bi]; if (!b) return; const t = buildSum(b, o.pick); if (!t.names.length) return;
-  const before = scoreSnapshot(), name = (b.name + ': ' + t.names.join(', ')).slice(0, 110);
-  const ok = await addFoodItem(o.date, { id: uid(), name, meal: o.meal, qty: 1, unit: b.name.toLowerCase(), grams: null, src: 'Official', rest: c.id, restName: c.name, n: restN(t, 1) }); if (!ok) return;
-  closeOv(); render(); celebrate('Added to ' + MEAL_NAME[o.meal] + ': ' + c.name + ' ' + b.name.toLowerCase() + ', ' + commas(Math.round(t.k)) + ' cal.', { before, ms: 3200 });
+  const o = state.ov, c = chainOf(o.rid), b = c && c.build[o.bi]; if (!b) return; const t = buildSum(b, o.pick, o.dbl); if (!t.names.length) return;
+  const before = scoreSnapshot(), item = { id: o.editId || uid(), name: c.name + ' ' + b.name, sub: t.parts.join(' · ').slice(0, 240), meal: o.meal, qty: 1, unit: b.name.toLowerCase(), grams: null, src: 'Official', rest: c.id, restName: c.name, n: restN(t, 1), rb: rbSaved(b, o) };
+  if (t.est) item.est = true;
+  const ok = o.editId ? await changeFoodItem(o.date, o.editId, item) : await addFoodItem(o.date, item); if (!ok) return;
+  const was = o.editId; closeOv(); render(); celebrate((was ? 'Updated: ' : 'Added to ' + MEAL_NAME[o.meal] + ': ') + c.name + ' ' + b.name.toLowerCase() + ', ' + approx(t.est) + commas(Math.round(t.k)) + ' cal.', { before, ms: 3200 });
 };
 
 /* --- places we add --- */
@@ -8253,6 +8346,218 @@ ACT['est-mult'] = el => {
   renderOv(); const b = $('#ov [data-a="est-mult"][data-i="' + el.dataset.i + '"][data-v="' + el.dataset.v + '"]'); if (b) b.focus({ preventScroll: true });
 };
 const portxHTML = (r, i) => '<div class="chips portx" role="group" aria-label="Portion of ' + esc(r.name) + '">' + [0.5, 1, 1.5, 2].map(m => '<button type="button" data-a="est-mult" data-i="' + i + '" data-v="' + m + '" class="' + ((r.mult > 0 ? r.mult : 1) === m ? 'on' : '') + '" aria-pressed="' + ((r.mult > 0 ? r.mult : 1) === m) + '">' + (m === 0.5 ? '½' : m) + '×</button>').join('') + '</div>';
+
+/* ---- 77-order.js ---- */
+/* ---------- Version 23: customize a restaurant item, builder rules, the Restaurants hub ---------- */
+// Numbers come in this order: (a) the chain's own number for an ingredient, (b) the chain's own number for a level
+// (light, extra) or a milk, (c) for six small things only (ketchup, mustard, pickles, onion, lettuce, tomato) a USDA
+// amount, tagged "est."; (d) anything else without a chain number cannot be changed. Nothing here is typed in: the
+// USDA amounts are read from foods.json at the moment they are needed.
+const SMALL = [ // [the ingredient names it stands for, the food in foods.json, grams, said as]
+  [/^(tomato )?ketchup$/i, 'Ketchup', 17, '1 tablespoon'],
+  [/^(yellow |classic )?mustard$/i, 'Mustard', 5, 'a sandwich amount'],
+  [/^(dill |crinkle[- ]cut |sliced )*pickles?( slices| chips)?$/i, 'Pickles, cucumber, dill or kosher dill', 21, '3 slices'],
+  [/^(white |red |raw |sliced |diced |fresh |chopped )*onions?$/i, 'Onions, raw', 15, '1 slice'],
+  [/^(iceberg |shredded |leaf |green leaf |romaine |fresh )*lettuce$/i, 'Lettuce, for use on a sandwich', 8, 'a sandwich amount'],
+  [/^(sliced |fresh |roma )*tomato(es)?( slices?)?$/i, 'Tomatoes, raw', 20, '1 slice']
+];
+const smallCache = {};
+function usdaSmall(name) { // { k, p, c, f, na } for the amount above, or null (not one of the six, or the food list is not loaded)
+  const row = SMALL.find(s => s[0].test(String(name).trim())); if (!row || foodDb.state !== 'ready') return null;
+  if (!(row[1] in smallCache)) smallCache[row[1]] = foodDb.list.find(f => f[0] === row[1]) || null;
+  const f = smallCache[row[1]]; if (!f) return null;
+  const m = row[2] / 100, n = f[2], r = x => Math.round((x || 0) * m * 100) / 100;
+  return { k: r(n[NI.kcal]), p: r(n[NI.protein]), c: r(n[NI.carbs]), f: r(n[NI.fat]), na: r(n[NI.sodium]), said: row[3] };
+}
+const hasNums = x => !!x && ['k', 'p', 'c', 'f'].every(k => isNum(x[k]));
+const ZERO = { k: 0, p: 0, c: 0, f: 0, na: 0 };
+const timesN = (x, m) => ({ k: x.k * m, p: x.p * m, c: x.c * m, f: x.f * m, na: (isNum(x.na) ? x.na : 0) * m });
+// what one ingredient is worth at its regular amount: the chain's number, or the USDA amount for the six small things
+function ingBase(g) { if (hasNums(g)) return { v: g, est: false }; const u = usdaSmall(g.n); return u ? { v: u, est: true } : null; }
+// the levels that may be picked for it; [] means it cannot be changed (no number to change it by)
+function ingLevels(g) {
+  if (!ingBase(g)) return [];
+  if (g.lvn) return ['none'].concat(g.lvn.light ? ['light'] : [], ['reg'], g.lvn.extra ? ['extra'] : []);
+  return g.lv ? ['none', 'light', 'reg', 'extra'] : ['none', 'reg'];
+}
+function ingAt(g, lv) { // its numbers at a level: published where the chain gives them, else half or double, marked as an estimate
+  const b = ingBase(g); if (!b || lv === 'none') return { v: ZERO, est: false };
+  if (lv === 'reg') return b;
+  if (g.lvn && hasNums(g.lvn[lv])) return { v: g.lvn[lv], est: false };
+  return { v: timesN(b.v, lv === 'light' ? 0.5 : 2), est: true };
+}
+const LV_WORD = { none: 'None', light: 'Light', reg: 'Regular', extra: 'Extra' };
+const lowFirst = s => { const t = String(s); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
+// A menu item with its changes applied. mods = { ingredient name: level }. Returns { vals, est, words }.
+function custSum(base, ing, mods) {
+  const t = { k: base.k, p: base.p, c: base.c, f: base.f, na: isNum(base.na) ? base.na : null }, words = []; let est = false;
+  (ing || []).forEach(g => {
+    const def = g.on ? 'reg' : 'none', lv = mods && mods[g.n]; if (!lv || lv === def || !ingLevels(g).includes(lv)) return;
+    const a = ingAt(g, def), b = ingAt(g, lv);
+    ['k', 'p', 'c', 'f'].forEach(k => { t[k] += b.v[k] - a.v[k]; }); if (t.na != null) t.na += (b.v.na || 0) - (a.v.na || 0);
+    est = est || a.est || b.est;
+    words.push(lv === 'none' ? 'No ' + lowFirst(g.n) : lv === 'reg' ? 'add ' + lowFirst(g.n) : (lv === 'light' ? 'light ' : 'extra ') + lowFirst(g.n));
+  });
+  ['k', 'p', 'c', 'f'].forEach(k => { t[k] = Math.max(0, Math.round(t[k] * 100) / 100); });
+  if (t.na == null) delete t.na; else t.na = Math.max(0, Math.round(t.na));
+  return { vals: t, est, words };
+}
+/* --- Starbucks milks: its own numbers for three hot drinks; every other swap is an estimate from its own latte numbers --- */
+const MILKS = ['Nonfat Milk', 'Whole Milk', 'Oatmilk', 'Almondmilk', 'Soymilk', 'Coconutmilk'];
+const milkRow = (c, drink, size, milk) => { const r = c.milk && c.milk.rows.find(x => x[0] === drink && x[1] === size && x[2] === milk); return r ? { k: r[3], p: r[4], f: r[5] } : null; };
+const menuVar = (c, name, size) => { let out = null; c.groups.forEach(g => g.items.forEach(it => { if (it.n === name && it.v) { const v = it.v.find(x => x.s === size); if (v) out = v; } })); return out; };
+const milkCan = (c, it, v) => !!(c && c.milk && v && v.m === '2% Milk' && menuVar(c, 'Caffè Latte', v.s) && milkRow(c, 'Caffè Latte', v.s, 'Oatmilk'));
+// The drink with another milk. Published: calories, protein and fat are Starbucks' (it gives no carbs, so carbs are
+// worked out from the calories). Otherwise: the drink's own numbers plus the difference that milk makes in a Caffè
+// Latte of the same size (a latte is nearly all milk), scaled down for drinks with less milk: the drink's protein
+// next to the latte's says how much milk it has (never more than the latte). Always tagged "est.".
+function milkSwap(c, it, v, milk) {
+  if (!milk || milk === v.m || !milkCan(c, it, v) || !MILKS.includes(milk)) return null;
+  const own = milkRow(c, it.n, v.s, milk), carbs = (k, p, f) => Math.max(0, Math.round((k - 4 * p - 9 * f) / 4));
+  if (own) return { vals: { k: own.k, p: own.p, c: carbs(own.k, own.p, own.f), f: own.f, na: v.na }, est: false, carbsEst: true };
+  const hot = menuVar(c, 'Caffè Latte', v.s), sw = milkRow(c, 'Caffè Latte', v.s, milk);
+  const m = hot.p > 0 ? Math.min(1, v.p / hot.p) : 1, d = { k: (sw.k - hot.k) * m, p: (sw.p - hot.p) * m, f: (sw.f - hot.f) * m };
+  const k = Math.max(0, Math.round(v.k + d.k)), p = Math.max(0, Math.round((v.p + d.p) * 10) / 10), f = Math.max(0, Math.round((v.f + d.f) * 10) / 10);
+  return { vals: { k, p, c: Math.max(0, Math.round(v.c + (d.k - 4 * d.p - 9 * d.f) / 4)), f, na: v.na }, est: true, carbsEst: true };
+}
+/* --- "Fits today" --- */
+function fitLine(pid, date, k, p, minus) { // minus: what this entry already counts for today (when it is being edited)
+  const g = weekGoals(pid, weekStart(date)), t = dayTotals(pid, date), left = Math.round(g.kcal - t.kcal + (minus ? minus.k : 0) - k), pl = Math.max(0, Math.round(g.protein - t.n[1] + (minus ? minus.p : 0) - p));
+  return left >= 0 ? 'Fits ' + (date === todayIso() ? 'today' : 'that day') + ': leaves ' + commas(left) + ' cal, ' + pl + ' g protein to go' : 'Over ' + (date === todayIso() ? 'today\'s' : 'that day\'s') + ' target by ' + commas(-left) + ' cal · ' + pl + ' g protein to go';
+}
+/* --- the builder: rules per step, taken from how the chain's own app orders --- */
+// pick = { 'step:item': 'light' | 'reg' | 'extra' }, dbl = { step: true }. Two picks in a "half" step are half a
+// portion of each, unless Double is on (then a full portion of each). One pick with Double is two portions.
+function buildCalc(b, pick, dbl) {
+  const t = { k: 0, p: 0, c: 0, f: 0, na: 0 }, names = [], parts = []; let est = false;
+  b.steps.forEach((st, si) => {
+    const on = st.items.map((it, ii) => ({ it, lv: pick[si + ':' + ii] })).filter(x => x.lv); if (!on.length) return;
+    let m = st.half && on.length === 2 ? 0.5 : 1; if (st.double && dbl && dbl[si]) m *= 2;
+    on.forEach(x => {
+      const lv = x.lv === true ? 'reg' : x.lv; let v = x.it, lm = 1;
+      if (lv === 'light' || lv === 'extra') { if (x.it.lvn && hasNums(x.it.lvn[lv])) v = x.it.lvn[lv]; else { lm = lv === 'light' ? 0.5 : 2; est = true; } }
+      ['k', 'p', 'c', 'f'].forEach(k => { t[k] += v[k] * m * lm; }); if (isNum(v.na)) t.na += v.na * m * lm;
+      names.push(x.it.n); parts.push((m === 0.5 ? '½ ' : m === 2 ? 'double ' : '') + (lv === 'light' ? 'light ' : lv === 'extra' ? 'extra ' : '') + x.it.n);
+    });
+  });
+  const r = x => Math.round(x * 100) / 100;
+  return { k: r(t.k), p: r(t.p), c: r(t.c), f: r(t.f), na: r(t.na), names, parts, est };
+}
+const approx = est => (est ? '≈ ' : '');
+function stepRule(st) {
+  const a = [];
+  if (st.max === 1) a.push('Pick one.'); else if (st.max === 2) a.push('Pick up to two.' + (st.half ? ' Two means half a portion of each' + (st.double ? ', unless you pick Double.' : '.') : '')); else a.push('Pick any.');
+  if (st.lv) a.push('Light and Extra are estimates (half and double) unless the chain publishes them.');
+  return a.join(' ');
+}
+const rbKey = (st, it) => st.name + '|' + it.n;
+function rbSaved(b, o) { // the picks by name, so a logged order can be opened again after the menu data changes
+  const pick = {}, dbl = [];
+  b.steps.forEach((st, si) => { st.items.forEach((it, ii) => { const lv = o.pick[si + ':' + ii]; if (lv) pick[rbKey(st, it)] = lv === true ? 'reg' : lv; }); if (o.dbl && o.dbl[si]) dbl.push(st.name); });
+  return { b: b.name, pick, dbl };
+}
+function rbRestore(b, rb) {
+  const pick = {}, dbl = {};
+  b.steps.forEach((st, si) => { st.items.forEach((it, ii) => { const lv = rb.pick && rb.pick[rbKey(st, it)]; if (lv) pick[si + ':' + ii] = lv; }); if ((rb.dbl || []).includes(st.name)) dbl[si] = true; });
+  return { pick, dbl };
+}
+function builderHTML(o, c, b) {
+  const t = buildCalc(b, o.pick, o.dbl), any = t.names.length > 0, last = b.steps.length - 1, si = clamp(Number(o.step) || 0, 0, last), st = b.steps[si];
+  const count = i => b.steps[i].items.filter((it, ii) => o.pick[i + ':' + ii]).length, n = count(si);
+  const addLabel = (o.editId ? 'Save changes' : 'Add to ' + MEAL_NAME[o.meal]) + (any ? ' · ' + approx(t.est) + commas(Math.round(t.k)) + ' cal' : '');
+  let h = '<div class="ov tall buildsheet stepbuild" role="dialog" aria-modal="true" aria-label="' + esc(c.name + ' ' + b.name) + '" id="buildSheet">' + ovHead(esc(b.name), esc(c.name) + ' · step ' + (si + 1) + ' of ' + (last + 1)) + mealSeg(o) +
+    '<div class="bprog" id="rbProg" role="group" aria-label="Steps">' + b.steps.map((s, i) => '<button type="button" data-a="rb-step" data-i="' + i + '" class="' + (i === si ? 'on' : count(i) ? 'done' : '') + '" aria-current="' + (i === si ? 'step' : 'false') + '" aria-label="Step ' + (i + 1) + ': ' + esc(s.name) + (count(i) ? ', ' + count(i) + ' picked' : '') + '"><i></i><span>' + esc(s.name) + '</span></button>').join('') + '</div>' +
+    '<h3 id="rbStepName">' + esc(st.name) + '</h3><p class="tiny muted" id="rbRule">' + esc(stepRule(st)) + '</p><div class="results bopts" id="rbOpts" data-step="' + si + '">';
+  st.items.forEach((it, ii) => {
+    const lv = o.pick[si + ':' + ii], on = !!lv;
+    h += '<div class="bopt' + (on ? ' on' : '') + '"><button type="button" class="fooditem" data-a="rb-pick" data-s="' + si + '" data-i="' + ii + '" aria-pressed="' + on + '"><span class="fn"><span class="tick" aria-hidden="true">' + (on ? '✓' : '') + '</span>' + esc(it.n) + (it.lt ? ' <span class="chip warn">limited time</span>' : '') + '</span><span class="fk num">' + commas(Math.round(it.k)) + '</span><span class="fq">' + fmtN(it.p) + ' g protein' + (it.serv ? ' · ' + esc(it.serv) : '') + (isNum(it.na) ? '' : ' · sodium not published') + '</span></button>' +
+      (on && st.lv ? '<div class="seg lvseg" role="group" aria-label="How much ' + esc(it.n) + '">' + ['light', 'reg', 'extra'].map(l => '<button type="button" data-a="rb-lv" data-s="' + si + '" data-i="' + ii + '" data-v="' + l + '" class="' + ((lv === true ? 'reg' : lv) === l ? 'on' : '') + '" aria-pressed="' + ((lv === true ? 'reg' : lv) === l) + '">' + LV_WORD[l] + (l !== 'reg' && !(it.lvn && it.lvn[l]) ? ' ≈' : '') + '</button>').join('') + '</div>' : '') + '</div>';
+  });
+  h += '</div><div class="row" id="rbStepTools">' + (st.double && n ? '<button type="button" class="small' + (o.dbl && o.dbl[si] ? ' on' : '') + '" id="rbDouble" data-a="rb-dbl" aria-pressed="' + !!(o.dbl && o.dbl[si]) + '">' + (o.dbl && o.dbl[si] ? '✓ ' : '') + 'Double' + (n === 2 ? ' (a full portion of each)' : '') + '</button>' : '') +
+    (st.none ? '<button type="button" class="small' + (n ? '' : ' on') + '" id="rbNone" data-a="rb-none" aria-pressed="' + !n + '">None</button>' : '') + '</div>' +
+    '<p class="tiny muted" id="rbSource">' + esc(sourceLine(c)) + '</p>' +
+    '<div class="buildfoot"><p class="num" id="rbTotal" aria-live="polite">' + (any ? approx(t.est) + commas(Math.round(t.k)) + ' cal · ' + fmtN(t.p) + ' g protein' : 'Nothing picked yet') + '</p>' +
+    (any ? '<p class="tiny muted" id="rbFit">' + esc(fitLine(me(), o.date, t.k, t.p, o.editWas)) + '</p>' : '') +
+    '<div class="row"><button type="button" class="small" id="rbBack" data-a="' + (si ? 'rb-prev' : 'food-back') + '">Back</button>' +
+    (si < last ? '<button type="button" class="primary" id="rbNext" data-a="rb-next">Next: ' + esc(b.steps[si + 1].name) + '</button><button type="button" class="small" id="rbAdd" data-a="rb-add"' + (any ? '' : ' disabled') + '>' + addLabel + '</button>'
+      : '<button type="button" class="primary" id="rbAdd" data-a="rb-add"' + (any ? '' : ' disabled') + '>' + addLabel + '</button>') +
+    (o.editId ? '<button type="button" class="small danger" id="rbRemove" data-a="order-del">Remove</button>' : '') + '</div></div></div>';
+  return h;
+}
+const rbGo = d => { const o = state.ov, c = chainOf(o.rid), b = c && c.build[o.bi]; if (!b) return; o.step = clamp((Number(o.step) || 0) + d, 0, b.steps.length - 1); renderOv(); const s = $('#buildSheet'); if (s) s.scrollTop = 0; const f = $('#rbStepName'); if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); } };
+ACT['rb-next'] = () => rbGo(1);
+ACT['rb-prev'] = () => rbGo(-1);
+ACT['rb-step'] = el => { state.ov.step = Number(el.dataset.i) || 0; rbGo(0); };
+const rbRefocus = sel => { const again = $('#ov ' + sel); if (again) again.focus({ preventScroll: true }); };
+ACT['rb-lv'] = el => { const o = state.ov, key = el.dataset.s + ':' + el.dataset.i; if (!o.pick[key]) return; o.pick[key] = el.dataset.v; renderOv(); rbRefocus('[data-a="rb-lv"][data-s="' + el.dataset.s + '"][data-i="' + el.dataset.i + '"][data-v="' + el.dataset.v + '"]'); };
+ACT['rb-dbl'] = () => { const o = state.ov, si = Number(o.step) || 0; o.dbl = o.dbl || {}; if (o.dbl[si]) delete o.dbl[si]; else o.dbl[si] = true; renderOv(); rbRefocus('#rbDouble'); };
+ACT['rb-none'] = () => { const o = state.ov, c = chainOf(o.rid), b = c && c.build[o.bi], si = Number(o.step) || 0; if (!b) return; b.steps[si].items.forEach((it, j) => { delete o.pick[si + ':' + j]; }); if (o.dbl) delete o.dbl[si]; renderOv(); rbRefocus('#rbNone'); };
+/* --- a logged restaurant entry, opened again with the same picks --- */
+function orderOv(it, date) { // the sheet for a logged item, or null when it cannot be matched to the menu any more
+  const c = it && it.rest ? chainOf(it.rest) : null; if (!c) return null;
+  const was = { k: (it.n && it.n[NI.kcal]) || 0, p: (it.n && it.n[NI.protein]) || 0 };
+  if (it.rb) {
+    const bi = (c.build || []).findIndex(b => b.name === it.rb.b); if (bi < 0) return null;
+    const r = rbRestore(c.build[bi], it.rb);
+    return { type: 'restbuild', rid: c.id, bi, pick: r.pick, dbl: r.dbl, step: 0, meal: it.meal, date, editId: it.id, editWas: was };
+  }
+  let hit = null;
+  c.groups.forEach((g, gi) => g.items.forEach((x, ii) => {
+    if (hit) return;
+    if (it.rc) { if (g.name === it.rc.g && x.n === it.rc.n) { const vi = x.v ? x.v.findIndex(v => varLabel(v) === it.rc.v) : 0; if (vi >= 0) hit = { gi, ii, vi }; } }
+    else (x.v || [x]).forEach((v, vi) => { if (!hit && x.n + (x.v ? ', ' + varLabel(v) : '') === it.name) hit = { gi, ii, vi }; });
+  }));
+  if (!hit) return null;
+  return { type: 'restitem', rid: c.id, gi: hit.gi, ii: hit.ii, vi: String(hit.vi), qty: fmtQty(it.qty > 0 ? it.qty : 1), mods: Object.assign({}, it.rc && it.rc.mods), milk: (it.rc && it.rc.milk) || '', meal: it.meal, date, editId: it.id, editWas: was };
+}
+const orderCan = it => !!(it && it.rest && (it.rb || it.rc || chainOf(it.rest)) && !localRest(it.rest));
+ACT['order-del'] = async () => { const o = state.ov, path = PATH.food(me(), o.date), before = getDoc(path); if (!o.editId) return; const ok = await changeFoodItem(o.date, o.editId, null); if (!ok) return; closeOv(); settle(); render(); offerUndo('Removed', path, before); };
+/* --- one tap on a usual: logged at once, with Undo --- */
+ACT['usual-log'] = async el => {
+  const o = state.ov, pid = me(), ml = state.data[pid].meals[el.dataset.id]; if (!o || !ml || !Array.isArray(ml.items) || !ml.items.length) return;
+  const path = PATH.food(pid, o.date), had = getDoc(path), before = scoreSnapshot(), items = cloneItems(ml.items, o.meal);
+  const ok = await addFoodItems(o.date, items); if (!ok) return;
+  render(); if (state.ov) renderOv();
+  offerUndo('Added ' + (ml.name || 'usual') + ' to ' + MEAL_NAME[o.meal] + ' · ' + commas(itemsKcal(items)) + ' cal', path, had || { v: 1, date: o.date, items: [], water: 0 });
+  void before;
+};
+const usualRows = (pid, list) => (list.length ? '<div class="eyebrow">My usuals · one tap logs it</div><div class="stack" id="hubUsuals">' + list.map(m => '<button type="button" class="second usualbtn" data-a="usual-log" data-id="' + esc(m.id) + '">' + esc(m.name) + ' · ' + commas(itemsKcal(m.items)) + ' cal</button>').join('') + '</div>' : '');
+/* --- a colored tile with the place's initials (never a logo) --- */
+function monoTile(id, name) {
+  let h = 0; String(id).split('').forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) % 360; });
+  const w = String(name).replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean), t = (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase();
+  return '<span class="mono" aria-hidden="true" style="background:hsl(' + h + ' 55% 36%)">' + esc(t) + '</span>';
+}
+/* --- one chain's menu: search and sort --- */
+const MENU_SORTS = [['pop', 'Popular'], ['prot', 'Most protein'], ['cal', 'Fewest calories']];
+function fillMenu() {
+  const o = state.ov, box = $('#menuList'), c = o && o.type === 'rest' ? chainOf(o.id) : null; if (!box || !c) return;
+  const q = String(o.mq || '').trim().toLowerCase(), sort = o.sort || 'pop';
+  const row = (gi, ii) => { const it = c.groups[gi].items[ii], p = chainPick(c, gi, ii, 0); return '<button type="button" class="fooditem" data-a="rest-item" data-g="' + gi + '" data-i="' + ii + '"><span class="fn">' + esc(it.n) + (p.fixed ? ' <span class="chip">ours</span>' : '') + (it.lt ? ' <span class="chip warn">limited time</span>' : '') + (it.ing || (it.v && it.v.some(v => v.ing)) ? ' <span class="chip">customize</span>' : '') + '</span><span class="fk num">' + commas(Math.round(p.vals.k)) + '</span><span class="fq">' + fmtN(p.vals.p) + ' g protein · ' + esc(it.v ? it.v.length + ' sizes · from ' + varLabel(it.v[0]) : p.serv) + '</span></button>'; };
+  if (!q && sort === 'pop') {
+    box.innerHTML = c.groups.map((g, gi) => '<details class="plain restgroup" data-dk="rg' + gi + '"' + (gi === 0 ? ' open' : '') + '><summary>' + esc(g.name) + ' <span class="muted tiny">' + g.items.length + '</span></summary><div class="results">' + g.items.map((it, ii) => row(gi, ii)).join('') + '</div></details>').join('');
+    return;
+  }
+  let all = []; c.groups.forEach((g, gi) => g.items.forEach((it, ii) => { if (!q || it.n.toLowerCase().includes(q)) all.push({ gi, ii, v: chainPick(c, gi, ii, 0).vals }); }));
+  if (sort === 'prot') all.sort((a, b) => b.v.p - a.v.p); else if (sort === 'cal') all.sort((a, b) => a.v.k - b.v.k);
+  box.innerHTML = all.length ? '<div class="results" id="menuFlat">' + all.map(x => row(x.gi, x.ii)).join('') + '</div>' : '<p class="muted" id="menuNone">Nothing on this menu matches “' + esc(o.mq) + '”.</p>';
+}
+ACT['menu-sort'] = el => { const o = state.ov; o.sort = el.dataset.v; document.querySelectorAll('#ov [data-a="menu-sort"]').forEach(b => { const on = b.dataset.v === o.sort; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); fillMenu(); };
+ACT['fuel-rests'] = () => { if (isFuture(state.selDate)) { toast('Food is logged on the day itself.'); return; } openOv({ type: 'rests', q: '', meal: mealByClock(), date: state.selDate }); };
+/* --- search clean-up: the USDA list has old entries for chains we now carry with their own numbers --- */
+function chainNamed(lc) { // is this USDA food name an entry for a chain in restaurants.json ("BURGER KING, Whopper", "Cheeseburger (Burger King)")
+  return (restDb.chains || []).some(c => { const n = c.name.toLowerCase(); return lc.indexOf(n + ',') === 0 || lc.indexOf(', ' + n + ',') > 0 || lc.indexOf('(' + n + ')') > 0; });
+}
+function chainsFor(q) { // chains the search words name: "burger king", "chipot"
+  const s = String(q || '').trim().toLowerCase().replace(/[^a-z0-9 ]/g, ''); if (s.length < 3) return [];
+  return (restDb.chains || []).filter(c => { const n = c.name.toLowerCase().replace(/[^a-z0-9 ]/g, ''); return n.indexOf(s) === 0 || s.indexOf(n) === 0 || n.split(' ').some(w => w.length > 3 && w.indexOf(s) === 0); }).slice(0, 3);
+}
+ACT['chain-open'] = el => { const o = state.ov; openOv({ type: 'rest', id: el.dataset.id, meal: o.meal, date: o.date, back: Object.assign({}, o, { keepBlur: true }) }); };
+ACT['food-again-open'] = async el => {
+  const o = state.ov, it = o.results && o.results[Number(el.dataset.i)]; if (!it) return;
+  await loadRests(); const ov = orderOv(it, o.date); if (!ov) { toast('That item is not on the menu any more.'); return; }
+  delete ov.editId; delete ov.editWas; ov.meal = o.meal; ov.back = Object.assign({}, o, { keepBlur: true }); openOv(ov);
+};
 
 /* ---- 80-ui-me.js ---- */
 /* ---------- Me: profile, badges, look, daily targets ---------- */
@@ -8682,7 +8987,7 @@ document.addEventListener('change', onFormInput);
 // one click handler for every data-a action, in the page and in overlays
 // Actions that save one thing per tap. A second tap while the first is still saving is dropped, so a slow
 // connection cannot log the same food or activity twice. Water is left out on purpose: tapping it twice means two glasses.
-const ONE_AT_A_TIME = ['plan-rest', 'rest-add', 'rb-add', 'rest-fav', 'usual-save', 'rest-edit-save', 'rest-fix-clear', 'rest-litem-del', 'rest-new-save', 'restadd-save', 'sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
+const ONE_AT_A_TIME = ['usual-log', 'usual-one', 'order-del', 'food-item', 'food-again-open', 'plan-rest', 'rest-add', 'rb-add', 'rest-fav', 'usual-save', 'rest-edit-save', 'rest-fix-clear', 'rest-litem-del', 'rest-new-save', 'restadd-save', 'sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
 const busy = {};
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
@@ -8709,8 +9014,9 @@ function onOvInput(e) {
   if (o.type === 'food' && key === 'q') { if (typed) { clearTimeout(foodT); foodT = setTimeout(fillFoodResults, 90); } }
   else if (o.type === 'health') { if (typed) refreshHealthPreview(); }
   else if (o.type === 'rests' && key === 'q') { if (typed) fillRests(); }
+  else if (o.type === 'rest' && key === 'mq') { if (typed) fillMenu(); }
   else if (o.type === 'sleep' && (key === 'bed' || key === 'wake')) sleepTyped(key, el.value);
-  else if (o.type === 'restitem') { if (key === 'vi') renderOv(); else refreshRestItem(); }
+  else if (o.type === 'restitem') { if (key === 'vi' || key === 'milk') renderOv(); else if (key !== 'usualName') refreshRestItem(); }
   else if (o.type === 'restadd' && key === 'to') renderOv();
   else if (o.type === 'fooditem') refreshFoodItem(); // patches the label and button text in place
   else if (o.type === 'cilog') refreshCilog(); // labels follow the typing
@@ -8833,7 +9139,7 @@ function route() {
   if (changed && !jump) window.scrollTo(0, tabScroll[tab] || 0);
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }
-window.MorningLaps = { weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,

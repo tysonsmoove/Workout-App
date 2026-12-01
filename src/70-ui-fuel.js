@@ -13,7 +13,7 @@ function renderFuel() {
   const left = g.kcal - t.kcal, over = t.kcal > g.hi, inRange = t.count > 0 && t.kcal >= g.lo && t.kcal <= g.hi, water = Math.round(t.water);
   const wrap = (head, body) => '<div class="daywrap" id="fuelDay" data-swipe>' + head + '<div class="daybody daywrap">' + body + '</div></div>';
   if (isFuture(date)) return wrap('<section class="card sess">' + dateHead('Food and water for', 'fuel') + '</section>', '<section class="card"><p class="muted" id="fuelFuture">Food and water are logged on the day itself. Plans for this day are on Train.</p></section>');
-  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div>' + (snapOk() ? '<div class="row" id="fuelSnap">' + snapButton() + '</div>' : '') + '</section>';
+  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div>' + '<div class="row snaprow" id="fuelSnap">' + (snapOk() ? snapButton() : '') + '<button type="button" class="second" id="fuelRests" data-a="fuel-rests">Restaurants</button></div></section>';
   let h = '';
   if (!live.ready) h += '<div class="banner accent"><span>These targets are placeholders: 2,000 calories and ' + g.waterOz + ' oz of water. Add your numbers, or your doctor\'s, to get your own.</span><div class="row"><button type="button" class="small" data-a="go-body">Set my targets</button></div></div>';
   h += '<section class="card stack"><div class="rings">' +
@@ -28,7 +28,7 @@ function renderFuel() {
   MEALS.forEach(m => {
     const items = (day.items || []).filter(it => it.meal === m[0]), kc = sum(items, it => (it.n && it.n[0]) || 0), yest = mealItems(pid, addDays(date, -1), m[0]);
     h += '<div class="meal" data-mealsec="' + m[0] + '"><div class="mh"><h3>' + m[1] + (items.length ? ' <span class="muted num" style="font-weight:400;font-size:.875rem">' + commas(kc) + ' cal</span>' : '') + '</h3><button type="button" class="small" data-a="food-add" data-meal="' + m[0] + '" aria-label="Add food to ' + m[1] + '">+ Add</button></div>' +
-      items.map(it => '<button type="button" class="fooditem" data-a="food-item" data-id="' + esc(it.id) + '"><span class="fn">' + esc(it.name) + estTag(it) + '</span><span class="fk">' + commas((it.n && it.n[0]) || 0) + '</span><span class="fq">' + esc(fmtQty(it.qty) + ' × ' + it.unit) + '</span></button>').join('') +
+      items.map(it => '<button type="button" class="fooditem" data-a="food-item" data-id="' + esc(it.id) + '"><span class="fn">' + esc(it.name) + estTag(it) + '</span><span class="fk">' + (it.est ? '≈ ' : '') + commas((it.n && it.n[0]) || 0) + '</span><span class="fq">' + (it.sub ? '<span class="fsub">' + esc(it.sub) + '</span>' : esc(fmtQty(it.qty) + ' × ' + it.unit)) + '</span></button>').join('') +
       // repeat meals in one tap: the same meal from the day before, or keep this one under a name
       (yest.length || items.length ? '<div class="mealtools">' + (yest.length ? '<button type="button" class="quiet" data-a="meal-copy" data-meal="' + m[0] + '">' + (items.length ? 'Add yesterday\'s ' + m[1].toLowerCase() + ' again' : 'Copy from yesterday') + '</button>' : '') +
         (items.length ? '<button type="button" class="quiet" data-a="meal-saveas" data-meal="' + m[0] + '">Save as a meal</button>' : '') + '</div>' : '') + '</div>';
@@ -47,8 +47,13 @@ ACT.water = async el => {
   celebrate(hit ? 'Water goal reached: ' + Math.round(now) + ' oz.' : (oz > 0 ? '+' : '−') + Math.abs(oz) + ' oz · ' + Math.round(now) + ' of ' + g.waterOz, { force: hit, ms: 1800, before });
 };
 ACT['food-add'] = el => { if (isFuture(state.selDate)) { toast('Food is logged on the day itself.'); return; } openOv({ type: 'food', meal: el.dataset.meal || mealByClock(), date: state.selDate, q: '' }); };
-ACT['food-item'] = el => {
-  const it = (foodDay(me(), state.selDate).items || []).find(x => x.id === el.dataset.id); if (!it) return;
+ACT['food-item'] = async el => {
+  const date = state.selDate, it = (foodDay(me(), date).items || []).find(x => x.id === el.dataset.id); if (!it) return;
+  if (it.rest && !localRest(it.rest)) { // a chain item opens the way it was ordered: the builder or Customize, with the same picks
+    if (restDb.state !== 'ready') await loadRests();
+    if (state.ov || state.selDate !== date) return;
+    const ov = orderOv(it, date); if (ov) { openOv(ov); return; }
+  }
   openOv({ type: 'fooditem', item: it, meal: it.meal, date: state.selDate, qty: fmtQty(it.qty) });
 };
 
@@ -63,16 +68,17 @@ function fillFoodResults() {
     const meals = savedMeals(me());
     box.innerHTML = '<p class="muted tiny" style="padding:6px 0">' + hint + '</p>' +
       (meals.length ? '<div class="eyebrow" style="padding:4px 0">My meals · tap to add all of it</div><div id="myMeals">' + meals.map(ml => '<div class="mealrow" data-mealrow="' + esc(ml.id) + '"><button type="button" class="fooditem" data-a="meal-add" data-id="' + esc(ml.id) + '"><span class="fn">' + esc(ml.name || 'Meal') + '</span><span class="fk num">' + commas(itemsKcal(ml.items)) + '</span><span class="fq">' + ml.items.length + ' item' + (ml.items.length === 1 ? '' : 's') + '</span></button><button type="button" class="small" data-a="meal-edit" data-id="' + esc(ml.id) + '" aria-label="Rename or delete ' + esc(ml.name || 'meal') + '">Edit</button></div>').join('') + '</div>' : '') +
-      (rec.length ? '<div class="eyebrow" style="padding:4px 0">Recent · tap to add again</div>' + rec.map((it, i) => row('food-again', i, it.name, it.n[0], fmtQty(it.qty) + ' × ' + it.unit, estTag(it))).join('') : '');
+      (rec.length ? '<div class="eyebrow" style="padding:4px 0">Recent · tap to add again</div><div id="recentRows">' + rec.map((it, i) => { const r = row('food-again', i, it.name, it.n[0], it.sub || fmtQty(it.qty) + ' × ' + (it.unit || 'serving'), estTag(it)); return orderCan(it) ? '<div class="mealrow">' + r + '<button type="button" class="small openit" data-a="food-again-open" data-i="' + i + '" aria-label="Customize ' + esc(it.name) + '">›</button></div>' : r; }).join('') + '</div>' : '');
     return;
   }
-  const res = searchFoods(q, 40), rh = searchRest(q, 5); o.results = res; o.rhits = rh;
+  // old USDA entries for a chain we carry with its own numbers are left out (foods.json itself is not changed)
+  const named = chainsFor(q), res = searchFoods(q, 40).filter(f => !(f.name && restDb.state === 'ready' && !f.customId && chainNamed(f.name.toLowerCase()))), rh = searchRest(q, named.length ? 8 : 5); o.results = res; o.rhits = rh;
   const sc = box.closest('.ov'), top = sc ? sc.scrollTop : 0; // a redraw (the restaurant list arriving) keeps the place in the list
   const head = foodDb.state === 'loading' ? '<p class="muted tiny" style="padding:6px 0">Loading the food list…</p>' : foodDb.state === 'error' ? '<p class="muted tiny" style="padding:6px 0">The food list could not load. Showing your own foods only.</p>' : '';
   // the closest foods first, then what restaurants call by that name, then the rest of the foods
-  const foodRow = (f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }, cut = rh.length ? Math.min(6, res.length) : res.length;
-  box.innerHTML = head + res.slice(0, cut).map(foodRow).join('') + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div>' + (res.length > cut ? '<div class="eyebrow" style="padding:4px 0">More foods</div>' : '') : '') + res.slice(cut).map((f, i) => foodRow(f, i + cut)).join('') +
-    (!res.length && !rh.length && foodDb.state === 'ready' ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : '');
+  const foodRow = (f, i) => { const p = f.portions[0]; return row('food-pick', i, f.name, amountNutrients(f, p, 1)[0], portionText(p) + ' · ' + f.src); }, cut = named.length ? 0 : rh.length ? Math.min(6, res.length) : res.length; // a search that names a chain puts that chain first
+  box.innerHTML = head + (named.length ? '<div id="chainOpen">' + named.map(c => '<button type="button" class="fooditem placerow" data-a="chain-open" data-id="' + esc(c.id) + '">' + monoTile(c.id, c.name) + '<span class="fn">Open ' + esc(c.name) + '</span><span class="fq">Its whole menu, with official numbers</span></button>').join('') + '</div>' : '') + res.slice(0, cut).map(foodRow).join('') + (rh.length ? '<div class="eyebrow" style="padding:4px 0">Restaurants</div><div id="foodRestHits">' + rh.map(restHitRow).join('') + '</div>' + (res.length > cut ? '<div class="eyebrow" style="padding:4px 0">' + (cut ? 'More foods' : 'Foods') + '</div>' : '') : '') + res.slice(cut).map((f, i) => foodRow(f, i + cut)).join('') +
+    (!res.length && !rh.length && !named.length && foodDb.state === 'ready' ? '<p class="muted" style="padding:8px 0">No match for “' + esc(q) + '”. Try fewer words, or use Quick add.</p>' : '');
   if (sc && top) sc.scrollTop = top;
 }
 const mealSeg = o => '<div class="seg" aria-label="Meal">' + MEALS.map(m => '<button type="button" data-a="ov-meal" data-v="' + m[0] + '" class="' + (o.meal === m[0] ? 'on' : '') + '" aria-pressed="' + (o.meal === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
@@ -107,7 +113,7 @@ ACT['meal-save'] = async () => {
   if (!name) { toast('Give the meal a name.'); return; }
   if (!src.length) { toast('That meal has nothing in it now.'); closeOv(); return; }
   // the meal keeps its own copy of each item, with the nutrition it was logged with: later edits to a day or a food do not reach it
-  const items = src.map(it => ({ name: it.name, qty: it.qty, unit: it.unit, grams: it.grams == null ? null : it.grams, src: it.src || '', n: (it.n || []).slice() }));
+  const items = src.map(it => { const x = { name: it.name, qty: it.qty, unit: it.unit, grams: it.grams == null ? null : it.grams, src: it.src || '', n: (it.n || []).slice() }; ['sub', 'est', 'rest', 'restName', 'rc', 'rb'].forEach(k => { if (it[k] != null) x[k] = JSON.parse(JSON.stringify(it[k])); }); return x; });
   const ok = await write(PATH.meal(pid, uid()), { v: 1, name, items, createdAt: new Date().toISOString() }); if (!ok) return;
   closeOv(); render(); toast('Saved "' + name + '": ' + mealWord(o.meal, items.length, itemsKcal(items)) + '. Find it under My meals when you add food.', 3800);
 };
