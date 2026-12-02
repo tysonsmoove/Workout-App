@@ -5,7 +5,7 @@
 // Everything lives in the day's draft (the same one the live save reads), and every change bumps the draft's
 // updatedAt, so an older copy of the draft (the account's mirror, another tab) never wins over it.
 const SWAP_UNDO_MS = 10000;
-const swapSnap = d => { const o = {}; ['swaps', 'split', 'cut', 'eqs', 'taken', 'park'].forEach(k => { o[k] = d[k] === undefined ? undefined : JSON.parse(JSON.stringify(d[k])); }); return o; };
+const swapSnap = d => { const o = {}; ['swaps', 'split', 'cut', 'eqs', 'taken', 'park', 'wlist'].forEach(k => { o[k] = d[k] === undefined ? undefined : JSON.parse(JSON.stringify(d[k])); }); return o; };
 function swapCut(m, key) { const e = m.ex[key]; if (!e) return 0; let last = -1; e.reps.forEach((r, i) => { if (r !== '' && r != null) last = i; }); return last + 1; }
 // The day's slot for an exercise: by its key, else by its base.
 function swapSlot(date, ex) { const m = model(date), kind = kindFor(date, m); if (!DAYS[kind]) return null; const s = plannedFor(date, kind, m, true); return s.find(x => x.key === ex) || s.find(x => x.base === ex) || null; }
@@ -15,7 +15,7 @@ function daySwap(date, base, to) {
   const m0 = model(date), kind = kindFor(date, m0); if (!DAYS[kind]) return null;
   const slots = plannedFor(date, kind, m0, true), p = slots.find(x => x.base === base); if (!p || p.key === to) return null;
   if (slots.some(x => x !== p && x.key === to)) return null; // already in today's workout
-  const d = draft(date), snap = swapSnap(d), done = swapCut(d, p.key);
+  const d = draft(date), snap = swapSnap(d), done = swapCut(d, p.key); daySwap.from = p.key; // version 33: the live screen follows only a swap of the exercise on it
   if (done > 0) {
     d.cut = Object.assign({}, d.cut, { [p.key]: done });
     d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== to).concat([{ after: p.after || p.base, key: to, from: p.key }]);
@@ -25,13 +25,17 @@ function daySwap(date, base, to) {
   return snap;
 }
 // The live screen follows a swap at once: the new exercise is on screen, from its first set.
+// Version 33: only when the exercise swapped out is the one on screen (or the one coming after this rest); any other
+// swap leaves the screen on the same exercise and set.
 function liveFollow(to) {
   if (!wm || wm.plan.kind !== 'lift') return;
-  const i = wmSlots().findIndex(p => p.key === to); if (i >= 0) wm.i = i;
+  const from = daySwap.from || null; daySwap.from = null;
+  const onIt = wm.i >= 0 && (!from || wm.cur === from), restOn = wm.rest && from && wm.rest.toKey === from;
+  if (onIt && !(wm.view === 'rest' && wm.rest && wm.rest.toKey !== from)) wmGoKey(to);
   wm.takenOpen = false; wm.nfOpen = false; wm.swap = false; wm.edit = null; wm.err = '';
-  if (wm.view === 'rest' && wm.rest) wm.rest.to = wm.i; else if (wm.view !== 'finish') wm.view = 'main';
-  if (wm.rest) { wm.rest.to = wm.i; restStore(); }
-  wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw();
+  if (!(wm.view === 'rest' && wm.rest) && wm.view !== 'finish') wm.view = 'main';
+  if (wm.rest && (restOn || (onIt && wm.view !== 'rest'))) { wm.rest.toKey = to; }
+  wmLoadEx(); if (wm.rest) restStore(); if (wm.mini) wmPillDraw(); else wmDraw();
 }
 const liveOn = (pid, date) => !!(wm && wm.plan.kind === 'lift' && wm.pid === pid && wm.date === date);
 function swapUndoOffer(date, snap, to, extra) {
@@ -59,7 +63,7 @@ ACT['swap-undo'] = async () => {
 // the live buttons
 ACT['wm-takeswap'] = el => { const p = wmSlots()[wm.i]; if (!p) return; const d = draft(wm.date), before = swapSnap(d); takenNote(p.key); if (!liveSwap(el.dataset.base, el.dataset.to)) { wm.takenOpen = false; wmLoadEx(); wmDraw(); return; } if (state.swapUndo && state.swapUndo.snap) state.swapUndo.snap.taken = before.taken; };
 ACT['wm-nfswap'] = el => { if (!liveSwap(el.dataset.base, el.dataset.to)) { wm.nfOpen = false; wmLoadEx(); wmDraw(); } };
-ACT['wm-swapto'] = el => { const p = wmSlots()[wm.i]; if (p && el.dataset.to === p.base && p.key !== p.base && !swapCut(wmM(), p.key)) { const d = draft(wm.date), snap = swapSnap(d); delete d.swaps[p.base]; d.recovered = false; persistDrafts(); const i0 = wm.i; liveFollow(p.base); swapUndoOffer(wm.date, snap, p.base, { i: i0 }); return; } if (!liveSwap(el.dataset.base, el.dataset.to)) { wm.swap = false; wmDraw(); } };
+ACT['wm-swapto'] = el => { const p = wmSlots()[wm.i]; if (p && el.dataset.to === p.base && p.key !== p.base && !swapCut(wmM(), p.key)) { const d = draft(wm.date), snap = swapSnap(d); daySwap.from = p.key; if (liveListOf(d)) d.swaps[p.base] = p.base; else delete d.swaps[p.base]; d.recovered = false; persistDrafts(); const i0 = wm.i; liveFollow(p.base); swapUndoOffer(wm.date, snap, p.base, { i: i0 }); return; } if (!liveSwap(el.dataset.base, el.dataset.to)) { wm.swap = false; wmDraw(); } };
 // Apply in the coach chat: a swap for today reaches the workout in progress (or the day's lift log) at once
 const _chatApply = ACT['chat-apply'];
 ACT['chat-apply'] = async el => {
@@ -70,7 +74,7 @@ ACT['chat-apply'] = async el => {
   const prevSettings = JSON.parse(JSON.stringify(state.settings.swaps || {}));
   if (c.when === 'always') { if (!(await saveSettings({ swaps: Object.assign({}, state.settings.swaps, { [c.from]: c.to }) }))) return; }
   else if (!p) { toast(EX[c.from].name + ' is not in today\'s workout.'); return; }
-  let snap = null; if (p && (live || c.when !== 'always' || state.drafts[date])) snap = daySwap(date, p.base, c.to);
+  let snap = null; if (p && (live || c.when !== 'always' || state.drafts[date]) && !(c.when === 'always' && setsLogged(model(date), p.key))) snap = daySwap(date, p.base, c.to); // version 33: a started exercise stays as logged
   const cards = cur.cards.map((x, i) => (i === ci ? Object.assign({}, x, { applied: true, appliedAt: new Date().toISOString(), appliedBy: me() }) : x));
   if (!(await write(path, Object.assign({}, cur, { cards })))) return;
   const i0 = live ? wm.i : null; if (live && snap) liveFollow(c.to);

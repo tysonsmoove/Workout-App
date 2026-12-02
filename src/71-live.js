@@ -25,10 +25,10 @@ function restMarks(r) {
   if (left <= 0 && !r.over) { r.over = true; if (!r.skipped) buzz('0'); return true; }
   return false;
 }
-const restStore = () => { if (!wm || wm.plan.kind !== 'lift') return; const d = state.drafts[wm.date]; if (!d || !d.wm) return; d.wm.rest = wm.rest ? { end: wm.rest.end, total: wm.rest.total, key: wm.rest.key, to: wm.rest.to, chip: !!wm.rest.chip } : null; d.wm.ms = wmElapsed(); d.wm.at = Date.now(); d.wm.live = true; persistDrafts(); };
+const restStore = () => { if (!wm || wm.plan.kind !== 'lift') return; const d = state.drafts[wm.date]; if (!d || !d.wm) return; d.wm.rest = wm.rest ? { end: wm.rest.end, total: wm.rest.total, key: wm.rest.key, to: wm.rest.to, toKey: wm.rest.toKey || null, chip: !!wm.rest.chip } : null; d.wm.ms = wmElapsed(); d.wm.at = Date.now(); d.wm.live = true; persistDrafts(); };
 function restBegin(key, to, chip) {
   const sec = restLen(key, wm.pid);
-  wm.rest = { end: Date.now() + sec * 1000, total: sec, key, to, over: false, at10: false, chip: !!chip };
+  const nx = wmSlots()[to]; wm.rest = { end: Date.now() + sec * 1000, total: sec, key, to, toKey: nx ? nx.key : null, over: false, at10: false, chip: !!chip }; // version 33: what comes next, by key
   wm.restDone = null; restStore();
 }
 // -15 / +15: the length used is kept with the session (rest), so the coach can see a habit forming
@@ -86,7 +86,7 @@ function wmPillDraw() {
   if (!wmPillEl) return;
   if (!wm || !wm.mini) { wmPillEl.hidden = true; return; }
   let t = wm.plan.title || 'Workout', sub = wmTime(wmElapsed());
-  if (wm.plan.kind === 'lift') { const p = wmSlots()[wm.i]; if (p) { const s = wmSets(p); t = EX[p.key].name; sub = s.next < 0 ? 'All sets logged' : 'Set ' + (s.next + 1) + ' of ' + s.n; } else if (wm.i < 0) t = 'Warm-up'; }
+  if (wm.plan.kind === 'lift') { wmSeat(); const p = wmSlots()[wm.i]; if (p) { const s = wmSets(p); t = EX[p.key].name; sub = s.next < 0 ? 'All sets logged' : 'Set ' + (s.next + 1) + ' of ' + s.n; } else if (wm.i < 0) t = 'Warm-up'; }
   const r = wm.rest; if (r && !r.over) sub += ' · rest ' + wmTime(r.end - Date.now() + 999); else if (wm.restDone) sub += ' · rest done';
   wmPillEl.hidden = false; wmPillEl.innerHTML = '<span class="wp-dot" aria-hidden="true"></span><span class="wp-t"><b>' + esc(t) + '</b><span class="num">' + esc(sub) + '</span></span><span class="wp-up" aria-hidden="true">⌃</span>';
   wmPillEl.setAttribute('aria-label', 'Live workout: ' + t + ', ' + sub + '. Tap to go back to full screen');
@@ -118,7 +118,7 @@ const takenNote = key => { const d = draft(wm.date); d.taken = (d.taken || []).c
 ACT['wm-taken'] = el => { const k = el.dataset.k, slots = wmSlots(), i = slots.findIndex(x => x.key === k); if (i < 0) return; if (wm.view === 'rest') { wm.rest.chip = true; wm.view = 'main'; } wm.i = i; wmLoadEx(); wm.takenOpen = true; wmDraw(); };
 ACT['wm-takenx'] = () => { wm.takenOpen = false; wmDraw(); };
 ACT['wm-takeswap'] = el => { const p = wmSlots()[wm.i]; if (!p) return; takenNote(p.key); const d = draft(wm.date); d.swaps[el.dataset.base] = el.dataset.to; d.eqs = Object.assign({}, d.eqs, { [el.dataset.to]: eqOf(el.dataset.to) }); persistDrafts(); wm.takenOpen = false; wmLoadEx(); wmDraw(); };
-ACT['wm-comeback'] = el => { const k = el.dataset.k; takenNote(k); const d = draft(wm.date); d.park = (d.park || []).filter(x => x !== k).concat([k]); persistDrafts(); wm.takenOpen = false; wmLoadEx(); wmDraw(); };
+ACT['wm-comeback'] = el => { const k = el.dataset.k; takenNote(k); const d = draft(wm.date); d.park = (d.park || []).filter(x => x !== k).concat([k]); persistDrafts(); wm.takenOpen = false; if (wm.cur === k) { const nx = wmSlots().find(x => x.key !== k && wmSets(x).next >= 0); if (nx) wmGoKey(nx.key); } wmLoadEx(); wmDraw(); }; // version 33: on to the next exercise, by key
 // a parked machine waiting while the next exercise is about to start
 function parkedWaiting() { const d = state.drafts[wm.date], park = (d && d.park) || []; return wmSlots().find(p => park.includes(p.key) && wmSets(p).next >= 0 && p !== wmSlots()[wm.i]) || null; }
 const parkAskHTML = p => '<div class="banner accent" id="wmParkAsk"><span><b>' + esc(EX[p.key].name) + ' open now?</b></span><div class="row"><button type="button" class="small" data-a="wm-parknow" data-k="' + p.key + '">Do it now</button><button type="button" class="small" data-a="wm-parkstill" data-k="' + p.key + '">Still taken</button></div></div>';
@@ -128,7 +128,7 @@ ACT['wm-parkskip'] = el => { const k = el.dataset.k, d = draft(wm.date); d.park 
 // the live order: the coach's order chosen when the session started (busy machines first, weak spots early), then
 // whatever was parked with "Come back to it" moves after everything else
 function liveOrder(slots) {
-  const d = state.drafts[wm.date], order = (d && d.order) || [], park = (d && d.park) || [];
+  const d = state.drafts[wm.date], lv = liveListOf(d), order = lv ? lv.list.map(x => x.base) : (d && d.order) || [], park = (d && d.park) || []; // version 33: a live lift keeps its stored order
   const at = p => { const i = order.indexOf(p.after || p.base); return (i < 0 ? 99 : i) + (p.after ? 0.5 : 0); }; // version 26: a swapped-in exercise follows the one it replaced
   return slots.map((p, i) => ({ p, i })).sort((a, b) => (a.p.addon ? 1 : 0) - (b.p.addon ? 1 : 0) || (park.includes(a.p.key) ? 1 : 0) - (park.includes(b.p.key) ? 1 : 0) || at(a.p) - at(b.p) || a.i - b.i).map(x => x.p); /* the coach's extra exercise always comes last */
 }

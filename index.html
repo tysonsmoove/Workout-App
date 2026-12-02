@@ -2325,6 +2325,7 @@ function kindFor(date, m) {
 function phaseOf(date) { const rec = state.sessions[date], ph = rec ? Number(rec.phase) : 0; return ph >= 1 && ph <= 3 ? Math.floor(ph) : phaseFor(date); }
 function plannedFor(date, kind, m, all) { // all: every slot of the day, also on an express session
   // Returns [{base, key}] in order. An existing record keeps its own planned list; swaps in the draft apply on top.
+  const lv = livePlanned(date, kind, m); if (lv) return lv; // Version 33: a live lift reads its own stored list, never the program day
   const rec = state.sessions[date]; const n = rec ? normalize(rec) : null;
   let bases;
   if (n && n.kind === 'strength' && n.day === kind && n.plannedBase) bases = n.plannedBase.filter(k => EX[k]);
@@ -2359,6 +2360,24 @@ function plannedFor(date, kind, m, all) { // all: every slot of the day, also on
   const logged = k => !!(m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
   let n0 = 0; // a swapped-in exercise never pushes a planned lift out of an express session
   return slots.filter(p => (p.split ? true : n0++ < EXPRESS_LIFTS) || logged(p.key));
+}
+// Version 33: once a live lift starts, its exercise list is stored in the draft (`live`: the day, the slots in order,
+// and the exercise on screen by key). Every change edits that stored list or the draft's own swaps, split and park on
+// top of it, so nothing is rebuilt from the program day, the settings' default swaps or the coach's picks while the
+// workout is in progress. The live screen, the lift log and the save all read it, so Finish saves the list shown.
+const liveListOf = m => (m && m.wlist && Array.isArray(m.wlist.list) && DAYS[m.wlist.kind] ? m.wlist : null); // version 33: wlist, the live workout's own list (d.live is the saved minutes)
+function livePlanned(date, kind, m) {
+  const lv = liveListOf(m); if (!lv || lv.kind !== kind) return null;
+  const slots = settleSwaps(lv.list.filter(x => x && EX[x.base]).map(x => {
+    let key = m.swaps && m.swaps[x.base] != null ? m.swaps[x.base] : x.key;
+    if (!EX[key]) key = x.base;
+    return Object.assign({ base: x.base, key }, x.addon ? { addon: true } : null);
+  }));
+  // a swap made after sets were logged: the new exercise sits right after the one it replaced
+  (Array.isArray(m.split) ? m.split : []).forEach(x => { if (!x || !EX[x.key] || slots.some(p => p.base === x.key || p.key === x.key)) return; const at = slots.findIndex(p => p.base === x.after || p.key === x.after); const key = m.swaps && m.swaps[x.key] != null && EX[m.swaps[x.key]] && !slots.some(p => p.key === m.swaps[x.key]) ? m.swaps[x.key] : x.key; slots.splice(at < 0 ? slots.length : at + 1, 0, { base: x.key, key, after: x.after, split: true }); });
+  // sets logged for an exercise the list does not hold (typed in the lift log meanwhile) are never left out
+  Object.keys(m.ex || {}).forEach(k => { if (EX[k] && m.ex[k].reps.some(r => r !== '' && r != null) && !slots.some(p => p.key === k)) slots.push({ base: k, key: k, after: '', split: true }); });
+  return slots;
 }
 function setCount(key, m, date) {
   if (m.cut && isNum(m.cut[key]) && m.cut[key] > 0) return Math.min(MAX_SETS, Math.max(m.cut[key], m.extra[key] || 0)); // version 26: swapped out after these sets
@@ -2471,6 +2490,7 @@ function adoptAccount() {
       const cur = mine[date];
       if (cur && cur.blind) { fillDraft(cur, d); return; }        // typed before the log loaded: keep that, add the rest
       if (cur && (cur.updatedAt || 0) >= (d.updatedAt || 0)) return;
+      if (cur && liveListOf(cur) && !liveListOf(d)) return; // version 33: a live lift on this phone keeps its own list
       mine[date] = Object.assign(emptyDraft(), d, { recovered: true });
     });
   });
@@ -2502,10 +2522,10 @@ async function removeRecord(date) {
   settle();
 }
 async function saveSettings(patch) {
-  if (!state.ready) { toast('Still loading your log. Try again in a moment.'); return; }
+  if (!state.ready) { toast('Still loading your log. Try again in a moment.'); return false; }
   const pid = me(), path = PATH.settings(pid), next = Object.assign({}, state.data[pid].settings, patch);
   applyDoc(path, next); render();
-  try { await put(path, next); } catch (e) { toast('Could not save settings'); }
+  try { await put(path, next); return true; } catch (e) { toast('Could not save settings'); return false; } // version 33: callers can tell (a "from now on" swap went no further before)
 }
 
 /* ---- 20-activities.js ---- */
@@ -6441,19 +6461,25 @@ function tabbarChrome() {
 // Tapping a tab: the tab you are on scrolls back to the top; Train comes back to Log, Program or History, whichever it was on.
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('#tabs a[data-tab]'); if (!a) return;
-  const tab = a.dataset.tab, top = topTab(state.tab);
+  const tab = a.dataset.tab, top = topTab(state.tab), nav = $('#tabs');
+  if (nav && nav.classList.contains('mini')) { // version 33: a tap opens the shrunk bar; a tab you can see still switches on this first tap
+    nav.classList.remove('mini'); barHush();
+    if (tab === top) { e.preventDefault(); return; } // beside the live pill only this tab shows, so the tap just opens the bar
+  }
   if (motionOf() === 'full') { a.classList.remove('bounce'); void a.offsetWidth; a.classList.add('bounce'); } // one small bounce (Full only)
   if (tab === top) { e.preventDefault(); if (state.tab !== tab && tab === 'train') { location.hash = 'train'; return; } window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); return; }
   if (tab === 'train' && state.lastTrain && state.lastTrain !== 'train') { e.preventDefault(); location.hash = state.lastTrain; }
 });
-// scrolling down shrinks the bar to its icons; scrolling up, or stopping, brings the labels back
-let barY = 0, barT = 0;
+// Version 33, like iOS: scrolling down shrinks the bar to its icons (and the live workout pill with it) and it stays
+// small when the scrolling stops. Only a scroll up, the top of the page, or a tap on the bar brings it back.
+let barY = 0, barQuiet = 0;
+const barHush = () => { barQuiet = Date.now() + 450; }; // the app's own scrolls (a tab's saved place, the newest chat message) never shrink it
 window.addEventListener('scroll', () => {
-  const nav = $('#tabs'), y = window.scrollY; if (!nav) return;
+  const nav = $('#tabs'); if (!nav) return;
+  const y = Math.min(window.scrollY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)); // the bounce past the end is not a scroll up
   if (reducedMotion() || tabPos() === 'top') { nav.classList.remove('mini'); barY = y; return; }
-  // full size again on any scroll up, at the top of the page, and soon after scrolling stops
-  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4) nav.classList.add('mini');
-  barY = y; clearTimeout(barT); barT = setTimeout(() => nav.classList.remove('mini'), 320);
+  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4 && Date.now() > barQuiet) nav.classList.add('mini');
+  barY = y;
 }, { passive: true });
 // each tab keeps its own place on the page
 const tabScroll = {};
@@ -6732,6 +6758,7 @@ function wmTopHTML(laps, cur, frac) {
 const wmFlag = (cls, checkered) => '<svg class="wm-flag ' + cls + '" viewBox="0 0 120 100" aria-hidden="true"><defs><pattern id="wmChk" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#15181C"/><rect x="10" y="10" width="10" height="10" fill="#15181C"/></pattern></defs>' +
   '<line x1="14" y1="6" x2="14" y2="96" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="wm-wave"><path d="M16 10 C40 0 60 22 84 12 S112 8 112 14 V60 C100 52 84 66 60 56 S34 50 16 58 Z" fill="' + (checkered ? 'url(#wmChk)' : '#1E9E5A') + '" stroke="currentColor" stroke-width="2"/></g></svg>';
 function wmDraw() {
+  if (wm && wm.plan.kind === 'lift' && wm.view !== 'start') wmSeat(); // version 33: the same exercise, whatever changed
   if (!wm) return;
   wmEl.dataset.view = wm.view; wmEl.dataset.kind = wm.plan.kind;
   // every exercise or stage screen keeps its own place; the start, quit and finish screens have none
@@ -6801,12 +6828,23 @@ function wmLiftInit(resume) {
   if (!resume) { if (DAYS[p.day]) d.kindSel = p.day; /* the day is this lift, whatever else is saved on it meanwhile (a run from the other phone) */ if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title, live: true }; d.recovered = false;
     const k0 = kindFor(wm.date, d); if (DAYS[k0]) { const sl0 = plannedFor(wm.date, k0, d), ad = d.checkin === 'short' ? null : coachAddon(wm.pid, sl0); if (ad) { d.addon = ad.key; d.addonWhy = ad.why; } d.order = coachOrder(wm.pid, plannedFor(wm.date, k0, d), Number(tzHour.format(new Date())) % 24); } persistDrafts(); }
   else { wm.ms = (d.wm && d.wm.ms) || 0; if (d.wm && d.wm.live && d.wm.at) wm.ms += clamp(Date.now() - d.wm.at, 0, 3 * 3600000); // still running while away
-    const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip }; if (!r0.chip) wm.resumeRest = true; } }
-  const slots = wmSlots(), firstOpen = slots.findIndex(s => wmSets(s).next >= 0), touched = d.tm.minutes !== '' || wmLiftAny();
-  wm.i = touched ? (firstOpen < 0 ? slots.length - 1 : firstOpen) : -1; // a fresh session opens on the warm-up
+    const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, toKey: r0.toKey || null, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip }; if (!r0.chip) wm.resumeRest = true; } }
+  liveFreeze(wm.date);
+  const slots = wmSlots(), firstOpen = slots.findIndex(s => wmSets(s).next >= 0), touched = d.tm.minutes !== '' || wmLiftAny(), lv = liveListOf(d), back = lv && lv.cur ? slots.findIndex(s => s.key === lv.cur) : -1;
+  wm.i = back >= 0 ? back : touched ? (firstOpen < 0 ? slots.length - 1 : firstOpen) : -1; // a fresh session opens on the warm-up; a reload comes back to the same exercise
+  wm.iSeen = wm.i; wm.seen = slots.map(x => x.key);
   wm.warm = d.tm.minutes !== '' ? Number(d.tm.minutes) || 0 : DAYS[wmKind()].full ? 5 : TREAD_MIN[phaseOf(wm.date)];
   wmLoadEx();
 }
+// Version 33: the list is stored once, when the lift starts (or on the first resume of a lift started before this version)
+function liveFreeze(date) {
+  const d = state.drafts[date]; if (!d || !d.wm || liveListOf(d)) return;
+  const kind = kindFor(date, d); if (!DAYS[kind]) return;
+  const slots = liveOrder(plannedFor(date, kind, d));
+  d.wlist = { kind, list: slots.map(p => Object.assign({ base: p.base, key: p.key }, p.addon ? { addon: true } : null)), cur: null };
+  d.recovered = false; persistDrafts();
+}
+const setsLoggedIn = (m, k) => !!(m && m.ex && m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
 const wmM = () => state.drafts[wm.date] || model(wm.date);
 const wmKind = () => kindFor(wm.date, wmM());
 const wmSlots = () => { const k = wmKind(); return DAYS[k] ? liveOrder(plannedFor(wm.date, k, wmM())) : []; };
@@ -6817,7 +6855,36 @@ function wmSets(p) { // the sets of one slot: how many, which are logged, which 
 }
 const wmLiftAny = () => { const m = wmM(); return m.tm.minutes !== '' && Number(m.tm.minutes) > 0 || Object.keys(m.ex).some(k => m.ex[k].reps.some(r => r !== '' && r != null)); };
 function wmLiftFrac() { const s = wmSlots(); let done = 0, all = 0; s.forEach(p => { const x = wmSets(p); done += x.done; all += x.n; }); return all ? done / all : 0; }
+// Version 33: the position is the exercise on screen, by key, never an index into a list that may have changed.
+// A tap that moves (Next, Back, a set's rest, Taken) changes wm.i: that becomes the exercise. Anything else that
+// changes the list keeps the same exercise; when that exercise left the list, the next one not yet started.
+function wmSeat() {
+  if (!wm || wm.plan.kind !== 'lift') return;
+  const s = wmSlots(), keys = s.map(p => p.key), d = state.drafts[wm.date], lv = liveListOf(d);
+  let cur = lv ? lv.cur : wm.cur;
+  if (wm.i !== wm.iSeen) cur = wm.i >= 0 && s[wm.i] ? s[wm.i].key : null; // moved by a tap
+  else if (wm.i >= 0 && cur) {
+    let i = keys.indexOf(cur);
+    if (i < 0 && wm.curBase) i = s.findIndex(p => p.base === wm.curBase); // the same slot, swapped: the new exercise
+    if (i < 0) i = wmNextOpen(s, cur);
+    wm.i = i; cur = s[i] ? s[i].key : null;
+  } else if (wm.i >= 0 && s[wm.i]) cur = s[wm.i].key;
+  if (wm.i >= s.length) { wm.i = s.length - 1; cur = s[wm.i] ? s[wm.i].key : null; }
+  if (wm.i < 0) cur = null;
+  wm.iSeen = wm.i; wm.seen = keys; wm.cur = cur; wm.curBase = wm.i >= 0 && s[wm.i] ? s[wm.i].base : null;
+  if (wm.rest && wm.rest.toKey) { let t = keys.indexOf(wm.rest.toKey); if (t < 0) { t = wmNextOpen(s, wm.rest.toKey); wm.rest.toKey = s[t] ? s[t].key : null; } wm.rest.to = t; }
+  if (lv && lv.cur !== cur) { lv.cur = cur; persistDrafts(); }
+}
+// the exercise that takes the place of one taken out of the list: the next one after it not yet started
+function wmNextOpen(s, gone) {
+  const old = wm.seen || [], at = old.indexOf(gone), later = at < 0 ? [] : old.slice(at + 1);
+  let i = s.findIndex(p => later.includes(p.key) && wmSets(p).done === 0); if (i < 0) i = s.findIndex(p => wmSets(p).done === 0);
+  if (i < 0) i = s.findIndex(p => wmSets(p).next >= 0); return i < 0 ? s.length - 1 : i;
+}
+// go to an exercise on purpose (a swap of the one on screen, a parked machine now open)
+function wmGoKey(key) { const i = wmSlots().findIndex(p => p.key === key); if (i < 0) return false; wm.i = i; wm.iSeen = -2; return true; }
 function wmLoadEx() { // the steppers start from the suggestion and from last time
+  wmSeat();
   const all = wmSlots(); if (wm.i >= all.length) wm.i = all.length - 1; // a lift past the first three leaves a short session when its only set is removed
   const p = all[wm.i]; wm.edit = null; wm.swap = false; if (!p) return;
   const ex = EX[p.key], sg = suggest(p.key, wm.date), s = wmSets(p), i = s.next < 0 ? s.n - 1 : s.next, sp = specFor(p.key, wm.date);
@@ -6914,7 +6981,7 @@ function wmRestTick() {
 function wmRestEnd(timeUp) {
   if (!wm || !wm.rest) return;
   const r = wm.rest; wm.rest = null; wm.restDone = timeUp ? r.end : null; wm.justSet = null; wm.restOf = null; restStore();
-  if (wm.view === 'rest') { wm.i = r.to; wm.view = 'main'; wmLoadEx(); }
+  if (wm.view === 'rest') { if (!(r.toKey && wmGoKey(r.toKey))) wm.i = r.to; wm.view = 'main'; wmLoadEx(); }
   if (!wm.mini) wmDraw(); else wmPillDraw();
 }
 ACT['wm-restadd'] = () => { restNudge(15); wmRestTick(); };
@@ -8440,10 +8507,10 @@ function restMarks(r) {
   if (left <= 0 && !r.over) { r.over = true; if (!r.skipped) buzz('0'); return true; }
   return false;
 }
-const restStore = () => { if (!wm || wm.plan.kind !== 'lift') return; const d = state.drafts[wm.date]; if (!d || !d.wm) return; d.wm.rest = wm.rest ? { end: wm.rest.end, total: wm.rest.total, key: wm.rest.key, to: wm.rest.to, chip: !!wm.rest.chip } : null; d.wm.ms = wmElapsed(); d.wm.at = Date.now(); d.wm.live = true; persistDrafts(); };
+const restStore = () => { if (!wm || wm.plan.kind !== 'lift') return; const d = state.drafts[wm.date]; if (!d || !d.wm) return; d.wm.rest = wm.rest ? { end: wm.rest.end, total: wm.rest.total, key: wm.rest.key, to: wm.rest.to, toKey: wm.rest.toKey || null, chip: !!wm.rest.chip } : null; d.wm.ms = wmElapsed(); d.wm.at = Date.now(); d.wm.live = true; persistDrafts(); };
 function restBegin(key, to, chip) {
   const sec = restLen(key, wm.pid);
-  wm.rest = { end: Date.now() + sec * 1000, total: sec, key, to, over: false, at10: false, chip: !!chip };
+  const nx = wmSlots()[to]; wm.rest = { end: Date.now() + sec * 1000, total: sec, key, to, toKey: nx ? nx.key : null, over: false, at10: false, chip: !!chip }; // version 33: what comes next, by key
   wm.restDone = null; restStore();
 }
 // -15 / +15: the length used is kept with the session (rest), so the coach can see a habit forming
@@ -8501,7 +8568,7 @@ function wmPillDraw() {
   if (!wmPillEl) return;
   if (!wm || !wm.mini) { wmPillEl.hidden = true; return; }
   let t = wm.plan.title || 'Workout', sub = wmTime(wmElapsed());
-  if (wm.plan.kind === 'lift') { const p = wmSlots()[wm.i]; if (p) { const s = wmSets(p); t = EX[p.key].name; sub = s.next < 0 ? 'All sets logged' : 'Set ' + (s.next + 1) + ' of ' + s.n; } else if (wm.i < 0) t = 'Warm-up'; }
+  if (wm.plan.kind === 'lift') { wmSeat(); const p = wmSlots()[wm.i]; if (p) { const s = wmSets(p); t = EX[p.key].name; sub = s.next < 0 ? 'All sets logged' : 'Set ' + (s.next + 1) + ' of ' + s.n; } else if (wm.i < 0) t = 'Warm-up'; }
   const r = wm.rest; if (r && !r.over) sub += ' · rest ' + wmTime(r.end - Date.now() + 999); else if (wm.restDone) sub += ' · rest done';
   wmPillEl.hidden = false; wmPillEl.innerHTML = '<span class="wp-dot" aria-hidden="true"></span><span class="wp-t"><b>' + esc(t) + '</b><span class="num">' + esc(sub) + '</span></span><span class="wp-up" aria-hidden="true">⌃</span>';
   wmPillEl.setAttribute('aria-label', 'Live workout: ' + t + ', ' + sub + '. Tap to go back to full screen');
@@ -8533,7 +8600,7 @@ const takenNote = key => { const d = draft(wm.date); d.taken = (d.taken || []).c
 ACT['wm-taken'] = el => { const k = el.dataset.k, slots = wmSlots(), i = slots.findIndex(x => x.key === k); if (i < 0) return; if (wm.view === 'rest') { wm.rest.chip = true; wm.view = 'main'; } wm.i = i; wmLoadEx(); wm.takenOpen = true; wmDraw(); };
 ACT['wm-takenx'] = () => { wm.takenOpen = false; wmDraw(); };
 ACT['wm-takeswap'] = el => { const p = wmSlots()[wm.i]; if (!p) return; takenNote(p.key); const d = draft(wm.date); d.swaps[el.dataset.base] = el.dataset.to; d.eqs = Object.assign({}, d.eqs, { [el.dataset.to]: eqOf(el.dataset.to) }); persistDrafts(); wm.takenOpen = false; wmLoadEx(); wmDraw(); };
-ACT['wm-comeback'] = el => { const k = el.dataset.k; takenNote(k); const d = draft(wm.date); d.park = (d.park || []).filter(x => x !== k).concat([k]); persistDrafts(); wm.takenOpen = false; wmLoadEx(); wmDraw(); };
+ACT['wm-comeback'] = el => { const k = el.dataset.k; takenNote(k); const d = draft(wm.date); d.park = (d.park || []).filter(x => x !== k).concat([k]); persistDrafts(); wm.takenOpen = false; if (wm.cur === k) { const nx = wmSlots().find(x => x.key !== k && wmSets(x).next >= 0); if (nx) wmGoKey(nx.key); } wmLoadEx(); wmDraw(); }; // version 33: on to the next exercise, by key
 // a parked machine waiting while the next exercise is about to start
 function parkedWaiting() { const d = state.drafts[wm.date], park = (d && d.park) || []; return wmSlots().find(p => park.includes(p.key) && wmSets(p).next >= 0 && p !== wmSlots()[wm.i]) || null; }
 const parkAskHTML = p => '<div class="banner accent" id="wmParkAsk"><span><b>' + esc(EX[p.key].name) + ' open now?</b></span><div class="row"><button type="button" class="small" data-a="wm-parknow" data-k="' + p.key + '">Do it now</button><button type="button" class="small" data-a="wm-parkstill" data-k="' + p.key + '">Still taken</button></div></div>';
@@ -8543,7 +8610,7 @@ ACT['wm-parkskip'] = el => { const k = el.dataset.k, d = draft(wm.date); d.park 
 // the live order: the coach's order chosen when the session started (busy machines first, weak spots early), then
 // whatever was parked with "Come back to it" moves after everything else
 function liveOrder(slots) {
-  const d = state.drafts[wm.date], order = (d && d.order) || [], park = (d && d.park) || [];
+  const d = state.drafts[wm.date], lv = liveListOf(d), order = lv ? lv.list.map(x => x.base) : (d && d.order) || [], park = (d && d.park) || []; // version 33: a live lift keeps its stored order
   const at = p => { const i = order.indexOf(p.after || p.base); return (i < 0 ? 99 : i) + (p.after ? 0.5 : 0); }; // version 26: a swapped-in exercise follows the one it replaced
   return slots.map((p, i) => ({ p, i })).sort((a, b) => (a.p.addon ? 1 : 0) - (b.p.addon ? 1 : 0) || (park.includes(a.p.key) ? 1 : 0) - (park.includes(b.p.key) ? 1 : 0) || at(a.p) - at(b.p) || a.i - b.i).map(x => x.p); /* the coach's extra exercise always comes last */
 }
@@ -10145,7 +10212,7 @@ ACT['chat-apply'] = async el => {
 /* --- the chat sheet --- */
 function chatScroll() {
   if (chatSheetOpen()) { const l = $('#ov #chatList'); if (l) l.scrollTop = l.scrollHeight; return; }
-  if (state.tab === 'coach' && $('#coachChat')) window.scrollTo(0, document.documentElement.scrollHeight);
+  if (state.tab === 'coach' && $('#coachChat')) { barHush(); window.scrollTo(0, document.documentElement.scrollHeight); }
 }
 OV.chat = { // the chat as a sheet: opened over live mode, so the workout stays where it is
   html: o => {
@@ -11326,7 +11393,7 @@ function fxCompete(pid) {
 // Everything lives in the day's draft (the same one the live save reads), and every change bumps the draft's
 // updatedAt, so an older copy of the draft (the account's mirror, another tab) never wins over it.
 const SWAP_UNDO_MS = 10000;
-const swapSnap = d => { const o = {}; ['swaps', 'split', 'cut', 'eqs', 'taken', 'park'].forEach(k => { o[k] = d[k] === undefined ? undefined : JSON.parse(JSON.stringify(d[k])); }); return o; };
+const swapSnap = d => { const o = {}; ['swaps', 'split', 'cut', 'eqs', 'taken', 'park', 'wlist'].forEach(k => { o[k] = d[k] === undefined ? undefined : JSON.parse(JSON.stringify(d[k])); }); return o; };
 function swapCut(m, key) { const e = m.ex[key]; if (!e) return 0; let last = -1; e.reps.forEach((r, i) => { if (r !== '' && r != null) last = i; }); return last + 1; }
 // The day's slot for an exercise: by its key, else by its base.
 function swapSlot(date, ex) { const m = model(date), kind = kindFor(date, m); if (!DAYS[kind]) return null; const s = plannedFor(date, kind, m, true); return s.find(x => x.key === ex) || s.find(x => x.base === ex) || null; }
@@ -11336,7 +11403,7 @@ function daySwap(date, base, to) {
   const m0 = model(date), kind = kindFor(date, m0); if (!DAYS[kind]) return null;
   const slots = plannedFor(date, kind, m0, true), p = slots.find(x => x.base === base); if (!p || p.key === to) return null;
   if (slots.some(x => x !== p && x.key === to)) return null; // already in today's workout
-  const d = draft(date), snap = swapSnap(d), done = swapCut(d, p.key);
+  const d = draft(date), snap = swapSnap(d), done = swapCut(d, p.key); daySwap.from = p.key; // version 33: the live screen follows only a swap of the exercise on it
   if (done > 0) {
     d.cut = Object.assign({}, d.cut, { [p.key]: done });
     d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== to).concat([{ after: p.after || p.base, key: to, from: p.key }]);
@@ -11346,13 +11413,17 @@ function daySwap(date, base, to) {
   return snap;
 }
 // The live screen follows a swap at once: the new exercise is on screen, from its first set.
+// Version 33: only when the exercise swapped out is the one on screen (or the one coming after this rest); any other
+// swap leaves the screen on the same exercise and set.
 function liveFollow(to) {
   if (!wm || wm.plan.kind !== 'lift') return;
-  const i = wmSlots().findIndex(p => p.key === to); if (i >= 0) wm.i = i;
+  const from = daySwap.from || null; daySwap.from = null;
+  const onIt = wm.i >= 0 && (!from || wm.cur === from), restOn = wm.rest && from && wm.rest.toKey === from;
+  if (onIt && !(wm.view === 'rest' && wm.rest && wm.rest.toKey !== from)) wmGoKey(to);
   wm.takenOpen = false; wm.nfOpen = false; wm.swap = false; wm.edit = null; wm.err = '';
-  if (wm.view === 'rest' && wm.rest) wm.rest.to = wm.i; else if (wm.view !== 'finish') wm.view = 'main';
-  if (wm.rest) { wm.rest.to = wm.i; restStore(); }
-  wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw();
+  if (!(wm.view === 'rest' && wm.rest) && wm.view !== 'finish') wm.view = 'main';
+  if (wm.rest && (restOn || (onIt && wm.view !== 'rest'))) { wm.rest.toKey = to; }
+  wmLoadEx(); if (wm.rest) restStore(); if (wm.mini) wmPillDraw(); else wmDraw();
 }
 const liveOn = (pid, date) => !!(wm && wm.plan.kind === 'lift' && wm.pid === pid && wm.date === date);
 function swapUndoOffer(date, snap, to, extra) {
@@ -11380,7 +11451,7 @@ ACT['swap-undo'] = async () => {
 // the live buttons
 ACT['wm-takeswap'] = el => { const p = wmSlots()[wm.i]; if (!p) return; const d = draft(wm.date), before = swapSnap(d); takenNote(p.key); if (!liveSwap(el.dataset.base, el.dataset.to)) { wm.takenOpen = false; wmLoadEx(); wmDraw(); return; } if (state.swapUndo && state.swapUndo.snap) state.swapUndo.snap.taken = before.taken; };
 ACT['wm-nfswap'] = el => { if (!liveSwap(el.dataset.base, el.dataset.to)) { wm.nfOpen = false; wmLoadEx(); wmDraw(); } };
-ACT['wm-swapto'] = el => { const p = wmSlots()[wm.i]; if (p && el.dataset.to === p.base && p.key !== p.base && !swapCut(wmM(), p.key)) { const d = draft(wm.date), snap = swapSnap(d); delete d.swaps[p.base]; d.recovered = false; persistDrafts(); const i0 = wm.i; liveFollow(p.base); swapUndoOffer(wm.date, snap, p.base, { i: i0 }); return; } if (!liveSwap(el.dataset.base, el.dataset.to)) { wm.swap = false; wmDraw(); } };
+ACT['wm-swapto'] = el => { const p = wmSlots()[wm.i]; if (p && el.dataset.to === p.base && p.key !== p.base && !swapCut(wmM(), p.key)) { const d = draft(wm.date), snap = swapSnap(d); daySwap.from = p.key; if (liveListOf(d)) d.swaps[p.base] = p.base; else delete d.swaps[p.base]; d.recovered = false; persistDrafts(); const i0 = wm.i; liveFollow(p.base); swapUndoOffer(wm.date, snap, p.base, { i: i0 }); return; } if (!liveSwap(el.dataset.base, el.dataset.to)) { wm.swap = false; wmDraw(); } };
 // Apply in the coach chat: a swap for today reaches the workout in progress (or the day's lift log) at once
 const _chatApply = ACT['chat-apply'];
 ACT['chat-apply'] = async el => {
@@ -11391,7 +11462,7 @@ ACT['chat-apply'] = async el => {
   const prevSettings = JSON.parse(JSON.stringify(state.settings.swaps || {}));
   if (c.when === 'always') { if (!(await saveSettings({ swaps: Object.assign({}, state.settings.swaps, { [c.from]: c.to }) }))) return; }
   else if (!p) { toast(EX[c.from].name + ' is not in today\'s workout.'); return; }
-  let snap = null; if (p && (live || c.when !== 'always' || state.drafts[date])) snap = daySwap(date, p.base, c.to);
+  let snap = null; if (p && (live || c.when !== 'always' || state.drafts[date]) && !(c.when === 'always' && setsLogged(model(date), p.key))) snap = daySwap(date, p.base, c.to); // version 33: a started exercise stays as logged
   const cards = cur.cards.map((x, i) => (i === ci ? Object.assign({}, x, { applied: true, appliedAt: new Date().toISOString(), appliedBy: me() }) : x));
   if (!(await write(path, Object.assign({}, cur, { cards })))) return;
   const i0 = live ? wm.i : null; if (live && snap) liveFollow(c.to);
@@ -11981,7 +12052,7 @@ const autoHash = s => { let x = 5381; s = String(s); for (let i = 0; i < s.lengt
 const autoSig = v => autoHash(canon(v));
 const autoSt = cards => cards.auto || (cards.auto = { lines: [], held: [], over: false });
 const autoWhy = l => (l.t === 'del' ? 'it deletes something' : l.date < addDays(todayIso(), -1) ? 'it changes a day more than one day back' : '');
-const autoText = l => (l.t === 'rebuild' ? 'Today\'s workout: ' + rebuildTitle(l) : l.t === 'swap' ? EX[l.to].name + ' instead of ' + EX[l.from].name + ', today' : l.t === 'plan' && l.workout ? 'Workout on ' + shortD(l.date) + ': ' + l.workout.map(x => EX[x.key].name).join(', ') : (l.date !== todayIso() ? l.date + ': ' : '') + logLineText(l)) + (logNumText(l) ? ' (' + logNumText(l) + ')' : '') + (l.src === 'Estimate' ? ' est.' : '');
+const autoText = l => (l.t === 'rebuild' ? 'Today\'s workout: ' + rebuildTitle(l) : l.t === 'swap' ? EX[l.to].name + ' instead of ' + EX[l.from].name + (l.always ? ', from now on' : ', today') : l.t === 'plan' && l.workout ? 'Workout on ' + shortD(l.date) + ': ' + l.workout.map(x => EX[x.key].name).join(', ') : (l.date !== todayIso() ? l.date + ': ' : '') + logLineText(l)) + (logNumText(l) ? ' (' + logNumText(l) + ')' : '') + (l.src === 'Estimate' ? ' est.' : '');
 
 // The tools hand lines here. They are saved later, as part of the send; this only sorts them.
 function autoPush(cards, lines) {
@@ -12031,9 +12102,19 @@ chatTools = function (who, cards) {
     if (t.name === 'propose_workout') return { name: 'plan_workout', description: 'Set a workout as their plan for a day (today or later): exercises with sets, reps and weight in lb (weight null for bodyweight). Saved as part of their message, with Undo on the Done card.', inputSchema: t.inputSchema,
       execute: i => { mine(); const d = vDate(i.date); if (!d || d < todayIso()) throw new Error('Use today or a later date.'); const w = (Array.isArray(i.exercises) ? i.exercises : []).slice(0, 10).map(x => ({ key: exKey(x.exercise), sets: clamp(Math.round(Number(x.sets) || 3), 1, 6), reps: clamp(Math.round(Number(x.reps) || 10), 1, 30), w: isNum(Number(x.weight)) && x.weight != null ? Math.max(0, Number(x.weight)) : null })).filter(x => x.key);
         if (!w.length) throw new Error('Name the exercises from the list.'); return autoPush(cards, [{ t: 'plan', plan: 'lift', workout: w, title: String(i.title || '').slice(0, 40), date: d }]); } };
-    if (t.name === 'propose_swap') return { name: 'swap_exercise', description: 'Swap a planned exercise for another that works the same muscles. when: today (done at once, in a workout in progress too, with Undo), or always (every future workout: a setting, so a card asks them to Apply).', inputSchema: t.inputSchema,
+    if (t.name === 'propose_swap') return { name: 'swap_exercise', description: 'Swap a planned exercise for another that works the same muscles, at once, with Undo. when: today (today\'s workout, a workout in progress too), or always (they never want it: it leaves today\'s workout if not started yet, nothing else in it changes, and every future workout uses the other one). to is optional with always (the best match is picked).', inputSchema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' }, when: { type: 'string', enum: ['today', 'always'] } }, required: ['from'] },
       execute: async i => {
-        mine(); if (i.when === 'always') return t.execute(i); // a setting: the card with Apply, as before
+        mine();
+        if (i.when === 'always') { // Version 33: "never use this": done at once, today (if not started) and from now on
+          const a = exKey(i.from); if (!a) throw new Error('Name the exercise from the list.');
+          const t0 = todayIso(), m0 = model(t0), k0 = kindFor(t0, m0), slots = DAYS[k0] ? plannedFor(t0, k0, m0, true) : [], s0 = slots.find(x => x.key === a) || slots.find(x => x.base === a) || null;
+          let b = i.to ? exKey(i.to) : null;
+          if (i.to && !b) throw new Error('Name the other exercise from the list.');
+          if (!b) b = (s0 ? coachSwaps(who, slots, s0).map(o => o.key) : []).concat(alts(a)).find(k => k !== a && EX[k] && !coachOut(who, k) && !slots.some(x => x.key === k)) || null;
+          if (!b || a === b) throw new Error('No other exercise works the same muscles as ' + EX[a].name + '. Name one.');
+          const ok = alts(a).includes(b) || (MOVE_MUS[MOVE_OF[a]] || [])[0] === (MOVE_MUS[MOVE_OF[b]] || [])[0]; if (!ok) throw new Error(EX[b].name + ' does not work the same muscles as ' + EX[a].name + '.');
+          return autoPush(cards, [{ t: 'swap', always: true, from: a, to: b, base: s0 ? s0.base : null, date: t0 }]);
+        }
         const a = exKey(i.from), b = exKey(i.to); if (!a || !b || a === b) throw new Error('Use two different exercises from the list.');
         const ok = alts(a).includes(b) || (MOVE_MUS[MOVE_OF[a]] || [])[0] === (MOVE_MUS[MOVE_OF[b]] || [])[0]; if (!ok) throw new Error(EX[b].name + ' does not work the same muscles as ' + EX[a].name + '.');
         const s = swapSlot(todayIso(), a); if (!s) throw new Error(EX[a].name + ' is not in today\'s workout.');
@@ -12046,7 +12127,16 @@ chatTools = function (who, cards) {
     inputSchema: { type: 'object', properties: { drop: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'What they don\'t want today: body parts (legs, chest, back, shoulders, arms, core) or exercise names. The app rebuilds today from this week\'s sets and moves a body part to a later day.' }, day: { type: 'string', enum: Object.keys(DAYS) }, exercises: { type: 'array', items: { type: 'string' }, maxItems: 10 }, why: { type: 'string' } } },
     execute: i => {
       mine();
-      if (Array.isArray(i.drop) && i.drop.length && !DAYS[i.day] && !(Array.isArray(i.exercises) && i.exercises.length)) { // Version 30: rebuilt from the week, not just cut down
+      if (Array.isArray(i.drop) && i.drop.length && !DAYS[i.day] && !(Array.isArray(i.exercises) && i.exercises.length)) {
+        // Version 33: only exercises named (no body part): they come out of today's list, if not started, and nothing else changes
+        const D = dropParse(i.drop), t0 = todayIso(), m0 = model(t0), k0 = kindFor(t0, m0);
+        if (D.keys.length && !D.mus.length && DAYS[k0]) {
+          const cur = plannedFor(t0, k0, m0, true).map(p => p.key), out = cur.filter(k => D.keys.includes(k) && !setsLogged(m0, k));
+          if (!out.length) throw new Error(D.keys.map(k => EX[k].name).join(', ') + (D.keys.some(k => cur.includes(k)) ? ' already has sets logged; it stays.' : ' is not in today\'s workout.') + ' Today: ' + cur.map(k => EX[k].name).join(', '));
+          const lab = (m0.rebuild && m0.rebuild.label) || (wm && liveOn(who, t0) ? wm.plan.title : '') || DAYS[k0].name;
+          return autoPush(cards, [{ t: 'rebuild', date: t0, day: null, keys: cur.filter(k => !out.includes(k)), title: lab, label: lab, why: 'No ' + listAnd(out.map(k => EX[k].name.toLowerCase())) + ' today.' }]);
+        }
+        // Version 30: rebuilt from the week, not just cut down
         const x = smartToday(me(), todayIso(), i.drop); if (!x) throw new Error('Name a body part (legs, chest, back, shoulders, arms, core) or an exercise from the list.');
         return Object.assign(autoPush(cards, [{ t: 'rebuild', date: todayIso(), day: x.kind, keys: x.keys, title: x.label, label: x.label, why: x.why, move: x.move }]), { why_line: x.why, minutes: { before: x.min0, now: x.min1 } });
       }
@@ -12065,7 +12155,8 @@ chatPrompt = function (who, msgs) {
     .replace(/Then say in a sentence what the card holds and that nothing is saved until they tap Log it\./, 'It is saved as part of their message: say what you logged, with the numbers. If an amount or food is unclear, ask one short question instead of guessing. When find_food has nothing, use an estimate entry and say it is an estimate. Deletes, days more than one day back and more than 10 changes are asked about on a card: tell them to tap Log it.')
     .replace('LOG ENTRIES (for propose_log)', 'LOG ENTRIES (for log_it)');
   return p + '\nYou act for them in this chat: plan_day, plan_workout and swap_exercise (today) are saved at once, like log_it, and every change shows on a Done card with Undo. Only their own log, never ' + P(otherPid(who)).name + '\'s.' +
-    (P(who).plan === 'program' ? '\nTODAY\'S WORKOUT: when they say they don\'t want something today ("not feeling legs", "no legs today"), call change_today right away with a session without it. Never only say it. A workout in progress follows at once.' : '');
+    (P(who).plan === 'program' ? '\nTODAY\'S WORKOUT: when they say they don\'t want something today ("not feeling legs", "no legs today"), call change_today right away with a session without it. Never only say it. A workout in progress follows at once.' +
+      '\nNEVER AGAIN ("never give me this", "I hate this one", "don\'t show it again"): call swap_exercise with when always (to optional). It is done at once: it leaves today\'s workout if not started yet, nothing else in today\'s workout changes, and every future workout uses the other one. Don\'t rebuild today with change_today for it. Each change stacks on today\'s workout as it is now.' : '');
 };
 
 /* --- saving, as part of the send --- */
@@ -12081,9 +12172,10 @@ function liftPersist(pid, date, d) { // the day's lifts saved the way Log it sav
 }
 /* --- Version 29: the coach changes today's workout, and a workout in progress follows at once --- */
 // What the change touches in the day's draft (and the live title), for Undo: put back exactly.
-const REBUILD_F = ['kindSel', 'rebuild', 'order', 'park', 'swaps', 'split', 'cut', 'eqs', 'addon', 'addonWhy', 'ex'];
+const REBUILD_F = ['kindSel', 'rebuild', 'order', 'park', 'swaps', 'split', 'cut', 'eqs', 'addon', 'addonWhy', 'ex', 'wlist']; // version 33: wlist, the stored list and the exercise on screen
 const rebuildSnap = d => { const o = {}; REBUILD_F.forEach(k => { o[k] = d[k] === undefined ? undefined : logClone(d[k]); }); o.wmTitle = d.wm ? d.wm.title : undefined; return o; };
-const rebuildSig = date => { const m = model(date), o = rebuildSnap(m); delete o.ex; return autoSig(o); };
+const rebuildSig = date => { const m = model(date), o = rebuildSnap(m); delete o.ex; if (o.wlist) o.wlist = { kind: o.wlist.kind, list: o.wlist.list }; return autoSig(o); }; // moving on in the workout is not a change
+const swapSig = date => { const o = swapSnap(model(date)); if (o.wlist) o.wlist = { kind: o.wlist.kind, list: o.wlist.list }; return autoSig(o); }; // version 33: the exercise on screen is not part of it
 const rebuildTitle = l => (l.label || (DAYS[l.day] ? DAYS[l.day].name : l.title || 'Workout')) + ' (' + l.keys.map(k => EX[k].name).join(', ') + ')';
 const setsLogged = (m, k) => !!(m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
 // Sets already logged stay; exercises not started are replaced by the new ones. Returns the draft as it was, or null.
@@ -12094,6 +12186,10 @@ function dayRebuild(date, day, keys, workout, meta) {
   const list = (keys && keys.length ? keys : DAYS[kind].phases[phaseOf(date)]).filter((k, i, a) => EX[k] && !keep.includes(k) && a.indexOf(k) === i);
   const d = draft(date), before = rebuildSnap(d);
   d.kindSel = kind; d.rebuild = Object.assign({ kind, keep, keys: list, at: new Date().toISOString(), by: 'coach' }, meta && meta.label ? { label: String(meta.label).slice(0, 60) } : null, meta && meta.why ? { why: String(meta.why).slice(0, 220) } : null); d.order = keep.concat(list); d.park = [];
+  // Version 33: a live lift's stored list becomes exactly this: what has sets, then the new exercises (on top of the
+  // list as the last change left it). A swap made after sets were logged is part of what is kept, so it is not added again.
+  const given = (keys || []).filter((k, i, a) => EX[k] && a.indexOf(k) === i), seq = keep.filter(k => !given.includes(k)).concat(given.filter(k => keep.includes(k) || list.includes(k))); // the order given, with anything logged it left out first
+  if (liveListOf(d)) { d.order = seq.length ? seq : keep.concat(list); d.wlist = { kind, list: d.order.map(k => ({ base: k, key: k })), cur: d.wlist.cur }; d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x && keep.includes(x.key)); keep.concat(list).forEach(k => { if (d.swaps && d.swaps[k] != null && d.swaps[k] !== k) delete d.swaps[k]; }); }
   (workout || []).forEach(x => { if (x.w != null && list.includes(x.key) && !setsLogged(d, x.key)) d.ex[x.key] = { w: String(x.w), reps: [] }; });
   if (d.wm && (DAYS[day] || (meta && meta.label))) d.wm.title = meta && meta.label ? String(meta.label).slice(0, 60) : DAYS[kind].name;
   d.recovered = false; d.updatedAt = Date.now(); persistDrafts();
@@ -12103,12 +12199,11 @@ function dayRebuild(date, day, keys, workout, meta) {
 function liveRebuildFollow(curKey) {
   if (!wm || wm.plan.kind !== 'lift') return;
   const kind = wmKind(), d = state.drafts[wm.date]; if (DAYS[kind]) { wm.plan.day = kind; if (d && d.wm && d.wm.title) wm.plan.title = d.wm.title; }
-  const sl = wmSlots(), m = wmM();
-  if (wm.i >= 0) { let i = curKey && setsLogged(m, curKey) ? sl.findIndex(p => p.key === curKey) : -1; if (i < 0) i = sl.findIndex(p => wmSets(p).next >= 0); wm.i = i < 0 ? Math.max(0, sl.length - 1) : i; }
+  // Version 33: the same exercise and set stay on screen when the exercise is still in the list (by key, not by
+  // index); when it was taken out, the next one not yet started. wmSeat does both.
   wm.takenOpen = false; wm.nfOpen = false; wm.swap = false; wm.edit = null; wm.err = '';
-  if (wm.view === 'rest' && wm.rest) wm.rest.to = wm.i; else if (wm.view !== 'finish' && wm.view !== 'start') wm.view = 'main';
-  if (wm.rest) { wm.rest.to = wm.i; restStore(); }
-  wmLoadEx(); if (wm.mini) { wmPillDraw(); render(); } else wmDraw();
+  if (!(wm.view === 'rest' && wm.rest) && wm.view !== 'finish' && wm.view !== 'start') wm.view = 'main';
+  wmLoadEx(); if (wm.rest) restStore(); if (wm.mini) { wmPillDraw(); render(); } else wmDraw();
 }
 const liveCurKey = () => (wm && wm.plan.kind === 'lift' && wm.i >= 0 ? (wmSlots()[wm.i] || {}).key || null : null);
 // What the coach sees of a workout in progress (open or minimized)
@@ -12150,7 +12245,8 @@ function autoUndoData(pid, lines, snap, beforeModels) {
   });
   (snap.moved || []).forEach(x => items.push({ k: 'doc', what: 'plan', date: x.date, path: x.path, label: dayLong30(x.date) + '\'s plan', before: snap.docs[x.path], after: autoSig(getDoc(x.path)) }));
   (snap.rebuilds || []).forEach(x => items.push({ k: 'rebuild', date: x.date, label: 'today\'s workout', before: x.before, after: rebuildSig(x.date), i: x.i, title: x.title, day: x.day }));
-  (snap.swaps || []).forEach(s => items.push({ k: 'swap', date: s.date, label: EX[s.to].name + ' swap', before: s.before, after: autoSig(swapSnap(model(s.date))), to: s.to, i: s.i }));
+  if (snap.settings) items.push({ k: 'settings', date: todayIso(), label: 'swap setting', before: snap.settings, after: autoSig(state.settings.swaps || {}) }); // version 33: "never use this"
+  (snap.swaps || []).forEach(s => items.push({ k: 'swap', date: s.date, label: EX[s.to].name + ' swap', before: s.before, after: swapSig(s.date), to: s.to, i: s.i }));
   return { items };
 }
 // the card's lines: food by meal ("Logged breakfast: 2 Egg, 1 Toast · 290 cal, 18 g protein"), everything else one each
@@ -12176,7 +12272,7 @@ function autoRows(lines, undo) {
     else if (l.t === 'weigh') { r.text = 'Logged weigh-in: ' + fmtQty(l.lb) + ' lb'; r.edit = 'me'; }
     else if (l.t === 'fedit') { r.text = 'Changed ' + l.name + ' to ' + fmtQty(l.qty) + ' × ' + l.unit + ', ' + MEAL_NAME[l.meal].toLowerCase(); r.edit = 'food'; r.ids = [l.id]; }
     else if (l.t === 'plan') { r.text = 'Planned ' + rel(l.date) + ': ' + (l.workout ? (l.title || 'Workout') + ' (' + l.workout.map(x => EX[x.key].name + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') + ')' : (PLAN_WORD[l.plan] || l.plan) + (l.when ? ', ' + WHEN[l.when] : '')); r.edit = 'plan'; r.day = ''; }
-    else if (l.t === 'swap') { r.text = 'Swapped ' + EX[l.from].name + ' for ' + EX[l.to].name + ', today'; r.edit = 'lift'; }
+    else if (l.t === 'swap') { r.text = 'Swapped ' + EX[l.from].name + ' for ' + EX[l.to].name + (l.always ? ', from now on' + (l.today ? ' (today too)' : '') : ', today'); r.edit = 'lift'; }
     else if (l.t === 'rebuild') { r.text = 'Changed today\'s workout: ' + rebuildTitle(l) + (l.why ? '. ' + l.why : ''); r.edit = 'lift';
       if (l.move) { rows.push(r); rows.push({ day: '', date: l.move.date, text: 'Moved ' + l.move.word + ' to ' + dayLong30(l.move.date) + ': ' + l.move.keys.map(k => EX[k].name).join(', '), edit: 'plan' }); return; } }
     else return;
@@ -12194,7 +12290,7 @@ function autoHeldCards(pid, held) {
   if (logLines.length) out.push({ id: uid(), kind: 'log', pid, lines: logLines, title: logTitle(logLines) });
   held.filter(l => l.t === 'plan' && l.workout).forEach(l => out.push({ id: uid(), kind: 'workout', pid, date: l.date, workout: l.workout, title: (l.title || 'Workout') + ' on ' + shortD(l.date) }));
   held.filter(l => l.t === 'rebuild').forEach(l => out.push({ id: uid(), kind: 'workout', rebuild: true, pid, date: l.date, day: l.day, keys: l.keys, workout: l.workout || l.keys.map(k => ({ key: k, sets: EX[k].sets, reps: EX[k].hi, w: null })), title: 'Today\'s workout: ' + rebuildTitle(l) }));
-  held.filter(l => l.t === 'swap').forEach(l => out.push({ id: uid(), kind: 'swap', pid, from: l.from, to: l.to, when: 'today', date: l.date, title: EX[l.to].name + ' instead of ' + EX[l.from].name + ', today' }));
+  held.filter(l => l.t === 'swap').forEach(l => out.push({ id: uid(), kind: 'swap', pid, from: l.from, to: l.to, when: l.always ? 'always' : 'today', date: l.date, title: EX[l.to].name + ' instead of ' + EX[l.from].name + (l.always ? ', from now on' : ', today') }));
   return out;
 }
 async function autoCommit(pid, cards) {
@@ -12211,6 +12307,12 @@ async function autoCommit(pid, cards) {
     for (const l of W) { if (!ok) break; const p = PATH.plan(pid, l.date); if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); ok = await savePlan(pid, l.date, { plan: 'lift', workout: l.workout, when: null, act: null, with: null, by: 'coach' }); }
     for (const l of S) {
       if (!ok) break; if (!(l.date in snap.drafts)) snap.drafts[l.date] = logClone(state.drafts[l.date] || null);
+      if (l.always) { // Version 33: the setting for every future workout, then today's list only if it is there and not started
+        if (!snap.settings) snap.settings = logClone(state.settings.swaps || {});
+        ok = await saveSettings({ swaps: Object.assign({}, state.settings.swaps, { [l.from]: l.to }) }); if (!ok) break;
+        const p = swapSlot(l.date, l.from); l.today = !!(p && !setsLogged(model(l.date), p.key) && !plannedFor(l.date, kindFor(l.date, model(l.date)), model(l.date), true).some(x => x.key === l.to));
+        if (!l.today) continue; l.base = p.base;
+      }
       const i0 = wm ? wm.i : null, b = daySwap(l.date, l.base, l.to); if (!b) { ok = false; snap.msg = EX[l.from].name + ' is no longer in today\'s workout.'; break; }
       snap.swaps.push({ date: l.date, before: b, to: l.to, i: i0 }); if (liveOn(pid, l.date)) { snap.live = true; liveFollow(l.to); }
     }
@@ -12228,7 +12330,7 @@ async function autoCommit(pid, cards) {
       snap.rebuilds.push({ date: l.date, before: b, i: i0, title: title0, day: day0 }); if (live) { snap.live = true; liveRebuildFollow(cur); }
     }
   } catch (e) { ok = false; }
-  if (!ok) { await logRevert(pid, snap, false); if (snap.live && wm) { const r0 = snap.rebuilds[0]; if (r0) { if (isNum(r0.i)) wm.i = r0.i; if (r0.title) wm.plan.title = r0.title; if (r0.day) wm.plan.day = r0.day; } wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); } render(); return { failed: true, msg: (snap.msg ? snap.msg + ' ' : '') + 'I couldn\'t save that, so nothing changed. Try again in a moment.' }; }
+  if (!ok) { if (snap.settings) await saveSettings({ swaps: snap.settings }); await logRevert(pid, snap, false); if (snap.live && wm) { const r0 = snap.rebuilds[0]; if (r0) { if (isNum(r0.i)) wm.i = r0.i; if (r0.title) wm.plan.title = r0.title; if (r0.day) wm.plan.day = r0.day; } wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); } render(); return { failed: true, msg: (snap.msg ? snap.msg + ' ' : '') + 'I couldn\'t save that, so nothing changed. Try again in a moment.' }; }
   if (snap.live && wm) { wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); }
   const undo = autoUndoData(pid, A.lines, snap, beforeModels), now = new Date().toISOString();
   const card = { id: uid(), kind: 'done', pid, rows: autoRows(A.lines, undo), undo, appliedAt: now, title: 'Done: ' + A.lines.map(autoText).slice(0, 4).join('; ') + (A.lines.length > 4 ? ' and ' + (A.lines.length - 4) + ' more' : '') };
@@ -12266,8 +12368,9 @@ function autoState(pid, it) {
   if (it.k === 'lift') return autoSig(model(it.date).ex[it.key] || null) === it.after ? 'same' : 'changed';
   if (it.k === 'doc') return autoSig(getDoc(it.path)) === it.after ? 'same' : 'changed';
   if (it.k === 'weigh') return P(pid).weighIns[it.date] === it.after ? 'same' : 'changed';
-  if (it.k === 'swap') return autoSig(swapSnap(model(it.date))) === it.after ? 'same' : 'changed';
+  if (it.k === 'swap') return swapSig(it.date) === it.after ? 'same' : 'changed';
   if (it.k === 'rebuild') return rebuildSig(it.date) === it.after ? 'same' : 'changed';
+  if (it.k === 'settings') return autoSig(state.settings.swaps || {}) === it.after ? 'same' : 'changed';
   return 'gone';
 }
 async function autoRevert(pid, items) {
@@ -12306,6 +12409,7 @@ async function autoRevert(pid, items) {
       WI.forEach(it => { const b = it.before; if (b.w === undefined) delete prof.weighIns[date]; else prof.weighIns[date] = b.w; if (b.by === undefined) delete prof.weighBy[date]; else prof.weighBy[date] = b.by; if (date === todayIso() && b.lb !== undefined) prof.body = Object.assign({}, prof.body, { weightLb: b.lb }); });
       prof.updatedAt = now; if (!(await write(PATH.profile(pid), prof))) return false;
     }
+    for (const it of I.filter(x => x.k === 'settings')) { if (!(await saveSettings({ swaps: logClone(it.before) }))) return false; }
     for (const it of I.filter(x => x.k === 'rebuild').reverse()) { // the workout as it was, exactly: the draft's fields and the live screen
       const d = draft(date); REBUILD_F.forEach(k => { if (it.before[k] === undefined) delete d[k]; else d[k] = logClone(it.before[k]); }); if (!d.swaps) d.swaps = {}; if (!d.ex) d.ex = {};
       if (d.wm && it.before.wmTitle !== undefined) d.wm.title = it.before.wmTitle; d.recovered = false; d.updatedAt = Date.now(); persistDrafts();
@@ -13098,16 +13202,16 @@ async function v31Do(pid, l, out) { // one change; adds its Undo items and Done 
   if (l.t === 'xlive') {
     if (!liveOn(pid, l.date)) { out.msg = 'The workout was closed before the reply came back.'; return false; }
     const d = draft(l.date), i0 = wm.i;
-    const added = l.act === 'skip' && Array.isArray(d.split) && d.split.some(x => x.key === l.key && !x.from); // an exercise added today comes back out the way it went in
+    const added = l.act === 'skip' && ((Array.isArray(d.split) && d.split.some(x => x.key === l.key && !x.from)) || !!(liveListOf(d) && d.wlist.list.some(x => x.key === l.key && x.added))); // an exercise added today comes back out the way it went in
     if (l.act === 'skip' && !added) {
       const cur = liveCurKey(), keys = wmSlots().map(p => p.key).filter(k => k !== l.key), lab = (d.rebuild && d.rebuild.label) || wm.plan.title || '', title0 = wm.plan.title, day0 = wm.plan.day;
       const b = dayRebuild(l.date, null, keys, null, { label: lab, why: 'Skipped ' + EX[l.key].name + ' today.' }); if (!b) { out.msg = 'Today is not a lift day.'; return false; }
       out.items.push({ k: 'rebuild', date: l.date, label: 'today\'s workout', before: b, after: rebuildSig(l.date), i: i0, title: title0, day: day0 }); liveRebuildFollow(cur === l.key ? null : cur);
     } else {
       const before = swapSnap(d);
-      if (added) { d.split = d.split.filter(x => x.key !== l.key); if ((wmSlots()[wm.i] || {}).key === l.key) wm.i = Math.max(0, Math.min(wm.i, wmSlots().length - 1)); }
+      if (added) { d.split = d.split.filter(x => x.key !== l.key); if (liveListOf(d)) d.wlist.list = d.wlist.list.filter(x => x.key !== l.key && x.base !== l.key); } // version 33: the screen moves on by key (wmSeat)
       else if (l.act === 'park') { d.park = (d.park || []).filter(x => x !== l.key).concat([l.key]); }
-      else if (l.act === 'add') { if (wmSlots().some(p => p.key === l.key)) { out.rows.push({ text: EX[l.key].name + ' is already in today\'s workout' }); return true; } d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== l.key).concat([{ after: '', key: l.key, from: null }]); d.eqs = Object.assign({}, d.eqs, { [l.key]: eqOf(l.key) }); }
+      else if (l.act === 'add') { if (wmSlots().some(p => p.key === l.key)) { out.rows.push({ text: EX[l.key].name + ' is already in today\'s workout' }); return true; } if (liveListOf(d)) d.wlist.list = d.wlist.list.concat([{ base: l.key, key: l.key, added: true }]); else d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== l.key).concat([{ after: '', key: l.key, from: null }]); d.eqs = Object.assign({}, d.eqs, { [l.key]: eqOf(l.key) }); }
       else if (l.act === 'taken') {
         const p = v31Slot(l.key); if (!p) { out.msg = EX[l.key].name + ' is no longer in today\'s workout.'; return false; }
         const opts = coachSwaps(pid, wmSlots(), p).map(o => o.key), to = l.to && (opts.includes(l.to) || alts(p.key).includes(l.to)) ? l.to : opts[0] || null; // read now, not when it was asked
@@ -13117,9 +13221,9 @@ async function v31Do(pid, l, out) { // one change; adds its Undo items and Done 
         l.text = EX[p.key].name + ' taken: ' + (to ? 'swapped to ' + EX[to].name : 'coming back to it later');
       }
       const dd = draft(l.date); dd.recovered = false; dd.updatedAt = Date.now(); persistDrafts();
-      out.items.push({ k: 'swap', date: l.date, label: l.act === 'add' ? EX[l.key].name : 'today\'s workout', before, after: autoSig(swapSnap(model(l.date))), to: l.key, i: i0 });
+      out.items.push({ k: 'swap', date: l.date, label: l.act === 'add' ? EX[l.key].name : 'today\'s workout', before, after: swapSig(l.date), to: l.key, i: i0 });
       if (l.act === 'taken' && l.text.indexOf('swapped to') > 0) { const to2 = Object.keys(EX).find(k => l.text.endsWith(EX[k].name)); if (to2) liveFollow(to2); }
-      else { if (l.act === 'park' && (wmSlots()[wm.i] || {}).key === l.key) { const s = wmSlots(), nx = s.findIndex(x => x.key !== l.key && wmSets(x).next >= 0); if (nx >= 0) wm.i = nx; } wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); }
+      else { if ((l.act === 'park' || l.act === 'taken') && wm.cur === l.key) { const nx = wmSlots().find(x => x.key !== l.key && wmSets(x).next >= 0); if (nx) wmGoKey(nx.key); } wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); } // version 33: by key
     }
     out.rows.push({ text: l.text, edit: 'lift' }); out.live = true; return true;
   }
@@ -13529,8 +13633,8 @@ function render(focusSel) {
   navAfterRender(); // the week strip goes back to the week it was showing
   if (liftOpen() || (state.ov && (state.ov.type === 'plan' || state.ov.type === 'month'))) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
   if (focusSel) { const el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
-  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
-  if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) el.scrollIntoView({ block: 'start' }); }
+  if (Math.abs(window.scrollY - y) > 2) { barHush(); window.scrollTo(0, y); } // a redraw keeps the place without shrinking the tab bar
+  if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) { barHush(); el.scrollIntoView({ block: 'start' }); } }
   navScrolled(); if (tab === 'coach') coachAfter(); if (typeof motionAfter === 'function') motionAfter(tab);
 }
 
@@ -13757,7 +13861,7 @@ function route() {
   if (changed && state.guide) guideClose(); // a guide belongs to the screen it was opened from
   if (changed && liftOpen()) closeOv(); // the lift sheet belongs to Train
   render();
-  if (changed && !jump) { if (tab === 'coach') chatScroll(); else window.scrollTo(0, tabScroll[tab] || 0); } // version 28: the chat opens at its newest message
+  if (changed && !jump) { barHush(); if (tab === 'coach') chatScroll(); else window.scrollTo(0, tabScroll[tab] || 0); } // version 28: the chat opens at its newest message
   if (changed && drawnTab && motionOf() !== 'off') { main.classList.remove('tabfade'); void main.offsetWidth; main.classList.add('tabfade'); } // a quick cross-fade, nothing slides
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }

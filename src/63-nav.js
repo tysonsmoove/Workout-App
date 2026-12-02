@@ -149,19 +149,25 @@ function tabbarChrome() {
 // Tapping a tab: the tab you are on scrolls back to the top; Train comes back to Log, Program or History, whichever it was on.
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('#tabs a[data-tab]'); if (!a) return;
-  const tab = a.dataset.tab, top = topTab(state.tab);
+  const tab = a.dataset.tab, top = topTab(state.tab), nav = $('#tabs');
+  if (nav && nav.classList.contains('mini')) { // version 33: a tap opens the shrunk bar; a tab you can see still switches on this first tap
+    nav.classList.remove('mini'); barHush();
+    if (tab === top) { e.preventDefault(); return; } // beside the live pill only this tab shows, so the tap just opens the bar
+  }
   if (motionOf() === 'full') { a.classList.remove('bounce'); void a.offsetWidth; a.classList.add('bounce'); } // one small bounce (Full only)
   if (tab === top) { e.preventDefault(); if (state.tab !== tab && tab === 'train') { location.hash = 'train'; return; } window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); return; }
   if (tab === 'train' && state.lastTrain && state.lastTrain !== 'train') { e.preventDefault(); location.hash = state.lastTrain; }
 });
-// scrolling down shrinks the bar to its icons; scrolling up, or stopping, brings the labels back
-let barY = 0, barT = 0;
+// Version 33, like iOS: scrolling down shrinks the bar to its icons (and the live workout pill with it) and it stays
+// small when the scrolling stops. Only a scroll up, the top of the page, or a tap on the bar brings it back.
+let barY = 0, barQuiet = 0;
+const barHush = () => { barQuiet = Date.now() + 450; }; // the app's own scrolls (a tab's saved place, the newest chat message) never shrink it
 window.addEventListener('scroll', () => {
-  const nav = $('#tabs'), y = window.scrollY; if (!nav) return;
+  const nav = $('#tabs'); if (!nav) return;
+  const y = Math.min(window.scrollY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)); // the bounce past the end is not a scroll up
   if (reducedMotion() || tabPos() === 'top') { nav.classList.remove('mini'); barY = y; return; }
-  // full size again on any scroll up, at the top of the page, and soon after scrolling stops
-  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4) nav.classList.add('mini');
-  barY = y; clearTimeout(barT); barT = setTimeout(() => nav.classList.remove('mini'), 320);
+  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4 && Date.now() > barQuiet) nav.classList.add('mini');
+  barY = y;
 }, { passive: true });
 // each tab keeps its own place on the page
 const tabScroll = {};

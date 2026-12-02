@@ -70,8 +70,8 @@ function render(focusSel) {
   navAfterRender(); // the week strip goes back to the week it was showing
   if (liftOpen() || (state.ov && (state.ov.type === 'plan' || state.ov.type === 'month'))) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
   if (focusSel) { const el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
-  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
-  if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) el.scrollIntoView({ block: 'start' }); }
+  if (Math.abs(window.scrollY - y) > 2) { barHush(); window.scrollTo(0, y); } // a redraw keeps the place without shrinking the tab bar
+  if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) { barHush(); el.scrollIntoView({ block: 'start' }); } }
   navScrolled(); if (tab === 'coach') coachAfter(); if (typeof motionAfter === 'function') motionAfter(tab);
 }
 
@@ -298,7 +298,7 @@ function route() {
   if (changed && state.guide) guideClose(); // a guide belongs to the screen it was opened from
   if (changed && liftOpen()) closeOv(); // the lift sheet belongs to Train
   render();
-  if (changed && !jump) { if (tab === 'coach') chatScroll(); else window.scrollTo(0, tabScroll[tab] || 0); } // version 28: the chat opens at its newest message
+  if (changed && !jump) { barHush(); if (tab === 'coach') chatScroll(); else window.scrollTo(0, tabScroll[tab] || 0); } // version 28: the chat opens at its newest message
   if (changed && drawnTab && motionOf() !== 'off') { main.classList.remove('tabfade'); void main.offsetWidth; main.classList.add('tabfade'); } // a quick cross-fade, nothing slides
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }

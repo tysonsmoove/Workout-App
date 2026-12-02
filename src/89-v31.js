@@ -417,16 +417,16 @@ async function v31Do(pid, l, out) { // one change; adds its Undo items and Done 
   if (l.t === 'xlive') {
     if (!liveOn(pid, l.date)) { out.msg = 'The workout was closed before the reply came back.'; return false; }
     const d = draft(l.date), i0 = wm.i;
-    const added = l.act === 'skip' && Array.isArray(d.split) && d.split.some(x => x.key === l.key && !x.from); // an exercise added today comes back out the way it went in
+    const added = l.act === 'skip' && ((Array.isArray(d.split) && d.split.some(x => x.key === l.key && !x.from)) || !!(liveListOf(d) && d.wlist.list.some(x => x.key === l.key && x.added))); // an exercise added today comes back out the way it went in
     if (l.act === 'skip' && !added) {
       const cur = liveCurKey(), keys = wmSlots().map(p => p.key).filter(k => k !== l.key), lab = (d.rebuild && d.rebuild.label) || wm.plan.title || '', title0 = wm.plan.title, day0 = wm.plan.day;
       const b = dayRebuild(l.date, null, keys, null, { label: lab, why: 'Skipped ' + EX[l.key].name + ' today.' }); if (!b) { out.msg = 'Today is not a lift day.'; return false; }
       out.items.push({ k: 'rebuild', date: l.date, label: 'today\'s workout', before: b, after: rebuildSig(l.date), i: i0, title: title0, day: day0 }); liveRebuildFollow(cur === l.key ? null : cur);
     } else {
       const before = swapSnap(d);
-      if (added) { d.split = d.split.filter(x => x.key !== l.key); if ((wmSlots()[wm.i] || {}).key === l.key) wm.i = Math.max(0, Math.min(wm.i, wmSlots().length - 1)); }
+      if (added) { d.split = d.split.filter(x => x.key !== l.key); if (liveListOf(d)) d.wlist.list = d.wlist.list.filter(x => x.key !== l.key && x.base !== l.key); } // version 33: the screen moves on by key (wmSeat)
       else if (l.act === 'park') { d.park = (d.park || []).filter(x => x !== l.key).concat([l.key]); }
-      else if (l.act === 'add') { if (wmSlots().some(p => p.key === l.key)) { out.rows.push({ text: EX[l.key].name + ' is already in today\'s workout' }); return true; } d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== l.key).concat([{ after: '', key: l.key, from: null }]); d.eqs = Object.assign({}, d.eqs, { [l.key]: eqOf(l.key) }); }
+      else if (l.act === 'add') { if (wmSlots().some(p => p.key === l.key)) { out.rows.push({ text: EX[l.key].name + ' is already in today\'s workout' }); return true; } if (liveListOf(d)) d.wlist.list = d.wlist.list.concat([{ base: l.key, key: l.key, added: true }]); else d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== l.key).concat([{ after: '', key: l.key, from: null }]); d.eqs = Object.assign({}, d.eqs, { [l.key]: eqOf(l.key) }); }
       else if (l.act === 'taken') {
         const p = v31Slot(l.key); if (!p) { out.msg = EX[l.key].name + ' is no longer in today\'s workout.'; return false; }
         const opts = coachSwaps(pid, wmSlots(), p).map(o => o.key), to = l.to && (opts.includes(l.to) || alts(p.key).includes(l.to)) ? l.to : opts[0] || null; // read now, not when it was asked
@@ -436,9 +436,9 @@ async function v31Do(pid, l, out) { // one change; adds its Undo items and Done 
         l.text = EX[p.key].name + ' taken: ' + (to ? 'swapped to ' + EX[to].name : 'coming back to it later');
       }
       const dd = draft(l.date); dd.recovered = false; dd.updatedAt = Date.now(); persistDrafts();
-      out.items.push({ k: 'swap', date: l.date, label: l.act === 'add' ? EX[l.key].name : 'today\'s workout', before, after: autoSig(swapSnap(model(l.date))), to: l.key, i: i0 });
+      out.items.push({ k: 'swap', date: l.date, label: l.act === 'add' ? EX[l.key].name : 'today\'s workout', before, after: swapSig(l.date), to: l.key, i: i0 });
       if (l.act === 'taken' && l.text.indexOf('swapped to') > 0) { const to2 = Object.keys(EX).find(k => l.text.endsWith(EX[k].name)); if (to2) liveFollow(to2); }
-      else { if (l.act === 'park' && (wmSlots()[wm.i] || {}).key === l.key) { const s = wmSlots(), nx = s.findIndex(x => x.key !== l.key && wmSets(x).next >= 0); if (nx >= 0) wm.i = nx; } wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); }
+      else { if ((l.act === 'park' || l.act === 'taken') && wm.cur === l.key) { const nx = wmSlots().find(x => x.key !== l.key && wmSets(x).next >= 0); if (nx) wmGoKey(nx.key); } wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); } // version 33: by key
     }
     out.rows.push({ text: l.text, edit: 'lift' }); out.live = true; return true;
   }

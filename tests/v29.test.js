@@ -177,9 +177,11 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     await M(() => { const c = [...document.querySelectorAll('#chatList .donecard')].pop(); c.querySelector('[data-a="auto-undo"]').click(); }); await page.waitForTimeout(400);
     const s2 = await wmS();
     check('W1 Undo puts the exercise back', s2 && s2.key === s0.key, JSON.stringify(s2));
-    const oa = await send('Always do that one instead', [{ tool: 'swap_exercise', args: { from: s0.key, to, when: 'always' } }], 'Tap Apply to make it stick.\nMEMORY: x');
+    const oa = await send('Always do that one instead', [{ tool: 'swap_exercise', args: { from: s0.key, to, when: 'always' } }], 'Done.\nMEMORY: x');
     await page.waitForTimeout(300);
-    check('W2 a swap "from now on" is a setting: it still asks with Apply, and settings are unchanged', (await setAll()) === set0 && !!(await page.$('#chatList [data-a="chat-apply"]')) && /Apply/.test(JSON.stringify(oa[0])), JSON.stringify(oa[0]).slice(0, 200));
+    // version 33: "never use this exercise" applies at once (settings and today's list, if it is not started), with Undo, no Apply
+    const sw = await M(() => JSON.stringify(window.MorningLaps.state.settings.swaps || {})), s3 = await wmS();
+    check('W2 a swap "from now on" saves the setting and swaps it in today, with no Apply', JSON.parse(sw)[s0.key] === to && s3 && s3.key === to && !(await page.$('#chatList [data-a="chat-apply"]')) && oa[0].saved && oa[0].saved.length === 1, JSON.stringify([sw, s3, oa[0]]).slice(0, 300));
   });
 
   /* --- S: the same items logged by hand count the same --- */

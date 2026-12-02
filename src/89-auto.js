@@ -14,7 +14,7 @@ const autoHash = s => { let x = 5381; s = String(s); for (let i = 0; i < s.lengt
 const autoSig = v => autoHash(canon(v));
 const autoSt = cards => cards.auto || (cards.auto = { lines: [], held: [], over: false });
 const autoWhy = l => (l.t === 'del' ? 'it deletes something' : l.date < addDays(todayIso(), -1) ? 'it changes a day more than one day back' : '');
-const autoText = l => (l.t === 'rebuild' ? 'Today\'s workout: ' + rebuildTitle(l) : l.t === 'swap' ? EX[l.to].name + ' instead of ' + EX[l.from].name + ', today' : l.t === 'plan' && l.workout ? 'Workout on ' + shortD(l.date) + ': ' + l.workout.map(x => EX[x.key].name).join(', ') : (l.date !== todayIso() ? l.date + ': ' : '') + logLineText(l)) + (logNumText(l) ? ' (' + logNumText(l) + ')' : '') + (l.src === 'Estimate' ? ' est.' : '');
+const autoText = l => (l.t === 'rebuild' ? 'Today\'s workout: ' + rebuildTitle(l) : l.t === 'swap' ? EX[l.to].name + ' instead of ' + EX[l.from].name + (l.always ? ', from now on' : ', today') : l.t === 'plan' && l.workout ? 'Workout on ' + shortD(l.date) + ': ' + l.workout.map(x => EX[x.key].name).join(', ') : (l.date !== todayIso() ? l.date + ': ' : '') + logLineText(l)) + (logNumText(l) ? ' (' + logNumText(l) + ')' : '') + (l.src === 'Estimate' ? ' est.' : '');
 
 // The tools hand lines here. They are saved later, as part of the send; this only sorts them.
 function autoPush(cards, lines) {
@@ -64,9 +64,19 @@ chatTools = function (who, cards) {
     if (t.name === 'propose_workout') return { name: 'plan_workout', description: 'Set a workout as their plan for a day (today or later): exercises with sets, reps and weight in lb (weight null for bodyweight). Saved as part of their message, with Undo on the Done card.', inputSchema: t.inputSchema,
       execute: i => { mine(); const d = vDate(i.date); if (!d || d < todayIso()) throw new Error('Use today or a later date.'); const w = (Array.isArray(i.exercises) ? i.exercises : []).slice(0, 10).map(x => ({ key: exKey(x.exercise), sets: clamp(Math.round(Number(x.sets) || 3), 1, 6), reps: clamp(Math.round(Number(x.reps) || 10), 1, 30), w: isNum(Number(x.weight)) && x.weight != null ? Math.max(0, Number(x.weight)) : null })).filter(x => x.key);
         if (!w.length) throw new Error('Name the exercises from the list.'); return autoPush(cards, [{ t: 'plan', plan: 'lift', workout: w, title: String(i.title || '').slice(0, 40), date: d }]); } };
-    if (t.name === 'propose_swap') return { name: 'swap_exercise', description: 'Swap a planned exercise for another that works the same muscles. when: today (done at once, in a workout in progress too, with Undo), or always (every future workout: a setting, so a card asks them to Apply).', inputSchema: t.inputSchema,
+    if (t.name === 'propose_swap') return { name: 'swap_exercise', description: 'Swap a planned exercise for another that works the same muscles, at once, with Undo. when: today (today\'s workout, a workout in progress too), or always (they never want it: it leaves today\'s workout if not started yet, nothing else in it changes, and every future workout uses the other one). to is optional with always (the best match is picked).', inputSchema: { type: 'object', properties: { from: { type: 'string' }, to: { type: 'string' }, when: { type: 'string', enum: ['today', 'always'] } }, required: ['from'] },
       execute: async i => {
-        mine(); if (i.when === 'always') return t.execute(i); // a setting: the card with Apply, as before
+        mine();
+        if (i.when === 'always') { // Version 33: "never use this": done at once, today (if not started) and from now on
+          const a = exKey(i.from); if (!a) throw new Error('Name the exercise from the list.');
+          const t0 = todayIso(), m0 = model(t0), k0 = kindFor(t0, m0), slots = DAYS[k0] ? plannedFor(t0, k0, m0, true) : [], s0 = slots.find(x => x.key === a) || slots.find(x => x.base === a) || null;
+          let b = i.to ? exKey(i.to) : null;
+          if (i.to && !b) throw new Error('Name the other exercise from the list.');
+          if (!b) b = (s0 ? coachSwaps(who, slots, s0).map(o => o.key) : []).concat(alts(a)).find(k => k !== a && EX[k] && !coachOut(who, k) && !slots.some(x => x.key === k)) || null;
+          if (!b || a === b) throw new Error('No other exercise works the same muscles as ' + EX[a].name + '. Name one.');
+          const ok = alts(a).includes(b) || (MOVE_MUS[MOVE_OF[a]] || [])[0] === (MOVE_MUS[MOVE_OF[b]] || [])[0]; if (!ok) throw new Error(EX[b].name + ' does not work the same muscles as ' + EX[a].name + '.');
+          return autoPush(cards, [{ t: 'swap', always: true, from: a, to: b, base: s0 ? s0.base : null, date: t0 }]);
+        }
         const a = exKey(i.from), b = exKey(i.to); if (!a || !b || a === b) throw new Error('Use two different exercises from the list.');
         const ok = alts(a).includes(b) || (MOVE_MUS[MOVE_OF[a]] || [])[0] === (MOVE_MUS[MOVE_OF[b]] || [])[0]; if (!ok) throw new Error(EX[b].name + ' does not work the same muscles as ' + EX[a].name + '.');
         const s = swapSlot(todayIso(), a); if (!s) throw new Error(EX[a].name + ' is not in today\'s workout.');
@@ -79,7 +89,16 @@ chatTools = function (who, cards) {
     inputSchema: { type: 'object', properties: { drop: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'What they don\'t want today: body parts (legs, chest, back, shoulders, arms, core) or exercise names. The app rebuilds today from this week\'s sets and moves a body part to a later day.' }, day: { type: 'string', enum: Object.keys(DAYS) }, exercises: { type: 'array', items: { type: 'string' }, maxItems: 10 }, why: { type: 'string' } } },
     execute: i => {
       mine();
-      if (Array.isArray(i.drop) && i.drop.length && !DAYS[i.day] && !(Array.isArray(i.exercises) && i.exercises.length)) { // Version 30: rebuilt from the week, not just cut down
+      if (Array.isArray(i.drop) && i.drop.length && !DAYS[i.day] && !(Array.isArray(i.exercises) && i.exercises.length)) {
+        // Version 33: only exercises named (no body part): they come out of today's list, if not started, and nothing else changes
+        const D = dropParse(i.drop), t0 = todayIso(), m0 = model(t0), k0 = kindFor(t0, m0);
+        if (D.keys.length && !D.mus.length && DAYS[k0]) {
+          const cur = plannedFor(t0, k0, m0, true).map(p => p.key), out = cur.filter(k => D.keys.includes(k) && !setsLogged(m0, k));
+          if (!out.length) throw new Error(D.keys.map(k => EX[k].name).join(', ') + (D.keys.some(k => cur.includes(k)) ? ' already has sets logged; it stays.' : ' is not in today\'s workout.') + ' Today: ' + cur.map(k => EX[k].name).join(', '));
+          const lab = (m0.rebuild && m0.rebuild.label) || (wm && liveOn(who, t0) ? wm.plan.title : '') || DAYS[k0].name;
+          return autoPush(cards, [{ t: 'rebuild', date: t0, day: null, keys: cur.filter(k => !out.includes(k)), title: lab, label: lab, why: 'No ' + listAnd(out.map(k => EX[k].name.toLowerCase())) + ' today.' }]);
+        }
+        // Version 30: rebuilt from the week, not just cut down
         const x = smartToday(me(), todayIso(), i.drop); if (!x) throw new Error('Name a body part (legs, chest, back, shoulders, arms, core) or an exercise from the list.');
         return Object.assign(autoPush(cards, [{ t: 'rebuild', date: todayIso(), day: x.kind, keys: x.keys, title: x.label, label: x.label, why: x.why, move: x.move }]), { why_line: x.why, minutes: { before: x.min0, now: x.min1 } });
       }
@@ -98,7 +117,8 @@ chatPrompt = function (who, msgs) {
     .replace(/Then say in a sentence what the card holds and that nothing is saved until they tap Log it\./, 'It is saved as part of their message: say what you logged, with the numbers. If an amount or food is unclear, ask one short question instead of guessing. When find_food has nothing, use an estimate entry and say it is an estimate. Deletes, days more than one day back and more than 10 changes are asked about on a card: tell them to tap Log it.')
     .replace('LOG ENTRIES (for propose_log)', 'LOG ENTRIES (for log_it)');
   return p + '\nYou act for them in this chat: plan_day, plan_workout and swap_exercise (today) are saved at once, like log_it, and every change shows on a Done card with Undo. Only their own log, never ' + P(otherPid(who)).name + '\'s.' +
-    (P(who).plan === 'program' ? '\nTODAY\'S WORKOUT: when they say they don\'t want something today ("not feeling legs", "no legs today"), call change_today right away with a session without it. Never only say it. A workout in progress follows at once.' : '');
+    (P(who).plan === 'program' ? '\nTODAY\'S WORKOUT: when they say they don\'t want something today ("not feeling legs", "no legs today"), call change_today right away with a session without it. Never only say it. A workout in progress follows at once.' +
+      '\nNEVER AGAIN ("never give me this", "I hate this one", "don\'t show it again"): call swap_exercise with when always (to optional). It is done at once: it leaves today\'s workout if not started yet, nothing else in today\'s workout changes, and every future workout uses the other one. Don\'t rebuild today with change_today for it. Each change stacks on today\'s workout as it is now.' : '');
 };
 
 /* --- saving, as part of the send --- */
@@ -114,9 +134,10 @@ function liftPersist(pid, date, d) { // the day's lifts saved the way Log it sav
 }
 /* --- Version 29: the coach changes today's workout, and a workout in progress follows at once --- */
 // What the change touches in the day's draft (and the live title), for Undo: put back exactly.
-const REBUILD_F = ['kindSel', 'rebuild', 'order', 'park', 'swaps', 'split', 'cut', 'eqs', 'addon', 'addonWhy', 'ex'];
+const REBUILD_F = ['kindSel', 'rebuild', 'order', 'park', 'swaps', 'split', 'cut', 'eqs', 'addon', 'addonWhy', 'ex', 'wlist']; // version 33: wlist, the stored list and the exercise on screen
 const rebuildSnap = d => { const o = {}; REBUILD_F.forEach(k => { o[k] = d[k] === undefined ? undefined : logClone(d[k]); }); o.wmTitle = d.wm ? d.wm.title : undefined; return o; };
-const rebuildSig = date => { const m = model(date), o = rebuildSnap(m); delete o.ex; return autoSig(o); };
+const rebuildSig = date => { const m = model(date), o = rebuildSnap(m); delete o.ex; if (o.wlist) o.wlist = { kind: o.wlist.kind, list: o.wlist.list }; return autoSig(o); }; // moving on in the workout is not a change
+const swapSig = date => { const o = swapSnap(model(date)); if (o.wlist) o.wlist = { kind: o.wlist.kind, list: o.wlist.list }; return autoSig(o); }; // version 33: the exercise on screen is not part of it
 const rebuildTitle = l => (l.label || (DAYS[l.day] ? DAYS[l.day].name : l.title || 'Workout')) + ' (' + l.keys.map(k => EX[k].name).join(', ') + ')';
 const setsLogged = (m, k) => !!(m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
 // Sets already logged stay; exercises not started are replaced by the new ones. Returns the draft as it was, or null.
@@ -127,6 +148,10 @@ function dayRebuild(date, day, keys, workout, meta) {
   const list = (keys && keys.length ? keys : DAYS[kind].phases[phaseOf(date)]).filter((k, i, a) => EX[k] && !keep.includes(k) && a.indexOf(k) === i);
   const d = draft(date), before = rebuildSnap(d);
   d.kindSel = kind; d.rebuild = Object.assign({ kind, keep, keys: list, at: new Date().toISOString(), by: 'coach' }, meta && meta.label ? { label: String(meta.label).slice(0, 60) } : null, meta && meta.why ? { why: String(meta.why).slice(0, 220) } : null); d.order = keep.concat(list); d.park = [];
+  // Version 33: a live lift's stored list becomes exactly this: what has sets, then the new exercises (on top of the
+  // list as the last change left it). A swap made after sets were logged is part of what is kept, so it is not added again.
+  const given = (keys || []).filter((k, i, a) => EX[k] && a.indexOf(k) === i), seq = keep.filter(k => !given.includes(k)).concat(given.filter(k => keep.includes(k) || list.includes(k))); // the order given, with anything logged it left out first
+  if (liveListOf(d)) { d.order = seq.length ? seq : keep.concat(list); d.wlist = { kind, list: d.order.map(k => ({ base: k, key: k })), cur: d.wlist.cur }; d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x && keep.includes(x.key)); keep.concat(list).forEach(k => { if (d.swaps && d.swaps[k] != null && d.swaps[k] !== k) delete d.swaps[k]; }); }
   (workout || []).forEach(x => { if (x.w != null && list.includes(x.key) && !setsLogged(d, x.key)) d.ex[x.key] = { w: String(x.w), reps: [] }; });
   if (d.wm && (DAYS[day] || (meta && meta.label))) d.wm.title = meta && meta.label ? String(meta.label).slice(0, 60) : DAYS[kind].name;
   d.recovered = false; d.updatedAt = Date.now(); persistDrafts();
@@ -136,12 +161,11 @@ function dayRebuild(date, day, keys, workout, meta) {
 function liveRebuildFollow(curKey) {
   if (!wm || wm.plan.kind !== 'lift') return;
   const kind = wmKind(), d = state.drafts[wm.date]; if (DAYS[kind]) { wm.plan.day = kind; if (d && d.wm && d.wm.title) wm.plan.title = d.wm.title; }
-  const sl = wmSlots(), m = wmM();
-  if (wm.i >= 0) { let i = curKey && setsLogged(m, curKey) ? sl.findIndex(p => p.key === curKey) : -1; if (i < 0) i = sl.findIndex(p => wmSets(p).next >= 0); wm.i = i < 0 ? Math.max(0, sl.length - 1) : i; }
+  // Version 33: the same exercise and set stay on screen when the exercise is still in the list (by key, not by
+  // index); when it was taken out, the next one not yet started. wmSeat does both.
   wm.takenOpen = false; wm.nfOpen = false; wm.swap = false; wm.edit = null; wm.err = '';
-  if (wm.view === 'rest' && wm.rest) wm.rest.to = wm.i; else if (wm.view !== 'finish' && wm.view !== 'start') wm.view = 'main';
-  if (wm.rest) { wm.rest.to = wm.i; restStore(); }
-  wmLoadEx(); if (wm.mini) { wmPillDraw(); render(); } else wmDraw();
+  if (!(wm.view === 'rest' && wm.rest) && wm.view !== 'finish' && wm.view !== 'start') wm.view = 'main';
+  wmLoadEx(); if (wm.rest) restStore(); if (wm.mini) { wmPillDraw(); render(); } else wmDraw();
 }
 const liveCurKey = () => (wm && wm.plan.kind === 'lift' && wm.i >= 0 ? (wmSlots()[wm.i] || {}).key || null : null);
 // What the coach sees of a workout in progress (open or minimized)
@@ -183,7 +207,8 @@ function autoUndoData(pid, lines, snap, beforeModels) {
   });
   (snap.moved || []).forEach(x => items.push({ k: 'doc', what: 'plan', date: x.date, path: x.path, label: dayLong30(x.date) + '\'s plan', before: snap.docs[x.path], after: autoSig(getDoc(x.path)) }));
   (snap.rebuilds || []).forEach(x => items.push({ k: 'rebuild', date: x.date, label: 'today\'s workout', before: x.before, after: rebuildSig(x.date), i: x.i, title: x.title, day: x.day }));
-  (snap.swaps || []).forEach(s => items.push({ k: 'swap', date: s.date, label: EX[s.to].name + ' swap', before: s.before, after: autoSig(swapSnap(model(s.date))), to: s.to, i: s.i }));
+  if (snap.settings) items.push({ k: 'settings', date: todayIso(), label: 'swap setting', before: snap.settings, after: autoSig(state.settings.swaps || {}) }); // version 33: "never use this"
+  (snap.swaps || []).forEach(s => items.push({ k: 'swap', date: s.date, label: EX[s.to].name + ' swap', before: s.before, after: swapSig(s.date), to: s.to, i: s.i }));
   return { items };
 }
 // the card's lines: food by meal ("Logged breakfast: 2 Egg, 1 Toast · 290 cal, 18 g protein"), everything else one each
@@ -209,7 +234,7 @@ function autoRows(lines, undo) {
     else if (l.t === 'weigh') { r.text = 'Logged weigh-in: ' + fmtQty(l.lb) + ' lb'; r.edit = 'me'; }
     else if (l.t === 'fedit') { r.text = 'Changed ' + l.name + ' to ' + fmtQty(l.qty) + ' × ' + l.unit + ', ' + MEAL_NAME[l.meal].toLowerCase(); r.edit = 'food'; r.ids = [l.id]; }
     else if (l.t === 'plan') { r.text = 'Planned ' + rel(l.date) + ': ' + (l.workout ? (l.title || 'Workout') + ' (' + l.workout.map(x => EX[x.key].name + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') + ')' : (PLAN_WORD[l.plan] || l.plan) + (l.when ? ', ' + WHEN[l.when] : '')); r.edit = 'plan'; r.day = ''; }
-    else if (l.t === 'swap') { r.text = 'Swapped ' + EX[l.from].name + ' for ' + EX[l.to].name + ', today'; r.edit = 'lift'; }
+    else if (l.t === 'swap') { r.text = 'Swapped ' + EX[l.from].name + ' for ' + EX[l.to].name + (l.always ? ', from now on' + (l.today ? ' (today too)' : '') : ', today'); r.edit = 'lift'; }
     else if (l.t === 'rebuild') { r.text = 'Changed today\'s workout: ' + rebuildTitle(l) + (l.why ? '. ' + l.why : ''); r.edit = 'lift';
       if (l.move) { rows.push(r); rows.push({ day: '', date: l.move.date, text: 'Moved ' + l.move.word + ' to ' + dayLong30(l.move.date) + ': ' + l.move.keys.map(k => EX[k].name).join(', '), edit: 'plan' }); return; } }
     else return;
@@ -227,7 +252,7 @@ function autoHeldCards(pid, held) {
   if (logLines.length) out.push({ id: uid(), kind: 'log', pid, lines: logLines, title: logTitle(logLines) });
   held.filter(l => l.t === 'plan' && l.workout).forEach(l => out.push({ id: uid(), kind: 'workout', pid, date: l.date, workout: l.workout, title: (l.title || 'Workout') + ' on ' + shortD(l.date) }));
   held.filter(l => l.t === 'rebuild').forEach(l => out.push({ id: uid(), kind: 'workout', rebuild: true, pid, date: l.date, day: l.day, keys: l.keys, workout: l.workout || l.keys.map(k => ({ key: k, sets: EX[k].sets, reps: EX[k].hi, w: null })), title: 'Today\'s workout: ' + rebuildTitle(l) }));
-  held.filter(l => l.t === 'swap').forEach(l => out.push({ id: uid(), kind: 'swap', pid, from: l.from, to: l.to, when: 'today', date: l.date, title: EX[l.to].name + ' instead of ' + EX[l.from].name + ', today' }));
+  held.filter(l => l.t === 'swap').forEach(l => out.push({ id: uid(), kind: 'swap', pid, from: l.from, to: l.to, when: l.always ? 'always' : 'today', date: l.date, title: EX[l.to].name + ' instead of ' + EX[l.from].name + (l.always ? ', from now on' : ', today') }));
   return out;
 }
 async function autoCommit(pid, cards) {
@@ -244,6 +269,12 @@ async function autoCommit(pid, cards) {
     for (const l of W) { if (!ok) break; const p = PATH.plan(pid, l.date); if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); ok = await savePlan(pid, l.date, { plan: 'lift', workout: l.workout, when: null, act: null, with: null, by: 'coach' }); }
     for (const l of S) {
       if (!ok) break; if (!(l.date in snap.drafts)) snap.drafts[l.date] = logClone(state.drafts[l.date] || null);
+      if (l.always) { // Version 33: the setting for every future workout, then today's list only if it is there and not started
+        if (!snap.settings) snap.settings = logClone(state.settings.swaps || {});
+        ok = await saveSettings({ swaps: Object.assign({}, state.settings.swaps, { [l.from]: l.to }) }); if (!ok) break;
+        const p = swapSlot(l.date, l.from); l.today = !!(p && !setsLogged(model(l.date), p.key) && !plannedFor(l.date, kindFor(l.date, model(l.date)), model(l.date), true).some(x => x.key === l.to));
+        if (!l.today) continue; l.base = p.base;
+      }
       const i0 = wm ? wm.i : null, b = daySwap(l.date, l.base, l.to); if (!b) { ok = false; snap.msg = EX[l.from].name + ' is no longer in today\'s workout.'; break; }
       snap.swaps.push({ date: l.date, before: b, to: l.to, i: i0 }); if (liveOn(pid, l.date)) { snap.live = true; liveFollow(l.to); }
     }
@@ -261,7 +292,7 @@ async function autoCommit(pid, cards) {
       snap.rebuilds.push({ date: l.date, before: b, i: i0, title: title0, day: day0 }); if (live) { snap.live = true; liveRebuildFollow(cur); }
     }
   } catch (e) { ok = false; }
-  if (!ok) { await logRevert(pid, snap, false); if (snap.live && wm) { const r0 = snap.rebuilds[0]; if (r0) { if (isNum(r0.i)) wm.i = r0.i; if (r0.title) wm.plan.title = r0.title; if (r0.day) wm.plan.day = r0.day; } wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); } render(); return { failed: true, msg: (snap.msg ? snap.msg + ' ' : '') + 'I couldn\'t save that, so nothing changed. Try again in a moment.' }; }
+  if (!ok) { if (snap.settings) await saveSettings({ swaps: snap.settings }); await logRevert(pid, snap, false); if (snap.live && wm) { const r0 = snap.rebuilds[0]; if (r0) { if (isNum(r0.i)) wm.i = r0.i; if (r0.title) wm.plan.title = r0.title; if (r0.day) wm.plan.day = r0.day; } wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); } render(); return { failed: true, msg: (snap.msg ? snap.msg + ' ' : '') + 'I couldn\'t save that, so nothing changed. Try again in a moment.' }; }
   if (snap.live && wm) { wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); }
   const undo = autoUndoData(pid, A.lines, snap, beforeModels), now = new Date().toISOString();
   const card = { id: uid(), kind: 'done', pid, rows: autoRows(A.lines, undo), undo, appliedAt: now, title: 'Done: ' + A.lines.map(autoText).slice(0, 4).join('; ') + (A.lines.length > 4 ? ' and ' + (A.lines.length - 4) + ' more' : '') };
@@ -299,8 +330,9 @@ function autoState(pid, it) {
   if (it.k === 'lift') return autoSig(model(it.date).ex[it.key] || null) === it.after ? 'same' : 'changed';
   if (it.k === 'doc') return autoSig(getDoc(it.path)) === it.after ? 'same' : 'changed';
   if (it.k === 'weigh') return P(pid).weighIns[it.date] === it.after ? 'same' : 'changed';
-  if (it.k === 'swap') return autoSig(swapSnap(model(it.date))) === it.after ? 'same' : 'changed';
+  if (it.k === 'swap') return swapSig(it.date) === it.after ? 'same' : 'changed';
   if (it.k === 'rebuild') return rebuildSig(it.date) === it.after ? 'same' : 'changed';
+  if (it.k === 'settings') return autoSig(state.settings.swaps || {}) === it.after ? 'same' : 'changed';
   return 'gone';
 }
 async function autoRevert(pid, items) {
@@ -339,6 +371,7 @@ async function autoRevert(pid, items) {
       WI.forEach(it => { const b = it.before; if (b.w === undefined) delete prof.weighIns[date]; else prof.weighIns[date] = b.w; if (b.by === undefined) delete prof.weighBy[date]; else prof.weighBy[date] = b.by; if (date === todayIso() && b.lb !== undefined) prof.body = Object.assign({}, prof.body, { weightLb: b.lb }); });
       prof.updatedAt = now; if (!(await write(PATH.profile(pid), prof))) return false;
     }
+    for (const it of I.filter(x => x.k === 'settings')) { if (!(await saveSettings({ swaps: logClone(it.before) }))) return false; }
     for (const it of I.filter(x => x.k === 'rebuild').reverse()) { // the workout as it was, exactly: the draft's fields and the live screen
       const d = draft(date); REBUILD_F.forEach(k => { if (it.before[k] === undefined) delete d[k]; else d[k] = logClone(it.before[k]); }); if (!d.swaps) d.swaps = {}; if (!d.ex) d.ex = {};
       if (d.wm && it.before.wmTitle !== undefined) d.wm.title = it.before.wmTitle; d.recovered = false; d.updatedAt = Date.now(); persistDrafts();

@@ -318,7 +318,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const mini = await page.evaluate(() => new Promise(res => { const n = document.getElementById('tabs'); scrollTo(0, 60); setTimeout(() => { scrollTo(0, 130); setTimeout(() => res([n.classList.contains('mini'), n.getBoundingClientRect().height, getComputedStyle(n.querySelector('a span')).opacity]), 220); }, 50); }));
     await page.waitForTimeout(700);
     const back = await page.evaluate(() => { const n = document.getElementById('tabs'); return [n.classList.contains('mini'), n.getBoundingClientRect().height, getComputedStyle(n.querySelector('a span')).opacity]; });
-    check('B scrolling down shrinks the bar to its icons; stopping brings the labels back', mini[0] && mini[1] < 56 && Number(mini[2]) < 0.2 && !back[0] && back[1] === 64 && back[2] === '1', JSON.stringify([mini, back]));
+    // version 33: like iOS, the bar stays small after the scrolling stops (version 21 brought the labels back on stopping)
+    check('B scrolling down shrinks the bar to its icons; it stays small after stopping', mini[0] && mini[1] < 56 && Number(mini[2]) < 0.2 && back[0] && back[1] < 56 && Number(back[2]) < 0.2, JSON.stringify([mini, back]));
     // hides for a sheet, the guide and live mode
     await page.evaluate(() => scrollTo(0, 0)); const vis = () => page.evaluate(() => getComputedStyle(document.getElementById('tabs')).visibility);
     await page.click('#addBtn'); await page.waitForSelector('#addGrid'); const v1 = await vis(); await closeSheet();

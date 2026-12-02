@@ -341,6 +341,7 @@ function kindFor(date, m) {
 function phaseOf(date) { const rec = state.sessions[date], ph = rec ? Number(rec.phase) : 0; return ph >= 1 && ph <= 3 ? Math.floor(ph) : phaseFor(date); }
 function plannedFor(date, kind, m, all) { // all: every slot of the day, also on an express session
   // Returns [{base, key}] in order. An existing record keeps its own planned list; swaps in the draft apply on top.
+  const lv = livePlanned(date, kind, m); if (lv) return lv; // Version 33: a live lift reads its own stored list, never the program day
   const rec = state.sessions[date]; const n = rec ? normalize(rec) : null;
   let bases;
   if (n && n.kind === 'strength' && n.day === kind && n.plannedBase) bases = n.plannedBase.filter(k => EX[k]);
@@ -375,6 +376,24 @@ function plannedFor(date, kind, m, all) { // all: every slot of the day, also on
   const logged = k => !!(m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
   let n0 = 0; // a swapped-in exercise never pushes a planned lift out of an express session
   return slots.filter(p => (p.split ? true : n0++ < EXPRESS_LIFTS) || logged(p.key));
+}
+// Version 33: once a live lift starts, its exercise list is stored in the draft (`live`: the day, the slots in order,
+// and the exercise on screen by key). Every change edits that stored list or the draft's own swaps, split and park on
+// top of it, so nothing is rebuilt from the program day, the settings' default swaps or the coach's picks while the
+// workout is in progress. The live screen, the lift log and the save all read it, so Finish saves the list shown.
+const liveListOf = m => (m && m.wlist && Array.isArray(m.wlist.list) && DAYS[m.wlist.kind] ? m.wlist : null); // version 33: wlist, the live workout's own list (d.live is the saved minutes)
+function livePlanned(date, kind, m) {
+  const lv = liveListOf(m); if (!lv || lv.kind !== kind) return null;
+  const slots = settleSwaps(lv.list.filter(x => x && EX[x.base]).map(x => {
+    let key = m.swaps && m.swaps[x.base] != null ? m.swaps[x.base] : x.key;
+    if (!EX[key]) key = x.base;
+    return Object.assign({ base: x.base, key }, x.addon ? { addon: true } : null);
+  }));
+  // a swap made after sets were logged: the new exercise sits right after the one it replaced
+  (Array.isArray(m.split) ? m.split : []).forEach(x => { if (!x || !EX[x.key] || slots.some(p => p.base === x.key || p.key === x.key)) return; const at = slots.findIndex(p => p.base === x.after || p.key === x.after); const key = m.swaps && m.swaps[x.key] != null && EX[m.swaps[x.key]] && !slots.some(p => p.key === m.swaps[x.key]) ? m.swaps[x.key] : x.key; slots.splice(at < 0 ? slots.length : at + 1, 0, { base: x.key, key, after: x.after, split: true }); });
+  // sets logged for an exercise the list does not hold (typed in the lift log meanwhile) are never left out
+  Object.keys(m.ex || {}).forEach(k => { if (EX[k] && m.ex[k].reps.some(r => r !== '' && r != null) && !slots.some(p => p.key === k)) slots.push({ base: k, key: k, after: '', split: true }); });
+  return slots;
 }
 function setCount(key, m, date) {
   if (m.cut && isNum(m.cut[key]) && m.cut[key] > 0) return Math.min(MAX_SETS, Math.max(m.cut[key], m.extra[key] || 0)); // version 26: swapped out after these sets
@@ -487,6 +506,7 @@ function adoptAccount() {
       const cur = mine[date];
       if (cur && cur.blind) { fillDraft(cur, d); return; }        // typed before the log loaded: keep that, add the rest
       if (cur && (cur.updatedAt || 0) >= (d.updatedAt || 0)) return;
+      if (cur && liveListOf(cur) && !liveListOf(d)) return; // version 33: a live lift on this phone keeps its own list
       mine[date] = Object.assign(emptyDraft(), d, { recovered: true });
     });
   });
@@ -518,8 +538,8 @@ async function removeRecord(date) {
   settle();
 }
 async function saveSettings(patch) {
-  if (!state.ready) { toast('Still loading your log. Try again in a moment.'); return; }
+  if (!state.ready) { toast('Still loading your log. Try again in a moment.'); return false; }
   const pid = me(), path = PATH.settings(pid), next = Object.assign({}, state.data[pid].settings, patch);
   applyDoc(path, next); render();
-  try { await put(path, next); } catch (e) { toast('Could not save settings'); }
+  try { await put(path, next); return true; } catch (e) { toast('Could not save settings'); return false; } // version 33: callers can tell (a "from now on" swap went no further before)
 }

@@ -288,7 +288,7 @@ ACT['chat-apply'] = async el => {
 /* --- the chat sheet --- */
 function chatScroll() {
   if (chatSheetOpen()) { const l = $('#ov #chatList'); if (l) l.scrollTop = l.scrollHeight; return; }
-  if (state.tab === 'coach' && $('#coachChat')) window.scrollTo(0, document.documentElement.scrollHeight);
+  if (state.tab === 'coach' && $('#coachChat')) { barHush(); window.scrollTo(0, document.documentElement.scrollHeight); }
 }
 OV.chat = { // the chat as a sheet: opened over live mode, so the workout stays where it is
   html: o => {

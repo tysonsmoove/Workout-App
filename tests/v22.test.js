@@ -197,7 +197,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // shrink rules
     await page.evaluate(() => { document.getElementById('main').insertAdjacentHTML('beforeend', '<div style="height:1600px"></div>'); });
     const sh = await page.evaluate(() => new Promise(res => { const n = document.getElementById('tabs'), out = []; scrollTo(0, 200); setTimeout(() => { scrollTo(0, 320); setTimeout(() => { out.push(n.classList.contains('mini')); scrollTo(0, 316); setTimeout(() => { out.push(n.classList.contains('mini')); scrollTo(0, 500); setTimeout(() => { scrollTo(0, 620); setTimeout(() => { out.push(n.classList.contains('mini')); setTimeout(() => { out.push(n.classList.contains('mini')); res(out); }, 950); }, 60); }, 60); }, 60); }, 60); }, 60); }));
-    check('K the bar shrinks on the way down, is full again on any scroll up, and within a second of stopping', same(sh, [true, false, true, false]), JSON.stringify(sh));
+    // version 33: it stays small after stopping, like iOS (version 22 opened it again within a second)
+    check('K the bar shrinks on the way down, is full again on any scroll up, and stays small after stopping', same(sh, [true, false, true, true]), JSON.stringify(sh));
     await page.evaluate(() => new Promise(res => { scrollTo(0, 700); setTimeout(() => { scrollTo(0, 820); setTimeout(res, 60); }, 60); }));
     const wasMini = await page.$eval('#tabs', n => n.classList.contains('mini')); await page.click('#tabs a[data-tab="fuel"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'fuel');
     check('K a tap on the shrunk bar switches tabs on the first tap', wasMini && (await page.evaluate(() => window.MorningLaps.state.tab)) === 'fuel');

@@ -78,6 +78,7 @@ function wmTopHTML(laps, cur, frac) {
 const wmFlag = (cls, checkered) => '<svg class="wm-flag ' + cls + '" viewBox="0 0 120 100" aria-hidden="true"><defs><pattern id="wmChk" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#15181C"/><rect x="10" y="10" width="10" height="10" fill="#15181C"/></pattern></defs>' +
   '<line x1="14" y1="6" x2="14" y2="96" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="wm-wave"><path d="M16 10 C40 0 60 22 84 12 S112 8 112 14 V60 C100 52 84 66 60 56 S34 50 16 58 Z" fill="' + (checkered ? 'url(#wmChk)' : '#1E9E5A') + '" stroke="currentColor" stroke-width="2"/></g></svg>';
 function wmDraw() {
+  if (wm && wm.plan.kind === 'lift' && wm.view !== 'start') wmSeat(); // version 33: the same exercise, whatever changed
   if (!wm) return;
   wmEl.dataset.view = wm.view; wmEl.dataset.kind = wm.plan.kind;
   // every exercise or stage screen keeps its own place; the start, quit and finish screens have none
@@ -147,12 +148,23 @@ function wmLiftInit(resume) {
   if (!resume) { if (DAYS[p.day]) d.kindSel = p.day; /* the day is this lift, whatever else is saved on it meanwhile (a run from the other phone) */ if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title, live: true }; d.recovered = false;
     const k0 = kindFor(wm.date, d); if (DAYS[k0]) { const sl0 = plannedFor(wm.date, k0, d), ad = d.checkin === 'short' ? null : coachAddon(wm.pid, sl0); if (ad) { d.addon = ad.key; d.addonWhy = ad.why; } d.order = coachOrder(wm.pid, plannedFor(wm.date, k0, d), Number(tzHour.format(new Date())) % 24); } persistDrafts(); }
   else { wm.ms = (d.wm && d.wm.ms) || 0; if (d.wm && d.wm.live && d.wm.at) wm.ms += clamp(Date.now() - d.wm.at, 0, 3 * 3600000); // still running while away
-    const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip }; if (!r0.chip) wm.resumeRest = true; } }
-  const slots = wmSlots(), firstOpen = slots.findIndex(s => wmSets(s).next >= 0), touched = d.tm.minutes !== '' || wmLiftAny();
-  wm.i = touched ? (firstOpen < 0 ? slots.length - 1 : firstOpen) : -1; // a fresh session opens on the warm-up
+    const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, toKey: r0.toKey || null, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip }; if (!r0.chip) wm.resumeRest = true; } }
+  liveFreeze(wm.date);
+  const slots = wmSlots(), firstOpen = slots.findIndex(s => wmSets(s).next >= 0), touched = d.tm.minutes !== '' || wmLiftAny(), lv = liveListOf(d), back = lv && lv.cur ? slots.findIndex(s => s.key === lv.cur) : -1;
+  wm.i = back >= 0 ? back : touched ? (firstOpen < 0 ? slots.length - 1 : firstOpen) : -1; // a fresh session opens on the warm-up; a reload comes back to the same exercise
+  wm.iSeen = wm.i; wm.seen = slots.map(x => x.key);
   wm.warm = d.tm.minutes !== '' ? Number(d.tm.minutes) || 0 : DAYS[wmKind()].full ? 5 : TREAD_MIN[phaseOf(wm.date)];
   wmLoadEx();
 }
+// Version 33: the list is stored once, when the lift starts (or on the first resume of a lift started before this version)
+function liveFreeze(date) {
+  const d = state.drafts[date]; if (!d || !d.wm || liveListOf(d)) return;
+  const kind = kindFor(date, d); if (!DAYS[kind]) return;
+  const slots = liveOrder(plannedFor(date, kind, d));
+  d.wlist = { kind, list: slots.map(p => Object.assign({ base: p.base, key: p.key }, p.addon ? { addon: true } : null)), cur: null };
+  d.recovered = false; persistDrafts();
+}
+const setsLoggedIn = (m, k) => !!(m && m.ex && m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
 const wmM = () => state.drafts[wm.date] || model(wm.date);
 const wmKind = () => kindFor(wm.date, wmM());
 const wmSlots = () => { const k = wmKind(); return DAYS[k] ? liveOrder(plannedFor(wm.date, k, wmM())) : []; };
@@ -163,7 +175,36 @@ function wmSets(p) { // the sets of one slot: how many, which are logged, which 
 }
 const wmLiftAny = () => { const m = wmM(); return m.tm.minutes !== '' && Number(m.tm.minutes) > 0 || Object.keys(m.ex).some(k => m.ex[k].reps.some(r => r !== '' && r != null)); };
 function wmLiftFrac() { const s = wmSlots(); let done = 0, all = 0; s.forEach(p => { const x = wmSets(p); done += x.done; all += x.n; }); return all ? done / all : 0; }
+// Version 33: the position is the exercise on screen, by key, never an index into a list that may have changed.
+// A tap that moves (Next, Back, a set's rest, Taken) changes wm.i: that becomes the exercise. Anything else that
+// changes the list keeps the same exercise; when that exercise left the list, the next one not yet started.
+function wmSeat() {
+  if (!wm || wm.plan.kind !== 'lift') return;
+  const s = wmSlots(), keys = s.map(p => p.key), d = state.drafts[wm.date], lv = liveListOf(d);
+  let cur = lv ? lv.cur : wm.cur;
+  if (wm.i !== wm.iSeen) cur = wm.i >= 0 && s[wm.i] ? s[wm.i].key : null; // moved by a tap
+  else if (wm.i >= 0 && cur) {
+    let i = keys.indexOf(cur);
+    if (i < 0 && wm.curBase) i = s.findIndex(p => p.base === wm.curBase); // the same slot, swapped: the new exercise
+    if (i < 0) i = wmNextOpen(s, cur);
+    wm.i = i; cur = s[i] ? s[i].key : null;
+  } else if (wm.i >= 0 && s[wm.i]) cur = s[wm.i].key;
+  if (wm.i >= s.length) { wm.i = s.length - 1; cur = s[wm.i] ? s[wm.i].key : null; }
+  if (wm.i < 0) cur = null;
+  wm.iSeen = wm.i; wm.seen = keys; wm.cur = cur; wm.curBase = wm.i >= 0 && s[wm.i] ? s[wm.i].base : null;
+  if (wm.rest && wm.rest.toKey) { let t = keys.indexOf(wm.rest.toKey); if (t < 0) { t = wmNextOpen(s, wm.rest.toKey); wm.rest.toKey = s[t] ? s[t].key : null; } wm.rest.to = t; }
+  if (lv && lv.cur !== cur) { lv.cur = cur; persistDrafts(); }
+}
+// the exercise that takes the place of one taken out of the list: the next one after it not yet started
+function wmNextOpen(s, gone) {
+  const old = wm.seen || [], at = old.indexOf(gone), later = at < 0 ? [] : old.slice(at + 1);
+  let i = s.findIndex(p => later.includes(p.key) && wmSets(p).done === 0); if (i < 0) i = s.findIndex(p => wmSets(p).done === 0);
+  if (i < 0) i = s.findIndex(p => wmSets(p).next >= 0); return i < 0 ? s.length - 1 : i;
+}
+// go to an exercise on purpose (a swap of the one on screen, a parked machine now open)
+function wmGoKey(key) { const i = wmSlots().findIndex(p => p.key === key); if (i < 0) return false; wm.i = i; wm.iSeen = -2; return true; }
 function wmLoadEx() { // the steppers start from the suggestion and from last time
+  wmSeat();
   const all = wmSlots(); if (wm.i >= all.length) wm.i = all.length - 1; // a lift past the first three leaves a short session when its only set is removed
   const p = all[wm.i]; wm.edit = null; wm.swap = false; if (!p) return;
   const ex = EX[p.key], sg = suggest(p.key, wm.date), s = wmSets(p), i = s.next < 0 ? s.n - 1 : s.next, sp = specFor(p.key, wm.date);
@@ -260,7 +301,7 @@ function wmRestTick() {
 function wmRestEnd(timeUp) {
   if (!wm || !wm.rest) return;
   const r = wm.rest; wm.rest = null; wm.restDone = timeUp ? r.end : null; wm.justSet = null; wm.restOf = null; restStore();
-  if (wm.view === 'rest') { wm.i = r.to; wm.view = 'main'; wmLoadEx(); }
+  if (wm.view === 'rest') { if (!(r.toKey && wmGoKey(r.toKey))) wm.i = r.to; wm.view = 'main'; wmLoadEx(); }
   if (!wm.mini) wmDraw(); else wmPillDraw();
 }
 ACT['wm-restadd'] = () => { restNudge(15); wmRestTick(); };
