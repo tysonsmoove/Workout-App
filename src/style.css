@@ -1405,7 +1405,7 @@ button.second { font-family: var(--body); font-size: 1.0625rem; font-weight: 600
 .coachsum > summary::-webkit-details-marker { display: none; }
 .coachsum > summary #coachSumText { flex: 1; }
 .coachsum[open] > summary .chev { transform: rotate(135deg); }
-.coachsum > summary::before { content: none; }
+details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary::before { content: none; }
 .coachsumbody .coachrow > summary .eyebrow { display: none; }
 .coachsumbody { padding-top: 4px; }
 /* Version 32: Add a restaurant is the first row of the Restaurants list */
