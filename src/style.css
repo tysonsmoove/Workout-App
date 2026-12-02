@@ -795,8 +795,8 @@ details.tmr > summary { min-height: 32px; }
 [data-swipe] { touch-action: pan-y; }
 @keyframes dayL { from { opacity: .25; transform: translateX(28px); } }
 @keyframes dayR { from { opacity: .25; transform: translateX(-28px); } }
-.daybody.slide-l { animation: dayL .2s ease-out both; }
-.daybody.slide-r { animation: dayR .2s ease-out both; }
+.daybody.slide-l { animation: dayL .2s ease-out backwards; } /* backwards, not both: a finished slide leaves no transform behind (a held one left a stale 14 px sideways overflow) */
+.daybody.slide-r { animation: dayR .2s ease-out backwards; }
 /* the month view */
 .monthsheet .ov-head h2 { flex: 1; text-align: center; }
 .mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
@@ -968,3 +968,25 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .wmpill:not([hidden]) ~ .toast { bottom: calc(var(--bar-h) + var(--lift, 0px) + 82px + env(safe-area-inset-bottom, 0px)); } /* a message sits above the live pill, never on it */
 .wm-sum > .wm-vol { display: grid; gap: 4px; justify-content: stretch; align-items: stretch; }
 .wm-sum > .wm-vol > p { margin: 0; }
+
+/* ---------- Version 25: the coach chat ---------- */
+.coach .ckopen { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.coach .ckopen .quiet { margin-left: auto; }
+.chatsheet { display: flex; flex-direction: column; } /* header on top, the list takes the free height, the input stays at the bottom */
+.chatsheet > * { flex: none; }
+.chatsheet > .chatlist { flex: 1 1 auto; }
+.chatlist > :first-child { margin-top: auto; } /* a short chat sits just above the input */
+.chatlist { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 120px; padding: 4px 0; }
+.cmsg { max-width: 86%; padding: 8px 12px; border-radius: 14px; background: var(--soft); align-self: flex-start; display: grid; gap: 6px; font-size: .9375rem; }
+.cmsg p { margin: 0; }
+.cmsg.mine { align-self: flex-end; background: var(--accent); color: var(--accent-ink); }
+.cmsg .cwho { font-weight: 600; opacity: .8; }
+.cmsg.typing { opacity: .85; }
+.ccard { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--card); color: var(--fg); border: 1px solid var(--line); font-size: .875rem; }
+.ccard.done { opacity: .8; }
+.ccard .small { flex: none; }
+.chatin { display: flex; gap: 8px; align-items: flex-end; }
+.chatin textarea { flex: 1; min-height: 48px; max-height: 140px; font-size: 1rem; }
+.chatin .primary { flex: none; min-height: 48px; padding: 6px 16px; }
+#chatChips button { font-size: .8125rem; }
+.cknext li.addon b { color: var(--accent); }

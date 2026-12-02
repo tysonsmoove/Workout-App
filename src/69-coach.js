@@ -43,7 +43,7 @@ function coachLearn(pid) {
   return cached('coach:' + pid, () => {
     const recs = recordsOf(pid), fix = fixOf(pid), t = todayIso(), from28 = addDays(t, -28);
     const out = { pid, lifts: 0, acts: 0, eq: {}, away: {}, pattern: {}, trend: {}, mus: {}, weak: [], balance: null, reps: { above: 0, inrange: 0, below: 0 }, skips: {}, swaps: {}, len: null,
-      days: [0, 0, 0, 0, 0, 0, 0], hours: {}, onTired: {}, onShort: {}, busy: [], rate: {}, out: {}, easy: {}, actsBy: {}, fix };
+      days: [0, 0, 0, 0, 0, 0, 0], hours: {}, onTired: {}, onShort: {}, byCheckin: {}, busy: [], rate: {}, out: {}, easy: {}, actsBy: {}, fix };
     const lens = [], patterns = {}, e1 = {}, takenAt = {};
     recs.forEach(r => {
       const n = r.n, rec = r.rec, ex = n.ex, keys = n.keys;
@@ -64,6 +64,7 @@ function coachLearn(pid) {
         (n.planned || []).forEach(k => { if (!ex[k]) out.skips[k] = (out.skips[k] || 0) + 1; });
         Object.keys(n.swaps || {}).forEach(b => { const to = n.swaps[b]; out.swaps[b + '>' + to] = (out.swaps[b + '>' + to] || 0) + 1; const mv = MOVE_OF[b]; if (mv) { out.away[mv] = out.away[mv] || {}; out.away[mv][eqOf(b)] = (out.away[mv][eqOf(b)] || 0) + 1; } });
       }
+      if (rec.checkin) { const b = out.byCheckin[rec.checkin] = out.byCheckin[rec.checkin] || {}; if (n.kind === 'strength') b.lift = (b.lift || 0) + 1; if (n.tm && n.tm.minutes > 0) b.treadmill = (b.treadmill || 0) + 1; n.acts.forEach(a => { if (a && a.a) b[a.a] = (b[a.a] || 0) + 1; }); }
       n.acts.forEach(a => { if (!a || !a.a) return; out.acts++; const x = out.actsBy[a.a] = out.actsBy[a.a] || { n: 0, min: 0, good: 0, hurt: 0, last: '', name: actName(a), days: [0, 0, 0, 0, 0, 0, 0], hours: {} };
         x.n++; x.min += a.min; if (a.feel === 'good' || a.feel === 'great') x.good++; if (a.hurt) x.hurt++; if (r.date > x.last) x.last = r.date; x.days[dow(r.date)]++; const h = hourOf(a.at); if (h != null) x.hours[h] = (x.hours[h] || 0) + 1; });
       (Array.isArray(rec.taken) ? rec.taken : []).forEach(x => { if (!x || !EX[x.ex]) return; const h = hourOf(x.at); if (h == null) return; (takenAt[x.ex] = takenAt[x.ex] || []).push(h); });
@@ -97,16 +98,94 @@ function coachEq(pid, mv) {
 const coachOut = (pid, key) => { const u = coachLearn(pid).out[key]; return u && u > todayIso() ? u : null; };
 // The exercise the coach puts in a slot: the planned one, unless the person prefers other equipment for that movement
 // (and the day's plan has an alternate on it), or has thumbed the planned one down twice.
-function coachPick(pid, base, taken) {
-  const mv = MOVE_OF[base], pref = mv && coachEq(pid, mv), cands = [base].concat(alts(base)).filter(k => !taken || !taken[k]);
-  const ok = k => !coachOut(pid, k);
-  // what the person swapped this slot to the last time it came up: they swapped away from the planned one
+const COACH_WHY = {}; // why the coach put an exercise in a slot: pid:base -> text, set by coachPick
+const FREE = ['dumbbell', 'barbell'];
+// the way the person's swaps go, over every swap logged: free weights to machines (or back)
+function swapDir(pid) {
+  return cached('swapdir:' + pid, () => {
+    let toM = 0, toF = 0; recordsOf(pid).forEach(r => Object.keys(r.n.swaps || {}).forEach(b => { const to = r.n.swaps[b]; if (!EX[to] || !EX[b]) return; if (FREE.includes(eqOf(b)) && !FREE.includes(eqOf(to)) && eqOf(to) !== 'body') toM++; else if (!FREE.includes(eqOf(b)) && FREE.includes(eqOf(to))) toF++; }));
+    const of = toM + toF; return of >= 2 && Math.max(toM, toF) / of >= 2 / 3 ? { to: toM >= toF ? 'machine' : 'free', n: Math.max(toM, toF), of } : null;
+  });
+}
+// which exercise has filled a slot lately, and since when (the run of sessions with the same exercise in it)
+function slotRun(pid, base) {
+  const recs = recordsOf(pid).filter(r => r.n.kind === 'strength' && Array.isArray(r.n.plannedBase) && r.n.plannedBase.includes(base) && Array.isArray(r.n.planned));
+  if (!recs.length) return null;
+  const keyAt = r => r.n.planned[r.n.plannedBase.indexOf(base)] || base, last = recs[recs.length - 1], key = keyAt(last); let first = last.date;
+  for (let i = recs.length - 2; i >= 0; i--) { if (keyAt(recs[i]) !== key) break; first = recs[i].date; }
+  const used = {}; recs.forEach(r => { used[keyAt(r)] = r.date; });
+  return { key, first, last: last.date, used };
+}
+const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+function coachPick(pid, base, taken, date) {
+  const mv = MOVE_OF[base], pref = mv && coachEq(pid, mv), free = k => k === base || !taken || !taken[k], cands = [base].concat(alts(base)).filter(free); /* the slot's own exercise is never "taken" by itself */
+  const ok = k => !coachOut(pid, k) && free(k), why = t => { COACH_WHY[pid + ':' + base] = t; }, t = date || todayIso();
+  delete COACH_WHY[pid + ':' + base];
+  // 1. a correction on "What the coach knows" wins
+  if (pref && pref.fixed && eqOf(base) !== pref.eq) { const k = cands.find(x => eqOf(x) === pref.eq && MOVE_OF[x] === mv && ok(x)); if (k) { why('You said you prefer ' + EQ_NAME[pref.eq].toLowerCase() + ' for ' + MOVES[mv].toLowerCase() + '.'); return k; } }
+  // 2. thumbed down twice: something else for four weeks
+  if (!ok(base) && coachOut(pid, base)) { const k = cands.find(x => x !== base && ok(x)); if (k) { why(EX[base].name + ' is left out until ' + nice(coachOut(pid, base)) + ' (two thumbs down).'); return k; } }
+  // 4. what the person swapped this slot to the last time it came up
   const last = recordsOf(pid).filter(r => r.n.kind === 'strength' && r.n.swaps && r.n.swaps[base]).pop(), was = last && last.n.swaps[base];
-  if (!(pref && pref.fixed) && was && EX[was] && was !== base && ok(was) && (!taken || !taken[was])) return was;
-  const away = (coachLearn(pid).away[mv] || {})[eqOf(base)] || 0; // only where the person has swapped away from this equipment before, or said so
-  if (pref && eqOf(base) !== pref.eq && (pref.fixed || away >= 1)) { const k = cands.find(x => eqOf(x) === pref.eq && MOVE_OF[x] === mv && ok(x)); if (k) return k; }
+  if (!(pref && pref.fixed) && was && EX[was] && was !== base && ok(was)) { why(EX[was].name + ' in place of ' + EX[base].name + ': you swapped to it last time.'); return was; }
+  // 5. the equipment the person picks for this movement (where they have swapped away from the planned kind before)
+  const away = (coachLearn(pid).away[mv] || {})[eqOf(base)] || 0;
+  if (pref && eqOf(base) !== pref.eq && away >= 1) { const k = cands.find(x => eqOf(x) === pref.eq && MOVE_OF[x] === mv && ok(x)); if (k) { why('You pick ' + EQ_NAME[pref.eq].toLowerCase() + ' for ' + MOVES[mv].toLowerCase() + '.'); return k; } }
+  // 6. a movement not done yet: the way most of the person's swaps went
+  const dir = swapDir(pid), doneMv = recordsOf(pid).some(r => r.n.keys.some(k => MOVE_OF[k] === mv));
+  if (dir && !doneMv && !(pref && pref.fixed)) {
+    const want = dir.to === 'machine' ? (k => !FREE.includes(eqOf(k)) && eqOf(k) !== 'body') : (k => FREE.includes(eqOf(k)));
+    if (!want(base)) { const k = cands.filter(x => want(x) && ok(x)).sort((a, b) => (eqOf(b) === 'machine') - (eqOf(a) === 'machine'))[0];
+      if (k) { why('You swapped ' + (dir.to === 'machine' ? 'free weights for machines' : 'machines for free weights') + ' ' + dir.n + ' of ' + dir.of + ' times, so ' + EX[k].name.toLowerCase() + ' here too.'); return k; } }
+  }
   if (!ok(base)) { const k = cands.find(x => x !== base && ok(x)); if (k) return k; }
   return null;
+}
+const coachWhyOf = (pid, base) => COACH_WHY[pid + ':' + base] || '';
+// Accessories rotate every 4 to 6 weeks; main lifts stay. When an accessory has filled its slot for 5 weeks or more,
+// the coach offers the next one on the Coach card (one tap sets it for future workouts, like any default swap) and
+// names it in its prescriptions. "Not now" waits until the slot has run another 4 weeks.
+function coachRotations(pid, date) {
+  if (P(pid).plan !== 'program') return [];
+  const t = date || todayIso(), seen = state.data[pid].settings.rotateSeen || {}, out = [], done = {};
+  Object.keys(DAYS).forEach(day => Object.keys(DAYS[day].phases).forEach(ph => DAYS[day].phases[ph].forEach(base => {
+    if (done[base] || BIG.includes(base) || CORE.includes(base) || EX[base].bw) return; done[base] = 1;
+    const run = slotRun(pid, base); if (!run || daysBetween(run.first, t) < 35) return;
+    if (seen[base] && daysBetween(seen[base], t) < 28) return;
+    const pref = coachEq(pid, MOVE_OF[base]), fresh = [base].concat(alts(base), alts(run.key)).filter((k, i, a) => a.indexOf(k) === i && k !== run.key && EX[k] && !coachOut(pid, k) && !EX[k].bw && (!run.used[k] || daysBetween(run.used[k], t) > 42));
+    const to = fresh.find(k => pref && eqOf(k) === pref.eq) || fresh[0]; if (!to) return;
+    out.push({ base, from: run.key, to, weeks: Math.round(daysBetween(run.first, t) / 7) });
+  })));
+  return out;
+}
+const rotationWhy = r => r.weeks + ' weeks of ' + EX[r.from].name + ': time to rotate to ' + EX[r.to].name + ' for the next block (accessories rotate every 4 to 6 weeks).';
+ACT['rotate-yes'] = async el => { const pid = me(), r = coachRotations(pid).find(x => x.base === el.dataset.base); if (!r) return; await saveSettings({ swaps: Object.assign({}, state.settings.swaps, { [r.base]: r.to }), rotateSeen: Object.assign({}, state.settings.rotateSeen, { [r.base]: todayIso() }) }); toast(EX[r.to].name + ' from now on, in place of ' + EX[r.from].name + '.', 3200); };
+ACT['rotate-no'] = async el => { await saveSettings({ rotateSeen: Object.assign({}, state.settings.rotateSeen, { [el.dataset.base]: todayIso() }) }); };
+// Weak spots: once there are two lift sessions to judge, one extra exercise for the muscle furthest under its weekly sets
+function coachAddon(pid, slots) {
+  const L = coachLearn(pid); if (L.lifts < 2 || !L.weak.length) return null;
+  const have = slots.map(p => p.key), hit = m => slots.some(p => (MOVE_MUS[MOVE_OF[p.key]] || [])[0] === m);
+  for (const m of L.weak) {
+    if (hit(m)) continue;
+    const opts = Object.keys(EX).filter(k => !EX[k].bw && (MOVE_MUS[MOVE_OF[k]] || [])[0] === m && !have.includes(k) && !coachOut(pid, k));
+    const dir = swapDir(pid), pref = k => (dir && dir.to === 'machine' ? !FREE.includes(eqOf(k)) : FREE.includes(eqOf(k))) ? 1 : 0;
+    const k = opts.sort((a, b) => pref(b) - pref(a) || recordsOf(pid).filter(r => r.n.ex[b]).length - recordsOf(pid).filter(r => r.n.ex[a]).length)[0];
+    if (k) return { key: k, why: MUS_NAME[m] + ' is under its weekly sets (' + L.mus[m] + ' of ' + MUS_TARGET[m] + '), so one extra: ' + EX[k].name + '.' };
+  }
+  return null;
+}
+// what a person does on days they checked in a certain way ("tired", "short on time", "low energy")
+function coachCheckinOpt(pid, choice, keys) {
+  const c = (coachLearn(pid).byCheckin || {})[choice]; if (!c) return null;
+  const ks = Object.keys(c).filter(k => !keys || keys.includes(k)).sort((a, b) => c[b] - c[a]); return ks.length ? { key: ks[0], n: c[ks[0]] } : null;
+}
+// a Healthplex class, as an option only (some cost extra): one done before, else a gentle one
+function coachClass(pid) {
+  if (!atHealthplex(pid)) return null;
+  const by = coachLearn(pid).actsBy, cls = Object.keys(ACTS).filter(k => ACTS[k].cls && safeAct(pid, k));
+  const done = cls.filter(k => by[k]).sort((a, b) => by[b].n - by[a].n)[0];
+  const k = done || cls.filter(k => !ACTS[k].fee).sort((a, b) => ACTS[a].impact - ACTS[b].impact)[0]; if (!k) return null;
+  return { key: k, name: ACTS[k].name, tag: ACTS[k].fee ? FEE_TAG : CLASS_TAG, why: done ? 'You have done it ' + by[k].n + ' time' + (by[k].n === 1 ? '' : 's') + '.' : 'Optional. Never needed for a goal.' };
 }
 // Swap choices for a slot when a machine is taken or a lift does not feel right: same movement or same muscles,
 // Healthplex equipment; ones done before first, then the preferred equipment, then the rest.
@@ -121,9 +200,11 @@ function coachSwaps(pid, slots, p) {
 const busyNow = (pid, hour) => coachLearn(pid).busy.filter(b => Math.abs(b.hour - hour) <= 1);
 const hourWord = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
 // What the coach prescribes for one exercise on a day: the weight of each set, in the person's own set pattern, and why.
+const uniqWhy = a => a.filter((x, i) => x && a.indexOf(x) === i); // the pick reason and the preference line can say the same thing once
 function coachRx(pid, key, date, at) { // at: { kind, base } when prescribing a day other than the one the date holds
-  const sl = at && slotOf(at.kind, at.base), L = coachLearn(pid), ex = EX[key], sp = sl ? Object.assign({}, ex, { sets: sl.sets }, key === at.base ? { lo: sl.lo, hi: sl.hi } : null) : specFor(key, date) || ex, sg = suggest(key, date), why = [], n = sg.deload ? 2 : sp.sets;
-  if (ex.bw) { why.push(sg.why); return { key, sets: Array.from({ length: n }, () => ({ w: null, r: sg.reps || sp.lo })), pattern: 'straight', why }; }
+  const sl = at && at.kind && slotOf(at.kind, at.base), L = coachLearn(pid), ex = EX[key], sp = sl ? Object.assign({}, ex, { sets: sl.sets }, key === at.base ? { lo: sl.lo, hi: sl.hi } : null) : specFor(key, date) || ex, sg = suggest(key, date, sl ? sp : undefined), why = [], n = sg.deload ? 2 : sp.sets;
+  const pw = at && at.base && at.base !== key ? coachWhyOf(pid, at.base) : ''; if (pw) why.push(pw);
+  if (ex.bw) { why.push(sg.why); return { key, sets: Array.from({ length: n }, () => ({ w: null, r: sg.reps || sp.lo })), pattern: 'straight', why: uniqWhy(why) }; }
   let w = sg.w; const hist = recordsOf(pid).filter(r => r.date < date && r.n.ex[key] && !r.rec.deload).slice(-2).map(r => r.n.ex[key]);
   const inc = coachInc(key, ex.inc), lastAt = hist.length ? hist[hist.length - 1] : null;
   if (hist.length === 2 && hist.every(e => e.w === hist[0].w && e.reps.filter(x => x != null).length >= sp.sets && e.reps.filter(x => x != null).every(x => x >= sp.hi)) && w > hist[0].w)
@@ -136,7 +217,7 @@ function coachRx(pid, key, date, at) { // at: { kind, base } when prescribing a 
   const mv = MOVE_OF[key], pref = mv && coachEq(pid, mv);
   if (pref && pref.eq === eqOf(key)) why.push(pref.fixed ? 'You said you prefer ' + EQ_NAME[pref.eq].toLowerCase() + ' for ' + MOVES[mv].toLowerCase() + '.' : 'You pick ' + EQ_NAME[pref.eq].toLowerCase() + ' for ' + MOVES[mv].toLowerCase() + ' (' + pref.n + ' of ' + pref.of + ' times).');
   const tr = L.trend[key]; if (tr && tr.stall) why.push('Estimated strength has been flat for three sessions.');
-  return { key, sets: ladder.map(x => ({ w: Math.max(0, Math.round(x * 10) / 10), r: sp.hi })), pattern: pat, why, w };
+  return { key, sets: ladder.map(x => ({ w: Math.max(0, Math.round(x * 10) / 10), r: sg.chase || sp.hi })), pattern: pat, why: uniqWhy(why), w }; // after a missed set the target is the rep count being chased
 }
 // The order of a live session: a machine that is usually busy at this hour goes first (get it before the rush), then
 // exercises for a weak spot; everything else keeps the plan's order.
@@ -149,7 +230,7 @@ function coachOrder(pid, slots, hour) {
 function coachSlots(pid, date, kind) {
   const bases = DAYS[kind].phases[phaseFor(date, pid)] || [], sw = state.data[pid].settings.swaps || {}, slots = [], taken = {};
   bases.forEach(b => { taken[b] = 1; });
-  bases.forEach(b => { const saved = sw[b] && EX[sw[b]] ? sw[b] : null, c = saved ? null : coachPick(pid, b, taken), key = saved || c || b; if (c) taken[c] = 1; slots.push({ base: b, key, coach: !!c }); });
+  bases.forEach(b => { const saved = sw[b] && EX[sw[b]] ? sw[b] : null, c = saved ? null : coachPick(pid, b, taken, date), key = saved || c || b; if (c) taken[c] = 1; slots.push({ base: b, key, coach: !!c }); });
   return slots;
 }
 // the next two lift workouts, prescribed
@@ -160,10 +241,13 @@ function coachNext(pid, date) {
   return [k1, k2].map((kind, j) => {
     const slots = coachSlots(pid, from, kind), order = coachOrder(pid, slots, L.hours && Object.keys(L.hours).length ? Number(Object.keys(L.hours).sort((a, b) => L.hours[b] - L.hours[a])[0]) : 18);
     const list = order.map(b => slots.find(s => s.base === b)).map(s => { const rx = coachRx(pid, s.key, from, { kind, base: s.base });
-      const why = rx.why.slice(); if (s.coach) why.unshift(EX[s.key].name + ' in place of ' + EX[s.base].name + (recordsOf(pid).some(r => r.n.swaps && r.n.swaps[s.base] === s.key) ? ': you swapped to it last time.' : '.'));
+      const why = rx.why.slice(); if (s.coach && !why.length) why.unshift(EX[s.key].name + ' in place of ' + EX[s.base].name + '.');
+      const rot = coachRotations(pid, from).find(r => r.base === s.base && r.from === s.key); if (rot) why.push(rotationWhy(rot) + ' Tap Rotate on the Coach card.');
       const mus = (MOVE_MUS[MOVE_OF[s.key]] || [])[0]; if (L.weak.includes(mus) && !EX[s.key].bw) why.push(MUS_NAME[mus] + ' is under its weekly sets (' + L.mus[mus] + ' of ' + MUS_TARGET[mus] + '), so it comes early.');
       return { key: s.key, name: EX[s.key].name, sets: rx.sets, why }; });
-    return { kind, name: DAYS[kind].name, n: j + 1, list };
+    const ad = coachAddon(pid, slots); if (ad) { const rx = coachRx(pid, ad.key, from); list.push({ key: ad.key, name: EX[ad.key].name, sets: rx.sets.slice(0, 2), why: [ad.why].concat(rx.why.slice(0, 1)), addon: true }); }
+    const cl = coachClass(pid);
+    return { kind, name: DAYS[kind].name, n: j + 1, list, optional: j === 0 && cl ? cl : null };
   });
 }
 // Pick-your-own (Jacquie): what she does, how long, and when; the coach suggests, she still chooses.
@@ -177,7 +261,7 @@ function coachActsNext(pid, date) {
     if (x.good) why.push('Felt good ' + x.good + ' of ' + x.n + ' times.');
     const d = x.days.indexOf(Math.max.apply(null, x.days)); if (x.n >= 3) why.push('Mostly on ' + DOW[d] + 's.');
     if (j === 1 && heat) why.push('Then ' + by[heat].name.toLowerCase() + ', as you like to (' + by[heat].n + ' times).');
-    return { n: j + 1, name: x.name, key: k, min, list: [], why };
+    return { n: j + 1, name: x.name, key: k, min, list: [], why, optional: j === 0 ? coachClass(pid) : null };
   };
   return [mk(a, 0), mk(b, 1)];
 }
@@ -193,7 +277,8 @@ OV.coachknow = {
     const pid = me(), L = coachLearn(pid), prog = P(pid).plan === 'program', fix = L.fix;
     let h = '<div class="ov tall" role="dialog" aria-modal="true" aria-label="What the coach knows" id="coachKnow">' + ovHead('What the coach knows', 'From ' + (prog ? L.lifts + ' lift session' + (L.lifts === 1 ? '' : 's') : L.acts + ' logged activit' + (L.acts === 1 ? 'y' : 'ies')) + ' · tap to correct');
     if (prog) {
-      const mvs = Object.keys(MOVES).filter(m => L.eq[m] || (fix.eq && fix.eq[m]));
+      const upcoming = {}; coachNext(pid, todayIso()).forEach(w => w.list.forEach(x => { upcoming[MOVE_OF[x.key]] = 1; })); // movements in the next workouts too, so a preference can be set before the first time
+      const mvs = Object.keys(MOVES).filter(m => L.eq[m] || (fix.eq && fix.eq[m]) || upcoming[m]);
       h += '<div class="eyebrow">Equipment you pick</div><div class="stack" id="ckEq">' + (mvs.length ? mvs.map(m => { const c = coachEq(pid, m), cur = c ? c.eq : null, opts = Array.from(new Set(Object.keys(MOVE_OF).filter(k => MOVE_OF[k] === m).map(eqOf)));
         return '<div class="ckrow"><span><b>' + MOVES[m] + '</b><span class="tiny muted">' + (c ? (c.fixed ? 'Your correction' : c.n + ' of ' + c.of + ' sessions') : 'No clear pick yet') + '</span></span>' +
           (opts.length > 1 ? '<div class="seg" role="group" aria-label="' + MOVES[m] + '">' + opts.map(e => '<button type="button" data-a="ck-eq" data-m="' + m + '" data-v="' + e + '" class="' + (cur === e ? 'on' : '') + '" aria-pressed="' + (cur === e) + '">' + EQ_NAME[e] + '</button>').join('') + '</div>' : '<span class="tiny">' + EQ_NAME[opts[0]] + '</span>') + '</div>'; }).join('') : '<p class="muted">Nothing logged yet.</p>') + '</div>';
@@ -212,11 +297,11 @@ OV.coachknow = {
       h += '<div class="eyebrow">What you do</div><div class="stack" id="ckActs">' + (ks.length ? ks.map(k => '<div class="ckrow"><span><b>' + esc(by[k].name) + '</b><span class="tiny muted">' + by[k].n + ' time' + (by[k].n === 1 ? '' : 's') + ' · usually ' + Math.round(by[k].min / by[k].n) + ' min' + (by[k].good ? ' · felt good ' + by[k].good + '×' : '') + '</span></span></div>').join('') : '<p class="muted">Nothing logged yet.</p>') + '</div>';
     }
     const nx = coachNext(pid, todayIso());
-    h += '<div class="eyebrow">Next two workouts</div><div class="stack" id="ckNext">' + nx.map(w => '<div class="cknext"><b>' + w.n + '. ' + esc(w.name) + '</b>' + (w.list.length ? '<ul>' + w.list.map(x => '<li><b>' + esc(x.name) + '</b> ' + esc(x.sets.map(s => (s.w != null ? s.w + '×' : '') + s.r).join(' · ')) + '<span class="tiny muted">' + esc(x.why.join(' ')) + '</span></li>').join('') + '</ul>' : '<p class="tiny muted">' + esc((w.why || []).join(' ')) + '</p>') + '</div>').join('') + '</div>';
+    h += '<div class="eyebrow">Next two workouts</div><div class="stack" id="ckNext">' + nx.map(w => '<div class="cknext"><b>' + w.n + '. ' + esc(w.name) + '</b>' + (w.optional ? '<p class="tiny" data-optional="' + w.optional.key + '">Optional: ' + esc(w.optional.name) + ' · ' + esc(w.optional.tag) + '</p>' : '') + (w.list.length ? '<ul>' + w.list.map(x => '<li' + (x.addon ? ' class="addon"' : '') + '><b>' + (x.addon ? 'Extra: ' : '') + esc(x.name) + '</b> ' + esc(x.sets.map(s => (s.w != null ? s.w + '×' : '') + s.r).join(' · ')) + '<span class="tiny muted">' + esc(x.why.join(' ')) + '</span></li>').join('') + '</ul>' : '<p class="tiny muted">' + esc((w.why || []).join(' ')) + '</p>') + '</div>').join('') + '</div>';
     return h + '<p class="tiny muted">Worked out from your own log each time you open this. Corrections are saved on your profile and win over what was learned.</p><div class="row"><button type="button" class="small" data-a="ov-close">Close</button></div></div>';
   }
 };
 ACT['coach-know'] = () => openOv({ type: 'coachknow' });
-const coachFixSave = async patch => { const pid = me(), cur = fixOf(pid), next = Object.assign({}, cur); Object.keys(patch).forEach(k => { next[k] = Object.assign({}, cur[k], patch[k]); }); if (await saveProfile(pid, { coachFix: next })) renderOv(); };
+const coachFixSave = async patch => { const pid = me(), cur = fixOf(pid), next = Object.assign({}, cur); Object.keys(patch).forEach(k => { next[k] = Object.assign({}, cur[k], patch[k]); }); if (JSON.stringify(next) === JSON.stringify(cur)) return; /* the choice already stands: nothing to write */ if (await saveProfile(pid, { coachFix: next })) renderOv(); };
 ACT['ck-eq'] = el => coachFixSave({ eq: { [el.dataset.m]: el.dataset.v } });
 ACT['ck-busy'] = el => coachFixSave({ busy: { [el.dataset.k]: false } });

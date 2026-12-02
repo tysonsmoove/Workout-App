@@ -148,6 +148,8 @@ function ciStages(pid, choice, opt) {
 const STRETCH_PART = [{ opts: [['stretchfull', 'Stretch']], k: 'stretchfull', min: 10 }];
 // What a choice will be: a title, how long, the first moves, the plan live mode runs, and the "Log it" sheet.
 function ciPreview(pid, date, choice, opt) {
+  // Version 25: with nothing picked, start from what this person usually does on a day like this
+  const usual = !opt ? coachCheckinOpt(pid, choice) : null; if (usual && usual.key !== 'lift' && usual.key !== 'treadmill' && ACTS[usual.key]) opt = usual.key; else if (usual && usual.key === 'treadmill' && choice === 'tired') opt = 'treadmill';
   const program = P(pid).plan === 'program';
   if (choice === 'rest') return { title: 'Rest day', time: '', moves: ['Doesn\'t count as activity' + (program ? ' and doesn\'t move the rotation.' : '.')], rest: true };
   if (!program) {
@@ -162,7 +164,7 @@ function ciPreview(pid, date, choice, opt) {
   }
   if (choice === 'tired') {
     const opts = cardioOptions(pid), k = opts.some(o => o[0] === opt) ? opt : opts[0][0], st = k === 'treadmill' ? { type: 'timer', act: 'treadmill', name: 'Treadmill (Fitness+)', min: 25 } : stageFor(k, 25);
-    return { title: 'Easy cardio', time: '20 to 30 min', opts, opt: k, moves: [st.name + (st.type === 'laps' ? ' · tap each lap, 8 laps = 1 mile' : st.type === 'lengths' ? ' · tap each 25-yard length' : ' · a timer, with optional intervals')], plan: stagePlan('Cardio', 'tired', [st]), sheet: { parts: [{ opts, k, min: 25 }], heat: false } };
+    return { title: 'Easy cardio', time: '20 to 30 min', opts, opt: k, moves: (usual && usual.key === k ? ['Your usual on tired days (' + usual.n + ' time' + (usual.n === 1 ? '' : 's') + ')'] : []).concat([st.name + (st.type === 'laps' ? ' · tap each lap, 8 laps = 1 mile' : st.type === 'lengths' ? ' · tap each 25-yard length' : ' · a timer, with optional intervals')]), plan: stagePlan('Cardio', 'tired', [st]), sheet: { parts: [{ opts, k, min: 25 }], heat: false } };
   }
   // sore: an easy walk, a stretch, then a recovery room where there is one
   const hp = atHealthplex(pid), opts = hp ? [['hptrack', 'Track'], ['hppool', 'Therapy pool']] : [['walkeasy', 'Easy walk']], k = opts.some(o => o[0] === opt) ? opt : opts[0][0];

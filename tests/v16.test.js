@@ -392,10 +392,11 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await page.evaluate(() => { window.__mut = 0; new MutationObserver(m => { window.__mut += m.length; }).observe(document.getElementById('main'), { childList: true, subtree: true, attributes: true, characterData: true }); });
     await page.click('#wmWarmLog');
     const lift1 = await page.evaluate(() => ({ name: document.getElementById('wmName').textContent, target: document.getElementById('wmTarget').textContent, last: document.getElementById('wmLast').textContent, demo: !!document.querySelector('#wmDemo .fig[data-fig="squat"] svg.figs'), cues: document.querySelectorAll('#wmDemo .figlegend span').length, how: !!document.getElementById('wmHowBtn') && !document.getElementById('wmHow'), equip: document.getElementById('wmEquip').textContent, pips: document.querySelectorAll('#wmPips .wm-pip').length, w: document.getElementById('wmW').textContent, r: document.getElementById('wmR').textContent, log: document.getElementById('wmLog').textContent, laps: document.querySelectorAll('.wm-lapmark').length, eyebrow: document.querySelector('#wm .eyebrow').textContent, clock: document.getElementById('wmClock').textContent }));
-    check('W a lift screen: name, target, last time', lift1.name === 'Barbell back squat' && lift1.target === '3 × 6–10 · 150 lb' && lift1.last.includes('Fri Dec 4: 145 lb × 10 / 10 / 10') && lift1.eyebrow === 'Lift 1 of 6 · Full Body A', JSON.stringify(lift1));
+    // Version 25: six program lifts plus the coach's one extra for a weak spot (calves), which always comes last
+    check('W a lift screen: name, target, last time', lift1.name === 'Barbell back squat' && lift1.target === '3 × 6–10 · 150 lb' && lift1.last.includes('Fri Dec 4: 145 lb × 10 / 10 / 10') && lift1.eyebrow === 'Lift 1 of 7 · Full Body A', JSON.stringify(lift1));
     check('W the demo of this exact lift with its two markers, a How to button with the card closed, and the equipment', lift1.demo && lift1.cues === 2 && lift1.how && lift1.equip.includes('Squat rack'), JSON.stringify(lift1));
     check('W big steppers pre-filled from the suggestion and last time, and a "Log set" button', lift1.w === '150' && lift1.r === '10' && lift1.log === 'Log set 1' && lift1.pips === 3);
-    check('W a race-track strip with one lap per exercise, and the elapsed time', lift1.laps === 6 && /^\d+:\d\d$/.test(lift1.clock) && await has(page, '#wmCar .av'));
+    check('W a race-track strip with one lap per exercise, and the elapsed time', lift1.laps === 7 && /^\d+:\d\d$/.test(lift1.clock) && await has(page, '#wmCar .av'));
     const sizes = await page.evaluate(() => Array.from(document.querySelectorAll('#wm button')).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), b.textContent.slice(0, 12)]; }).filter(x => x[0] < 44 || x[1] < 44));
     check('W every button is at least 44 px', sizes.length === 0, JSON.stringify(sizes));
     await page.click('#wm [data-a="wm-w"][data-d="1"]');
@@ -463,14 +464,14 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await page.evaluate(() => { const b = document.querySelector('#rest:not([hidden]) [data-a="timer-x"]'); if (b) b.click(); }); await page.click('h1'); await page.click('#saveBtn');
     await page.waitForFunction(d => { const r = JSON.parse(localStorage.getItem('ml.sessions'))[d]; return r && r.kind === 'strength'; }, WED);
     const viaLog = await ses(page, WED), strip = r => { const c = Object.assign({}, r); ['savedAt', 'updatedAt', 'progAt', 'checkin'].forEach(k => delete c[k]); return c; };
-    const strip24 = r => { const c = strip(r); delete c.liveMin; delete c.liveTm; delete c.rest; Object.keys(c.ex || {}).forEach(k => { delete c.ex[k].eq; delete c.ex[k].ws; }); return c; }; // version 24 adds the clock, the equipment and rest lengths used
+    const strip24 = r => { const c = strip(r); delete c.liveMin; delete c.liveTm; delete c.rest; Object.keys(c.ex || {}).forEach(k => { delete c.ex[k].eq; delete c.ex[k].ws; }); if (c.addon) { c.planned = c.planned.filter(k => k !== c.addon); c.plannedBase = c.plannedBase.filter(k => k !== c.addon); delete c.addon; } return c; }; // version 24 adds the clock, the equipment and rest lengths used; version 25 the coach's extra exercise, which only a live session adds
     check('W sets logged in workout mode match what the normal log saves for the same inputs', same(strip24(viaWm), strip(viaLog)) && viaWm.checkin === 'strong' && isFinite(viaWm.liveMin) && !viaLog.checkin, JSON.stringify(strip(viaWm)) + ' vs ' + JSON.stringify(strip(viaLog)));
     await ctx.close();
     // "Not at my gym" from inside, and End early: save what's logged
     await open({ me: 'tyson', time: at(WED), init: seed() });
     await page.click('#wmStart'); await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') await page.click('#wmStartSeq'); await waitView('main');
     await page.click('[data-a="wm-next"]'); await page.click('#wmNotGym'); await page.waitForFunction(() => document.getElementById('wmName').textContent.startsWith('Leg press machine'));
-    check('W "Not at my gym" inside workout mode swaps the default and keeps the slot', (await settings(page)).swaps.squat === 'legpress' && (await txt(page, '#wm .eyebrow')) === 'Lift 1 of 6 · Full Body A');
+    check('W "Not at my gym" inside workout mode swaps the default and keeps the slot', (await settings(page)).swaps.squat === 'legpress' && (await txt(page, '#wm .eyebrow')) === 'Lift 1 of 7 · Full Body A');
     await logSets([10]); await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitSave'); await page.waitForSelector('#wmDoneBtn');
     const part = await ses(page, WED);
     check('W "End early, save what\'s logged" follows the normal partial rules', part.kind === 'strength' && part.qualifies === false && part.complete === false && same(part.ex.legpress.reps, [10, null, null]) && !part.checkin, JSON.stringify(part.ex));

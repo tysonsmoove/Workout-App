@@ -159,7 +159,8 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   check('P1 explanation mentions only 1 of 3 logged', whyCP.includes('Only 1 of 3 sets logged'), whyCP);
   check('P1 values intact after details', await val(page, '#tmMin') === '20');
   const whyPD = await details(page, 'pushdown');
-  check('P1 zero counts as failed set (drop)', (await txt(page, '[data-usew="pushdown"]')) === 'Use 35 lb' && whyPD.includes('fell under'), whyPD);
+  // Version 25: one bad session holds the weight; it drops one step only after a second one in a row
+  check('P1 zero counts as a failed set (one bad session holds the weight)', (await txt(page, '[data-usew="pushdown"]')) === 'Use 40 lb' && whyPD.includes('fell under') && whyPD.includes('Same weight'), whyPD);
 
   // Test 8: full qualifying Push today (updates the treadmill-only record)
   await fill(page, '#w-chestpress', 70); for (let i = 0; i < 3; i++) await fill(page, '#r-chestpress-' + i, 12);

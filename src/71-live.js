@@ -129,7 +129,7 @@ ACT['wm-parkskip'] = el => { const k = el.dataset.k, d = draft(wm.date); d.park 
 function liveOrder(slots) {
   const d = state.drafts[wm.date], order = (d && d.order) || [], park = (d && d.park) || [];
   const at = b => { const i = order.indexOf(b); return i < 0 ? 99 : i; };
-  return slots.map((p, i) => ({ p, i })).sort((a, b) => (park.includes(a.p.key) ? 1 : 0) - (park.includes(b.p.key) ? 1 : 0) || at(a.p.base) - at(b.p.base) || a.i - b.i).map(x => x.p);
+  return slots.map((p, i) => ({ p, i })).sort((a, b) => (a.p.addon ? 1 : 0) - (b.p.addon ? 1 : 0) || (park.includes(a.p.key) ? 1 : 0) - (park.includes(b.p.key) ? 1 : 0) || at(a.p.base) - at(b.p.base) || a.i - b.i).map(x => x.p); /* the coach's extra exercise always comes last */
 }
 
 /* --- Not feeling this: another session for today, or another exercise --- */

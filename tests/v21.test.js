@@ -217,7 +217,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('D no day change while a sheet is open', (await sel()) === WED && (await ovType()) === 'add'); await closeSheet();
     await page.evaluate(() => { const i = document.createElement('input'); i.type = 'text'; i.id = 'tmpField'; document.querySelector('#today .daybody').appendChild(i); i.focus(); });
     await swipeOn('#today .daybody', 0.8, 30, 0.2, 34);
-    check('D no day change while a text field has the cursor', (await sel()) === WED); await page.evaluate(() => { const i = document.getElementById('tmpField'); if (i) i.remove(); });
+    check('D no day change while a text field has the cursor', (await sel()) === WED); await page.evaluate(() => { const i = document.getElementById('tmpField'); if (i) i.remove(); window.scrollTo(0, 0); }); /* focusing the field scrolled the page (version 25's Today card is taller) */
     await swipeOn('#today .daybody', 0.8, 30, 0.2, 34); await page.click('#todayPill'); await page.waitForFunction(d => window.MorningLaps.state.selDate === d, WED);
     check('D the Today pill returns to today', (await sel()) === WED && await page.$eval('#todayPill', e => e.hidden));
     // swipe the strip: a week at a time

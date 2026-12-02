@@ -231,8 +231,8 @@ function specFor(key, date) {
   const p = plannedFor(date, kind, m, true).find(x => x.key === key), s = p && slotOf(kind, p.base); if (!s) return ex;
   return Object.assign({}, ex, { sets: s.sets }, p.key === p.base ? { lo: s.lo, hi: s.hi } : null, s.optional ? { optional: true } : null);
 }
-function suggest(key, date) {
-  const ex = specFor(key, date), unit = ex.per ? ' lb each hand' : ' lb', base = suggestRule(key, date); let s = base;
+function suggest(key, date, spec) { // spec: the slot's own sets and reps when prescribing a day other than the one the date holds
+  const ex = spec || specFor(key, date), unit = ex.per ? ' lb each hand' : ' lb', base = suggestRule(key, date, spec); let s = base;
   const rs = (state.settings.resets || {})[key];
   // a reset waits until a normal session is logged on or after the day it was chosen (deload sessions do not use it up)
   const waiting = !ex.bw && !!rs && isNum(rs.w) && validIso(rs.at) && (!base.last || base.last.date < rs.at);
@@ -246,8 +246,8 @@ function suggest(key, date) {
   }
   return s;
 }
-function suggestRule(key, date) {
-  const ex = specFor(key, date); const last = lastLog(key, date); const maxed = !!(state.settings.maxed || {})[key];
+function suggestRule(key, date, spec) {
+  const ex = spec || specFor(key, date); const last = lastLog(key, date); const maxed = !!(state.settings.maxed || {})[key];
   const logged = last ? last.reps.filter(r => r != null) : [];
   if (ex.bw) {
     if (!last) return { reps: ex.lo, sets: ex.sets, last: null, text: ex.sets + ' × ' + ex.lo, why: 'First time. Work toward ' + ex.hi + ' per set.' };
@@ -266,7 +266,14 @@ function suggestRule(key, date) {
   }
   // Version 24: up by the smallest step the equipment allows (5 lb dumbbells, 5 lb on a barbell, one plate on a stack)
   if (allHi) { const up = Object.assign({}, ex, { inc: coachInc(key, ex.inc) }); return { w: stepUp(up, last.w), sets: ex.sets, last, text: stepUp(up, last.w) + unit, why: 'All ' + logged.length + ' sets hit ' + ex.hi + '. Up ' + Math.abs(up.inc) + ' lb.' + (ex.inc < 0 ? ' (Less assist.)' : '') }; }
-  if (anyLow) return { w: stepDown(ex, last.w), sets: ex.sets, last, text: stepDown(ex, last.w) + unit, why: 'A set fell under ' + ex.lo + '. Down one step' + (ex.inc < 0 ? ' (more assist)' : '') + '.' };
+  // Version 25: one bad set or one bad session holds the weight; only missing the bottom of the range two sessions in a
+  // row drops one step (the session before last is the normal one before `last`)
+  if (anyLow) {
+    const l = liftLog(key, date), prev = l.length >= 2 ? l[l.length - 2].n.ex[key] : null, prevLow = !!(prev && prev.reps.some(r => r != null && r < ex.lo));
+    if (prevLow) return { w: stepDown(ex, last.w), sets: ex.sets, last, text: stepDown(ex, last.w) + unit, why: 'A set fell under ' + ex.lo + ' two sessions in a row. Down one step' + (ex.inc < 0 ? ' (more assist)' : '') + '.' };
+    const chase = Math.min(ex.hi, ex.lo + 2);
+    return { w: last.w, sets: ex.sets, last, chase, text: last.w + unit, why: 'A set fell under ' + ex.lo + ' last time. Same weight, chasing ' + chase + 's. Down one step only if it happens again.' };
+  }
   if (logged.length < ex.sets) return { w: last.w, sets: ex.sets, last, text: last.w + unit, why: 'Only ' + logged.length + ' of ' + ex.sets + ' sets logged last time, so no increase. Log all ' + ex.sets + ' at ' + ex.hi + ' to move up.' };
   return { w: last.w, sets: ex.sets, last, text: last.w + unit, why: 'In range but not every set at ' + ex.hi + '. Same weight, chase ' + ex.hi + '.' };
 }
@@ -276,7 +283,7 @@ const CHECKIN_WORDS = { strong: 'feeling strong', short: 'short on time', tired:
 
 // Optional fields a lift day may carry from version 24 on: per-exercise rest lengths used, machines found taken, and the
 // after-workout ratings. Old records have none of them and read exactly as before.
-const V24_KEEP = ['rest', 'taken', 'rate'];
+const V24_KEEP = ['rest', 'taken', 'rate', 'addon'];
 // Total volume = weight × reps, added up. A dumbbell exercise logged "each hand" counts both dumbbells (weight × 2);
 // bodyweight moves add nothing. Per-set weights, when a set was lifted at its own weight, are used set by set.
 function volumeOf(ex) {
@@ -341,13 +348,16 @@ function plannedFor(date, kind, m, all) { // all: every slot of the day, also on
   const coachTaken = {}; bases.forEach(b => { coachTaken[b] = 1; });
   const slots = settleSwaps(bases.map(b => {
     // Version 24: a new workout gets the person's preferred equipment for the movement (the coach), where nothing was chosen
-    let key = m.swaps[b] != null ? m.swaps[b] : (dflt[b] || (own ? null : coachPick(me(), b, coachTaken)) || b);
+    let key = m.swaps[b] != null ? m.swaps[b] : (dflt[b] || (own ? null : coachPick(me(), b, coachTaken, date)) || b);
     if (key !== b) coachTaken[key] = 1;
     if (!EX[key]) key = b;
     return { base: b, key };
   }));
   // An express session ("short on time") plans the first three lifts. Any later lift with a set logged joins the
   // plan, so nothing typed under "More lifts" is ever left out of the save.
+  // Version 25: the coach's one extra exercise for a weak spot, chosen when a live session starts (kept with the day as `addon`)
+  const addon = m.addon || (own && rec.addon);
+  if (addon && EX[addon] && !slots.some(p => p.key === addon || p.base === addon)) slots.push({ base: addon, key: addon, addon: true });
   if (all || m.checkin !== 'short' || own && n.plannedBase) return slots;
   const logged = k => !!(m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
   return slots.filter((p, i) => i < EXPRESS_LIFTS || logged(p.key));
@@ -416,7 +426,7 @@ function parseDraft(date, m) {
     else if (existing && existing.day === kind && isNum(existing.liveMin)) { doc.liveMin = existing.liveMin; if (existing.liveTm) doc.liveTm = true; }
     V24_KEEP.forEach(f => { if (m[f] != null) doc[f] = JSON.parse(JSON.stringify(m[f])); else if (existing && existing[f] != null && existing.day === kind) doc[f] = existing[f]; });
     if (deloadOn(date)) doc.deload = true; // a recovery session: it counts as a lift day, and the weight rule reads past it
-    doc.complete = plannedPairs.filter(p => !(slotOf(kind, p.base) || {}).optional).every(p => ex[p.key]); // "if there's time" lifts are not needed for a finished session
+    doc.complete = plannedPairs.filter(p => !(slotOf(kind, p.base) || {}).optional && !p.addon && p.base !== (m.addon || (existing && existing.addon))).every(p => ex[p.key]); // the coach's extra exercise is a bonus, never needed // "if there's time" lifts are not needed for a finished session
     return { doc, errors, kind: 'strength', mainLogged, auto };
   }
   if (doc.treadmill && doc.treadmill.minutes > 0) { doc.kind = 'cardio'; return { doc, errors, kind: 'cardio', fromLift: !!DAYS[kind], liftKind: kind }; }

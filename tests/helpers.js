@@ -154,7 +154,19 @@ function capStub() {
     if (list.length && window.__noImages) throw { code: 'images_unavailable', message: 'no images here' };
     return JSON.parse(JSON.stringify(reply(input)));
   };
-  const sample = async (input, opts) => ({ text: JSON.stringify(await ask(input, opts)), truncated: false });
+  // the coach chat (version 25): a call with tools. Records the prompt, the tool names and the options; runs the steps of
+  // window.__chatScript (each { tool, args }) through the page's own tool functions; answers window.__chatText.
+  const chat = async (input, opts) => {
+    (window.__chatAsked = window.__chatAsked || []).push({ input: String(input), tools: opts.tools.map(t => t.name), cache: opts.cache });
+    if (window.__sampleMode === 'declined') throw { code: 'not_granted', message: 'the viewer said no' };
+    if (window.__sampleMode === 'rate') throw { code: 'rate_limited', message: 'slow down' };
+    const out = []; for (const st of (window.__chatScript || [])) { const t = opts.tools.find(x => x.name === st.tool); if (!t) { out.push({ missing: st.tool }); continue; } try { out.push(await t.execute(st.args || {})); } catch (e) { out.push({ error: String(e && e.message || e) }); } }
+    window.__chatToolOut = out;
+    const text = window.__chatText || 'Coach here. Keep going.\nMEMORY: They asked for help.';
+    if (opts.onText) opts.onText({ text, delta: text });
+    return { text, truncated: false };
+  };
+  const sample = async (input, opts) => (opts && opts.tools ? chat(input, opts) : { text: JSON.stringify(await ask(input, opts)), truncated: false });
   sample.json = ask;
   sample.limits = async () => window.__noImages ? {} : { images: { maxCount: 4, maxInputBytes: 4000000, mediaTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] } };
   const downloads = { save: async req => {
