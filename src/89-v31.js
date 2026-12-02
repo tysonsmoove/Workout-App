@@ -424,7 +424,7 @@ async function v31Do(pid, l, out) { // one change; adds its Undo items and Done 
       out.items.push({ k: 'rebuild', date: l.date, label: 'today\'s workout', before: b, after: rebuildSig(l.date), i: i0, title: title0, day: day0 }); liveRebuildFollow(cur === l.key ? null : cur);
     } else {
       const before = swapSnap(d);
-      if (added) { d.split = d.split.filter(x => x.key !== l.key); if (liveListOf(d)) d.wlist.list = d.wlist.list.filter(x => x.key !== l.key && x.base !== l.key); } // version 33: the screen moves on by key (wmSeat)
+      if (added) { if (Array.isArray(d.split)) d.split = d.split.filter(x => x.key !== l.key); if (liveListOf(d)) d.wlist.list = d.wlist.list.filter(x => x.key !== l.key && x.base !== l.key); } // version 33: the screen moves on by key (wmSeat)
       else if (l.act === 'park') { d.park = (d.park || []).filter(x => x !== l.key).concat([l.key]); }
       else if (l.act === 'add') { if (wmSlots().some(p => p.key === l.key)) { out.rows.push({ text: EX[l.key].name + ' is already in today\'s workout' }); return true; } if (liveListOf(d)) d.wlist.list = d.wlist.list.concat([{ base: l.key, key: l.key, added: true }]); else d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== l.key).concat([{ after: '', key: l.key, from: null }]); d.eqs = Object.assign({}, d.eqs, { [l.key]: eqOf(l.key) }); }
       else if (l.act === 'taken') {

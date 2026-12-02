@@ -2376,7 +2376,7 @@ function livePlanned(date, kind, m) {
   // a swap made after sets were logged: the new exercise sits right after the one it replaced
   (Array.isArray(m.split) ? m.split : []).forEach(x => { if (!x || !EX[x.key] || slots.some(p => p.base === x.key || p.key === x.key)) return; const at = slots.findIndex(p => p.base === x.after || p.key === x.after); const key = m.swaps && m.swaps[x.key] != null && EX[m.swaps[x.key]] && !slots.some(p => p.key === m.swaps[x.key]) ? m.swaps[x.key] : x.key; slots.splice(at < 0 ? slots.length : at + 1, 0, { base: x.key, key, after: x.after, split: true }); });
   // sets logged for an exercise the list does not hold (typed in the lift log meanwhile) are never left out
-  Object.keys(m.ex || {}).forEach(k => { if (EX[k] && m.ex[k].reps.some(r => r !== '' && r != null) && !slots.some(p => p.key === k)) slots.push({ base: k, key: k, after: '', split: true }); });
+  Object.keys(m.ex || {}).forEach(k => { if (!(EX[k] && m.ex[k].reps.some(r => r !== '' && r != null) && !slots.some(p => p.key === k))) return; const at = slots.findIndex(p => p.base === k), x = { base: k, key: k, after: '', split: true }; if (at >= 0) slots.splice(at, 0, x); else slots.push(x); }); // started, then swapped out: kept just before the exercise that replaced it, so Next goes on
   return slots;
 }
 function setCount(key, m, date) {
@@ -6017,7 +6017,8 @@ ACT['lift-goal'] = async el => {
 async function notAtMyGym(base) {
   const to = EX[base] ? defaultSwapOption(base) : null;
   if (!to) { toast('There is no stand-in for ' + (EX[base] ? EX[base].name : 'that one') + '. Use Swap for this workout.', 3800); return false; }
-  const d = state.drafts[state.selDate]; if (d && d.swaps[base] != null) { delete d.swaps[base]; persistDrafts(); } // this workout follows the new default too
+  const d = state.drafts[state.selDate]; if (d && liveListOf(d) && d.wlist.list.some(x => x.base === base)) { d.swaps[base] = to; persistDrafts(); } // version 33: a live workout keeps its own list, so the swap goes into it
+  else if (d && d.swaps[base] != null) { delete d.swaps[base]; persistDrafts(); } // this workout follows the new default too
   await saveSettings({ swaps: Object.assign({}, state.settings.swaps, { [base]: to }) });
   toast(EX[to].name + ' replaces ' + EX[base].name + ' in every future workout. Undo it on the Program tab.', 4600);
   return true;
@@ -6473,12 +6474,13 @@ document.addEventListener('click', e => {
 // Version 33, like iOS: scrolling down shrinks the bar to its icons (and the live workout pill with it) and it stays
 // small when the scrolling stops. Only a scroll up, the top of the page, or a tap on the bar brings it back.
 let barY = 0, barQuiet = 0;
-const barHush = () => { barQuiet = Date.now() + 450; }; // the app's own scrolls (a tab's saved place, the newest chat message) never shrink it
+const barHush = () => { barQuiet = Date.now() + 150; }; // the app's own scroll (a tab's saved place, the newest chat message) never shrinks it: the next scroll event, within 150 ms
 window.addEventListener('scroll', () => {
   const nav = $('#tabs'); if (!nav) return;
   const y = Math.min(window.scrollY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)); // the bounce past the end is not a scroll up
   if (reducedMotion() || tabPos() === 'top') { nav.classList.remove('mini'); barY = y; return; }
-  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4 && Date.now() > barQuiet) nav.classList.add('mini');
+  const own = Date.now() <= barQuiet; barQuiet = 0;
+  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4 && !own) nav.classList.add('mini');
   barY = y;
 }, { passive: true });
 // each tab keeps its own place on the page
@@ -7378,7 +7380,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.guid
 ACT['guide-swap'] = el => {
   const to = el.dataset.to; if (!EX[to]) return;
   if (wmFull()) { const slots = wmSlots(), p = slots[wm.i]; if (!p || !swapOptions(slots, p).includes(to)) return;
-    const d = draft(wm.date); d.swaps[p.base] = to; d.recovered = false; persistDrafts(); wmLoadEx(); wm.howKey = to; wmDraw(); toast('Swapped to ' + EX[to].name + ' for this workout.'); return; }
+    const d = draft(wm.date); d.swaps[p.base] = to; d.recovered = false; persistDrafts(); wmGoKey(to); wmLoadEx(); wm.howKey = to; /* version 33: the screen goes to the exercise swapped in, by key */ wmDraw(); toast('Swapped to ' + EX[to].name + ' for this workout.'); return; }
   const g = state.guide, c = g ? guideCtx(g) : null; if (!c || !c.slot || !c.swap.includes(to)) return;
   const d = draft(state.selDate); d.swaps[c.slot.base] = to; d.recovered = false; state.menu = null; persistDrafts();
   g.key = to; render(); renderGuide(true); toast('Swapped to ' + EX[to].name + ' for this workout.');
@@ -8573,7 +8575,7 @@ function wmPillDraw() {
   wmPillEl.hidden = false; wmPillEl.innerHTML = '<span class="wp-dot" aria-hidden="true"></span><span class="wp-t"><b>' + esc(t) + '</b><span class="num">' + esc(sub) + '</span></span><span class="wp-up" aria-hidden="true">⌃</span>';
   wmPillEl.setAttribute('aria-label', 'Live workout: ' + t + ', ' + sub + '. Tap to go back to full screen');
 }
-ACT['wm-mini'] = () => { if (!wm) return; wm.mini = true; restStore(); wmEl.hidden = true; document.body.style.overflow = ''; if (wm.stale || true) render(); wmPillDraw(); dockLook(); };
+ACT['wm-mini'] = () => { if (!wm) return; wm.mini = true; const nv = $('#tabs'); if (nv) nv.classList.remove('mini'); /* version 33: the page comes back with the bar and the pill at full size */ restStore(); wmEl.hidden = true; document.body.style.overflow = ''; if (wm.stale || true) render(); wmPillDraw(); dockLook(); };
 ACT['wm-max'] = () => { if (!wm) return; if (state.ov) closeOv(); wm.mini = false; wmEl.hidden = false; document.body.style.overflow = 'hidden'; wmPillDraw(); wmDraw(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) restStore(); else if (wm) { wmTick(); if (wm.mini) wmPillDraw(); } });
 
@@ -13209,7 +13211,7 @@ async function v31Do(pid, l, out) { // one change; adds its Undo items and Done 
       out.items.push({ k: 'rebuild', date: l.date, label: 'today\'s workout', before: b, after: rebuildSig(l.date), i: i0, title: title0, day: day0 }); liveRebuildFollow(cur === l.key ? null : cur);
     } else {
       const before = swapSnap(d);
-      if (added) { d.split = d.split.filter(x => x.key !== l.key); if (liveListOf(d)) d.wlist.list = d.wlist.list.filter(x => x.key !== l.key && x.base !== l.key); } // version 33: the screen moves on by key (wmSeat)
+      if (added) { if (Array.isArray(d.split)) d.split = d.split.filter(x => x.key !== l.key); if (liveListOf(d)) d.wlist.list = d.wlist.list.filter(x => x.key !== l.key && x.base !== l.key); } // version 33: the screen moves on by key (wmSeat)
       else if (l.act === 'park') { d.park = (d.park || []).filter(x => x !== l.key).concat([l.key]); }
       else if (l.act === 'add') { if (wmSlots().some(p => p.key === l.key)) { out.rows.push({ text: EX[l.key].name + ' is already in today\'s workout' }); return true; } if (liveListOf(d)) d.wlist.list = d.wlist.list.concat([{ base: l.key, key: l.key, added: true }]); else d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== l.key).concat([{ after: '', key: l.key, from: null }]); d.eqs = Object.assign({}, d.eqs, { [l.key]: eqOf(l.key) }); }
       else if (l.act === 'taken') {
@@ -13861,6 +13863,7 @@ function route() {
   if (changed && state.guide) guideClose(); // a guide belongs to the screen it was opened from
   if (changed && liftOpen()) closeOv(); // the lift sheet belongs to Train
   render();
+  if (changed) { const nv = $('#tabs'); if (nv) nv.classList.remove('mini'); } // version 33: another tab opens with the bar at full size
   if (changed && !jump) { barHush(); if (tab === 'coach') chatScroll(); else window.scrollTo(0, tabScroll[tab] || 0); } // version 28: the chat opens at its newest message
   if (changed && drawnTab && motionOf() !== 'off') { main.classList.remove('tabfade'); void main.offsetWidth; main.classList.add('tabfade'); } // a quick cross-fade, nothing slides
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();

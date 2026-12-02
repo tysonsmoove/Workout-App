@@ -298,6 +298,7 @@ function route() {
   if (changed && state.guide) guideClose(); // a guide belongs to the screen it was opened from
   if (changed && liftOpen()) closeOv(); // the lift sheet belongs to Train
   render();
+  if (changed) { const nv = $('#tabs'); if (nv) nv.classList.remove('mini'); } // version 33: another tab opens with the bar at full size
   if (changed && !jump) { barHush(); if (tab === 'coach') chatScroll(); else window.scrollTo(0, tabScroll[tab] || 0); } // version 28: the chat opens at its newest message
   if (changed && drawnTab && motionOf() !== 'off') { main.classList.remove('tabfade'); void main.offsetWidth; main.classList.add('tabfade'); } // a quick cross-fade, nothing slides
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();

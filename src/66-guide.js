@@ -204,7 +204,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.guid
 ACT['guide-swap'] = el => {
   const to = el.dataset.to; if (!EX[to]) return;
   if (wmFull()) { const slots = wmSlots(), p = slots[wm.i]; if (!p || !swapOptions(slots, p).includes(to)) return;
-    const d = draft(wm.date); d.swaps[p.base] = to; d.recovered = false; persistDrafts(); wmLoadEx(); wm.howKey = to; wmDraw(); toast('Swapped to ' + EX[to].name + ' for this workout.'); return; }
+    const d = draft(wm.date); d.swaps[p.base] = to; d.recovered = false; persistDrafts(); wmGoKey(to); wmLoadEx(); wm.howKey = to; /* version 33: the screen goes to the exercise swapped in, by key */ wmDraw(); toast('Swapped to ' + EX[to].name + ' for this workout.'); return; }
   const g = state.guide, c = g ? guideCtx(g) : null; if (!c || !c.slot || !c.swap.includes(to)) return;
   const d = draft(state.selDate); d.swaps[c.slot.base] = to; d.recovered = false; state.menu = null; persistDrafts();
   g.key = to; render(); renderGuide(true); toast('Swapped to ' + EX[to].name + ' for this workout.');

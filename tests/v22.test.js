@@ -235,7 +235,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
         await p2.goto('http://localhost:8766/?h=' + (844 - cut));
         const fr = p2.frames().find(f => /:8765\//.test(f.url())); await fr.waitForSelector('#main .card'); await fr.waitForFunction(() => window.MorningLaps.state.ready); await p2.waitForTimeout(3200); await fr.waitForFunction(() => !window.MorningLaps.state.ov);
         const vis = 844 - cut;
-        const where = () => fr.evaluate(v => { const n = document.getElementById('tabs'); return { ih: innerHeight, lift: window.MorningLaps.dock.lift, bar: [Math.round(n.getBoundingClientRect().top), Math.round(n.getBoundingClientRect().bottom)], tabs: Array.from(n.querySelectorAll('a')).map(a => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= v && r.height > 30; }), shown: getComputedStyle(n).visibility }; }, vis);
+        const where = () => fr.evaluate(v => { const n = document.getElementById('tabs'); return { ih: innerHeight, lift: window.MorningLaps.dock.lift, bar: [Math.round(n.getBoundingClientRect().top), Math.round(n.getBoundingClientRect().bottom)], tabs: Array.from(n.querySelectorAll('a')).map(a => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= v && (r.height > 30 || (n.classList.contains('mini') && r.height > 20)); }) /* version 33: at the bottom of the page the bar stays small (icons), still fully in view */, shown: getComputedStyle(n).visibility }; }, vis);
         const steps = {};
         steps.load = await where();
         await fr.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p2.waitForTimeout(900); steps.bottom = await where();

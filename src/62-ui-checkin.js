@@ -18,7 +18,8 @@ ACT['lift-goal'] = async el => {
 async function notAtMyGym(base) {
   const to = EX[base] ? defaultSwapOption(base) : null;
   if (!to) { toast('There is no stand-in for ' + (EX[base] ? EX[base].name : 'that one') + '. Use Swap for this workout.', 3800); return false; }
-  const d = state.drafts[state.selDate]; if (d && d.swaps[base] != null) { delete d.swaps[base]; persistDrafts(); } // this workout follows the new default too
+  const d = state.drafts[state.selDate]; if (d && liveListOf(d) && d.wlist.list.some(x => x.base === base)) { d.swaps[base] = to; persistDrafts(); } // version 33: a live workout keeps its own list, so the swap goes into it
+  else if (d && d.swaps[base] != null) { delete d.swaps[base]; persistDrafts(); } // this workout follows the new default too
   await saveSettings({ swaps: Object.assign({}, state.settings.swaps, { [base]: to }) });
   toast(EX[to].name + ' replaces ' + EX[base].name + ' in every future workout. Undo it on the Program tab.', 4600);
   return true;

@@ -91,7 +91,7 @@ function wmPillDraw() {
   wmPillEl.hidden = false; wmPillEl.innerHTML = '<span class="wp-dot" aria-hidden="true"></span><span class="wp-t"><b>' + esc(t) + '</b><span class="num">' + esc(sub) + '</span></span><span class="wp-up" aria-hidden="true">⌃</span>';
   wmPillEl.setAttribute('aria-label', 'Live workout: ' + t + ', ' + sub + '. Tap to go back to full screen');
 }
-ACT['wm-mini'] = () => { if (!wm) return; wm.mini = true; restStore(); wmEl.hidden = true; document.body.style.overflow = ''; if (wm.stale || true) render(); wmPillDraw(); dockLook(); };
+ACT['wm-mini'] = () => { if (!wm) return; wm.mini = true; const nv = $('#tabs'); if (nv) nv.classList.remove('mini'); /* version 33: the page comes back with the bar and the pill at full size */ restStore(); wmEl.hidden = true; document.body.style.overflow = ''; if (wm.stale || true) render(); wmPillDraw(); dockLook(); };
 ACT['wm-max'] = () => { if (!wm) return; if (state.ov) closeOv(); wm.mini = false; wmEl.hidden = false; document.body.style.overflow = 'hidden'; wmPillDraw(); wmDraw(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) restStore(); else if (wm) { wmTick(); if (wm.mini) wmPillDraw(); } });
 

@@ -392,7 +392,7 @@ function livePlanned(date, kind, m) {
   // a swap made after sets were logged: the new exercise sits right after the one it replaced
   (Array.isArray(m.split) ? m.split : []).forEach(x => { if (!x || !EX[x.key] || slots.some(p => p.base === x.key || p.key === x.key)) return; const at = slots.findIndex(p => p.base === x.after || p.key === x.after); const key = m.swaps && m.swaps[x.key] != null && EX[m.swaps[x.key]] && !slots.some(p => p.key === m.swaps[x.key]) ? m.swaps[x.key] : x.key; slots.splice(at < 0 ? slots.length : at + 1, 0, { base: x.key, key, after: x.after, split: true }); });
   // sets logged for an exercise the list does not hold (typed in the lift log meanwhile) are never left out
-  Object.keys(m.ex || {}).forEach(k => { if (EX[k] && m.ex[k].reps.some(r => r !== '' && r != null) && !slots.some(p => p.key === k)) slots.push({ base: k, key: k, after: '', split: true }); });
+  Object.keys(m.ex || {}).forEach(k => { if (!(EX[k] && m.ex[k].reps.some(r => r !== '' && r != null) && !slots.some(p => p.key === k))) return; const at = slots.findIndex(p => p.base === k), x = { base: k, key: k, after: '', split: true }; if (at >= 0) slots.splice(at, 0, x); else slots.push(x); }); // started, then swapped out: kept just before the exercise that replaced it, so Next goes on
   return slots;
 }
 function setCount(key, m, date) {

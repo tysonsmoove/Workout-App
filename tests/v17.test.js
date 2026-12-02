@@ -172,7 +172,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.click('#wmPips [data-a="wm-pip"][data-i="0"]'); await page.click('[data-a="wm-del"]'); await page.waitForTimeout(200);
     const gone = await page.evaluate(() => ({ i: window.MorningLaps.wmState().i, view: window.MorningLaps.wmState().view, name: document.getElementById('wmName').textContent, log: !!document.getElementById('wmLog') }));
     await page.click('#wmLog'); await skipRest();
-    check('F live, short on time: removing the only set of a fourth lift steps back to the third lift and keeps working', at4[0] === 'Leg curl machine' && at4[1] === 3 && gone.i === 2 && gone.view === 'main' && gone.name === 'Lat pulldown machine' && gone.log && consoleErrors.length === 0, JSON.stringify([at4, gone, consoleErrors.slice(0, 2)]));
+    // version 33: the live workout keeps its own list, so the fourth lift stays (with no sets) and the screen stays on it (version 17 stepped back to the third)
+    check('F live, short on time: removing the only set of a fourth lift keeps it on screen and keeps working', at4[0] === 'Leg curl machine' && at4[1] === 3 && gone.i === 3 && gone.view === 'main' && /^Leg curl machine/.test(gone.name) && gone.log && consoleErrors.length === 0, JSON.stringify([at4, gone, consoleErrors.slice(0, 2)]));
     await ctx.close();
     // anything logged today, with no check-in answered, also collapses it
     await open({ me: 'tyson', init: local(seedDocs()) });

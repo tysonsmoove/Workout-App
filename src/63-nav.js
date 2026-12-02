@@ -161,12 +161,13 @@ document.addEventListener('click', e => {
 // Version 33, like iOS: scrolling down shrinks the bar to its icons (and the live workout pill with it) and it stays
 // small when the scrolling stops. Only a scroll up, the top of the page, or a tap on the bar brings it back.
 let barY = 0, barQuiet = 0;
-const barHush = () => { barQuiet = Date.now() + 450; }; // the app's own scrolls (a tab's saved place, the newest chat message) never shrink it
+const barHush = () => { barQuiet = Date.now() + 150; }; // the app's own scroll (a tab's saved place, the newest chat message) never shrinks it: the next scroll event, within 150 ms
 window.addEventListener('scroll', () => {
   const nav = $('#tabs'); if (!nav) return;
   const y = Math.min(window.scrollY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)); // the bounce past the end is not a scroll up
   if (reducedMotion() || tabPos() === 'top') { nav.classList.remove('mini'); barY = y; return; }
-  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4 && Date.now() > barQuiet) nav.classList.add('mini');
+  const own = Date.now() <= barQuiet; barQuiet = 0;
+  if (y <= 24 || y < barY - 1) nav.classList.remove('mini'); else if (y > barY + 4 && !own) nav.classList.add('mini');
   barY = y;
 }, { passive: true });
 // each tab keeps its own place on the page
