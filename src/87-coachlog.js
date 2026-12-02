@@ -227,14 +227,8 @@ function logTools(pid, cards) {
       execute: async i => { mine(); await Promise.all([loadFoods(), loadRests()]); const q = String(i.query || '').slice(0, 80); const r = logFindFood(pid, q); return r.length ? { query: q, results: r } : { query: q, results: [], note: 'Nothing matches. Try other words, or use an estimate entry with their words.' }; } },
     { name: 'get_day', description: 'Everything on one of their days, with ids for edits and deletes: food, water, activities, lifts, sleep, weigh-in, plan. date: YYYY-MM-DD, today, yesterday or a weekday name.', inputSchema: { type: 'object', properties: { date: { type: 'string' } }, required: ['date'] },
       execute: i => { mine(); const d = logDate(i.date); if (!d) throw new Error('Use YYYY-MM-DD, today, yesterday or a weekday name.'); return logGetDay(pid, d); } },
-    { name: 'propose_log', description: 'Show ONE card that logs or changes entries in their own log. Nothing is saved until they tap Log it. Put everything from their message in one call. ' +
-      'Each entry has a type and a date (today by default; yesterday, a weekday name, or YYYY-MM-DD; this week and, on Monday and Tuesday, last week). Types: ' +
-      'food {ref from find_food, qty (how many of the portion), portion (a label from find_food, USDA only), meal: breakfast|lunch|dinner|snack, size, mods {option: level}, milk (restaurants)}; ' +
-      'estimate {text: the food in their words, meal} only when find_food has nothing, tagged est.; water {oz}; ' +
-      'activity {activity: a key or name from this list, or their own word like "run", minutes, miles (optional)}: ' + LOG_ACT_LIST + '; ' +
-      'lift {exercise, sets: [{weight (lb), reps}]}; sleep {bed, wake: HH:MM 24-hour; date is the morning they woke}; weigh {lb}; plan {plan, when: am|pm, date today or later}; ' +
-      'edit {what: food|activity|lift|water|sleep|weigh, id from get_day, then the new qty, meal, minutes, miles, sets, oz, bed/wake or lb}; delete {what: food|activity|lift|water|sleep|weigh|plan, id from get_day}. At most ' + LOG_MAX_DEL + ' deletes. Never make up nutrition numbers.',
-      inputSchema: { type: 'object', properties: { entries: { type: 'array', items: { type: 'object' } } }, required: ['entries'] },
+    { name: 'propose_log', description: 'Show ONE card that logs or changes entries in their own log. Nothing is saved until they tap Log it. Put every entry from their message in one call. Each entry follows LOG ENTRIES in the instructions. Returns the lines the card shows.',
+      inputSchema: { type: 'object', properties: { entries: { type: 'array', description: 'One object per entry, each with a type (food, estimate, water, activity, lift, sleep, weigh, plan, edit or delete) and the fields LOG ENTRIES lists.', items: { type: 'object' } } }, required: ['entries'] },
       execute: async i => {
         mine(); const list = Array.isArray(i.entries) ? i.entries.slice(0, 40) : []; if (!list.length) throw new Error('Give at least one entry.');
         const lines = []; for (const e of list) (await logLinesOf(pid, e || {}, cache)).forEach(l => lines.push(l));
@@ -253,7 +247,13 @@ const _chatPromptV25 = chatPrompt;
 chatPrompt = function (who, msgs) {
   const t = todayIso();
   return _chatPromptV25(who, msgs) + (who === 'team' ? '\nThis chat cannot log or change anyone\'s entries. If they ask, tell them to ask in their own chat on the Coach tab.'
-    : '\nToday is ' + DOW_LONG[dow(t)] + ' ' + t + '. When they tell you what they ate, drank or did, log it for them: look each food up with find_food, call get_day when you need ids, then call propose_log ONCE with every entry. Use only numbers the tools give; when find_food has nothing, use an estimate entry with their words. Never make up nutrition numbers. Then say in a sentence what the card holds and that nothing is saved until they tap Log it. You cannot change passcodes, settings or sharing.');
+    : '\nToday is ' + DOW_LONG[dow(t)] + ' ' + t + '. When they tell you what they ate, drank or did, log it for them: look each food up with find_food, call get_day when you need ids, then call propose_log ONCE with every entry. Use only numbers the tools give; when find_food has nothing, use an estimate entry with their words. Never make up nutrition numbers. Then say in a sentence what the card holds and that nothing is saved until they tap Log it. You cannot change passcodes, settings or sharing.' +
+      '\nLOG ENTRIES (for propose_log). Each entry has a type and a date (today by default; yesterday, a weekday name, or YYYY-MM-DD; this week and, on Monday and Tuesday, last week). Types: ' +
+      'food {ref from find_food, qty (how many of the portion), portion (a label from find_food, USDA only), meal: breakfast|lunch|dinner|snack, size, mods {option: level}, milk (restaurants)}; ' +
+      'estimate {text: the food in their words, meal} only when find_food has nothing, tagged est.; water {oz}; ' +
+      'activity {activity: a key or name from this list, or their own word like "run", minutes, miles (optional)}: ' + LOG_ACT_LIST + '; ' +
+      'lift {exercise, sets: [{weight (lb), reps}]}; sleep {bed, wake: HH:MM 24-hour; date is the morning they woke}; weigh {lb}; plan {plan, when: am|pm, date today or later}; ' +
+      'edit {what: food|activity|lift|water|sleep|weigh, id from get_day, then the new qty, meal, minutes, miles, sets, oz, bed/wake or lb}; delete {what: food|activity|lift|water|sleep|weigh|plan, id from get_day}. At most ' + LOG_MAX_DEL + ' deletes.');
 };
 
 /* --- the card --- */

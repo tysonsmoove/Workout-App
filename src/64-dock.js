@@ -14,14 +14,27 @@ function dockOffset(m) {
   const bottom = seen.length ? Math.min.apply(null, seen) : h;
   return Math.max(0, Math.round(h - Math.min(bottom, h)));
 }
-const dock = { io: null, ioBottom: NaN, lift: 0, t: [] };
-const dockField = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select')); };
+const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, t: [] };
+// Version 27: a text field with focus means the keyboard is up, whatever the viewport says. In the Claude app the whole
+// frame shrinks for the keyboard (the visual viewport never looks shorter than the frame), so measuring alone missed it
+// and the bar sat between the text box and the keyboard. Now focus alone hides the bar, and the bar's own lift (--lift)
+// is left as it was while typing: only what must ride on the keyboard's edge (the composer, a sheet, live mode, a
+// toast) follows it, through --klift. Pickers (date, time, a select) bring no keyboard and leave the bar alone.
+const KBD_TYPES = ['', 'text', 'search', 'email', 'url', 'tel', 'password', 'number'];
+const dockField = () => { const a = document.activeElement; return !!(a && a.matches && (a.matches('textarea, [contenteditable=""], [contenteditable="true"]') || (a.tagName === 'INPUT' && KBD_TYPES.includes(String(a.getAttribute('type') || '').toLowerCase())))); };
 function dockNow() {
-  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement;
-  // with the keyboard up the bar would ride on top of it, over what is being typed: it steps aside until the keyboard goes
-  root.classList.toggle('kbd', lift > 120 && dockField());
+  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = dockField();
+  root.classList.toggle('kbd', typing);
+  if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
+  if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
   if (lift === dock.lift) return;
   dock.lift = lift; root.style.setProperty('--lift', lift + 'px');
+}
+// While the keyboard comes up (it takes a moment, and the frame may shrink as it does), the chat keeps its newest message
+// just above the text box.
+function dockChatKeep() {
+  const a = document.activeElement; if (!a || a.id !== 'chatText') return;
+  [0, 120, 320, 650].forEach(ms => setTimeout(() => { if (document.activeElement === a) chatScroll(); }, ms));
 }
 // The sentinel is asked again: an IntersectionObserver only speaks when a threshold is crossed.
 function dockLook() {
@@ -48,8 +61,11 @@ function dockStart() {
   }
   ['scroll', 'resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, dockLook, { passive: true }));
   if (window.visualViewport) ['resize', 'scroll'].forEach(ev => window.visualViewport.addEventListener(ev, dockLook, { passive: true }));
-  document.addEventListener('focusin', dockLook);
-  document.addEventListener('focusout', () => { dockLook(); dockSettle(); });
+  document.addEventListener('focusin', () => { dockLook(); dockChatKeep(); });
+  // focus moving from one field to the next passes through nothing: look once it has landed, so the bar does not flash
+  document.addEventListener('focusout', () => setTimeout(() => { dockLook(); dockSettle(); }, 0));
+  window.addEventListener('resize', dockChatKeep, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', dockChatKeep, { passive: true });
   // a sheet opening or closing: the two overlay roots and live mode change their hidden attribute
   if (window.MutationObserver) ['ov', 'gd', 'wm'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { dockLook(); setTimeout(dockLook, 300); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
   dockNow(); dockSettle();

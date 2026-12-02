@@ -1337,6 +1337,18 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .logcard .lctotal { margin: 6px 0 0; }
 .logcard .row { margin-top: 6px; }
 
+/* Version 27: while a text field has focus the tab bar is gone (not just invisible) and keeps its own lift; the text box
+   sits right on the keyboard (--klift is how far the keyboard's edge is above the bottom of the frame, 0 when the frame
+   itself shrank for it), and the thread above it gives up the room the bar took */
+.kbd .tabbar, .kbd .todaypill { display: none; visibility: hidden; }
+.kbd .composer, :root:has(#wmPill:not([hidden])).kbd .composer { bottom: calc(var(--klift, 0px) + 6px); }
+.kbd .composer::before { bottom: calc(-1 * (var(--klift, 0px) + 6px)); }
+.kbd .ov-root, .kbd .wm { bottom: var(--klift, 0px); }
+.kbd .hi[open] > .hbody { bottom: var(--klift, 0px); }
+.kbd .toast { bottom: calc(var(--klift, 0px) + 84px); }
+:root.kbd:has(main[data-tab="coach"]) .wrap { padding-bottom: calc(var(--klift, 0px) + 8px); }
+.kbd main[data-tab="coach"] { padding-bottom: 76px; }
+
 </style>
 
 <div class="wrap">
@@ -6449,14 +6461,27 @@ function dockOffset(m) {
   const bottom = seen.length ? Math.min.apply(null, seen) : h;
   return Math.max(0, Math.round(h - Math.min(bottom, h)));
 }
-const dock = { io: null, ioBottom: NaN, lift: 0, t: [] };
-const dockField = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select')); };
+const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, t: [] };
+// Version 27: a text field with focus means the keyboard is up, whatever the viewport says. In the Claude app the whole
+// frame shrinks for the keyboard (the visual viewport never looks shorter than the frame), so measuring alone missed it
+// and the bar sat between the text box and the keyboard. Now focus alone hides the bar, and the bar's own lift (--lift)
+// is left as it was while typing: only what must ride on the keyboard's edge (the composer, a sheet, live mode, a
+// toast) follows it, through --klift. Pickers (date, time, a select) bring no keyboard and leave the bar alone.
+const KBD_TYPES = ['', 'text', 'search', 'email', 'url', 'tel', 'password', 'number'];
+const dockField = () => { const a = document.activeElement; return !!(a && a.matches && (a.matches('textarea, [contenteditable=""], [contenteditable="true"]') || (a.tagName === 'INPUT' && KBD_TYPES.includes(String(a.getAttribute('type') || '').toLowerCase())))); };
 function dockNow() {
-  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement;
-  // with the keyboard up the bar would ride on top of it, over what is being typed: it steps aside until the keyboard goes
-  root.classList.toggle('kbd', lift > 120 && dockField());
+  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = dockField();
+  root.classList.toggle('kbd', typing);
+  if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
+  if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
   if (lift === dock.lift) return;
   dock.lift = lift; root.style.setProperty('--lift', lift + 'px');
+}
+// While the keyboard comes up (it takes a moment, and the frame may shrink as it does), the chat keeps its newest message
+// just above the text box.
+function dockChatKeep() {
+  const a = document.activeElement; if (!a || a.id !== 'chatText') return;
+  [0, 120, 320, 650].forEach(ms => setTimeout(() => { if (document.activeElement === a) chatScroll(); }, ms));
 }
 // The sentinel is asked again: an IntersectionObserver only speaks when a threshold is crossed.
 function dockLook() {
@@ -6483,8 +6508,11 @@ function dockStart() {
   }
   ['scroll', 'resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, dockLook, { passive: true }));
   if (window.visualViewport) ['resize', 'scroll'].forEach(ev => window.visualViewport.addEventListener(ev, dockLook, { passive: true }));
-  document.addEventListener('focusin', dockLook);
-  document.addEventListener('focusout', () => { dockLook(); dockSettle(); });
+  document.addEventListener('focusin', () => { dockLook(); dockChatKeep(); });
+  // focus moving from one field to the next passes through nothing: look once it has landed, so the bar does not flash
+  document.addEventListener('focusout', () => setTimeout(() => { dockLook(); dockSettle(); }, 0));
+  window.addEventListener('resize', dockChatKeep, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', dockChatKeep, { passive: true });
   // a sheet opening or closing: the two overlay roots and live mode change their hidden attribute
   if (window.MutationObserver) ['ov', 'gd', 'wm'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { dockLook(); setTimeout(dockLook, 300); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
   dockNow(); dockSettle();
@@ -9787,7 +9815,7 @@ const COACH_STYLE = 'Your name is Coach: you are the Morning Laps coach, in a fi
 function chatPrompt(who, msgs) {
   const tail = msgs.slice(-20), older = msgs.slice(0, -20), mem = msgs.slice().reverse().find(m => m.role === 'coach' && m.memory);
   const by = m => (m.role === 'coach' ? 'Coach' : who === 'team' ? (P(m.by) ? P(m.by).name : 'Someone') : P(who).name);
-  return COACH_STYLE + '\n\n--- FACTS ---\n' + chatContext(who) + '\n\n--- CONVERSATION ---\n' + (older.length && mem ? 'Earlier (your summary): ' + mem.memory + '\n' : older.length ? 'Earlier: ' + older.length + ' messages, not shown.\n' : '') +
+  return COACH_STYLE + '\n\n--- FACTS ---\n' + chatNowLine() + '\n' + chatContext(who) + '\n\n--- CONVERSATION ---\n' + (older.length && mem ? 'Earlier (your summary): ' + mem.memory + '\n' : older.length ? 'Earlier: ' + older.length + ' messages, not shown.\n' : '') +
     tail.map(m => by(m) + ': ' + m.text + (m.cards && m.cards.length ? ' [proposed: ' + m.cards.map(c => c.title + (c.applied ? ' (applied)' : '')).join('; ') + ']' : '')).join('\n') + '\n\nReply as the coach to the last message' + (who === 'team' ? ' (both of them read it)' : '') + '.';
 }
 /* --- what the coach can look up, and propose --- */
@@ -9840,21 +9868,69 @@ function chatRedraw() {
   if (chatSheetOpen()) { renderOv(); return; }
   if (state.tab === 'coach' && $('#coachChat') && !wmFull()) coachChatPatch();
 }
+/* --- Version 27: the call itself --- */
+// The page's tools must fit the sample contract (name, a description of at most 1 KB, an object schema of at most 4 KB,
+// no more tools than the view allows): one tool over a limit makes the whole call fail before anything is sent. So each
+// tool is checked here and one that does not fit is left out (and named under the reply), never sent.
+const TOOL_LIM = { desc: 1024, schema: 4096 }, CHAT_RETRY_MS = 3000;
+const utf8Len = x => new TextEncoder().encode(String(x)).length;
+function toolsCheck(list, max) {
+  const ok = [], dropped = [], seen = new Set();
+  (list || []).forEach(t => {
+    const nm = t && typeof t.name === 'string' ? t.name : '', sc = t && t.inputSchema;
+    const why = !/^[A-Za-z0-9_-]{1,128}$/.test(nm) ? 'a name the service does not accept' : seen.has(nm) ? 'a repeated name'
+      : !t.description || utf8Len(t.description) > TOOL_LIM.desc ? 'a description over 1 KB'
+      : sc && (sc.type !== 'object' || utf8Len(JSON.stringify(sc)) > TOOL_LIM.schema) ? 'an input schema over 4 KB or not an object'
+      : typeof t.execute !== 'function' ? 'nothing to run' : '';
+    if (why) dropped.push({ name: nm || '?', why }); else { seen.add(nm); ok.push(t); }
+  });
+  if (max > 0 && ok.length > max) ok.splice(max).forEach(t => dropped.push({ name: t.name, why: 'over the limit of ' + max + ' tools' }));
+  return { ok, dropped };
+}
+// A tool that breaks (a bug, not a "no such food" answer, which is thrown as a plain Error on purpose) is noted, so it
+// shows under the reply instead of going by silently. Claude still gets the error and carries on.
+function toolsWatch(list, errs) {
+  return list.map(t => Object.assign({}, t, { execute: async (i, ctx) => {
+    try { return await t.execute(i, ctx); } catch (e) { if (!(e && e.constructor === Error)) errs.push(t.name + ': ' + ((e && e.name) || 'Error') + ': ' + String((e && e.message) || e).slice(0, 120)); throw e; }
+  } }));
+}
+const CHAT_WHY = { rate_limited: 'too many requests right now (rate limited)', upstream_error: 'the connection dropped or the service timed out', invalid_request: 'the app sent a request the service refused', transform_error: 'the app sent a request the service refused', prompt_too_large: 'the conversation was too long to send', refused: 'the coach declined this message', empty_completion: 'the coach sent back nothing', session_expired: 'you need to sign in again', tools_unavailable: 'this view can\'t run the coach\'s lookups', queue_overflow: 'too many requests at once', cancelled: 'it was stopped' };
+function chatWhy(e, retried) {
+  const code = (e && e.code) || 'unknown';
+  let t = (CHAT_WHY[code] || 'an unexpected error') + ' (' + code + ')';
+  if ((code === 'invalid_request' || code === 'transform_error' || !CHAT_WHY[code]) && e && e.message) t += ': ' + String(e.message).slice(0, 160);
+  return t + (retried ? '. Tried again once.' : '.');
+}
+const nowFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const chatNowLine = () => { const d = new Date(); return 'Right now it is ' + nowFmt.format(d) + ', ' + tzTime.format(d) + ' in Indianapolis (Eastern time).'; };
 async function chatAsk(who) {
   if (chatBusy[who]) return;
   if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
-  chatBusy[who] = true; state.chatNote = ''; state.chatDraft = ''; chatRedraw();
-  const cards = [], msgs = chatMsgs(who); let text = '';
-  try {
-    const r = await caps.sample(chatPrompt(who, msgs), { tools: chatTools(who, cards), cache: false, onText: p => { state.chatLive = { who, text: String(p.text || '').replace(/\n?MEMORY:[\s\S]*$/, '') }; const el = $('#chatLive'); if (el) el.textContent = state.chatLive.text; } });
-    text = String((r && r.text) || '');
-  } catch (e) {
-    chatBusy[who] = false; state.chatLive = null; const code = e && e.code;
-    if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
-    else state.chatNote = code === 'rate_limited' ? 'busy' : 'failed';
-    chatRedraw(); return; // never retried here: the person taps again
+  chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
+  const msgs = chatMsgs(who); let cards = [], text = '', retried = false, errs = [], dropped = [];
+  for (;;) {
+    cards = []; errs = [];
+    try {
+      let max = 0; try { const l = caps.sample.limits ? await caps.sample.limits() : null; max = l && l.tools ? Number(l.tools.maxCount) || 0 : 0; } catch (e) { max = 0; }
+      const chk = toolsCheck(chatTools(who, cards), max); dropped = chk.dropped;
+      const r = await caps.sample(chatPrompt(who, msgs), { tools: toolsWatch(chk.ok, errs), cache: false, onText: p => { state.chatLive = { who, text: String(p.text || '').replace(/\n?MEMORY:[\s\S]*$/, '') }; const el = $('#chatLive'); if (el) el.textContent = state.chatLive.text; } });
+      text = String((r && r.text) || ''); break;
+    } catch (e) {
+      const code = e && e.code;
+      // a dropped connection, a timeout or an overloaded service: once, three seconds later, never again
+      if (code === 'upstream_error' && !retried) {
+        retried = true; state.chatLive = { who, text: 'The connection dropped. Trying again…' }; chatRedraw();
+        await new Promise(res => setTimeout(res, CHAT_RETRY_MS)); state.chatLive = null; continue;
+      }
+      chatBusy[who] = false; state.chatLive = null;
+      if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
+      else { state.chatNote = code === 'rate_limited' ? 'busy' : 'failed'; state.chatWhy = chatWhy(e, retried); }
+      chatRedraw(); return; // the person taps Ask again for anything else
+    }
   }
   chatBusy[who] = false; state.chatLive = null;
+  const notes = dropped.map(d => 'left out ' + d.name + ' (' + d.why + ')').concat(errs.map(x => 'a lookup broke: ' + x));
+  if (notes.length) state.chatToolNote = { who, text: notes.join('; ') };
   const m = /\n?MEMORY:\s*([\s\S]*)$/.exec(text), memory = m ? m[1].trim().slice(0, 600) : '', reply = (m ? text.slice(0, m.index) : text).trim().slice(0, 3000) || (cards.length ? 'Here is what I suggest.' : '…');
   const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: false }));
   await write(chatPath(who, id), doc);
@@ -9953,9 +10029,11 @@ function chatListInner(who) {
   const msgs = chatMsgs(who), busy = !!chatBusy[who];
   return (msgs.length ? threadHTML(who) : '<p class="muted tiny" id="chatEmpty">' + chatEmptyText(who) + '</p>') +
     (busy ? '<div class="cmsg coach typing" id="chatTyping"><p id="chatLive">' + esc(state.chatLive && state.chatLive.who === who ? state.chatLive.text : '') + '</p><span class="dots" aria-label="Coach is typing"><i></i><i></i><i></i></span></div>' : '') +
-    (state.chatNote === 'busy' ? '<p class="banner" id="chatBusyNote"><span>Try again in a minute.</span><button type="button" class="small tint" data-a="chat-again">Ask again</button></p>'
-      : state.chatNote === 'failed' ? '<p class="banner" id="chatFail"><span>The coach couldn\'t answer that time.</span><button type="button" class="small tint" data-a="chat-again">Ask again</button></p>' : '');
+    (state.chatToolNote && state.chatToolNote.who === who && !busy ? '<p class="tiny muted chatwhy" id="chatToolNote">Details: ' + esc(state.chatToolNote.text) + '</p>' : '') +
+    (state.chatNote === 'busy' ? '<p class="banner" id="chatBusyNote"><span>Try again in a minute.</span>' + chatWhyHTML() + '<button type="button" class="small tint" data-a="chat-again">Ask again</button></p>'
+      : state.chatNote === 'failed' ? '<p class="banner" id="chatFail"><span>The coach couldn\'t answer that time.</span>' + chatWhyHTML() + '<button type="button" class="small tint" data-a="chat-again">Ask again</button></p>' : '');
 }
+const chatWhyHTML = () => (state.chatWhy ? '<span class="tiny chatwhy" id="chatWhy">Details: ' + esc(state.chatWhy) + '</span>' : '');
 const chatChipsHTML = who => '<div class="chips" id="chatChips">' + CHAT_CHIPS[who === 'team' ? 'team' : 'me'].map(t => '<button type="button" data-a="chat-send" data-text="' + esc(t) + '"' + (chatBusy[who] ? ' disabled' : '') + '>' + esc(t) + '</button>').join('') + '</div>';
 const chatOffHTML = () => '<p class="banner" id="chatOff">The coach can\'t answer right now. Everything else works as usual.</p>';
 function chatGrow(t) { if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, Math.max(40, t.scrollHeight)) + 'px'; }
@@ -11314,14 +11392,8 @@ function logTools(pid, cards) {
       execute: async i => { mine(); await Promise.all([loadFoods(), loadRests()]); const q = String(i.query || '').slice(0, 80); const r = logFindFood(pid, q); return r.length ? { query: q, results: r } : { query: q, results: [], note: 'Nothing matches. Try other words, or use an estimate entry with their words.' }; } },
     { name: 'get_day', description: 'Everything on one of their days, with ids for edits and deletes: food, water, activities, lifts, sleep, weigh-in, plan. date: YYYY-MM-DD, today, yesterday or a weekday name.', inputSchema: { type: 'object', properties: { date: { type: 'string' } }, required: ['date'] },
       execute: i => { mine(); const d = logDate(i.date); if (!d) throw new Error('Use YYYY-MM-DD, today, yesterday or a weekday name.'); return logGetDay(pid, d); } },
-    { name: 'propose_log', description: 'Show ONE card that logs or changes entries in their own log. Nothing is saved until they tap Log it. Put everything from their message in one call. ' +
-      'Each entry has a type and a date (today by default; yesterday, a weekday name, or YYYY-MM-DD; this week and, on Monday and Tuesday, last week). Types: ' +
-      'food {ref from find_food, qty (how many of the portion), portion (a label from find_food, USDA only), meal: breakfast|lunch|dinner|snack, size, mods {option: level}, milk (restaurants)}; ' +
-      'estimate {text: the food in their words, meal} only when find_food has nothing, tagged est.; water {oz}; ' +
-      'activity {activity: a key or name from this list, or their own word like "run", minutes, miles (optional)}: ' + LOG_ACT_LIST + '; ' +
-      'lift {exercise, sets: [{weight (lb), reps}]}; sleep {bed, wake: HH:MM 24-hour; date is the morning they woke}; weigh {lb}; plan {plan, when: am|pm, date today or later}; ' +
-      'edit {what: food|activity|lift|water|sleep|weigh, id from get_day, then the new qty, meal, minutes, miles, sets, oz, bed/wake or lb}; delete {what: food|activity|lift|water|sleep|weigh|plan, id from get_day}. At most ' + LOG_MAX_DEL + ' deletes. Never make up nutrition numbers.',
-      inputSchema: { type: 'object', properties: { entries: { type: 'array', items: { type: 'object' } } }, required: ['entries'] },
+    { name: 'propose_log', description: 'Show ONE card that logs or changes entries in their own log. Nothing is saved until they tap Log it. Put every entry from their message in one call. Each entry follows LOG ENTRIES in the instructions. Returns the lines the card shows.',
+      inputSchema: { type: 'object', properties: { entries: { type: 'array', description: 'One object per entry, each with a type (food, estimate, water, activity, lift, sleep, weigh, plan, edit or delete) and the fields LOG ENTRIES lists.', items: { type: 'object' } } }, required: ['entries'] },
       execute: async i => {
         mine(); const list = Array.isArray(i.entries) ? i.entries.slice(0, 40) : []; if (!list.length) throw new Error('Give at least one entry.');
         const lines = []; for (const e of list) (await logLinesOf(pid, e || {}, cache)).forEach(l => lines.push(l));
@@ -11340,7 +11412,13 @@ const _chatPromptV25 = chatPrompt;
 chatPrompt = function (who, msgs) {
   const t = todayIso();
   return _chatPromptV25(who, msgs) + (who === 'team' ? '\nThis chat cannot log or change anyone\'s entries. If they ask, tell them to ask in their own chat on the Coach tab.'
-    : '\nToday is ' + DOW_LONG[dow(t)] + ' ' + t + '. When they tell you what they ate, drank or did, log it for them: look each food up with find_food, call get_day when you need ids, then call propose_log ONCE with every entry. Use only numbers the tools give; when find_food has nothing, use an estimate entry with their words. Never make up nutrition numbers. Then say in a sentence what the card holds and that nothing is saved until they tap Log it. You cannot change passcodes, settings or sharing.');
+    : '\nToday is ' + DOW_LONG[dow(t)] + ' ' + t + '. When they tell you what they ate, drank or did, log it for them: look each food up with find_food, call get_day when you need ids, then call propose_log ONCE with every entry. Use only numbers the tools give; when find_food has nothing, use an estimate entry with their words. Never make up nutrition numbers. Then say in a sentence what the card holds and that nothing is saved until they tap Log it. You cannot change passcodes, settings or sharing.' +
+      '\nLOG ENTRIES (for propose_log). Each entry has a type and a date (today by default; yesterday, a weekday name, or YYYY-MM-DD; this week and, on Monday and Tuesday, last week). Types: ' +
+      'food {ref from find_food, qty (how many of the portion), portion (a label from find_food, USDA only), meal: breakfast|lunch|dinner|snack, size, mods {option: level}, milk (restaurants)}; ' +
+      'estimate {text: the food in their words, meal} only when find_food has nothing, tagged est.; water {oz}; ' +
+      'activity {activity: a key or name from this list, or their own word like "run", minutes, miles (optional)}: ' + LOG_ACT_LIST + '; ' +
+      'lift {exercise, sets: [{weight (lb), reps}]}; sleep {bed, wake: HH:MM 24-hour; date is the morning they woke}; weigh {lb}; plan {plan, when: am|pm, date today or later}; ' +
+      'edit {what: food|activity|lift|water|sleep|weigh, id from get_day, then the new qty, meal, minutes, miles, sets, oz, bed/wake or lb}; delete {what: food|activity|lift|water|sleep|weigh|plan, id from get_day}. At most ' + LOG_MAX_DEL + ' deletes.');
 };
 
 /* --- the card --- */
@@ -11822,7 +11900,7 @@ function route() {
   if (changed && drawnTab && motionOf() !== 'off') { main.classList.remove('tabfade'); void main.offsetWidth; main.classList.add('tabfade'); } // a quick cross-fade, nothing slides
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }
-window.MorningLaps = { render, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { render, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,

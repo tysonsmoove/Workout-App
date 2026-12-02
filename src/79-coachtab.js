@@ -38,9 +38,11 @@ function chatListInner(who) {
   const msgs = chatMsgs(who), busy = !!chatBusy[who];
   return (msgs.length ? threadHTML(who) : '<p class="muted tiny" id="chatEmpty">' + chatEmptyText(who) + '</p>') +
     (busy ? '<div class="cmsg coach typing" id="chatTyping"><p id="chatLive">' + esc(state.chatLive && state.chatLive.who === who ? state.chatLive.text : '') + '</p><span class="dots" aria-label="Coach is typing"><i></i><i></i><i></i></span></div>' : '') +
-    (state.chatNote === 'busy' ? '<p class="banner" id="chatBusyNote"><span>Try again in a minute.</span><button type="button" class="small tint" data-a="chat-again">Ask again</button></p>'
-      : state.chatNote === 'failed' ? '<p class="banner" id="chatFail"><span>The coach couldn\'t answer that time.</span><button type="button" class="small tint" data-a="chat-again">Ask again</button></p>' : '');
+    (state.chatToolNote && state.chatToolNote.who === who && !busy ? '<p class="tiny muted chatwhy" id="chatToolNote">Details: ' + esc(state.chatToolNote.text) + '</p>' : '') +
+    (state.chatNote === 'busy' ? '<p class="banner" id="chatBusyNote"><span>Try again in a minute.</span>' + chatWhyHTML() + '<button type="button" class="small tint" data-a="chat-again">Ask again</button></p>'
+      : state.chatNote === 'failed' ? '<p class="banner" id="chatFail"><span>The coach couldn\'t answer that time.</span>' + chatWhyHTML() + '<button type="button" class="small tint" data-a="chat-again">Ask again</button></p>' : '');
 }
+const chatWhyHTML = () => (state.chatWhy ? '<span class="tiny chatwhy" id="chatWhy">Details: ' + esc(state.chatWhy) + '</span>' : '');
 const chatChipsHTML = who => '<div class="chips" id="chatChips">' + CHAT_CHIPS[who === 'team' ? 'team' : 'me'].map(t => '<button type="button" data-a="chat-send" data-text="' + esc(t) + '"' + (chatBusy[who] ? ' disabled' : '') + '>' + esc(t) + '</button>').join('') + '</div>';
 const chatOffHTML = () => '<p class="banner" id="chatOff">The coach can\'t answer right now. Everything else works as usual.</p>';
 function chatGrow(t) { if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, Math.max(40, t.scrollHeight)) + 'px'; }

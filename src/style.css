@@ -1331,3 +1331,15 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .logcard .lcerr { color: var(--bad, #c0392b); margin: 4px 0 0; }
 .logcard .lctotal { margin: 6px 0 0; }
 .logcard .row { margin-top: 6px; }
+
+/* Version 27: while a text field has focus the tab bar is gone (not just invisible) and keeps its own lift; the text box
+   sits right on the keyboard (--klift is how far the keyboard's edge is above the bottom of the frame, 0 when the frame
+   itself shrank for it), and the thread above it gives up the room the bar took */
+.kbd .tabbar, .kbd .todaypill { display: none; visibility: hidden; }
+.kbd .composer, :root:has(#wmPill:not([hidden])).kbd .composer { bottom: calc(var(--klift, 0px) + 6px); }
+.kbd .composer::before { bottom: calc(-1 * (var(--klift, 0px) + 6px)); }
+.kbd .ov-root, .kbd .wm { bottom: var(--klift, 0px); }
+.kbd .hi[open] > .hbody { bottom: var(--klift, 0px); }
+.kbd .toast { bottom: calc(var(--klift, 0px) + 84px); }
+:root.kbd:has(main[data-tab="coach"]) .wrap { padding-bottom: calc(var(--klift, 0px) + 8px); }
+.kbd main[data-tab="coach"] { padding-bottom: 76px; }

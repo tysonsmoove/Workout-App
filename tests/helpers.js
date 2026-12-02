@@ -166,6 +166,17 @@ function capStub() {
     (window.__chatAsked = window.__chatAsked || []).push({ input: String(input), tools: opts.tools.map(t => t.name), cache: opts.cache });
     if (window.__sampleMode === 'declined') throw { code: 'not_granted', message: 'the viewer said no' };
     if (window.__sampleMode === 'rate') throw { code: 'rate_limited', message: 'slow down' };
+    // version 27: the contract's rules for page tools, checked the way the service does: one bad tool fails the whole call
+    const descMax = window.__toolDescMax || 1024, enc = x => new TextEncoder().encode(String(x)).length, names = new Set();
+    for (const t of opts.tools) {
+      const bad = !/^[A-Za-z0-9_-]{1,128}$/.test(t.name || '') ? 'name' : names.has(t.name) ? 'repeated name' : !t.description || enc(t.description) > descMax ? 'description over ' + descMax + ' bytes'
+        : t.inputSchema && (t.inputSchema.type !== 'object' || enc(JSON.stringify(t.inputSchema)) > 4096) ? 'inputSchema over 4096 bytes or not an object' : typeof t.execute !== 'function' ? 'execute' : '';
+      names.add(t.name);
+      if (bad) { (window.__chatRejected = window.__chatRejected || []).push(t.name); throw { code: 'invalid_request', message: 'tools[' + t.name + ']: ' + bad }; }
+    }
+    if (opts.tools.length > 16) throw { code: 'invalid_request', message: 'more than 16 tools' };
+    window.__chatCalls = (window.__chatCalls || 0) + 1; (window.__chatCallAt = window.__chatCallAt || []).push(Date.now());
+    if (window.__upstreamFails > 0) { window.__upstreamFails--; throw { code: 'upstream_error', message: 'connection reset' }; }
     const out = []; for (const st of (window.__chatScript || [])) { const t = opts.tools.find(x => x.name === st.tool); if (!t) { out.push({ missing: st.tool }); continue; } try { out.push(await t.execute(st.args || {})); } catch (e) { out.push({ error: String(e && e.message || e) }); } }
     window.__chatToolOut = out;
     const text = window.__chatText || 'Coach here. Keep going.\nMEMORY: They asked for help.';
@@ -174,7 +185,7 @@ function capStub() {
   };
   const sample = async (input, opts) => (opts && opts.tools ? chat(input, opts) : { text: JSON.stringify(await ask(input, opts)), truncated: false });
   sample.json = ask;
-  sample.limits = async () => window.__noImages ? {} : { images: { maxCount: 4, maxInputBytes: 4000000, mediaTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] } };
+  sample.limits = async () => Object.assign(window.__noImages ? {} : { images: { maxCount: 4, maxInputBytes: 4000000, mediaTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] } }, { maxPromptBytes: 262144, tools: { maxCount: 16 } });
   const downloads = { save: async req => {
     window.__dlTries = (window.__dlTries || 0) + 1;
     if (window.__dlMode === 'declined') throw { code: 'declined', message: 'the viewer said no' };

@@ -77,7 +77,7 @@ const COACH_STYLE = 'Your name is Coach: you are the Morning Laps coach, in a fi
 function chatPrompt(who, msgs) {
   const tail = msgs.slice(-20), older = msgs.slice(0, -20), mem = msgs.slice().reverse().find(m => m.role === 'coach' && m.memory);
   const by = m => (m.role === 'coach' ? 'Coach' : who === 'team' ? (P(m.by) ? P(m.by).name : 'Someone') : P(who).name);
-  return COACH_STYLE + '\n\n--- FACTS ---\n' + chatContext(who) + '\n\n--- CONVERSATION ---\n' + (older.length && mem ? 'Earlier (your summary): ' + mem.memory + '\n' : older.length ? 'Earlier: ' + older.length + ' messages, not shown.\n' : '') +
+  return COACH_STYLE + '\n\n--- FACTS ---\n' + chatNowLine() + '\n' + chatContext(who) + '\n\n--- CONVERSATION ---\n' + (older.length && mem ? 'Earlier (your summary): ' + mem.memory + '\n' : older.length ? 'Earlier: ' + older.length + ' messages, not shown.\n' : '') +
     tail.map(m => by(m) + ': ' + m.text + (m.cards && m.cards.length ? ' [proposed: ' + m.cards.map(c => c.title + (c.applied ? ' (applied)' : '')).join('; ') + ']' : '')).join('\n') + '\n\nReply as the coach to the last message' + (who === 'team' ? ' (both of them read it)' : '') + '.';
 }
 /* --- what the coach can look up, and propose --- */
@@ -130,21 +130,69 @@ function chatRedraw() {
   if (chatSheetOpen()) { renderOv(); return; }
   if (state.tab === 'coach' && $('#coachChat') && !wmFull()) coachChatPatch();
 }
+/* --- Version 27: the call itself --- */
+// The page's tools must fit the sample contract (name, a description of at most 1 KB, an object schema of at most 4 KB,
+// no more tools than the view allows): one tool over a limit makes the whole call fail before anything is sent. So each
+// tool is checked here and one that does not fit is left out (and named under the reply), never sent.
+const TOOL_LIM = { desc: 1024, schema: 4096 }, CHAT_RETRY_MS = 3000;
+const utf8Len = x => new TextEncoder().encode(String(x)).length;
+function toolsCheck(list, max) {
+  const ok = [], dropped = [], seen = new Set();
+  (list || []).forEach(t => {
+    const nm = t && typeof t.name === 'string' ? t.name : '', sc = t && t.inputSchema;
+    const why = !/^[A-Za-z0-9_-]{1,128}$/.test(nm) ? 'a name the service does not accept' : seen.has(nm) ? 'a repeated name'
+      : !t.description || utf8Len(t.description) > TOOL_LIM.desc ? 'a description over 1 KB'
+      : sc && (sc.type !== 'object' || utf8Len(JSON.stringify(sc)) > TOOL_LIM.schema) ? 'an input schema over 4 KB or not an object'
+      : typeof t.execute !== 'function' ? 'nothing to run' : '';
+    if (why) dropped.push({ name: nm || '?', why }); else { seen.add(nm); ok.push(t); }
+  });
+  if (max > 0 && ok.length > max) ok.splice(max).forEach(t => dropped.push({ name: t.name, why: 'over the limit of ' + max + ' tools' }));
+  return { ok, dropped };
+}
+// A tool that breaks (a bug, not a "no such food" answer, which is thrown as a plain Error on purpose) is noted, so it
+// shows under the reply instead of going by silently. Claude still gets the error and carries on.
+function toolsWatch(list, errs) {
+  return list.map(t => Object.assign({}, t, { execute: async (i, ctx) => {
+    try { return await t.execute(i, ctx); } catch (e) { if (!(e && e.constructor === Error)) errs.push(t.name + ': ' + ((e && e.name) || 'Error') + ': ' + String((e && e.message) || e).slice(0, 120)); throw e; }
+  } }));
+}
+const CHAT_WHY = { rate_limited: 'too many requests right now (rate limited)', upstream_error: 'the connection dropped or the service timed out', invalid_request: 'the app sent a request the service refused', transform_error: 'the app sent a request the service refused', prompt_too_large: 'the conversation was too long to send', refused: 'the coach declined this message', empty_completion: 'the coach sent back nothing', session_expired: 'you need to sign in again', tools_unavailable: 'this view can\'t run the coach\'s lookups', queue_overflow: 'too many requests at once', cancelled: 'it was stopped' };
+function chatWhy(e, retried) {
+  const code = (e && e.code) || 'unknown';
+  let t = (CHAT_WHY[code] || 'an unexpected error') + ' (' + code + ')';
+  if ((code === 'invalid_request' || code === 'transform_error' || !CHAT_WHY[code]) && e && e.message) t += ': ' + String(e.message).slice(0, 160);
+  return t + (retried ? '. Tried again once.' : '.');
+}
+const nowFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const chatNowLine = () => { const d = new Date(); return 'Right now it is ' + nowFmt.format(d) + ', ' + tzTime.format(d) + ' in Indianapolis (Eastern time).'; };
 async function chatAsk(who) {
   if (chatBusy[who]) return;
   if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
-  chatBusy[who] = true; state.chatNote = ''; state.chatDraft = ''; chatRedraw();
-  const cards = [], msgs = chatMsgs(who); let text = '';
-  try {
-    const r = await caps.sample(chatPrompt(who, msgs), { tools: chatTools(who, cards), cache: false, onText: p => { state.chatLive = { who, text: String(p.text || '').replace(/\n?MEMORY:[\s\S]*$/, '') }; const el = $('#chatLive'); if (el) el.textContent = state.chatLive.text; } });
-    text = String((r && r.text) || '');
-  } catch (e) {
-    chatBusy[who] = false; state.chatLive = null; const code = e && e.code;
-    if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
-    else state.chatNote = code === 'rate_limited' ? 'busy' : 'failed';
-    chatRedraw(); return; // never retried here: the person taps again
+  chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
+  const msgs = chatMsgs(who); let cards = [], text = '', retried = false, errs = [], dropped = [];
+  for (;;) {
+    cards = []; errs = [];
+    try {
+      let max = 0; try { const l = caps.sample.limits ? await caps.sample.limits() : null; max = l && l.tools ? Number(l.tools.maxCount) || 0 : 0; } catch (e) { max = 0; }
+      const chk = toolsCheck(chatTools(who, cards), max); dropped = chk.dropped;
+      const r = await caps.sample(chatPrompt(who, msgs), { tools: toolsWatch(chk.ok, errs), cache: false, onText: p => { state.chatLive = { who, text: String(p.text || '').replace(/\n?MEMORY:[\s\S]*$/, '') }; const el = $('#chatLive'); if (el) el.textContent = state.chatLive.text; } });
+      text = String((r && r.text) || ''); break;
+    } catch (e) {
+      const code = e && e.code;
+      // a dropped connection, a timeout or an overloaded service: once, three seconds later, never again
+      if (code === 'upstream_error' && !retried) {
+        retried = true; state.chatLive = { who, text: 'The connection dropped. Trying again…' }; chatRedraw();
+        await new Promise(res => setTimeout(res, CHAT_RETRY_MS)); state.chatLive = null; continue;
+      }
+      chatBusy[who] = false; state.chatLive = null;
+      if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
+      else { state.chatNote = code === 'rate_limited' ? 'busy' : 'failed'; state.chatWhy = chatWhy(e, retried); }
+      chatRedraw(); return; // the person taps Ask again for anything else
+    }
   }
   chatBusy[who] = false; state.chatLive = null;
+  const notes = dropped.map(d => 'left out ' + d.name + ' (' + d.why + ')').concat(errs.map(x => 'a lookup broke: ' + x));
+  if (notes.length) state.chatToolNote = { who, text: notes.join('; ') };
   const m = /\n?MEMORY:\s*([\s\S]*)$/.exec(text), memory = m ? m[1].trim().slice(0, 600) : '', reply = (m ? text.slice(0, m.index) : text).trim().slice(0, 3000) || (cards.length ? 'Here is what I suggest.' : '…');
   const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: false }));
   await write(chatPath(who, id), doc);
