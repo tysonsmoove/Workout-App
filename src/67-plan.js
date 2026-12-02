@@ -154,7 +154,7 @@ function weekMath(pid) {
   const t = todayIso(), ws = weekStart(t), f = weekFacts(pid, ws), sc = scoreFacts(f), program = f.plan === 'program';
   const liftLeft = program ? Math.max(0, f.liftGoal - sc.lifts) : 0, activeLeft = Math.max(0, f.goal - sc.active), extra = Math.max(0, activeLeft - liftLeft);
   const left = f.days.filter(d => d.date >= t), canActive = left.filter(d => !d.active).length, canLift = left.filter(d => !d.lift).length, cant = activeLeft > canActive || liftLeft > canLift;
-  const open = left.filter(d => !dayInfo(pid, d.date).logged && !planOn(pid, d.date)).map(d => d.date), n = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
+  const open = left.filter(d => !dayInfo(pid, d.date).logged && !planOn(pid, d.date) && !(typeof dayWorkout === 'function' && dayWorkout(pid, d.date))).map(d => d.date), n = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
   const need = listAnd([liftLeft ? n(liftLeft, 'lift') : '', extra ? n(extra, 'active day') : ''].filter(Boolean));
   let text;
   if (!activeLeft && !liftLeft) text = 'This week\'s goal is met: ' + n(sc.active, 'active day') + (program ? ' and ' + n(sc.lifts, 'lift') : '') + '.';

@@ -174,15 +174,16 @@ function wmLoadEx() { // the steppers start from the suggestion and from last ti
 }
 function wmLiftHTML() {
   const slots = wmSlots(), kind = wmKind(), day = DAYS[kind], n = slots.length;
+  const dw = typeof dayWorkout === 'function' ? dayWorkout(wm.pid, wm.date) : null, dayName = dw && dw.kind === kind ? dw.title : day.name; // Version 30: the coach's changed workout keeps its name
   if (wm.i >= n) wm.i = n - 1;
   let h = wmTopHTML(n + 1, wm.i + 1, (1 + wmLiftFrac() * n) / (n + 1) * (wm.i < 0 && !wmLiftAny() ? 0 : 1));
   if (wm.i < 0 && wm.tmBefore > 0) { // a run is already logged today: it stays its own entry, and counts as the warm-up
-    return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(day.name) + '</div><h2 id="wmName">Warm-up done</h2><p class="wm-target" id="wmRunKept">Your ' + wm.tmBefore + '-minute run is logged on its own. It stays that way.</p>' +
+    return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(dayName) + '</div><h2 id="wmName">Warm-up done</h2><p class="wm-target" id="wmRunKept">Your ' + wm.tmBefore + '-minute run is logged on its own. It stays that way.</p>' +
       '<button type="button" class="primary wm-log" id="wmWarmSkip" data-a="wm-next">Start Lifting</button></div>';
   }
   if (wm.i < 0) { // the warm-up lap
     const full = day.full;
-    return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(day.name) + '</div><h2 id="wmName">' + (full ? 'Warm-up' : 'Treadmill · Fitness+') + '</h2>' +
+    return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(dayName) + '</div><h2 id="wmName">' + (full ? 'Warm-up' : 'Treadmill · Fitness+') + '</h2>' +
       '<p class="wm-target">' + (full ? 'Track, treadmill or bike. <b>5–10 easy minutes</b>, enough to feel warm.' : 'Pick a Fitness+ workout. <b>Target ' + TREAD_MIN[phaseOf(wm.date)] + ' min</b>.') + '</p>' +
       '<div class="wm-steps one"><div class="wm-step"><span class="eyebrow">Minutes</span><div><button type="button" data-a="wm-warm" data-d="-1" aria-label="1 minute less">−</button><b class="num" id="wmWarm">' + wm.warm + '</b><button type="button" data-a="wm-warm" data-d="1" aria-label="1 minute more">+</button></div></div></div>' +
       '<button type="button" class="primary wm-log" id="wmWarmLog" data-a="wm-warmlog">Log Warm-Up</button></div>' +
@@ -192,7 +193,7 @@ function wmLiftHTML() {
   const editing = wm.edit != null, idx = editing ? wm.edit : s.next, done = s.next < 0 && !editing, stand = key === p.base ? defaultSwapOption(p.base) : null, opts = swapOptions(slots, p);
   const pk = wm.parkAsk ? parkedWaiting() : null;
   h += '<div class="wm-body">' + restChipHTML() + (pk ? parkAskHTML(pk) : '') + (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') + '<div class="wm-demo" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + '</div>' +
-    '<div class="eyebrow">Lift ' + (wm.i + 1) + ' of ' + n + ' · ' + esc(day.name) + '</div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' + mySetLine(wm.pid, key) +
+    '<div class="eyebrow">Lift ' + (wm.i + 1) + ' of ' + n + ' · ' + esc(dayName) + '</div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' + mySetLine(wm.pid, key) +
     '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
     (!ex.bw && !sg.last && (key !== p.base || p.split) && s.done === 0 ? '<p class="banner" id="wmPickW">Pick a starting weight: set it below before your first set.</p>' : '') + '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) : 'First time. ' + esc(sg.why)) + '</p>' +
     '<p class="tiny muted" id="wmEquip">' + esc(ex.equip) + (ex.per ? ' · weight is one dumbbell' : '') + '</p>' +

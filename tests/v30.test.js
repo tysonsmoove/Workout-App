@@ -67,7 +67,7 @@ const lockFor = code => { const salt = crypto.randomBytes(16).toString('base64')
     check('W1 the workout has a clear name: "Full Body B · no legs"', w && w.title === 'Full Body B · no legs', w && w.title);
     check('W2 no leg exercises today', !(await legKeys(keys)).length, JSON.stringify(keys));
     check('W2 no chest exercises today (chest was yesterday)', !(await chestKeys(keys)).length, JSON.stringify(keys));
-    check('W2 yesterday\'s main movements are not repeated', await M(k => !k.some(x => ['press', 'vpull', 'squat'].includes(window.MorningLaps.MOVE_OF[x])), keys), JSON.stringify(keys));
+    check('W2 yesterday\'s main movements are not repeated', await M(k => !k.some(x => ['press', 'vpull', 'squat'].includes(window.MorningLaps.moveOf(x))), keys), JSON.stringify(keys));
     check('W3 about the same length (within 10 min)', r && r.minutes && Math.abs(r.minutes.now - r.minutes.before) <= 10 && Math.abs(w.min - r.minutes.before) <= 10, JSON.stringify([r && r.minutes, w && w.min]));
     check('W3 the replacements are new exercises, not just deletions', keys.filter(k => !before.includes(k)).length >= 1, JSON.stringify([before, keys]));
     check('W4 one short Why line: "No legs today: … instead, since chest was yesterday. Legs moved to <day>."', r && /^No legs today: [a-z ,]+ instead, since chest was yesterday\. Legs moved to (Thursday|Friday|Saturday|Sunday)\.$/.test(r.why_line) && r.why_line.length < 140, r && r.why_line);
@@ -90,6 +90,8 @@ const lockFor = code => { const salt = crypto.randomBytes(16).toString('base64')
     await go(page, 'program');
     const cell = await M(d => { const b = document.querySelector('[data-a="dayplan-open"][data-day="' + d + '"] .wl'); return b ? b.textContent : null; }, WED);
     check('O4 Program week view: today names the changed workout', cell === 'Full Body B · no legs', cell);
+    const sum = await M(() => { const m = document.getElementById('main').textContent.match(/to go · ([^.]*?) (is|are) open/); return m ? m[1] : ''; });
+    check('O4 the week summary no longer lists today as open', !/\bWed\b/.test(sum), sum);
     await page.click('#main [data-a="dayplan-open"][data-day="' + WED + '"]'); await page.waitForSelector('#planNowList');
     const sheet = await M(() => ({ list: document.getElementById('planNowList').textContent, now: (document.getElementById('planNow') || {}).textContent || '', chip: !!document.querySelector('#ov .chip.accent') }));
     check('O3 Plan sheet: the changed name and the same exercises (not "Full Body B · about 45 min planned")', sheet.list === nm.join(', ') && sheet.now.includes('Full Body B · no legs') && sheet.chip, JSON.stringify(sheet));
@@ -104,6 +106,8 @@ const lockFor = code => { const salt = crypto.randomBytes(16).toString('base64')
     if (await page.$('#wmStart')) await page.click('#wmStart');
     await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(2600); await waitView('main');
     const live = await M(() => { const X = window.MorningLaps, w = X.wmState(); return { title: w.plan.title, keys: X.wmSlots().map(p => p.key).filter(k => k && X.EX[k]) }; });
+    const eyebrow = await M(() => (document.querySelector('.wm-body .eyebrow') || {}).textContent || '');
+    check('O6 the live screen\'s header names the changed workout', eyebrow.includes('Full Body B · no legs'), eyebrow);
     check('O6 live workout (and its tips): the changed name and the same exercises', live.title === 'Full Body B · no legs' && JSON.stringify(live.keys) === JSON.stringify(keys), JSON.stringify([live, keys]));
     check('O7 after "no legs today", no screen lists a leg exercise', !(await legKeys(live.keys)).length && !(await legKeys(keys)).length);
     // Undo puts back today and the later day
