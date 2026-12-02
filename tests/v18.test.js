@@ -138,7 +138,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await go(page, 'coach'); t.coachRows = (await page.evaluate(() => Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height)]))).filter(r => !/^rotate-/.test(r[0]));
     check('T the Coach tab has the offers: one closed line for the deload offer, one for the goal nudge', t.coachRows.length === 2 && t.coachRows[0][0] === 'deloadBanner' && t.coachRows[1][0] === 'nudgeCard' && t.coachRows.every(r => r[1] === false && r[2] <= 44), JSON.stringify([t.kids, t.coachRows]));
     check('T the lift form, the week strip, the sauna chip and the morning plan are not on Train', t.gone.length === 0 && t.grid === 0 && !t.weekCard && !t.text.includes('Sauna, steam or whirlpool after?') && !t.text.includes('Morning plan'), JSON.stringify(t.gone));
-    await page.click('#nudgeCard summary');
+    await page.evaluate(() => { const f = document.getElementById('coachSum'); if (f) f.open = true; }); /* version 32: suggestions fold into one row */ await page.click('#nudgeCard summary');
     check('T a tap opens a Coach line with its buttons', await page.evaluate(() => document.getElementById('nudgeCard').open && document.querySelector('#nudgeCard [data-a="nudge-yes"]').getBoundingClientRect().height > 0));
     await go(page, 'train');
     await go(page, 'program');

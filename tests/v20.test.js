@@ -72,6 +72,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
 (async () => {
   const browser = await chromium.launch();
   let ctx, page; const consoleErrors = [];
+  const ciOpen = async () => { if (await page.$('#ciFold')) { await page.click('#ciFold'); await page.waitForSelector('#checkin [data-a="ci-pick"]'); } }; // version 32: with a plan showing, the check-in is one row until tapped
   const open = async (opts) => {
     ({ ctx, page } = await newPage(browser, Object.assign({ time: at(WED), width: 390, height: 844 }, opts))); page.on('console', m => { if (m.type() === 'error' && !/favicon/i.test(m.text())) consoleErrors.push(m.text()); }); page.on('pageerror', e => consoleErrors.push('uncaught: ' + e.message));
     await settled(page); await page.clock.fastForward(2500); // past anything announced on opening
@@ -101,7 +102,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   const wmv = () => page.evaluate(() => { const w = window.MorningLaps.wmState(); return w ? w.view : null; });
   const waitView = v => page.waitForFunction(x => { const w = window.MorningLaps.wmState(); return (w ? w.view : null) === x; }, v);
   const fxn = () => page.evaluate(() => Object.assign({}, window.MorningLaps.state.fxn));
-  const pick = async c => { await page.click('[data-a="ci-pick"][data-v="' + c + '"]'); await page.waitForSelector('#ciPreview'); };
+  const pick = async c => { await ciOpen(); await page.click('[data-a="ci-pick"][data-v="' + c + '"]'); await page.waitForSelector('#ciPreview'); };
   const rows = () => page.$$eval('#todayRows .trow', els => els.map(e => e.querySelector('.tr-t b').textContent + ' | ' + e.querySelector('.tr-t .tiny').textContent));
   const inView = sel => page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width > 0; }, sel);
   const pageH = () => page.evaluate(() => document.documentElement.scrollHeight);
@@ -178,17 +179,17 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('T the list is editable and saved on that person\'s profile; ticks on things still listed stay', same(n2.prof, ['Gym bag packed', 'Lock for the locker', 'Badge for work', 'Water bottle']) && same(n2.list, n2.prof) && same(n2.on, ['Gym bag packed', 'Water bottle']) && n2.j === undefined && (await scores()) === sc0, JSON.stringify(n2));
     // the next morning
     await page.clock.fastForward('12:00:00'); await redraw();
-    const m = await page.evaluate(() => ({ today: window.MorningLaps.state.today, sug: Array.from(document.querySelectorAll('#checkin .cic')).map(c => [c.dataset.v, c.classList.contains('sug'), (c.querySelector('.chip') || {}).textContent || '', (c.querySelector('[data-ci-why]') || {}).textContent || '']).filter(x => x[1]), text: document.getElementById('checkin').textContent, ticks: document.querySelectorAll('.ntick.on').length, tmr: (document.getElementById('tmrLine') || {}).textContent }));
+    await ciOpen(); const m = await page.evaluate(() => ({ today: window.MorningLaps.state.today, sug: Array.from(document.querySelectorAll('#checkin .cic')).map(c => [c.dataset.v, c.classList.contains('sug'), (c.querySelector('.chip') || {}).textContent || '', (c.querySelector('[data-ci-why]') || {}).textContent || '']).filter(x => x[1]), text: document.getElementById('checkin').textContent, ticks: document.querySelectorAll('.ntick.on').length, tmr: (document.getElementById('tmrLine') || {}).textContent }));
     check('T the next morning the check-in starts from the plan: Express is marked "Planned last night", with what was planned in place of the usual reason', m.today === THU && same(m.sug, [['short', true, 'Planned last night', 'Express Full Body A, about 25 min.']]) && !/Suggested/.test(m.text), JSON.stringify(m));
     await page.click('#tomorrow summary');
     check('T checklist ticks start fresh the next day', (await page.$$('#nightList .ntick.on')).length === 0 && (await page.$$('#nightList .ntick')).length === 4);
-    for (const v of ['strong', 'tired', 'sore', 'rest', 'short']) { await page.click('[data-a="ci-pick"][data-v="' + v + '"]'); await page.waitForSelector('#ciPreview'); }
+    await ciOpen(); for (const v of ['strong', 'tired', 'sore', 'rest', 'short']) { await page.click('[data-a="ci-pick"][data-v="' + v + '"]'); await page.waitForSelector('#ciPreview'); }
     check('T every choice can still be tapped: each opened its preview', (await txt(page, '#ciTitle')) === 'Express Full Body A' && (await scores()) !== '');
     await ctx.close();
     // a long work day never starts on a full lift
     const docsL = rich(); docsL.kv['profiles/tyson/plans/' + MON2] = { v: 1, date: MON2, plan: 'long', at: SUN + 'T23:30:00Z' }; docsL.kv['profiles/jacquie/plans/' + MON2] = { v: 1, date: MON2, plan: 'long', at: SUN + 'T23:30:00Z' };
     await open({ me: 'tyson', time: MON_7AM, init: local(docsL) });
-    const lg = await page.evaluate(() => { const M = window.MorningLaps, base = M.checkinSuggest('tyson', '2026-12-14'), c = Array.from(document.querySelectorAll('#checkin .cic.sug')).map(x => [x.dataset.v, x.querySelector('.chip').textContent, x.querySelector('[data-ci-why]').textContent]);
+    await ciOpen(); const lg = await page.evaluate(() => { const M = window.MorningLaps, base = M.checkinSuggest('tyson', '2026-12-14'), c = Array.from(document.querySelectorAll('#checkin .cic.sug')).map(x => [x.dataset.v, x.querySelector('.chip').textContent, x.querySelector('[data-ci-why]').textContent]);
       const sweep = []; for (let i = 0; i < 14; i++) { const d = new Date(Date.UTC(2026, 11, 14 + i)).toISOString().slice(0, 10); ['tyson', 'jacquie'].forEach(p => { M.state.data[p].plans[d] = { v: 1, date: d, plan: 'long', at: '2026-12-01T00:00:00Z' }; sweep.push(p + ':' + M.ciFrom(p, d).choice); }); }
       return { base: base.choice, c, sweep: Array.from(new Set(sweep)).sort(), tmr: M.planText('tyson', { plan: 'long' }, '2026-12-15') }; });
     check('T a long work day, where the usual suggestion was the full lift, starts on Express instead', lg.base === 'strong' && same(lg.c, [['short', 'Planned last night', 'Long work day: Express, about 25 min.']]), JSON.stringify(lg));
@@ -206,7 +207,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('T Jacquie\'s chips are her own check-in choices plus Rest and Long day, and her list has her four defaults', same(j.chips, ['good:Cardio + machines', 'low:Easy and short', 'sore:Stretch + heat', 'rest:Rest', 'long:Long day']) && same(j.list, ['Gym bag', 'Lock', 'Water bottle', 'Shoes']) && j.towels && j.morning === 'Healthplex opens 5:15', JSON.stringify(j));
     await page.click('#planSheet [data-a="dayplan-set"][data-v="low"]'); await waitPlan('jacquie', THU, 'low'); await planClose();
     await page.clock.fastForward('12:00:00'); await redraw();
-    const jm = await page.evaluate(() => Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent]));
+    await ciOpen(); const jm = await page.evaluate(() => Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent]));
     check('T her plan shows on her check-in the next morning as "Planned last night" too', same(jm, [['low', 'Planned last night']]), JSON.stringify(jm));
     await page.click('#tomorrow summary'); await planOpen('#tomorrow'); await page.click('#planSheet [data-a="dayplan-set"][data-v="sore"]'); await waitPlan('jacquie', '2026-12-11', 'sore'); await page.click('#planSheet [data-a="dayplan-set"][data-v="sore"]'); await waitPlan('jacquie', '2026-12-11', null);
     check('T a second tap on the chosen chip takes the plan away again', (await planDoc('jacquie', '2026-12-11')) === null && (await page.$$('#planSheet [data-a="dayplan-set"].on')).length === 0);
@@ -411,8 +412,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     // a planned option carries into a pick-your-own check-in
     const d1 = rich(); d1.kv['profiles/jacquie/plans/' + THU] = { v: 1, date: THU, plan: 'low', act: 'hpswim', with: 'tyson', at: WED + 'T23:00:00Z' }; d1.kv['profiles/tyson/plans/' + THU] = { v: 1, date: THU, plan: 'cardio', act: 'hpswim', with: 'jacquie', at: WED + 'T22:30:00Z' };
     await open({ me: 'jacquie', time: T(THU + 'T12:00:00Z'), init: local(d1) });
-    const sug = await page.evaluate(() => Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent, c.querySelector('[data-ci-why]').textContent]));
-    await page.click('[data-a="ci-pick"][data-v="low"]'); await page.waitForSelector('#ciPreview');
+    await ciOpen(); const sug = await page.evaluate(() => Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent, c.querySelector('[data-ci-why]').textContent]));
+    await ciOpen(); await page.click('[data-a="ci-pick"][data-v="low"]'); await page.waitForSelector('#ciPreview');
     const pv = await page.evaluate(() => ({ moves: Array.from(document.querySelectorAll('#ciMoves li')).map(l => l.textContent), plain: window.MorningLaps.ciPreview('jacquie', '2026-12-10', 'low').moves, bike: window.MorningLaps.ciPreview('jacquie', '2026-12-10', 'good', 'hpbike').moves[0] }));
     check('R her joined lap swim is what her check-in opens on the next day, not the default pool walk', same(sug, [['low', 'Planned last night', 'Lap swim with Tyson.']]) && same(pv.moves, ['Lap swim, easy · 15 min']) && same(pv.plain, ['Therapy pool walk · 15 min']) && /^Recumbent bike/.test(pv.bike), JSON.stringify([sug, pv]));
     await page.click('#ciLog'); await page.waitForSelector('#cilogSave');
@@ -448,7 +449,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const d4 = rich(); d4.kv['profiles/tyson/plans/' + MON2] = { v: 1, date: MON2, plan: 'cardio', when: 'constructor', at: 'garbage' }; d4.kv['profiles/jacquie/plans/' + MON2] = { v: 1, date: MON2, plan: 'nonsense', at: 5 };
     d4.kv['profiles/tyson/notes/' + MON2] = { v: 1, ws: MON2, well: 'a', fix: 'b', ahead: 'c', plan: { '2026-12-16': 5, 'x': 'lift', '2026-12-17': 'lift' }, at: 'x' }; d4.kv['cheers/odd'] = { v: 1, from: 'jacquie', to: 'tyson', date: 'no', item: '"', what: 7 };
     await open({ me: 'tyson', time: MON_7AM, init: 'window.__sampleMode="ok";' + local(d4) + STUB });
-    const odd = await page.evaluate(() => ({ sug: Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent]), note: (document.getElementById('notePlan') || {}).textContent, other: !!document.getElementById('tmrOther'), text: document.getElementById('main').textContent }));
+    await ciOpen(); const odd = await page.evaluate(() => ({ sug: Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent]), note: (document.getElementById('notePlan') || {}).textContent, other: !!document.getElementById('tmrOther'), text: document.getElementById('main').textContent }));
     await go(page, 'coach'); Object.assign(odd, await page.evaluate(() => ({ note: (document.getElementById('notePlan') || {}).textContent, text2: document.getElementById('main').textContent }))); await go(page, 'train'); // version 26: the note is on the Coach tab
     check('R stored documents that are not what they should be never stop the page from drawing', same(odd.sug, [['tired', 'Planned']]) && odd.note === 'Thu lift' && !/undefined|NaN|function/.test(odd.text2) && !/undefined|NaN|function/.test(odd.text), JSON.stringify([odd.sug, odd.note]));
     // the note is not asked for before the log is loaded
@@ -482,7 +483,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const w1 = await writes(page); await ctx.close();
     await open({ me: 'tyson', time: MON_7AM, init: 'window.__sampleMode="ok";' + local(ds) + STUB }); await watchWrites(page);
     if (await page.$('#ciFold')) await page.click('#ciFold'); // version 32: with a plan showing, the check-in is one row until tapped
-    await look('monday check-in from a plan', '#checkin .cic.sug [data-planned]'); await look('monday tomorrow line', 'details#tomorrow'); await page.click('#tomorrow summary'); await look('monday tomorrow opened', '#tomorrow #nightList');
+    await ciOpen(); await look('monday check-in from a plan', '#checkin .cic.sug [data-planned]'); await look('monday tomorrow line', 'details#tomorrow'); await page.click('#tomorrow summary'); await look('monday tomorrow opened', '#tomorrow #nightList');
     await go(page, 'program'); await page.click('.wkday[data-day="2026-12-16"]'); await page.waitForSelector('#planSheet'); await look('monday plan sheet', '#planSheet'); await page.click('#planSheet [data-a="ov-close"]'); await noOv();
     await page.waitForTimeout(300);
     check('S smoke: every tab and every new card and sheet drew for both profiles, with nothing broken in the text (' + seen.length + ' screens)', bad.length === 0 && seen.length >= 36, bad.join(' ') + ' | ' + seen.length);

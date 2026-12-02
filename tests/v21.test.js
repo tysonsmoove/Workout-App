@@ -103,6 +103,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
 (async () => {
   const browser = await chromium.launch();
   let ctx, page; const consoleErrors = [];
+  const ciOpen = async () => { if (await page.$('#ciFold')) { await page.click('#ciFold'); await page.waitForSelector('#checkin [data-a="ci-pick"]'); } }; // version 32: with a plan showing, the check-in is one row until tapped
   // photos for Snap a meal: a plain one (the stub decides what it "shows") and two real barcodes for the reader
   const gen = await (await browser.newContext()).newPage();
   const photo = async (name, o) => { const url = await gen.evaluate(drawPhoto, o), jpeg = url.startsWith('data:image/jpeg'); return { name: name + (jpeg ? '.jpg' : '.png'), mimeType: jpeg ? 'image/jpeg' : 'image/png', buffer: Buffer.from(url.split(',')[1], 'base64') }; };
@@ -136,7 +137,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
   const wmv = () => page.evaluate(() => { const w = window.MorningLaps.wmState(); return w ? w.view : null; });
   const waitView = v => page.waitForFunction(x => { const w = window.MorningLaps.wmState(); return (w ? w.view : null) === x; }, v);
   const fxn = () => page.evaluate(() => Object.assign({}, window.MorningLaps.state.fxn));
-  const pick = async c => { await page.click('[data-a="ci-pick"][data-v="' + c + '"]'); await page.waitForSelector('#ciPreview'); };
+  const pick = async c => { await ciOpen(); await page.click('[data-a="ci-pick"][data-v="' + c + '"]'); await page.waitForSelector('#ciPreview'); };
   const rows = () => page.$$eval('#todayRows .trow', els => els.map(e => e.querySelector('.tr-t b').textContent + ' | ' + e.querySelector('.tr-t .tiny').textContent));
   const inView = sel => page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width > 0; }, sel);
   const pageH = () => page.evaluate(() => document.documentElement.scrollHeight);
@@ -459,17 +460,17 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // the check-in listens
     const d2 = rich(); d2.kv['profiles/tyson/sleep/' + MON2] = { v: 1, date: MON2, bed: '00:20', wake: '06:00', mins: 340, hours: 5.67, feel: 'rough', src: 'manual', at: MON2 + 'T11:00:00Z' };
     await open({ me: 'tyson', time: MON_7AM, init: local(rich()) });
-    const base = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent])); await ctx.close();
+    await ciOpen(); const base = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent])); await ctx.close();
     await open({ me: 'tyson', time: MON_7AM, init: local(d2) });
-    const short = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent, c.querySelector('.chip').textContent]));
+    await ciOpen(); const short = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent, c.querySelector('.chip').textContent]));
     check('Z after 5 h 40 m the check-in starts on Express, not the full lift, and says "Slept 5 h 40 m"', same(base.map(b => b[0]), ['strong']) && short.length === 1 && short[0][0] === 'short' && /^Slept 5 h 40 m/.test(short[0][1]) && short[0][2] === 'Suggested', JSON.stringify([base, short]));
     await pick('strong'); check('Z the person\'s own choice still wins: the full lift can be picked', /Push|Full Body/.test(await txt(page, '#ciTitle')), await txt(page, '#ciTitle'));
     await ctx.close();
     const d3 = rich(); d3.kv['profiles/jacquie/sleep/' + MON2] = { v: 1, date: MON2, bed: '01:00', wake: '06:30', mins: 330, hours: 5.5, feel: 'rough', src: 'manual', at: MON2 + 'T11:00:00Z' };
     d3.kv['profiles/tyson/plans/' + MON2] = { v: 1, date: MON2, plan: 'lift', at: SUN + 'T23:00:00Z' }; d3.kv['profiles/tyson/sleep/' + MON2] = d2.kv['profiles/tyson/sleep/' + MON2];
     await open({ me: 'jacquie', time: MON_7AM, init: local(d3) });
-    const js = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent]));
-    await switchTo(page, 'tyson'); if (await page.$('#ciFold')) await page.click('#ciFold'); /* version 32: with a plan showing, the check-in is one row until tapped */ const ts = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent, c.querySelector('.chip').textContent]));
+    await ciOpen(); const js = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent]));
+    await ciOpen(); await switchTo(page, 'tyson'); if (await page.$('#ciFold')) await page.click('#ciFold'); /* version 32: with a plan showing, the check-in is one row until tapped */ const ts = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent, c.querySelector('.chip').textContent]));
     check('Z pick-your-own steps down to easy and short; a lift planned last night also yields to a short night', js[0][0] !== 'good' && /^Slept 5 h 30 m/.test(js[0][1]) && ts[0][0] === 'short' && /^Slept 5 h 40 m/.test(ts[0][1]), JSON.stringify([js, ts]));
     await ctx.close();
     // goal, hint, the night line

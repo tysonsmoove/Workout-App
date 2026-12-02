@@ -98,9 +98,9 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await go(page, 'coach'); t.rows = (await lay()).rows;
     /* Version 25: the coach's accessory rotation offer is a third closed line */ t.rows = t.rows.filter(r => !/rotate\?$/.test(r[3] || ''));
     check('L on the Coach tab the deload offer and the goal nudge are one closed line each', (await txt(page, '#coach .eyebrow')) === 'Coach' && t.rows.length === 2 && t.rows[0][0] === 'deloadBanner' && t.rows[1][0] === 'nudgeCard' && t.rows.every(r => r[1] === false && r[2] <= 44) && t.rows[0][3].includes('Deload week on offer') && t.rows[1][3].includes('Three full weeks in a row'), JSON.stringify(t.rows));
-    await page.click('#nudgeCard summary');
+    await page.evaluate(() => { const f = document.getElementById('coachSum'); if (f) f.open = true; }); /* version 32: suggestions fold into one row */ await page.click('#nudgeCard summary');
     check('L a tap opens a Coach line, with its buttons', await page.evaluate(() => document.getElementById('nudgeCard').open && !!document.querySelector('#nudgeCard [data-a="nudge-yes"]') && document.querySelector('#nudgeCard [data-a="nudge-yes"]').getBoundingClientRect().height > 0) && (await txt(page, '#nudgeCard')).includes('Raise your goal to 6 days starting Monday?'));
-    await page.click('#deloadBanner summary'); await page.click('[data-a="deload-take"]'); await page.waitForFunction(() => document.getElementById('deloadBanner').textContent.includes('Deload week is on'));
+    await page.evaluate(() => { const f = document.getElementById('coachSum'); if (f) f.open = true; }); /* version 32: suggestions fold into one row */ await page.click('#deloadBanner summary'); await page.click('[data-a="deload-take"]'); await page.waitForFunction(() => document.getElementById('deloadBanner').textContent.includes('Deload week is on'));
     check('L the deload can be taken from its line', (await txt(page, '#deloadBanner summary')).includes('Deload week is on'));
     await go(page, 'train'); await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));
     const j = await lay();
