@@ -212,7 +212,7 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed(extra) + STUB });
     await mark();
     await go(page, 'coach'); await page.waitForSelector('#chatHello');
-    const h1 = await M(() => document.getElementById('chatHello').textContent.trim());
+    const h1 = await M(() => (e => { const c = e.cloneNode(true); c.querySelectorAll('.hsugs').forEach(x => x.remove()); return c.textContent.trim(); })(document.getElementById('chatHello')) /* version 32: the hello's words, without the suggestions shown under them */);
     const nums = await M(() => window.MorningLaps.weekNumLines('tyson').join(' '));
     const lifts = /lift days this week: (\d+) of (\d+)/.exec(nums), active = /active days this week: (\d+) of (\d+)/.exec(nums);
     check('H1 opening Coach starts today with a short coach hello: time of day, today\'s plan, this week\'s counts and the score vs Jacquie', /^Good (morning|afternoon|evening), Tyson\./.test(h1) && /Today: /.test(h1) && (!lifts || h1.includes(lifts[1] + ' of ' + lifts[2] + ' lift days')) && h1.includes(active[1] + ' of ' + active[2] + ' active days') && /Score \d+ to Jacquie's \d+\./.test(h1), h1);
@@ -221,7 +221,7 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     await quiet();
     check('H2 opening Coach and the hello write nothing', (await changed()).length === 0, (await changed()).join(','));
     await go(page, 'train'); await go(page, 'coach'); await page.waitForTimeout(150);
-    check('H2 leaving and coming back the same day: still one hello, the same words', (await M(() => document.querySelectorAll('#chatHello').length)) === 1 && (await M(() => document.getElementById('chatHello').textContent.trim())) === h1);
+    check('H2 leaving and coming back the same day: still one hello, the same words', (await M(() => document.querySelectorAll('#chatHello').length)) === 1 && (await M(() => (e => { const c = e.cloneNode(true); c.querySelectorAll('.hsugs').forEach(x => x.remove()); return c.textContent.trim(); })(document.getElementById('chatHello')) /* version 32: the hello's words, without the suggestions shown under them */)) === h1);
     check('H2 the Team chat has no hello', await M(() => { window.MorningLaps.state.coachSeg = 'team'; window.MorningLaps.render(); return !document.getElementById('chatHello'); }));
     await M(() => { window.MorningLaps.state.coachSeg = 'me'; window.MorningLaps.render(); }); await page.waitForTimeout(100);
     await quiet(); check('H2 still nothing written', (await changed()).length === 0);
@@ -233,7 +233,7 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     check('H3 after the reply there is no second hello', (await M(() => document.querySelectorAll('#chatHello').length)) === 0 && (await M(() => document.querySelectorAll('#coachChat .hellomsg').length)) === 1);
     // the next morning: a new hello, once
     await page.clock.fastForward(20 * 3600 * 1000); await page.waitForTimeout(300); await go(page, 'train'); await mark(); await go(page, 'coach'); await page.waitForSelector('#chatHello');
-    const h2 = await M(() => document.getElementById('chatHello').textContent.trim());
+    const h2 = await M(() => (e => { const c = e.cloneNode(true); c.querySelectorAll('.hsugs').forEach(x => x.remove()); return c.textContent.trim(); })(document.getElementById('chatHello')) /* version 32: the hello's words, without the suggestions shown under them */);
     await quiet();
     check('H4 the next day starts with a new hello, and opening still writes nothing', h2 !== h1 || /Good/.test(h2), h2);
     check('H4 nothing written by the new hello', (await changed()).length === 0, (await changed()).join(','));
@@ -246,7 +246,7 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     docs.kv['profiles/tyson/sleep/' + d] = { v: 1, date: d, bed: '22:30', wake: '06:15', mins: 465, hours: 7.75, src: 'manual', at: d + 'T11:20:00.000Z' };
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(docs) + STUB });
     await go(page, 'coach'); await page.waitForSelector('#chatHello');
-    const h = await M(() => document.getElementById('chatHello').textContent.trim());
+    const h = await M(() => (e => { const c = e.cloneNode(true); c.querySelectorAll('.hsugs').forEach(x => x.remove()); return c.textContent.trim(); })(document.getElementById('chatHello')) /* version 32: the hello's words, without the suggestions shown under them */);
     check('H6 last night\'s sleep is in the hello when logged', /You slept 7 h 45 min last night\./.test(h) || /You slept 7/.test(h), h);
   });
 
