@@ -288,6 +288,8 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     check('E the default level is Some; Jacquie\'s setting is her own', await page.evaluate(() => window.MorningLaps.tipsLevel('jacquie')) === 'some' && await page.evaluate(() => window.MorningLaps.tipsLevel('tyson')) === 'more');
     const before = await dbSnap(page);
     await liveLift(); await startSeq();
+    check('E no tip on the warm-up (version 29)', (await tipText()) === '');
+    await toLift(); await page.clock.fastForward(400); await page.waitForTimeout(30); // version 29: the start tip waits for the first exercise screen
     const t1 = await tipText();
     check('E live start: the first exercise and its target', /First up: .+, \d × \d+–\d+/.test(t1), t1);
     await page.waitForFunction(() => !document.getElementById('wm').getAnimations({ subtree: true }).some(a => a.playState === 'running' && /wmZoom|mlRise/.test(a.animationName || ''))); // measured once live mode has zoomed in

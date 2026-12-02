@@ -9941,7 +9941,7 @@ const chatBusy = {}; // who -> true while a reply is on its way
 // Version 26: the chat lives on the Coach tab, and in a sheet over live mode. Whichever is showing is "the chat view".
 const chatSheetOpen = () => !!(state.ov && state.ov.type === 'chat');
 function chatCtx() {
-  if (chatSheetOpen()) { const o = state.ov; return { who: o.who, sheet: true, text: () => o.text || '', clear: () => { o.text = ''; } }; }
+  if (chatSheetOpen()) { const o = state.ov; return { who: o.who, sheet: true, text: () => o.text || '', clear: () => { o.text = ''; const t = $('#chatText'); if (t) { t.value = ''; chatGrow(t); } } }; }
   if (state.tab === 'coach') return { who: coachWho(), sheet: false, text: () => (state.forms.chat || {}).text || '', clear: () => { if (state.forms.chat) state.forms.chat.text = ''; const t = $('#chatText'); if (t) { t.value = ''; chatGrow(t); } } };
   return null;
 }
