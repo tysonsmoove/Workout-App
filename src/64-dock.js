@@ -75,7 +75,39 @@ function dockStart() {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', dockChatKeep, { passive: true });
   // a sheet opening or closing: the two overlay roots and live mode change their hidden attribute
   if (window.MutationObserver) ['ov', 'gd', 'wm'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { dockLook(); setTimeout(dockLook, 300); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
+  // Version 32: coming back from another app. In the iPhone Claude app that fires visibilitychange (and window focus),
+  // not pageshow, and the sentinel's observer says nothing while the page is hidden, so the bar kept the lift it had
+  // before and sat below the screen. Coming back now measures again at once, and once a second for five seconds.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') dockWake(); });
+  window.addEventListener('focus', dockWake);
+  dock.guard = setInterval(dockGuard, 250);
   dockNow(); dockSettle();
+}
+function dockWake() {
+  dockLook(); dockSettle(); clearInterval(dock.wake); let n = 0;
+  dock.wake = setInterval(() => { dockLook(); if (++n >= 5) { clearInterval(dock.wake); dock.wake = 0; } }, 1000);
+}
+// The bottom of what can be seen right now: the frame, the visual viewport and the sentinel, whichever is highest.
+function dockSeen() {
+  const vv = window.visualViewport, h = window.innerHeight, seen = [h];
+  if (vv && vv.height > 0 && isFinite(vv.offsetTop)) seen.push(Number(vv.offsetTop) + Number(vv.height));
+  if (dock.ioBottom > 0) seen.push(dock.ioBottom);
+  return Math.round(Math.min.apply(null, seen));
+}
+// The safety net: if the bar's bottom edge has sat below the visible bottom for more than a second, whatever the reason
+// (an event that never came, a lift left over from before), the lift is worked out again from scratch and the sentinel
+// is asked again. The bar is never left there. It also keeps the "Bar check" line in Me up to date.
+function dockGuard() {
+  if (document.visibilityState === 'hidden') { dock.over = 0; return; }
+  const nav = document.getElementById('tabs'), root = document.documentElement, seen = dockSeen(), line = document.getElementById('barCheck');
+  if (line) { const t = 'Bar check: frame ' + window.innerHeight + ', visible ' + seen + ', lift ' + dock.lift + (dock.fixes ? ', fixed ' + dock.fixes + (dock.fixes === 1 ? ' time' : ' times') : ''); if (line.textContent !== t) line.textContent = t; }
+  const cs = nav && getComputedStyle(nav), r = nav && nav.getBoundingClientRect();
+  if (!nav || root.classList.contains('tabtop') || root.classList.contains('kbd') || cs.display === 'none' || cs.visibility === 'hidden' || !(r.height > 0) || r.bottom <= seen + 1) { dock.over = 0; return; }
+  if (!dock.over) { dock.over = Date.now(); return; }
+  if (Date.now() - dock.over < 1000) return;
+  dock.over = 0; dock.fixes = (dock.fixes || 0) + 1;
+  dock.lift = NaN; dock.ioBottom = NaN; // forget what was measured before; the sentinel answers again as soon as it is re-observed
+  dockLook();
 }
 /* --- where the bar sits: at the bottom, or (a way out if the bottom ever misbehaves) under the header --- */
 const tabPos = () => (lsGet('ml.tabpos', 'bottom') === 'top' ? 'top' : 'bottom'); // kept on this device only
@@ -90,6 +122,7 @@ function tabPosHTML() {
   const cur = tabPos();
   return '<section class="card stack" id="tabPosCard"><h3>Tab bar position</h3><div class="seg" role="group" aria-label="Tab bar position">' +
     [['bottom', 'Bottom (default)'], ['top', 'Top']].map(o => '<button type="button" data-a="tabpos" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
-    '<p class="tiny muted">If the bar at the bottom is ever cut off or hard to reach, Top puts it under the title. Saved on this phone only.</p></section>';
+    '<p class="tiny muted">If the bar at the bottom is ever cut off or hard to reach, Top puts it under the title. Saved on this phone only. The coach can move it too.</p>' +
+    '<p class="tiny muted" id="barCheck">Bar check: frame ' + window.innerHeight + ', visible ' + dockSeen() + ', lift ' + dock.lift + '</p></section>';
 }
 ACT.tabpos = el => { const v = el.dataset.v === 'top' ? 'top' : 'bottom'; lsSet('ml.tabpos', v); tabPosApply(); render('[data-a="tabpos"][data-v="' + v + '"]'); dockLook(); };

@@ -223,7 +223,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     await open({ me: 'tyson', time: SAT, init: seed() });
     const addWalk = async min => { await page.click('#addMore'); await page.click('#moreAll'); await page.waitForSelector('.ov .act[data-k="walkpair"]'); await page.click('.ov .act[data-k="walkpair"]'); await page.waitForSelector('#actLog'); await fill(page, '#actMin', min); await page.click('#actLog'); await page.waitForSelector('#ov', { state: 'hidden' }); };
     const saveLift = async () => { await page.click('#kindSeg [data-kind="push"]'); await page.waitForSelector('#w-shoulderpress'); await fill(page, '#tmMin', 30); await fill(page, '#w-shoulderpress', 50); await fill(page, '#r-shoulderpress-0', 10); await fill(page, '#w-pushdown', 40); await fill(page, '#r-pushdown-0', 12); await page.click('h1'); await page.click('#saveBtn'); };
-    check('B5 Train offers "Add to today", and its sheet has "Something else"', (await txt(page, '#addBtn')) === 'Add to today' && (await txt(page, '#addMore')).includes('Something else')); await page.click('[data-a="ov-close"]');
+    check('B5 Train offers "Add to today", and its sheet has "Something else"', (await txt(page, '#addBtn')) === 'Add to Today' && (await txt(page, '#addMore')).includes('Something else')); await page.click('[data-a="ov-close"]');
     // today: the walk first, then the lift. Saving the lift used to erase the walk.
     await addWalk(20);
     check('B5 a 20-minute walk alone counts as one of his activity days', (await ses(page, '2026-11-21')).kind === 'activity' && await txt(page, '#actCount') === '1/5' && (await score(page, 'tyson')).active === 1, await txt(page, '#actCount'));

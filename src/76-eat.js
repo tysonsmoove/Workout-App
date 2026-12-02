@@ -86,7 +86,7 @@ function fillRests() {
   if (q) {
     const lc = q.toLowerCase(), places = all.filter(r => r.name.toLowerCase().includes(lc)), hits = searchRest(q, 30); o.rhits = hits;
     box.innerHTML = note + (places.length ? '<div class="eyebrow">Restaurants</div><div class="results" id="restPlaces">' + places.map(row).join('') + '</div>' : '') +
-      (hits.length ? '<div class="eyebrow">Menu items</div><div class="results" id="restHits">' + hits.map(restHitRow).join('') + '</div>' : '') + (!places.length && !hits.length && restDb.state !== 'loading' ? '<p class="muted" id="restNone">No match for “' + esc(q) + '”. Add it as a restaurant below.</p>' : '');
+      (hits.length ? '<div class="eyebrow">Menu items</div><div class="results" id="restHits">' + hits.map(restHitRow).join('') + '</div>' : '') + (!places.length && !hits.length && restDb.state !== 'loading' ? '<p class="muted" id="restNone">No match for “' + esc(q) + '”. Add it with Add a restaurant, above.</p>' : '');
     return;
   }
   const by = id => all.find(r => r.id === id), fav = favs.map(by).filter(Boolean), rec = restRecent().filter(id => !favs.includes(id)).map(by).filter(Boolean); // a favorite is not listed again under Recent
@@ -98,8 +98,9 @@ function fillRests() {
 OV.rests = {
   html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Restaurants" id="restsSheet">' + ovHead('Restaurants', 'Chains with official numbers, and places we add') + mealSeg(o) +
     '<input type="search" id="restQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search a place or a menu item" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search restaurants and menu items">' +
-    '<div id="restList" class="stack" aria-live="polite"></div>' +
-    '<div class="row"><button type="button" class="small" id="restNewBtn" data-a="rest-new">Add a Restaurant</button><button type="button" class="small" data-a="food-back">' + (o.back ? 'Back' : 'Close') + '</button></div></div>',
+    // Version 32: adding a place is the first row of the list; the bottom Close went (the sheet has its X, or Back, and swipes down)
+    '<button type="button" class="fooditem placerow addrow" id="restNewBtn" data-a="rest-new"><span class="mono addtile" aria-hidden="true">+</span><span class="fn">Add a restaurant</span><span class="fq">A local place, with what you order there</span></button>' +
+    '<div id="restList" class="stack" aria-live="polite"></div></div>',
   after: () => { const p = loadRests(); fillRests(); p.then(() => { if (state.ov && state.ov.type === 'rests') fillRests(); }); }
 };
 ACT['rests-open'] = () => { const o = state.ov; openOv({ type: 'rests', q: '', meal: o.meal, date: o.date, back: eatBack(o) }); };

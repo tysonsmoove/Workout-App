@@ -1388,3 +1388,26 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .lcday { margin: 4px 0 0; }
 .v31flash { outline: 2px solid var(--accent); outline-offset: 2px; transition: outline-color .6s; }
 @media (prefers-reduced-motion: reduce) { .v31flash { transition: none; } }
+/* Version 32: no button is in all caps. The outlined second button reads like the filled one, in title case; small
+   eyebrow labels above sections keep their caps. On Fuel, Snap a Meal is the one filled button and Restaurants is
+   tinted beside it, at the same height. */
+button.second { font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; min-height: 50px; }
+.snaprow #fuelRests { min-height: 50px; border-color: transparent; font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; }
+.snaprow .filebtn.snapbtn { min-height: 50px; border-radius: 12px; }
+/* Version 32: the check-in folded to one row under today's plan */
+.ci .cic.cifold { grid-template-columns: auto 1fr auto; }
+/* Version 32: the coach's suggestions inside the morning hello, and folded into one row without it */
+.hsugs { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: .5px solid var(--line); }
+.hsugs .hsuglead { margin: 0; }
+.hsug { display: grid; gap: 6px; font-size: .9375rem; }
+.hsug .row { gap: 8px; }
+.coachsum > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; list-style: none; }
+.coachsum > summary::-webkit-details-marker { display: none; }
+.coachsum > summary #coachSumText { flex: 1; }
+.coachsum[open] > summary .chev { transform: rotate(135deg); }
+.coachsum > summary::before { content: none; }
+.coachsumbody .coachrow > summary .eyebrow { display: none; }
+.coachsumbody { padding-top: 4px; }
+/* Version 32: Add a restaurant is the first row of the Restaurants list */
+.mono.addtile { background: var(--accent-soft); color: var(--accent); font-size: 1.5rem; font-weight: 600; }
+#restNewBtn .fn { color: var(--accent); }

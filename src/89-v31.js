@@ -269,10 +269,11 @@ const V31_SET = { // label, who ('program' when it is only on the lifting progra
   split: ['Program split', 'program', v => { const s = lower(v); const k = /full/.test(s) ? 'full' : /push|ppl/.test(s) ? 'ppl' : null; if (!k) throw new Error('ppl (Push/Pull/Legs) or full (Full Body A/B).'); return k; }, v => (v === 'full' ? 'Full Body A/B' : 'Push/Pull/Legs'), { s: 'split' }],
   day_order: ['Program day order', 'program', (v, pid) => { const base = splitOf(pid) === 'full' ? FULL_ROTATION : ROTATION, arr = (Array.isArray(v) ? v : String(v || '').split(/[\s,>]+/)).map(x => lower(x)).map(x => base.find(k => k === x || lower(DAYS[k].name).startsWith(x))).filter(Boolean); if (arr.length !== base.length || new Set(arr).size !== base.length) throw new Error('All of: ' + base.join(', ') + ', in the order they want.'); return arr; }, v => v.map(k => DAYS[k].name).join(', then '), { s: 'order' }],
   deload: ['Deload week', 'program', v => { const s = lower(v); if (!['take', 'skip', 'off'].includes(s)) throw new Error('take, skip or off.'); return s; }, v => ({ take: 'take it this week', skip: 'skip it', off: 'end it' })[v], null],
+  tab_bar: ['Tab bar position', '', v => { const s = lower(v); if (!['top', 'bottom'].includes(s)) throw new Error('top or bottom.'); return s; }, v => (v === 'top' ? 'Top, under the title' : 'Bottom'), { l: 'ml.tabpos' }], // Version 32: kept on the phone that taps Apply
   stall: ['Stalled lift', 'program', (v, pid, i) => { const s = lower(v), key = logExKey(i.exercise); if (!key) throw new Error('Give exercise.'); if (!['reset', 'swap', 'keep'].includes(s)) throw new Error('reset, swap or keep.'); if (!stallFor(key, todayIso())) throw new Error(EX[key].name + ' is not stalled right now.'); return { key, how: s }; }, v => EX[v.key].name + ': ' + ({ reset: 'reset the weight', swap: 'swap it for 4 weeks', keep: 'keep going' })[v.how], null]
 };
 const V31_NEVER = /pass ?code|pin\b|lock|shar|backup|export|delete all|erase|reset (all|everything)|partner|jacquie|tyson/i;
-const v31SetTool = (who, cards) => ({ name: 'change_setting', description: 'Change one of their settings: a card with Apply; nothing changes until they tap it, and it has Undo. setting: ' + Object.keys(V31_SET).filter(k => !V31_SET[k][1] || P(who).plan === 'program').join(', ') + '. value: seconds for rest timers; off/some/more for tips; off/subtle/full for animations; on/off; days; calories or grams (or "estimate"); a gym name; hours; HH:MM; ppl/full; the days in order; take/skip/off for deload; reset/swap/keep for stall (with exercise). Never passcodes, sharing, backups, bulk deletes or ' + P(otherPid(who)).name + '\'s settings: for those give the taps instead.',
+const v31SetTool = (who, cards) => ({ name: 'change_setting', description: 'Change one of their settings: a card with Apply; nothing changes until they tap it, and it has Undo. setting: ' + Object.keys(V31_SET).filter(k => !V31_SET[k][1] || P(who).plan === 'program').join(', ') + '. value: seconds for rest timers; off/some/more for tips; off/subtle/full for animations; on/off; days; calories or grams (or "estimate"); a gym name; hours; HH:MM; ppl/full; the days in order; take/skip/off for deload; reset/swap/keep for stall (with exercise); top/bottom for tab_bar (when the bar is cut off or hard to reach). Never passcodes, sharing, backups, bulk deletes or ' + P(otherPid(who)).name + '\'s settings: for those give the taps instead.',
   inputSchema: { type: 'object', properties: { setting: { type: 'string', enum: Object.keys(V31_SET) }, value: { description: 'The new value' }, exercise: { type: 'string' } }, required: ['setting', 'value'] },
   execute: i => {
     v31Mine(who); const k = String(i.setting || ''), S = V31_SET[k];
@@ -286,6 +287,7 @@ function v31SetBefore(pid, k) {
   const W = V31_SET[k][4], prof = state.data[pid].profile || {}, st = state.data[pid].settings || {};
   if (k === 'move_goal') return P(pid).plan === 'program' ? { s: { goal: logClone(st.goal) } } : { p: { move: logClone(prof.move) } };
   if (k === 'deload' || k === 'stall') return { s: { deload: logClone(st.deload), deloadAsked: logClone(st.deloadAsked), resets: logClone(st.resets), swaps: logClone(st.swaps), swapBack: logClone(st.swapBack), stallSeen: logClone(st.stallSeen) } };
+  if (W && W.l) return { l: { [W.l]: tabPos() } };
   if (W.s) return { s: { [W.s]: logClone(st[W.s]) } };
   return { p: { [W.p]: logClone(prof[W.p]) } };
 }
@@ -300,12 +302,14 @@ async function v31SetApply(pid, k, v) {
     else { const m = model(t), p = plannedFor(t, kindFor(t, m), m).find(x => x.key === v.key), to = p && stallSwapTarget(p); if (!to) { toast('No swap for ' + EX[v.key].name + ' today.'); return false; } const sw = Object.assign({}, state.settings.swaps); if (to === p.base) delete sw[p.base]; else sw[p.base] = to; const back = Object.assign({}, state.settings.swapBack); back[p.base] = { from: v.key, to, since: t, until: addDays(t, 28) }; await saveSettings({ swaps: sw, swapBack: back, stallSeen: Object.assign({}, state.settings.stallSeen, { [v.key]: st.last }) }); }
     return true;
   }
+  if (W.l) { lsSet(W.l, v); tabPosApply(); dockLook(); return true; }
   if (W.s) { await saveSettings({ [W.s]: v }); return true; }
   if (W.p === 'workout') return saveProfile(pid, { workout: Object.assign({}, P(pid).workout || {}, { [W.k]: v }) });
   if (W.k) return saveProfile(pid, { [W.p]: Object.assign({}, (state.data[pid].profile || {})[W.p], { [W.k]: v }) });
   return saveProfile(pid, { [W.p]: v });
 }
 async function v31SetRevert(pid, b) {
+  if (b.l) { Object.keys(b.l).forEach(k => lsSet(k, b.l[k])); tabPosApply(); dockLook(); }
   if (b.s) await saveSettings(b.s);
   if (b.p) { const prof = logClone(state.data[pid].profile || {}); Object.keys(b.p).forEach(f => { if (b.p[f] === undefined || b.p[f] === null) delete prof[f]; else prof[f] = b.p[f]; }); prof.updatedAt = new Date().toISOString(); if (!(await write(PATH.profile(pid), prof))) return false; }
   return true;
@@ -313,7 +317,7 @@ async function v31SetRevert(pid, b) {
 
 /* --- B10: buttons that open a screen --- */
 function v31Card(cards, c) { c.id = uid(); cards.push(c); return { ok: true, shown: 'A card with a ' + (c.label || 'button') + ' button is shown under your reply. Nothing happens until they tap it.' }; }
-const V31_CARD_OF = { rest_big: 'workoutCard', rest_small: 'workoutCard', rest_core: 'workoutCard', sound: 'workoutCard', haptics: 'workoutCard', tips: 'coachTipsCard', animations: 'lookCard', calories: 'bodyCard', protein: 'bodyCard', gym: 'gymCard', sleep_goal: 'sleepCard', reminder_morning: 'remCard', reminder_water: 'remCard', move_goal: 'splitCard', lift_goal: 'splitCard', split: 'splitCard', day_order: 'splitCard', deload: 'splitCard', stall: 'splitCard', passcode: 'lockCard', backup: 'backupCard' };
+const V31_CARD_OF = { rest_big: 'workoutCard', rest_small: 'workoutCard', rest_core: 'workoutCard', sound: 'workoutCard', haptics: 'workoutCard', tips: 'coachTipsCard', animations: 'lookCard', calories: 'bodyCard', protein: 'bodyCard', gym: 'gymCard', sleep_goal: 'sleepCard', reminder_morning: 'remCard', reminder_water: 'remCard', move_goal: 'splitCard', lift_goal: 'splitCard', split: 'splitCard', day_order: 'splitCard', deload: 'splitCard', stall: 'splitCard', tab_bar: 'tabPosCard', passcode: 'lockCard', backup: 'backupCard' };
 const v31ButtonTool = (who, cards) => ({ name: 'show_button', description: 'Put a button under your reply that opens a screen in the app; it opens only when tapped. screen: howto {exercise} (how to do an exercise: give a short answer too), menu {restaurant}, history {date}, fuel {date}, knows (What the coach knows), setting {setting: ' + Object.keys(V31_CARD_OF).join(', ') + '}, start (start today\'s workout; never start it yourself), finish (finish the workout in progress). Use it whenever a screen does the rest better than words.',
   inputSchema: { type: 'object', properties: { screen: { type: 'string', enum: ['howto', 'menu', 'history', 'fuel', 'knows', 'setting', 'start', 'finish'] }, exercise: { type: 'string' }, restaurant: { type: 'string' }, date: { type: 'string' }, setting: { type: 'string' } }, required: ['screen'] },
   execute: async i => {

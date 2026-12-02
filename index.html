@@ -1393,6 +1393,29 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .lcday { margin: 4px 0 0; }
 .v31flash { outline: 2px solid var(--accent); outline-offset: 2px; transition: outline-color .6s; }
 @media (prefers-reduced-motion: reduce) { .v31flash { transition: none; } }
+/* Version 32: no button is in all caps. The outlined second button reads like the filled one, in title case; small
+   eyebrow labels above sections keep their caps. On Fuel, Snap a Meal is the one filled button and Restaurants is
+   tinted beside it, at the same height. */
+button.second { font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; min-height: 50px; }
+.snaprow #fuelRests { min-height: 50px; border-color: transparent; font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; }
+.snaprow .filebtn.snapbtn { min-height: 50px; border-radius: 12px; }
+/* Version 32: the check-in folded to one row under today's plan */
+.ci .cic.cifold { grid-template-columns: auto 1fr auto; }
+/* Version 32: the coach's suggestions inside the morning hello, and folded into one row without it */
+.hsugs { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: .5px solid var(--line); }
+.hsugs .hsuglead { margin: 0; }
+.hsug { display: grid; gap: 6px; font-size: .9375rem; }
+.hsug .row { gap: 8px; }
+.coachsum > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; list-style: none; }
+.coachsum > summary::-webkit-details-marker { display: none; }
+.coachsum > summary #coachSumText { flex: 1; }
+.coachsum[open] > summary .chev { transform: rotate(135deg); }
+.coachsum > summary::before { content: none; }
+.coachsumbody .coachrow > summary .eyebrow { display: none; }
+.coachsumbody { padding-top: 4px; }
+/* Version 32: Add a restaurant is the first row of the Restaurants list */
+.mono.addtile { background: var(--accent-soft); color: var(--accent); font-size: 1.5rem; font-weight: 600; }
+#restNewBtn .fn { color: var(--accent); }
 
 </style>
 
@@ -5794,7 +5817,7 @@ function todayHTML() {
   if (isToday && !rows.length && !going) h += planRowHTML(pid, date);
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
-  h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'today' : nice(date)) + '</button>' +
+  h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'Today' : nice(date)) + '</button>' +
     '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + sleepCardHTML(pid, date) + sleepAddHTML(pid, date) + (isToday ? cheerLinesHTML(pid) + coachLineHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
   return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '');
 }
@@ -6576,7 +6599,39 @@ function dockStart() {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', dockChatKeep, { passive: true });
   // a sheet opening or closing: the two overlay roots and live mode change their hidden attribute
   if (window.MutationObserver) ['ov', 'gd', 'wm'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(() => { dockLook(); setTimeout(dockLook, 300); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
+  // Version 32: coming back from another app. In the iPhone Claude app that fires visibilitychange (and window focus),
+  // not pageshow, and the sentinel's observer says nothing while the page is hidden, so the bar kept the lift it had
+  // before and sat below the screen. Coming back now measures again at once, and once a second for five seconds.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') dockWake(); });
+  window.addEventListener('focus', dockWake);
+  dock.guard = setInterval(dockGuard, 250);
   dockNow(); dockSettle();
+}
+function dockWake() {
+  dockLook(); dockSettle(); clearInterval(dock.wake); let n = 0;
+  dock.wake = setInterval(() => { dockLook(); if (++n >= 5) { clearInterval(dock.wake); dock.wake = 0; } }, 1000);
+}
+// The bottom of what can be seen right now: the frame, the visual viewport and the sentinel, whichever is highest.
+function dockSeen() {
+  const vv = window.visualViewport, h = window.innerHeight, seen = [h];
+  if (vv && vv.height > 0 && isFinite(vv.offsetTop)) seen.push(Number(vv.offsetTop) + Number(vv.height));
+  if (dock.ioBottom > 0) seen.push(dock.ioBottom);
+  return Math.round(Math.min.apply(null, seen));
+}
+// The safety net: if the bar's bottom edge has sat below the visible bottom for more than a second, whatever the reason
+// (an event that never came, a lift left over from before), the lift is worked out again from scratch and the sentinel
+// is asked again. The bar is never left there. It also keeps the "Bar check" line in Me up to date.
+function dockGuard() {
+  if (document.visibilityState === 'hidden') { dock.over = 0; return; }
+  const nav = document.getElementById('tabs'), root = document.documentElement, seen = dockSeen(), line = document.getElementById('barCheck');
+  if (line) { const t = 'Bar check: frame ' + window.innerHeight + ', visible ' + seen + ', lift ' + dock.lift + (dock.fixes ? ', fixed ' + dock.fixes + (dock.fixes === 1 ? ' time' : ' times') : ''); if (line.textContent !== t) line.textContent = t; }
+  const cs = nav && getComputedStyle(nav), r = nav && nav.getBoundingClientRect();
+  if (!nav || root.classList.contains('tabtop') || root.classList.contains('kbd') || cs.display === 'none' || cs.visibility === 'hidden' || !(r.height > 0) || r.bottom <= seen + 1) { dock.over = 0; return; }
+  if (!dock.over) { dock.over = Date.now(); return; }
+  if (Date.now() - dock.over < 1000) return;
+  dock.over = 0; dock.fixes = (dock.fixes || 0) + 1;
+  dock.lift = NaN; dock.ioBottom = NaN; // forget what was measured before; the sentinel answers again as soon as it is re-observed
+  dockLook();
 }
 /* --- where the bar sits: at the bottom, or (a way out if the bottom ever misbehaves) under the header --- */
 const tabPos = () => (lsGet('ml.tabpos', 'bottom') === 'top' ? 'top' : 'bottom'); // kept on this device only
@@ -6591,7 +6646,8 @@ function tabPosHTML() {
   const cur = tabPos();
   return '<section class="card stack" id="tabPosCard"><h3>Tab bar position</h3><div class="seg" role="group" aria-label="Tab bar position">' +
     [['bottom', 'Bottom (default)'], ['top', 'Top']].map(o => '<button type="button" data-a="tabpos" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
-    '<p class="tiny muted">If the bar at the bottom is ever cut off or hard to reach, Top puts it under the title. Saved on this phone only.</p></section>';
+    '<p class="tiny muted">If the bar at the bottom is ever cut off or hard to reach, Top puts it under the title. Saved on this phone only. The coach can move it too.</p>' +
+    '<p class="tiny muted" id="barCheck">Bar check: frame ' + window.innerHeight + ', visible ' + dockSeen() + ', lift ' + dock.lift + '</p></section>';
 }
 ACT.tabpos = el => { const v = el.dataset.v === 'top' ? 'top' : 'bottom'; lsSet('ml.tabpos', v); tabPosApply(); render('[data-a="tabpos"][data-v="' + v + '"]'); dockLook(); };
 
@@ -8111,7 +8167,7 @@ function renderFuel() {
   const left = g.kcal - t.kcal, over = t.kcal > g.hi, inRange = t.count > 0 && t.kcal >= g.lo && t.kcal <= g.hi, water = Math.round(t.water);
   const wrap = (head, body) => '<div class="daywrap" id="fuelDay" data-swipe>' + head + '<div class="daybody daywrap">' + body + '</div></div>';
   if (isFuture(date)) return wrap('<section class="card sess">' + dateHead('Food and water for', 'fuel') + '</section>', '<section class="card"><p class="muted" id="fuelFuture">Food and water are logged on the day itself. Plans for this day are on Train.</p></section>');
-  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div>' + '<div class="row snaprow" id="fuelSnap">' + (snapOk() ? snapButton() : '') + '<button type="button" class="second" id="fuelRests" data-a="fuel-rests">Restaurants</button></div></section>';
+  const head = '<section class="card sess">' + dateHead('Food and water for', 'fuel') + '<div class="status"><span>' + (t.count ? t.count + ' item' + (t.count === 1 ? '' : 's') + ' logged' : 'Nothing logged yet') + '</span>' + healthButton() + '</div>' + '<div class="row snaprow" id="fuelSnap">' + (snapOk() ? snapButton() : '') + '<button type="button" class="tint" id="fuelRests" data-a="fuel-rests">Restaurants</button></div></section>';
   let h = '';
   if (!live.ready) h += '<div class="banner accent"><span>These targets are placeholders: 2,000 calories and ' + g.waterOz + ' oz of water. Add your numbers, or your doctor\'s, to get your own.</span><div class="row"><button type="button" class="small" data-a="go-body">Set my targets</button></div></div>';
   h += '<section class="card stack"><div class="rings">' +
@@ -9175,7 +9231,7 @@ function fillRests() {
   if (q) {
     const lc = q.toLowerCase(), places = all.filter(r => r.name.toLowerCase().includes(lc)), hits = searchRest(q, 30); o.rhits = hits;
     box.innerHTML = note + (places.length ? '<div class="eyebrow">Restaurants</div><div class="results" id="restPlaces">' + places.map(row).join('') + '</div>' : '') +
-      (hits.length ? '<div class="eyebrow">Menu items</div><div class="results" id="restHits">' + hits.map(restHitRow).join('') + '</div>' : '') + (!places.length && !hits.length && restDb.state !== 'loading' ? '<p class="muted" id="restNone">No match for “' + esc(q) + '”. Add it as a restaurant below.</p>' : '');
+      (hits.length ? '<div class="eyebrow">Menu items</div><div class="results" id="restHits">' + hits.map(restHitRow).join('') + '</div>' : '') + (!places.length && !hits.length && restDb.state !== 'loading' ? '<p class="muted" id="restNone">No match for “' + esc(q) + '”. Add it with Add a restaurant, above.</p>' : '');
     return;
   }
   const by = id => all.find(r => r.id === id), fav = favs.map(by).filter(Boolean), rec = restRecent().filter(id => !favs.includes(id)).map(by).filter(Boolean); // a favorite is not listed again under Recent
@@ -9187,8 +9243,9 @@ function fillRests() {
 OV.rests = {
   html: o => '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Restaurants" id="restsSheet">' + ovHead('Restaurants', 'Chains with official numbers, and places we add') + mealSeg(o) +
     '<input type="search" id="restQ" data-ovf="q" value="' + esc(o.q || '') + '" placeholder="Search a place or a menu item" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search restaurants and menu items">' +
-    '<div id="restList" class="stack" aria-live="polite"></div>' +
-    '<div class="row"><button type="button" class="small" id="restNewBtn" data-a="rest-new">Add a Restaurant</button><button type="button" class="small" data-a="food-back">' + (o.back ? 'Back' : 'Close') + '</button></div></div>',
+    // Version 32: adding a place is the first row of the list; the bottom Close went (the sheet has its X, or Back, and swipes down)
+    '<button type="button" class="fooditem placerow addrow" id="restNewBtn" data-a="rest-new"><span class="mono addtile" aria-hidden="true">+</span><span class="fn">Add a restaurant</span><span class="fq">A local place, with what you order there</span></button>' +
+    '<div id="restList" class="stack" aria-live="polite"></div></div>',
   after: () => { const p = loadRests(); fillRests(); p.then(() => { if (state.ov && state.ov.type === 'rests') fillRests(); }); }
 };
 ACT['rests-open'] = () => { const o = state.ov; openOv({ type: 'rests', q: '', meal: o.meal, date: o.date, back: eatBack(o) }); };
@@ -11568,8 +11625,8 @@ const LOG_ACT_LIST = Object.keys(ACTS).filter(k => k !== 'other').map(k => k + '
 function logTools(pid, cards) {
   const cache = {}, mine = () => { if (me() !== pid || lockShowing()) throw new Error('This profile is not open now. Nothing can be logged.'); };
   return [
-    { name: 'find_food', description: 'Look up a food in the app\'s own data: their usuals and saved meals, foods they logged before, their own foods, the USDA list, and restaurant menus (official numbers, with sizes and options). Returns refs for propose_log. Search one food at a time, by a few plain words ("egg", "toast", "chipotle chicken bowl").', inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
-      execute: async i => { mine(); await Promise.all([loadFoods(), loadRests()]); const q = String(i.query || '').slice(0, 80); const r = logFindFood(pid, q); return r.length ? { query: q, results: r } : { query: q, results: [], note: 'Nothing matches. Try other words, or use an estimate entry with their words.' }; } },
+    { name: 'find_food', description: 'Look up a food in the app\'s own data: their usuals and saved meals, foods they logged before, their own foods, the USDA list, and restaurant menus (official numbers, with sizes and options). Returns refs for propose_log. Search one food at a time, by a few plain words ("egg", "toast"). A build-your-own order at Chipotle, Qdoba, Subway, Penn Station or Five Guys is one search with the whole order ("chipotle bowl chicken white rice black beans mild salsa"): it is built from the chain\'s ingredient numbers, or it says what to ask.', inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+      execute: async i => { mine(); await Promise.all([loadFoods(), loadRests()]); const q = String(i.query || '').slice(0, 200); const r = logFindFood(pid, q); return r.length ? { query: q, results: r } : { query: q, results: [], note: 'Nothing matches. Try other words, or use an estimate entry with their words.' }; } },
     { name: 'get_day', description: 'Everything on one of their days, with ids for edits and deletes: food, water, activities, lifts, sleep, weigh-in, plan. date: YYYY-MM-DD, today, yesterday or a weekday name.', inputSchema: { type: 'object', properties: { date: { type: 'string' } }, required: ['date'] },
       execute: i => { mine(); const d = logDate(i.date); if (!d) throw new Error('Use YYYY-MM-DD, today, yesterday or a weekday name.'); return logGetDay(pid, d); } },
     { name: 'propose_log', description: 'Show ONE card that logs or changes entries in their own log. Nothing is saved until they tap Log it. Put every entry from their message in one call. Each entry follows LOG ENTRIES in the instructions. Returns the lines the card shows.',
@@ -12893,10 +12950,11 @@ const V31_SET = { // label, who ('program' when it is only on the lifting progra
   split: ['Program split', 'program', v => { const s = lower(v); const k = /full/.test(s) ? 'full' : /push|ppl/.test(s) ? 'ppl' : null; if (!k) throw new Error('ppl (Push/Pull/Legs) or full (Full Body A/B).'); return k; }, v => (v === 'full' ? 'Full Body A/B' : 'Push/Pull/Legs'), { s: 'split' }],
   day_order: ['Program day order', 'program', (v, pid) => { const base = splitOf(pid) === 'full' ? FULL_ROTATION : ROTATION, arr = (Array.isArray(v) ? v : String(v || '').split(/[\s,>]+/)).map(x => lower(x)).map(x => base.find(k => k === x || lower(DAYS[k].name).startsWith(x))).filter(Boolean); if (arr.length !== base.length || new Set(arr).size !== base.length) throw new Error('All of: ' + base.join(', ') + ', in the order they want.'); return arr; }, v => v.map(k => DAYS[k].name).join(', then '), { s: 'order' }],
   deload: ['Deload week', 'program', v => { const s = lower(v); if (!['take', 'skip', 'off'].includes(s)) throw new Error('take, skip or off.'); return s; }, v => ({ take: 'take it this week', skip: 'skip it', off: 'end it' })[v], null],
+  tab_bar: ['Tab bar position', '', v => { const s = lower(v); if (!['top', 'bottom'].includes(s)) throw new Error('top or bottom.'); return s; }, v => (v === 'top' ? 'Top, under the title' : 'Bottom'), { l: 'ml.tabpos' }], // Version 32: kept on the phone that taps Apply
   stall: ['Stalled lift', 'program', (v, pid, i) => { const s = lower(v), key = logExKey(i.exercise); if (!key) throw new Error('Give exercise.'); if (!['reset', 'swap', 'keep'].includes(s)) throw new Error('reset, swap or keep.'); if (!stallFor(key, todayIso())) throw new Error(EX[key].name + ' is not stalled right now.'); return { key, how: s }; }, v => EX[v.key].name + ': ' + ({ reset: 'reset the weight', swap: 'swap it for 4 weeks', keep: 'keep going' })[v.how], null]
 };
 const V31_NEVER = /pass ?code|pin\b|lock|shar|backup|export|delete all|erase|reset (all|everything)|partner|jacquie|tyson/i;
-const v31SetTool = (who, cards) => ({ name: 'change_setting', description: 'Change one of their settings: a card with Apply; nothing changes until they tap it, and it has Undo. setting: ' + Object.keys(V31_SET).filter(k => !V31_SET[k][1] || P(who).plan === 'program').join(', ') + '. value: seconds for rest timers; off/some/more for tips; off/subtle/full for animations; on/off; days; calories or grams (or "estimate"); a gym name; hours; HH:MM; ppl/full; the days in order; take/skip/off for deload; reset/swap/keep for stall (with exercise). Never passcodes, sharing, backups, bulk deletes or ' + P(otherPid(who)).name + '\'s settings: for those give the taps instead.',
+const v31SetTool = (who, cards) => ({ name: 'change_setting', description: 'Change one of their settings: a card with Apply; nothing changes until they tap it, and it has Undo. setting: ' + Object.keys(V31_SET).filter(k => !V31_SET[k][1] || P(who).plan === 'program').join(', ') + '. value: seconds for rest timers; off/some/more for tips; off/subtle/full for animations; on/off; days; calories or grams (or "estimate"); a gym name; hours; HH:MM; ppl/full; the days in order; take/skip/off for deload; reset/swap/keep for stall (with exercise); top/bottom for tab_bar (when the bar is cut off or hard to reach). Never passcodes, sharing, backups, bulk deletes or ' + P(otherPid(who)).name + '\'s settings: for those give the taps instead.',
   inputSchema: { type: 'object', properties: { setting: { type: 'string', enum: Object.keys(V31_SET) }, value: { description: 'The new value' }, exercise: { type: 'string' } }, required: ['setting', 'value'] },
   execute: i => {
     v31Mine(who); const k = String(i.setting || ''), S = V31_SET[k];
@@ -12910,6 +12968,7 @@ function v31SetBefore(pid, k) {
   const W = V31_SET[k][4], prof = state.data[pid].profile || {}, st = state.data[pid].settings || {};
   if (k === 'move_goal') return P(pid).plan === 'program' ? { s: { goal: logClone(st.goal) } } : { p: { move: logClone(prof.move) } };
   if (k === 'deload' || k === 'stall') return { s: { deload: logClone(st.deload), deloadAsked: logClone(st.deloadAsked), resets: logClone(st.resets), swaps: logClone(st.swaps), swapBack: logClone(st.swapBack), stallSeen: logClone(st.stallSeen) } };
+  if (W && W.l) return { l: { [W.l]: tabPos() } };
   if (W.s) return { s: { [W.s]: logClone(st[W.s]) } };
   return { p: { [W.p]: logClone(prof[W.p]) } };
 }
@@ -12924,12 +12983,14 @@ async function v31SetApply(pid, k, v) {
     else { const m = model(t), p = plannedFor(t, kindFor(t, m), m).find(x => x.key === v.key), to = p && stallSwapTarget(p); if (!to) { toast('No swap for ' + EX[v.key].name + ' today.'); return false; } const sw = Object.assign({}, state.settings.swaps); if (to === p.base) delete sw[p.base]; else sw[p.base] = to; const back = Object.assign({}, state.settings.swapBack); back[p.base] = { from: v.key, to, since: t, until: addDays(t, 28) }; await saveSettings({ swaps: sw, swapBack: back, stallSeen: Object.assign({}, state.settings.stallSeen, { [v.key]: st.last }) }); }
     return true;
   }
+  if (W.l) { lsSet(W.l, v); tabPosApply(); dockLook(); return true; }
   if (W.s) { await saveSettings({ [W.s]: v }); return true; }
   if (W.p === 'workout') return saveProfile(pid, { workout: Object.assign({}, P(pid).workout || {}, { [W.k]: v }) });
   if (W.k) return saveProfile(pid, { [W.p]: Object.assign({}, (state.data[pid].profile || {})[W.p], { [W.k]: v }) });
   return saveProfile(pid, { [W.p]: v });
 }
 async function v31SetRevert(pid, b) {
+  if (b.l) { Object.keys(b.l).forEach(k => lsSet(k, b.l[k])); tabPosApply(); dockLook(); }
   if (b.s) await saveSettings(b.s);
   if (b.p) { const prof = logClone(state.data[pid].profile || {}); Object.keys(b.p).forEach(f => { if (b.p[f] === undefined || b.p[f] === null) delete prof[f]; else prof[f] = b.p[f]; }); prof.updatedAt = new Date().toISOString(); if (!(await write(PATH.profile(pid), prof))) return false; }
   return true;
@@ -12937,7 +12998,7 @@ async function v31SetRevert(pid, b) {
 
 /* --- B10: buttons that open a screen --- */
 function v31Card(cards, c) { c.id = uid(); cards.push(c); return { ok: true, shown: 'A card with a ' + (c.label || 'button') + ' button is shown under your reply. Nothing happens until they tap it.' }; }
-const V31_CARD_OF = { rest_big: 'workoutCard', rest_small: 'workoutCard', rest_core: 'workoutCard', sound: 'workoutCard', haptics: 'workoutCard', tips: 'coachTipsCard', animations: 'lookCard', calories: 'bodyCard', protein: 'bodyCard', gym: 'gymCard', sleep_goal: 'sleepCard', reminder_morning: 'remCard', reminder_water: 'remCard', move_goal: 'splitCard', lift_goal: 'splitCard', split: 'splitCard', day_order: 'splitCard', deload: 'splitCard', stall: 'splitCard', passcode: 'lockCard', backup: 'backupCard' };
+const V31_CARD_OF = { rest_big: 'workoutCard', rest_small: 'workoutCard', rest_core: 'workoutCard', sound: 'workoutCard', haptics: 'workoutCard', tips: 'coachTipsCard', animations: 'lookCard', calories: 'bodyCard', protein: 'bodyCard', gym: 'gymCard', sleep_goal: 'sleepCard', reminder_morning: 'remCard', reminder_water: 'remCard', move_goal: 'splitCard', lift_goal: 'splitCard', split: 'splitCard', day_order: 'splitCard', deload: 'splitCard', stall: 'splitCard', tab_bar: 'tabPosCard', passcode: 'lockCard', backup: 'backupCard' };
 const v31ButtonTool = (who, cards) => ({ name: 'show_button', description: 'Put a button under your reply that opens a screen in the app; it opens only when tapped. screen: howto {exercise} (how to do an exercise: give a short answer too), menu {restaurant}, history {date}, fuel {date}, knows (What the coach knows), setting {setting: ' + Object.keys(V31_CARD_OF).join(', ') + '}, start (start today\'s workout; never start it yourself), finish (finish the workout in progress). Use it whenever a screen does the rest better than words.',
   inputSchema: { type: 'object', properties: { screen: { type: 'string', enum: ['howto', 'menu', 'history', 'fuel', 'knows', 'setting', 'start', 'finish'] }, exercise: { type: 'string' }, restaurant: { type: 'string' }, date: { type: 'string' }, setting: { type: 'string' } }, required: ['screen'] },
   execute: async i => {
@@ -13222,6 +13283,177 @@ chatPrompt = function (who, msgs) {
     .replace('LOG ENTRIES (for log_it). Each entry', 'LOG ENTRIES (for log_it). label {name, serving, calories, protein, carbs, fat, fiber, sodium (mg), qty, meal; or from_photo: true}: numbers they gave from a label, exact. Each entry');
   const i = p.indexOf('\n\n--- EARLIER'); const add = v31PromptBlock(who);
   return i < 0 ? p + add : p.slice(0, i) + add + p.slice(i);
+};
+
+/* ---- 89-v32.js ---- */
+/* ---------- Version 32 ---------- */
+// Item 1 (the tab bar coming back from another app) is in 64-dock.js, and its coach setting in 89-v31.js (tab_bar).
+
+/* --- 3: the Today card does not repeat the plan ---
+   With today's plan showing above it, the check-in folds into one row: the choice the plan starts from ("Feeling
+   strong ›"). A tap opens the other choices. Without a plan the list shows as before. */
+const v32PlanShown = (pid, date) => !!planRowHTML(pid, date);
+const _checkinHTMLV31 = checkinHTML;
+checkinHTML = function () {
+  const pid = me(), date = state.selDate, open = !!(state.ci && state.ci.date === date && state.ci.pid === pid);
+  if (open || state.ciAll === date + ':' + pid || !v32PlanShown(pid, date)) return _checkinHTMLV31();
+  const sg = ciFrom(pid, date), c = ciList(pid).find(x => x[0] === sg.choice); if (!c) return _checkinHTMLV31();
+  return '<div class="stack ci" id="checkin" data-folded="1"><button type="button" class="cic cifold" id="ciFold" data-a="ci-unfold" aria-expanded="false" aria-label="How are you feeling? ' + esc(c[2]) + '. Show the other choices.">' +
+    '<span class="ci-i" aria-hidden="true">' + c[1] + '</span><span class="ci-t"><b>' + esc(c[2]) + '</b></span><span class="chev" aria-hidden="true"></span></button></div>';
+};
+ACT['ci-unfold'] = () => { state.ciAll = state.selDate + ':' + me(); render('#checkin [data-a="ci-pick"]'); };
+
+/* --- 4: the Coach tab, less clutter ---
+   The coach's offers (deload, rotate, raise the goal, switch back) ride in the morning hello as one message with their
+   buttons. With no hello on screen, two or more offers fold into one "3 suggestions ›" row that opens in place. One
+   offer alone stays the single closed line it was. */
+function v32HelloOn(pid) { return coachWho() !== 'team' && !chatOff() && !lockShowing() && (!!helloFor(pid) || chatToday(pid).some(m => m.hello)); }
+function v32OfferRows() { // the offers as the Coach card draws them: [{ attrs, body }]
+  const h = _coachOffersHTMLV31(); if (!h) return [];
+  const t = document.createElement('template'); t.innerHTML = h;
+  return Array.from(t.content.querySelectorAll('details.coachrow')).map(d => { const at = Array.from(d.attributes).filter(a => a.name !== 'class' && a.name !== 'open').map(a => a.name + '="' + esc(a.value) + '"').join(' '); return { attrs: at, body: d.querySelector('.coachbody').innerHTML }; });
+}
+const _coachOffersHTMLV31 = coachOffersHTML;
+coachOffersHTML = function () {
+  const h = _coachOffersHTMLV31(); if (!h) return h;
+  if (v32HelloOn(me())) return ''; // they are in the hello
+  const n = (h.match(/<details class="plain coachrow"/g) || []).length; if (n < 2) return h;
+  return h.replace(/^(<section class="card coach" id="coach"[^>]*>)/, '$1<details class="plain coachsum" id="coachSum"' + (state.coachSumOpen ? ' open' : '') + '><summary><span class="eyebrow">Coach</span> <span id="coachSumText">' + n + ' suggestions</span><span class="chev" aria-hidden="true"></span></summary><div class="stack coachsumbody">').replace(/<\/section>$/, '</div></details></section>');
+};
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'coachSum') state.coachSumOpen = e.target.open; }, true);
+const _chatListInnerV31 = chatListInner;
+chatListInner = function (who) {
+  const h = _chatListInnerV31(who); if (who === 'team' || who !== me() || state.tab !== 'coach' || chatSheetOpen() || !v32HelloOn(who)) return h;
+  const rows = v32OfferRows(); if (!rows.length) return h;
+  const box = '<div class="hsugs" id="coach" aria-label="Coach suggestions"><p class="ctext hsuglead">' + (rows.length === 1 ? 'One thing for you:' : rows.length + ' things for you:') + '</p>' + rows.map(r => '<div class="hsug" ' + r.attrs + '>' + r.body + '</div>').join('') + '</div>';
+  const m = /<div[^>]*class="cmsg coach[^"]*hellomsg[^"]*"[^>]*>[\s\S]*?<p class="ctext">[\s\S]*?<\/p>/.exec(h);
+  return m ? h.slice(0, m.index + m[0].length) + box + h.slice(m.index + m[0].length) : h;
+};
+
+/* --- 6: build-your-own chains from the coach ---
+   "chipotle bowl with chicken, white rice, black beans, mild salsa" is one order, not one menu item: Chipotle, Qdoba,
+   Subway, Penn Station and Five Guys list their food by ingredient. find_food now reads the entrée and the ingredients
+   from the words, builds it with the builder's own math (two proteins are half portions unless Double), and returns
+   one ref for it. Missing key parts (rice, beans) come from their saved usual at that chain; with no usual it asks one
+   short question instead of guessing. */
+const V32_CHAINS = { chipotle: /\bchipotle\b/, qdoba: /\bqdoba\b/, subway: /\bsubway\b/, pennstation: /\bpenn( station)?\b/, fiveguys: /\bfive guy|\b5 guy/ };
+const V32_KEY = { chipotle: ['Protein', 'Rice', 'Beans'], qdoba: ['Protein', 'Rice', 'Beans'], subway: ['Bread', 'Protein'], pennstation: ['Meat'], fiveguys: [] };
+const V32_DEFAULT = { pennstation: { Bread: 'Bread' } }; // a Penn Station sub comes on its own white bread unless they say multi-grain
+const V32_ALIAS = { // their words -> words in the menu item's name
+  chipotle: { 'mild salsa': 'fresh tomato salsa', 'pico de gallo': 'fresh tomato salsa', 'pico': 'fresh tomato salsa', 'tomato salsa': 'fresh tomato salsa', 'medium salsa': 'roasted chili corn salsa', 'corn salsa': 'roasted chili corn salsa', 'corn': 'roasted chili corn salsa', 'medium hot salsa': 'tomatillo green chili salsa', 'green salsa': 'tomatillo green chili salsa', 'hot salsa': 'tomatillo red chili salsa', 'red salsa': 'tomatillo red chili salsa', 'guac': 'guacamole', 'fajita': 'fajita vegetable', 'fajita veggie': 'fajita vegetable', 'lettuce': 'romaine lettuce', 'queso': 'queso blanco', 'white rice': 'white rice', 'brown rice': 'brown rice', 'chip': 'chip regular' },
+  qdoba: { 'white rice': 'cilantro lime rice', 'cilantro rice': 'cilantro lime rice', 'brown rice': 'seasoned brown rice', 'chicken': 'adobo chicken', 'steak': 'grilled steak', 'beef': 'ground beef', 'carnita': 'pork carnita', 'birria': 'brisket birria', 'brisket': 'brisket birria', 'impossible': 'impossible', 'queso': 'three cheese queso', 'guac': 'hand crafted guacamole', 'guacamole': 'hand crafted guacamole', 'pico': 'pico de gallo', 'mild salsa': 'pico de gallo', 'cheese': 'shredded cheese', 'lettuce': 'romaine lettuce', 'fajita': 'fajita veggie', 'chip': 'tortilla chip' },
+  subway: { 'turkey': 'oven roasted turkey', 'ham': 'black forest ham', 'chicken': 'grilled chicken', 'italian bread': 'artisan italian', 'italian': 'artisan italian', 'white bread': 'artisan italian', 'wheat': 'hearty multigrain', 'multigrain': 'hearty multigrain', 'herb and cheese': 'italian herb', 'flatbread': 'flatbread', 'mayo': 'mayonnaise', 'ranch': 'peppercorn ranch', 'mustard': 'mustard yellow', 'pepper jack': 'pepperjack', 'cheddar': 'monterey cheddar' },
+  pennstation: { 'mayo': 'mayonnaise', 'multigrain': 'multi grain bread', 'wheat': 'multi grain bread', 'mushroom': 'mushroom', 'onion': 'yellow onion', 'pepper': 'green pepper', 'oil and vinegar': 'olive oil and vinegar' },
+  fiveguys: { 'cheese': 'cheese', 'bacon': 'bacon', 'mayo': 'mayonnaise', 'grilled onion': 'onion grilled onion', 'onion': 'onion grilled onion', 'mushroom': 'grilled mushroom', 'jalapeno': 'jalapeno pepper', 'tomato': 'tomatoe', 'pickle': 'pickle' }
+};
+const V32_STOP = new Set(['regular', 'large', 'small', 'snack', 'medium', 'side', 'oz', 'slice', 'piece', 'supplier', 'sauce', 'oil', 'bread', 'own', 'build', 'kid', 'and', 'the', 'with', 'inch', 'select', 'location', 'item', 'cheese', 'pepper', 'salsa', 'rice', 'bean', 'meat', 'protein']);
+const v32Sing = w => (w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w);
+const v32Toks = (s, item) => (item ? String(s || '').replace(/\([^)]*\)/g, ' ') : String(s || '')).toLowerCase().replace(/&/g, ' and ').replace(/(\d+)\s*(?:"|”|in\b|-inch)/g, '$1 inch ').replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean).map(v32Sing);
+function v32QueryToks(q) {
+  const s = ' ' + v32Toks(q).join(' ') + ' ';
+  return s.replace(/ foot long /g, ' footlong ').replace(/ (12|twelve) inch /g, ' footlong ').replace(/ (six) inch /g, ' 6 inch ').replace(/ cheeseburger /g, ' cheese burger ').replace(/ hamburger /g, ' burger ').replace(/ kids /g, ' kid ').trim().split(/\s+/).filter(Boolean);
+}
+const v32Find = (toks, ph) => { const out = []; for (let i = 0; i + ph.length <= toks.length; i++) if (ph.every((w, j) => toks[i + j] === w)) out.push(i); return out; };
+function v32Entree(c, toks) { // [build index, why] or { ask }
+  const GEN = new Set(['sub']), sc = c.build.map((b, bi) => {
+    const ws = v32Toks(b.name).filter(w => w !== 's' && w !== 'your' && w !== 'own' && w !== 'build'), hit = ws.filter(w => toks.includes(w));
+    return { bi, real: hit.filter(w => !GEN.has(w)).length, gen: hit.some(w => GEN.has(w)), score: hit.filter(w => !GEN.has(w)).length - 0.5 * ws.filter(w => !GEN.has(w) && !toks.includes(w)).length };
+  });
+  let cand = sc.filter(x => x.real > 0);
+  if (!cand.length) { cand = sc.filter(x => x.gen); if (cand.length > 1) return { ask: 'Which one: ' + cand.map(x => c.build[x.bi].name).join(' or ') + '?' }; } // "turkey sub": 6-inch or footlong
+  if (!cand.length) return null;
+  const best = Math.max.apply(null, cand.map(x => x.score)), top = cand.filter(x => x.score === best);
+  return top.length === 1 ? top[0].bi : { ask: 'Which one: ' + top.map(x => c.build[x.bi].name).join(' or ') + '?' };
+}
+function v32Phrases(c, b) { // every way an item can be named: [{ si, ii, ph }]
+  const out = [], al = V32_ALIAS[c.id] || {};
+  b.steps.forEach((st, si) => {
+    const tk = st.items.map(it => v32Toks(it.n, true)), common = tk.length ? tk[0].filter(w => tk.every(t => t.includes(w))) : [], lasts = tk.map(t => t[t.length - 1]), seen = new Set();
+    st.items.forEach((it, ii) => {
+      const t = tk[ii], add = (ph, loose) => { const k = ph.join(' '); if (!ph.length || seen.has(k) || (ph.length === 1 && (ph[0].length < 3 || (loose && V32_STOP.has(ph[0]))))) return; seen.add(k); out.push({ si, ii, ph }); };
+      add(t, false); // the whole name
+      const uq = t.filter(w => !common.includes(w)); if (uq.length) add(uq.concat(common.includes(t[t.length - 1]) ? [t[t.length - 1]] : []), true); // "white rice"
+      if (lasts.filter(x => x === t[t.length - 1]).length === 1 && !common.includes(t[t.length - 1]) && t[t.length - 1].length >= 4) add([t[t.length - 1]], true); // "brisket"
+    });
+  });
+  Object.keys(al).forEach(a => { const want = al[a]; let hit = null; b.steps.some((st, si) => st.items.some((it, ii) => { if ((' ' + v32Toks(it.n, true).join(' ') + ' ').includes(' ' + want + ' ')) { hit = { si, ii }; return true; } return false; })); if (hit) out.push({ si: hit.si, ii: hit.ii, ph: v32Toks(a) }); });
+  return out;
+}
+const V32_LV = { light: 'light', extra: 'extra', double: 'double', no: 'no', without: 'no', hold: 'no' };
+function v32ReadBuild(pid, c, bi, toks) {
+  const b = c.build[bi], pick = {}, dbl = {}, none = {}, used = [], got = {};
+  const hits = []; v32Phrases(c, b).forEach(p => v32Find(toks, p.ph).forEach(at => hits.push(Object.assign({ at, end: at + p.ph.length }, p))));
+  hits.sort((x, y) => (y.end - y.at) - (x.end - x.at) || x.at - y.at);
+  hits.forEach(h => {
+    if (used.some(u => h.at < u[1] && u[0] < h.end)) return; used.push([h.at, h.end]);
+    const q = V32_LV[toks[h.at - 1]] || (toks[h.at - 2] === 'no' && toks[h.at - 1] === 'more' ? 'no' : ''), st = b.steps[h.si];
+    if (q === 'no') return; // "no sour cream"
+    if (pick[h.si + ':' + h.ii]) return;
+    const n = Object.keys(pick).filter(k => k.split(':')[0] === String(h.si)).length; if (st.max > 0 && n >= st.max) return;
+    pick[h.si + ':' + h.ii] = st.lv && (q === 'light' || q === 'extra') ? q : 'reg'; got[h.si] = true;
+    if (q === 'double' && st.double) dbl[h.si] = true;
+  });
+  b.steps.forEach((st, si) => { // "no rice", "no beans", "double protein": by the step's own name
+    const w = v32Toks(st.name).map(v32Sing); w.forEach(x => { v32Find(toks, [x]).forEach(at => { const q = V32_LV[toks[at - 1]]; if (q === 'no') none[si] = true; if (q === 'double' && st.double) dbl[si] = true; }); });
+    if (st.max === 1 && st.items.length === 1 && !none[si] && !got[si]) { pick[si + ':0'] = 'reg'; got[si] = true; } // the one bun, the one patty
+    const dv = (V32_DEFAULT[c.id] || {})[st.name], di = dv ? st.items.findIndex(it => it.n === dv) : -1; if (di >= 0 && !none[si] && !got[si]) { pick[si + ':' + di] = 'reg'; got[si] = true; }
+  });
+  const missing = b.steps.map((st, si) => ({ st, si })).filter(x => (V32_KEY[c.id] || []).includes(x.st.name) && !got[x.si] && !none[x.si]);
+  const fromUsual = [];
+  if (missing.length) { // their saved usual at this chain fills what they left out
+    const us = savedMeals(pid).filter(m => m.items.some(it => it.rest === c.id && it.rb)).sort((x, y) => (y.usual ? 1 : 0) - (x.usual ? 1 : 0))[0], rb = us && us.items.find(it => it.rest === c.id && it.rb).rb;
+    if (rb) missing.slice().forEach(x => {
+      const names = Object.keys(rb.pick || {}).filter(k => k.split('|')[0] === x.st.name), ok = names.map(k => ({ ii: x.st.items.findIndex(it => it.n === k.split('|').slice(1).join('|')), lv: rb.pick[k] })).filter(y => y.ii >= 0);
+      const ub = c.build.find(y => y.name === rb.b);
+      if (!ok.length && !names.length && ub && ub.steps.some(y => y.name === x.st.name)) { none[x.si] = true; fromUsual.push(x.st.name + ': none'); missing.splice(missing.indexOf(x), 1); return; }
+      if (!ok.length) return;
+      ok.forEach(y => { pick[x.si + ':' + y.ii] = y.lv || 'reg'; }); if ((rb.dbl || []).includes(x.st.name) && x.st.double) dbl[x.si] = true;
+      fromUsual.push(x.st.name + ': ' + ok.map(y => x.st.items[y.ii].n).join(' and ')); missing.splice(missing.indexOf(x), 1);
+    });
+  }
+  return { b, pick, dbl, missing, fromUsual };
+}
+function v32Ask(c, b, missing) {
+  const short = (st, it) => { const t = v32Toks(it.n, true), tk = st.items.map(x => v32Toks(x.n, true)), common = tk[0].filter(w => tk.every(x => x.includes(w))), u = t.filter(w => !common.includes(w)); return (u.length ? u : t).join(' '); };
+  const parts = missing.map(x => (x.st.items.length <= 4 ? x.st.name + ': ' + x.st.items.map(it => short(x.st, it)).join(' or ') + (x.st.none ? ' or none' : '') : 'Which ' + x.st.name.toLowerCase() + '?'));
+  const qn = parts.join('; ');
+  return 'For the ' + c.name + ' ' + b.name.toLowerCase() + ', ask them one short question: ' + qn + (/[?.]$/.test(qn) ? '' : '.') + ' Then search again with the whole order.';
+}
+const v32Code = { reg: 'r', light: 'l', extra: 'e' }, v32Lv = { r: 'reg', l: 'light', e: 'extra' };
+function v32Build(pid, q) {
+  const toks = v32QueryToks(q), cid = Object.keys(V32_CHAINS).find(id => V32_CHAINS[id].test(' ' + toks.join(' ') + ' ')), c = cid && chainOf(cid);
+  if (!c || !Array.isArray(c.build) || !c.build.length) return null;
+  const e = v32Entree(c, toks);
+  if (e == null) { // no entrée named: only a build when they named build ingredients
+    const any = c.build.some((b, bi) => { const r = v32ReadBuild(pid, c, bi, toks); return Object.keys(r.pick).some(k => (V32_KEY[c.id] || []).includes(r.b.steps[k.split(':')[0]].name)); }); // "chipotle chips" is not a build
+    return any ? { kind: 'restaurant build: needs one answer', restaurant: c.name, ask: 'Ask which one: ' + c.build.map(b => b.name).join(', ') + '. Then search again with the whole order.' } : null;
+  }
+  if (e.ask) return { kind: 'restaurant build: needs one answer', restaurant: c.name, ask: e.ask + ' Then search again with the whole order.' };
+  const r = v32ReadBuild(pid, c, e, toks);
+  if (r.missing.length) return { kind: 'restaurant build: needs one answer', restaurant: c.name, name: c.name + ' ' + r.b.name, ask: v32Ask(c, r.b, r.missing) };
+  const t = buildCalc(r.b, r.pick, r.dbl); if (!t.names.length) return null;
+  const code = Object.keys(r.pick).map(k => k.replace(':', '.') + '.' + v32Code[r.pick[k] === true ? 'reg' : r.pick[k]]).join(',') + (Object.keys(r.dbl).length ? ':' + Object.keys(r.dbl).join('.') : '');
+  const o = { ref: 'b:' + c.id + ':' + e + ':' + code, kind: 'restaurant build (official ingredient numbers' + (t.est ? '; light or extra estimated' : '') + ')', restaurant: c.name, name: c.name + ' ' + r.b.name, parts: t.parts, calories: Math.round(t.k), protein_g: Math.round(t.p * 10) / 10, carbs_g: Math.round(t.c * 10) / 10, fat_g: Math.round(t.f * 10) / 10 };
+  if (r.fromUsual.length) o.from_their_usual = r.fromUsual;
+  return o;
+}
+function v32BuildLine(ref, qty, meal, date) { // "b:chipotle:0:0.1.r,1.0.r[:0]" -> one food line, as the builder would save it
+  const p = String(ref).split(':'), c = chainOf(p[1]), b = c && Array.isArray(c.build) && c.build[Number(p[2])]; if (!b) throw new Error('Unknown ref ' + ref + '. Call find_food again.');
+  const pick = {}, dbl = {};
+  String(p[3] || '').split(',').filter(Boolean).forEach(x => { const [si, ii, lv] = x.split('.'); const st = b.steps[Number(si)]; if (!st || !st.items[Number(ii)] || !v32Lv[lv]) throw new Error('Unknown ref ' + ref + '. Call find_food again.'); pick[Number(si) + ':' + Number(ii)] = v32Lv[lv]; });
+  String(p[4] || '').split('.').filter(Boolean).forEach(si => { if (b.steps[Number(si)] && b.steps[Number(si)].double) dbl[Number(si)] = true; });
+  const t = buildCalc(b, pick, dbl); if (!t.names.length) throw new Error('Unknown ref ' + ref + '.');
+  const tpl = { sub: t.parts.join(' · ').slice(0, 240), rest: c.id, restName: c.name, rb: rbSaved(b, { pick, dbl }) }; if (t.est) tpl.est = true;
+  return { t: 'food', calc: 'r', vals: { k: t.k, p: t.p, c: t.c, f: t.f, na: t.na }, tpl, name: c.name + ' ' + b.name, unit: b.name.toLowerCase(), src: 'Official', qty: qty || 1, meal, date };
+}
+const _logFindFoodV31 = logFindFood;
+logFindFood = function (pid, q) { const b = v32Build(pid, q), out = _logFindFoodV31(pid, q); return b ? [b].concat(out).slice(0, 14) : out; };
+const _logFoodLinesV31 = logFoodLines;
+logFoodLines = async function (pid, e, date) {
+  const ref = String((e && e.ref) || '');
+  if (ref.split(':')[0] !== 'b') return _logFoodLinesV31(pid, e, date);
+  await loadRests(); const qty = num(e.qty) > 0 ? num(e.qty) : null;
+  return [v32BuildLine(ref, qty, logMeal(e.meal, date), date)];
 };
 
 /* ---- 90-main.js ---- */
