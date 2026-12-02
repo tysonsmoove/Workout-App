@@ -283,7 +283,9 @@ const CHECKIN_WORDS = { strong: 'feeling strong', short: 'short on time', tired:
 
 // Optional fields a lift day may carry from version 24 on: per-exercise rest lengths used, machines found taken, and the
 // after-workout ratings. Old records have none of them and read exactly as before.
-const V24_KEEP = ['rest', 'taken', 'rate', 'addon'];
+// Version 26: a swap made after sets were logged keeps those sets: the exercise swapped out is cut to the sets it has
+// (`cut`, key -> sets) and the new one is added right after it (`split`, [{ after: base, key, from }]).
+const V24_KEEP = ['rest', 'taken', 'rate', 'addon', 'cut', 'split'];
 // Total volume = weight × reps, added up. A dumbbell exercise logged "each hand" counts both dumbbells (weight × 2);
 // bodyweight moves add nothing. Per-set weights, when a set was lifted at its own weight, are used set by set.
 function volumeOf(ex) {
@@ -309,6 +311,7 @@ function seedFromRecord(rec) {
   d.kindSel = n.kind === 'strength' ? (n.day || null) : (n.kind === 'cardio' || n.kind === 'rest') ? n.kind : null;
   d.tm = { minutes: n.tm ? String(n.tm.minutes) : '', title: n.tm && n.tm.title ? n.tm.title : '' }; if (n.tm && n.tm.solo) d.tm.solo = true;
   d.notes = n.notes; d.swaps = Object.assign({}, n.swaps); d.countAs = n.qualifyOverride; if (rec.checkin) d.checkin = rec.checkin;
+  ['cut', 'split'].forEach(f => { if (rec[f] != null) d[f] = JSON.parse(JSON.stringify(rec[f])); }); // version 26: a swap made after sets were logged
   Object.keys(n.ex).forEach(k => { d.ex[k] = { w: n.ex[k].w == null ? '' : String(n.ex[k].w), reps: n.ex[k].reps.map(r => r == null ? '' : String(r)) }; if (n.ex[k].ws) d.ex[k].ws = n.ex[k].ws.map(x => (x == null ? '' : String(x))); });
   d.seed = { tm: d.tm.minutes, title: d.tm.title, at: rec.updatedAt || rec.savedAt || '' }; // what the day looked like when this draft was taken from it
   return d;
@@ -356,13 +359,18 @@ function plannedFor(date, kind, m, all) { // all: every slot of the day, also on
   // An express session ("short on time") plans the first three lifts. Any later lift with a set logged joins the
   // plan, so nothing typed under "More lifts" is ever left out of the save.
   // Version 25: the coach's one extra exercise for a weak spot, chosen when a live session starts (kept with the day as `addon`)
+  // Version 26: an exercise swapped in after sets were logged sits right after the one it replaced
+  const split = Array.isArray(m.split) ? m.split : own && Array.isArray(rec.split) ? rec.split : [];
+  split.forEach(x => { if (!x || !EX[x.key] || slots.some(p => p.base === x.key || p.key === x.key)) return; const at = slots.findIndex(p => p.base === x.after); const key = m.swaps[x.key] != null && EX[m.swaps[x.key]] && !slots.some(p => p.key === m.swaps[x.key]) ? m.swaps[x.key] : x.key; slots.splice(at < 0 ? slots.length : at + 1, 0, { base: x.key, key, after: x.after, split: true }); });
   const addon = m.addon || (own && rec.addon);
   if (addon && EX[addon] && !slots.some(p => p.key === addon || p.base === addon)) slots.push({ base: addon, key: addon, addon: true });
   if (all || m.checkin !== 'short' || own && n.plannedBase) return slots;
   const logged = k => !!(m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
-  return slots.filter((p, i) => i < EXPRESS_LIFTS || logged(p.key));
+  let n0 = 0; // a swapped-in exercise never pushes a planned lift out of an express session
+  return slots.filter(p => (p.split ? true : n0++ < EXPRESS_LIFTS) || logged(p.key));
 }
 function setCount(key, m, date) {
+  if (m.cut && isNum(m.cut[key]) && m.cut[key] > 0) return Math.min(MAX_SETS, Math.max(m.cut[key], m.extra[key] || 0)); // version 26: swapped out after these sets
   const sg = suggest(key, date);
   const have = m.ex[key] ? m.ex[key].reps.length : 0;
   return Math.min(MAX_SETS, Math.max(sg.deload ? 2 : specFor(key, date).sets, sg.sets || 0, have, m.extra[key] || 0)); // a deload session shows 2 sets

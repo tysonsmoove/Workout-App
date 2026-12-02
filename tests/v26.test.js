@@ -164,10 +164,10 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     const kb = await page.evaluate(() => { const c = document.querySelector('.composer').getBoundingClientRect(), t = document.getElementById('tabs'); return { cb: Math.round(c.bottom), bar: getComputedStyle(t).visibility + '/' + getComputedStyle(t).display }; });
     check('B with the keyboard up the composer sits on top of it and the tab bar hides', Math.abs(kb.cb - (844 - 336 - 6)) <= 4 && /hidden|none/.test(kb.bar), JSON.stringify(kb));
     await page.evaluate(() => { document.activeElement.blur(); window.__vv.height = innerHeight; (window.__vv.l.resize || []).forEach(f => f()); });
-    // a reply: "Coach · Claude" under the first reply; the dot only when it arrives elsewhere
+    // a reply: the AI tag under the first reply; the dot only when it arrives elsewhere
     await page.fill('#chatText', 'How did I do this week?'); await page.click('#chatSend');
     await page.waitForFunction(() => document.querySelectorAll('#coachChat .cmsg.coach').length >= 1);
-    check('B "Coach · Claude" is under the first reply', (await txt(page, '#coachChat')).includes('Coach · Claude'));
+    check('B the AI tag is under the first reply (version 26: no "Claude" in the app\'s own text)', !!(await page.$('#coachChat .aitag')) && (await txt(page, '#coachChat .aitag')) === 'AI' && !(await txt(page, '#coachChat')).includes('Claude'));
     check('B no dot for a reply read on the Coach tab', await page.evaluate(() => document.getElementById('coachDot').hidden));
     await page.evaluate(() => { const c = window.MorningLaps.caps, s = c.sample; c.sample = (i, o) => new Promise(r => setTimeout(() => r(s(i, o)), 3000)); });
     await page.fill('#chatText', 'And next week?'); await page.click('#chatSend'); await go(page, 'fuel');
@@ -432,7 +432,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
   await section('G', async () => {
     await open({ me: 'tyson', init: local(seedDocs()) });
     await meTab();
-    check('G the line under the setting', (await txt(page, '#lockLine')) === 'Keeps the other profile out of your side of the app. It isn\'t a password for your Claude account.');
+    check('G the line under the setting', (await txt(page, '#lockLine')) === 'Keeps the other profile out of your side of the app. It isn\'t a password for your account.');
     const seg = await page.$$eval('#lockSeg button', b => b.map(x => x.textContent));
     check('G Off / 4-Digit / 6-Digit / Custom', seg.join(',') === 'Off,4-Digit,6-Digit,Custom', seg.join(','));
     const b0 = await dbSnap(page);

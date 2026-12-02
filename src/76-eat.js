@@ -354,7 +354,7 @@ async function restEstimate(o) {
     o.step = 'ask'; o.msg = o.mode === 'menu' ? 'Couldn\'t read a menu in that photo. Try a straight-on photo with the item names sharp, or describe a dish instead.' : 'Couldn\'t estimate that. Say a little more about the dish.'; renderOv(); return;
   }
   o.step = 'ask';
-  o.msg = r.why === 'gone' ? 'Claude is not available here, so nothing can be estimated. Type the item in instead.' : r.why === 'noimage' ? 'Photos are not available here. Describe the dish instead.' : r.why === 'busy' ? 'Claude is busy right now. Wait a minute and try again.' : 'That did not work this time. Try again, or type the item in.';
+  o.msg = r.why === 'gone' ? 'The coach is not available here, so nothing can be estimated. Type the item in instead.' : r.why === 'noimage' ? 'Photos are not available here. Describe the dish instead.' : r.why === 'busy' ? 'The coach is busy right now. Wait a minute and try again.' : 'That did not work this time. Try again, or type the item in.';
   renderOv();
 }
 async function restPhotoIn(file, mode) {
@@ -448,7 +448,7 @@ FILES.snap = async file => {
   if (!blob) { fail('That photo could not be opened. Try another, describe the meal, or search.'); return; }
   const r = await askJson(SNAP_PROMPT, [blob]);
   if (state.ov !== o) return;
-  if (!r.ok) { fail(r.why === 'gone' ? 'Claude is not available here, so the photo could not be read. Search for the food instead.' : r.why === 'noimage' ? 'Photos are not available here. Describe the meal, or search.' : r.why === 'busy' ? 'Claude is busy right now. Wait a minute and try the photo again, describe the meal, or search.' : 'The photo could not be read this time. Try again, describe the meal, or search.'); return; }
+  if (!r.ok) { fail(r.why === 'gone' ? 'The coach is not available here, so the photo could not be read. Search for the food instead.' : r.why === 'noimage' ? 'Photos are not available here. Describe the meal, or search.' : r.why === 'busy' ? 'The coach is busy right now. Wait a minute and try the photo again, describe the meal, or search.' : 'The photo could not be read this time. Try again, describe the meal, or search.'); return; }
   const d = r.data && typeof r.data === 'object' ? r.data : {}, kind = d.kind;
   if (kind === 'barcode') { // the exact flow: the bars are read in the page, from this same photo
     o.busy = 'Reading the barcode…'; renderOv();
@@ -461,7 +461,7 @@ FILES.snap = async file => {
     o.busy = 'Reading the label…'; renderOv();
     const l = await askJson(LABEL_PROMPT, [blob]); if (state.ov !== o) return;
     const v = l.ok ? labelValues(l.data) : null;
-    if (v) scanForm({ meal, date, back, code: '' }, v); else fail(l.ok ? 'Couldn\'t read the label in that photo. Try a straight-on photo of the whole label, or search.' : l.why === 'busy' ? 'Claude is busy right now. Wait a minute and try the photo again.' : 'The label could not be read this time. Try again, or search.');
+    if (v) scanForm({ meal, date, back, code: '' }, v); else fail(l.ok ? 'Couldn\'t read the label in that photo. Try a straight-on photo of the whole label, or search.' : l.why === 'busy' ? 'The coach is busy right now. Wait a minute and try the photo again.' : 'The label could not be read this time. Try again, or search.');
     return;
   }
   if (kind === 'single' && typeof d.food === 'string' && d.food.trim()) { // one whole food: the numbers come from the USDA list, not from the photo

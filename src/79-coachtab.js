@@ -16,8 +16,8 @@ function bubbleHTML(who, m, label) {
   const name = side === 'them' ? (P(m.by) ? P(m.by).name : '') : who === 'team' && side === 'coach' ? 'Coach' : '';
   return '<div class="cmsg ' + side + (m.tip ? ' tipmsg' : '') + '" data-id="' + esc(m.id) + '">' + (name ? '<span class="cwho tiny">' + esc(name) + '</span>' : '') +
     (m.quote ? '<blockquote class="cquote tiny">' + esc(m.quote) + '</blockquote>' : '') + '<p class="ctext">' + esc(m.text).replace(/\n/g, '<br>') + '</p>' +
-    (m.cards || []).map((c, i) => '<div class="ccard' + (c.applied ? ' done' : '') + '" data-kind="' + esc(c.kind) + '"><span>' + esc(c.title) + '</span>' + (c.applied ? '<span class="chip good">Applied</span>' : '<button type="button" class="small tint" data-a="chat-apply" data-m="' + esc(m.id) + '" data-c="' + i + '">Apply</button>') + '</div>').join('') +
-    '</div>' + (label ? '<span class="cby tiny muted">Coach · Claude</span>' : '');
+    (m.cards || []).map((c, i) => c.kind === 'log' ? logCardHTML(who, m, c, i) : '<div class="ccard' + (c.applied ? ' done' : '') + '" data-kind="' + esc(c.kind) + '"><span>' + esc(c.title) + '</span>' + (c.applied ? '<span class="chip good">Applied</span>' : '<button type="button" class="small tint" data-a="chat-apply" data-m="' + esc(m.id) + '" data-c="' + i + '">Apply</button>') + '</div>').join('') +
+    '</div>' + (label ? '<span class="cby aitag" title="Replies are written by AI" aria-label="Written by AI">AI</span>' : '');
 }
 function threadHTML(who) {
   const msgs = chatMsgs(who); let prev = 0, labelled = false, h = '';
@@ -31,7 +31,7 @@ function threadHTML(who) {
   return h;
 }
 const chatEmptyText = who => (who === 'team' ? 'Plan things together here: a partner day at the Healthplex, a walk, an easy week.' : 'Ask anything about your training. The coach knows your log, plans and scores.');
-const chatPrivacyLine = who => (who === 'team' ? 'Shared stats only: no sleep, weight or food.' : 'Your chat is yours: it isn\'t shown to ' + esc(P(otherPid(me())).name) + '.') + ' Suggestions change nothing until you tap Apply.';
+const chatPrivacyLine = who => (who === 'team' ? 'Shared stats only: no sleep, weight or food.' : 'Your chat is yours: it isn\'t shown to ' + esc(P(otherPid(me())).name) + '.') + ' Suggestions change nothing until you tap Apply or Log it.';
 const chatOff = () => !caps.sample || state.chatNote === 'off';
 // the thread, the typing bubble and the notes: the part of the chat that changes while a reply comes in
 function chatListInner(who) {
@@ -42,7 +42,7 @@ function chatListInner(who) {
       : state.chatNote === 'failed' ? '<p class="banner" id="chatFail"><span>The coach couldn\'t answer that time.</span><button type="button" class="small tint" data-a="chat-again">Ask again</button></p>' : '');
 }
 const chatChipsHTML = who => '<div class="chips" id="chatChips">' + CHAT_CHIPS[who === 'team' ? 'team' : 'me'].map(t => '<button type="button" data-a="chat-send" data-text="' + esc(t) + '"' + (chatBusy[who] ? ' disabled' : '') + '>' + esc(t) + '</button>').join('') + '</div>';
-const chatOffHTML = () => '<p class="banner" id="chatOff">The coach can\'t answer here: Claude isn\'t available to this page, or permission was declined. Everything else works as usual.</p>';
+const chatOffHTML = () => '<p class="banner" id="chatOff">The coach can\'t answer right now. Everything else works as usual.</p>';
 function chatGrow(t) { if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, Math.max(40, t.scrollHeight)) + 'px'; }
 
 /* --- the tab --- */

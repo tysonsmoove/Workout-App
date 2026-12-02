@@ -1313,3 +1313,21 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 #leadLine.leadpop { animation: mlRise .25s ease-out .7s both; }
 .pdots i.on { animation: dotIn .16s cubic-bezier(.2, .9, .3, 1.4); }
 @keyframes dotIn { from { transform: scale(.4); } }
+
+/* version 26: the small AI tag under the first coach reply of a session */
+.cmsg + .aitag, .aitag { display: inline-block; align-self: flex-start; margin: 2px 0 6px 6px; padding: 1px 6px; border-radius: 6px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); border: 1px solid var(--line, rgba(127,127,127,.35)); }
+/* version 26: the coach's log card */
+.logcard { flex-direction: column; align-items: stretch; }
+.logcard .lchead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.logcard .lclist { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.logcard .lcline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.logcard .lcline:first-child { border-top: 0; }
+.logcard .lctext { flex: 1 1 60%; min-width: 0; }
+.logcard .lcnum { display: block; font-size: .75rem; }
+.logcard .lcbtns { display: flex; gap: 6px; flex: none; }
+.logcard .lcedit { flex: 1 1 100%; }
+.logcard .lcline.del .lctext { color: var(--bad, #c0392b); }
+.logcard .lcdelhead { margin: 8px 0 0; font-weight: 600; }
+.logcard .lcerr { color: var(--bad, #c0392b); margin: 4px 0 0; }
+.logcard .lctotal { margin: 6px 0 0; }
+.logcard .row { margin-top: 6px; }

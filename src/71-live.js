@@ -129,8 +129,8 @@ ACT['wm-parkskip'] = el => { const k = el.dataset.k, d = draft(wm.date); d.park 
 // whatever was parked with "Come back to it" moves after everything else
 function liveOrder(slots) {
   const d = state.drafts[wm.date], order = (d && d.order) || [], park = (d && d.park) || [];
-  const at = b => { const i = order.indexOf(b); return i < 0 ? 99 : i; };
-  return slots.map((p, i) => ({ p, i })).sort((a, b) => (a.p.addon ? 1 : 0) - (b.p.addon ? 1 : 0) || (park.includes(a.p.key) ? 1 : 0) - (park.includes(b.p.key) ? 1 : 0) || at(a.p.base) - at(b.p.base) || a.i - b.i).map(x => x.p); /* the coach's extra exercise always comes last */
+  const at = p => { const i = order.indexOf(p.after || p.base); return (i < 0 ? 99 : i) + (p.after ? 0.5 : 0); }; // version 26: a swapped-in exercise follows the one it replaced
+  return slots.map((p, i) => ({ p, i })).sort((a, b) => (a.p.addon ? 1 : 0) - (b.p.addon ? 1 : 0) || (park.includes(a.p.key) ? 1 : 0) - (park.includes(b.p.key) ? 1 : 0) || at(a.p) - at(b.p) || a.i - b.i).map(x => x.p); /* the coach's extra exercise always comes last */
 }
 
 /* --- Not feeling this: another session for today, or another exercise --- */

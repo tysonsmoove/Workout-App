@@ -153,7 +153,7 @@ ACT['lock-cancel'] = () => {
 function lockCardHTML(pid) {
   const l = lockOf(pid), cur = l ? l.kind : 'off', rem = isRemembered(pid);
   let h = '<section class="card stack" id="lockCard"><h3>Passcode</h3><div class="seg" role="group" aria-label="Passcode" id="lockSeg">' + LOCK_KINDS.map(k => '<button type="button" data-a="lock-kind" data-v="' + k[0] + '" class="' + (cur === k[0] ? 'on' : '') + '" aria-pressed="' + (cur === k[0]) + '">' + k[1] + '</button>').join('') + '</div>' +
-    '<p class="tiny muted" id="lockLine">Keeps the other profile out of your side of the app. It isn\'t a password for your Claude account.</p>';
+    '<p class="tiny muted" id="lockLine">Keeps the other profile out of your side of the app. It isn\'t a password for your account.</p>';
   if (!lockCryptoOk()) h += '<p class="banner" id="lockNoCrypto">This browser can\'t make a passcode here.</p>';
   if (l) h += '<div class="card list lockrows"><button type="button" class="lrow" data-a="lock-change" id="lockChange"><span class="lr-t">Change Passcode</span><span class="chev" aria-hidden="true"></span></button>' +
     '<button type="button" class="lrow" data-a="lock-askall" id="lockAskAll"><span class="lr-t">Ask Again on All Phones</span><span class="chev" aria-hidden="true"></span></button>' +

@@ -179,7 +179,7 @@ FILES.label = async file => {
   }
   // not available here, or the person said no: the same form, blank, with only the barcode filled
   if (r.why === 'gone' || r.why === 'noimage') { scanForm(o, null, 'New product. Reading a label photo is not available here, so type the numbers from the Nutrition Facts label.'); return; }
-  o.step = 'miss'; o.msg = r.why === 'busy' ? 'Claude is busy right now. Wait a minute and try the photo again, or type the label in.' : 'The label could not be read this time. Try the photo again, or type the label in.'; renderOv();
+  o.step = 'miss'; o.msg = r.why === 'busy' ? 'The coach is busy right now. Wait a minute and try the photo again, or type the label in.' : 'The label could not be read this time. Try the photo again, or type the label in.'; renderOv();
 };
 const barcodeShown = code => code && code.length === 13 && code[0] === '0' ? code.slice(1) : code || ''; // a US package prints 12 digits
 OV.scan = {
@@ -308,7 +308,7 @@ ACT['describe-go'] = async () => {
   if (r.why === 'gone') { platePhoto = null; ACT['food-back'](); toast('Estimates are not available here. Use Quick add instead.', 3600); return; }
   o.step = 'ask'; o.keepBlur = true;
   if (r.why === 'noimage') { platePhoto = null; o.hasPhoto = false; o.msg = 'Photos are not available here. Tap Estimate again to use your description.'; }
-  else o.msg = r.why === 'busy' ? 'Claude is busy right now. Wait a minute, then tap Estimate again.' : 'That did not work this time. Try again, or use Quick add.';
+  else o.msg = r.why === 'busy' ? 'The coach is busy right now. Wait a minute, then tap Estimate again.' : 'That did not work this time. Try again, or use Quick add.';
   renderOv();
 };
 ACT['describe-log'] = async () => {
