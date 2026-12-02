@@ -704,7 +704,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         for (const k of await page.$$eval('[data-group="' + g + '"] .glrow', rs => rs.map(r => r.dataset.k))) { await page.click('.glrow[data-k="' + k + '"]'); await page.waitForSelector('#guideSheet[data-guide="' + k + '"]'); await guide(who + ' guide ' + k); guides[who]++; await page.click('#guideClose'); await page.waitForSelector('#guideSheet', { state: 'detached' }); }
         await page.click('[data-group="' + g + '"] summary'); }
       await fill(page, '#glQ', 'press'); screens.push(who + ' library search'); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':library search'); await fill(page, '#glQ', ''); await blur();
-      await go(page, 'coach'); await page.click('#coach summary'); await page.click('#coach summary'); await go(page, 'train');
+      await go(page, 'coach'); if (await page.$('#coach summary')) { await page.click('#coach summary'); await page.click('#coach summary'); } else await page.waitForSelector('#coach'); /* version 32: suggestions can sit in the morning hello, with no fold */ await go(page, 'train');
       await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); await sheet(who + ' month view'); await shut();
       await page.click('#addBtn'); await page.waitForSelector('#addGrid'); await sheet(who + ' add sheet');
       await page.click('#ov [data-a="health"]'); await page.waitForSelector('#hkText'); await sheet(who + ' health sheet'); await shut();
