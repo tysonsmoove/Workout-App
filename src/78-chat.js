@@ -16,6 +16,10 @@ const HEALTHPLEX_FACTS = [
 ].join('\n');
 const CHAT_CHIPS = { me: ['What should I do today?', 'A machine is taken', 'I\'m sore', 'Make tomorrow easier', 'How am I doing this month?'], team: ['Plan a partner day at the Healthplex', 'How are we doing this week?', 'Something easy we can do together'] };
 const chatMsgs = who => { const m = who === 'team' ? state.teamchat : state.data[who].chat; return Object.keys(m).map(id => Object.assign({ id }, m[id])).filter(x => x && typeof x.text === 'string' && x.at).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1)); };
+// Version 28: the chat starts fresh every day at midnight, Indianapolis time. Older messages stay in the data, untouched,
+// and are simply not shown; the coach still gets a short look back (see chatPrompt).
+const msgDay = m => { const d = new Date(m.at); return isFinite(d) ? tzFmt.format(d) : ''; };
+const chatToday = who => { const t = todayIso(); return chatMsgs(who).filter(m => msgDay(m) === t); };
 const chatPath = (who, id) => (who === 'team' ? 'teamchat/' + id : PATH.chat(who, id));
 const shortD = d => DOW[dow(d)] + ' ' + MON[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8));
 // one line for a day of workouts: what was done, with the numbers
@@ -32,6 +36,31 @@ function dayLine(pid, r) {
 }
 const chatPlanText = (pid, d) => { const p = planFor(pid, d); return p ? (PLAN_WORD[p.plan] || p.plan) + (p.when ? ' (' + p.when + ')' : '') + (p.workout ? ': ' + p.workout.map(x => (EX[x.key] ? EX[x.key].name : x.key) + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') : '') + (p.unsaved ? ' (from the coach note, not saved)' : '') : 'nothing planned'; };
 function scoreLine(pid) { const ws = weekStart(todayIso()), s = weekScore(pid, ws), g = weekGoals(pid, ws); return P(pid).name + ': ' + s.total + ' points this week (Move ' + Math.round(s.move) + '/50, Fuel ' + Math.round(s.fuel) + '/20, Water ' + Math.round(s.water) + '/15, Bonus ' + Math.round(s.bonus) + '/15); ' + s.active + ' of ' + g.goal + ' active days' + (P(pid).plan === 'program' ? ', ' + s.lifts + ' of ' + g.liftGoal + ' lift days' : '') + '.'; }
+// Version 28: the week as the app shows it, word for word. The coach is told to use these exactly as they are.
+function weekNumLines(pid) {
+  const ws = weekStart(todayIso()), s = weekScore(pid, ws), g = weekGoals(pid, ws), nm = P(pid).name;
+  return [nm + ' lift days this week: ' + s.lifts + ' of ' + g.liftGoal + (P(pid).plan === 'program' ? '' : ' (not on the lifting program)') + '.',
+    nm + ' active days this week: ' + s.active + ' of ' + g.goal + '.',
+    nm + ' score this week: ' + s.total + ' points.'];
+}
+// today's log, as the app has it: workouts, and (in their own chat only) food and water
+function todayItemLines(pid, food) {
+  const t = todayIso(), out = [], r = recordsOf(pid).find(x => x.date === t);
+  if (r && (r.n.program || r.n.acts.length || r.n.kind === 'rest')) out.push(dayLine(pid, r).replace(/^[^—]*— /, ''));
+  if (food) {
+    const day = foodDay(pid, t), tot = dayTotals(pid, t);
+    (day.items || []).slice(0, 30).forEach(x => out.push((x.name || 'Food') + (x.n && isNum(x.n[0]) ? ' ' + Math.round(x.n[0]) + ' cal' : '')));
+    if (tot.water > 0) out.push('Water ' + Math.round(tot.water) + ' oz');
+    if ((day.items || []).length) out.push('Food total ' + tot.kcal + ' cal, ' + Math.round(tot.n[1]) + ' g protein');
+  }
+  return out.length ? out : ['nothing logged yet'];
+}
+function exactBlock(who) {
+  const pids = who === 'team' ? PIDS : [who, otherPid(who)], lines = ['THE APP\'S NUMBERS (exactly what the app shows right now):'];
+  pids.forEach(p => { if (who !== 'team' && p !== who) { lines.push(P(p).name + ' score this week: ' + weekScore(p, weekStart(todayIso())).total + ' points.'); return; } weekNumLines(p).forEach(l => lines.push(l)); });
+  pids.forEach(p => { if (who !== 'team' && p !== who) return; lines.push(P(p).name + ' logged today: ' + todayItemLines(p, who !== 'team').join('; ') + '.'); });
+  return lines.join('\n');
+}
 // what the coach has learned about a person, as short lines
 function knowsLines(pid) {
   const L = coachLearn(pid), out = [];
@@ -73,12 +102,21 @@ function chatContext(who) {
   lines.push('Healthplex facts:\n' + HEALTHPLEX_FACTS);
   return lines.join('\n');
 }
-const COACH_STYLE = 'Your name is Coach: you are the Morning Laps coach, in a fitness app for Tyson and Jacquie. Do not bring up Claude or Anthropic. If asked what you are, say you are the app\'s AI coach. Never claim to be a person, and never say you are not an AI. Write like a real coach texting: short, specific, warm, and use their actual numbers. Ask at most one question at a time. Respect Jacquie\'s pick-your-own style: offer options, never orders. For pain or an injury, never diagnose: suggest easing off or skipping what hurts, and seeing a doctor or physical therapist if it keeps up. Classes are always optional and some cost extra. Never invent numbers: use the facts below or the lookup tools. To change anything (a plan, a swap, a workout), use a proposal tool: the person sees a card and taps Apply; you never write anything yourself. Do not repeat a proposal\'s details at length in the text. Plain text, no markdown headings, at most about 120 words. After the reply, on its own last line, write "MEMORY: " and one or two sentences summing up this whole conversation so far for your future self.';
+const COACH_STYLE = 'Your name is Coach: you are the Morning Laps coach, in a fitness app for Tyson and Jacquie. Do not bring up Claude or Anthropic, and do not bring up being an AI unless they ask. If someone sincerely asks whether you are a person, say you are the app\'s AI coach. Never claim to be human. ' +
+  'Use THE APP\'S NUMBERS exactly as written: they are what the app shows. Never say anything is syncing or updating, and never make up a reason for a difference; if they think a number is wrong, say what the app shows and point them to their log. Write like a real coach texting: short, specific, warm, and use their actual numbers. Ask at most one question at a time. Respect Jacquie\'s pick-your-own style: offer options, never orders. For pain or an injury, never diagnose: suggest easing off or skipping what hurts, and seeing a doctor or physical therapist if it keeps up. Classes are always optional and some cost extra. Never invent numbers: use the facts below or the lookup tools. To change anything (a plan, a swap, a workout), use a proposal tool: the person sees a card and taps Apply; you never write anything yourself. Do not repeat a proposal\'s details at length in the text. Plain text, no markdown headings, at most about 120 words. After the reply, on its own last line, write "MEMORY: " and one or two sentences summing up this whole conversation so far for your future self.';
 function chatPrompt(who, msgs) {
-  const tail = msgs.slice(-20), older = msgs.slice(0, -20), mem = msgs.slice().reverse().find(m => m.role === 'coach' && m.memory);
+  const t = todayIso(), today = msgs.filter(m => msgDay(m) === t), tail = today.slice(-30), skipped = today.length - tail.length;
+  const before = msgs.filter(m => msgDay(m) && msgDay(m) < t), lastDay = before.length ? msgDay(before[before.length - 1]) : null, prev = lastDay ? before.filter(m => msgDay(m) === lastDay).slice(-10) : [];
+  const since = Date.parse(addDays(t, -7) + 'T00:00:00Z'), applied = [];
+  msgs.forEach(m => (m.cards || []).forEach(c => { const at = Date.parse(c.appliedAt || ''); if (c.applied && at >= since) applied.push(tzFmt.format(new Date(at)) + ': ' + (c.title || c.kind)); }));
+  const mem = before.slice().reverse().find(m => m.role === 'coach' && m.memory);
   const by = m => (m.role === 'coach' ? 'Coach' : who === 'team' ? (P(m.by) ? P(m.by).name : 'Someone') : P(who).name);
-  return COACH_STYLE + '\n\n--- FACTS ---\n' + chatNowLine() + '\n' + chatContext(who) + '\n\n--- CONVERSATION ---\n' + (older.length && mem ? 'Earlier (your summary): ' + mem.memory + '\n' : older.length ? 'Earlier: ' + older.length + ' messages, not shown.\n' : '') +
-    tail.map(m => by(m) + ': ' + m.text + (m.cards && m.cards.length ? ' [proposed: ' + m.cards.map(c => c.title + (c.applied ? ' (applied)' : '')).join('; ') + ']' : '')).join('\n') + '\n\nReply as the coach to the last message' + (who === 'team' ? ' (both of them read it)' : '') + '.';
+  const line = m => by(m) + ': ' + m.text + (m.cards && m.cards.length ? ' [proposed: ' + m.cards.map(c => c.title + (c.applied ? ' (applied)' : '')).join('; ') + ']' : '');
+  return COACH_STYLE + '\n\n--- FACTS ---\n' + chatNowLine() + '\n' + exactBlock(who) + '\n' + chatContext(who) + (who === 'team' ? '' : memNotesBlock(who)) +
+    '\n\n--- EARLIER (the chat starts fresh each day; this is only for context) ---\n' + (mem ? 'Your summary from before: ' + mem.memory + '\n' : '') +
+    (prev.length ? 'Last messages on ' + shortD(lastDay) + ':\n' + prev.map(line).join('\n') + '\n' : 'No earlier messages.\n') +
+    (applied.length ? 'Applied in the last 7 days: ' + applied.join('; ') + '\n' : '') +
+    '\n--- TODAY ---\n' + (skipped > 0 ? '(' + skipped + ' earlier messages today, not shown)\n' : '') + tail.map(line).join('\n') + '\n\nReply as the coach to the last message' + (who === 'team' ? ' (both of them read it)' : '') + '.';
 }
 /* --- what the coach can look up, and propose --- */
 const vDate = d => (validIso(d) ? d : null);
@@ -190,14 +228,18 @@ async function chatAsk(who) {
       chatRedraw(); return; // the person taps Ask again for anything else
     }
   }
+  const memOps = cards.mem && cards.mem.ops.length && who !== 'team' && who === me() ? await memCommit(who, cards.mem) : []; // version 28: saved as part of the send, while "Coach is typing" still shows
   chatBusy[who] = false; state.chatLive = null;
+  if (memOps === null) errs.push('remember: the memory notes could not be saved');
   const notes = dropped.map(d => 'left out ' + d.name + ' (' + d.why + ')').concat(errs.map(x => 'a lookup broke: ' + x));
   if (notes.length) state.chatToolNote = { who, text: notes.join('; ') };
   const m = /\n?MEMORY:\s*([\s\S]*)$/.exec(text), memory = m ? m[1].trim().slice(0, 600) : '', reply = (m ? text.slice(0, m.index) : text).trim().slice(0, 3000) || (cards.length ? 'Here is what I suggest.' : '…');
-  const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: false }));
-  await write(chatPath(who, id), doc);
+  const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: false })); if (memOps && memOps.length) doc.mem = { ops: memOps };
+  const near = chatNearEnd(); // version 28: scrolled up to read, the page stays put and the jump button gets a dot
+  const saved = write(chatPath(who, id), doc); // on this phone at once (the typing line gives way to the reply); the save finishes behind it
   if (!chatShowing(who)) { state.coachDot = true; tabbarChrome(); } // a reply to something asked, while looking elsewhere
-  chatRedraw(); chatScroll();
+  chatRedraw(); if (near) chatScroll(); else { state.chatJumpDot = true; chatJumpShow(); }
+  await saved;
 }
 ACT['chat-send'] = async el => {
   const c = chatCtx(); if (!c) return; const who = c.who, text = String(el.dataset.text || c.text() || '').trim().slice(0, 1000);

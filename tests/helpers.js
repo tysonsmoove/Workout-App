@@ -175,6 +175,7 @@ function capStub() {
       if (bad) { (window.__chatRejected = window.__chatRejected || []).push(t.name); throw { code: 'invalid_request', message: 'tools[' + t.name + ']: ' + bad }; }
     }
     if (opts.tools.length > 16) throw { code: 'invalid_request', message: 'more than 16 tools' };
+    if (window.__chatHold) await new Promise(r => { window.__chatRelease = () => { window.__chatHold = false; r(); }; }); // version 28: hold the answer, to see "Coach is typing"
     window.__chatCalls = (window.__chatCalls || 0) + 1; (window.__chatCallAt = window.__chatCallAt || []).push(Date.now());
     if (window.__upstreamFails > 0) { window.__upstreamFails--; throw { code: 'upstream_error', message: 'connection reset' }; }
     const out = []; for (const st of (window.__chatScript || [])) { const t = opts.tools.find(x => x.name === st.tool); if (!t) { out.push({ missing: st.tool }); continue; } try { out.push(await t.execute(st.args || {})); } catch (e) { out.push({ error: String(e && e.message || e) }); } }

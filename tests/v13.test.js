@@ -66,7 +66,7 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
   let ctx, page; const consoleErrors = [];
   const open = async (opts) => { ({ ctx, page } = await newPage(browser, opts)); page.on('console', m => { if (m.type() === 'error' && !/favicon/i.test(m.text())) consoleErrors.push(m.text()); }); await settled(page); return page; };
   const section = async (tag, fn) => {
-    try { await fn(); } catch (e) { check(tag + ' ran to the end', false, String(e && e.message || e).split('\n')[0]); }
+    try { await fn(); } catch (e) { if (process.env.ML_STACK) console.log(e.stack); check(tag + ' ran to the end', false, String(e && e.message || e).split('\n')[0]); }
     try { if (ctx) await ctx.close(); } catch (e) { /* already closed */ }
   };
 
@@ -310,7 +310,7 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     await open({ me: 'jacquie', time: WED, init: seed() }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="nudge-no"]'); await page.waitForFunction(() => !document.getElementById('nudgeCard'));
     check('N3 "Not now" hides the card and notes 3 weeks from today', (await kv(page, 'profiles/jacquie')).goalNudge.until === '2026-12-30' && (await kv(page, 'profiles/jacquie')).move === undefined);
-    await page.reload(); await page.waitForSelector('#main .card'); await settled(page);
+    await page.reload(); await page.waitForSelector('#main .card, #coachPin'); await settled(page); // version 28: on the Coach tab, today's plan is the pinned bar
     check('N3 it stays hidden after a reload', !(await has(page, '#nudgeCard')));
     await ctx.close();
     await open({ me: 'jacquie', time: WED, init: seed({ jProfile: { goalNudge: { until: '2026-12-10' } } }) }); await go(page, 'coach'); // version 26: the offers are on the Coach tab

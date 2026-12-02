@@ -156,8 +156,8 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     check('B the Train coach row is gone; a one-line coach note is on the Today card', !(await has(page, '#coachRow')) && await has(page, '#coachLine'));
     await page.click('#coachLine'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'coach');
     check('B the coach note opens the Coach tab', true);
-    const order = await page.evaluate(() => { const ids = ['coachSeg', 'coachToday', 'coachKnowBtn', 'coachChat', 'chatChips']; const el = ids.map(i => document.getElementById(i) || document.querySelector('.' + i)); return el.every(Boolean) ? el.map(e => Math.round(e.getBoundingClientRect().top)) : ids.map((i, k) => i + ':' + !!el[k]); });
-    check('B top to bottom: Me / Team, Today, What the coach knows, the thread, quick chips', order.every((v, i) => typeof v === 'number' && (i === 0 || v >= order[i - 1])), JSON.stringify(order));
+    const order = await page.evaluate(() => { const ids = ['coachSeg', 'coachPin', 'coachChat', 'chatChips']; /* version 28: Today is the pinned bar, and "What the coach knows" is in the title bar */ const el = ids.map(i => document.getElementById(i) || document.querySelector('.' + i)); return el.every(Boolean) ? el.map(e => Math.round(e.getBoundingClientRect().top)) : ids.map((i, k) => i + ':' + !!el[k]); });
+    check('B top to bottom: Me / Team, Today (pinned bar), the thread, quick chips', order.every((v, i) => typeof v === 'number' && (i === 0 || v >= order[i - 1])), JSON.stringify(order));
     const comp = await page.evaluate(() => { const c = document.querySelector('.composer').getBoundingClientRect(), t = document.getElementById('tabs').getBoundingClientRect(); return { cb: Math.round(c.bottom), tt: Math.round(t.top), fixed: getComputedStyle(document.querySelector('.composer')).position }; });
     check('B the composer is pinned just above the tab bar', comp.fixed === 'fixed' && comp.cb <= comp.tt + 1 && comp.tt - comp.cb < 30, JSON.stringify(comp));
     // the keyboard: the composer rides above it and the tab bar steps aside
@@ -170,7 +170,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     // a reply: the AI tag under the first reply; the dot only when it arrives elsewhere
     await page.fill('#chatText', 'How did I do this week?'); await page.click('#chatSend');
     await page.waitForFunction(() => document.querySelectorAll('#coachChat .cmsg.coach').length >= 1);
-    check('B the AI tag is under the first reply (version 26: no "Claude" in the app\'s own text)', !!(await page.$('#coachChat .aitag')) && (await txt(page, '#coachChat .aitag')) === 'AI' && !(await txt(page, '#coachChat')).includes('Claude'));
+    check('B no AI tag under replies (version 28), and no "Claude" in the app\'s own text', !(await page.$('#coachChat .aitag')) && !(await txt(page, '#coachChat')).includes('Claude'));
     check('B no dot for a reply read on the Coach tab', await page.evaluate(() => document.getElementById('coachDot').hidden));
     await page.evaluate(() => { const c = window.MorningLaps.caps, s = c.sample; c.sample = (i, o) => new Promise(r => setTimeout(() => r(s(i, o)), 3000)); });
     await page.fill('#chatText', 'And next week?'); await page.click('#chatSend'); await go(page, 'fuel');
@@ -610,7 +610,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
       for (const t of ['train', 'fuel', 'coach', 'compete', 'me']) {
         await go(page, t); await page.waitForTimeout(40); n++;
         const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (o > 0) wide.push(pid + '/' + scheme + '/' + motion + '/' + t);
-        if (!(await page.evaluate(() => document.querySelector('#main .card') && document.querySelector('.ltitle h1')))) bad.push(pid + '/' + scheme + '/' + motion + '/' + t);
+        if (!(await page.evaluate(() => document.querySelector('#main .card, #coachPin') && document.querySelector('.ltitle h1') /* version 28: the Coach tab's plan is the pinned bar */))) bad.push(pid + '/' + scheme + '/' + motion + '/' + t);
       }
       if (errs.length) bad.push(pid + '/' + scheme + '/' + motion + ': ' + errs[0]);
       await ctx.close(); ctx = null;

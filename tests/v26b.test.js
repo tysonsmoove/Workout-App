@@ -313,10 +313,10 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
       await page.waitForFunction(() => !Object.values(window.MorningLaps.chatBusy).some(Boolean) && document.querySelector('#coachChat .cmsg.coach'));
       await scan(pid + ' coach reply');
       const tags = await page.$$eval('#coachChat .aitag', e => e.map(x => x.textContent));
-      check('N2 ' + pid + ': a small AI tag sits under the first reply of the session', tags.length === 1 && tags[0] === 'AI' && !(await page.$eval('#coachChat', e => /Coach · Claude/.test(e.textContent))), JSON.stringify(tags));
+      check('N2 ' + pid + ': no AI tag under the reply (version 28), and never "Coach · Claude"', tags.length === 0 && !(await page.$eval('#coachChat', e => /Coach · Claude/.test(e.textContent))), JSON.stringify(tags));
       await page.fill('#chatText', 'And next week?'); await page.click('#chatSend');
       await page.waitForFunction(() => !Object.values(window.MorningLaps.chatBusy).some(Boolean) && document.querySelectorAll('#coachChat .cmsg.coach').length >= 2);
-      check('N2 ' + pid + ': only the first reply of a session is tagged', (await page.$$('#coachChat .aitag')).length === 1);
+      check('N2 ' + pid + ': no reply is tagged (version 28)', (await page.$$('#coachChat .aitag')).length === 0);
       await page.click('[data-a="coach-seg"][data-v="team"]'); await page.waitForTimeout(80); await scan(pid + ' team chat');
       await ctx.close();
     }
@@ -329,7 +329,7 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     await go(page, 'me'); await scan('me, coach off');
     check('N1 no visible app text says Claude or Anthropic (tabs, sheets, chat, Team, coach off)', seen.length === 0, seen.slice(0, 4).join(' | '));
     const prompt = await page.evaluate(() => window.MorningLaps.chatPrompt('tyson', []));
-    check('N4 the coach is told its name is Coach, not to bring up Claude or Anthropic, and never to claim to be a person', /Your name is Coach/.test(prompt) && /Do not bring up Claude or Anthropic/.test(prompt) && /app.s AI coach/.test(prompt) && /Never claim to be a person, and never say you are not an AI/.test(prompt));
+    check('N4 the coach is told its name is Coach, not to bring up Claude or Anthropic, and never to claim to be a person', /Your name is Coach/.test(prompt) && /Do not bring up Claude or Anthropic/.test(prompt) && /app.s AI coach/.test(prompt) && /Never claim to be human/.test(prompt)); // version 28 wording
   });
 
   // the same items logged by hand count the same

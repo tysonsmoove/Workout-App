@@ -6,8 +6,8 @@ const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 
-// a long thread, so "the newest message stays in view" means something
-const THREAD = pid => '(function(){var k=JSON.parse(localStorage.getItem("ml.kv")||"{}");for(var i=0;i<14;i++){k["profiles/' + pid + '/chat/t"+(10+i)]={v:1,role:i%2?"coach":"me",text:(i%2?"Coach answer number "+i+". ":"Question number "+i+". ")+"Some words to make the bubble a few lines long so the thread is taller than the screen.",at:"2026-12-08T1"+(i%10)+":00:00.000Z"};}localStorage.setItem("ml.kv",JSON.stringify(k));})();';
+// a long thread, so "the newest message stays in view" means something (version 28: dated today, since the chat shows only today)
+const THREAD = pid => '(function(){var k=JSON.parse(localStorage.getItem("ml.kv")||"{}");for(var i=0;i<14;i++){k["profiles/' + pid + '/chat/t"+(10+i)]={v:1,role:i%2?"coach":"me",text:(i%2?"Coach answer number "+i+". ":"Question number "+i+". ")+"Some words to make the bubble a few lines long so the thread is taller than the screen.",at:"2026-12-09T1"+(i%10)+":00:00.000Z"};}localStorage.setItem("ml.kv",JSON.stringify(k));})();';
 const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,l:{},addEventListener:function(t,f){(this.l[t]=this.l[t]||[]).push(f);},removeEventListener:function(){}};window.__vv=vv;try{Object.defineProperty(window,"visualViewport",{configurable:true,get:function(){return vv;}});}catch(e){}})();';
 
 (async () => {

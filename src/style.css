@@ -1343,3 +1343,37 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .kbd .toast { bottom: calc(var(--klift, 0px) + 84px); }
 :root.kbd:has(main[data-tab="coach"]) .wrap { padding-bottom: calc(var(--klift, 0px) + 8px); }
 .kbd main[data-tab="coach"] { padding-bottom: 76px; }
+
+/* Version 28: the coach feels like a coach, and nothing needs scrolling back up for */
+.typingl { display: inline-flex; align-items: baseline; gap: 6px; color: var(--muted); font-size: .9375rem; }
+.typingl[hidden] { display: none; }
+.typingl .dots { padding: 0; }
+.typingl .dots i { width: 5px; height: 5px; }
+/* today's plan: a slim bar pinned under the title bar; a tap opens the full card under it */
+.cpin { min-width: 0; position: sticky; top: calc(48px + env(safe-area-inset-top, 0px)); z-index: 11; padding: 4px 0 6px; background: var(--bg); box-shadow: -16px 0 0 var(--bg), 16px 0 0 var(--bg); } /* the side shadows cover the gutters without widening the page */
+.cpin-bar { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px 4px 12px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 .5px var(--line); }
+.cpin-t { flex: 1 1 0; width: 0; min-width: 0; display: flex; align-items: center; gap: 6px; background: none; padding: 0; min-height: 40px; text-align: left; font: inherit; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpin-t #coachPinText { overflow: hidden; text-overflow: ellipsis; }
+.cpin-t .eyebrow { flex: none; }
+.cpin-t .chev { flex: none; margin-left: auto; transform: translateY(-2px) rotate(135deg); } /* down: tap to open */
+.cpin.open .cpin-t .chev { transform: translateY(2px) rotate(-45deg); } /* up: tap to fold */
+.cpin #coachToday { margin-top: 6px; }
+/* "What the coach knows": a small button in the title bar, next to the avatar */
+.navknow { position: absolute; right: calc(16px + 44px + 2px); bottom: 2px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: transparent; padding: 0; color: var(--fg); }
+.navknow[hidden] { display: none; }
+.navknow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.navknow:active { background: var(--soft); }
+/* the jump to the newest message, above the composer; a dot when a reply came in while scrolled up */
+.chatjump { position: fixed; z-index: 17; right: max(16px, calc(50% - 280px + 16px)); bottom: calc(var(--bar-h) + var(--lift, 0px) + 18px + env(safe-area-inset-bottom, 0px) + 122px); width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: var(--glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 .5px var(--glass-line), 0 4px 14px rgba(0,0,0,.18); color: var(--fg); }
+.chatjump[hidden] { display: none; }
+.chatjump svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chatjump .jdot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
+.chatjump .jdot[hidden] { display: none; }
+.kbd .chatjump { bottom: calc(var(--klift, 0px) + 6px + 72px); }
+:root:has(#wmPill:not([hidden])) .chatjump { bottom: calc(var(--bar-h) + var(--lift, 0px) + 80px + env(safe-area-inset-bottom, 0px) + 122px); }
+/* "Memory updated" under a reply that saved a note */
+.memtag { align-self: flex-start; margin: 2px 0 6px 6px; padding: 2px 8px; min-height: 28px; border-radius: 8px; background: var(--soft); color: var(--muted); font-weight: 600; }
+.memtag.undone { background: none; padding-left: 2px; }
+.memops { margin: 0; padding-left: 18px; }
+.memrow input { flex: 1; min-width: 0; }
+.memrow .memtext { font-weight: 500; }
