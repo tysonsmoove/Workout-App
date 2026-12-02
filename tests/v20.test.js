@@ -481,6 +481,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     }
     const w1 = await writes(page); await ctx.close();
     await open({ me: 'tyson', time: MON_7AM, init: 'window.__sampleMode="ok";' + local(ds) + STUB }); await watchWrites(page);
+    if (await page.$('#ciFold')) await page.click('#ciFold'); // version 32: with a plan showing, the check-in is one row until tapped
     await look('monday check-in from a plan', '#checkin .cic.sug [data-planned]'); await look('monday tomorrow line', 'details#tomorrow'); await page.click('#tomorrow summary'); await look('monday tomorrow opened', '#tomorrow #nightList');
     await go(page, 'program'); await page.click('.wkday[data-day="2026-12-16"]'); await page.waitForSelector('#planSheet'); await look('monday plan sheet', '#planSheet'); await page.click('#planSheet [data-a="ov-close"]'); await noOv();
     await page.waitForTimeout(300);
