@@ -81,8 +81,11 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
   const ovType = () => page.evaluate(() => { const o = window.MorningLaps.state.ov; return o ? o.type + ':' + (o.step || '') : ''; });
   const waitOv = s => page.waitForFunction(x => { const o = window.MorningLaps.state.ov; return !!o && (o.type + ':' + (o.step || '')) === x; }, s);
   // create a passcode from Me: kind '4' | '6' | 'custom'
+  // On first open the app writes any missing week-goal snapshots, one at a time, and each write redraws the tab. These
+  // fixtures start with none, so wait for that start-up housekeeping to finish before tapping (real data has them).
+  const storeQuiet = async () => { let a = '', b = await page.evaluate(() => window.__store ? JSON.stringify(window.__store) : ''); for (let i = 0; i < 40 && a !== b; i++) { a = b; await page.waitForTimeout(700); b = await page.evaluate(() => window.__store ? JSON.stringify(window.__store) : ''); } };
   const makeCode = async (kind, code, hint) => {
-    await meTab(); await page.click('#lockSeg [data-v="' + kind + '"]'); await waitOv('lockset:new');
+    await storeQuiet(); await meTab(); await page.click('#lockSeg [data-v="' + kind + '"]'); await waitOv('lockset:new');
     if (kind === 'custom') { await page.fill('#setPw', code); await page.click('#lockSet [data-a="lockset-go"]'); await waitOv('lockset:confirm'); await page.fill('#setPw', code); await page.click('#lockSet [data-a="lockset-go"]'); }
     else { await padType('lockset-key', code); await waitOv('lockset:confirm'); await padType('lockset-key', code); }
     await waitOv('lockset:hint'); if (hint) await page.fill('#setHint', hint); await page.click('#lockSave'); await waitOv('lockset:saved');
