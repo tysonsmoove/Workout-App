@@ -6705,7 +6705,7 @@ function wmLiftHTML() {
     '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
     (!ex.bw && !sg.last && (key !== p.base || p.split) && s.done === 0 ? '<p class="banner" id="wmPickW">Pick a starting weight: set it below before your first set.</p>' : '') + '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) : 'First time. ' + esc(sg.why)) + '</p>' +
     '<p class="tiny muted" id="wmEquip">' + esc(ex.equip) + (ex.per ? ' · weight is one dumbbell' : '') + '</p>' +
-    '<p class="tiny wm-why" id="wmWhy">' + esc((p.addon && wmM().addonWhy ? [wmM().addonWhy] : []).concat(coachRx(wm.pid, key, wm.date, { base: p.base }).why).slice(0, 2).join(' ')) + '</p>' +
+    '<p class="tiny wm-why" id="wmWhy">' + esc((p.addon && wmM().addonWhy ? [wmM().addonWhy] : []).concat(coachRx(wm.pid, key, wm.date, { base: p.base }).why).filter(w => sg.last || w !== sg.why).slice(0, 2).join(' ')) + '</p>' +
     '<div class="row wm-tools"><button type="button" class="wm-btn sm" id="wmTaken" data-a="wm-taken" data-k="' + key + '">Taken</button><button type="button" class="wm-btn sm" id="wmNotFeel" data-a="wm-notfeel" aria-expanded="' + !!wm.nfOpen + '">Not feeling this</button><button type="button" class="wm-btn sm" id="wmAsk" data-a="chat-open" data-who="me">Ask the coach</button><button type="button" class="wm-btn sm" data-a="wm-swap"' + (opts.length ? '' : ' disabled') + ' aria-expanded="' + !!wm.swap + '">Swap</button><button type="button" class="wm-btn sm" id="wmNotGym" data-a="wm-notgym"' + (stand ? '' : ' disabled') + '>Not at my gym</button></div>';
   if (wm.takenOpen) h += takenHTML(p) + (wm.parkSkip === key ? '<button type="button" class="wm-btn sm" data-a="wm-parkskip" data-k="' + key + '">Skip it today</button>' : '');
   if (wm.nfOpen) h += notFeelingHTML(p);
@@ -11367,7 +11367,7 @@ function logCardHTML(who, m, c, ci) {
       (c.applied ? '' : '<span class="lcbtns">' + (logFieldsHTML(l, '') ? '<button type="button" class="small" data-a="log-ed" ' + la + ' aria-expanded="' + !!editing + '">' + (editing ? 'Done' : 'Edit') + '</button>' : '') + '<button type="button" class="small" data-a="log-rm" ' + la + ' aria-label="Remove this line">Remove</button></span>') +
       (editing ? '<div class="lcedit formgrid">' + logFieldsHTML(l, la) + '</div>' : '') + '</li>';
   };
-  let h = '<div class="ccard logcard' + (c.applied ? ' done' : '') + '" data-kind="log" data-key="' + esc(key) + '"><div class="lchead"><b>' + (c.applied ? 'Logged' : 'Log for you') + '</b>' + (c.applied ? '<span class="chip good">Logged</span>' : '') + '</div>' +
+  let h = '<div class="ccard logcard' + (c.applied ? ' done' : '') + '" data-kind="log" data-key="' + esc(key) + '"><div class="lchead"><b>' + 'Log for you' + '</b>' + (c.applied ? '<span class="chip good">Logged</span>' : '') + '</div>' +
     '<ul class="lclist">' + lines.map((l, li) => (l.t === 'del' ? '' : row(l, li))).join('') + '</ul>' +
     (dels.length ? '<p class="tiny lcdelhead">' + (c.applied ? 'Deleted' : 'Delete') + '</p><ul class="lclist">' + lines.map((l, li) => (l.t === 'del' ? row(l, li) : '')).join('') + '</ul>' : '') +
     '<p class="tiny muted num lctotal">' + esc(logTotalText(lines.filter(l => l.t !== 'del'))) + '</p>';

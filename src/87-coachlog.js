@@ -280,7 +280,7 @@ function logCardHTML(who, m, c, ci) {
       (c.applied ? '' : '<span class="lcbtns">' + (logFieldsHTML(l, '') ? '<button type="button" class="small" data-a="log-ed" ' + la + ' aria-expanded="' + !!editing + '">' + (editing ? 'Done' : 'Edit') + '</button>' : '') + '<button type="button" class="small" data-a="log-rm" ' + la + ' aria-label="Remove this line">Remove</button></span>') +
       (editing ? '<div class="lcedit formgrid">' + logFieldsHTML(l, la) + '</div>' : '') + '</li>';
   };
-  let h = '<div class="ccard logcard' + (c.applied ? ' done' : '') + '" data-kind="log" data-key="' + esc(key) + '"><div class="lchead"><b>' + (c.applied ? 'Logged' : 'Log for you') + '</b>' + (c.applied ? '<span class="chip good">Logged</span>' : '') + '</div>' +
+  let h = '<div class="ccard logcard' + (c.applied ? ' done' : '') + '" data-kind="log" data-key="' + esc(key) + '"><div class="lchead"><b>' + 'Log for you' + '</b>' + (c.applied ? '<span class="chip good">Logged</span>' : '') + '</div>' +
     '<ul class="lclist">' + lines.map((l, li) => (l.t === 'del' ? '' : row(l, li))).join('') + '</ul>' +
     (dels.length ? '<p class="tiny lcdelhead">' + (c.applied ? 'Deleted' : 'Delete') + '</p><ul class="lclist">' + lines.map((l, li) => (l.t === 'del' ? row(l, li) : '')).join('') + '</ul>' : '') +
     '<p class="tiny muted num lctotal">' + esc(logTotalText(lines.filter(l => l.t !== 'del'))) + '</p>';
