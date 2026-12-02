@@ -138,6 +138,14 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
       check('K ' + model + ': the composer sits right on top of the keyboard', g1.comp && Math.abs(g1.comp.bottom - (edge - 6)) <= 8, 'composer bottom ' + (g1.comp && g1.comp.bottom) + ', keyboard edge ' + edge);
       check('K ' + model + ': the newest message is in view just above the composer', g1.last && g1.last.bottom <= g1.comp.top && g1.last.bottom > g1.comp.top - 160 && g1.last.top >= 0 && g1.atEnd, JSON.stringify({ last: g1.last, comp: g1.comp }));
       if (model === 'viewport') check('K viewport: the bar\'s own lift was left alone while typing (no math with a field focused)', g1.lift === g0.lift && g1.liftVar === g0.liftVar, JSON.stringify({ before: [g0.lift, g0.liftVar], during: [g1.lift, g1.liftVar] }));
+      { // a tap on a button just above the text box, while typing: the bar and composer come back only once the finger lifts,
+        // so the tap lands on the button (it used to land on the composer, which had moved up under the finger)
+        const before = await page.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.id = 'kTap'; b.textContent = 'Tap'; b.onclick = () => { window.__kTap = (window.__kTap || 0) + 1; }; document.getElementById('coachChat').appendChild(b); scrollTo(0, 1e6); const r = b.getBoundingClientRect(), c = document.querySelector('.composer').getBoundingClientRect(); return { b: Math.round(r.bottom), c: Math.round(c.top) }; });
+        await page.click('#kTap'); await page.waitForTimeout(80);
+        check('K ' + model + ': a button tapped while typing gets the tap', await page.evaluate(() => window.__kTap === 1), JSON.stringify(before));
+        await page.evaluate(() => document.getElementById('kTap').remove());
+        await page.focus('#chatText'); await page.waitForTimeout(60);
+      }
       await page.evaluate(() => document.activeElement.blur()); await keyboard(false); await page.clock.fastForward(2100); await page.waitForTimeout(80);
       const g2 = await geo();
       check('K ' + model + ': after the keyboard closes the tab bar is back in place', !g2.kbd && g2.tabs.shown && g2.tabsDisplay !== 'none' && g2.tabs.bottom === g0.tabs.bottom && g2.tabs.bottom === H - 12, JSON.stringify({ g0: g0.tabs, g2: g2.tabs }));

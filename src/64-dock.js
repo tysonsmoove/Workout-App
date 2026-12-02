@@ -14,16 +14,17 @@ function dockOffset(m) {
   const bottom = seen.length ? Math.min.apply(null, seen) : h;
   return Math.max(0, Math.round(h - Math.min(bottom, h)));
 }
-const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, t: [] };
+const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, pend: false, t: [] };
 // Version 27: a text field with focus means the keyboard is up, whatever the viewport says. In the Claude app the whole
 // frame shrinks for the keyboard (the visual viewport never looks shorter than the frame), so measuring alone missed it
 // and the bar sat between the text box and the keyboard. Now focus alone hides the bar, and the bar's own lift (--lift)
 // is left as it was while typing: only what must ride on the keyboard's edge (the composer, a sheet, live mode, a
 // toast) follows it, through --klift. Pickers (date, time, a select) bring no keyboard and leave the bar alone.
 const KBD_TYPES = ['', 'text', 'search', 'email', 'url', 'tel', 'password', 'number'];
-const dockField = () => { const a = document.activeElement; return !!(a && a.matches && (a.matches('textarea, [contenteditable=""], [contenteditable="true"]') || (a.tagName === 'INPUT' && KBD_TYPES.includes(String(a.getAttribute('type') || '').toLowerCase())))); };
+const isField = el => !!(el && el.matches && (el.matches('textarea, [contenteditable=""], [contenteditable="true"]') || (el.tagName === 'INPUT' && KBD_TYPES.includes(String(el.getAttribute('type') || '').toLowerCase()))));
+const dockField = () => isField(document.activeElement);
 function dockNow() {
-  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = dockField();
+  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = dockField() || (dock.down && root.classList.contains('kbd')); // held while a finger is down
   root.classList.toggle('kbd', typing);
   if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
   if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
@@ -62,8 +63,14 @@ function dockStart() {
   ['scroll', 'resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, dockLook, { passive: true }));
   if (window.visualViewport) ['resize', 'scroll'].forEach(ev => window.visualViewport.addEventListener(ev, dockLook, { passive: true }));
   document.addEventListener('focusin', () => { dockLook(); dockChatKeep(); });
-  // focus moving from one field to the next passes through nothing: look once it has landed, so the bar does not flash
-  document.addEventListener('focusout', () => setTimeout(() => { dockLook(); dockSettle(); }, 0));
+  // Focus moving straight from one text field to the next leaves the keyboard up: the bar stays hidden (no flash), and
+  // focusin on the new field looks again. A tap on a button while typing blurs the field on the way down: the layout
+  // waits for the finger to lift (and the tap to land), so the button is still under it when the click is decided.
+  const blurDone = () => { dockLook(); dockSettle(); };
+  document.addEventListener('pointerdown', () => { dock.down = true; }, true);
+  const up = () => { if (!dock.down) return; dock.down = false; if (dock.pend) { dock.pend = false; setTimeout(blurDone, 0); } }; // after the click lands
+  document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+  document.addEventListener('focusout', e => { if (isField(e.relatedTarget)) return; if (dock.down && isField(e.target)) dock.pend = true; else blurDone(); });
   window.addEventListener('resize', dockChatKeep, { passive: true });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', dockChatKeep, { passive: true });
   // a sheet opening or closing: the two overlay roots and live mode change their hidden attribute
