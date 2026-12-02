@@ -278,7 +278,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('Q the Coach card opens a chat with five quick starts', same(chips, ['What should I do today?', 'A machine is taken', 'I\'m sore', 'Make tomorrow easier', 'How am I doing this month?']), JSON.stringify(chips));
     await page.click('#chatChips button'); await page.waitForSelector('#chatOff');
     const den = await page.evaluate(() => ({ asked: (window.__chatAsked || []).length, box: !!document.getElementById('chatText'), coach: Object.values(window.MorningLaps.state.data.tyson.chat).filter(m => m.role === 'coach').length }));
-    check('Q consent declined: the chat hides behind a short note and nothing is asked again', den.asked === 1 && !den.box && den.coach === 0 && /can't answer here/.test(await txt(page, '#chatOff')), JSON.stringify(den));
+    check('Q consent declined: the chat hides behind a short note and nothing is asked again', den.asked === 1 && !den.box && den.coach === 0 && /The coach can't answer right now/.test(await txt(page, '#chatOff')), JSON.stringify(den));
     // rate limited: "Try again in a minute", once
     await open({ me: 'tyson', time: NOON, init: 'window.__sampleMode="rate";' + local(chatSeed()) + STUBQ });
     await openChat('me'); await page.fill('#chatText', 'Is 140 right for chest press?'); await page.click('#chatSend'); await page.waitForSelector('#chatBusyNote'); await page.waitForTimeout(1500);
