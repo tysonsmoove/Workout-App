@@ -469,7 +469,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     d3.kv['profiles/tyson/plans/' + MON2] = { v: 1, date: MON2, plan: 'lift', at: SUN + 'T23:00:00Z' }; d3.kv['profiles/tyson/sleep/' + MON2] = d2.kv['profiles/tyson/sleep/' + MON2];
     await open({ me: 'jacquie', time: MON_7AM, init: local(d3) });
     const js = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent]));
-    await switchTo(page, 'tyson'); const ts = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent, c.querySelector('.chip').textContent]));
+    await switchTo(page, 'tyson'); if (await page.$('#ciFold')) await page.click('#ciFold'); /* version 32: with a plan showing, the check-in is one row until tapped */ const ts = await page.$$eval('#checkin .cic.sug', a => a.map(c => [c.dataset.v, c.querySelector('[data-ci-why]').textContent, c.querySelector('.chip').textContent]));
     check('Z pick-your-own steps down to easy and short; a lift planned last night also yields to a short night', js[0][0] !== 'good' && /^Slept 5 h 30 m/.test(js[0][1]) && ts[0][0] === 'short' && /^Slept 5 h 40 m/.test(ts[0][1]), JSON.stringify([js, ts]));
     await ctx.close();
     // goal, hint, the night line
