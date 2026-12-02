@@ -398,7 +398,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const ord = await page.evaluate(() => window.MorningLaps.coachOrder('tyson', [{ base: 'chestpress', key: 'chestpress' }, { base: 'legpress', key: 'legpress' }, { base: 'latpull', key: 'latpull' }], 18));
     check('C a machine taken twice around 6 pm is put first at that time', L.busy.some(b => b.key === 'legpress' && Math.abs(b.hour - 18) <= 1) && ord[0] === 'legpress', JSON.stringify([L.busy, ord]));
     // the page, and a correction that wins
-    await go(page, 'train'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow');
+    await go(page, 'coach'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow');
     const pg = await page.evaluate(() => ['ckEq', 'ckTrend', 'ckMus', 'ckWeak', 'ckBusy', 'ckNext'].map(id => !!document.getElementById(id)).concat([document.querySelectorAll('#ckNext .cknext').length, document.querySelectorAll('#ckNext li .tiny').length]));
     check('C "What the coach knows": equipment, main-lift trends, weekly sets per muscle, weak spots, busy machines, next two workouts with Why lines', same(pg.slice(0, 7), [true, true, true, true, true, true, 2]) && pg[7] >= 4, JSON.stringify(pg));
     await page.evaluate(() => { window.__w = []; }); await watchWrites(page); await page.click('[data-a="ck-eq"][data-m="press"][data-v="dumbbell"]'); await page.waitForFunction(() => ((window.MorningLaps.state.data.tyson.profile.coachFix || {}).eq || {}).press === 'dumbbell');
@@ -440,8 +440,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       for (const who of ['tyson', 'jacquie']) {
         if (who === 'jacquie') await switchTo(page, 'jacquie');
         await go(page, 'me'); await look(who + ' Me, workout card', '#workoutCard');
-        await go(page, 'train'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow'); await look(who + ' what the coach knows', '#coachKnow'); await closeSheet();
-        await go(page, 'train'); await look(who + ' coach card', '#coach');
+        await go(page, 'coach'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow'); await look(who + ' what the coach knows', '#coachKnow'); await closeSheet();
+        await go(page, 'coach'); await look(who + ' coach card', '#coach');
       }
       await switchTo(page, 'tyson'); await watchWrites(page);
       await liveLift(); await toLift(); await look('live exercise', '#wm');

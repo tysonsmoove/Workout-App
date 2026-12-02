@@ -1,7 +1,7 @@
 // Lifting-program flows: drafts, classification, blank sets, progression, history, dates, layouts, sync.
 // Run: node tests/test.js  (see tests/helpers.js for the local server it expects)
 const path = require('path');
-const { chromium, check, T, newPage, val, txt, has, fill, toastText, fakeDb, finish, savedWait, liftSheet, pickDay } = require('./helpers');
+const { hiOpen, chromium, check, T, newPage, val, txt, has, fill, toastText, fakeDb, finish, savedWait, liftSheet, pickDay } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const SHOTS = process.env.ML_SHOTS ? process.env.ML_SHOTS + '/' : null;
 const shot = (page, name) => SHOTS ? page.screenshot({ path: SHOTS + name }) : Promise.resolve();
@@ -142,7 +142,7 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   check('T7 reopen shows exact values', await val(page, '#r-chestpress-0') === '12' && await val(page, '#r-chestpress-1') === '' && await val(page, '#r-pushdown-1') === '0');
   check('T7 status Saved entry, no draft', (await txt(page, '#statusLine')).includes('Saved') && !(await txt(page, '#statusLine')).includes('Draft'));
   await page.click('a[href="#history"]'); await page.waitForSelector('details.hi[data-hdate="2026-11-02"]');
-  await page.click('details.hi[data-hdate="2026-11-02"] summary');
+  await hiOpen(page, 'details.hi[data-hdate="2026-11-02"] summary');
   const h7 = await txt(page, 'details.hi[data-hdate="2026-11-02"]');
   check('T7 history shows 12 / – / –', h7.includes('70 lb × 12 / – / –'), h7);
   check('T7 history shows 15 / 0 / –', h7.includes('40 lb × 15 / 0 / –'));
@@ -213,7 +213,7 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   check('T10 last time shows Nov 3', (await txt(page, '[data-last="chestpress"]')).includes('Tue Nov 3'));
   await page.click('a[href="#history"]'); await page.waitForSelector('details.hi[data-hdate="2026-10-30"]');
   check('T10 history sorted newest first', await page.$$eval('details.hi', ds => ds.map(d => d.dataset.hdate).join(',')) === '2026-11-03,2026-11-02,2026-10-30');
-  await page.click('details.hi[data-hdate="2026-10-30"] summary');
+  await hiOpen(page, 'details.hi[data-hdate="2026-10-30"] summary');
   await page.click('details.hi[data-hdate="2026-10-30"] [data-remove]');
   check('T10 remove names the entry', (await txt(page, 'details.hi[data-hdate="2026-10-30"] [data-remove]')).includes('Tap again to remove Fri Oct 30'));
   await page.click('details.hi[data-hdate="2026-10-30"] [data-remove]'); await page.waitForSelector('details.hi[data-hdate="2026-10-30"]', { state: 'detached' });
@@ -224,7 +224,7 @@ async function details(page, key) { await menu(page, key, 'details'); await page
 
   // Test 11: default swap must not rewrite saved records
   await page.click('a[href="#program"]'); await page.click('button[data-gswap="chestpress"]'); await page.waitForSelector('button[data-gswap="chestpress"]:has-text("Undo")');
-  await page.click('a[href="#history"]'); await page.waitForSelector('details.hi[data-hdate="2026-11-03"]'); await page.click('details.hi[data-hdate="2026-11-03"] summary');
+  await page.click('a[href="#history"]'); await page.waitForSelector('details.hi[data-hdate="2026-11-03"]'); await hiOpen(page, 'details.hi[data-hdate="2026-11-03"] summary');
   check('T11 saved record keeps Chest press machine', (await txt(page, 'details.hi[data-hdate="2026-11-03"]')).includes('Chest press machine') && (await txt(page, 'details.hi[data-hdate="2026-11-03"]')).includes('70 lb × 12 / 12 / 12'));
   await page.click('#tabs a[data-tab="train"]'); await page.click('.datebar [data-date="2026-11-03"]'); await page.waitForSelector('#w-chestpress');
   check('T11 editing saved entry shows its own exercises, not the new default swap', await has(page, '#w-chestpress') && !(await has(page, '#w-dbbench')));
@@ -263,15 +263,15 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   check('B 5 planned exercises in phase 2 Push', (await page.$$('.ex[data-ex]')).length === 5);
   check('B legacy Nov 1 partial does not advance; Push is next after Legs Oct 30', await page.$eval('#kindSeg button.on', b => b.dataset.kind) === 'push');
   await page.click('a[href="#history"]'); await page.waitForSelector('details.hi[data-hdate="2026-11-01"]');
-  await page.click('details.hi[data-hdate="2026-11-01"] summary');
+  await hiOpen(page, 'details.hi[data-hdate="2026-11-01"] summary');
   const b1 = await txt(page, 'details.hi[data-hdate="2026-11-01"]');
   check('B legacy zeros read as not logged', b1.includes('70 lb × 12 / – / –') && b1.includes('blank sets were stored as 0'), b1);
   check('B legacy single lift = partial, no lift credit', b1.includes('partial · no lift credit'));
-  await page.click('details.hi[data-hdate="2026-10-31"] summary');
+  await hiOpen(page, 'details.hi[data-hdate="2026-10-31"] summary');
   const b2 = await txt(page, 'details.hi[data-hdate="2026-10-31"]');
   check('B legacy Pull-with-no-sets surfaced as ambiguous treadmill', b2.includes('Treadmill') && b2.includes('no lifting sets'), b2);
   check('B history shows Phase 1 on old record', (await txt(page, 'details.hi[data-hdate="2026-10-26"] summary')).includes('Phase 1'));
-  await page.click('details.hi[data-hdate="2026-10-26"] summary'); await page.click('details.hi[data-hdate="2026-10-26"] [data-edit]'); await page.waitForSelector('#w-chestpress');
+  await hiOpen(page, 'details.hi[data-hdate="2026-10-26"] summary'); await page.click('details.hi[data-hdate="2026-10-26"] [data-edit]'); await page.waitForSelector('#w-chestpress');
   check('B editing phase-1 record shows its 3 exercises, not phase-2 list', (await page.$$('.ex[data-ex]')).length === 3);
   check('B editing phase-1 record shows Phase 1', (await txt(page, '.sess .status')).includes('Phase 1'));
   check('B exact recorded values load', await val(page, '#w-chestpress') === '70' && await val(page, '#r-pushdown-2') === '15');

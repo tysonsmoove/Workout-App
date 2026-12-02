@@ -117,10 +117,23 @@ function chatTools(who, cards) {
 }
 /* --- sending --- */
 const chatBusy = {}; // who -> true while a reply is on its way
+// Version 26: the chat lives on the Coach tab, and in a sheet over live mode. Whichever is showing is "the chat view".
+const chatSheetOpen = () => !!(state.ov && state.ov.type === 'chat');
+function chatCtx() {
+  if (chatSheetOpen()) { const o = state.ov; return { who: o.who, sheet: true, text: () => o.text || '', clear: () => { o.text = ''; } }; }
+  if (state.tab === 'coach') return { who: coachWho(), sheet: false, text: () => (state.forms.chat || {}).text || '', clear: () => { if (state.forms.chat) state.forms.chat.text = ''; const t = $('#chatText'); if (t) { t.value = ''; chatGrow(t); } } };
+  return null;
+}
+const chatShowing = who => { const c = chatCtx(); return !!(c && c.who === who); };
+// redraw whichever chat view is showing; the tab's thread is patched in place, so the keyboard stays up while a reply lands
+function chatRedraw() {
+  if (chatSheetOpen()) { renderOv(); return; }
+  if (state.tab === 'coach' && $('#coachChat') && !wmFull()) coachChatPatch();
+}
 async function chatAsk(who) {
   if (chatBusy[who]) return;
-  if (!caps.sample) { state.chatNote = 'off'; renderOv(); return; }
-  chatBusy[who] = true; state.chatNote = ''; state.chatDraft = ''; renderOv();
+  if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
+  chatBusy[who] = true; state.chatNote = ''; state.chatDraft = ''; chatRedraw();
   const cards = [], msgs = chatMsgs(who); let text = '';
   try {
     const r = await caps.sample(chatPrompt(who, msgs), { tools: chatTools(who, cards), cache: false, onText: p => { state.chatLive = { who, text: String(p.text || '').replace(/\n?MEMORY:[\s\S]*$/, '') }; const el = $('#chatLive'); if (el) el.textContent = state.chatLive.text; } });
@@ -129,25 +142,28 @@ async function chatAsk(who) {
     chatBusy[who] = false; state.chatLive = null; const code = e && e.code;
     if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
     else state.chatNote = code === 'rate_limited' ? 'busy' : 'failed';
-    renderOv(); return; // never retried here: the person taps again
+    chatRedraw(); return; // never retried here: the person taps again
   }
   chatBusy[who] = false; state.chatLive = null;
   const m = /\n?MEMORY:\s*([\s\S]*)$/.exec(text), memory = m ? m[1].trim().slice(0, 600) : '', reply = (m ? text.slice(0, m.index) : text).trim().slice(0, 3000) || (cards.length ? 'Here is what I suggest.' : '…');
   const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: false }));
-  await write(chatPath(who, id), doc); renderOv(); chatScroll();
+  await write(chatPath(who, id), doc);
+  if (!chatShowing(who)) { state.coachDot = true; tabbarChrome(); } // a reply to something asked, while looking elsewhere
+  chatRedraw(); chatScroll();
 }
 ACT['chat-send'] = async el => {
-  const o = state.ov; if (!o || o.type !== 'chat') return; const who = o.who, text = String(el.dataset.text || o.text || '').trim().slice(0, 1000);
+  const c = chatCtx(); if (!c) return; const who = c.who, text = String(el.dataset.text || c.text() || '').trim().slice(0, 1000);
   if (!text) { toast('Type a message first.'); return; } if (chatBusy[who]) return;
-  if (!caps.sample) { state.chatNote = 'off'; renderOv(); return; }
+  if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
   const doc = { v: 1, role: 'me', text, at: new Date().toISOString() }; if (who === 'team') doc.by = me();
-  o.text = ''; if (!(await write(chatPath(who, uid()), doc))) return;
-  renderOv(); chatScroll(); await chatAsk(who);
+  if (state.chatQuote && state.chatQuote.who === who) { doc.quote = state.chatQuote.text.slice(0, 300); state.chatQuote = null; }
+  c.clear(); if (!(await write(chatPath(who, uid()), doc))) return;
+  chatRedraw(); chatScroll(); await chatAsk(who);
 };
-ACT['chat-again'] = () => { const o = state.ov; if (o && o.type === 'chat') chatAsk(o.who); };
+ACT['chat-again'] = () => { const c = chatCtx(); if (c) chatAsk(c.who); };
 /* --- Apply: the only thing in the chat that changes a plan, a swap or a workout --- */
 ACT['chat-apply'] = async el => {
-  const o = state.ov, who = o && o.who, mid = el.dataset.m, ci = Number(el.dataset.c), path = chatPath(who, mid), cur = getDoc(path), c = cur && cur.cards && cur.cards[ci]; if (!c || c.applied) return;
+  const cx = chatCtx(), who = cx && cx.who, mid = el.dataset.m, ci = Number(el.dataset.c), path = chatPath(who, mid), cur = getDoc(path), c = cur && cur.cards && cur.cards[ci]; if (!c || c.applied) return;
   if (who !== 'team' && c.pid !== me()) return;
   let ok = true;
   if (c.kind === 'plan') ok = await savePlan(c.pid, c.date, { plan: c.plan, when: c.when || null, by: 'coach' });
@@ -160,29 +176,28 @@ ACT['chat-apply'] = async el => {
   if (ok === false) return;
   const cards = cur.cards.map((x, i) => (i === ci ? Object.assign({}, x, { applied: true, appliedAt: new Date().toISOString(), appliedBy: me() }) : x));
   if (!(await write(path, Object.assign({}, cur, { cards })))) return;
-  render(); renderOv(); toast('Applied: ' + c.title.slice(0, 80) + '.', 3200);
+  render(); chatRedraw(); toast('Applied: ' + c.title.slice(0, 80) + '.', 3200);
 };
 /* --- the chat sheet --- */
-function chatScroll() { const l = $('#chatList'); if (l) l.scrollTop = l.scrollHeight; }
-const msgHTML = (who, m) => {
-  const name = m.role === 'coach' ? 'Coach' : who === 'team' ? (P(m.by) ? P(m.by).name : '') : '';
-  return '<div class="cmsg ' + (m.role === 'coach' ? 'coach' : 'mine') + '" data-id="' + esc(m.id) + '">' + (name ? '<span class="cwho tiny">' + esc(name) + '</span>' : '') + '<p>' + esc(m.text).replace(/\n/g, '<br>') + '</p>' +
-    (m.cards || []).map((c, i) => '<div class="ccard' + (c.applied ? ' done' : '') + '" data-kind="' + esc(c.kind) + '"><span>' + esc(c.title) + '</span>' + (c.applied ? '<span class="chip good">Applied</span>' : '<button type="button" class="small" data-a="chat-apply" data-m="' + esc(m.id) + '" data-c="' + i + '">Apply</button>') + '</div>').join('') + '</div>';
-};
-OV.chat = {
+function chatScroll() {
+  if (chatSheetOpen()) { const l = $('#ov #chatList'); if (l) l.scrollTop = l.scrollHeight; return; }
+  if (state.tab === 'coach' && $('#coachChat')) window.scrollTo(0, document.documentElement.scrollHeight);
+}
+OV.chat = { // the chat as a sheet: opened over live mode, so the workout stays where it is
   html: o => {
-    const who = o.who, msgs = chatMsgs(who), busy = !!chatBusy[who], off = !caps.sample || state.chatNote === 'off';
+    const who = o.who, busy = !!chatBusy[who];
     let h = '<div class="ov tall chatsheet" role="dialog" aria-modal="true" aria-label="' + (who === 'team' ? 'Team chat' : 'Coach chat') + '" id="chatSheet">' + ovHead(who === 'team' ? 'Team chat' : 'Coach', who === 'team' ? 'You both read this one' : 'Just you and the coach');
-    h += '<div class="chatlist" id="chatList" aria-live="polite">' + (msgs.length ? msgs.map(m => msgHTML(who, m)).join('') : '<p class="muted tiny" id="chatEmpty">' + (who === 'team' ? 'Plan things together here: a partner day at the Healthplex, a walk, an easy week.' : 'Ask anything about your training. The coach knows your log, plans and scores.') + '</p>') +
-      (busy ? '<div class="cmsg coach typing" id="chatTyping"><p id="chatLive">' + esc(state.chatLive && state.chatLive.who === who ? state.chatLive.text : '') + '</p><span class="tiny muted">Coach is typing…</span></div>' : '') + '</div>';
-    if (off) return h + '<p class="banner" id="chatOff">The coach can\'t answer here: Claude isn\'t available to this page, or permission was declined. Everything else works as usual.</p><div class="row"><button type="button" class="small" data-a="ov-close">Close</button></div></div>';
-    if (state.chatNote === 'busy') h += '<p class="banner" id="chatBusyNote">Try again in a minute.<button type="button" class="quiet" data-a="chat-again">Ask again</button></p>';
-    else if (state.chatNote === 'failed') h += '<p class="banner" id="chatFail">The coach couldn\'t answer that time.<button type="button" class="quiet" data-a="chat-again">Ask again</button></p>';
-    h += '<div class="chips" id="chatChips">' + CHAT_CHIPS[who === 'team' ? 'team' : 'me'].map(t => '<button type="button" data-a="chat-send" data-text="' + esc(t) + '"' + (busy ? ' disabled' : '') + '>' + esc(t) + '</button>').join('') + '</div>' +
-      '<div class="chatin"><textarea id="chatText" class="plaintext" data-ovf="text" rows="2" maxlength="1000" placeholder="Message the coach" aria-label="Message">' + esc(o.text || '') + '</textarea><button type="button" class="primary" id="chatSend" data-a="chat-send"' + (busy ? ' disabled' : '') + '>Send</button></div>' +
-      '<p class="tiny muted">' + (who === 'team' ? 'Shared stats only: no sleep, weight or food.' : 'Your chat is yours: it isn\'t shown to ' + esc(P(otherPid(me())).name) + '.') + ' Suggestions change nothing until you tap Apply.</p></div>';
-    return h;
+    if (chatOff()) return h + chatOffHTML() + '<div class="row"><button type="button" class="small tint" data-a="ov-close">Close</button></div></div>';
+    h += '<div class="chatlist" id="chatList" data-scroll aria-live="polite">' + chatListInner(who) + '</div>';
+    return h + chatChipsHTML(who) + '<div class="chatin"><textarea id="chatText" class="plaintext" data-ovf="text" rows="1" maxlength="1000" placeholder="Message the coach" aria-label="Message">' + esc(o.text || '') + '</textarea>' +
+      '<button type="button" class="sendbtn" id="chatSend" data-a="chat-send" data-keepfocus aria-label="Send"' + (busy ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>' +
+      '<p class="tiny muted">' + chatPrivacyLine(who) + '</p></div>';
   },
   after: () => chatScroll()
 };
-ACT['chat-open'] = el => { const who = el.dataset.who === 'team' ? 'team' : me(); state.chatNote = ''; if (wm && !wm.mini) ACT['wm-mini'](); openOv({ type: 'chat', who, text: '' }); };
+// From live mode the chat opens as a sheet over the workout. Anywhere else it is the Coach tab.
+ACT['chat-open'] = el => {
+  const who = el.dataset.who === 'team' ? 'team' : me(); state.chatNote = state.chatNote === 'off' ? 'off' : '';
+  if (wmFull()) { openOv({ type: 'chat', who, text: '' }); return; }
+  state.coachSeg = who === 'team' ? 'team' : 'me'; if (state.ov) closeOv(); location.hash = 'coach';
+};

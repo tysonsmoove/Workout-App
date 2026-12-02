@@ -208,10 +208,10 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await go(page, 'me'); await watchWrites(page);
     const card = await page.evaluate(() => Array.from(document.querySelectorAll('#tabPosCard button')).map(b => b.textContent + (b.classList.contains('on') ? '*' : '')));
     await page.click('[data-a="tabpos"][data-v="top"]'); await page.waitForFunction(() => document.documentElement.classList.contains('tabtop')); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(150);
-    const tp = await page.evaluate(() => { const n = document.getElementById('tabs'), r = n.getBoundingClientRect(), h = document.querySelector('header.top').getBoundingClientRect(), m = document.getElementById('main').getBoundingClientRect(), cs = getComputedStyle(n);
+    const tp = await page.evaluate(() => { const n = document.getElementById('tabs'), r = n.getBoundingClientRect(), h = document.getElementById('navbar').getBoundingClientRect(), /* version 26: the slim top bar */ m = document.getElementById('main').getBoundingClientRect(), cs = getComputedStyle(n);
       return { pos: cs.position, underHeader: r.top >= h.bottom - 1, aboveMain: r.bottom <= m.top + 1, glass: /blur/.test(cs.backdropFilter || cs.webkitBackdropFilter || ''), h: r.height, ls: localStorage.getItem('ml.tabpos'), prev: n.previousElementSibling.tagName, tabs: n.querySelectorAll('a').length, pad: parseFloat(getComputedStyle(document.querySelector('.wrap')).paddingBottom) }; });
     check('K Me has "Tab bar position: Bottom (default) / Top"', same(card, ['Bottom (default)*', 'Top']), JSON.stringify(card));
-    check('K Top puts the same glass capsule under the header, in the flow of the page, covering nothing', tp.pos === 'sticky' && tp.underHeader && tp.aboveMain && tp.glass && tp.h === 64 && tp.prev === 'HEADER' && tp.tabs === 4 && tp.pad < 40, JSON.stringify(tp));
+    check('K Top puts the same glass capsule under the header, in the flow of the page, covering nothing', tp.pos === 'sticky' && tp.underHeader && tp.aboveMain && tp.glass && tp.h === 64 && tp.prev === 'HEADER' && tp.tabs === 5 /* version 26: Coach is a tab */ && tp.pad < 40, JSON.stringify(tp));
     check('K the choice is kept on this phone only: nothing was saved to the log', tp.ls === '"top"' && (await writes(page)).length === 0, JSON.stringify(await writes(page)));
     await page.click('#tabs a[data-tab="fuel"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'fuel'); await page.reload(); await page.waitForSelector('#main .card');
     const kept = await page.evaluate(() => { const n = document.getElementById('tabs'), r = n.getBoundingClientRect(), first = document.querySelector('#main > *').getBoundingClientRect(); return [document.documentElement.classList.contains('tabtop'), r.bottom <= first.top + 1, n.querySelector('a.on').dataset.tab]; });
@@ -239,14 +239,14 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
         steps.load = await where();
         await fr.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p2.waitForTimeout(900); steps.bottom = await where();
         steps.clear = await fr.evaluate(() => document.getElementById('main').getBoundingClientRect().bottom <= document.getElementById('tabs').getBoundingClientRect().top);
-        await fr.evaluate(() => { scrollTo(0, 0); location.hash = 'fuel'; }); await fr.waitForSelector('#fuelDay'); await fr.evaluate(() => document.querySelector('[data-a="food-add"]').click()); await fr.waitForSelector('#foodQ'); await fr.focus('#foodQ'); await p2.waitForTimeout(200);
+        await fr.evaluate(() => { scrollTo(0, 0); location.hash = 'fuel'; }); await fr.waitForSelector('#fuelDay'); await fr.evaluate(() => document.querySelector('[data-a="food-add"]').click()); await fr.waitForSelector('#foodQ'); await fr.focus('#foodQ'); await p2.waitForTimeout(450); /* version 26: the sheet slides up in about a quarter second */
         steps.sheet = await fr.evaluate(v => { const s = document.querySelector('#ov .ov').getBoundingClientRect(); return s.bottom <= v + 1 && getComputedStyle(document.getElementById('tabs')).visibility === 'hidden'; }, vis);
         await fr.evaluate(() => document.activeElement.blur()); await p2.waitForTimeout(300); await fr.evaluate(() => { document.querySelector('#ov [data-a="ov-close"]').click(); }); await fr.waitForFunction(() => !window.MorningLaps.state.ov); await p2.waitForTimeout(2300);
         steps.after = await where();
         await fr.click('#tabs a[data-tab="compete"]'); await fr.waitForFunction(() => window.MorningLaps.state.tab === 'compete'); steps.tapped = true;
         await fr.evaluate(() => { location.hash = 'train'; }); await fr.waitForSelector('#addBtn'); await fr.evaluate(() => document.getElementById('addBtn').click()); await fr.waitForSelector('#addGrid'); await fr.evaluate(() => { document.querySelector('#ov [data-a="ov-close"]').click(); }); await fr.waitForFunction(() => !window.MorningLaps.state.ov); await p2.waitForTimeout(500);
         steps.afterSheet = await where();
-        const ok = ['load', 'bottom', 'after', 'afterSheet'].every(k => steps[k].ih === 844 && steps[k].lift === cut && steps[k].tabs.length === 4 && steps[k].tabs.every(Boolean) && steps[k].bar[1] === vis - 12 && steps[k].shown === 'visible');
+        const ok = ['load', 'bottom', 'after', 'afterSheet'].every(k => steps[k].ih === 844 && steps[k].lift === cut && steps[k].tabs.length === 5 && steps[k].tabs.every(Boolean) && steps[k].bar[1] === vis - 12 && steps[k].shown === 'visible');
         check(cut ? 'K in a cross-origin frame with its bottom 90 px cut off, every tab button is fully in view on load, at the bottom of the page, after the food search was focused and blurred, and after a sheet (' + who + ')'
           : 'K the same frame with nothing cut off: the bar is 12 px from the bottom throughout (' + who + ')', ok && steps.clear && steps.sheet && steps.tapped && errs.length === 0, JSON.stringify([steps, errs.slice(0, 2)]));
         if (cut && who === 'tyson') { await p2.setViewportSize({ width: 390, height: 844 }); await p2.evaluate(() => { document.getElementById('box').style.height = '844px'; }); await p2.waitForTimeout(600); const grown = await where();
@@ -284,10 +284,10 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('F2 Tomorrow follows the week plan: "Tue recovery" in the note shows Recovery, not the next lift', /^Tomorrow · Recovery/.test(t1[0]) && !/Full Body/.test(t1[0]) && t1[1] === 'from your coach note', JSON.stringify(t1));
     // 3: today's planned item is the first row
     const pr = await page.evaluate(() => { const r = document.getElementById('planRow'), body = document.querySelector('#today .daybody'); return { title: document.getElementById('planRowTitle').textContent, sub: document.getElementById('planRowSub').textContent, btns: Array.from(r.querySelectorAll('button')).map(b => b.textContent), first: body.firstElementChild === r }; });
-    check('F3 today\'s plan is the first row of the Today card: "Planned · Express lift" with Start, Log it and Not today', pr.title === 'Planned · Express lift' && /^Express Full Body A · about 25 min/.test(pr.sub) && same(pr.btns, ['Start', 'Log it', 'Not today']) && pr.first, JSON.stringify(pr));
+    check('F3 today\'s plan is the first row of the Today card: "Planned · Express lift" with Start, Log it and Not today', pr.title === 'Planned · Express lift' && /^Express Full Body A · about 25 min/.test(pr.sub) && same(pr.btns, ['Start', 'Log It', 'Not today']) && pr.first, JSON.stringify(pr));
     check('F3 showing it wrote nothing', (await writes(page)).length === 0);
     // 5: the name once
-    const nl = await page.$$eval('#noteLines li', a => a.map(l => l.textContent));
+    await go(page, 'coach'); const nl = await page.$$eval('#noteLines li', a => a.map(l => l.textContent)); await go(page, 'train'); // version 26: the note is on the Coach tab
     check('F5 the coach note uses the name at most once', nl.join(' ').split('Tyson').length - 1 === 1 && nl[1] === 'Get to bed by 10:30.' && nl[2] === 'Three lifts and two easy days.', JSON.stringify(nl));
     const unit = await page.evaluate(() => { const f = window.MorningLaps.noteOneName; return [f(['Good week, Tyson.', 'Tyson, sleep.', 'Rest, Tyson, then lift.'], 'Tyson'), f(['A week.', 'Sleep.', 'Lift.'], 'Tyson'), f(['Tyson: one', 'two', 'three'], 'Tyson')]; });
     check('F5 wherever the name sits in a line', same(unit, [['Good week, Tyson.', 'Sleep.', 'Rest, then lift.'], ['A week.', 'Sleep.', 'Lift.'], ['Tyson: one', 'Two', 'Three']]), JSON.stringify(unit));
@@ -312,14 +312,15 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await open({ me: 'jacquie', time: M10, init: local(d4) });
     const jr = await page.evaluate(() => [document.getElementById('planRowTitle').textContent, Array.from(document.querySelectorAll('#planRow button')).map(b => b.textContent)]);
     await page.click('#planLog'); await page.waitForFunction(() => !!(JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie/sessions/2026-11-30']));
-    check('F3 a planned rest day offers "Log rest day", and logging it removes the row', same(jr, ['Planned · Rest day', ['Log rest day', 'Not today']]) && (await kv(page, 'profiles/jacquie/sessions/' + MON0)).kind === 'rest' && !(await has(page, '#planRow')), JSON.stringify(jr));
+    check('F3 a planned rest day offers "Log Rest Day", and logging it removes the row', same(jr, ['Planned · Rest day', ['Log Rest Day', 'Not today']]) && (await kv(page, 'profiles/jacquie/sessions/' + MON0)).kind === 'rest' && !(await has(page, '#planRow')), JSON.stringify(jr));
     await ctx.close();
     // 4: no dead button
     const d5 = base(); d5.kv['profiles/tyson/notes/' + MON0] = note({ [MON0]: 'express', [TUE0]: 'recovery' }); [0, 1, 2, 3, 4, 5, 6].forEach(i => { const d = plus(MON0, i); d5.kv['profiles/tyson/plans/' + d] = { v: 1, date: d, plan: 'rest', at: '2026-11-29T23:00:00Z' }; });
     await open({ me: 'tyson', time: M10, init: local(d5) });
+    await go(page, 'coach'); // version 26: the note is on the Coach tab
     check('F4 with nothing open to fill there is no button, only "Every day has a plan or a log."', !(await has(page, '#noteUse')) && (await txt(page, '#noteFilled')) === 'Every day has a plan or a log.' && !/Nothing open to fill/.test(await txt(page, '#main')));
     await ctx.close();
-    await open({ me: 'tyson', time: M10, init: local(d1) });
+    await open({ me: 'tyson', time: M10, init: local(d1) }); await go(page, 'coach'); // version 26: the note is on the Coach tab
     check('F4 with open days the button is "Use this plan"', (await txt(page, '#noteUse')) === 'Use this plan' && !(await page.$eval('#noteUse', b => b.disabled)));
     // 7: the Fuel footer
     await go(page, 'fuel');
@@ -374,7 +375,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       all.w = all.w.concat(await writes(page));
       // the bar under the header, both profiles
       await go(page, 'me'); await page.click('[data-a="tabpos"][data-v="top"]'); await page.waitForFunction(() => document.documentElement.classList.contains('tabtop'));
-      for (const tab of ['train', 'fuel', 'compete', 'me']) { await page.evaluate(() => scrollTo(0, 0)); await page.click('#tabs a[data-tab="' + tab + '"]'); await page.waitForFunction(t => window.MorningLaps.state.tab === t, tab); await look('bar on top, ' + tab, '#main'); }
+      for (const tab of ['train', 'fuel', 'compete', 'me']) { await page.evaluate(() => scrollTo(0, 0)); await page.click('#tabs a[data-tab="' + tab + '"]'); await page.waitForFunction(t => window.MorningLaps.state.tab === t || (t === 'train' && ['program', 'history'].includes(window.MorningLaps.state.tab)), tab); await look('bar on top, ' + tab, '#main'); } // version 26: Train opens the Train page you were last on
       all.w = all.w.concat(await writes(page));
       await page.click('[data-a="tabpos"][data-v="bottom"]');
       // live mode

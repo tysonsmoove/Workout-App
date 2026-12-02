@@ -91,7 +91,7 @@ function liftLogHTML(date) {
 // Coach: the deload offer, a swap that is due for review and the goal nudge, one line each in one card under the
 // check-in. A tap opens a line. Each is a choice saved by its own button, never by drawing it.
 const coachRow = (attrs, line, body) => '<details class="plain coachrow" ' + attrs + '><summary><span class="eyebrow">Coach</span> ' + line + '</summary><div class="coachbody">' + body + '</div></details>';
-function coachHTML() {
+function coachOffersHTML() {
   const pid = me(), rows = [], t = todayIso();
   if (P(pid).plan === 'program') {
     const st = deloadState(), sb = state.settings.swapBack || {}, sw = state.settings.swaps || {};
@@ -105,8 +105,7 @@ function coachHTML() {
   if (n) rows.push(coachRow('id="nudgeCard" data-dk="coach-nudge-' + pid + '"', n.kind === 'lift' ? 'Three weeks with 3 lifts · raise your lift goal?' : 'Three full weeks in a row · raise your goal?',
     '<p>' + (n.kind === 'lift' ? '<b>Three weeks with 3 lifts.</b> Raise your lift goal to 3 lift days starting Monday?' : '<b>Three full weeks in a row.</b> Raise your goal to ' + n.to + ' days starting Monday?') + '</p><div class="row"><button type="button" class="small" data-a="nudge-yes">Raise it</button><button type="button" class="quiet" data-a="nudge-no">Not now</button></div>' +
     '<p class="tiny muted">This week stays at ' + n.from + '. A raised goal locks in next Monday, like any goal change.</p>'));
-  rows.push('<div class="ckopen"><button type="button" class="small" id="chatOpenBtn" data-a="chat-open" data-who="me">Message the coach</button><button type="button" class="small" id="teamOpenBtn" data-a="chat-open" data-who="team">Team chat</button><button type="button" class="quiet" id="coachKnowBtn" data-a="coach-know">What the coach knows ›</button></div>');
-  return '<section class="card coach" id="coach" aria-label="Coach">' + rows.join('') + '</section>';
+  return rows.length ? '<section class="card coach" id="coach" aria-label="Coach offers">' + rows.join('') + '</section>' : '';
 }
 // where a stalled slot can go for four weeks: another alternate that is free in every phase, else back to its planned exercise
 const stallSwapTarget = p => { const taken = defaultSwapTaken(p.base); return alts(p.base).concat(p.key !== p.base ? [p.base] : []).find(k => k !== p.key && (k === p.base || !taken[k])) || null; };
@@ -274,6 +273,8 @@ function renderMove() { return todayHTML(); }
 // when the points race is out of reach this week, the team week is the thing still worth chasing
 const teamPointer = c => c.team.locked === 2 ? 'The team week is locked in: you both filled your Move score.' : !c.team.can ? 'The team week is out of reach this week as well.' : 'The team week is still on: ' + (c.team.mine ? 'your Move score is full' : c.team.need + ' fills your Move score') + (c.team.theirs ? '.' : c.team.mine ? ', and it needs theirs too.' : '.');
 ACT['go-history'] = () => { location.hash = 'history'; };
+// a History day opens as its own page over the list; Back (or a swipe from the left edge) folds it again
+ACT['hist-back'] = el => { const d = el.closest('details.hi'); if (d) d.open = false; };
 const redrawPicker = () => { if (state.ov && state.ov.type === 'more') renderOv(); else render(); };
 const lapLine = laps => { const n = Math.round(Number(laps)); return n > 0 ? n + ' lap' + (n === 1 ? '' : 's') + ' = ' + milesText(n) : 'Each lap is 1/8 mile.'; };
 OV.act = {
@@ -469,7 +470,7 @@ function renderHistory() {
     if (n.phase && !fb) line.push('Phase ' + n.phase);
     if (CHECKIN_WORDS[r.rec.checkin]) line.push('Felt: ' + CHECKIN_WORDS[r.rec.checkin]);
     if (r.rec.deload && n.kind === 'strength') line.push('deload');
-    h += '<details class="hi" data-hdate="' + r.date + '"><summary><div class="hdate num">' + nice(r.date).replace(/^(\w+) /, '$1<br>') + '</div><div><b>' + esc(what) + '</b><div class="tiny muted">' + esc(line.join(' · ') || '—') + '</div></div>' + chip + '</summary><div class="hbody">' + sleepRowHTML(me(), r.date);
+    h += '<details class="hi" data-hdate="' + r.date + '"><summary><div class="hdate num">' + nice(r.date).replace(/^(\w+) /, '$1<br>') + '</div><div><b>' + esc(what) + '</b><div class="tiny muted">' + esc(line.join(' · ') || '—') + '</div></div>' + chip + '<span class="chev" aria-hidden="true"></span></summary><div class="hbody" data-scroll><div class="pushhead"><button type="button" class="backbtn" data-a="hist-back">History</button><h2>' + nice(r.date) + '</h2></div><div class="hsum"><b>' + esc(what) + '</b> ' + chip + '<div class="tiny muted">' + esc(line.join(' · ') || '—') + '</div></div>' + sleepRowHTML(me(), r.date);
     if (n.ambiguous) h += '<p class="tiny" style="color:var(--warn)">Saved as a lift day by the earlier version, but it has no lifting sets. Treated as ' + (n.kind === 'cardio' ? 'treadmill only' : 'no activity') + ' until you edit it.</p>';
     if (n.legacy && n.keys.length) h += '<p class="tiny muted">Saved by the earlier version: blank sets were stored as 0 and are shown as not logged.</p>';
     if (n.tm && n.tm.title) h += '<p>' + esc(n.tm.title) + '</p>';

@@ -7,7 +7,7 @@
 // (helpers.capStub) in four states each: available, null, declined, rate limited.
 // Run: ML_ZXING=/path/to/zxing/umd/index.min.js node tests/v15.test.js   (without ML_ZXING the reader comes from the CDN)
 const fs = require('fs');
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, score, fakeDb, capStub, finish } = require('./helpers');
+const { hiOpen, chromium, check, results, T, newPage, val, txt, has, fill, go, score, fakeDb, capStub, finish } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const ZX_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
 const kvAll = page => page.evaluate(() => JSON.parse(localStorage.getItem('ml.kv') || '{}'));
@@ -205,7 +205,9 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const sug = k => ML(page, key => { const s = window.MorningLaps.suggest(key, window.MorningLaps.state.today); return { w: s.w, sets: s.sets, reset: !!s.reset, deload: !!s.deload, why: s.why }; }, k);
     const s0 = await sug('shoulderpress');
     check('2 the reset is waiting: 45 lb for 3 sets', s0.w === 45 && s0.reset && !s0.deload && s0.sets === 3, JSON.stringify(s0));
+    await go(page, 'coach'); // version 26: the offers are on the Coach tab
     await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="deload-take"]'); await page.waitForFunction(() => document.getElementById('deloadBanner').textContent.includes('Deload week is on'));
+    await go(page, 'train');
     const s1 = await sug('shoulderpress'), p1 = await sug('pushdown');
     check('2 shoulder press at 50 lb with a reset waiting suggests 45 during the deload, not 40', s1.w === 45 && s1.deload && s1.sets === 2 && await page.$eval('[data-usew="shoulderpress"]', b => b.dataset.val === '45') && s1.why.includes('still waiting'), JSON.stringify(s1));
     check('2 a lift with no reset still gets 90% in the deload week', p1.w === 35 && p1.deload && p1.sets === 2 && !p1.reset, JSON.stringify(p1));
@@ -535,11 +537,11 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // Tyson: a lift day, and a combined lift plus walk
     await open({ me: 'tyson', time: WED, init: local(seedDocs({ thisWeek: [lift('2026-12-07', 'push', 3, SETS('push', 6)), COMBINED] })) });
     const l0 = await ses(page, '2026-12-07'), c1 = await ses(page, '2026-12-08');
-    await go(page, 'history'); await page.click('details.hi[data-hdate="2026-12-07"] summary'); await page.click('[data-remove="2026-12-07"]'); await page.click('[data-remove="2026-12-07"]');
+    await go(page, 'history'); await hiOpen(page, 'details.hi[data-hdate="2026-12-07"] summary'); await page.click('[data-remove="2026-12-07"]'); await page.click('[data-remove="2026-12-07"]');
     check('U removing a lift day shows "Removed · Undo"', (await undoToast()) === 'Removed · Undo' && (await ses(page, '2026-12-07')) === null);
     const sc0 = await score(page, 'tyson'); await watchWrites(page); await undo();
     check('U Undo puts the lift day back exactly, in one write', same(await ses(page, '2026-12-07'), l0) && (await writes(page)).length === 1 && (await score(page, 'tyson')).lifts === sc0.lifts + 1 && await has(page, 'details.hi[data-hdate="2026-12-07"]'));
-    await page.click('details.hi[data-hdate="2026-12-08"] summary'); await page.click('[data-remove="2026-12-08"]'); await page.click('[data-remove="2026-12-08"]');
+    await hiOpen(page, 'details.hi[data-hdate="2026-12-08"] summary'); await page.click('[data-remove="2026-12-08"]'); await page.click('[data-remove="2026-12-08"]');
     const t2 = await undoToast(), left = await ses(page, '2026-12-08');
     check('U removing the lift from a combined day keeps the walk and offers Undo', t2.includes('Your activities for') && t2.endsWith('· Undo') && left.kind === 'activity' && left.acts.length === 1 && !left.ex, t2);
     await undo(); check('U Undo puts the combined lift plus walk back exactly', same(await ses(page, '2026-12-08'), c1) && (await ses(page, '2026-12-08')).notes === 'felt strong');

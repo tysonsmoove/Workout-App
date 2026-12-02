@@ -1,6 +1,6 @@
 // Profiles, looks, pick-your-own logging, nutrition, competition, badges, storage paths, layouts.
 // Run: node tests/app.test.js  (see tests/helpers.js for the local server it expects)
-const { chromium, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, finish, savedWait, liftSheet, pickDay } = require('./helpers');
+const { hiOpen, chromium, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, finish, savedWait, liftSheet, pickDay } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const SHOTS = process.env.ML_SHOTS ? process.env.ML_SHOTS + '/' : null;
 const shot = (page, name, full) => SHOTS ? page.screenshot({ path: SHOTS + name, fullPage: !!full }) : Promise.resolve();
@@ -102,7 +102,7 @@ const logAct = async (page, k, opts = {}) => {
   check('F flagged activities sort below safe ones', order.indexOf('walkbrisk') > order.indexOf('recbike'), order.join(','));
   await pickDate(page, '2026-11-01'); await page.click('#addRest'); await page.waitForFunction(() => document.getElementById('dayLine').textContent.includes('Rest day logged'));
   check('F rest day logs, earns its badge, adds no active day', (await seen(page)).includes('Smart Rest') && await txt(page, '#actCount') === '2/3');
-  await go(page, 'history'); await page.click('details.hi[data-hdate="2026-11-03"] summary');
+  await go(page, 'history'); await hiOpen(page, 'details.hi[data-hdate="2026-11-03"] summary');
   const h3 = await txt(page, 'details.hi[data-hdate="2026-11-03"]');
   check('F history shows what was done', h3.includes('Easy walk') && h3.includes('20 min · Just right') && h3.includes('active day'), h3);
   check('F by-activity summary', (await txt(page, '#main')).includes('By activity'));
@@ -113,7 +113,9 @@ const logAct = async (page, k, opts = {}) => {
   check('F badges tally on Me', /^\d+ of \d+$/.test(await txt(page, '#badgeCount')) && Number((await txt(page, '#badgeCount')).split(' ')[0]) >= 2, await txt(page, '#badgeCount'));
   check('F earned badges are recorded on the profile', !!((await kv(page, 'profiles/jacquie')).badges || {}).green, JSON.stringify((await kv(page, 'profiles/jacquie')).badges));
   await go(page, 'program'); await page.click('[data-a="move-goal"][data-v="7"]'); await page.waitForFunction(() => document.querySelector('[data-a="move-goal"][data-v="7"]').classList.contains('on')); await go(page, 'me');
+  await go(page, 'compete'); // version 26: the stats row is on Train and Compete only
   check('F raising the goal does not move this week either', await txt(page, '#actCount') === '2/3' && (await score(page, 'jacquie')).total === beforeGoal);
+  await go(page, 'me');
   await page.evaluate(() => { window.__keepOv = true; }); await page.click('.badge[data-id="green"]'); await page.waitForSelector('#ov.center');
   check('F badge detail opens', (await txt(page, '#ov')).includes('Green Flag') && (await txt(page, '#ov')).includes('Earned'));
   await shot(page, 'badge-info.png'); await page.click('[data-a="ov-close"]');
@@ -299,8 +301,10 @@ const logAct = async (page, k, opts = {}) => {
   await page.evaluate(() => window.__remoteSet('profiles/jacquie/sessions/2026-11-03', { v: 2, date: '2026-11-03', kind: 'activity', acts: [{ id: 'r1', a: 'walkeasy', name: 'Easy walk', min: 15, feel: null, hurt: false, note: '', mv: true, at: 'x' }], savedAt: 'x', updatedAt: 'x' }));
   await page.keyboard.type('5');
   check('L typing survives a write arriving from the other phone', await val(page, '[data-form="body"][data-k="age"]') === '35' && await page.evaluate(() => document.activeElement.dataset.k === 'age'));
-  await page.click('h1'); await page.waitForFunction(() => document.getElementById('theirScore').textContent === '22', null, { timeout: 4000 }).catch(() => {});
-  check('L the partner\'s activity shows up without a reload', await txt(page, '#theirScore') === '22' && await val(page, '[data-form="body"][data-k="age"]') === '35');
+  await page.click('h1'); const ageAfter = await val(page, '[data-form="body"][data-k="age"]');
+  await go(page, 'compete'); // version 26: the score row is on Train and Compete only
+  await page.waitForFunction(() => document.getElementById('theirScore') && document.getElementById('theirScore').textContent === '22', null, { timeout: 4000 }).catch(() => {});
+  check('L the partner\'s activity shows up without a reload', await txt(page, '#theirScore') === '22' && ageAfter === '35');
   await ctx.close();
   ({ ctx, page } = await newPage(browser, { me: 'jacquie', reducedMotion: 'reduce' }));
   await logAct(page, 'walkeasy');

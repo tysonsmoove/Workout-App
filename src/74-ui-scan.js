@@ -32,7 +32,7 @@ async function shrinkPhoto(file) {
 }
 // A button that opens the camera or the photo library. The file input covers the button, so the tap lands on the
 // input itself, which is the one way that opens the picker on every iPhone.
-const fileButton = (kind, label, camera, cls, id) => '<label class="filebtn ' + (cls || 'small') + '">' + label + '<input type="file" id="' + (id || kind + 'File') + '" data-file="' + kind + '" accept="image/*"' + (camera ? ' capture="environment"' : '') + ' aria-label="' + label + '"></label>';
+const fileButton = (kind, label, camera, cls, id) => '<label class="filebtn ' + (cls || 'small') + '">' + label + '<input type="file" id="' + (id || kind + 'File') + '" data-file="' + kind + '" accept="image/*"' + (camera ? ' capture="environment"' : '') + ' aria-label="' + esc(label.replace(/<[^>]*>/g, '').trim()) + '"></label>'; // the label may carry an icon: the name read aloud is its text only
 const FILES = {}; // data-file="kind" on a file input routes the chosen photo here
 document.addEventListener('change', e => {
   const el = e.target; if (!el || el.type !== 'file' || !el.dataset || !FILES[el.dataset.file]) return;
@@ -190,7 +190,7 @@ OV.scan = {
     if (o.step === 'labelbusy') return head('Barcode ' + esc(barcodeShown(o.code))) + '<p id="scanBusy" role="status">Reading the label…</p><p class="tiny muted">The photo is read once and not kept.</p></div>';
     if (o.step === 'type') return head('') + msg +
       '<label class="f">Barcode digits<input type="text" id="scanDigits" data-ovf="digits" inputmode="numeric" maxlength="20" autocomplete="off" value="' + esc(o.digits || '') + '" placeholder="012345678905"></label>' +
-      '<div class="row"><button type="button" class="primary" data-a="scan-digits">Look it up</button>' + fileButton('scan', 'Try another photo', true) + '<button type="button" class="small" data-a="food-back">Back</button></div></div>';
+      '<div class="row"><button type="button" class="primary" data-a="scan-digits">Look It Up</button>' + fileButton('scan', 'Try another photo', true) + '<button type="button" class="small" data-a="food-back">Back</button></div></div>';
     if (o.step === 'link') {
       const ids = Object.keys(state.customFoods).filter(id => state.customFoods[id] && state.customFoods[id].barcode !== o.code).sort((a, b) => String(state.customFoods[a].name || '').localeCompare(String(state.customFoods[b].name || '')));
       return head('Barcode ' + esc(barcodeShown(o.code))) + '<p class="tiny muted">Pick the food this barcode belongs to. The next scan opens it directly.</p>' +

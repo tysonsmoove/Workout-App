@@ -8,8 +8,8 @@ const DAYS_LONG = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 
 const listAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
 /* --- a plan for a day --- */
-const PLAN_PROGRAM = [['lift', '🏋️', 'Lift'], ['express', '⏱️', 'Express'], ['cardio', '🚶', 'Cardio'], ['recovery', '🧊', 'Recovery'], ['rest', '🛌', 'Rest'], ['long', '💼', 'Long work day']];
-const PLAN_CHOICE = [['good', '🙂', 'Cardio + machines'], ['low', '🌤️', 'Easy and short'], ['sore', '🧊', 'Stretch + heat'], ['rest', '🛌', 'Rest'], ['long', '💼', 'Long day']];
+const PLAN_PROGRAM = [['lift', icon('lift'), 'Lift'], ['express', icon('express'), 'Express'], ['cardio', icon('cardio'), 'Cardio'], ['recovery', icon('recovery'), 'Recovery'], ['rest', icon('rest'), 'Rest'], ['long', icon('work'), 'Long work day']];
+const PLAN_CHOICE = [['good', icon('cardio'), 'Cardio + machines'], ['low', icon('low'), 'Easy and short'], ['sore', icon('stretch'), 'Stretch + heat'], ['rest', icon('rest'), 'Rest'], ['long', icon('work'), 'Long day']];
 const planChips = pid => P(pid).plan === 'program' ? PLAN_PROGRAM : PLAN_CHOICE;
 const planOn = (pid, date) => { const p = state.data[pid].plans[date]; return p && planChips(pid).some(c => c[0] === p.plan) ? p : null; };
 // A day's plan as the person sees it: the plan they saved, or else what this week's coach note put on that day (shown, not yet saved).
@@ -77,11 +77,16 @@ ACT['dayplan-join'] = async el => {
   planRedraw('#tmrOther'); toast('Planned together with ' + P(o).name + '.');
 };
 // the chips for one day: what, made of what, and when
-function planEditHTML(pid, date) {
+function planEditHTML(pid, date, inSheet) {
   const cur = planOn(pid, date), opts = cur ? planOpts(pid, cur.plan) : [], act = cur ? planAct(pid, cur) : null, at = 'data-day="' + date + '"';
-  return '<div class="chips wrapc planchips" data-planchips="' + date + '" role="group" aria-label="Plan for ' + nice(date) + '">' + planChips(pid).map(c => '<button type="button" data-a="dayplan-set" ' + at + ' data-v="' + c[0] + '" class="' + (cur && cur.plan === c[0] ? 'on' : '') + '" aria-pressed="' + !!(cur && cur.plan === c[0]) + '"><span aria-hidden="true">' + c[1] + '</span> ' + c[2] + '</button>').join('') + '</div>' +
-    (opts.length ? '<div class="chips wrapc planopts" data-planopts="' + date + '" role="group" aria-label="Made of">' + opts.map(o => '<button type="button" data-a="dayplan-act" ' + at + ' data-v="' + o[0] + '" class="' + (act === o[0] ? 'on' : '') + '" aria-pressed="' + (act === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' : '') +
-    (cur && cur.plan !== 'rest' ? '<div class="chips wrapc planwhen" data-planwhen="' + date + '" role="group" aria-label="When">' + Object.keys(WHEN).map(w => '<button type="button" data-a="dayplan-when" ' + at + ' data-v="' + w + '" class="' + (whenOf(cur) === w ? 'on' : '') + '" aria-pressed="' + (whenOf(cur) === w) + '">' + (w === 'am' ? 'Morning' : 'Evening') + '</button>').join('') + '</div>' : '');
+  // on the page: one row that opens the plan sheet (Version 26: no wall of chips)
+  if (!inSheet) { const tx = planText(pid, cur || planDefault(pid, date), date), c = cur ? planChips(pid).find(x => x[0] === cur.plan) : null;
+    return '<button type="button" class="lrow planpick" data-a="dayplan-open" ' + at + ' id="planRow-' + date + '"><span class="lr-i" aria-hidden="true">' + (c ? c[1] : icon('plan')) + '</span><span class="lr-t">Plan: ' + esc(cur ? tx.title : 'Not planned') + '</span><span class="chev" aria-hidden="true"></span></button>'; }
+  // in the sheet: a list with icons and a check on the current one, what it is made of, and Morning / Evening
+  return '<div class="card list planlist" data-planchips="' + date + '" role="group" aria-label="Plan for ' + nice(date) + '">' + planChips(pid).map(c => { const on = !!(cur && cur.plan === c[0]);
+      return '<button type="button" class="lrow' + (on ? ' on' : '') + '" data-a="dayplan-set" ' + at + ' data-v="' + c[0] + '" aria-pressed="' + on + '"><span class="lr-i" aria-hidden="true">' + c[1] + '</span><span class="lr-t">' + c[2] + '</span>' + (on ? '<span class="lr-ok" aria-hidden="true">' + icon('check') + '</span>' : '') + '</button>'; }).join('') + '</div>' +
+    (opts.length ? '<div class="eyebrow">Made of</div><div class="' + (opts.length > 4 ? 'card list' : 'seg') + ' planopts" data-planopts="' + date + '" role="group" aria-label="Made of">' + opts.map(o => '<button type="button" data-a="dayplan-act" ' + at + ' data-v="' + o[0] + '" class="' + (opts.length > 4 ? 'lrow ' : '') + (act === o[0] ? 'on' : '') + '" aria-pressed="' + (act === o[0]) + '">' + (opts.length > 4 ? '<span class="lr-t">' + o[1] + '</span>' + (act === o[0] ? '<span class="lr-ok" aria-hidden="true">' + icon('check') + '</span>' : '') : o[1]) + '</button>').join('') + '</div>' : '') +
+    (cur && cur.plan !== 'rest' ? '<div class="seg planwhen" data-planwhen="' + date + '" role="group" aria-label="When">' + Object.keys(WHEN).map(w => '<button type="button" data-a="dayplan-when" ' + at + ' data-v="' + w + '" class="' + (whenOf(cur) === w ? 'on' : '') + '" aria-pressed="' + (whenOf(cur) === w) + '">' + (w === 'am' ? 'Morning' : 'Evening') + '</button>').join('') + '</div>' : '');
 }
 // the other person's plan for that day, in one line, with Join where it is something two can do
 function otherPlanHTML(pid, date, id) {
@@ -114,7 +119,7 @@ ACT['night-tick'] = el => { const pid = me(), all = lsGet('ml.night', {}), on = 
   render(); const b = Array.from(document.querySelectorAll('[data-a="night-tick"]')).find(x => x.dataset.k === k); if (b) b.focus({ preventScroll: true }); };
 OV.night = { html: o => '<div class="ov" role="dialog" aria-modal="true" aria-label="Night-before list">' + ovHead('Night-before list', 'One thing per line. Ticks start fresh every day') +
   '<textarea id="nightText" data-ovf="text" rows="9" aria-label="The list, one thing per line">' + esc(o.text) + '</textarea>' +
-  '<div class="row"><button type="button" class="primary" id="nightSave" data-a="night-save">Save list</button><button type="button" class="small" id="nightReset" data-a="night-reset">Use the starting list</button></div></div>' };
+  '<div class="row"><button type="button" class="primary" id="nightSave" data-a="night-save">Save List</button><button type="button" class="small" id="nightReset" data-a="night-reset">Use the starting list</button></div></div>' };
 ACT['night-edit'] = () => openOv({ type: 'night', text: nightList(me()).join('\n') });
 ACT['night-save'] = async () => { const o = state.ov; if (!o || o.type !== 'night') return; const list = nightClean(String(o.text || '').split('\n'));
   if (!list.length) { toast('Write at least one thing, or use the starting list.'); return; }
@@ -162,15 +167,15 @@ function weekStripHTML(pid) {
   let h = '<section class="card stack" id="weekPlan"><div class="row between"><h3>This week</h3><span class="tiny muted">plans never change points</span></div><p id="weekMath"' + (m.cant ? ' class="banner"' : '') + '>' + esc(m.text) + '</p><div class="wkstrip" id="weekStrip">';
   for (let i = 0; i < 7; i++) {
     const d = addDays(ws, i), di = dayInfo(pid, d), p = planOn(pid, d), past = d < t, st = di.logged ? 'done' : p && !past ? 'planned' : 'open';
-    const label = st === 'done' ? dayWhat(pid, d) : st === 'planned' ? planShort(pid, p, d) : past ? 'Nothing' : 'Open', icon = st === 'done' ? (di.rest ? '🛌' : '✓') : st === 'planned' ? (planChips(pid).find(c => c[0] === p.plan) || [])[1] : past ? '–' : '○';
+    const label = st === 'done' ? dayWhat(pid, d) : st === 'planned' ? planShort(pid, p, d) : past ? 'Nothing' : 'Open', ic = st === 'done' ? (di.rest ? icon('rest') : icon('check')) : st === 'planned' ? (planChips(pid).find(c => c[0] === p.plan) || [])[1] : past ? '–' : '○';
     h += '<button type="button" class="wkday ' + st + (d === t ? ' today' : '') + '" data-a="dayplan-open" data-day="' + d + '" data-st="' + st + '"' + (past || st === 'done' ? ' disabled' : '') + ' aria-label="' + nice(d) + ': ' + (st === 'done' ? 'done, ' : st === 'planned' ? 'planned, ' : '') + esc(label) + (together(pid, d) ? ', together' : '') + '">' +
-      '<span class="wd">' + DOW[dow(d)] + '</span><span class="wi" aria-hidden="true">' + icon + '</span><span class="wl">' + esc(label) + '</span></button>';
+      '<span class="wd">' + DOW[dow(d)] + '</span><span class="wi" aria-hidden="true">' + ic + '</span><span class="wl">' + esc(label) + '</span></button>';
   }
   return h + '</div><p class="tiny muted">Tap today or a day ahead to plan it. Done days show what was logged.</p></section>';
 }
 OV.plan = { html: o => { const pid = me(), d = o.date, p = planOn(pid, d), tx = planText(pid, p || planDefault(pid, d), d);
   return '<div class="ov" role="dialog" aria-modal="true" aria-label="Plan for ' + nice(d) + '" id="planSheet">' + ovHead('Plan for ' + (d === todayIso() ? 'today' : nice(d)), 'A plan never changes points') +
-    '<p id="planNow"><b>' + esc(tx.title + (tx.time ? ' · ' + tx.time : '')) + '</b> <span class="chip' + (p ? ' accent' : '') + '">' + (p ? 'planned' : 'not planned yet') + '</span></p>' + planEditHTML(pid, d) + otherPlanHTML(pid, d, 'planOther') +
+    '<p id="planNow"><b>' + esc(tx.title + (tx.time ? ' · ' + tx.time : '')) + '</b> <span class="chip' + (p ? ' accent' : '') + '">' + (p ? 'planned' : 'not planned yet') + '</span></p>' + planEditHTML(pid, d, true) + otherPlanHTML(pid, d, 'planOther') +
     '<div class="row"><button type="button" class="primary" data-a="ov-close">Done</button></div></div>'; } };
 ACT['dayplan-open'] = el => { if (planDateOk(el.dataset.day)) openOv({ type: 'plan', date: el.dataset.day }); };
 
@@ -180,8 +185,8 @@ const cheerId = (from, date, item) => (from + '_' + date + '_' + item).replace(/
 function dayItems(pid, date) {
   const rec = state.data[pid].sessions[date]; if (!rec) return [];
   const n = normalize(rec), out = [];
-  if (n.kind === 'strength') out.push({ id: 'prog', icon: '🏋️', name: n.day ? DAYS[n.day].name : 'Lift', what: (n.day ? DAYS[n.day].name + ' ' : '') + 'lift', sum: liftRowSum(n) });
-  else if (n.kind === 'cardio') out.push({ id: 'prog', icon: '🏃', name: 'Treadmill', what: 'treadmill workout', sum: n.tm.minutes + ' min' });
+  if (n.kind === 'strength') out.push({ id: 'prog', icon: icon('lift'), name: n.day ? DAYS[n.day].name : 'Lift', what: (n.day ? DAYS[n.day].name + ' ' : '') + 'lift', sum: liftRowSum(n) });
+  else if (n.kind === 'cardio') out.push({ id: 'prog', icon: icon('cardio'), name: 'Treadmill', what: 'treadmill workout', sum: n.tm.minutes + ' min' });
   n.acts.forEach(a => out.push({ id: a.id, icon: actIcon(a), name: actName(a), what: actName(a).toLowerCase(), sum: a.min + ' min' + (a.mv === false ? ' · recovery' : '') }));
   return out;
 }
@@ -340,8 +345,8 @@ const planSkipped = (pid, date) => lsGet('ml.planskip', {})[pid] === date; // "N
 function planRowHTML(pid, date) {
   const p = planFor(pid, date); if (!p || planSkipped(pid, date)) return '';
   const tx = planText(pid, p, date), f = ciFrom(pid, date), rest = f.choice === 'rest';
-  return '<div class="planrow stack" id="planRow"><div class="trow going"><span class="tr-i" aria-hidden="true">🗓️</span><span class="tr-t"><b id="planRowTitle">Planned · ' + esc(PLAN_WORD[p.plan] || 'Plan') + '</b><span class="tiny muted" id="planRowSub">' + esc(tx.title + (tx.time ? ' · ' + tx.time : '')) + (p.unsaved ? ' · from your coach note' : '') + '</span></span></div>' +
-    '<div class="row planacts">' + (rest ? '<button type="button" class="small on" id="planLog" data-a="plan-rest">Log rest day</button>' : '<button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLog" data-a="plan-log">Log it</button>') +
+  return '<div class="planrow stack" id="planRow"><div class="trow going"><span class="tr-i" aria-hidden="true">' + icon('plan') + '</span><span class="tr-t"><b id="planRowTitle">Planned · ' + esc(PLAN_WORD[p.plan] || 'Plan') + '</b><span class="tiny muted" id="planRowSub">' + esc(tx.title + (tx.time ? ' · ' + tx.time : '')) + (p.unsaved ? ' · from your coach note' : '') + '</span></span></div>' +
+    '<div class="row planacts">' + (rest ? '<button type="button" class="small on" id="planLog" data-a="plan-rest">Log Rest Day</button>' : '<button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLog" data-a="plan-log">Log It</button>') +
     '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
 }
 const planPick = () => { const pid = me(), date = todayIso(), f = ciFrom(pid, date); state.selDate = date; state.ci = { pid, date, choice: f.choice, opt: f.opt || null }; }; // the same choice the check-in would open on

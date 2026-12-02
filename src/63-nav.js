@@ -135,14 +135,25 @@ function tabInk() {
 // where the blur is not there to carry it, the bar is a solid card
 const glassOk = () => !!(window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'))) && !(window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches);
 function glassCheck() { document.documentElement.classList.toggle('noglass', !glassOk()); }
-const TOP_TABS = ['train', 'fuel', 'compete', 'me'];
+const TOP_TABS = ['train', 'fuel', 'coach', 'compete', 'me'];
 const topTab = tab => (['train', 'program', 'history'].includes(tab) ? 'train' : tab);
 function tabbarChrome() {
   const nav = $('#tabs'), top = topTab(state.tab), t = todayIso(), pill = $('#todayPill');
   nav.style.setProperty('--i', Math.max(0, TOP_TABS.indexOf(top)));
   nav.querySelectorAll('a').forEach(a => { const on = a.dataset.tab === top; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (pill) pill.hidden = !((state.tab === 'train' || state.tab === 'fuel') && (state.selDate !== t || (state.stripWs && state.stripFor === state.selDate && state.stripWs !== weekStart(t)))); // also while another week is showing
+  const dot = $('#coachDot'); if (dot) dot.hidden = !(state.coachDot && top !== 'coach'); // only for a reply to something asked
+  if (TOP_TABS.includes(state.tab)) state.lastSub = state.lastSub || {};
+  if (top === 'train') state.lastTrain = state.tab; // Train comes back to the section it was on
 }
+// Tapping a tab: the tab you are on scrolls back to the top; Train comes back to Log, Program or History, whichever it was on.
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('#tabs a[data-tab]'); if (!a) return;
+  const tab = a.dataset.tab, top = topTab(state.tab);
+  if (motionOf() === 'full') { a.classList.remove('bounce'); void a.offsetWidth; a.classList.add('bounce'); } // one small bounce (Full only)
+  if (tab === top) { e.preventDefault(); if (state.tab !== tab && tab === 'train') { location.hash = 'train'; return; } window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); return; }
+  if (tab === 'train' && state.lastTrain && state.lastTrain !== 'train') { e.preventDefault(); location.hash = state.lastTrain; }
+});
 // scrolling down shrinks the bar to its icons; scrolling up, or stopping, brings the labels back
 let barY = 0, barT = 0;
 window.addEventListener('scroll', () => {
@@ -171,9 +182,12 @@ document.addEventListener('touchstart', e => {
     const root = sheet.parentNode; if (root.classList.contains('center') || sheetLocked(root)) return;
     if (el.closest('input[type=range], textarea, select, [data-nodrag]')) return;
     g.sheet = sheet; g.root = root; g.top = atScrollTop(el, sheet); g.h = sheet.offsetHeight; g.kind = 'sheet?'; g.month = root.id === 'ov' && !!state.ov && state.ov.type === 'month';
+    if (root.classList.contains('push')) { if (t.clientX > 28) return; g.kind = 'edge?'; g.w = sheet.offsetWidth; } // a drill-in page: a swipe from the left edge goes back
   } else {
+    const hb = el.closest && el.closest('details.hi[open] > .hbody');
+    if (hb && t.clientX <= 28 && !state.ov) { g.kind = 'edge?'; g.sheet = hb; g.w = hb.offsetWidth; g.hist = hb.parentNode; gest.cur = g; return; }
     if (state.ov || state.guide || wmFull() || (state.tab !== 'train' && state.tab !== 'fuel')) return; // never while a sheet or live mode is open
-    if (!el.closest || !el.closest('[data-swipe]') || el.closest('.wstrip, input, textarea, select, [data-noswipe]')) return;
+    if (!el.closest || !el.closest('[data-swipe]') || el.closest('.wstrip, input, textarea, select, [data-noswipe], .swwrap, ' + SWIPE_ROWS)) return; // a logged row swipes for Edit and Delete instead
     const a = document.activeElement; if (a && a.matches && a.matches('input, textarea, select')) return; // nor while a field has the cursor
     g.kind = 'day?';
   }
@@ -188,6 +202,8 @@ document.addEventListener('touchmove', e => {
     else if (dy > 0 && ay > ax && g.top) g.kind = 'sheet';
     else { gest.cur = null; return; }
   }
+  if (g.kind === 'edge?') { if (ax < 8 && ay < 8) return; if (dx > 0 && ax > ay) g.kind = 'edge'; else { gest.cur = null; return; } }
+  if (g.kind === 'edge') { if (e.cancelable) e.preventDefault(); g.dx = dx; if (!reducedMotion() && document.contains(g.sheet)) { g.sheet.style.transition = ''; g.sheet.style.transform = 'translateX(' + Math.max(0, dx) + 'px)'; } return; }
   if (g.kind === 'day?') {
     if (ax < 10 && ay < 10) return;
     if (ax > ay * 1.5) g.kind = 'day'; else { gest.cur = null; return; } // a mostly vertical move is a scroll
@@ -205,7 +221,10 @@ document.addEventListener('touchend', () => {
     if (!document.contains(g.sheet)) return;
     if ((far || flick) && !sheetLocked(g.root)) { g.sheet.style.transform = ''; if (g.root.id === 'gd') guideClose(); else closeOv(); } // the same close as a tap outside: the lift sheet keeps its draft
     else sheetBack(g.sheet);
+  } else if (g.kind === 'edge') {
+    if (!document.contains(g.sheet)) return;
+    if (g.dx > Math.min(110, g.w * 0.3)) { g.sheet.style.transform = ''; if (g.hist) g.hist.open = false; else ACT['ov-back'](); } else sheetBack(g.sheet);
   } else if (g.kind === 'day') { if (Math.abs(g.dx) >= 56) dayStep(g.dx < 0 ? -1 : 1); }
   else if (g.kind === 'month') { if (Math.abs(g.dx) >= 56) monthNav(g.dx < 0 ? 1 : -1); }
 });
-document.addEventListener('touchcancel', () => { const g = gest.cur; gest.cur = null; if (g && g.kind === 'sheet') sheetBack(g.sheet); });
+document.addEventListener('touchcancel', () => { const g = gest.cur; gest.cur = null; if (g && (g.kind === 'sheet' || g.kind === 'edge')) sheetBack(g.sheet); });

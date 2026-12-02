@@ -57,7 +57,7 @@ function dockStart() {
 /* --- where the bar sits: at the bottom, or (a way out if the bottom ever misbehaves) under the header --- */
 const tabPos = () => (lsGet('ml.tabpos', 'bottom') === 'top' ? 'top' : 'bottom'); // kept on this device only
 function tabPosApply() {
-  const top = tabPos() === 'top', nav = $('#tabs'), root = document.documentElement, head = document.querySelector('header.top'), toast = $('#toast');
+  const top = tabPos() === 'top', nav = $('#tabs'), root = document.documentElement, head = document.querySelector('header.navbar'), toast = $('#toast');
   root.classList.toggle('tabtop', top);
   if (top && head && nav.previousElementSibling !== head) head.insertAdjacentElement('afterend', nav);
   if (!top && toast && nav.nextElementSibling !== toast) toast.insertAdjacentElement('beforebegin', nav);

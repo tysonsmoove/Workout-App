@@ -105,7 +105,7 @@ OV.mealname = {
     return '<div class="ov" role="dialog" aria-modal="true" aria-label="Save as a meal">' + ovHead('Save as a meal', MEAL_NAME[o.meal] + ' · ' + rel(o.date).toLowerCase() + ' · ' + mealWord(o.meal, items.length, itemsKcal(items))) +
       '<label class="f">Name<input type="text" id="mealName" data-ovf="name" maxlength="40" value="' + esc(o.name || '') + '" placeholder="Usual breakfast"></label>' + mealListHTML(items) +
       '<p class="tiny muted">Saved for you. It shows up under My meals when you add food, and one tap logs all of it.</p>' +
-      '<div class="row"><button type="button" class="primary" data-a="meal-save">Save meal</button><button type="button" class="small" data-a="ov-close">Cancel</button></div></div>'; }
+      '<div class="row"><button type="button" class="primary" data-a="meal-save">Save Meal</button><button type="button" class="small" data-a="ov-close">Cancel</button></div></div>'; }
 };
 ACT['meal-saveas'] = el => { const meal = el.dataset.meal; openOv({ type: 'mealname', meal, date: state.selDate, name: 'Usual ' + MEAL_NAME[meal].toLowerCase() }); };
 ACT['meal-save'] = async () => {
@@ -128,7 +128,7 @@ OV.mealedit = {
     return '<div class="ov" role="dialog" aria-modal="true" aria-label="Edit saved meal">' + ovHead('Saved meal', mealWord('', ml.items.length, itemsKcal(ml.items))) +
       '<label class="f">Name<input type="text" id="mealName" data-ovf="name" maxlength="40" value="' + esc(o.name || '') + '"></label>' + mealListHTML(ml.items) +
       '<p class="tiny muted">Renaming or deleting a saved meal never changes days already logged.</p>' +
-      '<div class="row"><button type="button" class="primary" data-a="meal-rename">Save name</button><button type="button" class="small danger" data-a="meal-del">' + (o.confirmDel ? 'Tap again to delete it' : 'Delete meal') + '</button><button type="button" class="small" data-a="food-back">Back</button></div></div>'; }
+      '<div class="row"><button type="button" class="primary" data-a="meal-rename">Save Name</button><button type="button" class="small danger" data-a="meal-del">' + (o.confirmDel ? 'Tap again to delete it' : 'Delete meal') + '</button><button type="button" class="small" data-a="food-back">Back</button></div></div>'; }
 };
 ACT['meal-edit'] = el => { const o = state.ov, ml = state.data[me()].meals[el.dataset.id]; if (!ml) return; openOv({ type: 'mealedit', id: el.dataset.id, name: ml.name || '', back: { type: 'food', meal: o.meal, date: o.date, q: o.q, keepBlur: true } }); };
 ACT['meal-rename'] = async () => {
@@ -181,7 +181,7 @@ OV.fooditem = {
     return h + '</div>';
   }
 };
-ACT['food-back'] = () => { const b = state.ov.back; if (b) openOv(b); else closeOv(); };
+ACT['food-back'] = () => { const b = state.ov.back; state.ovBack = true; if (b) openOv(b); else closeOv(); };
 ACT['food-save'] = async () => {
   const o = state.ov, q = Number(o.qty); if (!(q > 0)) { toast('Enter how many.'); return; }
   const before = scoreSnapshot(); let ok, name;
@@ -221,7 +221,7 @@ OV.custom = {
     ovField(o, 'kcal', 'Calories') + ovField(o, 'p', 'Protein g') + ovField(o, 'c', 'Carbs g') + ovField(o, 'f', 'Fat g') + ovField(o, 'fiber', 'Fiber g') + ovField(o, 'sugar', 'Sugars g') + ovField(o, 'sat', 'Sat fat g') + ovField(o, 'na', 'Sodium mg') +
     '<div class="wide"><label class="f">Barcode (optional)<input type="text" id="customBarcode" data-ovf="barcode" inputmode="numeric" maxlength="20" autocomplete="off" value="' + esc(o.barcode || '') + '" placeholder="The digits under the bars"></label></div></div>' +
     '<p class="tiny muted">Per serving. Calories are required; leave anything else blank if you do not know it. A barcode (the 12 or 13 digits under the bars) lets Scan barcode find this food next time' + (o.id ? '; clear the box to remove it' : '') + '.</p>' +
-    '<div class="row"><button type="button" class="primary" data-a="custom-save">' + (o.id ? 'Save changes' : 'Save food') + '</button><button type="button" class="small" data-a="food-back">Back</button></div>' +
+    '<div class="row"><button type="button" class="primary" data-a="custom-save">' + (o.id ? 'Save Changes' : 'Save Food') + '</button><button type="button" class="small" data-a="food-back">Back</button></div>' +
     (o.scanned ? '<div class="row"><button type="button" class="small" data-a="scan-link">Link to a food we already made</button><span class="tiny muted">if this is one of ours</span></div>' : '') + '</div>'
 };
 ACT['custom-edit'] = () => {

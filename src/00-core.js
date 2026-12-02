@@ -439,13 +439,14 @@ async function connect() {
     need.add(colPath);
     db.collection(colPath).onSnapshot(snap => {
       replaceCol(colPath, snap.docs.filter(d => d.exists).map(d => [d.id, d.data()]));
+      if (typeof tipSnap === 'function') tipSnap(colPath); // Version 26: the other person logged (a pop-up only; nothing is written)
       if (!snap.metadata.fromCache) got(colPath); render();
     }, fail);
   };
   const subDoc = path => {
     need.add(path);
     db.doc(path).onSnapshot(snap => {
-      applyDoc(path, snap.exists ? snap.data() : null);
+      applyDoc(path, snap.exists ? snap.data() : null); (state.gotDoc = state.gotDoc || {})[path] = true;
       if (path === PATH.profile(me())) applySkin();
       if (!snap.metadata.fromCache) got(path); render();
     }, fail);

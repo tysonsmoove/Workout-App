@@ -12,15 +12,22 @@ function stripHTML() {
   else h = '<span>Active days <b id="actCount">' + sc.active + '/' + g.goal + '</b>' + pips(sc.active, g.goal, '') + '</span><span>Minutes <b id="minCount">' + sc.minutes + '</b></span>';
   return h + '<a href="#compete" aria-label="Weekly score">Score <b id="myScore">' + sc.total + '</b> · ' + esc(P(o).name) + ' <b id="theirScore">' + os.total + '</b></a>';
 }
+// each tab has a large title at the top of the page that shrinks into the bar above it once it scrolls away
+const TAB_TITLE = { train: 'Train', fuel: 'Fuel', coach: 'Coach', compete: 'Compete', me: 'Me' };
+const largeTitle = tab => '<div class="ltitle" id="largeTitle"><h1 id="pageTitle">' + TAB_TITLE[topTab(tab)] + '</h1></div>' +
+  (tab === 'train' || tab === 'program' || tab === 'history' || tab === 'compete' ? '<div class="strip" id="strip">' + stripHTML() + '</div>' : '');
+function navScrolled() { const nb = $('#navbar'); if (nb) nb.classList.toggle('scrolled', window.scrollY > 34); }
+window.addEventListener('scroll', navScrolled, { passive: true });
 function renderChrome() {
   const pid = me(), p = P(pid), t = todayIso();
   $('#todayLine').textContent = nice(t) + (p.place ? ' · ' + p.place : '');
   $('#whoBtn').innerHTML = avatarHTML(pid) + '<span class="sr">' + esc(p.name) + '</span>';
-  $('#strip').innerHTML = stripHTML();
+  const st = $('#strip'); if (st) st.innerHTML = stripHTML();
+  $('#navTitle').textContent = TAB_TITLE[topTab(state.tab)] || '';
   tabbarChrome();
 }
 function banners() {
-  let html = '';
+  let html = lockResetBanner(me());
   if (state.storage === 'local') html += '<div class="banner">Saving in this browser only. Nothing here syncs to your account until you open the page signed in to claude.ai.</div>';
   if (state.cantWrite) html += '<div class="banner bad">This account can view the shared log but not save to it. Ask the owner to invite you as an Editor from the Share menu.</div>';
   if (state.storage === 'nodb') html += '<div class="banner bad">Your account log can\'t be reached right now, so nothing can be saved. Lifting inputs stay on this phone as drafts. Reload the page to try again.</div>';
@@ -32,6 +39,11 @@ function banners() {
 // Open <details> are remembered across a redraw of the same tab, so a save from the other phone does not fold them shut.
 const detKey = d => d.dataset.dk || (d.dataset.hdate ? 'h:' + d.dataset.hdate : '');
 let drawnTab = null;
+// placeholders: only while an account log is loading, and for 1.2 s at most; after that the page shows what it has
+// (with "Loading your log" where saving waits), so typing early still works the way it always has
+const skelUntil = Date.now() + 1200; let skelT = 0;
+const skelOn = () => !!state.pid && !state.ready && state.storage !== 'local' && state.storage !== 'nodb' && Date.now() < skelUntil;
+const skelHTML = tab => '<div class="skel" aria-hidden="true">' + (tab === 'train' || tab === 'compete' ? '<i class="s"></i>' : '') + (tab === 'train' ? '<i class="t" style="width:100%;height:36px"></i>' : '') + (tab === 'coach' ? '<i class="t" style="width:100%;height:34px"></i>' : '') + '<i class="c"></i><i class="c2"></i><i class="c2"></i></div><p class="sr">Loading</p>';
 function newDay() { if (state.ready) openWeek(false); } // a new day can start a new week, bring last week's result, and close an older week
 function render(focusSel) {
   if (wmFull()) { wm.stale = true; return; } // workout mode covers the page (minimized, the app works as usual): nothing behind it is redrawn until it closes
@@ -40,15 +52,18 @@ function render(focusSel) {
   document.documentElement.classList.toggle('nopid', !state.pid); // nothing is drawn for a profile nobody has chosen yet
   if (rollDay()) setTimeout(newDay, 0);
   renderChrome();
+  if (lockGate()) return; // Version 26: a profile with a passcode shows nothing until the right code (or a remembered phone)
   const tab = state.tab, plan = P(me()).plan;
-  let html = banners();
+  // Version 26: while the account log is still arriving (the first moments only), placeholder shapes at the real size
+  if (skelOn()) { main.innerHTML = largeTitle(tab) + skelHTML(tab); drawnTab = null; main.dataset.tab = topTab(tab); clearTimeout(skelT); skelT = setTimeout(() => { if (!state.ready) render(); }, Math.max(50, skelUntil - Date.now())); navScrolled(); return; }
+  let html = largeTitle(tab) + banners();
   if (tab === 'train' || tab === 'program' || tab === 'history') html += subnav();
   html += tab === 'train' ? (plan === 'program' ? renderTrain() : renderMove())
     : tab === 'program' ? (plan === 'program' ? renderProgram() : renderPlanChoice())
-    : tab === 'history' ? renderHistory() : tab === 'fuel' ? renderFuel() : tab === 'compete' ? renderCompete() : renderMe();
+    : tab === 'history' ? renderHistory() : tab === 'fuel' ? renderFuel() : tab === 'coach' ? renderCoach() : tab === 'compete' ? renderCompete() : renderMe();
   const y = window.scrollY, open = {};
   if (drawnTab === tab) main.querySelectorAll('details[open]').forEach(d => { const k = detKey(d); if (k) open[k] = true; });
-  main.innerHTML = html; drawnTab = tab;
+  main.innerHTML = html; drawnTab = tab; main.dataset.tab = topTab(tab);
   main.querySelectorAll('details').forEach(d => { if (open[detKey(d)]) d.open = true; });
   bind(main);
   navAfterRender(); // the week strip goes back to the week it was showing
@@ -56,6 +71,7 @@ function render(focusSel) {
   if (focusSel) { const el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) el.scrollIntoView({ block: 'start' }); }
+  navScrolled(); if (tab === 'coach') coachAfter(); if (typeof motionAfter === 'function') motionAfter(tab);
 }
 
 /* ---------- Live (no re-render) updates while typing in the lifting log ---------- */
@@ -272,7 +288,7 @@ function save() {
 }
 
 /* ---------- Routing and boot ---------- */
-const TABS = ['train', 'program', 'history', 'fuel', 'compete', 'me'];
+const TABS = ['train', 'program', 'history', 'fuel', 'coach', 'compete', 'me'];
 function route() {
   const h = (location.hash || '#train').slice(1), tab = TABS.includes(h) ? h : 'train', changed = tab !== state.tab;
   if (changed && state.tab) tabScroll[state.tab] = window.scrollY;
@@ -282,9 +298,10 @@ function route() {
   if (changed && liftOpen()) closeOv(); // the lift sheet belongs to Train
   render();
   if (changed && !jump) window.scrollTo(0, tabScroll[tab] || 0);
+  if (changed && drawnTab && motionOf() !== 'off') { main.classList.remove('tabfade'); void main.offsetWidth; main.classList.add('tabfade'); } // a quick cross-fade, nothing slides
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }
-window.MorningLaps = { coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { render, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,

@@ -82,7 +82,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const s = await ML(page, () => { const M = window.MorningLaps, st = M.state; return { ts: Object.keys(st.data.tyson.sessions).length, js: Object.keys(st.data.jacquie.sessions).length, first: Object.keys(st.data.tyson.sessions).sort()[0], hp: [M.atHealthplex('tyson'), M.atHealthplex('jacquie')], split: M.splitOf('tyson'), next: M.nextDayKey('2026-12-09'), dl: M.deloadState(), nudge: !!M.goalNudge('tyson'), jn: !!M.goalNudge('jacquie'), motion: [M.motionOf('tyson'), M.motionOf('jacquie')], mode: [M.modeOf('tyson'), M.modeOf('jacquie')] }; });
     check('S two profiles with six-plus weeks of history, both at the Healthplex', s.ts === 30 && s.js === 18 && s.first === '2026-10-26' && same(s.hp, [true, true]), JSON.stringify(s));
     check('S Tyson on Full Body A/B with a deload offer and a goal nudge both active (Jacquie: a nudge)', s.split === 'full' && s.next === 'fba' && s.dl === 'offer' && s.nudge && s.jn, JSON.stringify(s));
-    check('S the defaults: Subtle animations and "Log it" for both', same(s.motion, ['subtle', 'subtle']) && same(s.mode, ['log', 'log']));
+    check('S the defaults: Subtle animations and "Log It" for both', same(s.motion, ['subtle', 'subtle']) && same(s.mode, ['log', 'log']));
   });
 
   // ---------- 3: the top of Train ----------
@@ -92,48 +92,52 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
       return { vh: innerHeight, vw: innerWidth, y: scrollY, sw: r('modeSwitch'), ci: r('checkin'), coach: r('coach'), today: r('today'), rows: Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height), d.querySelector('summary').textContent]), cards: document.querySelectorAll('#checkin .cic').length, banners: document.querySelectorAll('#main > .banner').length }; });
     const t = await lay();
     check('L on a 390 × 844 screen the switch and the whole check-in show without scrolling (Tyson)', t.vw === 390 && t.vh === 844 && t.y === 0 && t.sw[0] >= 0 && t.ci[1] <= 844 && t.sw[1] <= t.ci[0] && t.cards === 5, JSON.stringify(t));
-    check('L the switch and the check-in sit in the Today card, then one Coach card (version 18: no log on the page)', t.today[0] <= t.sw[0] && t.ci[1] <= t.today[1] && t.today[1] <= t.coach[0] && (await page.evaluate(() => !document.getElementById('logHead') && !document.getElementById('logForm'))) && (await txt(page, '#coach .eyebrow')) === 'Coach');
+    // version 26: the Coach offers moved to the Coach tab. Train is the large title, the week line, the switch and the day.
+    check('L the switch and the check-in sit in the Today card (version 18: no log on the page)', t.today[0] <= t.sw[0] && t.ci[1] <= t.today[1] && !t.coach && (await page.evaluate(() => !document.getElementById('logHead') && !document.getElementById('logForm'))));
+    check('L Train is the Today card, nothing else', !(await has(page, '#main > #deloadBanner')) && (await page.evaluate(() => { const m = document.getElementById('main'), kids = Array.from(m.children).filter(e => !e.classList.contains('banner') && !e.classList.contains('subnav')); return kids.map(k => k.id).join(','); })) === 'largeTitle,strip,today,otherToday');
+    await go(page, 'coach'); t.rows = (await lay()).rows;
     /* Version 25: the coach's accessory rotation offer is a third closed line */ t.rows = t.rows.filter(r => !/rotate\?$/.test(r[3] || ''));
-    check('L the deload offer and the goal nudge are one closed line each', t.rows.length === 2 && t.rows[0][0] === 'deloadBanner' && t.rows[1][0] === 'nudgeCard' && t.rows.every(r => r[1] === false && r[2] <= 44) && t.rows[0][3].includes('Deload week on offer') && t.rows[1][3].includes('Three full weeks in a row'), JSON.stringify(t.rows));
-    check('L Train is the Today card and the Coach card, nothing else', !(await has(page, '#main > #deloadBanner')) && (await page.evaluate(() => { const m = document.getElementById('main'), kids = Array.from(m.children).filter(e => !e.classList.contains('banner') && !e.classList.contains('subnav')); return kids.map(k => k.id).join(','); })) === 'today,otherToday,coach'); // since version 20 the other person's day is one small line between them
+    check('L on the Coach tab the deload offer and the goal nudge are one closed line each', (await txt(page, '#coach .eyebrow')) === 'Coach' && t.rows.length === 2 && t.rows[0][0] === 'deloadBanner' && t.rows[1][0] === 'nudgeCard' && t.rows.every(r => r[1] === false && r[2] <= 44) && t.rows[0][3].includes('Deload week on offer') && t.rows[1][3].includes('Three full weeks in a row'), JSON.stringify(t.rows));
     await page.click('#nudgeCard summary');
     check('L a tap opens a Coach line, with its buttons', await page.evaluate(() => document.getElementById('nudgeCard').open && !!document.querySelector('#nudgeCard [data-a="nudge-yes"]') && document.querySelector('#nudgeCard [data-a="nudge-yes"]').getBoundingClientRect().height > 0) && (await txt(page, '#nudgeCard')).includes('Raise your goal to 6 days starting Monday?'));
     await page.click('#deloadBanner summary'); await page.click('[data-a="deload-take"]'); await page.waitForFunction(() => document.getElementById('deloadBanner').textContent.includes('Deload week is on'));
     check('L the deload can be taken from its line', (await txt(page, '#deloadBanner summary')).includes('Deload week is on'));
-    await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));
+    await go(page, 'train'); await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));
     const j = await lay();
-    check('L the same for Jacquie: switch and whole check-in on the first screen, the nudge below as a Coach line', j.y === 0 && j.sw[0] >= 0 && j.ci[1] <= 844 && j.cards === 4 && j.today[1] <= j.coach[0] && j.rows.length === 1 && j.rows[0][0] === 'nudgeCard' && j.rows[0][1] === false && j.rows[0][2] <= 44, JSON.stringify(j));
+    check('L the same for Jacquie: switch and whole check-in on the first screen', j.y === 0 && j.sw[0] >= 0 && j.ci[1] <= 844 && j.cards === 4, JSON.stringify(j));
+    await go(page, 'coach'); j.rows = (await lay()).rows;
+    check('L her nudge is a Coach line on the Coach tab', j.rows.length === 1 && j.rows[0][0] === 'nudgeCard' && j.rows[0][1] === false && j.rows[0][2] <= 44, JSON.stringify(j.rows));
   });
 
   // ---------- 1: Log it or go live ----------
   await section('M', async () => {
     await open({ me: 'tyson', init: local(seedDocs()) });
     const sw = () => page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed')));
-    check('M the switch at the top of Train: "Log it" and "Go live"', same(await sw(), ['Log it:true', 'Go live:false']));
+    check('M the switch at the top of Train: "Log It" and "Go live"', same(await sw(), ['Log It:true', 'Go Live:false']));
     await pick('strong');
     const two = async () => page.evaluate(() => { const a = document.getElementById('ciLog'), b = document.getElementById('ciStart'), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { t: [a.textContent, b.textContent], cls: [a.className, b.className], w: [Math.round(ra.width), Math.round(rb.width)], h: [Math.round(ra.height), Math.round(rb.height)], focus: document.activeElement.id }; });
     const p1 = await two();
-    check('M the preview has two equal buttons, "Log it" and "Start live"', same(p1.t, ['Log it', 'Start live']) && Math.abs(p1.w[0] - p1.w[1]) <= 1 && p1.h[0] === p1.h[1] && p1.h[0] >= 44, JSON.stringify(p1));
-    check('M with "Log it" picked, "Log it" is the primary button', same(p1.cls, ['primary', 'second']) && p1.focus === 'ciLog');
+    check('M the preview has two equal buttons, "Log It" and "Start Live"', same(p1.t, ['Log It', 'Start Live']) && Math.abs(p1.w[0] - p1.w[1]) <= 1 && p1.h[0] === p1.h[1] && p1.h[0] >= 44, JSON.stringify(p1));
+    check('M with "Log It" picked, "Log It" is the primary button', same(p1.cls, ['primary', 'second']) && p1.focus === 'ciLog');
     await page.click('[data-a="mode-set"][data-v="live"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson'] || {}).trainMode === 'live');
     const p2 = await two();
-    check('M with "Go live" picked, "Start live" is the primary button, and the pick is saved on the profile', same(p2.cls, ['second', 'primary']) && same(await sw(), ['Log it:false', 'Go live:true']));
+    check('M with "Go live" picked, "Start Live" is the primary button, and the pick is saved on the profile', same(p2.cls, ['second', 'primary']) && same(await sw(), ['Log It:false', 'Go Live:true']));
     await page.reload(); await page.waitForSelector('#modeSwitch'); await settled(page);
-    check('M the switch remembers the pick after a reload', same(await sw(), ['Log it:false', 'Go live:true']));
+    check('M the switch remembers the pick after a reload', same(await sw(), ['Log It:false', 'Go Live:true']));
     await switchTo(page, 'jacquie');
-    check('M each person has their own pick: Jacquie is still on "Log it"', same(await sw(), ['Log it:true', 'Go live:false']) && !(await kv(page, 'profiles/jacquie')).trainMode);
+    check('M each person has their own pick: Jacquie is still on "Log It"', same(await sw(), ['Log It:true', 'Go Live:false']) && !(await kv(page, 'profiles/jacquie')).trainMode);
     await page.click('[data-a="mode-set"][data-v="live"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie'] || {}).trainMode === 'live');
     await page.click('[data-a="mode-set"][data-v="log"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie'] || {}).trainMode === 'log');
     await page.reload(); await page.waitForSelector('#modeSwitch'); await settled(page);
-    check('M and hers is remembered too', same(await sw(), ['Log it:true', 'Go live:false']) && (await kv(page, 'profiles/tyson')).trainMode === 'live');
+    check('M and hers is remembered too', same(await sw(), ['Log It:true', 'Go Live:false']) && (await kv(page, 'profiles/tyson')).trainMode === 'live');
   });
 
   await section('F', async () => { // a full lift, logged without going live
     await open({ me: 'tyson', init: local(seedDocs()) });
-    check('F the lift log\'s live button is just "Go live" (version 18: in the head of the lift sheet)', (await txt(page, '#wmStart')) === 'Go live' && !(await txt(page, '#liftSheet')).includes('full screen, one lift at a time') && !(await txt(page, '#liftSheet')).includes('Start guided workout') && !(await txt(page, '#main')).includes('Start guided workout'));
+    check('F the lift log\'s live button is just "Go live" (version 18: in the head of the lift sheet)', (await txt(page, '#wmStart')) === 'Go Live' && !(await txt(page, '#liftSheet')).includes('full screen, one lift at a time') && !(await txt(page, '#liftSheet')).includes('Start guided workout') && !(await txt(page, '#main')).includes('Start guided workout'));
     await pick('strong'); await page.click('#ciLog'); await page.waitForSelector('#ciPreview', { state: 'detached' });
     const a = await page.evaluate(() => { const f = document.activeElement, r = f.getBoundingClientRect(), b = document.querySelector('.ls-body').getBoundingClientRect(); return { focus: f.id, inView: r.top >= b.top && r.bottom <= b.bottom, sheet: !!document.getElementById('liftSheet'), title: document.getElementById('liftTitle').textContent, jumps: window.MorningLaps.state.logJumps, kind: document.querySelector('#kindSeg .on').textContent, y: scrollY }; });
-    check('F "Log it" on a lift choice opens the lift sheet for that day (version 18)', a.sheet && a.title === 'Full Body A' && a.kind === 'Full Body A', JSON.stringify(a));
+    check('F "Log It" on a lift choice opens the lift sheet for that day (version 18)', a.sheet && a.title === 'Full Body A' && a.kind === 'Full Body A', JSON.stringify(a));
     check('F with the cursor in the first weight field, in view inside the sheet', a.focus === 'w-squat' && a.inView && a.jumps === 1, JSON.stringify(a));
     check('F nothing is saved yet: the choice is only on the draft', (await ses(page, WED)) === null && (await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'].checkin)) === 'strong');
     await fill(page, '#tmMin', 5);
@@ -191,7 +195,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await watchWrites(page);
     await pick('tired'); await page.click('#ciLog'); await page.waitForSelector('#cilogSave');
     const sheet = await page.evaluate(() => ({ opts: Array.from(document.querySelectorAll('#cilogOpts0 button')).map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), min: document.getElementById('cilogMin0').value, laps: !!document.getElementById('cilogLaps0'), dist: document.getElementById('cilogDist0').textContent, btn: document.getElementById('cilogSave').textContent, type: window.MorningLaps.state.ov.type }));
-    check('Q cardio "Log it" is a quick sheet: activity, minutes, and laps for the track', same(sheet.opts, ['Track walk*', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Lap swim']) && sheet.min === '25' && sheet.laps && sheet.dist === 'Each lap is 1/8 mile.' && sheet.btn === 'Log 25 min' && sheet.type === 'cilog', JSON.stringify(sheet));
+    check('Q cardio "Log It" is a quick sheet: activity, minutes, and laps for the track', same(sheet.opts, ['Track walk*', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Lap swim']) && sheet.min === '25' && sheet.laps && sheet.dist === 'Each lap is 1/8 mile.' && sheet.btn === 'Log 25 min' && sheet.type === 'cilog', JSON.stringify(sheet));
     await fill(page, '#cilogLaps0', 16); await fill(page, '#cilogMin0', 32);
     check('Q laps show miles (8 laps = 1 mile), and the button follows the minutes', (await txt(page, '#cilogDist0')) === '16 laps = 2.0 mi' && (await txt(page, '#cilogSave')) === 'Log 32 min' && (await writes(page)).length === 0);
     await page.click('#cilogSave'); await page.waitForSelector('#ov', { state: 'hidden' });
@@ -227,7 +231,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await open({ me: 'tyson', init: local(seedDocs()) });
     await pick('sore'); await page.click('#ciLog'); await page.waitForSelector('#cilogSave');
     const rs = await page.evaluate(() => ({ part: document.querySelector('[data-part="0"] .eyebrow').textContent, min: document.getElementById('cilogMin0').value, rooms: Array.from(document.querySelectorAll('#cilogHeat .seg button')).map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), heat: document.getElementById('cilogHeatMin').value, head: document.querySelector('#cilogHeat .eyebrow').textContent }));
-    check('Q recovery "Log it" is one sheet: stretch minutes, plus optional sauna, steam or whirlpool minutes', rs.part === 'Stretch' && rs.min === '10' && same(rs.rooms, ['Dry sauna*', 'Steam room', 'Whirlpool']) && rs.heat === '' && rs.head.includes('optional'), JSON.stringify(rs));
+    check('Q recovery "Log It" is one sheet: stretch minutes, plus optional sauna, steam or whirlpool minutes', rs.part === 'Stretch' && rs.min === '10' && same(rs.rooms, ['Dry sauna*', 'Steam room', 'Whirlpool']) && rs.heat === '' && rs.head.includes('optional'), JSON.stringify(rs));
     await fill(page, '#cilogHeatMin', 25); await page.click('#cilogSave');
     check('Q more than 20 minutes of heat is refused', (await toastWith(page, '20 minutes or less')).includes('20 minutes') && (await ses(page, WED)) === null);
     await fill(page, '#cilogHeatMin', 12); await page.click('#cilogSave'); await page.waitForSelector('#ov', { state: 'hidden' });
@@ -252,7 +256,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const js = await kv(page, 'profiles/jacquie/sessions/' + WED);
     check('Q her recovery sheet saves the stretch and the whirlpool', js.acts.length === 2 && js.acts[0].a === 'stretchfull' && js.acts[0].min === 8 && js.acts[1].a === 'hpwhirl' && js.acts[1].mv === false && js.checkin === 'sore', JSON.stringify(js.acts));
     await ctx.close(); await open({ me: 'jacquie', init: local(seedDocs()) }); await pick('rest');
-    check('Q rest is unchanged: one "Log rest day" button', (await txt(page, '#ciRest')) === 'Log rest day' && !(await has(page, '#ciLog')) && !(await has(page, '#ciStart')));
+    check('Q rest is unchanged: one "Log Rest Day" button', (await txt(page, '#ciRest')) === 'Log Rest Day' && !(await has(page, '#ciLog')) && !(await has(page, '#ciStart')));
   });
 
   await section('E', async () => { // a live finish screen can be corrected
@@ -314,13 +318,14 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         if (await wmv() === 'rest') { if (!pip) pip = await page.evaluate(() => { const p = document.querySelector('#wmRestPips .wm-pip.new'), cs = p ? getComputedStyle(p) : null; return cs ? [cs.animationName, parseFloat(cs.animationDuration), document.querySelectorAll('#wmRestPips .wm-pip.on').length, !!document.getElementById('wmRing')] : null; }); await page.click('#wmRestSkip'); await waitView('main'); } }
     }
     check('A Subtle: logging 15 sets and tapping three check-in cards fires zero particle bursts', sets === 15 && same(await fxn(), { burst: 0, milestone: 0 }), JSON.stringify([sets, await fxn()]));
-    check('A Subtle: a logged set fills its pip with a 150 ms color change, and the rest timer starts', !!pip && pip[0] === 'pipFill' && pip[1] === 0.15 && pip[2] === 1 && pip[3] === true, JSON.stringify(pip));
+    check('A Subtle: a logged set fills its pip with a 150 ms color change, and the rest timer starts', !!pip && pip[0] === 'pipPop' && pip[1] >= 0.15 && pip[1] <= 0.25 && pip[2] === 1 /* version 26: the dot pops and a check draws, still within 150 to 250 ms */ && pip[3] === true, JSON.stringify(pip));
     await page.click('#wmFinish'); await waitView('finish');
-    const fin0 = await page.evaluate(() => ({ stripe: !!document.getElementById('wmStripe'), flag: !!document.querySelector('#wm .wm-flag'), sh: Math.round(document.getElementById('wmStripe').getBoundingClientRect().height), top: Math.round(document.getElementById('wmStripe').getBoundingClientRect().top), first: Array.from(document.querySelectorAll('#wmSummary [data-count]')).map(e => e.textContent) }));
+    const fin0 = await page.evaluate(() => ({ stripe: !!document.getElementById('wmStripe'), flag: !!document.querySelector('#wm .wm-flag'), sh: Math.round(document.getElementById('wmStripe').getBoundingClientRect().height), top: Math.round(document.getElementById('wmStripe').getBoundingClientRect().top), first: Array.from(document.querySelectorAll('#wmSummary [data-count]')).map(e => e.textContent), odo: Array.from(document.querySelectorAll('#wmSummary [data-count]')).map(e => e.classList.contains('odo')) }));
     await page.waitForFunction(() => Array.from(document.querySelectorAll('#wmSummary [data-count]')).every(e => e.textContent === Number(e.dataset.count).toLocaleString('en-US')));
     const fin1 = await page.$$eval('#wmSummary [data-count]', els => els.map(e => e.textContent));
     check('A Subtle: the finish screen has a thin checkered stripe along the top instead of the flag', fin0.stripe && !fin0.flag && fin0.sh <= 10 && fin0.top === 0, JSON.stringify(fin0));
-    check('A Subtle: the numbers count up once', fin0.first.some((t, i) => t !== fin1[i]) && same(fin1, ['15', (await page.evaluate(() => Number(document.querySelectorAll('#wmSummary [data-count]')[1].dataset.count).toLocaleString('en-US')))]) /* version 24: minutes are the live clock, with − and +, not a counted-up estimate */ && fin1[1] !== '0', JSON.stringify([fin0.first, fin1]));
+    /* version 26: the count is drawn by the stylesheet over the final number (an odometer), so the text is final all along */
+    check('A Subtle: the numbers count up once', fin0.odo.some(Boolean) && same(fin0.first, fin1) && same(fin1, ['15', (await page.evaluate(() => Number(document.querySelectorAll('#wmSummary [data-count]')[1].dataset.count).toLocaleString('en-US')))]) /* version 24: minutes are the live clock, with − and +, not a counted-up estimate */ && fin1[1] !== '0', JSON.stringify([fin0.first, fin0.odo, fin1]));
     await page.click('[data-a="wm-unfinish"]'); await page.click('#wmFinish'); await waitView('finish');
     check('A (still no bursts on the finish screen)', (await fxn()).burst === 0);
     await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');
@@ -362,7 +367,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const fb = await fxn();
     await page.click('#wmFinish'); await waitView('finish');
     const ff = await page.evaluate(() => [!!document.querySelector('#wm .wm-flag.chk'), !!document.getElementById('wmStripe'), window.MorningLaps.state.fxn.burst, window.MorningLaps.state.fxn.milestone]);
-    check('A Full behaves as before: bursts on a pick and on a logged set, start lights, zoom, flag and burst at the finish', same(fpv, ['ciGrow', 'ciLift']) && same(fz, ['wmZoom', 3]) && fb.burst === 2 && same(ff, [true, false, 3, 0]) && fullRestPips === false, JSON.stringify([fpv, fz, fb, ff, fullRestPips]));
+    check('A Full behaves as before: bursts on a pick and on a logged set, start lights, zoom, flag and burst at the finish', same(fpv, ['ciGrow', 'ciLift']) && same(fz, ['wmZoom', 3]) && fb.burst === 3 && same(ff, [true, false, 4, 0]) /* version 26: the first set is a new best (150 over 145 lb), and Full waves the flags for it */ && fullRestPips === false, JSON.stringify([fpv, fz, fb, ff, fullRestPips]));
     await ctx.close();
     // Off, and the phone's reduce-motion setting
     for (const [name, opts] of [['Off', { init: local(seedDocs({ tProfile: { motion: 'off' } })) }], ['reduced motion', { reducedMotion: 'reduce', init: local(seedDocs({ tProfile: { motion: 'full' } })) }]]) {
@@ -391,7 +396,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const leave = async () => { await page.click('[data-a="wm-quit"]'); await fit('quit'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' }); };
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
       for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); }
-      await go(page, 'train'); await page.click('#coach summary'); await page.click('#coach summary');
+      await go(page, 'coach'); await page.click('#coach summary'); await page.click('#coach summary'); await go(page, 'train');
       if (who === 'tyson') {
         await pick('strong'); await live(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await page.click('[data-a="wm-swap"]'); await fit('swap'); await page.click('[data-a="wm-swap"]');
         await page.click('#wmFinish'); await waitView('finish'); await fit('lift finish'); await page.click('[data-a="wm-unfinish"]'); await leave();

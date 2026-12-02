@@ -2,7 +2,7 @@
 // browser-only mode with seeded localStorage: two profiles, three weeks of history, Tyson in Phase 3.
 // "Carry" below means a fresh browser context opened later in time with the same storage, as a phone would be.
 // Run: node tests/v12.test.js  (see tests/helpers.js for the local server it expects)
-const { chromium, check, T, newPage, val, txt, has, fill, go, score, finish } = require('./helpers');
+const { hiOpen, chromium, check, T, newPage, val, txt, has, fill, go, score, finish } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const seen = page => page.evaluate(() => window.__seen.slice());
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
@@ -243,7 +243,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     check('B5 a day with only a 20-minute walk counts as an activity day', (await ses(page, '2026-11-19')).kind === 'activity' && (await score(page, 'tyson')).active === 3 && await txt(page, '#actCount') === '3/5');
     await pickDate(page, '2026-11-18'); await addWalk(5);
     check('B5 under 10 minutes does not', (await score(page, 'tyson')).active === 3 && await txt(page, '#actCount') === '3/5');
-    await go(page, 'history'); await page.click('details.hi[data-hdate="2026-11-21"] summary');
+    await go(page, 'history'); await hiOpen(page, 'details.hi[data-hdate="2026-11-21"] summary');
     const h = await txt(page, 'details.hi[data-hdate="2026-11-21"]');
     check('B5 History shows both parts of the combined day', h.includes('Push') && h.includes('Walk together') && h.includes('Shoulder press machine') && h.includes('20 min of activities') && h.includes('Remove lift'), h.slice(0, 200));
     await page.click('[data-remove="2026-11-21"]'); await page.click('[data-remove="2026-11-21"]'); await toastWith(page, 'activities');

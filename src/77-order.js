@@ -122,7 +122,7 @@ function rbRestore(b, rb) {
 function builderHTML(o, c, b) {
   const t = buildCalc(b, o.pick, o.dbl), any = t.names.length > 0, last = b.steps.length - 1, si = clamp(Number(o.step) || 0, 0, last), st = b.steps[si];
   const count = i => b.steps[i].items.filter((it, ii) => o.pick[i + ':' + ii]).length, n = count(si);
-  const addLabel = (o.editId ? 'Save changes' : 'Add to ' + MEAL_NAME[o.meal]) + (any ? ' · ' + approx(t.est) + commas(Math.round(t.k)) + ' cal' : '');
+  const addLabel = (o.editId ? 'Save Changes' : 'Add to ' + MEAL_NAME[o.meal]) + (any ? ' · ' + approx(t.est) + commas(Math.round(t.k)) + ' cal' : '');
   let h = '<div class="ov tall buildsheet stepbuild" role="dialog" aria-modal="true" aria-label="' + esc(c.name + ' ' + b.name) + '" id="buildSheet">' + ovHead(esc(b.name), esc(c.name) + ' · step ' + (si + 1) + ' of ' + (last + 1)) + mealSeg(o) +
     '<div class="bprog" id="rbProg" role="group" aria-label="Steps">' + b.steps.map((s, i) => '<button type="button" data-a="rb-step" data-i="' + i + '" class="' + (i === si ? 'on' : count(i) ? 'done' : '') + '" aria-current="' + (i === si ? 'step' : 'false') + '" aria-label="Step ' + (i + 1) + ': ' + esc(s.name) + (count(i) ? ', ' + count(i) + ' picked' : '') + '"><i></i><span>' + esc(s.name) + '</span></button>').join('') + '</div>' +
     '<h3 id="rbStepName">' + esc(st.name) + '</h3><p class="tiny muted" id="rbRule">' + esc(stepRule(st)) + '</p><div class="results bopts" id="rbOpts" data-step="' + si + '">';

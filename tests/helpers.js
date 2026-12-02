@@ -21,7 +21,7 @@ async function ensure(page, sel, opts) {
   if (!page.__legacy || typeof sel !== 'string' || (opts && (opts.state === 'detached' || opts.state === 'hidden'))) return;
   const lift = LIFT_SEL.test(sel), day = DAY_SEL.test(sel), menu = MENU_SEL.test(sel), add = ADD_SEL.test(sel);
   // a tab change is drawn a moment after the tap that asked for it
-  await page.__raw.waitForFunction(() => { const M = window.MorningLaps, h = (location.hash || '#train').slice(1); return !M || M.state.tab === (['train', 'program', 'history', 'fuel', 'compete', 'me'].includes(h) ? h : 'train'); }, null, { timeout: 2000 }).catch(() => {});
+  await page.__raw.waitForFunction(() => { const M = window.MorningLaps, h = (location.hash || '#train').slice(1); return !M || M.state.tab === (['train', 'program', 'history', 'fuel', 'coach', 'compete', 'me'].includes(h) ? h : 'train'); }, null, { timeout: 2000 }).catch(() => {});
   const st = await page.evaluate(q => { const M = window.MorningLaps; if (!M || !M.state.pid || !M.state.ready && !document.getElementById('today')) return null; const el = (() => { try { return document.querySelector(q); } catch (e) { return null; } })(), ov = document.getElementById('ov');
     return { tab: M.state.tab, ov: M.state.ov ? M.state.ov.type : '', wm: !!M.wmState(), plan: M.P(M.state.pid).plan, behind: !!(el && !ov.contains(el) && !document.getElementById('toast').contains(el) && !document.getElementById('wm').contains(el)) }; }, sel).catch(() => null);
   if (!st || st.wm) return;
@@ -32,9 +32,10 @@ async function ensure(page, sel, opts) {
   if (!want) { if (mine && st.behind) await close(); return; }
   if (st.ov === want || (st.ov && !mine)) return;
   if (st.ov) await close();
-  if (want === 'lift') { await page.__raw.evaluate(() => window.MorningLaps.openLift()); await page.__raw.waitForSelector('#liftSheet'); }
+  if (want === 'lift') { await page.__raw.evaluate(() => window.MorningLaps.openLift()); await page.__raw.waitForSelector('#liftSheet'); if (page.__settle) await page.__settle(); }
   else if (want === 'add') { await page.__raw.click('#addBtn'); await page.__raw.waitForSelector('#addGrid'); }
   else { await page.__raw.click('#addBtn'); await page.__raw.click('#addMore'); await page.__raw.click('#moreAll'); await page.__raw.waitForSelector('#moreList .acts'); }
+  if (page.__settle) await page.__settle();
 }
 function adapt(page) { // wrap the calls that take a selector first
   const raw = {}; page.__raw = raw;
@@ -96,6 +97,11 @@ async function newPage(browser, { time, width = 390, height = 844, init, me = 't
   if (init) await page.addInitScript(init);
   page.on('pageerror', e => check('no page error', false, e.message));
   page.__legacy = !!legacy; if (legacy) adapt(page);
+  // version 26: sheets slide up and live-mode cards slide across (about a quarter second). A measurement waits for the slide to land, as an eye would.
+  { const ev = page.evaluate.bind(page), busy = () => ev(() => !!document.getAnimations && document.getAnimations().some(a => /^(sheetUp|pushIn|cardIn[RL]S?|cardOut[RL])$/.test(a.animationName || '') && a.playState === 'running')).catch(() => false);
+    const settle = async () => { for (let i = 0; i < 20 && await busy(); i++) await new Promise(r => setTimeout(r, 40)); };
+    ['evaluate', '$eval', '$$eval', 'click', 'fill', 'focus', 'type', 'tap', 'check', 'uncheck', 'selectOption'].forEach(k => { const f = page[k]; page[k] = async (...a) => { await settle(); const r = await f.apply(page, a); return r; }; });
+    page.__settle = settle; }
   await page.goto(URL);
   // with no profile on this phone the page stays hidden until one is picked, so wait for the chooser instead
   await page.waitForSelector(me ? '#main .card' : '#ov:not([hidden]) [data-a="who-pick"], html:not(.nopid) #main .card');
@@ -205,4 +211,9 @@ function finish(label) {
   fails.forEach(f => console.log(' - ' + f.name + ' ' + f.detail));
   return fails.length;
 }
-module.exports = { chromium, URL, results, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, capStub, finish, liftSheet, pickDay, swipe, savedWait, legacyDefault: false };
+// Version 26: an open History day is a full-screen page, so a different day is opened after going back from this one
+async function hiOpen(page, sel) {
+  await page.evaluate(s => { const t = document.querySelector(s); const d = t && t.closest('details'); document.querySelectorAll('details.hi[open]').forEach(x => { if (x !== d) x.open = false; }); }, sel);
+  await page.click(sel);
+}
+module.exports = { hiOpen, chromium, URL, results, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, capStub, finish, liftSheet, pickDay, swipe, savedWait, legacyDefault: false };

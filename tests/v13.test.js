@@ -160,22 +160,22 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     await page.click('[data-a="stall-open"][data-key="shoulderpress"]'); await page.click('[data-a="stall-swap"][data-key="shoulderpress"]'); await page.waitForSelector('.ex[data-ex="dbshoulder"]');
     const st = await settings(page);
     check('P1 "Swap for 4 weeks" applies the alternate as a default swap', st.swaps.shoulderpress === 'dbshoulder' && st.swapBack.shoulderpress.until === '2027-01-06' && !(await has(page, '.ex[data-ex="shoulderpress"]')) && (await page.$$('.ex[data-ex]')).length === 5, JSON.stringify(st.swapBack));
-    check('P1 no switch-back offer before the four weeks are up', !(await has(page, '[data-swapback]')));
+    await go(page, 'coach'); check('P1 no switch-back offer before the four weeks are up', !(await has(page, '[data-swapback]'))); await go(page, 'train');
     const later = await carry(page); await ctx.close();
-    await open({ me: 'tyson', time: T('2027-01-06T17:00:00Z'), init: later });
+    await open({ me: 'tyson', time: T('2027-01-06T17:00:00Z'), init: later }); await go(page, 'coach');
     check('P1 after 4 weeks it offers to switch back', (await txt(page, '[data-swapback="shoulderpress"]')).includes('Four weeks on Seated dumbbell shoulder press') && (await txt(page, '[data-swapback="shoulderpress"]')).includes('Switch back to Shoulder press machine?'));
     await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="swapback-yes"]'); await page.waitForFunction(() => !document.querySelector('[data-swapback]'));
     check('P1 switching back removes the swap', !(await settings(page)).swaps.shoulderpress && !(await settings(page)).swapBack.shoulderpress);
     await ctx.close();
 
     // deload week
-    await open({ me: 'tyson', time: WED, init: seed() });
+    await open({ me: 'tyson', time: WED, init: seed() }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     const offer = await txt(page, '#deloadBanner');
     check('P3 after 5 completed lift weeks the banner offers a deload', offer.includes('Deload week: 2 sets per lift at about 90% weight. Recovery week, same points.') && await has(page, '[data-a="deload-take"]') && await has(page, '[data-a="deload-skip"]'), offer);
     const normal = await ML(page, () => ['inclinedb', 'pecdeck', 'shoulderpress', 'latraise', 'pushdown'].map(k => { const s = window.MorningLaps.suggest(k, '2026-12-09'); return [k, s.w, s.sets]; }));
-    check('P3 before taking it each lift shows 3 sets', (await page.$$eval('.ex[data-ex]', els => els.map(e => e.querySelectorAll('[data-field="rep"]').length))).join() === '3,3,3,3,3');
-    await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="deload-take"]'); await page.waitForFunction(() => document.getElementById('deloadBanner').textContent.includes('Deload week is on'));
-    const dl = await ML(page, () => ['inclinedb', 'pecdeck', 'shoulderpress', 'latraise', 'pushdown'].map(k => { const s = window.MorningLaps.suggest(k, '2026-12-09'); return [k, s.w, s.sets]; }));
+    await go(page, 'train'); check('P3 before taking it each lift shows 3 sets', (await page.$$eval('.ex[data-ex]', els => els.map(e => e.querySelectorAll('[data-field="rep"]').length))).join() === '3,3,3,3,3');
+    await go(page, 'coach'); await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="deload-take"]'); await page.waitForFunction(() => document.getElementById('deloadBanner').textContent.includes('Deload week is on'));
+    await go(page, 'train'); const dl = await ML(page, () => ['inclinedb', 'pecdeck', 'shoulderpress', 'latraise', 'pushdown'].map(k => { const s = window.MorningLaps.suggest(k, '2026-12-09'); return [k, s.w, s.sets]; }));
     check('P3 a deload week shows 2 sets per lift', (await page.$$eval('.ex[data-ex]', els => els.map(e => e.querySelectorAll('[data-field="rep"]').length))).join() === '2,2,2,2,2' && (await txt(page, '.ex[data-ex="shoulderpress"] .exrx')).includes('2 sets'));
     check('P3 and lighter suggestions: about 90%, rounded to the step', JSON.stringify(dl) === JSON.stringify([['inclinedb', 20, 2], ['pecdeck', 55, 2], ['shoulderpress', 45, 2], ['latraise', 7.5, 2], ['pushdown', 65, 2]]) && JSON.stringify(normal) === JSON.stringify([['inclinedb', 25, 3], ['pecdeck', 60, 3], ['shoulderpress', 50, 3], ['latraise', 10, 3], ['pushdown', 70, 3]]), JSON.stringify(dl) + ' vs ' + JSON.stringify(normal));
     await fill(page, '#tmMin', 20); for (const k of ['shoulderpress', 'pushdown']) { await page.click('[data-usew="' + k + '"]'); await fill(page, '#r-' + k + '-0', 10); await fill(page, '#r-' + k + '-1', 10); }
@@ -191,7 +191,7 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     await open({ me: 'tyson', time: NEXT, init: next });
     const after = await ML(page, () => { const M = window.MorningLaps, s = M.suggest('shoulderpress', '2026-12-14'), p = M.suggest('pushdown', '2026-12-14'); return { w: s.w, sets: s.sets, last: s.last.date, lastW: s.last.w, deload: !!s.deload, on: M.deloadState(), pw: p.w, plast: p.last.date }; });
     check('P4 the first session after the deload suggests from the last normal session', after.w === 50 && after.sets === 3 && after.last === '2026-11-30' && after.lastW === 50 && !after.deload && after.pw === 70 && after.plast === '2026-11-30', JSON.stringify(after));
-    check('P4 and the deload is over: no banner, 3 sets again', after.on === '' && !(await has(page, '#deloadBanner')) && (await page.$$eval('.ex[data-ex]', els => els.map(e => e.querySelectorAll('[data-field="rep"]').length))).every(n => n === 3));
+    check('P4 and the deload is over: no banner, 3 sets again', after.on === '' && !(await go(page, 'coach'), await has(page, '#deloadBanner')) && (await go(page, 'train'), true) && (await page.$$eval('.ex[data-ex]', els => els.map(e => e.querySelectorAll('[data-field="rep"]').length))).every(n => n === 3));
     await ctx.close();
     // same lift days, normal against deload: the same points
     const wk = dl2 => ['2026-12-07', '2026-12-08', '2026-12-09'].map((d, i) => { const dayKey = ['push', 'pull', 'legs'][i], full = SETS(dayKey, 6), ex = {}; Object.keys(full).forEach(k => { ex[k] = { w: dl2 ? Math.round(full[k].w * 0.9 / 5) * 5 : full[k].w, reps: reps(12, dl2 ? 2 : 3) }; }); return lift(d, dayKey, 3, ex, dl2 ? { deload: true } : {}); });
@@ -202,7 +202,7 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     const b = await ML(page, () => { const s = window.MorningLaps.weekScore('tyson', '2026-12-07'); return [s.total, s.raw, s.move, s.bonus, s.active, s.lifts, s.minutes]; });
     check('P5 a deload week scores the same as a normal week with the same lift days', JSON.stringify(a) === JSON.stringify(b) && a[5] === 3, JSON.stringify(a) + ' vs ' + JSON.stringify(b));
     await ctx.close();
-    await open({ me: 'tyson', time: WED, init: seed() });
+    await open({ me: 'tyson', time: WED, init: seed() }); await go(page, 'coach');
     await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="deload-skip"]'); await page.waitForFunction(() => !document.getElementById('deloadBanner'));
     await page.reload(); await page.waitForSelector('#main .card'); await settled(page);
     check('P3 Skip puts the offer away until the next five weeks', !(await has(page, '#deloadBanner')) && (await settings(page)).deloadAsked === 5 && !(await settings(page)).deload);
@@ -288,44 +288,44 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
 
   // ---------- 5: the goal nudge ----------
   await section('N', async () => {
-    await open({ me: 'jacquie', time: WED, init: seed() });
+    await open({ me: 'jacquie', time: WED, init: seed() }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     const card = await txt(page, '#nudgeCard');
-    check('N1 after 3 straight full weeks the card shows on Train', card.includes('Three full weeks in a row. Raise your goal to 4 days starting Monday?') && await has(page, '[data-a="nudge-yes"]') && await has(page, '[data-a="nudge-no"]') && await page.evaluate(() => window.MorningLaps.state.tab === 'train'), card);
+    check('N1 after 3 straight full weeks the card shows on the Coach tab', card.includes('Three full weeks in a row. Raise your goal to 4 days starting Monday?') && await has(page, '[data-a="nudge-yes"]') && await has(page, '[data-a="nudge-no"]') && await page.evaluate(() => window.MorningLaps.state.tab === 'coach'), card);
     const before = await score(page, 'jacquie');
     await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="nudge-yes"]'); await page.waitForFunction(() => !document.getElementById('nudgeCard'));
     const now = await ML(page, () => ({ wk: window.MorningLaps.weekGoals('jacquie', '2026-12-07').goal, live: window.MorningLaps.liveGoals('jacquie').goal, sc: window.MorningLaps.weekScore('jacquie').total }));
-    check('N2 "Raise it" changes the setting and leaves this week\'s score alone', (await kv(page, 'profiles/jacquie')).move.goalDays === 4 && now.live === 4 && now.wk === 3 && now.sc === before.total && await txt(page, '#actCount') === '2/3', JSON.stringify(now));
+    check('N2 "Raise it" changes the setting and leaves this week\'s score alone', (await kv(page, 'profiles/jacquie')).move.goalDays === 4 && now.live === 4 && now.wk === 3 && now.sc === before.total && (await go(page, 'train'), await txt(page, '#actCount')) === '2/3', JSON.stringify(now));
     const next = await carry(page); await ctx.close();
     await open({ me: 'jacquie', time: NEXT, init: next });
     const lock = await kv(page, 'profiles/jacquie/weekgoals/2026-12-14');
     check('N2 next week\'s locked goal is the raised one', lock.goal === 4 && await txt(page, '#actCount') === '0/4' && (await ML(page, () => window.MorningLaps.weekGoals('jacquie', '2026-12-07').goal)) === 3);
-    check('N2 and it does not ask again right away: the three full weeks were at the old goal', !(await has(page, '#nudgeCard')));
+    await go(page, 'coach'); check('N2 and it does not ask again right away: the three full weeks were at the old goal', !(await has(page, '#nudgeCard')));
     await ctx.close();
-    await open({ me: 'jacquie', time: WED, init: seed({ jHistoryFrom: '2026-11-23' }) });
+    await open({ me: 'jacquie', time: WED, init: seed({ jHistoryFrom: '2026-11-23' }) }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     check('N1 not after only 2 full weeks', !(await has(page, '#nudgeCard')) && (await ML(page, () => ['2026-11-23', '2026-11-30'].every(ws => window.MorningLaps.weekScore('jacquie', ws).moveFull) && !window.MorningLaps.weekScore('jacquie', '2026-11-16').moveFull)));
     await ctx.close();
-    await open({ me: 'jacquie', time: WED, init: seed({ jFull: { '2026-11-23': false } }) });
+    await open({ me: 'jacquie', time: WED, init: seed({ jFull: { '2026-11-23': false } }) }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     check('N1 not after a broken streak', !(await has(page, '#nudgeCard')) && (await ML(page, () => window.MorningLaps.weekScore('jacquie', '2026-11-30').moveFull && !window.MorningLaps.weekScore('jacquie', '2026-11-23').moveFull && window.MorningLaps.weekScore('jacquie', '2026-11-16').moveFull)));
     await ctx.close();
-    await open({ me: 'jacquie', time: WED, init: seed() });
+    await open({ me: 'jacquie', time: WED, init: seed() }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="nudge-no"]'); await page.waitForFunction(() => !document.getElementById('nudgeCard'));
     check('N3 "Not now" hides the card and notes 3 weeks from today', (await kv(page, 'profiles/jacquie')).goalNudge.until === '2026-12-30' && (await kv(page, 'profiles/jacquie')).move === undefined);
     await page.reload(); await page.waitForSelector('#main .card'); await settled(page);
     check('N3 it stays hidden after a reload', !(await has(page, '#nudgeCard')));
     await ctx.close();
-    await open({ me: 'jacquie', time: WED, init: seed({ jProfile: { goalNudge: { until: '2026-12-10' } } }) });
+    await open({ me: 'jacquie', time: WED, init: seed({ jProfile: { goalNudge: { until: '2026-12-10' } } }) }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     check('N3 still hidden the day before the 3 weeks are up', !(await has(page, '#nudgeCard')));
     await ctx.close();
-    await open({ me: 'jacquie', time: WED, init: seed({ jProfile: { goalNudge: { until: '2026-12-09' } } }) });
+    await open({ me: 'jacquie', time: WED, init: seed({ jProfile: { goalNudge: { until: '2026-12-09' } } }) }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     check('N3 and back once they are', await has(page, '#nudgeCard'));
     await ctx.close();
     // caps
-    await open({ me: 'tyson', time: WED, init: seed() });
+    await open({ me: 'tyson', time: WED, init: seed() }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     check('N4 the lifting program is offered 6 from 5', (await txt(page, '#nudgeCard')).includes('Raise your goal to 6 days starting Monday?'));
     await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="nudge-yes"]'); await page.waitForFunction(() => !document.getElementById('nudgeCard'));
     check('N4 "Raise it" on the lifting program changes the weekly activity goal for next week', (await settings(page)).goal === 6 && (await ML(page, () => window.MorningLaps.weekGoals('tyson', '2026-12-07').goal)) === 5);
     await ctx.close();
-    await open({ me: 'tyson', time: WED, init: seed({ sixDay: true, sevenDay: true, settings: { goal: 6 }, jProfile: { move: { goalDays: 7 } } }) });
+    await open({ me: 'tyson', time: WED, init: seed({ sixDay: true, sevenDay: true, settings: { goal: 6 }, jProfile: { move: { goalDays: 7 } } }) }); await go(page, 'coach'); // version 26: the offers are on the Coach tab
     const caps = await ML(page, () => { const M = window.MorningLaps; return { t: M.goalNudge('tyson'), j: M.goalNudge('jacquie'), tf: ['2026-11-16', '2026-11-23', '2026-11-30'].every(ws => M.weekScore('tyson', ws).moveFull), jf: ['2026-11-16', '2026-11-23', '2026-11-30'].every(ws => M.weekScore('jacquie', ws).moveFull), tg: M.liveGoals('tyson').goal, jg: M.liveGoals('jacquie').goal }; });
     check('N4 never more than 6 on the lifting program, never more than 7 otherwise, even after three full weeks there', caps.t === null && caps.j === null && caps.tf && caps.jf && caps.tg === 6 && caps.jg === 7 && !(await has(page, '#nudgeCard')), JSON.stringify(caps));
   });

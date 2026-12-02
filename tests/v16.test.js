@@ -121,8 +121,8 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
       previews.push(await page.evaluate(() => ({ t: document.getElementById('ciTitle').textContent, time: document.getElementById('ciTime').textContent, moves: Array.from(document.querySelectorAll('#ciMoves li')).map(l => l.textContent), start: (document.getElementById('ciStart') || document.getElementById('ciRest')).textContent, faded: document.querySelectorAll('#checkin .cic.fade').length })));
       await page.click('[data-a="ci-back"]'); await page.waitForSelector('#ciPreview', { state: 'detached' });
     }
-    check('C each choice opens a preview with the session, the time, the first moves and Start', previews[0].t === 'Full Body A' && previews[0].time === 'about 45 min' && previews[0].moves.length === 3 && previews[0].moves[0].startsWith('Barbell back squat · 3 × 6–10 · 150 lb') && previews[0].start === 'Start live' && previews[0].faded === 4 &&
-      previews[1].t === 'Express Full Body A' && previews[1].time === 'about 25 min' && previews[1].moves.length === 3 && previews[1].moves.every(m => m.includes(' · 3 × ')) && previews[2].t === 'Easy cardio' && previews[3].t === 'Recovery' && previews[3].moves.length === 3 && previews[4].t === 'Rest day' && previews[4].start === 'Log rest day', JSON.stringify(previews));
+    check('C each choice opens a preview with the session, the time, the first moves and Start', previews[0].t === 'Full Body A' && previews[0].time === 'about 45 min' && previews[0].moves.length === 3 && previews[0].moves[0].startsWith('Barbell back squat · 3 × 6–10 · 150 lb') && previews[0].start === 'Start Live' && previews[0].faded === 4 &&
+      previews[1].t === 'Express Full Body A' && previews[1].time === 'about 25 min' && previews[1].moves.length === 3 && previews[1].moves.every(m => m.includes(' · 3 × ')) && previews[2].t === 'Easy cardio' && previews[3].t === 'Recovery' && previews[3].moves.length === 3 && previews[4].t === 'Rest day' && previews[4].start === 'Log Rest Day', JSON.stringify(previews));
     check('C picking a choice and backing out writes nothing, not even a draft', (await writes(page)).length === 0 && (await all(page)) === before);
     await page.click('[data-a="ci-pick"][data-v="tired"]');
     const opts = await page.$$eval('#ciOpts button', els => els.map(e => e.textContent));
@@ -215,7 +215,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     // a tapped card flips to its details
     await page.click('.act.hp[data-k="hptrack"]'); await page.waitForSelector('[data-hpback="hptrack"]');
     const flip = await page.evaluate(() => { const b = document.querySelector('[data-hpback="hptrack"]'); return { cls: b.className, text: b.textContent, btns: Array.from(b.querySelectorAll('button')).map(x => x.textContent), dur: getComputedStyle(b).animationDuration }; });
-    check('H a tapped Healthplex card flips to show its details, with Start and Log it', flip.cls.includes('flipin') && flip.text.includes('8 laps make a mile') && same(flip.btns, ['Log it', 'Start live', 'Close']) && parseFloat(flip.dur) <= 0.4, JSON.stringify(flip));
+    check('H a tapped Healthplex card flips to show its details, with Start and Log it', flip.cls.includes('flipin') && flip.text.includes('8 laps make a mile') && same(flip.btns, ['Log It', 'Start Live', 'Close']) && parseFloat(flip.dur) <= 0.4, JSON.stringify(flip));
     await page.click('[data-a="filter-quick"]'); await page.click('[data-a="filter-quick"]');
     check('H the flip runs once per tap, not again on the next redraw', await page.evaluate(() => { const b = document.querySelector('[data-hpback="hptrack"]'); return !!b && !b.className.includes('flipin'); }));
     // laps convert to miles
@@ -273,6 +273,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     // the nudge can raise the lift goal later: three weeks in a row with 3 lifts against a goal of 2
     const locks = {}; ['2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07'].forEach(ws => { locks['profiles/tyson/weekgoals/' + ws] = { ws, plan: 'program', goal: 6, liftGoal: 2, minMin: 10, kcal: 2000, lo: 1800, hi: 2200, waterOz: 80, protein: 120, placeholder: true, lockedAt: ws + 'T12:00:00.000Z' }; });
     await open({ me: 'tyson', time: at(WED), init: local(seedDocs({ settings: { split: 'full', liftGoal: 2, goal: 6 }, kv: locks })) });
+    await go(page, 'coach'); // version 26: the offers are on the Coach tab
     const nd = await ML(page, () => window.MorningLaps.goalNudge('tyson'));
     check('G the goal nudge can raise the lift goal later', !!nd && nd.kind === 'lift' && nd.to === 3 && (await txt(page, '#nudgeCard')).includes('Raise your lift goal to 3 lift days starting Monday?'), JSON.stringify(nd));
     await page.evaluate(() => document.querySelectorAll('#coach details').forEach(d => { d.open = true; })); await page.click('[data-a="nudge-yes"]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.settings')).liftGoal === 3);
@@ -395,7 +396,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     // Version 25: six program lifts plus the coach's one extra for a weak spot (calves), which always comes last
     check('W a lift screen: name, target, last time', lift1.name === 'Barbell back squat' && lift1.target === '3 × 6–10 · 150 lb' && lift1.last.includes('Fri Dec 4: 145 lb × 10 / 10 / 10') && lift1.eyebrow === 'Lift 1 of 7 · Full Body A', JSON.stringify(lift1));
     check('W the demo of this exact lift with its two markers, a How to button with the card closed, and the equipment', lift1.demo && lift1.cues === 2 && lift1.how && lift1.equip.includes('Squat rack'), JSON.stringify(lift1));
-    check('W big steppers pre-filled from the suggestion and last time, and a "Log set" button', lift1.w === '150' && lift1.r === '10' && lift1.log === 'Log set 1' && lift1.pips === 3);
+    check('W big steppers pre-filled from the suggestion and last time, and a "Log set" button', lift1.w === '150' && lift1.r === '10' && lift1.log === 'Log Set 1' && lift1.pips === 3);
     check('W a race-track strip with one lap per exercise, and the elapsed time', lift1.laps === 7 && /^\d+:\d\d$/.test(lift1.clock) && await has(page, '#wmCar .av'));
     const sizes = await page.evaluate(() => Array.from(document.querySelectorAll('#wm button')).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), b.textContent.slice(0, 12)]; }).filter(x => x[0] < 44 || x[1] < 44));
     check('W every button is at least 44 px', sizes.length === 0, JSON.stringify(sizes));
@@ -412,27 +413,27 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('W the ring counts down', Number(await page.$eval('#wmRingFg', c => c.getAttribute('stroke-dashoffset'))) > 50);
     await page.click('#wmRestSkip'); await waitView('main');
     const after1 = await page.evaluate(() => ({ pips: Array.from(document.querySelectorAll('#wmPips .wm-pip')).map(p => p.className.includes(' on') ? p.textContent : '-'), log: document.getElementById('wmLog').textContent, car: document.getElementById('wmCar').getBoundingClientRect().left }));
-    check('W each logged set fills a pip, and the avatar moves along the track', same(after1.pips, ['8', '-', '-']) && after1.log === 'Log set 2' && after1.car > car0, JSON.stringify(after1));
+    check('W each logged set fills a pip, and the avatar moves along the track', same(after1.pips, ['8', '-', '-']) && after1.log === 'Log Set 2' && after1.car > car0, JSON.stringify(after1));
     await logSets([8, 7]);
     check('W after the last set it rests, then moves to the next lift', (await txt(page, '#wmName')) === 'Dumbbell bench press' && (await txt(page, '#wmTarget')) === '3 × 8–12 · 30 lb each hand');
     // tap a pip to edit or delete
     await page.click('[data-a="wm-prev"]'); await page.click('#wmPips [data-i="2"]');
-    check('W tapping a pip opens that set to change or delete', (await txt(page, '#wmLog')) === 'Update set 3' && (await txt(page, '#wmR')) === '7' && await has(page, '#wmDel'));
+    check('W tapping a pip opens that set to change or delete', (await txt(page, '#wmLog')) === 'Update Set 3' && (await txt(page, '#wmR')) === '7' && await has(page, '#wmDel'));
     await stepTo('wmR', 'wm-r', 9); await page.click('#wmLog');
     check('W an edited set is updated in place', same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.textContent)), ['8', '8', '9']) && (await txt(page, '#wmDone')).includes('All 3 sets logged'));
     await page.click('#wmPips [data-i="2"]'); await page.click('#wmDel');
-    check('W a deleted set is unlogged again', same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.textContent : '-')), ['8', '8', '-']) && (await txt(page, '#wmLog')) === 'Log set 3');
+    check('W a deleted set is unlogged again', same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.textContent : '-')), ['8', '8', '-']) && (await txt(page, '#wmLog')) === 'Log Set 3');
     await logSets([8]);
     check('W nothing re-renders the page behind it while tapping and logging', (await page.evaluate(() => window.__mut)) === 0, String(await page.evaluate(() => window.__mut)));
     // leave and resume
     const dr = await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09']);
     check('W sets go into the same draft the lifting log uses', same({ w: dr.ex.squat.w, reps: dr.ex.squat.reps }, { w: '150', reps: ['8', '8', '8'] }) && same(dr.ex.squat.ws, ['150', '150', '150']) && dr.tm.minutes === '5' && dr.checkin === 'strong' && !('wmSets' in dr), JSON.stringify(dr.ex));
     await page.click('[data-a="wm-quit"]');
-    check('"End early" offers save, keep, or discard after a confirm step', same(await page.$$eval('#wm .wm-center button', els => els.map(b => b.textContent)), ['Save what\'s logged', 'Keep it and leave', 'Discard…', 'Back to the workout']));
+    check('"End early" offers save, keep, or discard after a confirm step', same(await page.$$eval('#wm .wm-center button', els => els.map(b => b.textContent)), ['Save What\'s Logged', 'Keep it and leave', 'Discard…', 'Back to the workout']));
     await page.click('#wmQuitDrop');
     check('W discard needs a second tap', (await txt(page, '#wmQuitDrop')) === 'Tap again to discard everything' && await wmv() === 'quit' && !!(await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'])));
     await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
-    check('W leaving mid-workout: Train shows "Resume workout", and the normal log has the sets', (await txt(page, '#wmResume')) === 'Resume workout' && await val(page, '#r-squat-2') === '8' && await val(page, '#w-squat') === '150' && (await txt(page, '#wmStart')) === 'Resume workout');
+    check('W leaving mid-workout: Train shows "Resume Workout", and the normal log has the sets', (await txt(page, '#wmResume')) === 'Resume Workout' && await val(page, '#r-squat-2') === '8' && await val(page, '#w-squat') === '150' && (await txt(page, '#wmStart')) === 'Resume Workout');
     await page.reload(); await page.waitForSelector('#wmResume'); await settled(page);
     await page.click('#wmResume'); await waitView('main');
     check('W resuming after a reload keeps every set and opens on the next unfinished lift, with no start sequence', (await txt(page, '#wmName')) === 'Dumbbell bench press' && !(await has(page, '#wmStartSeq')));
@@ -487,7 +488,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await page.waitForFunction(() => document.getElementById('wmPace').textContent !== '–');
     check('W the lap counter shows 2.0 miles at 16 laps, with pace', (await txt(page, '#wmLaps')) === '16' && (await txt(page, '#wmMiles')) === '2.0' && (await txt(page, '#wmPace')) === '8:00' && (await txt(page, '#wmStageTime')) === '16:00', await txt(page, '#wmLapStats'));
     await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
-    check('W leaving a timed session writes nothing to the log and offers Resume', (await writes(page)).length === 0 && (await txt(page, '#wmResume')) === 'Resume workout');
+    check('W leaving a timed session writes nothing to the log and offers Resume', (await writes(page)).length === 0 && (await txt(page, '#wmResume')) === 'Resume Workout');
     await page.reload(); await page.waitForSelector('#wmResume'); await settled(page); await page.click('#wmResume'); await waitView('main');
     check('W resuming keeps the laps and the time', (await txt(page, '#wmLaps')) === '16' && (await txt(page, '#wmStageTime')) === '16:00');
     await page.click('#wmFinish'); await waitView('finish'); await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');
@@ -501,7 +502,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await open({ me: 'tyson', time: at(WED), init: seed() });
     await start('tired', 'hpswim');
     for (let i = 0; i < 4; i++) await page.click('#wmLap');
-    check('W lap swim: a tap-per-length counter, 25 yards each', (await txt(page, '#wmName')) === 'Lap swim, easy' && (await txt(page, '#wmLaps')) === '4' && (await txt(page, '#wmMiles')) === '100' && (await txt(page, '#wmLap')) === 'Length done');
+    check('W lap swim: a tap-per-length counter, 25 yards each', (await txt(page, '#wmName')) === 'Lap swim, easy' && (await txt(page, '#wmLaps')) === '4' && (await txt(page, '#wmMiles')) === '100' && (await txt(page, '#wmLap')) === 'Length Done');
     await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitDrop'); await page.click('#wmQuitDrop'); await page.waitForSelector('#wm', { state: 'hidden' });
     check('W discarding a session leaves nothing behind', (await page.evaluate(() => localStorage.getItem('ml.wm'))) === 'null' && !(await has(page, '#wmResume')) && (await ses(page, WED)) === null);
     await start('tired', 'treadmill');

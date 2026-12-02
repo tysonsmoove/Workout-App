@@ -217,7 +217,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await open({ me: 'tyson', time: NOON, init: local(d4) });
     const dir = await M(() => { const M = window.MorningLaps; return [M.swapDir('tyson'), M.coachPick('tyson', 'dbcurl', null, M.state.today), M.coachWhyOf('tyson', 'dbcurl')]; });
     check('G swaps that went free weights to machines 3 of 3 times: a movement not done yet gets the cable or machine version, and the Why says so', dir[0] && dir[0].to === 'machine' && dir[0].n === 3 && dir[1] === 'cablecurl' && /swapped free weights for machines 3 of 3 times/.test(dir[2]), JSON.stringify(dir));
-    await go(page, 'train'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow');
+    await go(page, 'coach'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow');
     const curlRow = await page.$('[data-a="ck-eq"][data-m="curl"][data-v="dumbbell"]');
     if (curlRow) { await curlRow.click(); await page.waitForFunction(() => ((window.MorningLaps.state.data.tyson.profile.coachFix || {}).eq || {}).curl === 'dumbbell'); }
     else check('G the coach page lists a movement from the next workouts (curls) so a preference can be set', false);
@@ -229,7 +229,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const rot = await M(() => { const M = window.MorningLaps; return [M.coachRotations('tyson'), M.coachPick('tyson', 'pushdown', null, M.state.today)]; });
     const pr = rot[0].find(r => r.base === 'pushdown');
     check('G an accessory in the same slot for 5+ weeks is due to rotate (main lifts never are), and nothing changes by itself', pr && pr.to === 'dbtri' && pr.weeks >= 5 && !rot[0].some(r => ['chestpress', 'shoulderpress', 'inclinedb', 'latpull', 'seatedrow', 'legpress'].includes(r.base)) && rot[1] === null, JSON.stringify(rot));
-    await go(page, 'train'); const row = await page.evaluate(() => { const r = document.querySelector('#coach [data-rotate="pushdown"]'); return r ? r.textContent : ''; });
+    await go(page, 'coach'); const row = await page.evaluate(() => { const r = document.querySelector('#coach [data-rotate="pushdown"]'); return r ? r.textContent : ''; });
     check('G the Coach card offers it: "N weeks of Cable triceps pushdown · rotate?", with Rotate and Not now', /weeks of Cable triceps pushdown · rotate\?/.test(row) && /Rotate to Dumbbell overhead triceps extension/.test(row) && /Not now/.test(row), row);
     await page.evaluate(() => { document.querySelector('#coach [data-rotate="pushdown"]').open = true; }); await page.click('#coach [data-a="rotate-yes"][data-base="pushdown"]'); await page.waitForFunction(() => (window.MorningLaps.state.settings.swaps || {}).pushdown === 'dbtri');
     check('G Rotate sets it for future workouts, and the offer goes away', !(await page.$('#coach [data-rotate="pushdown"]')) && (await M(() => window.MorningLaps.coachRotations('tyson').some(r => r.base === 'pushdown'))) === false);
@@ -252,7 +252,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // classes: an option, never required
     const cl = await M(() => [window.MorningLaps.coachClass('tyson'), window.MorningLaps.coachClass('jacquie'), window.MorningLaps.coachNext('jacquie', window.MorningLaps.state.today)[0].optional]);
     check('G a Healthplex class is offered as an option, tagged "may cost extra", never as part of the workout', cl[0] && /Optional/.test(cl[0].tag) && cl[1] && cl[2] && cl[2].key === cl[1].key, JSON.stringify(cl));
-    await go(page, 'train'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow');
+    await go(page, 'coach'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow');
     check('G "What the coach knows" shows the class under the next workout as Optional', /^Optional: .+ · (Optional|Specialty)/.test(await page.evaluate(() => { const e = document.querySelector('#ckNext [data-optional]'); return e ? e.textContent : ''; })), await page.evaluate(() => { const e = document.querySelector('#ckNext [data-optional]'); return e ? e.textContent : ''; })); await closeSheet();
   });
 
@@ -267,7 +267,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     d.kv['profiles/tyson/food/' + WED] = { v: 1, date: WED, items: [{ id: 'tf', meal: 'l', name: PRIV.tFood, qty: 1, n: [977, 41] }], water: 32 };
     return d; };
   const leaks = (text, who) => { const bad = []; const t = String(text); const other = who === 'tyson' ? ['jSleep', 'jWeight', 'jFood'] : who === 'jacquie' ? ['tSleep', 'tWeight', 'tFood'] : ['jSleep', 'jWeight', 'jFood', 'tSleep', 'tWeight', 'tFood']; other.forEach(k => { if (t.includes(String(PRIV[k]))) bad.push(k); }); return bad; };
-  const openChat = async who => { await go(page, 'train'); await page.click(who === 'team' ? '#teamOpenBtn' : '#chatOpenBtn'); await page.waitForSelector('#chatSheet'); };
+  // version 26: the chat is the Coach tab (Me or Team at the top); from live mode it is still a sheet (#coachChat)
+  const openChat = async who => { await go(page, 'coach'); await page.click('#coachSeg [data-v="' + (who === 'team' ? 'team' : 'me') + '"]'); await page.waitForFunction(w => { const c = document.getElementById('coachChat'); return c && c.dataset.who === w; }, who === 'team' ? 'team' : 'tyson').catch(() => {}); await page.waitForSelector('#coachChat'); };
   const kvKeys = pre => page.evaluate(p => Object.keys(JSON.parse(localStorage.getItem('ml.kv') || '{}')).filter(k => k.indexOf(p) === 0), pre);
   await section('Q', async () => {
     const STUBQ = ';(' + require('./helpers').capStub.toString() + ')();';
@@ -287,19 +288,19 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const tmr = THU;
     await open({ me: 'tyson', time: NOON, init: 'window.__sampleMode="ok";window.__chatText="Chest press: 140 again, chase 10s. I put an easier day on Thursday.\\nMEMORY: Tyson asked about tomorrow; easier Thursday proposed.";window.__chatScript=' + JSON.stringify([{ tool: 'get_workouts', args: { from: '2026-11-25', to: WED } }, { tool: 'get_exercise', args: { exercise: 'Chest press machine' } }, { tool: 'get_food', args: { date: WED } }, { tool: 'get_plan', args: { date: tmr } }, { tool: 'propose_plan', args: { date: tmr, plan: 'recovery' } }, { tool: 'propose_swap', args: { from: 'chestpress', to: 'dbbench', when: 'always' } }, { tool: 'propose_workout', args: { date: tmr, title: 'Light day', exercises: [{ exercise: 'legpress', sets: 2, reps: 12, weight: 120 }] } }]) + ';' + local(chatSeed()) + STUBQ });
     await openChat('me'); await watchWrites(page); const planBefore = await kv(page, 'profiles/tyson/plans/' + tmr), swBefore = await page.evaluate(() => JSON.stringify(window.MorningLaps.state.data.tyson.settings.swaps || {}));
-    await page.click('#chatChips button[data-text="Make tomorrow easier"]'); await page.waitForSelector('#chatSheet .cmsg.coach .ccard');
-    const after = await page.evaluate(() => ({ asked: window.__chatAsked[0], out: window.__chatToolOut, msgs: Object.values(window.MorningLaps.state.data.tyson.chat).sort((a, b) => a.at < b.at ? -1 : 1), cards: document.querySelectorAll('#chatSheet .ccard [data-a="chat-apply"]').length }));
+    await page.click('#chatChips button[data-text="Make tomorrow easier"]'); await page.waitForSelector('#coachChat .cmsg.coach .ccard');
+    const after = await page.evaluate(() => ({ asked: window.__chatAsked[0], out: window.__chatToolOut, msgs: Object.values(window.MorningLaps.state.data.tyson.chat).sort((a, b) => a.at < b.at ? -1 : 1), cards: document.querySelectorAll('#coachChat .ccard [data-a="chat-apply"]').length }));
     const w1 = await writes(page), planMid = await kv(page, 'profiles/tyson/plans/' + tmr), swMid = await page.evaluate(() => JSON.stringify(window.MorningLaps.state.data.tyson.settings.swaps || {}));
     check('Q each message is one fresh call with cache: false and the coach\'s tools (lookups and proposals)', after.asked.cache === false && ['get_workouts', 'get_exercise', 'get_food', 'get_plan', 'propose_plan', 'propose_swap', 'propose_workout'].every(t => after.asked.tools.includes(t)), JSON.stringify(after.asked.tools));
     check('Q the call carries goals and targets, what the coach knows, the last 4 weeks, today and tomorrow, both scores and Healthplex facts', ['Goals this week:', 'Weekly hard sets', 'Last 4 weeks', 'Today: ', 'Tomorrow: ', 'points this week', '8 laps make a mile', '5:15 a.m. to 10 p.m.', 'Make tomorrow easier'].every(s => after.asked.input.includes(s)), after.asked.input.slice(0, 300));
     check('Q the lookups answer from his own log: workouts, an exercise\'s history, his own food, a day\'s plan', Array.isArray(after.out[0].days) && after.out[0].days.length > 0 && after.out[1].exercise === 'Chest press machine' && after.out[2].items.includes(PRIV.tFood) && typeof after.out[3].plan === 'string', JSON.stringify(after.out.slice(0, 4)).slice(0, 300));
     check('Q the reply is saved in his chat with the coach\'s running summary, and the proposals show as three cards with Apply', after.msgs.length === 2 && after.msgs[0].role === 'me' && after.msgs[1].role === 'coach' && /^Chest press: 140 again/.test(after.msgs[1].text) && /easier Thursday/.test(after.msgs[1].memory) && after.cards === 3 && !after.msgs[1].text.includes('MEMORY'), JSON.stringify(after.msgs.map(m => [m.role, m.text.slice(0, 30), m.memory])));
     check('Q nothing is written by the reply but the two messages: no plan, no swap', same(planMid, planBefore) && swMid === swBefore && w1.every(k => k === 'ml.kv'), JSON.stringify([w1, planMid]));
-    await page.click('#chatSheet .ccard[data-kind="plan"] [data-a="chat-apply"]'); await page.waitForFunction(d => window.MorningLaps.state.data.tyson.plans[d] && window.MorningLaps.state.data.tyson.plans[d].plan === 'recovery', tmr);
+    await page.click('#coachChat .ccard[data-kind="plan"] [data-a="chat-apply"]'); await page.waitForFunction(d => window.MorningLaps.state.data.tyson.plans[d] && window.MorningLaps.state.data.tyson.plans[d].plan === 'recovery', tmr);
     const p1 = await kv(page, 'profiles/tyson/plans/' + tmr), card1 = await page.evaluate(() => Object.values(window.MorningLaps.state.data.tyson.chat).find(m => m.cards).cards[0]);
-    check('Q Apply is the one thing that writes: the plan is saved, and the card says Applied', p1 && p1.plan === 'recovery' && p1.by === 'coach' && card1.applied === true && !!(await page.$('#chatSheet .ccard.done')), JSON.stringify([p1, card1.applied]));
-    await page.click('#chatSheet .ccard[data-kind="swap"] [data-a="chat-apply"]'); await page.waitForFunction(() => (window.MorningLaps.state.data.tyson.settings.swaps || {}).chestpress === 'dbbench');
-    await page.click('#chatSheet .ccard[data-kind="workout"] [data-a="chat-apply"]'); await page.waitForFunction(d => (window.MorningLaps.state.data.tyson.plans[d] || {}).workout, tmr);
+    check('Q Apply is the one thing that writes: the plan is saved, and the card says Applied', p1 && p1.plan === 'recovery' && p1.by === 'coach' && card1.applied === true && !!(await page.$('#coachChat .ccard.done')), JSON.stringify([p1, card1.applied]));
+    await page.click('#coachChat .ccard[data-kind="swap"] [data-a="chat-apply"]'); await page.waitForFunction(() => (window.MorningLaps.state.data.tyson.settings.swaps || {}).chestpress === 'dbbench');
+    await page.click('#coachChat .ccard[data-kind="workout"] [data-a="chat-apply"]'); await page.waitForFunction(d => (window.MorningLaps.state.data.tyson.plans[d] || {}).workout, tmr);
     const p2 = await kv(page, 'profiles/tyson/plans/' + tmr);
     check('Q a swap applies to future workouts; a proposed workout is saved as that day\'s plan', p2.plan === 'lift' && p2.workout.length === 1 && p2.workout[0].key === 'legpress' && p2.workout[0].w === 120, JSON.stringify(p2));
     // privacy: each person's context has none of the other person's sleep, weight or food; the Team chat has none at all
@@ -310,23 +311,24 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // the Team chat: shared, both read it, a partner day applies to both
     await closeSheet();
     await page.evaluate(() => { window.__chatAsked = []; window.__chatText = 'Saturday at 9: track for you both, then the whirlpool.\nMEMORY: partner Saturday proposed.'; window.__chatScript = [{ tool: 'get_week_stats', args: {} }, { tool: 'propose_together', args: { date: '2026-12-12', plans: { tyson: 'cardio', jacquie: 'good' }, when: 'am', note: 'Track, then whirlpool' } }]; });
-    await openChat('team'); await page.fill('#chatText', 'Partner day Saturday?'); await page.click('#chatSend'); await page.waitForSelector('#chatSheet .ccard[data-kind="together"]');
+    await openChat('team'); await page.fill('#chatText', 'Partner day Saturday?'); await page.click('#chatSend'); await page.waitForSelector('#coachChat .ccard[data-kind="together"]');
     const tm = await page.evaluate(() => ({ docs: Object.values(window.MorningLaps.state.teamchat), input: window.__chatAsked[0].input }));
     check('Q the Team chat is saved in shared data (teamchat), with who wrote each message', tm.docs.length === 2 && tm.docs.some(m => m.role === 'me' && m.by === 'tyson') && (await kvKeys('teamchat/')).length === 2 && (await kvKeys('profiles/tyson/chat/')).length === 2, JSON.stringify(tm.docs.map(m => [m.role, m.by])));
     check('Q the Team chat\'s call holds shared stats only', leaks(tm.input, 'team').length === 0, JSON.stringify(leaks(tm.input, 'team')));
-    await page.click('#chatSheet .ccard[data-kind="together"] [data-a="chat-apply"]'); await page.waitForFunction(() => window.MorningLaps.state.data.jacquie.plans['2026-12-12']);
+    await page.click('#coachChat .ccard[data-kind="together"] [data-a="chat-apply"]'); await page.waitForFunction(() => window.MorningLaps.state.data.jacquie.plans['2026-12-12']);
     const both = await page.evaluate(() => [window.MorningLaps.state.data.tyson.plans['2026-12-12'], window.MorningLaps.state.data.jacquie.plans['2026-12-12']]);
     check('Q a partner day applies to both of us, together', both[0].plan === 'cardio' && both[1].plan === 'good' && both[0].with === 'jacquie' && both[1].with === 'tyson', JSON.stringify(both));
     await closeSheet(); await switchTo(page, 'jacquie'); await openChat('team');
-    check('Q Jacquie sees the same Team chat', (await page.$$('#chatSheet .cmsg')).length === 2); await closeSheet();
+    check('Q Jacquie sees the same Team chat', (await page.$$('#coachChat .cmsg')).length === 2); await closeSheet();
     await openChat('me');
-    check('Q her own chat is separate: Tyson\'s messages are not in it', (await page.$$('#chatSheet .cmsg')).length === 0 && !!(await page.$('#chatEmpty'))); await closeSheet();
+    check('Q her own chat is separate: Tyson\'s messages are not in it', (await page.$$('#coachChat .cmsg')).length === 0 && !!(await page.$('#chatEmpty'))); await closeSheet();
     // from live mode
     await switchTo(page, 'tyson'); await go(page, 'train'); await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); if (!(await page.$('#wmStart'))) await page.click('#kindSeg [data-kind]:not([data-kind="cardio"]):not([data-kind="rest"])'); await page.click('#wmStart');
     await page.waitForFunction(() => window.MorningLaps.wmState() && window.MorningLaps.wmState().view !== 'start'); if (!(await page.$('#wmAsk'))) await page.click('[data-a="wm-next"]'); await page.waitForSelector('#wmAsk');
     await page.click('#wmAsk'); await page.waitForSelector('#chatSheet');
-    const lv = await page.evaluate(() => ({ mini: window.MorningLaps.wmState().mini, pill: !document.getElementById('wmPill').hidden }));
-    check('Q "Ask the coach" in live mode keeps the workout running as the pill and opens the chat', lv.mini && lv.pill, JSON.stringify(lv));
+    // version 26: the chat opens as a sheet over the full workout, which keeps running underneath (v26 F checks the same)
+    const lv = await page.evaluate(() => ({ live: !!window.MorningLaps.wmState(), wm: !document.getElementById('wm').hidden, tab: window.MorningLaps.state.tab }));
+    check('Q "Ask the coach" in live mode keeps the workout running and opens the chat over it', lv.live && lv.wm && lv.tab !== 'coach', JSON.stringify(lv));
   });
 
   // ---------- S: smoke, both profiles, light and dark ----------
@@ -337,11 +339,11 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       const look = async (name, s) => { const o = await page.evaluate(q => { const e = document.querySelector(q); return e ? { w: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, e.scrollWidth - e.clientWidth), t: e.textContent, dark: getComputedStyle(document.documentElement).getPropertyValue('--dk').trim() } : null; }, s); const n = scheme + ' ' + name; if (!o) { all.bad.push('missing:' + n); return; } all.seen.push(n); if (o.w > 0) all.wide.push(n + ':' + o.w); if (/undefined|NaN|\[object/.test(o.t)) all.bad.push('text:' + n); if ((o.dark === '1') !== (scheme === 'dark')) all.bad.push('scheme:' + n); if (process.env.ML_SHOTS) await page.screenshot({ path: process.env.ML_SHOTS + '/' + n.replace(/[^a-z0-9]+/gi, '-') + '.png' }); };
       for (const who of ['tyson', 'jacquie']) {
         if (who === 'jacquie') await switchTo(page, 'jacquie');
-        await go(page, 'train'); await look(who + ' coach card', '#coach');
+        await go(page, 'coach'); await look(who + ' coach card', '#coach');
         if (await page.$('[data-a="ci-pick"][data-v="tired"]')) { await page.click('[data-a="ci-pick"][data-v="tired"]'); await page.waitForSelector('#ciPreview'); await look(who + ' tired preview', '#checkin'); await page.click('[data-a="ci-back"]'); await page.waitForSelector('#ciPreview', { state: 'detached' }); }
-        await openChat('me'); await look(who + ' empty chat', '#chatSheet'); await page.click('#chatChips button'); await page.waitForSelector('#chatSheet .cmsg.coach'); await look(who + ' chat with a reply and a card', '#chatSheet'); await closeSheet();
-        await openChat('team'); await look(who + ' team chat', '#chatSheet'); await closeSheet();
-        await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow'); await look(who + ' what the coach knows', '#coachKnow'); await closeSheet();
+        await openChat('me'); await look(who + ' empty chat', '#coachChat'); await page.click('#chatChips button'); await page.waitForSelector('#coachChat .cmsg.coach'); await look(who + ' chat with a reply and a card', '#coachChat');
+        await openChat('team'); await look(who + ' team chat', '#coachChat');
+        await openChat('me'); await page.click('#coachKnowBtn'); /* version 26: the row sits on the Me side of the Coach tab */ await page.waitForSelector('#coachKnow'); await look(who + ' what the coach knows', '#coachKnow'); await closeSheet();
       }
       await ctx.close();
     }

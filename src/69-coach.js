@@ -273,6 +273,7 @@ function coachSpark(pts) {
   return '<svg class="cspark" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path d="' + pts.map((p, i) => (i ? 'L' : 'M') + sx(i).toFixed(1) + ' ' + sy(p.v).toFixed(1)).join(' ') + '"/></svg>';
 }
 OV.coachknow = {
+  push: true,
   html: o => {
     const pid = me(), L = coachLearn(pid), prog = P(pid).plan === 'program', fix = L.fix;
     let h = '<div class="ov tall" role="dialog" aria-modal="true" aria-label="What the coach knows" id="coachKnow">' + ovHead('What the coach knows', 'From ' + (prog ? L.lifts + ' lift session' + (L.lifts === 1 ? '' : 's') : L.acts + ' logged activit' + (L.acts === 1 ? 'y' : 'ies')) + ' · tap to correct');

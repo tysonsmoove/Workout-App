@@ -101,7 +101,8 @@ function surpriseActivity(pid) {
   return from[Math.floor(Math.random() * from.length)];
 }
 const actName = a => a.name || (ACTS[a.a] ? ACTS[a.a].name : 'Activity');
-const actIcon = a => a.src === 'health' ? '⌚' : ACTS[a.a] ? ACTS[a.a].icon : '✏️';
+Object.keys(ACTS).forEach(k => { const a = ACTS[k]; a.emoji = a.icon; a.icon = icon(ACT_ICON[k] || CAT_ICON[a.cat] || 'more'); }); // version 26: line icons, not emoji
+const actIcon = a => a.src === 'health' ? icon('watch') : ACTS[a.a] ? ACTS[a.a].icon : icon('edit');
 // "Something hurt" notes from the last 30 days: newest first, counted by activity and by the body areas each activity loads.
 // Two or more on one activity flag it in the menu, sort it lower and keep Surprise me away from it.
 const PAIN_DAYS = 30;

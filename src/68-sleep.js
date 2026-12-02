@@ -2,7 +2,7 @@
 // One entry per person per morning at profiles/<pid>/sleep/<date>, where the date is the morning the person woke up:
 //   { v, date, bed: 'HH:MM' | null, wake: 'HH:MM' | null, mins, hours, feel: 'rough' | 'ok' | 'rested' | null, src: 'manual' | 'health', at }
 // Sleep is private: it is drawn only for the person it belongs to, never on Compete, and nothing in the score reads it.
-const SLEEP_FEEL = [['rough', '😩', 'Rough'], ['ok', '🙂', 'OK'], ['rested', '😌', 'Rested']];
+const SLEEP_FEEL = [['rough', icon('rough'), 'Rough'], ['ok', icon('okay'), 'OK'], ['rested', icon('good'), 'Rested']];
 const SLEEP_SHORT = 360; // under 6 hours: the check-in steps down from the full lift
 const sleepOn = (pid, date) => { const s = state.data[pid].sleep[date]; return s && typeof s === 'object' && isNum(s.mins) && s.mins > 0 && s.mins <= 960 ? s : null; };
 const sleepGoal = pid => { const g = Number(P(pid).sleepGoal); return g >= 4 && g <= 12 ? g : 7.5; };
@@ -44,14 +44,14 @@ function sleepFieldsHTML(pid, date, exact) { // exact: in the sheet the two time
 function sleepCardHTML(pid, date) {
   if (date > todayIso()) return '';
   const s = sleepOn(pid, date);
-  if (s) return '<button type="button" class="sleepline" id="sleepLine" data-a="sleep-open" data-day="' + date + '" aria-label="Sleep: ' + esc(sleepText(s)) + '. Edit"><span aria-hidden="true">😴</span> <b>' + esc(sleepText(s)) + '</b>' + (s.src === 'health' ? ' <span class="chip">Health</span>' : '') + '<span class="tr-c" aria-hidden="true">›</span></button>';
+  if (s) return '<button type="button" class="sleepline" id="sleepLine" data-a="sleep-open" data-day="' + date + '" aria-label="Sleep: ' + esc(sleepText(s)) + '. Edit"><span aria-hidden="true">' + icon('sleep') + '</span> <b>' + esc(sleepText(s)) + '</b>' + (s.src === 'health' ? ' <span class="chip">Health</span>' : '') + '<span class="tr-c" aria-hidden="true">›</span></button>';
   if (date === todayIso() && hourNow() < 12) return '<div class="sleepask stack" id="sleepAsk"><h3>How\'d you sleep?</h3>' + sleepFieldsHTML(pid, date) + '</div>';
   return '';
 }
 const sleepAddHTML = (pid, date) => (date <= todayIso() && !sleepOn(pid, date) && !(date === todayIso() && hourNow() < 12) ? '<button type="button" class="quiet" id="sleepAdd" data-a="sleep-open" data-day="' + date + '">Add ' + (date === todayIso() ? 'last night\'s' : 'that night\'s') + ' sleep</button>' : '');
 OV.sleep = {
   html: o => { const pid = me(), s = sleepOn(pid, o.date);
-    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sleep" id="sleepSheet">' + ovHead('😴 Sleep', 'The night before ' + esc(o.date === todayIso() ? 'today' : nice(o.date)) + ' · goal ' + goalText(pid)) + sleepFieldsHTML(pid, o.date, true) +
+    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Sleep" id="sleepSheet">' + ovHead(icon('sleep') + ' Sleep', 'The night before ' + esc(o.date === todayIso() ? 'today' : nice(o.date)) + ' · goal ' + goalText(pid)) + sleepFieldsHTML(pid, o.date, true) +
       (s && s.src === 'health' ? '<p class="tiny muted">From Apple Health: ' + hmText(s.mins) + ' asleep. Saving here replaces it with these times.</p>' : '') +
       (s ? '<div class="row"><button type="button" class="small danger" id="sleepDel" data-a="sleep-del" data-day="' + o.date + '">Remove</button></div>' : '') + '</div>'; }
 };
@@ -95,7 +95,7 @@ function sleepNudge(pid, date, r) {
   return r.choice === 'good' ? { choice: 'low', why: said + '. Keep it easy and short.', sleep: true } : Object.assign({}, r, { why: said + '. ' + r.why, sleep: true });
 }
 // History: the night before that day, in one row
-const sleepRowHTML = (pid, date) => { const s = sleepOn(pid, date); return s ? '<p class="tiny hsleep" data-hsleep="' + date + '"><span aria-hidden="true">😴</span> Slept ' + esc(sleepText(s)) + (hmValid(s.bed) && hmValid(s.wake) ? ' <span class="muted">· ' + clock12(s.bed) + ' to ' + clock12(s.wake) + '</span>' : s.src === 'health' ? ' <span class="muted">· from Apple Health</span>' : '') + '</p>' : ''; };
+const sleepRowHTML = (pid, date) => { const s = sleepOn(pid, date); return s ? '<p class="tiny hsleep" data-hsleep="' + date + '"><span aria-hidden="true">' + icon('sleep') + '</span> Slept ' + esc(sleepText(s)) + (hmValid(s.bed) && hmValid(s.wake) ? ' <span class="muted">· ' + clock12(s.bed) + ' to ' + clock12(s.wake) + '</span>' : s.src === 'health' ? ' <span class="muted">· from Apple Health</span>' : '') + '</p>' : ''; };
 // Patterns: the last two weeks in one line, and, with 4 weeks of nights, one thing the logs support.
 function sleepPatterns(pid) {
   return cached('sleeppat:' + pid, () => {

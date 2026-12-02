@@ -85,7 +85,7 @@ function hpCardHTML(pid, k) {
   return '<div class="act hp back' + (anim ? ' flipin' : '') + '" data-hpback="' + k + '"><span class="an">' + a.icon + ' ' + esc(a.name) + '</span><span class="aw" style="color:var(--muted)">' + esc(a.desc) + '</span>' +
     (tag ? '<span class="aw" data-tag="' + k + '">' + tag + '</span>' : '') + (a.heat ? '<span class="aw">' + HEAT_NOTE + '</span>' : '') +
     (caution.length ? '<span class="aw">Loads an area you are protecting: ' + caution.map(x => AREAS[x].toLowerCase()).join(', ') + '.</span>' : '') +
-    '<span class="row" style="grid-column:1/-1;gap:6px"><button type="button" class="small' + (modeOf(pid) === 'log' ? ' on' : '') + '" data-a="act" data-k="' + k + '">Log it</button><button type="button" class="small' + (modeOf(pid) === 'live' ? ' on' : '') + '" data-a="hp-start" data-k="' + k + '">Start live</button><button type="button" class="quiet" data-a="hp-flip" data-k="' + k + '">Close</button></span></div>';
+    '<span class="row" style="grid-column:1/-1;gap:6px"><button type="button" class="small' + (modeOf(pid) === 'log' ? ' on' : '') + '" data-a="act" data-k="' + k + '">Log It</button><button type="button" class="small' + (modeOf(pid) === 'live' ? ' on' : '') + '" data-a="hp-start" data-k="' + k + '">Start Live</button><button type="button" class="quiet" data-a="hp-flip" data-k="' + k + '">Close</button></span></div>';
 }
 ACT['hp-flip'] = el => { const k = el.dataset.k; state.hpFlip = state.hpFlip === k ? null : k; state.hpAnim = state.hpFlip; redrawPicker(); };
 ACT['hp-start'] = el => { const k = el.dataset.k, a = ACTS[k]; if (!a) return; if (state.ov) closeOv(); wmOpen(stagePlan(a.name, null, [stageFor(k)]), el); };
@@ -100,8 +100,8 @@ ACT['hp-extra'] = () => openOv({ type: 'hpextra', date: state.selDate });
 ACT['hpextra-pick'] = el => { const k = el.dataset.k, a = ACTS[k]; openOv({ type: 'act', k, date: state.ov.date || state.selDate, min: String(a.min), feel: null, hurt: false, note: '', name: '', felt: 'extra' }); };
 
 /* --- the check-in --- */
-const CI_PROGRAM = [['strong', '💪', 'Feeling strong'], ['short', '⏱️', 'Short on time'], ['tired', '🚶', 'Tired, just want to move'], ['sore', '🧊', 'Sore or run down'], ['rest', '🛌', 'Not going today']];
-const CI_CHOICE = [['good', '🙂', 'Feeling good'], ['low', '🌤️', 'Low energy'], ['sore', '🧊', 'Sore or run down'], ['rest', '🛌', 'Not today']];
+const CI_PROGRAM = [['strong', icon('strong'), 'Feeling strong'], ['short', icon('timer'), 'Short on time'], ['tired', icon('walk'), 'Tired, just want to move'], ['sore', icon('recovery'), 'Sore or run down'], ['rest', icon('rest'), 'Not going today']];
+const CI_CHOICE = [['good', icon('good'), 'Feeling good'], ['low', icon('low'), 'Low energy'], ['sore', icon('recovery'), 'Sore or run down'], ['rest', icon('rest'), 'Not today']];
 const ciShown = pid => P(pid).plan === 'program' || atHealthplex(pid); // a pick-your-own profile gets it once its gym is the Healthplex
 const safeAct = (pid, k) => !actCaution(pid, k).length && !painFlag(pid, k);
 const whyNot = (pid, k) => actCaution(pid, k).length ? ACTS[k].name + ' loads ' + actCaution(pid, k).map(x => AREAS[x].toLowerCase()).join(' and ') + ', which you asked to go easy on.' : ACTS[k].name + ' has hurt ' + painCount(pid, k) + ' times lately.';
@@ -174,7 +174,7 @@ function ciPreview(pid, date, choice, opt) {
 
 /* --- Log it or go live: each person's last pick, kept on their profile --- */
 const modeOf = pid => P(pid).trainMode === 'live' ? 'live' : 'log';
-const modeSwitchHTML = pid => '<div class="seg modesw" id="modeSwitch" role="group" aria-label="Log it, or go live">' + [['log', 'Log it'], ['live', 'Go live']].map(x =>
+const modeSwitchHTML = pid => '<div class="seg modesw" id="modeSwitch" role="group" aria-label="Log it, or go live">' + [['log', 'Log It'], ['live', 'Go Live']].map(x =>
   '<button type="button" data-a="mode-set" data-v="' + x[0] + '" class="' + (modeOf(pid) === x[0] ? 'on' : '') + '" aria-pressed="' + (modeOf(pid) === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
 ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (await saveProfile(me(), { trainMode: v })) render('[data-a="mode-set"][data-v="' + v + '"]'); };
 const ciList = pid => P(pid).plan === 'program' ? CI_PROGRAM : CI_CHOICE;
@@ -200,7 +200,7 @@ function checkinHTML() {
       '<ol class="ci-moves" id="ciMoves">' + pv.moves.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' + (pv.more ? '<span class="tiny muted">' + pv.more + '</span>' : '') +
       (pv.warn ? '<p class="banner" id="ciWarn">' + esc(pv.warn) + ' You can still do it: keep it short and easy.</p>' : pv.note ? '<p class="tiny muted" id="ciNote">' + esc(pv.note) + '</p>' : '') +
       // two equal buttons: type it in, or do it live. The one this person used last leads.
-      (pv.rest ? '<div class="row two">' + btn('ciRest', 'ci-rest', 'Log rest day', true) + '</div>' : '<div class="row two" id="ciGo">' + btn('ciLog', 'ci-log', 'Log it', mode === 'log') + btn('ciStart', 'ci-start', 'Start live', mode === 'live') + '</div>') +
+      (pv.rest ? '<div class="row two">' + btn('ciRest', 'ci-rest', 'Log Rest Day', true) + '</div>' : '<div class="row two" id="ciGo">' + btn('ciLog', 'ci-log', 'Log It', mode === 'log') + btn('ciStart', 'ci-start', 'Start Live', mode === 'live') + '</div>') +
       '<div class="row"><button type="button" class="quiet" data-a="ci-back">Back</button></div></div>';
   });
   if (atHealthplex(pid)) h += '<div class="row"><button type="button" class="quiet" id="ciExtra" data-a="hp-extra">Class or game (optional)</button></div>';
@@ -248,7 +248,7 @@ const partName = k => k === 'treadmill' ? 'Treadmill (Fitness+)' : ACTS[k] ? ACT
 const distText = (kind, n) => kind === 'laps' ? n + ' lap' + (n === 1 ? '' : 's') + ' (' + milesText(n) + ')' : n + ' length' + (n === 1 ? '' : 's') + ' (' + n * POOL_YARDS + ' yd)';
 const distLine = (kind, v) => { const n = Math.round(Number(v)); return n > 0 ? (kind === 'laps' ? n + ' lap' + (n === 1 ? '' : 's') + ' = ' + milesText(n) : n + ' length' + (n === 1 ? '' : 's') + ' = ' + n * POOL_YARDS + ' yards') : kind === 'laps' ? 'Each lap is 1/8 mile.' : 'Each length is ' + POOL_YARDS + ' yards.'; };
 const cilogMin = o => o.parts.reduce((t, p, i) => t + (Math.round(Number(o['min' + i])) > 0 ? Math.round(Number(o['min' + i])) : 0), 0) + (o.heat && Math.round(Number(o.heatMin)) > 0 ? Math.round(Number(o.heatMin)) : 0);
-const cilogLabel = o => { const m = cilogMin(o); return m > 0 ? 'Log ' + m + ' min' : 'Log it'; };
+const cilogLabel = o => { const m = cilogMin(o); return m > 0 ? 'Log ' + m + ' min' : 'Log It'; };
 function refreshCilog() { // typing patches the labels in place, so the keyboard stays up
   const o = state.ov; if (!o || o.type !== 'cilog') return;
   o.parts.forEach((p, i) => { const el = document.getElementById('cilogDist' + i), kind = partKind(o['k' + i]); if (el && kind !== 'timer') el.textContent = distLine(kind, o['laps' + i]); });

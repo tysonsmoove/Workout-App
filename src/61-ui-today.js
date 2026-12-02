@@ -19,15 +19,15 @@ function todayRows(pid, date) {
     const open = program ? 'data-a="lift-open"' : n.kind === 'rest' ? 'data-a="rest-open"' : 'data-a="go-history"', more = typed ? ' · unsaved changes' : '';
     if (n.kind === 'strength') {
       // a run logged on its own keeps its own row next to the lift (it is stored in the same day, as treadmill minutes)
-      if (n.tmApart) rows.push(todayRow(date, 'tm', open, '🏃', esc(n.tm.title || 'Treadmill'), n.tm.minutes + ' min'));
-      rows.push(todayRow(date, 'prog', open, '🏋️', esc(n.day ? DAYS[n.day].name : 'Lift'), liftRowSum(n) + more));
+      if (n.tmApart) rows.push(todayRow(date, 'tm', open, icon('cardio'), esc(n.tm.title || 'Treadmill'), n.tm.minutes + ' min'));
+      rows.push(todayRow(date, 'prog', open, icon('lift'), esc(n.day ? DAYS[n.day].name : 'Lift'), liftRowSum(n) + more));
     }
-    else if (n.kind === 'cardio') rows.push(todayRow(date, 'prog', open, '🏃', 'Treadmill', n.tm.minutes + ' min' + (n.tm.title ? ' · ' + esc(n.tm.title) : '') + more));
-    else if (n.kind === 'rest') rows.push(todayRow(date, 'prog', open, '🛌', 'Rest day', (n.notes ? esc(n.notes) : 'Doesn\'t count as activity') + more));
-    else rows.push(todayRow(date, 'prog', open, '🏋️', esc(DAYS[rec.day] ? DAYS[rec.day].name : 'Lift'), 'No sets saved · tap to check' + more));
+    else if (n.kind === 'cardio') rows.push(todayRow(date, 'prog', open, icon('cardio'), 'Treadmill', n.tm.minutes + ' min' + (n.tm.title ? ' · ' + esc(n.tm.title) : '') + more));
+    else if (n.kind === 'rest') rows.push(todayRow(date, 'prog', open, icon('rest'), 'Rest day', (n.notes ? esc(n.notes) : 'Doesn\'t count as activity') + more));
+    else rows.push(todayRow(date, 'prog', open, icon('lift'), esc(DAYS[rec.day] ? DAYS[rec.day].name : 'Lift'), 'No sets saved · tap to check' + more));
   } else if (typed) { // sets typed but not saved yet: one row, so they are not lost from sight
     const k = kindFor(date, d);
-    rows.push(todayRow(date, 'draft', 'data-a="lift-open"', '✏️', esc(DAYS[k] ? DAYS[k].name : k === 'rest' ? 'Rest day' : 'Treadmill'), (d.recovered ? 'Recovered draft' : 'Draft') + ' · not saved yet'));
+    rows.push(todayRow(date, 'draft', 'data-a="lift-open"', icon('edit'), esc(DAYS[k] ? DAYS[k].name : k === 'rest' ? 'Rest day' : 'Treadmill'), (d.recovered ? 'Recovered draft' : 'Draft') + ' · not saved yet'));
   }
   (n ? n.acts : []).forEach(a => rows.push(todayRow(date, a.id, 'data-a="' + (isHk(a) ? 'hk-info' : 'act-edit') + '" data-id="' + esc(a.id) + '"', actIcon(a), esc(actName(a)) + (a.hurt ? ' <span class="chip warn">pain noted</span>' : ''),
     a.min + ' min' + (actDist(a) ? ' · ' + actDist(a) : '') + (a.mv === false ? ' · recovery' : '') + (a.feel && FEELS[a.feel] ? ' · ' + FEELS[a.feel] : ''))));
@@ -57,15 +57,15 @@ function todayHTML() {
   if (future) { // a day that has not come yet: only its plan
     const p = planOn(pid, date);
     return h + '<div class="stack" id="futureDay"><div class="eyebrow">Plan this day</div><p class="tiny muted" id="futureLine">' + (p ? esc(planText(pid, p, date).title) + ' · planned' : 'Nothing planned yet.') + '</p>' + planEditHTML(pid, date) + otherPlanHTML(pid, date, 'futOther') +
-      '<p class="tiny muted" id="futureNote">Logging opens on the day itself.</p></div></div></section>' + coachHTML();
+      '<p class="tiny muted" id="futureNote">Logging opens on the day itself.</p></div></div></section>';
   }
-  if (going) h += '<div class="trow going" id="wmGoing"><span class="tr-i" aria-hidden="true">⏱️</span><span class="tr-t"><b>Workout in progress</b><span class="tiny muted">' + esc(going.title) + '</span></span><button type="button" class="small on" id="wmResume" data-a="wm-resume">Resume workout</button></div>';
+  if (going) h += '<div class="trow going" id="wmGoing"><span class="tr-i" aria-hidden="true">' + icon('timer') + '</span><span class="tr-t"><b>Workout in progress</b><span class="tiny muted">' + esc(going.title) + '</span></span><button type="button" class="small on" id="wmResume" data-a="wm-resume">Resume Workout</button></div>';
   if (isToday && !rows.length && !going) h += planRowHTML(pid, date);
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
   h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'today' : nice(date)) + '</button>' +
-    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + sleepCardHTML(pid, date) + sleepAddHTML(pid, date) + (isToday ? cheerLinesHTML(pid) + coachNoteHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
-  return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '') + coachHTML();
+    '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + sleepCardHTML(pid, date) + sleepAddHTML(pid, date) + (isToday ? cheerLinesHTML(pid) + coachLineHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
+  return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '');
 }
 
 
@@ -104,10 +104,10 @@ OV.add = {
         '<div class="row"><button type="button" class="small" data-a="add-back">Back</button></div></div>';
     const liftSub = n && n.kind === 'strength' ? 'Open the saved ' + (n.day ? DAYS[n.day].name : 'lift') : DAYS[liftKindFor(date)].name + ' next';
     h += '<div class="addgrid" id="addGrid">' +
-      (program ? big('addLift', 'add-lift', '🏋️', 'Lift', esc(liftSub)) : big('addLift', 'add-lift', '🏢', 'Machine circuit', 'Logged as minutes')) +
-      big('addCardio', 'add-cardio', '🚶', 'Cardio', hp ? 'Track, treadmill, bike, elliptical, lap swim' : 'Treadmill, bike, elliptical, walk') +
-      big('addRecovery', 'add-recovery', '🧊', 'Recovery', hp ? 'Stretch, sauna, steam or whirlpool' : 'Stretch') +
-      big('addMore', 'add-more', '➕', 'Something else', hp ? 'Walks, stretches, everyday moves, classes' : 'Walks, stretches, everyday moves') + '</div>' +
+      (program ? big('addLift', 'add-lift', icon('lift'), 'Lift', esc(liftSub)) : big('addLift', 'add-lift', icon('lift'), 'Machine circuit', 'Logged as minutes')) +
+      big('addCardio', 'add-cardio', icon('cardio'), 'Cardio', hp ? 'Track, treadmill, bike, elliptical, lap swim' : 'Treadmill, bike, elliptical, walk') +
+      big('addRecovery', 'add-recovery', icon('recovery'), 'Recovery', hp ? 'Stretch, sauna, steam or whirlpool' : 'Stretch') +
+      big('addMore', 'add-more', icon('more'), 'Something else', hp ? 'Walks, stretches, everyday moves, classes' : 'Walks, stretches, everyday moves') + '</div>' +
       '<div class="row addfoot">' + (logged ? '' : '<button type="button" class="quiet" id="addRest" data-a="add-rest">Log a rest day</button>') + healthButton() + '</div></div>';
     return h;
   }
@@ -190,7 +190,7 @@ const refreshMore = () => { const o = state.ov, el = $('#moreList'); if (o && o.
 
 /* --- a pick-your-own rest day: nothing to edit, so the row offers to remove it --- */
 OV.restday = {
-  html: o => '<div class="ov" role="dialog" aria-modal="true" aria-label="Rest day">' + ovHead('🛌 Rest day', rel(o.date)) + '<p class="muted">Rest days are part of the plan and cost nothing. Logging something else on this day replaces it.</p>' +
+  html: o => '<div class="ov" role="dialog" aria-modal="true" aria-label="Rest day">' + ovHead(icon('rest') + ' Rest day', rel(o.date)) + '<p class="muted">Rest days are part of the plan and cost nothing. Logging something else on this day replaces it.</p>' +
     '<div class="row"><button type="button" class="small danger" id="restRemove" data-a="rest-undo">Remove</button><button type="button" class="small" data-a="ov-close">Keep it</button></div></div>'
 };
 ACT['rest-open'] = () => openOv({ type: 'restday', date: state.selDate });
@@ -202,7 +202,7 @@ ACT['rest-open'] = () => openOv({ type: 'restday', date: state.selDate });
 function liftSheetHTML() {
   const date = state.selDate, f = liftLogHTML(date);
   return '<div class="ov tall liftsheet" role="dialog" aria-modal="true" aria-label="Lift log" id="liftSheet"><div class="ls-head"><div class="ls-t"><h2 id="liftTitle">' + esc(f.title) + '</h2><div class="tiny muted" id="liftDate">' + rel(date) + (rel(date) !== nice(date) ? ' · ' + nice(date) : '') + '</div></div>' +
-    (f.isLift && date <= todayIso() ? '<button type="button" class="small" id="wmStart" data-a="wm-lift">' + (wmDraftOn(date) ? 'Resume workout' : 'Go live') + '</button>' : '') +
+    (f.isLift && date <= todayIso() ? '<button type="button" class="small" id="wmStart" data-a="wm-lift">' + (wmDraftOn(date) ? 'Resume Workout' : 'Go Live') + '</button>' : '') +
     '<button type="button" class="xbtn" id="liftClose" data-a="ov-close" aria-label="Close">×</button></div>' +
     '<div class="ls-body" data-scroll>' + f.html + '</div>' +
     '<div class="ls-foot">' + restBarHTML() + renderSaveBar(date, f.m, f.saved) + '</div></div>';

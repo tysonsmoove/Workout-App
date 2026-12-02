@@ -130,27 +130,31 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         gone: ['logForm', 'kindSeg', 'saveBtn', 'savebar', 'logHead', 'heatChip', 'morningPlan', 'extras', 'datePick'].filter(id => document.getElementById(id)), grid: m.querySelectorAll('.acts, .weekdots').length, weekCard: Array.from(m.querySelectorAll('h2, h3')).some(h => /^(This week|Pick your move|Log your workout)$/.test(h.textContent.trim())), text: m.textContent, coachRows: Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height)]), h: document.documentElement.scrollHeight }; });
     const t = await lay();
     check('T on 390 × 844 a fresh Train shows the Today card with the check-in and the switch without scrolling (Tyson)', t.vw === 390 && t.vh === 844 && t.y === 0 && t.inCard && t.today[0] >= 0 && t.sw[0] >= t.today[0] && t.sw[1] <= 844 && t.ci[1] <= 844 && t.cards === 5 && t.title === 'Today', JSON.stringify(t));
-        check('T the header is the day\'s title with the Log it / Go live switch on its right, on one line', Math.abs((t.chip[0] + t.chip[1]) / 2 - (t.sw[0] + t.sw[1]) / 2) <= 4 && t.chip[3] <= t.sw[2] && t.sw[3] <= t.today[3] && same(await page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Log it:true', 'Go live:false']), JSON.stringify([t.chip, t.sw]));
+        check('T the header is the day\'s title with the Log it / Go live switch on its right, on one line', Math.abs((t.chip[0] + t.chip[1]) / 2 - (t.sw[0] + t.sw[1]) / 2) <= 4 && t.chip[3] <= t.sw[2] && t.sw[3] <= t.today[3] && same(await page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Log It:true', 'Go Live:false']), JSON.stringify([t.chip, t.sw]));
     check('T "Add to today" is a full-width button under the check-in, also on the first screen', t.add[1] <= 844 && t.add[0] >= t.ci[1] && t.add[3] - t.add[2] >= (t.today[3] - t.today[2]) - 40 && (await txt(page, '#addBtn')) === 'Add to today', JSON.stringify(t.add));
     /* Version 25: the coach's accessory rotation offer is a third closed line */ t.coachRows = t.coachRows.filter(r => !/^rotate-/.test(r[0]));
-    check('T below the card there is only the Coach row: one closed line for the deload offer, one for the goal nudge', same(t.kids, ['subnav', 'today', 'otherToday', 'coach']) && t.coachRows.length === 2 && t.coachRows[0][0] === 'deloadBanner' && t.coachRows[1][0] === 'nudgeCard' && t.coachRows.every(r => r[1] === false && r[2] <= 44), JSON.stringify([t.kids, t.coachRows]));
+    // version 26: the Coach offers moved to the Coach tab; Train is the large title, the week line, the switch and the day
+    check('T below the card there is nothing else on Train', same(t.kids, ['largeTitle', 'strip', 'subnav', 'today', 'otherToday']), JSON.stringify(t.kids));
+    await go(page, 'coach'); t.coachRows = (await page.evaluate(() => Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height)]))).filter(r => !/^rotate-/.test(r[0]));
+    check('T the Coach tab has the offers: one closed line for the deload offer, one for the goal nudge', t.coachRows.length === 2 && t.coachRows[0][0] === 'deloadBanner' && t.coachRows[1][0] === 'nudgeCard' && t.coachRows.every(r => r[1] === false && r[2] <= 44), JSON.stringify([t.kids, t.coachRows]));
     check('T the lift form, the week strip, the sauna chip and the morning plan are not on Train', t.gone.length === 0 && t.grid === 0 && !t.weekCard && !t.text.includes('Sauna, steam or whirlpool after?') && !t.text.includes('Morning plan'), JSON.stringify(t.gone));
     await page.click('#nudgeCard summary');
     check('T a tap opens a Coach line with its buttons', await page.evaluate(() => document.getElementById('nudgeCard').open && document.querySelector('#nudgeCard [data-a="nudge-yes"]').getBoundingClientRect().height > 0));
+    await go(page, 'train');
     await go(page, 'program');
     const plan = await page.evaluate(() => { const d = document.getElementById('morningPlan'); return d ? d.textContent : ''; });
     check('T the morning plan moved to the Program tab', plan.includes('Morning plan') && plan.includes('At the Healthplex. Warm-up 5–10 min.') && plan.includes('Full Body A'), plan.slice(0, 120));
     await go(page, 'train'); await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));
     const j = await lay();
     check('T the same for Jacquie: Today card, check-in and switch on the first screen', j.y === 0 && j.inCard && j.today[0] >= 0 && j.sw[1] <= 844 && j.ci[1] <= 844 && j.add[1] <= 844 && j.cards === 4 && j.title === 'Today', JSON.stringify(j));
-    check('T her always-open activity grid and the "This week" card are gone from Train', same(j.kids, ['subnav', 'today', 'otherToday', 'coach']) && j.grid === 0 && !j.weekCard && j.h <= 1300, JSON.stringify([j.kids, j.grid, j.h]));
+    check('T her always-open activity grid and the "This week" card are gone from Train', same(j.kids, ['largeTitle', 'strip', 'subnav', 'today', 'otherToday']) && j.grid === 0 && !j.weekCard && j.h <= 1300, JSON.stringify([j.kids, j.grid, j.h]));
     await go(page, 'program');
     check('T (her Plan tab is unchanged: she had no morning plan to move)', (await txt(page, '#main')).includes('Move 3 day') && !(await has(page, '#morningPlan')));
     await ctx.close();
     // a pick-your-own profile whose gym is not the Healthplex: no check-in, the same card
     await open({ me: 'jacquie', init: local(seedDocs({ jGym: '' })) });
     const n = await lay();
-    check('T with another gym (or none) she has the same card and switch, no check-in, and "Add to today"', n.today && n.sw && !n.ci && n.add[1] <= 844 && (await txt(page, '#todayEmpty')) === 'Nothing logged yet today.' && same(n.kids, ['subnav', 'today', 'otherToday', 'coach']), JSON.stringify(n.kids));
+    check('T with another gym (or none) she has the same card and switch, no check-in, and "Add to today"', n.today && n.sw && !n.ci && n.add[1] <= 844 && (await txt(page, '#todayEmpty')) === 'Nothing logged yet today.' && same(n.kids, ['largeTitle', 'strip', 'subnav', 'today', 'otherToday']), JSON.stringify(n.kids));
     await go(page, 'me');
     check('T her one-tap Healthplex gym button on Me is still there', (await txt(page, '#gymHp')).includes('Healthplex'));
   });
@@ -164,9 +168,9 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
       return { focus: f.id, inView: r.top >= b.top && r.bottom <= b.bottom, title: document.getElementById('liftTitle').textContent, date: document.getElementById('liftDate').textContent, kind: document.querySelector('#kindSeg .on').textContent, y: scrollY, full: Math.round(sr.bottom) === innerHeight && sr.height >= innerHeight - 40,
         inBody: ['kindSeg', 'tmMin', 'notes', 'logForm', 'whyLine', 'statusLine'].every(id => document.querySelector('.ls-body').contains(document.getElementById(id))) && !!document.querySelector('.ls-body details.sessopts') && document.querySelectorAll('.ls-body .ex[data-ex]').length === 6,
         inFoot: foot.contains(document.getElementById('savebar')) && foot.contains(document.getElementById('saveBtn')) && foot.contains(document.getElementById('rest')), live: head.querySelector('#wmStart').textContent, footPos: getComputedStyle(document.getElementById('savebar')).position, onPage: !!document.querySelector('#main #savebar, #main #logForm') }; });
-    check('F "Log it" on a lift choice opens the lift log as a full-height sheet, on that day', t1 && a.title === 'Full Body A' && a.kind === 'Full Body A' && a.date.startsWith('Today') && a.full && a.y === 0, JSON.stringify(a));
+    check('F "Log It" on a lift choice opens the lift log as a full-height sheet, on that day', t1 && a.title === 'Full Body A' && a.kind === 'Full Body A' && a.date.startsWith('Today') && a.full && a.y === 0, JSON.stringify(a));
     check('F the sheet holds the kind buttons, warm-up, exercises, notes and session options', a.inBody, JSON.stringify(a));
-    check('F the Save bar lives in the sheet only, in a foot that does not scroll, and "Go live" sits in the head', a.inFoot && !a.onPage && a.footPos === 'static' && a.live === 'Go live', JSON.stringify([a.inFoot, a.onPage, a.footPos, a.live]));
+    check('F the Save bar lives in the sheet only, in a foot that does not scroll, and "Go live" sits in the head', a.inFoot && !a.onPage && a.footPos === 'static' && a.live === 'Go Live', JSON.stringify([a.inFoot, a.onPage, a.footPos, a.live]));
     check('F the first weight field has the cursor and is in view', a.focus === 'w-squat' && a.inView);
     check('F nothing is saved by opening it: the choice is only on the draft', (await ses(page, WED)) === null && (await writes(page)).length === 0 && (await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'].checkin)) === 'strong');
     // the rest timer: in the foot, never on top of a button
@@ -258,9 +262,9 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await tap('#addBtn'); await page.waitForSelector('#addGrid');
     check('F with sets typed and not saved, the Add sheet does not offer a rest day (it would discard them)', !(await has(page, '#addRest')));
     await page.click('#ov [data-a="ov-close"]'); await noOv();
-    check('F a live session in progress shows on the Today card with "Resume workout"', (await txt(page, '#wmGoing')).includes('Workout in progress') && (await txt(page, '#wmResume')) === 'Resume workout');
+    check('F a live session in progress shows on the Today card with "Resume Workout"', (await txt(page, '#wmGoing')).includes('Workout in progress') && (await txt(page, '#wmResume')) === 'Resume Workout');
     await tap('[data-row="draft"]'); await page.waitForSelector('#liftSheet');
-    check('F and the sheet head offers "Resume workout", with the live sets in the form', (await txt(page, '#wmStart')) === 'Resume workout' && await val(page, '#r-squat-1') === '9');
+    check('F and the sheet head offers "Resume Workout", with the live sets in the form', (await txt(page, '#wmStart')) === 'Resume Workout' && await val(page, '#r-squat-1') === '9');
     await ctx.close();
     // a recovered draft shows inside the sheet, as the banner did
     const dr = { '2026-12-09': { kindSel: null, tm: { minutes: '', title: '' }, notes: '', ex: { squat: { w: '150', reps: ['8', '', ''] } }, swaps: {}, extra: {}, countAs: null, closed: {}, created: Date.parse('2026-12-09T15:00:00Z'), updatedAt: Date.parse('2026-12-09T15:00:00Z'), recovered: false, fromRecord: false } };
@@ -313,7 +317,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
 
     // Go live is selected: Lift, Cardio and Recovery start live mode instead of a sheet
     await open({ me: 'tyson', init: local(seedDocs({ tProfile: { trainMode: 'live' } })) });
-    check('A the switch shows Go live', same(await page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Log it:false', 'Go live:true']));
+    check('A the switch shows Go live', same(await page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Log It:false', 'Go Live:true']));
     await tap('#addBtn'); await page.waitForSelector('#addGrid');
     check('A the Add sheet says Go live is on', (await txt(page, '#ov .ov-head .tiny')).startsWith('Go live is on'));
     await tap('#addLift'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main');
@@ -362,7 +366,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const jr = await rows(), jh = await pageH(), rec = await kv(page, 'profiles/jacquie/sessions/' + WED);
     check('J two activities are two rows, and her Train is no taller than 1,300 px: ' + jh, same(jr, ['Light machine circuit | 15 min', 'Track walk | 20 min · 1.0 mi']) && jh <= 1300 && (await inView('#addBtn')) && rec.acts.length === 2 && !rec.checkin, JSON.stringify([jr, jh]));
     check('J the day line says what it counts as', (await txt(page, '#dayLine')) === '35 min logged · counts as an active day');
-    check('J nothing else is on her Train: no grid, no week card', (await page.evaluate(() => document.querySelectorAll('#main .acts, #main .weekdots').length === 0 && Array.from(document.getElementById('main').children).filter(e => !e.classList.contains('banner')).map(e => e.id || e.className).join(',') === 'subnav,today,otherToday,coach')));
+    check('J nothing else is on her Train: no grid, no week card', (await page.evaluate(() => document.querySelectorAll('#main .acts, #main .weekdots').length === 0 && Array.from(document.getElementById('main').children).filter(e => !e.classList.contains('banner')).map(e => e.id || e.className).join(',') === 'largeTitle,strip,subnav,today,otherToday')));
     await ctx.close();
     await open({ me: 'jacquie', init: local(seedDocs({ jGym: '' })) }); // not at the Healthplex
     await tap('#addBtn'); await tap('#addLift'); await page.waitForSelector('#actLog');
@@ -445,7 +449,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.click('#addBtn'); await page.click('#addCardio'); await fill(page, '#cilogMin0', 20); await page.click('#cilogSave'); await savedAct('tyson', 1);
     await page.click('#monthBtn'); await page.click('#ov [data-a="ov-close"]'); await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); await page.click('#liftClose'); await noOv();
     const names = await page.evaluate(() => Array.from(new Set(window.__names)));
-    check('M Subtle: only 150 to 250 ms fades and slides ran, and no particles', names.every(n => { const [nm, d] = n.split(':'); return ['rowIn', 'mlFade', 'mlRise', 'ciFade', 'sweepGo', 'sweepTick', 'pipFill'].includes(nm) && (nm.startsWith('sweep') || (Number(d) >= 0.15 && Number(d) <= 0.25)); }) && names.some(n => n.startsWith('rowIn')) && (await fxn()).burst === 0, JSON.stringify(names));
+    check('M Subtle: only 150 to 250 ms fades and slides ran, and no particles', names.every(n => { const [nm, d] = n.split(':'); return ['rowIn', 'mlFade', 'mlRise', 'ciFade', 'sweepGo', 'sweepTick', 'pipFill', 'sheetUp', 'pushIn', 'pipPop'].includes(nm) && (nm.startsWith('sweep') || (Number(d) >= 0.15 && Number(d) <= 0.25)); }) && names.some(n => n.startsWith('rowIn')) && (await fxn()).burst === 0, JSON.stringify(names));
     await ctx.close();
     await open({ me: 'tyson', init: local(seedDocs({ tProfile: { motion: 'off' } })) });
     await page.evaluate(() => { window.__names = []; document.addEventListener('animationstart', e => window.__names.push(e.animationName), true); });
@@ -468,7 +472,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const startLive = async () => { await page.click('#ciStart'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main'); };
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
       for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || junk(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); screens.push(who + ' ' + tab); }
-      await go(page, 'train'); await page.click('#coach summary'); await page.click('#coach summary');
+      await go(page, 'coach'); await page.click('#coach summary'); await page.click('#coach summary'); await go(page, 'train'); // version 26: the offers are on the Coach tab
       await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); await sheet(who + ' month view'); await shut();
       await page.click('#addBtn'); await page.waitForSelector('#addGrid'); await sheet(who + ' add sheet');
       await page.click('#ov [data-a="health"]'); await page.waitForSelector('#hkText'); await sheet(who + ' health sheet'); await shut();

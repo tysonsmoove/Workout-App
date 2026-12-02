@@ -124,7 +124,7 @@ function wmTick() {
 function wmQuitHTML() {
   const lift = wm.plan.kind === 'lift', any = lift ? wmLiftAny() : wmStageAny();
   return '<div class="wm-body wm-center"><h2>End early?</h2><p class="muted">' + (any ? 'What you logged so far can be saved, kept for later, or thrown away.' : 'Nothing is logged yet.') + '</p>' + (wm.err ? '<p class="banner bad" id="wmErr">' + esc(wm.err) + '</p>' : '') +
-    '<div class="stack" style="width:100%">' + (any ? '<button type="button" class="primary" id="wmQuitSave" data-a="' + (lift ? 'wm-save' : 'wm-stagelog') + '">Save what\'s logged</button>' : '') +
+    '<div class="stack" style="width:100%">' + (any ? '<button type="button" class="primary" id="wmQuitSave" data-a="' + (lift ? 'wm-save' : 'wm-stagelog') + '">Save What\'s Logged</button>' : '') +
     '<button type="button" class="wm-btn" id="wmQuitKeep" data-a="wm-leave">' + (any ? 'Keep it and leave' : 'Leave') + '</button>' +
     (any ? '<button type="button" class="wm-btn danger" id="wmQuitDrop" data-a="wm-drop">' + (wm.quit === 2 ? 'Tap again to discard everything' : 'Discard…') + '</button>' : '') +
     '<button type="button" class="wm-btn" id="wmQuitBack" data-a="wm-unquit">Back to the workout</button></div></div>';
@@ -178,14 +178,14 @@ function wmLiftHTML() {
   let h = wmTopHTML(n + 1, wm.i + 1, (1 + wmLiftFrac() * n) / (n + 1) * (wm.i < 0 && !wmLiftAny() ? 0 : 1));
   if (wm.i < 0 && wm.tmBefore > 0) { // a run is already logged today: it stays its own entry, and counts as the warm-up
     return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(day.name) + '</div><h2 id="wmName">Warm-up done</h2><p class="wm-target" id="wmRunKept">Your ' + wm.tmBefore + '-minute run is logged on its own. It stays that way.</p>' +
-      '<button type="button" class="primary wm-log" id="wmWarmSkip" data-a="wm-next">Start lifting</button></div>';
+      '<button type="button" class="primary wm-log" id="wmWarmSkip" data-a="wm-next">Start Lifting</button></div>';
   }
   if (wm.i < 0) { // the warm-up lap
     const full = day.full;
     return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(day.name) + '</div><h2 id="wmName">' + (full ? 'Warm-up' : 'Treadmill · Fitness+') + '</h2>' +
       '<p class="wm-target">' + (full ? 'Track, treadmill or bike. <b>5–10 easy minutes</b>, enough to feel warm.' : 'Pick a Fitness+ workout. <b>Target ' + TREAD_MIN[phaseOf(wm.date)] + ' min</b>.') + '</p>' +
       '<div class="wm-steps one"><div class="wm-step"><span class="eyebrow">Minutes</span><div><button type="button" data-a="wm-warm" data-d="-1" aria-label="1 minute less">−</button><b class="num" id="wmWarm">' + wm.warm + '</b><button type="button" data-a="wm-warm" data-d="1" aria-label="1 minute more">+</button></div></div></div>' +
-      '<button type="button" class="primary wm-log" id="wmWarmLog" data-a="wm-warmlog">Log warm-up</button></div>' +
+      '<button type="button" class="primary wm-log" id="wmWarmLog" data-a="wm-warmlog">Log Warm-Up</button></div>' +
       '<div class="wm-nav"><button type="button" class="wm-btn" data-a="wm-next">Skip warm-up</button></div>';
   }
   const p = slots[wm.i], key = p.key, ex = EX[key], sp = specFor(key, wm.date), sg = suggest(key, wm.date), s = wmSets(p);
@@ -206,7 +206,7 @@ function wmLiftHTML() {
   if (done) h += '<p class="wm-done" id="wmDone">All ' + s.n + ' sets logged. Tap a set to change it.</p>';
   else h += '<div class="wm-steps' + (ex.bw ? ' one' : '') + '">' + (ex.bw ? '' : '<div class="wm-step"><span class="eyebrow">Weight lb' + (ex.per ? ' each' : '') + '</span><div><button type="button" data-a="wm-w" data-d="-1" aria-label="Less weight">−</button><button type="button" class="wm-val num" id="wmW" data-a="wm-pad" data-f="w" aria-label="Weight ' + wm.w + ', tap to type">' + wm.w + '</button><button type="button" data-a="wm-w" data-d="1" aria-label="More weight">+</button></div></div>') +
     '<div class="wm-step"><span class="eyebrow">Reps</span><div><button type="button" data-a="wm-r" data-d="-1" aria-label="One rep fewer">−</button><button type="button" class="wm-val num" id="wmR" data-a="wm-pad" data-f="r" aria-label="Reps ' + wm.r + ', tap to type">' + wm.r + '</button><button type="button" data-a="wm-r" data-d="1" aria-label="One rep more">+</button></div></div></div>' +
-    '<button type="button" class="primary wm-log" id="wmLog" data-a="wm-log">' + (editing ? 'Update set ' + (idx + 1) : 'Log set ' + (idx + 1)) + '</button>' +
+    '<button type="button" class="primary wm-log" id="wmLog" data-a="wm-log">' + (editing ? 'Update Set ' + (idx + 1) : 'Log Set ' + (idx + 1)) + '</button>' +
     (editing ? '<div class="row"><button type="button" class="wm-btn sm danger" id="wmDel" data-a="wm-del">Delete set ' + (idx + 1) + '</button><button type="button" class="wm-btn sm" data-a="wm-editx">Cancel</button></div>' : '');
   h += wmHowHTML(key, wm.howKey === key);
   h += '</div><div class="wm-nav"><button type="button" class="wm-btn" data-a="wm-prev">‹ ' + (wm.i === 0 ? 'Warm-up' : 'Back') + '</button>' +
@@ -276,7 +276,7 @@ function wmPointsHTML() {
   return '<div class="wm-sum" id="wmPoints"><div><span class="muted">This week\'s points</span><b class="num">' + b[pid] + ' → ' + a[pid] + (gain > 0 ? ' <span class="chip good">+' + gain + '</span>' : '') + '</b></div>' +
     (lead ? '<div id="wmLead"><span>🏁 You took the lead</span><b class="num">' + a[pid] + '–' + a[o] + '</b></div>' : '<div><span class="muted">' + esc(P(o).name) + '</span><b class="num">' + a[o] + '</b></div>') + '</div>';
 }
-const wmHeatAsk = () => atHealthplex(wm.pid) && wm.date === todayIso() && !heatDone(wm.pid, wm.date) ? '<button type="button" class="chipbtn" id="wmHeat" data-a="wm-heat">🔥 Sauna, steam or whirlpool after?</button>' : '';
+const wmHeatAsk = () => atHealthplex(wm.pid) && wm.date === todayIso() && !heatDone(wm.pid, wm.date) ? '<button type="button" class="chipbtn" id="wmHeat" data-a="wm-heat">' + icon('sauna') + ' Sauna, steam or whirlpool after?</button>' : '';
 function wmLiftFinishHTML() {
   const s = wm.sum || wmLiftSummary(), slots = wmSlots().length || 1;
   let h = wmTopHTML(slots + 1, slots, 1) + '<div class="wm-body wm-center">' + (motionOf() === 'full' ? wmFlag('chk', true) : '') + '<h2 id="wmFinishTitle">' + (wm.saved ? 'Saved' : 'Finish line') + '</h2>' +
@@ -287,7 +287,7 @@ function wmLiftFinishHTML() {
   if (wm.err) h += '<p class="banner bad" id="wmErr">' + esc(wm.err) + '</p>';
   if (!wm.saved) h += rateHTML();
   if (wm.saved) h += wmPointsHTML() + wmHeatAsk() + '<button type="button" class="primary wm-log" id="wmDoneBtn" data-a="wm-done">Done</button>';
-  else h += '<button type="button" class="primary wm-log" id="wmSave" data-a="wm-save">Save workout</button><button type="button" class="wm-btn" data-a="wm-unfinish">Back to the lifts</button>';
+  else h += '<button type="button" class="primary wm-log" id="wmSave" data-a="wm-save">Save Workout</button><button type="button" class="wm-btn" data-a="wm-unfinish">Back to the lifts</button>';
   return h + '</div>';
 }
 ACT['wm-vol'] = () => { wm.volOpen = !wm.volOpen; if (wm.sum) wm.sum = wmLiftSummary(); wmDraw(); };
@@ -330,12 +330,12 @@ function wmStageHTML() {
     const run = g.act === 'hprun';
     h += '<p class="wm-target">8 laps = 1 mile' + (run ? ' · run 1 lap, walk 1 lap' : '') + '</p>' + big +
       '<div class="wm-stat" id="wmLapStats"><div><b class="num" id="wmLaps">' + s.laps + '</b><span>laps</span></div><div><b class="num" id="wmMiles">' + (s.laps / TRACK_LAPS).toFixed(s.laps % 4 === 0 ? 1 : 2) + '</b><span>miles</span></div><div><b class="num" id="wmPace">' + wmPace(s.laps, ms) + '</b><span>min / mile</span></div></div>' +
-      '<button type="button" class="primary wm-tap" id="wmLap" data-a="wm-lap">' + (run ? (s.laps % 2 === 0 ? 'Run' : 'Walk') + ' lap done' : 'Lap done') + '</button>' +
+      '<button type="button" class="primary wm-tap" id="wmLap" data-a="wm-lap">' + (run ? (s.laps % 2 === 0 ? 'Run' : 'Walk') + ' Lap Done' : 'Lap done') + '</button>' +
       '<div class="row" style="justify-content:center">' + toggle + '<button type="button" class="wm-btn" id="wmLapUndo" data-a="wm-lapundo"' + (s.laps ? '' : ' disabled') + '>−1 lap</button></div>';
   } else if (g.type === 'lengths') {
     h += '<p class="wm-target">One length is ' + POOL_YARDS + ' yards. Rest at the wall whenever you like.</p>' + big +
       '<div class="wm-stat"><div><b class="num" id="wmLaps">' + s.laps + '</b><span>lengths</span></div><div><b class="num" id="wmMiles">' + s.laps * POOL_YARDS + '</b><span>yards</span></div></div>' +
-      '<button type="button" class="primary wm-tap" id="wmLap" data-a="wm-lap">Length done</button><div class="row" style="justify-content:center">' + toggle + '<button type="button" class="wm-btn" id="wmLapUndo" data-a="wm-lapundo"' + (s.laps ? '' : ' disabled') + '>−1 length</button></div>';
+      '<button type="button" class="primary wm-tap" id="wmLap" data-a="wm-lap">Length Done</button><div class="row" style="justify-content:center">' + toggle + '<button type="button" class="wm-btn" id="wmLapUndo" data-a="wm-lapundo"' + (s.laps ? '' : ' disabled') + '>−1 length</button></div>';
   } else if (g.type === 'circuit') {
     const gk = clamp(Number(s.gk) || 0, 0, CIRCUIT.length - 1), gkey = GD_STATIONS[gk];
     h = h.replace('<div class="wm-body wm-center">', '<div class="wm-body wm-center wm-hasdemo"><div class="wm-demo" id="wmDemo" data-station="' + gk + '">' + figHTML(gkey, 'wm', CIRCUIT[gk], true) + '</div>');
@@ -353,7 +353,7 @@ function wmStageHTML() {
     const left = s.min * 60000 - ms, over = left <= 0 && ms > 0;
     h += '<div class="seg" id="wmRooms" aria-label="Which room">' + HEAT_KEYS.map(k => '<button type="button" data-a="wm-room" data-k="' + k + '" class="' + (s.room === k ? 'on' : '') + '" aria-pressed="' + (s.room === k) + '">' + ACTS[k].name + '</button>').join('') + '</div>' +
       '<div class="wm-bigtime num" id="wmStageTime">' + wmTime(Math.max(0, left) + (over ? 0 : 999)) + '</div>' +
-      (over ? '<p class="wm-done" id="wmHeatOver">Time. Step out, cool down and drink water.</p><button type="button" class="primary wm-tap" id="wmWater" data-a="wm-water"' + (s.water ? ' disabled' : '') + '>' + (s.water ? 'Water logged' : '+' + BOTTLE_OZ + ' oz water') + '</button>'
+      (over ? '<p class="wm-done" id="wmHeatOver">Time. Step out, cool down and drink water.</p><button type="button" class="primary wm-tap" id="wmWater" data-a="wm-water"' + (s.water ? ' disabled' : '') + '>' + (s.water ? 'Water Logged' : '+' + BOTTLE_OZ + ' oz water') + '</button>'
         : '<div class="row" style="justify-content:center"><button type="button" class="wm-btn" data-a="wm-heatmin" data-d="-5"' + (s.min <= 5 ? ' disabled' : '') + '>−5 min</button>' + toggle + '<button type="button" class="wm-btn" data-a="wm-heatmin" data-d="5"' + (s.min >= 20 ? ' disabled' : '') + '>+5 min</button></div>') +
       '<p class="tiny muted" id="wmHeatNote">' + HEAT_NOTE + '</p>';
   } else {

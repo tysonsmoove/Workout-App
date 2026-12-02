@@ -238,7 +238,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.evaluate(() => { window.__anims = []; document.addEventListener('animationstart', e => window.__anims.push(e.animationName + ':' + getComputedStyle(e.target).animationDuration), true); });
     await openLib('fba', 'squat'); await page.clock.runFor(400);
     const an = await page.evaluate(() => window.__anims.slice());
-    check('P Subtle: the guide sheet arrives with one 0.2 s rise and nothing else is animated by the page', same(an, ['mlRise:0.2s']), JSON.stringify(an));
+    check('P Subtle: the guide sheet arrives with one 0.2 s rise and nothing else is animated by the page', same(an.filter(a => a !== 'mlFade:0.15s' /* version 26: the quick tab cross-fade on the way to Program */), ['mlRise:0.2s']), JSON.stringify(an));
   });
 
   // ---------- C: a full how-to card for every move ----------
@@ -317,7 +317,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('L in a workout, the easier move has a one-tap "Swap to it"', same(sw.btn, ['goblet:Swap to it']) && /^Goblet squat/.test(sw.easier), JSON.stringify(sw));
     await page.keyboard.press('Escape'); await page.waitForSelector('#guideSheet', { state: 'detached' });
     const after = await page.evaluate(() => ({ ov: window.MorningLaps.state.ov && window.MorningLaps.state.ov.type, lift: !!document.getElementById('liftSheet'), rest: !document.getElementById('rest').hidden, restText: document.getElementById('rest').textContent, r: document.getElementById('r-squat-0').value, top: document.querySelector('.ls-body').scrollTop, focus: document.activeElement.className, lock: document.body.style.overflow }));
-    check('L Escape closes the guide only: the lift sheet is still there, at the same place, with the rest timer still counting', after.ov === 'lift' && after.lift && after.rest && after.r === '10' && after.top === before.top && after.focus === 'exname' && after.lock === 'hidden' && after.restText !== before.rest, JSON.stringify([after, before.rest]));
+    check('L Escape closes the guide only: the lift sheet is still there, at the same place, with the rest timer still counting', after.ov === 'lift' && after.lift && after.rest && after.r === '10' && after.top === before.top && after.focus === 'exname' && after.lock === 'hidden' && after.restText !== before.rest, JSON.stringify([after, before]));
     // ··· then How to
     await page.click('[data-menu="dbbench"]'); await page.waitForSelector('.menu[data-menufor="dbbench"]');
     const items = await page.$$eval('.menu [role="menuitem"]', els => els.map(e => e.firstChild.textContent));
@@ -704,7 +704,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         for (const k of await page.$$eval('[data-group="' + g + '"] .glrow', rs => rs.map(r => r.dataset.k))) { await page.click('.glrow[data-k="' + k + '"]'); await page.waitForSelector('#guideSheet[data-guide="' + k + '"]'); await guide(who + ' guide ' + k); guides[who]++; await page.click('#guideClose'); await page.waitForSelector('#guideSheet', { state: 'detached' }); }
         await page.click('[data-group="' + g + '"] summary'); }
       await fill(page, '#glQ', 'press'); screens.push(who + ' library search'); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':library search'); await fill(page, '#glQ', ''); await blur();
-      await go(page, 'train'); await page.click('#coach summary'); await page.click('#coach summary');
+      await go(page, 'coach'); await page.click('#coach summary'); await page.click('#coach summary'); await go(page, 'train');
       await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); await sheet(who + ' month view'); await shut();
       await page.click('#addBtn'); await page.waitForSelector('#addGrid'); await sheet(who + ' add sheet');
       await page.click('#ov [data-a="health"]'); await page.waitForSelector('#hkText'); await sheet(who + ' health sheet'); await shut();

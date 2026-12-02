@@ -126,6 +126,9 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   const sessionsRaw = () => page.evaluate(() => [localStorage.getItem('ml.sessions'), JSON.stringify(Object.keys(JSON.parse(localStorage.getItem('ml.kv') || '{}')).filter(k => /\/sessions\//.test(k)).sort().map(k => [k, JSON.parse(localStorage.getItem('ml.kv'))[k]]))]);
   const planDoc = (pid, d) => kv(page, 'profiles/' + pid + '/plans/' + d);
   const waitPlan = (pid, d, v) => page.waitForFunction(([p, x, w]) => { const k = (JSON.parse(localStorage.getItem('ml.kv') || '{}'))['profiles/' + p + '/plans/' + x]; return w == null ? !k : !!k && k.plan === w; }, [pid, d, v]);
+  // version 26: the day's plan is one row that opens a list sheet
+  const planOpen = async scope => { if (await has(page, '#planSheet')) return; await page.click(scope + ' [data-a="dayplan-open"]'); await page.waitForSelector('#planSheet'); };
+  const planClose = async () => { if (!(await has(page, '#planSheet'))) return; await page.click('#planSheet [data-a="ov-close"]'); await page.waitForSelector('#planSheet', { state: 'detached' }); };
   const redraw = async () => { await go(page, 'fuel'); await go(page, 'train'); };
   const act = (date, a, name, min) => ({ id: 'a-' + a + '-' + date, a, name, min, feel: 'good', hurt: false, note: '', mv: true, at: date + 'T12:00:00Z' });
   // the seed with a little more in it: check-in picks, protein, a deload, plans and long days
@@ -144,21 +147,23 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
       const s = await page.evaluate(() => { const t = document.getElementById('tomorrow'), card = document.getElementById('today'); return t ? { tag: t.tagName, open: t.tagName === 'DETAILS' ? t.open : true, inCard: card.contains(t), afterAdd: !!(document.getElementById('addBtn').compareDocumentPosition(t) & 4), line: (document.getElementById('tmrLine') || document.getElementById('tmrHead')).textContent, h: t.getBoundingClientRect().height } : null; });
       if (!open5) check('T ' + name + ' Tomorrow is one collapsed line in the Today card', s && s.tag === 'DETAILS' && !s.open && s.inCard && s.afterAdd && s.line === 'Tomorrow · Full Body A · about 45 min' && s.h < 60, JSON.stringify(s));
       else check('T ' + name + ' the Tomorrow section is open, under the rows', s && s.tag === 'DIV' && s.inCard && s.afterAdd && s.line === 'Tomorrow · Thu Dec 10' && s.h > 300, JSON.stringify(s));
-      if (!open5 && time === NOON) { await page.click('#tomorrow summary'); check('T the collapsed line opens to the same plan chips and list', (await page.$$('#tomorrow [data-a="dayplan-set"]')).length === 6 && await has(page, '#nightList')); }
+      if (!open5 && time === NOON) { await page.click('#tomorrow summary'); await planOpen('#tomorrow'); const n6 = (await page.$$('#planSheet [data-a="dayplan-set"]')).length; await planClose(); check('T the collapsed line opens to the same plan row (its list sheet has the six plans) and the list', n6 === 6 && await has(page, '#nightList')); }
       await ctx.close();
     }
     await open({ me: 'tyson', time: EVENING, init: local(rich()) });
     await watchWrites(page);
     const sc0 = await scores(), ses0 = await sessionsRaw();
-    const t0 = await page.evaluate(() => ({ plan: document.getElementById('tmrPlan').textContent, morning: document.getElementById('tmrMorning').textContent, chips: Array.from(document.querySelectorAll('#tomorrow [data-a="dayplan-set"]')).map(b => b.textContent.replace(/^\S+\s/, '')), on: document.querySelectorAll('#tomorrow [data-a="dayplan-set"].on').length, next: window.MorningLaps.DAYS[window.MorningLaps.nextDayKey('2026-12-10')].name }));
+    await planOpen('#tomorrow'); // version 26: the plan is one row that opens a list sheet
+    const t0 = await page.evaluate(() => ({ plan: document.getElementById('tmrPlan').textContent, morning: document.getElementById('tmrMorning').textContent, chips: Array.from(document.querySelectorAll('#planSheet [data-a="dayplan-set"]')).map(b => b.textContent.trim()), on: document.querySelectorAll('#planSheet [data-a="dayplan-set"].on').length, next: window.MorningLaps.DAYS[window.MorningLaps.nextDayKey('2026-12-10')].name }));
     check('T for the lifting program tomorrow shows the next lift and about how long', t0.plan === t0.next + ' · about 45 min not planned yet' && t0.next === 'Full Body A', JSON.stringify(t0));
     check('T one line for the morning, from the morning plan times', t0.morning === 'Healthplex opens 5:15 · up at 6:00 · lights out by 10:30 for 7.5 h', t0.morning);
     check('T his plan chips: Lift, Express, Cardio, Recovery, Rest, Long work day, none chosen yet', same(t0.chips, ['Lift', 'Express', 'Cardio', 'Recovery', 'Rest', 'Long work day']) && t0.on === 0, JSON.stringify(t0.chips));
     check('T showing the evening card wrote nothing', (await writes(page)).length === 0);
-    await page.click('#tomorrow [data-a="dayplan-set"][data-v="express"]'); await waitPlan('tyson', THU, 'express');
-    const p1 = await planDoc('tyson', THU), t1 = await page.evaluate(() => ({ plan: document.getElementById('tmrPlan').textContent, on: Array.from(document.querySelectorAll('#tomorrow [data-a="dayplan-set"].on')).map(b => b.dataset.v), when: document.querySelectorAll('#tomorrow [data-a="dayplan-when"]').length }));
+    await page.click('#planSheet [data-a="dayplan-set"][data-v="express"]'); await waitPlan('tyson', THU, 'express');
+    const p1 = await planDoc('tyson', THU), t1 = await page.evaluate(() => ({ plan: document.getElementById('tmrPlan').textContent, on: Array.from(document.querySelectorAll('#planSheet [data-a="dayplan-set"].on')).map(b => b.dataset.v), when: document.querySelectorAll('#planSheet [data-a="dayplan-when"]').length }));
     check('T a tap on a chip saves the plan at profiles/<pid>/plans/<date>, and nothing else', same(Object.keys(p1).sort(), ['at', 'date', 'plan', 'v']) && p1.plan === 'express' && p1.date === THU && same(await writes(page), ['ml.kv']) && same(await sessionsRaw(), ses0), JSON.stringify(p1));
     check('T the section shows it: Express, about 25 min, planned', t1.plan === 'Express Full Body A · about 25 min planned' && same(t1.on, ['express']) && t1.when === 2, JSON.stringify(t1));
+    await planClose();
     check('T choosing a plan changes no score, goal or badge', (await scores()) === sc0);
     // the checklist
     const n0 = await page.evaluate(() => ({ list: Array.from(document.querySelectorAll('#nightList .ntick')).map(b => b.lastElementChild.textContent), on: document.querySelectorAll('#nightList .ntick.on').length, towels: document.getElementById('nightTowels').textContent, roles: Array.from(document.querySelectorAll('#nightList .ntick')).every(b => b.getAttribute('role') === 'checkbox' && b.getAttribute('aria-checked') === 'false') }));
@@ -195,15 +200,16 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await ctx.close();
     // Jacquie
     await open({ me: 'jacquie', time: EVENING, init: local(rich()) });
-    const j = await page.evaluate(() => { const M = window.MorningLaps, sg = M.checkinSuggest('jacquie', '2026-12-10'), pv = M.ciPreview('jacquie', '2026-12-10', sg.choice); return { plan: document.getElementById('tmrPlan').textContent, pv: pv.title + ' · ' + pv.time, sg: sg.choice, chips: Array.from(document.querySelectorAll('#tomorrow [data-a="dayplan-set"]')).map(b => b.dataset.v + ':' + b.textContent.replace(/^\S+\s/, '')), list: Array.from(document.querySelectorAll('#nightList .ntick')).map(b => b.lastElementChild.textContent), towels: !!document.getElementById('nightTowels'), morning: (document.getElementById('tmrMorning') || {}).textContent }; });
+    await planOpen('#tomorrow');
+    const j = await page.evaluate(() => { const M = window.MorningLaps, sg = M.checkinSuggest('jacquie', '2026-12-10'), pv = M.ciPreview('jacquie', '2026-12-10', sg.choice); return { plan: document.getElementById('tmrPlan').textContent, pv: pv.title + ' · ' + pv.time, sg: sg.choice, chips: Array.from(document.querySelectorAll('#planSheet [data-a="dayplan-set"]')).map(b => b.dataset.v + ':' + b.textContent.trim()), list: Array.from(document.querySelectorAll('#nightList .ntick')).map(b => b.lastElementChild.textContent), towels: !!document.getElementById('nightTowels'), morning: (document.getElementById('tmrMorning') || {}).textContent }; });
     check('T for pick-your-own tomorrow shows the suggested session', j.sg === 'good' && j.plan === 'Track walk, then the machines · about 25 min not planned yet' && /about 25 min/.test(j.pv), JSON.stringify([j.plan, j.pv, j.sg]));
     check('T Jacquie\'s chips are her own check-in choices plus Rest and Long day, and her list has her four defaults', same(j.chips, ['good:Cardio + machines', 'low:Easy and short', 'sore:Stretch + heat', 'rest:Rest', 'long:Long day']) && same(j.list, ['Gym bag', 'Lock', 'Water bottle', 'Shoes']) && j.towels && j.morning === 'Healthplex opens 5:15', JSON.stringify(j));
-    await page.click('#tomorrow [data-a="dayplan-set"][data-v="low"]'); await waitPlan('jacquie', THU, 'low');
+    await page.click('#planSheet [data-a="dayplan-set"][data-v="low"]'); await waitPlan('jacquie', THU, 'low'); await planClose();
     await page.clock.fastForward('12:00:00'); await redraw();
     const jm = await page.evaluate(() => Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent]));
     check('T her plan shows on her check-in the next morning as "Planned last night" too', same(jm, [['low', 'Planned last night']]), JSON.stringify(jm));
-    await page.click('#tomorrow summary'); await page.click('#tomorrow [data-a="dayplan-set"][data-v="sore"]'); await waitPlan('jacquie', '2026-12-11', 'sore'); await page.click('#tomorrow [data-a="dayplan-set"][data-v="sore"]'); await waitPlan('jacquie', '2026-12-11', null);
-    check('T a second tap on the chosen chip takes the plan away again', (await planDoc('jacquie', '2026-12-11')) === null && (await page.$$('#tomorrow [data-a="dayplan-set"].on')).length === 0);
+    await page.click('#tomorrow summary'); await planOpen('#tomorrow'); await page.click('#planSheet [data-a="dayplan-set"][data-v="sore"]'); await waitPlan('jacquie', '2026-12-11', 'sore'); await page.click('#planSheet [data-a="dayplan-set"][data-v="sore"]'); await waitPlan('jacquie', '2026-12-11', null);
+    check('T a second tap on the chosen chip takes the plan away again', (await planDoc('jacquie', '2026-12-11')) === null && (await page.$$('#planSheet [data-a="dayplan-set"].on')).length === 0);
   });
 
   // ---------- W: your week ----------
@@ -263,7 +269,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('J Join copies the plan for you: the same thing at the same time', mine.plan === 'cardio' && mine.act === 'hptrack' && mine.when === 'pm' && /^Track walk · 20 to 30 min/.test(o1.plan), JSON.stringify(mine));
     check('J and tags both plans as together; her plan is otherwise as she made it', mine.with === 'jacquie' && hers.with === 'tyson' && hers.plan === 'good' && hers.when === 'pm' && hers.at === WED + 'T20:00:00Z' && o1.state === 'planned together' && o1.chip && !o1.join && same(o1.tog, [true, true]), JSON.stringify([hers, o1]));
     check('J joining changed two plan documents and nothing else: no session, no score', same(await sessionsRaw(), ses0) && (await scores()) === sc0 && same(await writes(page), ['ml.kv', 'ml.kv']));
-    await page.click('#tomorrow [data-a="dayplan-set"][data-v="lift"]'); await waitPlan('tyson', THU, 'lift');
+    await planOpen('#tomorrow');
+    await page.click('#planSheet [data-a="dayplan-set"][data-v="lift"]'); await waitPlan('tyson', THU, 'lift'); await planClose();
     check('J changing your own plan drops the tag for both', !(await planDoc('tyson', THU)).with && same(await page.evaluate(() => [window.MorningLaps.together('tyson', '2026-12-10'), window.MorningLaps.together('jacquie', '2026-12-10')]), [false, false]) && await has(page, '#tmrOtherJoin'));
     // cheers
     const ot = await page.evaluate(() => ({ head: document.querySelector('#otherToday .eyebrow').textContent, rows: Array.from(document.querySelectorAll('#otherToday .orow')).map(r => r.querySelector('b').textContent + '|' + r.querySelector('.cheerbtn').textContent), under: !!(document.getElementById('today').compareDocumentPosition(document.getElementById('otherToday')) & 4) }));
@@ -296,7 +303,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('J a plan that is not something for two has no Join: her stretch', (await page.evaluate(() => document.getElementById('tmrOther').firstChild.textContent)) === 'Jacquie: stretch, then heat' && !(await has(page, '#tmrOtherJoin')));
     await switchTo(page, 'jacquie'); await go(page, 'train');
     check('J nor his lift, seen from her side', (await page.evaluate(() => document.getElementById('tmrOther').firstChild.textContent)) === 'Tyson: Full Body A' && !(await has(page, '#tmrOtherJoin')));
-    await page.click('#tomorrow [data-a="dayplan-set"][data-v="low"]'); await waitPlan('jacquie', THU, 'low'); await switchTo(page, 'tyson'); await go(page, 'train');
+    await planOpen('#tomorrow'); await page.click('#planSheet [data-a="dayplan-set"][data-v="low"]'); await waitPlan('jacquie', THU, 'low'); await planClose(); await switchTo(page, 'tyson'); await go(page, 'train');
     check('J the pool is something for two: her therapy pool walk can be joined', (await page.evaluate(() => document.getElementById('tmrOther').firstChild.textContent)) === 'Jacquie: therapy pool' && await has(page, '#tmrOtherJoin'));
     await page.click('#tmrOtherJoin'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-10'] || {}).with === 'jacquie');
     const pj = await planDoc('tyson', THU);
@@ -338,18 +345,19 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
       d.kv['profiles/jacquie/sessions/2026-12-08'] = { v: 2, date: '2026-12-08', kind: 'activity', acts: [act('2026-12-08', 'walkeasy', 'Easy walk', 41)], savedAt: '2026-12-08T12:00:00Z', updatedAt: '2026-12-08T12:00:00Z' };
       d.kv['profiles/tyson/plans/2026-12-15'] = { v: 1, date: '2026-12-15', plan: 'long', at: '2026-12-12T20:00:00Z' }; d.kv['profiles/tyson/plans/2026-12-17'] = { v: 1, date: '2026-12-17', plan: 'rest', at: '2026-12-12T20:01:00Z' }; return d; };
     const init = (mode, docs) => 'window.__sampleMode=' + JSON.stringify(mode) + ';window.__mealReply=' + JSON.stringify(NOTE) + ';' + local(docs || seedN()) + STUB;
-    const card = () => page.evaluate(() => { const c = document.getElementById('coachNote'); return c ? { ws: c.dataset.ws, write: !!document.getElementById('noteWrite'), lines: Array.from(c.querySelectorAll('#noteLines li')).map(l => l.textContent), err: (document.getElementById('noteErr') || {}).textContent || '', inCard: document.getElementById('today').contains(c) } : null; });
+    // version 26: the coach note is on the Coach tab
+    const card = async () => { await go(page, 'coach'); return page.evaluate(() => { const c = document.getElementById('coachNote'); return c ? { ws: c.dataset.ws, write: !!document.getElementById('noteWrite'), lines: Array.from(c.querySelectorAll('#noteLines li')).map(l => l.textContent), err: (document.getElementById('noteErr') || {}).textContent || '', inCard: document.getElementById('main').contains(c) && window.MorningLaps.state.tab === 'coach' } : null; }); };
     for (const [name, time, want] of [['Sunday at 4 p.m.', SUN_4PM, null], ['Sunday at 6 p.m.', SUN_6PM, MON2], ['Monday morning', MON_7AM, MON2], ['Tuesday morning', TUE_7AM, null]]) {
       await open({ me: 'tyson', time, init: init('ok') });
       const c = await card();
-      check('N ' + name + ': ' + (want ? 'the Today card shows the Coach note for the week of Dec 14, waiting for a tap' : 'no Coach note'), want ? !!c && c.ws === want && c.write && c.inCard && c.lines.length === 0 : c === null, JSON.stringify(c));
+      check('N ' + name + ': ' + (want ? 'the Coach tab shows the Coach note for the week of Dec 14, waiting for a tap' : 'no Coach note'), want ? !!c && c.ws === want && c.write && c.inCard && c.lines.length === 0 : c === null, JSON.stringify(c));
       check('N ' + name + ': nothing was asked of Claude and nothing written just by showing it', (await page.evaluate(() => window.__asked.length)) === 0 && (await kv(page, 'profiles/tyson/notes/' + MON2)) === null);
       await ctx.close();
     }
     await open({ me: 'tyson', time: SUN_6PM, init: init('ok') });
     await watchWrites(page); const sc0 = await scores(), ses0 = await sessionsRaw();
     const facts = await page.evaluate(() => { const M = window.MorningLaps, s = M.weekScore('tyson', '2026-12-07'), j = M.weekScore('jacquie', '2026-12-07'), g = M.liveGoals('tyson'); return { active: s.active, lifts: s.lifts, minutes: s.minutes, jmin: j.minutes, goal: g.goal, liftGoal: g.liftGoal, prompt: M.notePrompt('tyson', '2026-12-14') }; });
-    await page.click('#noteWrite'); await page.waitForSelector('#noteLines');
+    await go(page, 'coach'); await page.click('#noteWrite'); await page.waitForSelector('#noteLines');
     const asked = await page.evaluate(() => window.__asked.map(a => a.input)), doc = await kv(page, 'profiles/tyson/notes/' + MON2), c1 = await card();
     check('N a tap on "Write my note" asks once and shows three short lines: what went well, what to fix, the week ahead', asked.length === 1 && same(c1.lines, [NOTE.well, NOTE.fix, NOTE.ahead]) && !c1.write, JSON.stringify(c1));
     check('N it is stored at profiles/<pid>/notes/<monday>, with a plan chip for each day it gave a valid one for', doc && doc.ws === MON2 && doc.well === NOTE.well && same(doc.plan, { '2026-12-14': 'lift', '2026-12-15': 'lift', '2026-12-16': 'lift', '2026-12-17': 'cardio', '2026-12-18': 'lift', '2026-12-19': 'cardio' }) && same(await writes(page), ['ml.kv']), JSON.stringify(doc));
@@ -378,23 +386,23 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const jc = await card();
     check('N Jacquie has her own card, not his note', jc && jc.write && jc.lines.length === 0, JSON.stringify(jc));
     await page.evaluate(() => { window.__mealReply = { well: 'Jacquie, your walk went well.', fix: 'One active day. Aim for three.', ahead: 'Three easy days at the Healthplex.', plan: { mon: 'good', tue: 'rest', wed: 'low', thu: 'rest', fri: 'good', sat: 'lift', sun: 'rest' } }; });
-    await page.click('#noteWrite'); await page.waitForSelector('#noteLines');
+    await go(page, 'coach'); await page.click('#noteWrite'); await page.waitForSelector('#noteLines');
     const jp = await page.evaluate(() => window.__asked[window.__asked.length - 1].input), jd = await kv(page, 'profiles/jacquie/notes/' + MON2);
     check('N her request holds her facts only, and her plan uses her own chips', /Person: Jacquie\./.test(jp) && !/Tyson/.test(jp) && jp.includes('41 active minutes') && !/lift day/.test(jp) && !/9 a\.m\./.test(jp) && jd.plan['2026-12-14'] === 'good' && jd.plan['2026-12-19'] === undefined && same(await kv(page, 'profiles/tyson/notes/' + MON2), doc), jp.slice(0, 400));
     await ctx.close();
     // sample is null, declined, rate limited
     await open({ me: 'tyson', time: SUN_6PM, init: init('null') });
-    check('N when sample is null the card is hidden', (await card()) === null && (await page.evaluate(() => window.__uses.includes('sample'))) && await has(page, '#tomorrow'));
+    check('N when sample is null the card is hidden', (await card()) === null && (await page.evaluate(() => window.__uses.includes('sample'))) && (await go(page, 'train'), await has(page, '#tomorrow')));
     await ctx.close();
     await open({ me: 'tyson', time: SUN_6PM, init: init('declined') });
-    await page.click('#noteWrite'); await page.waitForFunction(() => !document.getElementById('coachNote'));
+    await go(page, 'coach'); await page.click('#noteWrite'); await page.waitForFunction(() => !document.getElementById('coachNote'));
     check('N when the viewer declines, it says it couldn\'t be written and the card goes away; nothing is stored', /couldn't be written/.test(await txt(page, '#toast')) && (await kv(page, 'profiles/tyson/notes/' + MON2)) === null);
     await ctx.close();
     await open({ me: 'tyson', time: SUN_6PM, init: init('rate') });
-    await page.click('#noteWrite'); await page.waitForSelector('#noteErr');
+    await go(page, 'coach'); await page.click('#noteWrite'); await page.waitForSelector('#noteErr');
     const rl = await card();
     check('N when rate limited, the card says it couldn\'t be written right now and stores nothing', /couldn't be written right now/.test(rl.err) && rl.write && (await kv(page, 'profiles/tyson/notes/' + MON2)) === null && (await page.evaluate(() => window.__asked.length)) === 1, JSON.stringify(rl));
-    await page.evaluate(() => { window.__sampleMode = 'ok'; window.__mealReply = { well: 'ok' }; }); await page.click('#noteWrite'); await page.waitForFunction(() => window.__asked.length === 2); await page.waitForSelector('#noteErr');
+    await page.evaluate(() => { window.__sampleMode = 'ok'; window.__mealReply = { well: 'ok' }; }); await go(page, 'coach'); await page.click('#noteWrite'); await page.waitForFunction(() => window.__asked.length === 2); await page.waitForSelector('#noteErr');
     check('N an answer that is not the three lines asked for is not stored either', (await kv(page, 'profiles/tyson/notes/' + MON2)) === null && /couldn't be written/.test((await card()).err));
   });
 
@@ -408,7 +416,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const pv = await page.evaluate(() => ({ moves: Array.from(document.querySelectorAll('#ciMoves li')).map(l => l.textContent), plain: window.MorningLaps.ciPreview('jacquie', '2026-12-10', 'low').moves, bike: window.MorningLaps.ciPreview('jacquie', '2026-12-10', 'good', 'hpbike').moves[0] }));
     check('R her joined lap swim is what her check-in opens on the next day, not the default pool walk', same(sug, [['low', 'Planned last night', 'Lap swim with Tyson.']]) && same(pv.moves, ['Lap swim, easy · 15 min']) && same(pv.plain, ['Therapy pool walk · 15 min']) && /^Recumbent bike/.test(pv.bike), JSON.stringify([sug, pv]));
     await page.click('#ciLog'); await page.waitForSelector('#cilogSave');
-    check('R and "Log it" logs that activity', (await page.$eval('#cilogOpts0 .on', b => b.textContent)) === 'Lap swim, easy');
+    check('R and "Log It" logs that activity', (await page.$eval('#cilogOpts0 .on', b => b.textContent)) === 'Lap swim, easy');
     await ctx.close();
     // a lift planned for today moves the rotation on for the days after it, until the evening
     const d2 = rich(); ['2026-12-09', '2026-12-10', '2026-12-11'].forEach(d => { d2.kv['profiles/tyson/plans/' + d] = { v: 1, date: d, plan: 'lift', at: '2026-12-08T23:00:00Z' }; });
@@ -430,7 +438,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const col = await page.evaluate(() => { const t = getComputedStyle(document.querySelector('#nightList .ntick.on')), c = getComputedStyle(document.querySelector('#otherToday .cheerbtn.on')), lab = getComputedStyle(document.querySelector('#nightList .ntick.on').lastElementChild); return { tickBg: t.backgroundColor, label: lab.color, cheer: [c.color, c.backgroundColor], card: getComputedStyle(document.getElementById('today')).backgroundColor }; });
     check('R a ticked row keeps the card\'s background and a given cheer keeps readable text', /rgba\(0, 0, 0, 0\)|transparent/.test(col.tickBg) && col.label !== col.card && col.cheer[0] !== col.cheer[1], JSON.stringify(col));
     await page.click('#tmrOtherJoin'); await page.waitForFunction(() => window.MorningLaps.together('tyson', '2026-12-10'));
-    await page.click('#tomorrow [data-a="dayplan-when"][data-v="am"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-10'] || {}).when === 'am');
+    await planOpen('#tomorrow');
+    await page.click('#planSheet [data-a="dayplan-when"][data-v="am"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-10'] || {}).when === 'am'); await planClose();
     check('R after Join, moving your plan to the morning is no longer "together" for either of you', same(await page.evaluate(() => [window.MorningLaps.together('tyson', '2026-12-10'), window.MorningLaps.together('jacquie', '2026-12-10'), document.getElementById('tmrState').textContent]), [false, false, 'planned']));
     await go(page, 'program'); await page.click('.wkday[data-day="' + SAT + '"]'); await page.waitForSelector('#planSheet');
     await page.evaluate(() => { const M = window.MorningLaps; M.state.data.jacquie.plans['2026-12-12'] = { v: 1, date: '2026-12-12', plan: 'low', at: '2026-12-09T20:00:00Z' }; window.dispatchEvent(new HashChangeEvent('hashchange')); });
@@ -440,11 +449,12 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     d4.kv['profiles/tyson/notes/' + MON2] = { v: 1, ws: MON2, well: 'a', fix: 'b', ahead: 'c', plan: { '2026-12-16': 5, 'x': 'lift', '2026-12-17': 'lift' }, at: 'x' }; d4.kv['cheers/odd'] = { v: 1, from: 'jacquie', to: 'tyson', date: 'no', item: '"', what: 7 };
     await open({ me: 'tyson', time: MON_7AM, init: 'window.__sampleMode="ok";' + local(d4) + STUB });
     const odd = await page.evaluate(() => ({ sug: Array.from(document.querySelectorAll('#checkin .cic.sug')).map(c => [c.dataset.v, c.querySelector('.chip').textContent]), note: (document.getElementById('notePlan') || {}).textContent, other: !!document.getElementById('tmrOther'), text: document.getElementById('main').textContent }));
-    check('R stored documents that are not what they should be never stop the page from drawing', same(odd.sug, [['tired', 'Planned']]) && odd.note === 'Thu lift' && !/undefined|NaN|function/.test(odd.text), JSON.stringify([odd.sug, odd.note]));
+    await go(page, 'coach'); Object.assign(odd, await page.evaluate(() => ({ note: (document.getElementById('notePlan') || {}).textContent, text2: document.getElementById('main').textContent }))); await go(page, 'train'); // version 26: the note is on the Coach tab
+    check('R stored documents that are not what they should be never stop the page from drawing', same(odd.sug, [['tired', 'Planned']]) && odd.note === 'Thu lift' && !/undefined|NaN|function/.test(odd.text2) && !/undefined|NaN|function/.test(odd.text), JSON.stringify([odd.sug, odd.note]));
     // the note is not asked for before the log is loaded
     await ctx.close();
     await open({ me: 'tyson', time: SUN_6PM, init: 'window.__sampleMode="ok";window.__mealReply={"well":"a","fix":"b","ahead":"c","plan":{}};' + local(rich()) + STUB });
-    await page.evaluate(() => { window.MorningLaps.state.ready = false; }); await page.click('#noteWrite'); await page.waitForTimeout(200);
+    await page.evaluate(() => { window.MorningLaps.state.ready = false; }); await go(page, 'coach'); await page.click('#noteWrite'); await page.waitForTimeout(200);
     check('R the coach note is not asked for while the log cannot be saved to', (await page.evaluate(() => window.__asked.length)) === 0 && /Still loading/.test(await txt(page, '#toast')) && await has(page, '#noteWrite'));
   });
 
@@ -463,7 +473,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
       for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); }
       await go(page, 'train'); await look(who + ' tomorrow', '#tomorrow[data-open]'); await look(who + ' night list', '#night'); await look(who + ' other today', '#otherToday'); await look(who + ' other plan line', '#tmrOther');
-      if (who === 'tyson') { await look('coach note', '#coachNote #noteLines'); await look('cheer line', '#cheerNews'); } else await look('her coach note, not written', '#coachNote #noteWrite');
+      await go(page, 'coach'); if (who === 'tyson') await look('coach note', '#coachNote #noteLines'); else await look('her coach note, not written', '#coachNote #noteWrite'); await go(page, 'train'); if (who === 'tyson') await look('cheer line', '#cheerNews');
       await page.click('#nightEdit'); await page.waitForSelector('#nightText'); await look(who + ' night sheet', '#ov .ov'); await page.click('#ov [data-a="ov-close"]'); await noOv();
       await go(page, 'program'); await look(who + ' week strip', '#weekPlan'); await page.click('.wkday[data-day="' + SUN + '"]:not([disabled]), .wkday.today:not([disabled])').catch(() => {});
       if (await has(page, '#planSheet')) { await look(who + ' plan sheet', '#planSheet'); await page.click('#planSheet [data-a="ov-close"]'); await noOv(); } else seen.push(who + ' plan sheet (today is done)');

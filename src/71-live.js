@@ -67,12 +67,13 @@ function liveRestHTML() {
     '<div class="wm-restrow"><div class="wm-ring sm" id="wmRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rbg" cx="60" cy="60" r="54"/><circle class="rfg" id="wmRingFg" cx="60" cy="60" r="54" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg><b class="num" id="wmRestTime">' + wmTime(wm.rest.end - Date.now() + 999) + '</b></div>' +
     '<div class="row wm-restbtns"><button type="button" class="wm-btn sm" id="wmRestLess" data-a="wm-restless">−15</button><button type="button" class="wm-btn sm" id="wmRestAdd" data-a="wm-restadd">+15</button><button type="button" class="wm-btn sm" id="wmRestSkip" data-a="wm-restskip">Skip</button></div></div>' +
     (ask ? '<div class="banner" id="restAsk"><span>Make ' + restWord(ask) + ' your rest for ' + esc(EX[wm.rest.key].name.toLowerCase()) + '? You set it that way the last three times.</span><div class="row"><button type="button" class="small" data-a="rest-adopt" data-k="' + wm.rest.key + '" data-v="' + ask + '" data-yes="1">Yes</button><button type="button" class="quiet" data-a="rest-adopt" data-k="' + wm.rest.key + '" data-v="' + ask + '" data-yes="0">No</button></div></div>' : '') +
-    '<button type="button" class="primary wm-log" id="wmStartNow" data-a="wm-restskip">Start now</button></div>';
+    '<button type="button" class="primary wm-log" id="wmStartNow" data-a="wm-restskip">Start Now</button></div>';
 }
 // the small countdown on an exercise screen: after an exercise's last set, or once a rest has run out
 function restChipHTML() {
   const r = wm.rest;
   if (r && r.chip) return '<div class="wm-chip" id="wmRestChip" role="timer"><span>Rest <b class="num" id="wmChipTime">' + wmTime(r.end - Date.now() + 999) + '</b></span><button type="button" class="wm-btn sm" data-a="wm-restless">−15</button><button type="button" class="wm-btn sm" data-a="wm-restadd">+15</button><button type="button" class="wm-btn sm" data-a="wm-restskip" aria-label="Dismiss rest">×</button></div>';
+  if (wm.restDone && Date.now() - wm.restDone < 5000) return '<div class="wm-chip done go" id="wmRestChip"><span><b class="gochip">Go</b> Rest done <b class="num" id="wmChipTime">' + wmTime(Date.now() - wm.restDone) + '</b> ago</span></div>'; // Version 26: a green Go at zero
   if (wm.restDone && Date.now() - wm.restDone < 15 * 60000) return '<div class="wm-chip done" id="wmRestChip"><span>Rest done <b class="num" id="wmChipTime">' + wmTime(Date.now() - wm.restDone) + '</b> ago</span></div>';
   return '';
 }
@@ -154,7 +155,7 @@ function rateHTML() {
   if (!keys.length) return '';
   return '<div class="wm-rate" id="wmRate"><div class="eyebrow">How was each one? (optional)</div>' + keys.map(k => { const v = rate[k] || {};
     return '<div class="wm-raterow" data-k="' + k + '"><b>' + esc(EX[k].name) + '</b><div class="seg" role="group" aria-label="' + esc(EX[k].name) + '">' + [['easy', 'Too easy'], ['right', 'Right'], ['hard', 'Too hard']].map(f => '<button type="button" data-a="wm-rate" data-k="' + k + '" data-f="' + f[0] + '" class="' + (v.f === f[0] ? 'on' : '') + '" aria-pressed="' + (v.f === f[0]) + '">' + f[1] + '</button>').join('') + '</div>' +
-      '<div class="row"><button type="button" class="wm-btn sm' + (v.t === 1 ? ' on' : '') + '" data-a="wm-thumb" data-k="' + k + '" data-t="1" aria-pressed="' + (v.t === 1) + '" aria-label="Thumbs up">👍</button><button type="button" class="wm-btn sm' + (v.t === -1 ? ' on' : '') + '" data-a="wm-thumb" data-k="' + k + '" data-t="-1" aria-pressed="' + (v.t === -1) + '" aria-label="Thumbs down">👎</button></div></div>'; }).join('') + '</div>';
+      '<div class="row"><button type="button" class="wm-btn sm' + (v.t === 1 ? ' on' : '') + '" data-a="wm-thumb" data-k="' + k + '" data-t="1" aria-pressed="' + (v.t === 1) + '" aria-label="Thumbs up">' + icon('thumbup') + '</button><button type="button" class="wm-btn sm' + (v.t === -1 ? ' on' : '') + '" data-a="wm-thumb" data-k="' + k + '" data-t="-1" aria-pressed="' + (v.t === -1) + '" aria-label="Thumbs down">' + icon('thumbdown') + '</button></div></div>'; }).join('') + '</div>';
 }
 const rateSet = (k, patch) => { const d = draft(wm.date); d.rate = Object.assign({}, d.rate); const cur = Object.assign({}, d.rate[k]); Object.keys(patch).forEach(x => { if (cur[x] === patch[x]) delete cur[x]; else cur[x] = patch[x]; }); if (Object.keys(cur).length) d.rate[k] = cur; else delete d.rate[k]; if (!Object.keys(d.rate).length) delete d.rate; persistDrafts(); };
 ACT['wm-rate'] = el => { rateSet(el.dataset.k, { f: el.dataset.f }); wmDraw(); };

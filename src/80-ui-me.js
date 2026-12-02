@@ -48,7 +48,7 @@ function renderMe() {
     (atHealthplex(pid) ? '' : '<div class="row"><button type="button" class="small" id="gymHp" data-a="gym-hp">' + HEALTHPLEX + '</button><span class="tiny muted">one tap, if that is your gym</span></div>') +
     '<p class="tiny muted">Shown next to the date at the top and in the morning plan. Leave it empty to show no gym.</p></section>';
 
-  h += workoutCardHTML(pid) + sleepGoalHTML(pid) + tabPosHTML();
+  h += workoutCardHTML(pid) + sleepGoalHTML(pid) + coachTipsHTML(pid) + lockCardHTML(pid) + tabPosHTML();
   h += '<section class="card stack" id="bodyCard"><div class="row between"><h3>Daily targets</h3>' + (g.ready ? '<span class="chip good">' + (g.kcalSrc === 'doctor' ? 'doctor' : 'estimate') + '</span>' : '<span class="chip warn">placeholder</span>') + '</div>' +
     '<div class="kv"><span>Calories</span><b id="tKcal">' + commas(g.kcal) + '</b><span class="muted">Counts between</span><b class="muted">' + commas(g.lo) + '–' + commas(g.hi) + '</b><span>Water</span><b id="tWater">' + g.waterOz + ' oz</b><span>Protein</span><b id="tProtein">' + g.protein + ' g</b><span class="muted">Carbs · fat guide</span><b class="muted">' + g.carbs + ' · ' + g.fat + ' g</b></div>' +
     (lockedDiffer ? '<div class="banner" id="lockedTargets"><span><b>This week, locked:</b> ' + commas(wk.kcal) + ' calories (counts ' + commas(wk.lo) + '–' + commas(wk.hi) + ') · ' + wk.waterOz + ' oz water · ' + wk.protein + ' g protein.</span><span><span class="chip accent">' + mon + '</span> the numbers above. The week already running is scored on the locked ones.</span></div>' : '<p class="tiny muted" id="lockedTargets">These are also this week\'s locked targets. A change here starts the next Monday.</p>') +
@@ -65,7 +65,7 @@ function renderMe() {
     '<div><div class="eyebrow">From your doctor (optional, replaces the estimate)</div><div class="formgrid" style="margin-top:4px">' +
     '<label class="f">Calories a day<input type="number" data-form="body" data-k="dkcal" inputmode="numeric" min="800" max="6000" value="' + esc(v.dkcal) + '" placeholder="–"></label>' +
     '<label class="f">Water oz a day<input type="number" data-form="body" data-k="dwater" inputmode="numeric" min="20" max="250" value="' + esc(v.dwater) + '" placeholder="–"></label></div></div>' +
-    '<div class="row"><button type="button" class="primary" data-a="body-save">Save targets</button></div>' +
+    '<div class="row"><button type="button" class="primary" data-a="body-save">Save Targets</button></div>' +
     '<p class="tiny muted">These are general estimates for healthy adults, not medical advice. If you are pregnant, nursing, or managing a condition such as diabetes, kidney or heart disease, use the numbers your doctor gives you. Your weight and calories stay on this screen and never show in the competition.</p></section>';
 
   const wi = p.weighIns, wd = Object.keys(wi).filter(d => validIso(d) && isNum(wi[d])).sort(), pts = wd.slice(-30).map(d => ({ d, v: wi[d] }));
@@ -177,8 +177,10 @@ ACT.who = () => openOv({ type: 'who' });
 ACT['who-pick'] = el => { switchProfile(el.dataset.pid); closeOv(); };
 function switchProfile(pid) {
   if (!PIDS.includes(pid)) return;
+  const from = state.pid;
+  if (from && from !== pid) { unlSet(from, false); state.lockFrom = from; } // switching away locks the profile you leave (if it has a passcode)
   state.pid = pid; prefSet('ml.me', pid);
   state.status = {}; state.formError = {}; state.menu = null; state.forms = {}; state.details = {}; state.stallOpen = {}; state.confirmRemove = null; restStop();
   applySkin(); render();
-  if (state.ready) announce();
+  if (state.ready && !lockNeeded(pid)) announce(); // behind a passcode, the news waits for the right code
 }

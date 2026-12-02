@@ -10,9 +10,11 @@ function renderOv() {
   // a redraw of the same sheet keeps its scroll position and its open sections
   const sc = same ? root.querySelector('[data-scroll]') || root.firstElementChild : null, top = sc ? sc.scrollTop : 0, open = {};
   if (same) root.querySelectorAll('details[open][data-dk]').forEach(d => { open[d.dataset.dk] = true; });
-  root.hidden = false; root.className = 'ov-root' + (def.center ? ' center' : ''); root.dataset.type = o.type;
+  // a sheet slides up the first time it opens; a drill-in page slides in from the right; going back slides the page before it back in
+  const fresh = root.hidden, back = !!state.ovBack; state.ovBack = false;
+  root.hidden = false; root.className = 'ov-root' + (def.center ? ' center' : '') + (def.push ? ' push' : '') + (typeof wmFull === 'function' && wmFull() ? ' overwm' : '') + (same ? '' : back ? ' backin' : ' enter') + (fresh ? ' fresh' : ''); root.dataset.type = o.type;
   root.innerHTML = def.html(o);
-  if (!def.center) addGrab(root); // every bottom sheet has a grab handle
+  if (!def.center && !def.push) addGrab(root); // every bottom sheet has a grab handle
   if (same) { root.querySelectorAll('details[data-dk]').forEach(d => { if (open[d.dataset.dk]) d.open = true; }); const s2 = root.querySelector('[data-scroll]') || root.firstElementChild; if (s2 && top) s2.scrollTop = top; }
   document.body.style.overflow = 'hidden';
   if (def.after) def.after(o);
@@ -22,8 +24,13 @@ function renderOv() {
 function openOv(o) { state.ov = o; if (OV[o.type] && !OV[o.type].center) $('#toast').hidden = true; renderOv(); } // a sheet replaces any message still showing
 function queueOv(o) { if (state.ov) state.ovQ.push(o); else openOv(o); }
 function closeOv() { state.ov = state.ovQ.length ? state.ovQ.shift() : null; renderOv(); }
-const ovHead = (title, sub) => '<div class="ov-head"><div><h2>' + title + '</h2>' + (sub ? '<div class="tiny muted">' + sub + '</div>' : '') + '</div><button type="button" class="xbtn" data-a="ov-close" aria-label="Close">×</button></div>';
+const ovPush = () => !!(state.ov && OV[state.ov.type] && OV[state.ov.type].push);
+// a drill-in page has a back button and a centered title; a sheet has its title and a close button
+const ovHead = (title, sub) => ovPush()
+  ? '<div class="pushhead"><button type="button" class="backbtn" id="ovBack" data-a="ov-back">Back</button><h2>' + title + '</h2></div>' + (sub ? '<div class="tiny muted pushsub">' + sub + '</div>' : '')
+  : '<div class="ov-head"><div><h2>' + title + '</h2>' + (sub ? '<div class="tiny muted">' + sub + '</div>' : '') + '</div><button type="button" class="xbtn" data-a="ov-close" aria-label="Close">×</button></div>';
 ACT['ov-close'] = () => closeOv();
+ACT['ov-back'] = () => { const o = state.ov; if (!o) return; state.ovBack = true; if (o.back) openOv(o.back); else closeOv(); };
 
 /* ---------- Particle bursts on a full-screen canvas ---------- */
 const fx = { parts: [], raf: 0 };
@@ -134,6 +141,7 @@ function celebrate(msg, opts) {
 // so until its result is stored it only gets a quiet "provisional" line. The winner is announced, once per phone,
 // when the final result exists (ml.seenFinalWeek: the newest final week this phone has shown).
 function announce() {
+  if (typeof lockNeeded === "function" && lockNeeded(me())) return; // nothing pops up behind a passcode screen
   const pid = me(), earned = checkBadges(pid).slice(0, 3);
   if (earned.length) milestone();
   earned.forEach(b => queueOv({ type: 'badge', pid, badge: b }));
@@ -191,7 +199,7 @@ OV.badgeinfo = {
 };
 OV.lead = {
   center: true,
-  html: o => { const s = scoreSnapshot(), other = otherPid(o.pid); return '<div class="ov" role="dialog" aria-modal="true" aria-label="Lead change"><div class="eyebrow">Lead change</div><div class="pop">' + avatarHTML(o.pid, 'lg') + '</div><h2>' + esc(P(o.pid).name) + ' takes the lead</h2><p class="num"><b>' + s[o.pid] + '</b> to ' + s[other] + ' over ' + esc(P(other).name) + '</p><div class="row" style="width:100%"><button type="button" class="primary" data-a="ov-close">Keep going</button></div></div>'; },
+  html: o => { const s = scoreSnapshot(), other = otherPid(o.pid); return '<div class="ov" role="dialog" aria-modal="true" aria-label="Lead change"><div class="eyebrow">Lead change</div><div class="pop">' + avatarHTML(o.pid, 'lg') + '</div><h2>' + esc(P(o.pid).name) + ' takes the lead</h2><p class="num"><b>' + s[o.pid] + '</b> to ' + s[other] + ' over ' + esc(P(other).name) + '</p><div class="row" style="width:100%"><button type="button" class="primary" data-a="ov-close">Keep Going</button></div></div>'; },
   after: o => burst({ pid: o.pid, kind: 'flags', y: 0.5, count: 120 })
 };
 OV.weekwin = {
@@ -199,7 +207,7 @@ OV.weekwin = {
   html: o => {
     const w = o.week, win = w.winner, owes = stakesLine(w);
     const line = win ? esc(P(win).name) + ' wins, ' + Math.max(w.tyson, w.jacquie) + ' to ' + Math.min(w.tyson, w.jacquie) : 'Dead heat at ' + w.tyson;
-    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Final result"><div class="eyebrow">Final · week of ' + shortDate(w.ws) + '</div><div class="pop">' + (win ? avatarHTML(win, 'lg') : '<div class="medal lg">🤝</div>') + '</div><h2>' + line + '</h2>' + (owes ? '<p><b>' + esc(owes) + '</b></p>' : '') + recapTableHTML(w.ws, win ? [win, otherPid(win)] : PIDS) + '<p class="muted">' + (win ? 'Late entries are in and the result is final. A new week is already running.' : 'Nobody gets bragging rights. Settle it this week.') + '</p><div class="row" style="width:100%"><button type="button" class="primary" data-a="ov-close">On to this week</button></div></div>';
+    return '<div class="ov" role="dialog" aria-modal="true" aria-label="Final result"><div class="eyebrow">Final · week of ' + shortDate(w.ws) + '</div><div class="pop">' + (win ? avatarHTML(win, 'lg') : '<div class="medal lg">🤝</div>') + '</div><h2>' + line + '</h2>' + (owes ? '<p><b>' + esc(owes) + '</b></p>' : '') + recapTableHTML(w.ws, win ? [win, otherPid(win)] : PIDS) + '<p class="muted">' + (win ? 'Late entries are in and the result is final. A new week is already running.' : 'Nobody gets bragging rights. Settle it this week.') + '</p><div class="row" style="width:100%"><button type="button" class="primary" data-a="ov-close">On to This Week</button></div></div>';
   },
   after: o => { if (o.week.winner) burst({ pid: o.week.winner, kind: 'flags', y: 0.5, count: 140 }); }
 };
