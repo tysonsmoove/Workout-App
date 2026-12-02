@@ -905,6 +905,75 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .buildfoot #rbFit { margin: 2px 0 6px; }
 #restFit { margin-top: -4px; }
 
+/* ---------- Version 24: live workout flow, rest settings, the coach ---------- */
+.wm-min { font-size: 1.25rem; }
+.wm-why { color: var(--muted); margin-top: -2px; }
+.wm-val { border: 0; background: transparent; font-family: var(--display); font-size: 2.25rem; font-weight: 700; line-height: 1; min-height: 52px; padding: 0 4px; color: var(--fg); text-decoration: underline dotted; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.wm-restv { gap: 14px; }
+.wm-nextup.big { text-align: left; gap: 4px; padding: 14px 16px; }
+.wm-nextup.big > b { font-family: var(--display); font-size: 1.5rem; line-height: 1.1; }
+.wm-nextup.big .num { font-size: 1.125rem; font-weight: 600; }
+.wm-nextup.big .wm-btn { justify-self: start; margin-top: 4px; }
+.wm-restrow { display: flex; align-items: center; gap: 14px; width: 100%; justify-content: center; }
+.wm-ring.sm { width: 112px; }
+.wm-ring.sm b { font-size: 1.75rem; }
+.wm-restbtns { flex-direction: column; gap: 6px; }
+.wm-restbtns .wm-btn { min-width: 84px; }
+.wm-chip { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--fg); color: var(--bg); align-self: start; justify-self: start; font-size: .875rem; }
+.wm-chip .wm-btn { min-height: 34px; padding: 2px 10px; background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 35%, transparent); }
+.wm-chip.done { background: var(--good-soft); color: var(--fg); padding-right: 12px; }
+.wm-taken { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.wm-taken .wm-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+.wm-pad { position: absolute; inset: 0; z-index: 3; background: rgba(8, 10, 14, .5); display: flex; align-items: flex-end; }
+.wm-padsheet { width: 100%; max-width: 560px; margin: 0 auto; background: var(--card); border-radius: 18px 18px 0 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; justify-items: center; }
+.wm-padsheet > b { font-family: var(--display); font-size: 2.75rem; line-height: 1; }
+.wm-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.wm-keys .wm-btn { min-height: 54px; font-size: 1.375rem; }
+.wm-padsheet .row { width: 100%; flex-wrap: nowrap; }
+.wm-volbtn { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; padding: 8px 0; text-align: left; min-height: 44px; }
+.wm-vol { display: grid; gap: 4px; padding: 4px 0 8px; border-top: 1px solid var(--line); }
+.wm-vol > div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.wm-vol > div > span:last-child { text-align: right; }
+.wm-minrow { display: inline-flex; align-items: center; gap: 8px; }
+.wm-minrow b { font-family: var(--display); font-size: 1.5rem; min-width: 2ch; text-align: center; }
+.wm-rate { display: grid; gap: 10px; width: 100%; text-align: left; }
+.wm-raterow { display: grid; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
+.wm-raterow .seg button { font-size: .8125rem; }
+.wm-raterow .row { gap: 6px; }
+.wmpill { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--bar-h) + var(--lift, 0px) + 22px + env(safe-area-inset-bottom, 0px)); z-index: 19; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px; border-radius: 999px; max-width: calc(100vw - 32px); text-align: left; }
+.wmpill[hidden] { display: none; }
+.wmpill .wp-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+.wmpill .wp-t { display: grid; line-height: 1.15; min-width: 0; }
+.wmpill .wp-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9375rem; }
+.wmpill .wp-t span { font-size: .8125rem; color: var(--muted); }
+.wmpill .wp-up { font-size: 1.125rem; color: var(--muted); }
+.tabtop .wmpill { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.wkrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid var(--line); }
+.wkrow > span { display: grid; min-width: 0; flex: 1 1 160px; }
+.stepper.sm { grid-template-columns: 40px 64px 40px; gap: 4px; }
+.stepper.sm button { min-height: 40px; font-size: 1.125rem; }
+.stepper.sm b { text-align: center; font-family: var(--display); font-size: 1.25rem; }
+.coach .ckopen { border-top: 1px solid var(--line); padding: 4px 0; }
+.coach .eyebrow + .ckopen, .coach > .ckopen:first-child { border-top: 0; }
+.ckrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid var(--line); }
+.ckrow > span { display: grid; min-width: 0; flex: 1 1 150px; }
+.ckrow .seg button { font-size: .8125rem; padding: 4px 8px; }
+.cspark { width: 120px; height: 28px; flex: none; }
+.cspark path { fill: none; stroke: var(--accent); stroke-width: 2; }
+.ckmus { display: grid; gap: 6px; }
+.ckm { display: grid; grid-template-columns: 88px 1fr 54px; gap: 8px; align-items: center; font-size: .875rem; }
+.ckm .bar { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+.ckm .bar i { display: block; height: 100%; background: var(--fg); border-radius: 4px; }
+.ckm.weak .bar i { background: var(--warn); }
+.ckm .num { text-align: right; }
+.cknext { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
+.cknext ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: .875rem; }
+.cknext li span { display: block; }
+.chip.part { background: var(--warn-soft); color: var(--warn); font-size: .6875rem; padding: 0 5px; vertical-align: 1px; }
+.wmpill:not([hidden]) ~ .toast { bottom: calc(var(--bar-h) + var(--lift, 0px) + 82px + env(safe-area-inset-bottom, 0px)); } /* a message sits above the live pill, never on it */
+.wm-sum > .wm-vol { display: grid; gap: 4px; justify-content: stretch; align-items: stretch; }
+.wm-sum > .wm-vol > p { margin: 0; }
+
 </style>
 
 <div class="wrap">
@@ -925,6 +994,7 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 <div id="sweep" class="sweep" aria-hidden="true" hidden><i></i><b>✓</b></div>
 <div id="wm" class="wm" role="dialog" aria-modal="true" aria-label="Workout" hidden></div>
 <button type="button" class="glass todaypill" id="todayPill" data-a="day-today" hidden>Today</button>
+<button type="button" class="glass wmpill" id="wmPill" data-a="wm-max" hidden></button>
 <nav class="tabbar glass" id="tabs" aria-label="Sections">
   <span class="tb-bub" aria-hidden="true"></span>
   <a href="#train" data-tab="train" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5M7 6.5v11M17 6.5v11M20 9.5v5M7 12h10"/></svg><span>Train</span></a>
@@ -1511,7 +1581,7 @@ function normalize(rec) {
     const e = rec.ex[k] || {};
     // Legacy records stored blank sets as 0, so a legacy 0 reads as "not logged". v2 keeps 0 as a failed set.
     const reps = (e.reps || []).map(r => legacy ? (isNum(r) && r > 0 ? r : null) : (isNum(r) ? r : null));
-    if (reps.some(r => r != null)) ex[k] = { w: isNum(e.w) ? e.w : null, reps };
+    if (reps.some(r => r != null)) { ex[k] = { w: isNum(e.w) ? e.w : null, reps }; if (Array.isArray(e.ws) && e.ws.some(isNum)) ex[k].ws = e.ws.map(x => (isNum(x) ? x : null)); }
   });
   const keys = Object.keys(ex);
   const mainLogged = keys.filter(k => !EX[k].bw).length;
@@ -1530,8 +1600,13 @@ function normalize(rec) {
   const sets = sum(keys, k => ex[k].reps.filter(r => r != null).length);
   // Lifting time is estimated at 3 minutes a logged set. A deload session has 2 sets where a normal one has 3, so its
   // sets count 4.5 minutes each: a recovery week with the same lift days carries the same minutes, and the same points.
-  const progMin = program ? (tm ? tm.minutes : 0) + Math.round(sets * (rec.deload ? 4.5 : 3)) : 0;
-  return Object.assign(base, { kind, day: DAYS[rec.day] ? rec.day : null, qualifies, complete, ex, keys, mainLogged, legacy, ambiguous, tm, acts, program, progMin, actMin, minutes: progMin + actMin, allMin: progMin + actAll,
+  // Version 24: a workout saved from live mode carries the minutes of its own clock (liveMin, Start to Finish without
+  // pauses, as corrected on the Finish line). liveTm says the treadmill minutes were the warm-up inside that clock;
+  // otherwise they are a separate run (logged with Log it) and add to it. Records without liveMin read as before.
+  const live = kind === 'strength' && isNum(rec.liveMin) && rec.liveMin >= 0 ? Math.round(rec.liveMin) : null;
+  const liftMin = kind === 'strength' ? (live != null ? (rec.liveTm && tm ? Math.max(0, live - tm.minutes) : live) : Math.round(sets * (rec.deload ? 4.5 : 3))) : 0;
+  const progMin = program ? (tm ? tm.minutes : 0) + liftMin : 0;
+  return Object.assign(base, { kind, day: DAYS[rec.day] ? rec.day : null, qualifies, complete, ex, keys, mainLogged, legacy, ambiguous, tm, acts, program, progMin, actMin, liftMin, liftLive: live != null, tmApart: !!(tm && tm.minutes > 0 && kind === 'strength' && !(live != null && rec.liveTm) && (tm.solo || (DAYS[rec.day] && DAYS[rec.day].full && tm.minutes > 10))), /* a run logged on its own (marked from version 24; before that, more than a full-body warm-up) */ minutes: progMin + actMin, allMin: progMin + actAll,
     phase: program || kind === 'rest' ? rec.phase || null : null, planned, plannedBase: rec.plannedBase || null, swaps: rec.swaps || {}, qualifyOverride: rec.qualifyOverride == null ? null : rec.qualifyOverride });
 }
 // the part of a day the lifting log owns: a lift, a treadmill entry, a rest day (or an old entry that needs checking)
@@ -1659,7 +1734,8 @@ function suggestRule(key, date) {
     const fourth = logged.length >= ex.sets && logged.every(r => r >= ex.hi + 3);
     return { w: last.w, sets: fourth ? ex.sets + 1 : ex.sets, last, text: last.w + unit + (fourth ? ' · add a 4th set' : ' · ' + (top + 1) + ' reps'), why: 'Holding weight. ' + (fourth ? 'Every set is past ' + (ex.hi + 3) + '; add a set.' : 'Beat last time by one rep per set, 3-second lowering.') };
   }
-  if (allHi) return { w: stepUp(ex, last.w), sets: ex.sets, last, text: stepUp(ex, last.w) + unit, why: 'All ' + logged.length + ' sets hit ' + ex.hi + '. Up ' + Math.abs(ex.inc) + ' lb.' + (ex.inc < 0 ? ' (Less assist.)' : '') };
+  // Version 24: up by the smallest step the equipment allows (5 lb dumbbells, 5 lb on a barbell, one plate on a stack)
+  if (allHi) { const up = Object.assign({}, ex, { inc: coachInc(key, ex.inc) }); return { w: stepUp(up, last.w), sets: ex.sets, last, text: stepUp(up, last.w) + unit, why: 'All ' + logged.length + ' sets hit ' + ex.hi + '. Up ' + Math.abs(up.inc) + ' lb.' + (ex.inc < 0 ? ' (Less assist.)' : '') }; }
   if (anyLow) return { w: stepDown(ex, last.w), sets: ex.sets, last, text: stepDown(ex, last.w) + unit, why: 'A set fell under ' + ex.lo + '. Down one step' + (ex.inc < 0 ? ' (more assist)' : '') + '.' };
   if (logged.length < ex.sets) return { w: last.w, sets: ex.sets, last, text: last.w + unit, why: 'Only ' + logged.length + ' of ' + ex.sets + ' sets logged last time, so no increase. Log all ' + ex.sets + ' at ' + ex.hi + ' to move up.' };
   return { w: last.w, sets: ex.sets, last, text: last.w + unit, why: 'In range but not every set at ' + ex.hi + '. Same weight, chase ' + ex.hi + '.' };
@@ -1668,15 +1744,36 @@ function suggestRule(key, date) {
 // The daily check-in: how the day's "How are you feeling?" was answered. Saved as `checkin` on the day's record.
 const CHECKIN_WORDS = { strong: 'feeling strong', short: 'short on time', tired: 'tired, just want to move', sore: 'sore or run down', rest: 'not going today', good: 'feeling good', low: 'low energy', extra: 'class or game' };
 
+// Optional fields a lift day may carry from version 24 on: per-exercise rest lengths used, machines found taken, and the
+// after-workout ratings. Old records have none of them and read exactly as before.
+const V24_KEEP = ['rest', 'taken', 'rate'];
+// Total volume = weight × reps, added up. A dumbbell exercise logged "each hand" counts both dumbbells (weight × 2);
+// bodyweight moves add nothing. Per-set weights, when a set was lifted at its own weight, are used set by set.
+function volumeOf(ex) {
+  const lines = []; let total = 0;
+  Object.keys(ex || {}).forEach(k => {
+    const e = ex[k], def = EX[k]; if (!def || def.bw || !e) return;
+    const reps = (e.reps || []).map(r => (isNum(r) ? r : null)), two = def.per ? 2 : 1; let v = 0;
+    reps.forEach((r, i) => { if (r == null) return; const w = e.ws && isNum(e.ws[i]) ? e.ws[i] : e.w; if (isNum(w)) v += r * w * two; });
+    if (!v) return; total += v;
+    const done = reps.filter(r => r != null), same = !e.ws || e.ws.every((x, i) => reps[i] == null || x == null || x === e.w);
+    const text = same ? done.length + ' × ' + (done.every(r => r === done[0]) ? done[0] : '(' + done.join(' + ') + ')') + ' × ' + e.w + (two === 2 ? ' × 2 dumbbells' : '') + ' = ' + commas(Math.round(v))
+      : reps.map((r, i) => (r == null ? null : r + ' × ' + (isNum(e.ws[i]) ? e.ws[i] : e.w))).filter(Boolean).join(' + ') + (two === 2 ? ', × 2 dumbbells' : '') + ' = ' + commas(Math.round(v));
+    lines.push({ key: k, name: def.name, v: Math.round(v), text });
+  });
+  return { total: Math.round(total), lines };
+}
+
 /* ---------- Drafts (this device, localStorage) ---------- */
-const emptyDraft = () => ({ kindSel: null, tm: { minutes: '', title: '' }, notes: '', ex: {}, swaps: {}, extra: {}, countAs: null, closed: {}, created: Date.now(), updatedAt: Date.now(), recovered: false, fromRecord: false });
+const emptyDraft = () => ({ kindSel: null, tm: { minutes: '', title: '' }, notes: '', ex: {}, swaps: {}, extra: {}, countAs: null, closed: {}, created: Date.now(), updatedAt: Date.now(), recovered: false, fromRecord: false, seed: { tm: '', title: '', at: '' } });
 function seedFromRecord(rec) {
   const d = emptyDraft(); const n = normalize(rec);
   d.fromRecord = true;
   d.kindSel = n.kind === 'strength' ? (n.day || null) : (n.kind === 'cardio' || n.kind === 'rest') ? n.kind : null;
-  d.tm = { minutes: n.tm ? String(n.tm.minutes) : '', title: n.tm && n.tm.title ? n.tm.title : '' };
+  d.tm = { minutes: n.tm ? String(n.tm.minutes) : '', title: n.tm && n.tm.title ? n.tm.title : '' }; if (n.tm && n.tm.solo) d.tm.solo = true;
   d.notes = n.notes; d.swaps = Object.assign({}, n.swaps); d.countAs = n.qualifyOverride; if (rec.checkin) d.checkin = rec.checkin;
-  Object.keys(n.ex).forEach(k => { d.ex[k] = { w: n.ex[k].w == null ? '' : String(n.ex[k].w), reps: n.ex[k].reps.map(r => r == null ? '' : String(r)) }; });
+  Object.keys(n.ex).forEach(k => { d.ex[k] = { w: n.ex[k].w == null ? '' : String(n.ex[k].w), reps: n.ex[k].reps.map(r => r == null ? '' : String(r)) }; if (n.ex[k].ws) d.ex[k].ws = n.ex[k].ws.map(x => (x == null ? '' : String(x))); });
+  d.seed = { tm: d.tm.minutes, title: d.tm.title, at: rec.updatedAt || rec.savedAt || '' }; // what the day looked like when this draft was taken from it
   return d;
 }
 function model(date) { // what the form shows
@@ -1711,8 +1808,11 @@ function plannedFor(date, kind, m, all) { // all: every slot of the day, also on
   // a saved lift day keeps the exercises it was saved with: today's default swaps apply to new workouts only
   const own = n && n.kind === 'strength' && n.day === kind;
   const dflt = own ? (n.swaps || {}) : (state.settings.swaps || {});
+  const coachTaken = {}; bases.forEach(b => { coachTaken[b] = 1; });
   const slots = settleSwaps(bases.map(b => {
-    let key = m.swaps[b] != null ? m.swaps[b] : (dflt[b] || b);
+    // Version 24: a new workout gets the person's preferred equipment for the movement (the coach), where nothing was chosen
+    let key = m.swaps[b] != null ? m.swaps[b] : (dflt[b] || (own ? null : coachPick(me(), b, coachTaken)) || b);
+    if (key !== b) coachTaken[key] = 1;
     if (!EX[key]) key = b;
     return { base: b, key };
   }));
@@ -1743,9 +1843,15 @@ function parseDraft(date, m) {
     doc.kind = 'rest'; doc.notes = m.notes.trim(); return { doc, errors, kind: 'rest' };
   }
   if (kept.length) doc.acts = kept;
-  const min = m.tm.minutes === '' ? null : Number(m.tm.minutes);
+  // Version 24: the day may have changed since this draft was taken from it (a run logged with Log it on this phone or
+  // another, while a live workout was open). What this draft did not touch is taken from the day as it is now, so a
+  // save never puts back an old copy of something saved in between. Activities are always the day's own (above).
+  const seed = m.seed || null, moved = !!(existing && seed && (existing.updatedAt || existing.savedAt || '') !== seed.at);
+  let tmIn = m.tm;
+  if (moved && existing.treadmill && isNum(existing.treadmill.minutes) && m.tm.minutes === seed.tm && m.tm.title === seed.title) tmIn = { minutes: String(existing.treadmill.minutes), title: existing.treadmill.title || '', solo: !!existing.treadmill.solo };
+  const min = tmIn.minutes === '' ? null : Number(tmIn.minutes);
   if (min != null && (!isFinite(min) || min < 0 || min !== Math.floor(min))) errors.push('Treadmill minutes must be a whole number, 0 or more.');
-  if (min != null || m.tm.title.trim()) doc.treadmill = { minutes: min == null ? 0 : min, title: m.tm.title.trim() };
+  if (min != null || tmIn.title.trim()) { doc.treadmill = { minutes: min == null ? 0 : min, title: tmIn.title.trim() }; if (tmIn.solo && min > 0) doc.treadmill.solo = true; } // solo: logged on its own (Log it), not a lift's warm-up
   doc.notes = m.notes.trim();
   const ex = {}; let plannedPairs = [];
   if (DAYS[kind]) {
@@ -1761,7 +1867,12 @@ function parseDraft(date, m) {
       const w = Number(e.w);
       if (!isFinite(w) || w < 0) { errors.push(def.name + ': weight must be 0 or more.'); return; }
       ex[p.key] = { w, reps };
+      // per-set weights (live mode keeps the weight of each set): kept only when the sets differ
+      const ws = Array.isArray(e.ws) ? reps.map((r, i) => (r == null || e.ws[i] === '' || e.ws[i] == null || !isFinite(Number(e.ws[i])) ? null : Number(e.ws[i]))) : null;
+      if (ws && ws.some(x => x != null && x !== w)) { ex[p.key].ws = ws; ex[p.key].w = Math.max.apply(null, ws.filter(x => x != null).concat([w])); }
+      if (m.eqs && m.eqs[p.key]) ex[p.key].eq = m.eqs[p.key];
     });
+    if (moved && existing.ex) plannedPairs.forEach(p => { if (!ex[p.key] && !m.ex[p.key] && existing.ex[p.key]) ex[p.key] = JSON.parse(JSON.stringify(existing.ex[p.key])); }); // sets saved elsewhere since
   }
   const keys = Object.keys(ex);
   if (keys.length) {
@@ -1771,6 +1882,9 @@ function parseDraft(date, m) {
     doc.planned = plannedPairs.map(p => p.key); doc.plannedBase = plannedPairs.map(p => p.base);
     doc.swaps = {}; plannedPairs.forEach(p => { if (p.key !== p.base) doc.swaps[p.base] = p.key; });
     doc.qualifyOverride = m.countAs; doc.qualifies = m.countAs == null ? auto : !!m.countAs;
+    if (m.live && isNum(m.live.min)) { doc.liveMin = Math.max(0, Math.round(m.live.min)); if (m.live.tm) doc.liveTm = true; }
+    else if (existing && existing.day === kind && isNum(existing.liveMin)) { doc.liveMin = existing.liveMin; if (existing.liveTm) doc.liveTm = true; }
+    V24_KEEP.forEach(f => { if (m[f] != null) doc[f] = JSON.parse(JSON.stringify(m[f])); else if (existing && existing[f] != null && existing.day === kind) doc[f] = existing[f]; });
     if (deloadOn(date)) doc.deload = true; // a recovery session: it counts as a lift day, and the weight rule reads past it
     doc.complete = plannedPairs.filter(p => !(slotOf(kind, p.base) || {}).optional).every(p => ex[p.key]); // "if there's time" lifts are not needed for a finished session
     return { doc, errors, kind: 'strength', mainLogged, auto };
@@ -2539,7 +2653,7 @@ function normBarcode(text, format) {
 }
 function findByBarcode(code) { return code ? Object.keys(state.customFoods).find(id => state.customFoods[id] && state.customFoods[id].barcode === code) || null : null; }
 // an item logged from an estimate says so wherever it is listed
-const estTag = it => (it && it.restName && String(it.name).indexOf(it.restName) !== 0 ? ' <span class="chip rest">' + esc(it.restName) + '</span>' : '') + (it && (it.src === 'Estimate' || it.est) ? ' <span class="chip est">est.</span>' : ''); // and the restaurant it came from
+const estTag = it => (it && it.restName && String(it.name).indexOf(it.restName) !== 0 ? ' <span class="chip rest">' + esc(it.restName) + '</span>' : '') + (it && it.partial ? ' <span class="chip part">partial</span>' : '') + (it && (it.src === 'Estimate' || it.est) ? ' <span class="chip est">est.</span>' : ''); // and the restaurant it came from
 
 // nutrients for qty × the chosen portion
 function amountNutrients(food, portion, qty) {
@@ -2883,6 +2997,7 @@ function onReady() {
   applySkin();
   if (!state.pid) askWho();
   render();
+  liveComeBack();
   openWeek(true);
 }
 // Start-of-visit and start-of-day housekeeping, in order: lock this week's targets, then announce, then close any
@@ -2945,16 +3060,17 @@ function restDraw() {
   const ms = restT.end - Date.now(), left = Math.max(0, Math.ceil(ms / 1000));
   $('#restTime').textContent = restClock();
   $('#restFill').style.width = (restT.total ? clamp(1 - ms / (restT.total * 1000), 0, 1) * 100 : 0).toFixed(1) + '%';
+  if (left <= 10 && left > 0 && !restT.at10 && restT.total > 12) { restT.at10 = true; buzz('10s'); } // one short tap at 10 seconds left
   if (left <= 0 && !restT.done) {
     restT.done = true; bar.classList.add('done'); $('#restLabel').textContent = restLabel();
-    try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) { /* not supported */ }
+    buzz('0'); // and one at 0
     clearInterval(restT.tick); restT.tick = 0; restT.hide = setTimeout(restStop, 8000);
   }
 }
 function restStart(sec, label) {
   const bar = $('#rest'); if (!bar) return; // only while the lift sheet is open
   clearInterval(restT.tick); clearTimeout(restT.hide);
-  restT.total = sec; restT.end = Date.now() + sec * 1000; restT.done = false; restT.label = label || '';
+  restT.total = sec; restT.end = Date.now() + sec * 1000; restT.done = false; restT.at10 = false; restT.label = label || '';
   bar.hidden = false; bar.classList.remove('done'); $('#restLabel').textContent = restLabel();
   restDraw(); restT.tick = setInterval(restDraw, 250);
 }
@@ -2964,7 +3080,7 @@ function restStop() {
 }
 ACT['timer-add'] = () => {
   if (!restT.end) return;
-  restT.end = Math.max(restT.end, Date.now()) + 15000; restT.total += 15;
+  restT.end = Math.max(restT.end, Date.now()) + 15000; restT.total += 15; restT.at10 = restT.end - Date.now() <= 10000;
   if (restT.done) { restT.done = false; clearTimeout(restT.hide); const bar = $('#rest'); if (bar) { bar.classList.remove('done'); $('#restLabel').textContent = restLabel(); } restT.tick = setInterval(restDraw, 250); }
   restDraw();
 };
@@ -4676,7 +4792,8 @@ function coachHTML() {
   if (n) rows.push(coachRow('id="nudgeCard" data-dk="coach-nudge-' + pid + '"', n.kind === 'lift' ? 'Three weeks with 3 lifts · raise your lift goal?' : 'Three full weeks in a row · raise your goal?',
     '<p>' + (n.kind === 'lift' ? '<b>Three weeks with 3 lifts.</b> Raise your lift goal to 3 lift days starting Monday?' : '<b>Three full weeks in a row.</b> Raise your goal to ' + n.to + ' days starting Monday?') + '</p><div class="row"><button type="button" class="small" data-a="nudge-yes">Raise it</button><button type="button" class="quiet" data-a="nudge-no">Not now</button></div>' +
     '<p class="tiny muted">This week stays at ' + n.from + '. A raised goal locks in next Monday, like any goal change.</p>'));
-  return rows.length ? '<section class="card coach" id="coach" aria-label="Coach">' + rows.join('') + '</section>' : '';
+  rows.push('<div class="ckopen"><button type="button" class="quiet" id="coachKnowBtn" data-a="coach-know">What the coach knows about you ›</button></div>');
+  return '<section class="card coach" id="coach" aria-label="Coach">' + rows.join('') + '</section>';
 }
 // where a stalled slot can go for four weeks: another alternate that is free in every phase, else back to its planned exercise
 const stallSwapTarget = p => { const taken = defaultSwapTaken(p.base); return alts(p.base).concat(p.key !== p.base ? [p.base] : []).find(k => k !== p.key && (k === p.base || !taken[k])) || null; };
@@ -5097,13 +5214,17 @@ const markRow = (date, id) => { state.rowHot = { date, id, until: Date.now() + 1
 const todayRow = (date, id, attrs, icon, name, sum) => '<button type="button" class="trow' + (rowHot(date, id) ? ' new' : '') + '" data-row="' + esc(id) + '" ' + attrs + '><span class="tr-i" aria-hidden="true">' + icon + '</span><span class="tr-t"><b>' + name + '</b><span class="tiny muted">' + sum + '</span></span><span class="tr-c" aria-hidden="true">›</span></button>';
 function liftRowSum(n) {
   const sets = sum(n.keys, k => n.ex[k].reps.filter(r => r != null).length);
-  return n.keys.length + ' lift' + (n.keys.length === 1 ? '' : 's') + ' · ' + sets + ' set' + (sets === 1 ? '' : 's') + ' · ' + (n.qualifies ? 'lift day' : 'not a lift day yet');
+  return n.keys.length + ' lift' + (n.keys.length === 1 ? '' : 's') + ' · ' + sets + ' set' + (sets === 1 ? '' : 's') + ' · ' + (n.liftLive ? n.liftMin + ' min · ' : '') + (n.qualifies ? 'lift day' : 'not a lift day yet');
 }
 function todayRows(pid, date) {
   const rec = state.sessions[date], n = rec ? normalize(rec) : null, program = P(pid).plan === 'program', d = program ? state.drafts[date] : null, typed = draftTyped(d), rows = [];
   if (n && (n.program || n.kind === 'rest' || n.ambiguous)) {
     const open = program ? 'data-a="lift-open"' : n.kind === 'rest' ? 'data-a="rest-open"' : 'data-a="go-history"', more = typed ? ' · unsaved changes' : '';
-    if (n.kind === 'strength') rows.push(todayRow(date, 'prog', open, '🏋️', esc(n.day ? DAYS[n.day].name : 'Lift'), liftRowSum(n) + more));
+    if (n.kind === 'strength') {
+      // a run logged on its own keeps its own row next to the lift (it is stored in the same day, as treadmill minutes)
+      if (n.tmApart) rows.push(todayRow(date, 'tm', open, '🏃', esc(n.tm.title || 'Treadmill'), n.tm.minutes + ' min'));
+      rows.push(todayRow(date, 'prog', open, '🏋️', esc(n.day ? DAYS[n.day].name : 'Lift'), liftRowSum(n) + more));
+    }
     else if (n.kind === 'cardio') rows.push(todayRow(date, 'prog', open, '🏃', 'Treadmill', n.tm.minutes + ' min' + (n.tm.title ? ' · ' + esc(n.tm.title) : '') + more));
     else if (n.kind === 'rest') rows.push(todayRow(date, 'prog', open, '🛌', 'Rest day', (n.notes ? esc(n.notes) : 'Doesn\'t count as activity') + more));
     else rows.push(todayRow(date, 'prog', open, '🏋️', esc(DAYS[rec.day] ? DAYS[rec.day].name : 'Lift'), 'No sets saved · tap to check' + more));
@@ -5379,7 +5500,7 @@ ACT['heat-pick'] = el => { const k = el.dataset.k, a = ACTS[k]; openOv({ type: '
 ACT['water-bottle'] = async () => {
   const pid = me(), date = state.waterDate || todayIso(), before = scoreSnapshot();
   const ok = await addWater(date, BOTTLE_OZ); if (!ok) return;
-  if (wm) wmDraw(); else render();
+  if (wmFull()) wmDraw(); else render();
   celebrate('+' + BOTTLE_OZ + ' oz · ' + Math.round(dayTotals(pid, date).water) + ' of ' + weekGoals(pid, weekStart(date)).waterOz, { ms: 2200, before });
 };
 
@@ -5582,7 +5703,7 @@ ACT['cilog-room'] = el => { state.ov.room = el.dataset.k; renderOv(); };
 function treadmillDraft(date, min, felt) {
   const d = draft(date), lifting = !!DAYS[kindFor(date, d)] && Object.keys(d.ex).some(k => d.ex[k].reps.some(r => r !== '' && r != null));
   if (!lifting) d.kindSel = 'cardio';
-  d.tm.minutes = String(min); if (felt && !(lifting && d.checkin)) d.checkin = felt; d.recovered = false; persistDrafts();
+  d.tm.minutes = String(min); if (lifting) d.tm.solo = true; /* next to lifts: a run of its own, not their warm-up */ if (felt && !(lifting && d.checkin)) d.checkin = felt; d.recovered = false; persistDrafts();
   return lifting;
 }
 ACT['cilog-save'] = async () => {
@@ -5670,12 +5791,17 @@ function stripPlace() {
   const el = $('#dayStrip'); if (!el) return;
   const weeks = stripWeeks(), page = el.querySelector('.wk[data-ws="' + stripShown(weeks) + '"]');
   if (page) el.scrollLeft = page.offsetLeft - el.offsetLeft;
+  // Only a finger (or a wheel) moves the strip to another week. A scroll the page causes itself (a redraw, live mode
+  // closing, the layout settling) is never read as one: that is how the strip ended up on Dec 7-13 after a save.
+  const touched = () => { el.dataset.touch = String(Date.now()); };
+  ['touchstart', 'pointerdown', 'wheel'].forEach(ev => el.addEventListener(ev, touched, { passive: true }));
   el.addEventListener('scroll', () => {
     clearTimeout(stripT);
     stripT = setTimeout(() => {
       const w = el.clientWidth; if (!el.isConnected || !w) return; // the page was redrawn since
+      if (!(Date.now() - Number(el.dataset.touch || 0) < 3000)) { const want = el.querySelector('.wk[data-ws="' + stripShown(stripWeeks()) + '"]'); if (want && Math.abs(el.scrollLeft - (want.offsetLeft - el.offsetLeft)) > 2) el.scrollLeft = want.offsetLeft - el.offsetLeft; return; }
       const ws = stripWeeks()[Math.round(el.scrollLeft / w)]; if (!ws) return;
-      state.stripWs = ws; state.stripFor = state.selDate; const lab = $('#monthLabel'); if (lab) lab.textContent = weekLabel(ws);
+      state.stripWs = ws; state.stripFor = state.selDate; const lab = $('#monthLabel'); if (lab) lab.textContent = weekLabel(ws); tabbarChrome();
     }, 90);
   }, { passive: true });
 }
@@ -5691,7 +5817,7 @@ function dayStep(d) {
   if (to < lo || to > dayMax()) { toast(to > dayMax() ? 'That is as far ahead as plans go.' : 'Older days are in the month view.', 2200); return; }
   pickDay(to, d < 0 ? 'l' : 'r');
 }
-ACT['day-today'] = () => pickDay(todayIso());
+ACT['day-today'] = () => { state.stripWs = null; if (state.selDate === todayIso()) { render(); return; } pickDay(todayIso()); };
 
 /* --- the month view --- */
 const ymOf = iso => iso.slice(0, 7);
@@ -5754,7 +5880,7 @@ function tabbarChrome() {
   const nav = $('#tabs'), top = topTab(state.tab), t = todayIso(), pill = $('#todayPill');
   nav.style.setProperty('--i', Math.max(0, TOP_TABS.indexOf(top)));
   nav.querySelectorAll('a').forEach(a => { const on = a.dataset.tab === top; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (pill) pill.hidden = !((state.tab === 'train' || state.tab === 'fuel') && state.selDate !== t);
+  if (pill) pill.hidden = !((state.tab === 'train' || state.tab === 'fuel') && (state.selDate !== t || (state.stripWs && state.stripFor === state.selDate && state.stripWs !== weekStart(t)))); // also while another week is showing
 }
 // scrolling down shrinks the bar to its icons; scrolling up, or stopping, brings the labels back
 let barY = 0, barT = 0;
@@ -5785,7 +5911,7 @@ document.addEventListener('touchstart', e => {
     if (el.closest('input[type=range], textarea, select, [data-nodrag]')) return;
     g.sheet = sheet; g.root = root; g.top = atScrollTop(el, sheet); g.h = sheet.offsetHeight; g.kind = 'sheet?'; g.month = root.id === 'ov' && !!state.ov && state.ov.type === 'month';
   } else {
-    if (state.ov || state.guide || wm || (state.tab !== 'train' && state.tab !== 'fuel')) return; // never while a sheet or live mode is open
+    if (state.ov || state.guide || wmFull() || (state.tab !== 'train' && state.tab !== 'fuel')) return; // never while a sheet or live mode is open
     if (!el.closest || !el.closest('[data-swipe]') || el.closest('.wstrip, input, textarea, select, [data-noswipe]')) return;
     const a = document.activeElement; if (a && a.matches && a.matches('input, textarea, select')) return; // nor while a field has the cursor
     g.kind = 'day?';
@@ -5918,8 +6044,8 @@ const wmTime = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math
 const wmElapsed = () => wm.ms + (Date.now() - wm.started);
 
 /* --- opening and closing --- */
-function wmOpen(plan, fromEl, resume) {
-  if (wm) return;
+function wmOpen(plan, fromEl, resume, opts) {
+  if (wm) { if (wm.mini) { ACT['wm-max'](); toast('Finish or end this workout first.'); } return; }
   const held = state.ov ? state.ovQ.slice() : []; // a badge or a week's result waiting behind the sheet: shown when the session closes
   if (state.guide) { state.guide = null; renderGuide(); }
   if (state.ov) { state.ov = null; state.ovQ = []; renderOv(); }
@@ -5936,6 +6062,7 @@ function wmOpen(plan, fromEl, resume) {
   wmDraw();
   wm.tick = setInterval(wmTick, 250);
   if (wm.view === 'start') wm.go = setTimeout(wmGo, 2500);
+  if (opts && opts.mini) { wm.mini = true; wmEl.hidden = true; document.body.style.overflow = ''; wmPillDraw(); }
 }
 function wmGo() { if (!wm || wm.view !== 'start') return; clearTimeout(wm.go); wm.view = 'main'; wm.started = Date.now(); wmDraw(); }
 ACT['wm-go'] = () => wmGo(); // a tap skips the start sequence
@@ -5946,16 +6073,17 @@ function wmClose() {
   try { if (wm.fs && (document.fullscreenElement || document.webkitFullscreenElement)) { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { const pr = x.call(document); if (pr && pr.catch) pr.catch(() => {}); } } } catch (e) { /* not in full screen */ }
   const held = wm.held || [];
   wm = null; wmEl.hidden = true; wmEl.innerHTML = ''; wmEl.classList.remove('zoom'); document.body.style.overflow = '';
-  render();
+  wmPillDraw(); render();
   held.forEach(o => queueOv(o));
 }
 // Leaving keeps everything: the lift draft is already saved as typed; a timed session is paused and remembered.
 function wmKeep() {
   if (!wm) return;
-  if (wm.plan.kind === 'lift') { const d = state.drafts[wm.date]; if (d && d.wm) { d.wm.ms = wmElapsed(); persistDrafts(); } }
+  if (wm.plan.kind === 'lift') { const d = state.drafts[wm.date]; if (d && d.wm) { d.wm.ms = wmElapsed(); d.wm.live = false; d.wm.rest = null; persistDrafts(); } }
   else { wm.st.forEach((s, i) => { if (s.on) { s.ms = wmStageMs(i); s.on = false; } }); wmStore(); }
 }
 ACT['wm-resume'] = el => {
+  if (wm && wm.mini) { ACT['wm-max'](); return; }
   const r = wmResumable(me(), state.selDate); if (!r) { render(); return; }
   if (r.kind === 'lift') { const d = state.drafts[state.selDate]; wmOpen({ kind: 'lift', title: d.wm.title || 'Lift', felt: d.checkin || null, day: kindFor(state.selDate, d), express: d.checkin === 'short' }, el, true); }
   else { const s = lsGet(WM_KEY, null); wmOpen(s.plan, el, true); }
@@ -5969,7 +6097,7 @@ ACT['wm-lift'] = el => { // from the lifting log: this day's lift, guided
 /* --- the top strip: one lap per exercise or stage, the avatar moving along --- */
 function wmTopHTML(laps, cur, frac) {
   const n = Math.max(1, laps), pct = clamp(frac, 0, 1) * 100;
-  let h = '<div class="wm-top"><button type="button" class="wm-x" data-a="wm-quit" aria-label="End early">✕</button><div class="wm-strip" id="wmStrip" role="img" aria-label="Lap ' + Math.min(n, cur + 1) + ' of ' + n + '" style="--p:' + pct.toFixed(1) + '%"><i class="wm-fill" id="wmFill"></i>';
+  let h = '<div class="wm-top"><button type="button" class="wm-x" data-a="wm-quit" aria-label="End early">✕</button><button type="button" class="wm-x wm-min" id="wmMin" data-a="wm-mini" aria-label="Minimize: keep the workout running and use the app">⌄</button><div class="wm-strip" id="wmStrip" role="img" aria-label="Lap ' + Math.min(n, cur + 1) + ' of ' + n + '" style="--p:' + pct.toFixed(1) + '%"><i class="wm-fill" id="wmFill"></i>';
   for (let i = 1; i < n; i++) h += '<span class="wm-lapmark" style="left:' + (i / n * 100).toFixed(2) + '%"></span>';
   return h + '<span class="wm-car" id="wmCar">' + avatarHTML(wm.pid, 'sm') + '</span><span class="wm-end" aria-hidden="true"></span></div><span class="wm-clock num" id="wmClock">' + wmTime(wmElapsed()) + '</span></div>';
 }
@@ -5986,7 +6114,8 @@ function wmDraw() {
   if (wm.view === 'finish') { wmEl.innerHTML = (motionOf() === 'full' ? '' : '<div class="wm-stripe" id="wmStripe" aria-hidden="true"></div>') + (wm.plan.kind === 'lift' ? wmLiftFinishHTML() : wmStagesFinishHTML()); wmCountUp(); return; }
   // every screen keeps its own place: back from a rest, an exercise with "How to" open is where it was left
   const scr = wm.view + ':' + wm.plan.kind + ':' + (wm.plan.kind === 'lift' ? wm.i + ':' + ((wmSlots()[wm.i] || {}).key || '') : wm.si);
-  wmEl.innerHTML = wm.plan.kind === 'lift' ? (wm.view === 'rest' ? wmRestHTML() : wmLiftHTML()) : wmStageHTML();
+  if (wm.resumeRest && wm.rest && wm.view === 'main') { wm.resumeRest = false; wm.view = 'rest'; }
+  wmEl.innerHTML = (wm.plan.kind === 'lift' ? (wm.view === 'rest' && wm.rest ? wmRestHTML() : wmLiftHTML()) : wmStageHTML()) + (wm.pad ? padHTML() : '');
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wmEl.querySelector('#wmHow') || wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top) b2.scrollTop = top;
   figKick();
 }
@@ -6013,7 +6142,8 @@ const wmNum = (v, unit) => '<span data-count="' + v + '">' + commas(v) + '</span
 function wmTick() {
   if (!wm || wm.view === 'start') return;
   const c = $('#wmClock'); if (c) c.textContent = wmTime(wmElapsed());
-  if (wm.plan.kind === 'lift') { if (wm.view === 'rest') wmRestTick(); } else if (wm.view === 'main') wmStageTick();
+  if (wm.plan.kind === 'lift') { if (wm.rest || wm.restDone) wmRestTick(); } else if (wm.view === 'main') wmStageTick();
+  if (wm && wm.mini) wmPillDraw();
 }
 
 /* --- ending early --- */
@@ -6038,8 +6168,12 @@ ACT['wm-drop'] = () => { // discard needs a second tap
 /* --- lifts: one exercise at a time --- */
 function wmLiftInit(resume) {
   const d = draft(wm.date), p = wm.plan;
-  if (!resume) { if (DAYS[p.day] && kindFor(wm.date, d) !== p.day) d.kindSel = p.day; if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title }; d.recovered = false; persistDrafts(); }
-  else wm.ms = (d.wm && d.wm.ms) || 0;
+  const rec0 = state.sessions[wm.date], n0 = rec0 ? normalize(rec0) : null; wm.tmBefore = n0 && n0.tm && n0.tm.minutes > 0 && !rec0.liveTm && (n0.kind === 'cardio' || n0.tm.solo || n0.tmApart) ? n0.tm.minutes : 0; // a run logged before Start stays its own entry
+  if (wm.tmBefore) d.tm.solo = true;
+  if (!resume) { if (DAYS[p.day]) d.kindSel = p.day; /* the day is this lift, whatever else is saved on it meanwhile (a run from the other phone) */ if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title, live: true }; d.recovered = false;
+    const k0 = kindFor(wm.date, d); if (DAYS[k0]) d.order = coachOrder(wm.pid, plannedFor(wm.date, k0, d), Number(tzHour.format(new Date())) % 24); persistDrafts(); }
+  else { wm.ms = (d.wm && d.wm.ms) || 0; if (d.wm && d.wm.live && d.wm.at) wm.ms += clamp(Date.now() - d.wm.at, 0, 3 * 3600000); // still running while away
+    const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip }; if (!r0.chip) wm.resumeRest = true; } }
   const slots = wmSlots(), firstOpen = slots.findIndex(s => wmSets(s).next >= 0), touched = d.tm.minutes !== '' || wmLiftAny();
   wm.i = touched ? (firstOpen < 0 ? slots.length - 1 : firstOpen) : -1; // a fresh session opens on the warm-up
   wm.warm = d.tm.minutes !== '' ? Number(d.tm.minutes) || 0 : DAYS[wmKind()].full ? 5 : TREAD_MIN[phaseOf(wm.date)];
@@ -6047,7 +6181,7 @@ function wmLiftInit(resume) {
 }
 const wmM = () => state.drafts[wm.date] || model(wm.date);
 const wmKind = () => kindFor(wm.date, wmM());
-const wmSlots = () => { const k = wmKind(); return DAYS[k] ? plannedFor(wm.date, k, wmM()) : []; };
+const wmSlots = () => { const k = wmKind(); return DAYS[k] ? liveOrder(plannedFor(wm.date, k, wmM())) : []; };
 function wmSets(p) { // the sets of one slot: how many, which are logged, which is next
   const m = wmM(), n = setCount(p.key, m, wm.date), e = m.ex[p.key] || { w: '', reps: [] }, reps = [];
   for (let i = 0; i < n; i++) reps.push(e.reps[i] == null || e.reps[i] === '' ? null : Number(e.reps[i]));
@@ -6059,7 +6193,8 @@ function wmLoadEx() { // the steppers start from the suggestion and from last ti
   const all = wmSlots(); if (wm.i >= all.length) wm.i = all.length - 1; // a lift past the first three leaves a short session when its only set is removed
   const p = all[wm.i]; wm.edit = null; wm.swap = false; if (!p) return;
   const ex = EX[p.key], sg = suggest(p.key, wm.date), s = wmSets(p), i = s.next < 0 ? s.n - 1 : s.next, sp = specFor(p.key, wm.date);
-  wm.w = ex.bw ? null : s.w !== '' && isFinite(Number(s.w)) ? Number(s.w) : (sg.w != null ? sg.w : ex.start);
+  const rx = ex.bw ? null : coachRx(wm.pid, p.key, wm.date), rset = rx && (rx.sets[i] || rx.sets[rx.sets.length - 1]), wsI = (wmM().ex[p.key] || {}).ws;
+  wm.w = ex.bw ? null : wsI && wsI[i] !== '' && wsI[i] != null && isFinite(Number(wsI[i])) ? Number(wsI[i]) : rx && rx.pattern !== 'straight' && rset ? rset.w : s.w !== '' && isFinite(Number(s.w)) ? Number(s.w) : (rset ? rset.w : sg.w != null ? sg.w : ex.start);
   const prev = i > 0 && s.reps[i - 1] != null ? s.reps[i - 1] : null, last = sg.last && sg.last.reps[i] != null ? sg.last.reps[i] : null;
   wm.r = prev != null ? prev : ex.bw && sg.reps ? sg.reps : last != null ? clamp(last, sp.lo, sp.hi + 5) : sp.lo;
 }
@@ -6067,6 +6202,10 @@ function wmLiftHTML() {
   const slots = wmSlots(), kind = wmKind(), day = DAYS[kind], n = slots.length;
   if (wm.i >= n) wm.i = n - 1;
   let h = wmTopHTML(n + 1, wm.i + 1, (1 + wmLiftFrac() * n) / (n + 1) * (wm.i < 0 && !wmLiftAny() ? 0 : 1));
+  if (wm.i < 0 && wm.tmBefore > 0) { // a run is already logged today: it stays its own entry, and counts as the warm-up
+    return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(day.name) + '</div><h2 id="wmName">Warm-up done</h2><p class="wm-target" id="wmRunKept">Your ' + wm.tmBefore + '-minute run is logged on its own. It stays that way.</p>' +
+      '<button type="button" class="primary wm-log" id="wmWarmSkip" data-a="wm-next">Start lifting</button></div>';
+  }
   if (wm.i < 0) { // the warm-up lap
     const full = day.full;
     return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(day.name) + '</div><h2 id="wmName">' + (full ? 'Warm-up' : 'Treadmill · Fitness+') + '</h2>' +
@@ -6077,18 +6216,22 @@ function wmLiftHTML() {
   }
   const p = slots[wm.i], key = p.key, ex = EX[key], sp = specFor(key, wm.date), sg = suggest(key, wm.date), s = wmSets(p);
   const editing = wm.edit != null, idx = editing ? wm.edit : s.next, done = s.next < 0 && !editing, stand = key === p.base ? defaultSwapOption(p.base) : null, opts = swapOptions(slots, p);
-  h += '<div class="wm-body"><div class="wm-demo" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + '</div>' +
+  const pk = wm.parkAsk ? parkedWaiting() : null;
+  h += '<div class="wm-body">' + restChipHTML() + (pk ? parkAskHTML(pk) : '') + (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') + '<div class="wm-demo" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + '</div>' +
     '<div class="eyebrow">Lift ' + (wm.i + 1) + ' of ' + n + ' · ' + esc(day.name) + '</div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' + mySetLine(wm.pid, key) +
     '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
     '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) : 'First time. ' + esc(sg.why)) + '</p>' +
     '<p class="tiny muted" id="wmEquip">' + esc(ex.equip) + (ex.per ? ' · weight is one dumbbell' : '') + '</p>' +
-    '<div class="row wm-tools"><button type="button" class="wm-btn sm" data-a="wm-swap"' + (opts.length ? '' : ' disabled') + ' aria-expanded="' + !!wm.swap + '">Swap</button><button type="button" class="wm-btn sm" id="wmNotGym" data-a="wm-notgym"' + (stand ? '' : ' disabled') + '>Not at my gym</button></div>';
+    '<p class="tiny wm-why" id="wmWhy">' + esc(coachRx(wm.pid, key, wm.date).why.slice(0, 2).join(' ')) + '</p>' +
+    '<div class="row wm-tools"><button type="button" class="wm-btn sm" id="wmTaken" data-a="wm-taken" data-k="' + key + '">Taken</button><button type="button" class="wm-btn sm" id="wmNotFeel" data-a="wm-notfeel" aria-expanded="' + !!wm.nfOpen + '">Not feeling this</button><button type="button" class="wm-btn sm" data-a="wm-swap"' + (opts.length ? '' : ' disabled') + ' aria-expanded="' + !!wm.swap + '">Swap</button><button type="button" class="wm-btn sm" id="wmNotGym" data-a="wm-notgym"' + (stand ? '' : ' disabled') + '>Not at my gym</button></div>';
+  if (wm.takenOpen) h += takenHTML(p) + (wm.parkSkip === key ? '<button type="button" class="wm-btn sm" data-a="wm-parkskip" data-k="' + key + '">Skip it today</button>' : '');
+  if (wm.nfOpen) h += notFeelingHTML(p);
   if (wm.swap) h += '<div class="wm-swaps" id="wmSwaps">' + opts.map(k => '<button type="button" class="wm-btn" data-a="wm-swapto" data-base="' + p.base + '" data-to="' + k + '">' + esc(EX[k].name) + (k === p.base ? ' <span class="tiny muted">(planned)</span>' : '') + '</button>').join('') + '</div>';
   h += '<div class="wm-pips" id="wmPips" aria-label="Sets">' + s.reps.map((r, i) => '<button type="button" class="wm-pip' + (r != null ? ' on' : '') + (wm.justSet === p.key + ':' + i ? ' new' : '') + (wm.edit === i ? ' edit' : '') + (i === s.next && !editing ? ' next' : '') + '" data-a="wm-pip" data-i="' + i + '"' + (r == null ? ' disabled' : '') + ' aria-label="Set ' + (i + 1) + (r != null ? ': ' + r + ' reps, tap to change' : ', not logged') + '">' + (r != null ? r : i + 1) + '</button>').join('') + '</div>';
   if (wm.err) h += '<p class="banner bad" id="wmErr">' + esc(wm.err) + '</p>';
   if (done) h += '<p class="wm-done" id="wmDone">All ' + s.n + ' sets logged. Tap a set to change it.</p>';
-  else h += '<div class="wm-steps' + (ex.bw ? ' one' : '') + '">' + (ex.bw ? '' : '<div class="wm-step"><span class="eyebrow">Weight lb' + (ex.per ? ' each' : '') + '</span><div><button type="button" data-a="wm-w" data-d="-1" aria-label="Less weight">−</button><b class="num" id="wmW">' + wm.w + '</b><button type="button" data-a="wm-w" data-d="1" aria-label="More weight">+</button></div></div>') +
-    '<div class="wm-step"><span class="eyebrow">Reps</span><div><button type="button" data-a="wm-r" data-d="-1" aria-label="One rep fewer">−</button><b class="num" id="wmR">' + wm.r + '</b><button type="button" data-a="wm-r" data-d="1" aria-label="One rep more">+</button></div></div></div>' +
+  else h += '<div class="wm-steps' + (ex.bw ? ' one' : '') + '">' + (ex.bw ? '' : '<div class="wm-step"><span class="eyebrow">Weight lb' + (ex.per ? ' each' : '') + '</span><div><button type="button" data-a="wm-w" data-d="-1" aria-label="Less weight">−</button><button type="button" class="wm-val num" id="wmW" data-a="wm-pad" data-f="w" aria-label="Weight ' + wm.w + ', tap to type">' + wm.w + '</button><button type="button" data-a="wm-w" data-d="1" aria-label="More weight">+</button></div></div>') +
+    '<div class="wm-step"><span class="eyebrow">Reps</span><div><button type="button" data-a="wm-r" data-d="-1" aria-label="One rep fewer">−</button><button type="button" class="wm-val num" id="wmR" data-a="wm-pad" data-f="r" aria-label="Reps ' + wm.r + ', tap to type">' + wm.r + '</button><button type="button" data-a="wm-r" data-d="1" aria-label="One rep more">+</button></div></div></div>' +
     '<button type="button" class="primary wm-log" id="wmLog" data-a="wm-log">' + (editing ? 'Update set ' + (idx + 1) : 'Log set ' + (idx + 1)) + '</button>' +
     (editing ? '<div class="row"><button type="button" class="wm-btn sm danger" id="wmDel" data-a="wm-del">Delete set ' + (idx + 1) + '</button><button type="button" class="wm-btn sm" data-a="wm-editx">Cancel</button></div>' : '');
   h += wmHowHTML(key, wm.howKey === key);
@@ -6098,14 +6241,16 @@ function wmLiftHTML() {
 }
 const wmPatch = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
 ACT['wm-warm'] = el => { wm.warm = clamp(wm.warm + Number(el.dataset.d), 0, 60); wmPatch('wmWarm', wm.warm); };
-ACT['wm-warmlog'] = () => { const d = draft(wm.date); d.tm.minutes = String(wm.warm); d.recovered = false; persistDrafts(); wm.i = 0; wmLoadEx(); wmDraw(); };
+ACT['wm-warmlog'] = () => { const d = draft(wm.date); d.tm.minutes = String(wm.warm); d.liveTm = true; d.recovered = false; persistDrafts(); wm.i = 0; wmLoadEx(); wmDraw(); };
 ACT['wm-w'] = el => { const p = wmSlots()[wm.i], step = Math.abs(EX[p.key].inc) || 5; wm.w = Math.max(0, Math.round((wm.w + Number(el.dataset.d) * step) * 100) / 100); wmPatch('wmW', wm.w); };
 ACT['wm-r'] = el => { wm.r = clamp(wm.r + Number(el.dataset.d), 0, 100); wmPatch('wmR', wm.r); };
 ACT['wm-pip'] = el => { const p = wmSlots()[wm.i], s = wmSets(p), i = Number(el.dataset.i); if (s.reps[i] == null) return; wm.edit = i; wm.r = s.reps[i]; if (!EX[p.key].bw && s.w !== '') wm.w = Number(s.w); wm.err = ''; wmDraw(); };
 ACT['wm-editx'] = () => { wmLoadEx(); wmDraw(); };
 function wmWrite(i, value) { // one set into the draft, exactly as typing it into the lifting log would
   const p = wmSlots()[wm.i], key = p.key, d = draft(wm.date); d.ex[key] = d.ex[key] || { w: '', reps: [] };
-  if (!EX[key].bw && value !== '') d.ex[key].w = String(wm.w);
+  if (!EX[key].bw && value !== '') { d.ex[key].w = String(wm.w); d.ex[key].ws = d.ex[key].ws || []; while (d.ex[key].ws.length <= i) d.ex[key].ws.push(''); d.ex[key].ws[i] = String(wm.w); }
+  if (!EX[key].bw && value === '' && d.ex[key].ws && d.ex[key].ws.length > i) d.ex[key].ws[i] = '';
+  d.eqs = Object.assign({}, d.eqs, { [key]: eqOf(key) });
   while (d.ex[key].reps.length <= i) d.ex[key].reps.push('');
   d.ex[key].reps[i] = value; d.recovered = false; delete state.formError[wm.date]; persistDrafts();
 }
@@ -6115,10 +6260,13 @@ ACT['wm-log'] = el => {
   const r = el.getBoundingClientRect(); burst({ count: 16, x: (r.left + r.width / 2) / window.innerWidth, y: r.top / window.innerHeight }); // a small burst, in this person's style
   if (editing) { wmLoadEx(); wmDraw(); return; }
   const after = wmSets(p), last = after.next < 0, nextSlot = last ? slots.slice(wm.i + 1).find(x => wmSets(x).next >= 0) : null;
-  if (last && !nextSlot) { wmLoadEx(); wmDraw(); return; } // the last set of the last lift: no rest, straight to Finish
-  const sec = restFor(p.key);
-  wm.rest = { end: Date.now() + sec * 1000, total: sec, to: last ? slots.indexOf(nextSlot) : wm.i, over: false };
-  wm.view = 'rest'; wmDraw();
+  blurField(); wm.restDone = null;
+  if (last && !nextSlot) { wm.rest = null; restStore(); wmLoadEx(); wmDraw(); return; } // the last set of the last lift: no rest, straight to Finish
+  const w = wkSet(wm.pid), to = last ? slots.indexOf(nextSlot) : wm.i;
+  if (last && parkedWaiting()) wm.parkAsk = true;
+  if (!w.auto) { wm.rest = null; wm.restKey = p.key; if (last) { wm.i = to; wmLoadEx(); } wmDraw(); return; }
+  if (last && w.after !== 'rest') { restBegin(p.key, to, true); wm.i = to; wmLoadEx(); wmDraw(); return; }
+  restBegin(p.key, to, false); wm.view = 'rest'; wmDraw();
 };
 ACT['wm-del'] = () => { if (wm.edit == null) return; wmWrite(wm.edit, ''); wmLoadEx(); wmDraw(); };
 ACT['wm-swap'] = () => { wm.swap = !wm.swap; wmDraw(); };
@@ -6127,28 +6275,27 @@ ACT['wm-notgym'] = async () => { const p = wmSlots()[wm.i]; if (!p) return; if (
 ACT['wm-prev'] = () => { if (wm.i >= 0) { wm.i--; wm.err = ''; wmLoadEx(); wmDraw(); } };
 ACT['wm-next'] = () => { const n = wmSlots().length; if (wm.i < n - 1) { wm.i++; wm.err = ''; wmLoadEx(); wmDraw(); } };
 // rest: a big ring, +15 s, Skip, and what comes next
-function wmRestHTML() {
-  const slots = wmSlots(), p = slots[wm.rest.to], s = wmSets(p), sg = suggest(p.key, wm.date), sp = specFor(p.key, wm.date), same = wm.rest.to === wm.i, C = 339.3;
-  return wmTopHTML(slots.length + 1, wm.i + 1, (1 + wmLiftFrac() * slots.length) / (slots.length + 1)) + '<div class="wm-body wm-center"><div class="eyebrow">Rest</div>' +
-    '<div class="wm-ring" id="wmRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rbg" cx="60" cy="60" r="54"/><circle class="rfg" id="wmRingFg" cx="60" cy="60" r="54" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg><b class="num" id="wmRestTime">' + wmTime(wm.rest.end - Date.now() + 999) + '</b></div>' +
-    (wm.restOf && motionOf() !== 'full' ? '<div class="wm-pips" id="wmRestPips" aria-hidden="true">' + wm.restOf.reps.map((r, i) => '<span class="wm-pip' + (r != null ? ' on' : '') + (i === wm.restOf.i ? ' new' : '') + '">' + (r != null ? r : i + 1) + '</span>').join('') + '</div>' : '') +
-    '<div class="row" style="justify-content:center"><button type="button" class="wm-btn" id="wmRestAdd" data-a="wm-restadd">+15 s</button><button type="button" class="wm-btn on" id="wmRestSkip" data-a="wm-restskip">Skip</button></div>' +
-    '<div class="wm-nextup" id="wmNextUp"><div class="eyebrow">' + (same ? 'Next' : 'Next lift') + '</div><b>' + esc(EX[p.key].name) + '</b><span class="muted">' + (same ? 'Set ' + (s.next + 1) + ' of ' + s.n : sp.sets + ' × ' + sp.lo + '–' + sp.hi) + (EX[p.key].bw ? '' : ' · ' + (same && s.w !== '' ? s.w : sg.w) + ' lb') + '</span></div></div>';
-}
+function wmRestHTML() { return liveRestHTML(); }
 function wmRestTick() {
-  const left = wm.rest.end - Date.now(), fg = $('#wmRingFg');
-  wmPatch('wmRestTime', wmTime(left + 999)); if (fg) fg.setAttribute('stroke-dashoffset', (339.3 * clamp(1 - left / (wm.rest.total * 1000), 0, 1)).toFixed(1));
-  if (left <= 0 && !wm.rest.over) { wm.rest.over = true; try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) { /* not supported */ } wmRestEnd(); }
+  const r = wm.rest; if (!r) { if (wm.restDone) wmPatch('wmChipTime', wmTime(Date.now() - wm.restDone)); return; }
+  const left = r.end - Date.now(), fg = $('#wmRingFg');
+  wmPatch('wmRestTime', wmTime(left + 999)); wmPatch('wmChipTime', wmTime(left + 999)); if (fg) fg.setAttribute('stroke-dashoffset', (339.3 * clamp(1 - left / (r.total * 1000), 0, 1)).toFixed(1));
+  if (restMarks(r)) wmRestEnd(true);
 }
-function wmRestEnd() { if (!wm || wm.view !== 'rest') return; wm.i = wm.rest.to; wm.view = 'main'; wm.rest = null; wm.justSet = null; wm.restOf = null; wmLoadEx(); wmDraw(); }
-ACT['wm-restadd'] = () => { if (wm.rest) { wm.rest.end = Math.max(wm.rest.end, Date.now()) + 15000; wm.rest.total += 15; wmRestTick(); } };
-ACT['wm-restskip'] = () => wmRestEnd();
+function wmRestEnd(timeUp) {
+  if (!wm || !wm.rest) return;
+  const r = wm.rest; wm.rest = null; wm.restDone = timeUp ? r.end : null; wm.justSet = null; wm.restOf = null; restStore();
+  if (wm.view === 'rest') { wm.i = r.to; wm.view = 'main'; wmLoadEx(); }
+  if (!wm.mini) wmDraw(); else wmPillDraw();
+}
+ACT['wm-restadd'] = () => { restNudge(15); wmRestTick(); };
+ACT['wm-restskip'] = () => { if (wm.rest) { wm.rest.skipped = true; wmRestEnd(false); } };
 // the finish: a checkered flag, what was done, then the same save as the Save button
 function wmLiftSummary() {
   const r = parseDraft(wm.date, wmM()), doc = r.doc, ex = doc.ex || {}, keys = Object.keys(ex); let sets = 0, lb = 0; const ups = [];
   keys.forEach(k => { const reps = ex[k].reps.filter(x => x != null), last = lastLog(k, wm.date); sets += reps.length;
     if (!EX[k].bw) { lb += sum(reps) * ex[k].w * (EX[k].per ? 2 : 1); if (last && last.w != null && (EX[k].inc < 0 ? ex[k].w < last.w : ex[k].w > last.w)) ups.push(EX[k].name + ' ' + last.w + ' → ' + ex[k].w + ' lb'); } });
-  return { r, sets, lb: Math.round(lb), ups, lifts: keys.length, minutes: r.errors.length ? 0 : normalize(doc).progMin, warm: doc.treadmill ? doc.treadmill.minutes : 0, counts: r.kind === 'strength' && !!doc.qualifies, kind: r.kind, day: doc.day };
+  return { r, sets, lb: volumeOf(ex).total, vol: volumeOf(ex), ups, lifts: keys.length, minutes: isNum(wm.finMin) ? wm.finMin : Math.round(wmElapsed() / 60000), warm: doc.treadmill ? doc.treadmill.minutes : 0, counts: r.kind === 'strength' && !!doc.qualifies, kind: r.kind, day: doc.day };
 }
 function wmPointsHTML() {
   const pid = wm.pid, o = otherPid(pid), b = wm.before, a = wm.after, lead = b[pid] <= b[o] && a[pid] > a[o], gain = a[pid] - b[pid];
@@ -6159,20 +6306,25 @@ const wmHeatAsk = () => atHealthplex(wm.pid) && wm.date === todayIso() && !heatD
 function wmLiftFinishHTML() {
   const s = wm.sum || wmLiftSummary(), slots = wmSlots().length || 1;
   let h = wmTopHTML(slots + 1, slots, 1) + '<div class="wm-body wm-center">' + (motionOf() === 'full' ? wmFlag('chk', true) : '') + '<h2 id="wmFinishTitle">' + (wm.saved ? 'Saved' : 'Finish line') + '</h2>' +
-    '<div class="wm-sum" id="wmSummary"><div><span class="muted">Sets</span><b class="num">' + wmNum(s.sets) + '</b></div><div><span class="muted">Total lifted</span><b class="num">' + wmNum(s.lb, ' lb') + '</b></div>' +
-    '<div><span class="muted">Minutes</span><b class="num">' + wmNum(s.minutes) + '</b></div><div><span class="muted">' + (s.kind === 'strength' ? (s.counts ? 'Counts as a lift day' : 'Not a lift day yet') : s.kind === 'cardio' ? 'Warm-up only' : 'Nothing logged') + '</span><b>' + (s.kind === 'strength' ? esc(DAYS[s.day].name) : '') + '</b></div></div>' +
+    '<div class="wm-sum" id="wmSummary"><div><span class="muted">Sets</span><b class="num">' + wmNum(s.sets) + '</b></div><button type="button" class="wm-volbtn" id="wmVolBtn" data-a="wm-vol" aria-expanded="' + !!wm.volOpen + '"><span class="muted">Total volume (weight × reps)</span><b class="num">' + wmNum(s.lb, ' lb') + ' ›</b></button>' +
+    (wm.volOpen ? '<div class="wm-vol" id="wmVol">' + s.vol.lines.map(l => '<div><span>' + esc(l.name) + '</span><span class="num tiny">' + esc(l.text) + '</span></div>').join('') + (s.vol.lines.some(l => EX[l.key].per) ? '<p class="tiny muted">Dumbbells logged "each hand" count both dumbbells.</p>' : '') + '</div>' : '') +
+    '<div><span class="muted">Minutes · from the live clock</span>' + (wm.saved ? '<b class="num">' + wmNum(s.minutes) + '</b>' : '<span class="wm-minrow"><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="-1" aria-label="One minute less">−</button><b class="num" id="wmFinMin">' + s.minutes + '</b><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="1" aria-label="One minute more">+</button></span>') + '</div><div><span class="muted">' + (s.kind === 'strength' ? (s.counts ? 'Counts as a lift day' : 'Not a lift day yet') : s.kind === 'cardio' ? 'Warm-up only' : 'Nothing logged') + '</span><b>' + (s.kind === 'strength' ? esc(DAYS[s.day].name) : '') + '</b></div></div>' +
     (s.ups.length ? '<p class="wm-ups" id="wmUps"><b>Up from last time:</b> ' + s.ups.map(esc).join(' · ') + '</p>' : '');
   if (wm.err) h += '<p class="banner bad" id="wmErr">' + esc(wm.err) + '</p>';
+  if (!wm.saved) h += rateHTML();
   if (wm.saved) h += wmPointsHTML() + wmHeatAsk() + '<button type="button" class="primary wm-log" id="wmDoneBtn" data-a="wm-done">Done</button>';
   else h += '<button type="button" class="primary wm-log" id="wmSave" data-a="wm-save">Save workout</button><button type="button" class="wm-btn" data-a="wm-unfinish">Back to the lifts</button>';
   return h + '</div>';
 }
-ACT['wm-finish'] = () => { wm.view = 'finish'; wm.err = ''; wm.sum = null; wm.counted = false; wmDraw(); burst({ kind: 'flags', count: 40, y: 0.4 }); }; // the burst is Full only
+ACT['wm-vol'] = () => { wm.volOpen = !wm.volOpen; if (wm.sum) wm.sum = wmLiftSummary(); wmDraw(); };
+ACT['wm-fmin'] = el => { wm.finMin = clamp((isNum(wm.finMin) ? wm.finMin : 0) + Number(el.dataset.d), 1, 300); wmPatch('wmFinMin', wm.finMin); };
+ACT['wm-finish'] = () => { blurField(); if (wm.rest) { wm.rest = null; restStore(); } wm.finMin = Math.max(1, Math.round(wmElapsed() / 60000)); wm.view = 'finish'; wm.err = ''; wm.sum = null; wm.counted = false; wmDraw(); burst({ kind: 'flags', count: 40, y: 0.4 }); }; // the burst is Full only
 ACT['wm-unfinish'] = () => { wm.view = 'main'; wm.err = ''; wm.fin = null; wmDraw(); }; // going back drops what was typed on the finish screen: the next Finish starts from the clock again
 ACT['wm-save'] = async () => { // the same save as the Save button: same rules, same celebration, same lift-day credit
   const s = wmLiftSummary(); if (s.r.errors.length) { wm.err = s.r.errors[0]; wmDraw(); return; }
   if (state.selDate !== wm.date) state.selDate = wm.date;
-  const d = state.drafts[wm.date]; if (d) delete d.wm; // the record is the lifting log's own; "in progress" ends here
+  state.stripWs = null; // the week strip shows the week of the day just saved
+  const d = state.drafts[wm.date]; if (d) { delete d.wm; d.live = { min: s.minutes, tm: !!d.liveTm }; } // the record is the lifting log's own; "in progress" ends here
   const ok = await save();
   if (!wm) return;
   if (!ok) { wm.err = 'Not saved. Your sets are kept on this phone: try again.'; const d2 = state.drafts[wm.date]; if (d2) { d2.wm = { at: Date.now(), ms: wmElapsed(), title: wm.plan.title }; persistDrafts(); } wm.view = 'finish'; wmDraw(); return; }
@@ -6245,7 +6397,7 @@ function wmStageTick() {
   const i = wm.si, g = wm.plan.stages[i], s = wm.st[i], ms = wmStageMs(i); if (!s.on) return;
   const strip = $('#wmStrip'); if (strip) strip.style.setProperty('--p', ((i + clamp(ms / (g.min * 60000), 0, 1)) / wm.plan.stages.length * 100).toFixed(1) + '%');
   if (g.type === 'stretch') { const at = stretchAt(g, ms); if (!at.x || String(at.i + 1) !== ((($('#wmStretchN') || {}).textContent || '').split(' ')[1] || '')) { if (!at.x) { s.ms = ms; s.on = false; wmStore(); } wmDraw(); return; } wmPatch('wmStageTime', wmTime(at.left + 999)); return; }
-  if (g.type === 'heat') { const left = s.min * 60000 - ms; if (left <= 0) { s.ms = s.min * 60000; s.on = false; try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* not supported */ } wmStore(); wmDraw(); return; } wmPatch('wmStageTime', wmTime(left + 999)); return; }
+  if (g.type === 'heat') { const left = s.min * 60000 - ms; if (left <= 0) { s.ms = s.min * 60000; s.on = false; try { buzz('heat'); } catch (e) { /* not supported */ } wmStore(); wmDraw(); return; } wmPatch('wmStageTime', wmTime(left + 999)); return; }
   wmPatch('wmStageTime', wmTime(ms));
   if (g.type === 'laps') wmPatch('wmPace', wmPace(s.laps, ms)); else if (g.type === 'timer') wmPatch('wmSeg', wmSegText(s, ms, g));
 }
@@ -6399,7 +6551,7 @@ async function saveGear(pid, key, patch) {
 // finishing its upload, a save from the other phone).
 const gdFocus = root => { const a = document.activeElement; return a && a.id && root.contains(a) && a.classList.contains('gsetin') ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null; };
 function gdRefocus(k) { const el = k && document.getElementById(k.id); if (!el) return; el.focus({ preventScroll: true }); try { el.setSelectionRange(k.s, k.e); } catch (e) { /* not a text field any more */ } }
-const gdRefresh = page => { if (wm) { const k = gdFocus(wmEl); wmDraw(); gdRefocus(k); } else { if (page) render(); renderGuide(); } };
+const gdRefresh = page => { if (wmFull()) { const k = gdFocus(wmEl); wmDraw(); gdRefocus(k); } else { if (page) render(); renderGuide(); } };
 ACT['guide-set-save'] = async el => {
   const key = el.dataset.k, inp = el.parentNode.querySelector('.gsetin'), pid = (inp && inp.dataset.pid) || me(), v = String(inp ? inp.value : '').replace(/\s+/g, ' ').trim().slice(0, 60);
   if ((gearOf(pid, key).note || '') === v) { delete gdDraft[pid + ':' + key]; toast(v ? 'Already saved.' : 'Type your settings first, like "Seat 4".'); return; }
@@ -6529,7 +6681,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.guid
 // One tap on "Swap to it": this workout only, exactly as Swap in the exercise's own menu does it.
 ACT['guide-swap'] = el => {
   const to = el.dataset.to; if (!EX[to]) return;
-  if (wm) { const slots = wmSlots(), p = slots[wm.i]; if (!p || !swapOptions(slots, p).includes(to)) return;
+  if (wmFull()) { const slots = wmSlots(), p = slots[wm.i]; if (!p || !swapOptions(slots, p).includes(to)) return;
     const d = draft(wm.date); d.swaps[p.base] = to; d.recovered = false; persistDrafts(); wmLoadEx(); wm.howKey = to; wmDraw(); toast('Swapped to ' + EX[to].name + ' for this workout.'); return; }
   const g = state.guide, c = g ? guideCtx(g) : null; if (!c || !c.slot || !c.swap.includes(to)) return;
   const d = draft(state.selDate); d.swaps[c.slot.base] = to; d.recovered = false; state.menu = null; persistDrafts();
@@ -7055,6 +7207,230 @@ ACT.sleepgoal = async el => {
   if (await saveProfile(pid, { sleepGoal: g })) { settle(); render('[data-a="sleepgoal"][data-d="' + d + '"]'); }
 };
 
+/* ---- 69-coach.js ---- */
+/* ---------- Version 24: a coach that knows each of us, from what is already logged ---------- */
+// Everything here is worked out in memory from each person's own history (Tyson: sessions/<date>; Jacquie:
+// profiles/jacquie/sessions/<date>) whenever it is needed, so it knows a person on day one. Nothing is written on open
+// and no old session is rewritten. Old sessions that do not say which equipment was used get it from the exercise
+// (dumbbell bench = dumbbells); old sessions with one weight per exercise are straight sets. Corrections made on
+// "What the coach knows" are saved on the person's profile (coachFix) and always win over what was learned.
+const EQ_NAME = { machine: 'Machines', dumbbell: 'Dumbbells', cable: 'Cables', barbell: 'Barbell', body: 'Bodyweight' };
+const EQ_OF = { chestpress: 'machine', dbbench: 'dumbbell', shoulderpress: 'machine', dbshoulder: 'dumbbell', pushdown: 'cable', dbtri: 'dumbbell', inclinedb: 'dumbbell', pecdeck: 'machine',
+  latraise: 'dumbbell', cablelat: 'cable', latpull: 'machine', assistpull: 'machine', seatedrow: 'cable', dbrow: 'dumbbell', dbcurl: 'dumbbell', cablecurl: 'cable', hammer: 'dumbbell',
+  facepull: 'cable', reardelt: 'dumbbell', legpress: 'machine', goblet: 'dumbbell', legext: 'machine', splitsquat: 'dumbbell', legcurl: 'machine', dbrdl: 'dumbbell', calf: 'machine',
+  squat: 'barbell', lunge: 'dumbbell', bbrdl: 'barbell', hipthrust: 'dumbbell', crunch: 'body', legraise: 'body', benchtuck: 'body' };
+const eqOf = key => EQ_OF[key] || 'machine';
+// movements: exercises that do the same job, so one can stand in for another
+const MOVES = { press: 'Chest press', fly: 'Chest fly', ohp: 'Shoulder press', side: 'Side raise', tri: 'Triceps', vpull: 'Pulldown', row: 'Row', curl: 'Biceps curl', rear: 'Rear delts',
+  squat: 'Squat or leg press', quad: 'Leg extension', single: 'Single-leg', hinge: 'Hinge', hamcurl: 'Leg curl', calf: 'Calves', core: 'Core' };
+const MOVE_OF = { chestpress: 'press', dbbench: 'press', inclinedb: 'press', pecdeck: 'fly', shoulderpress: 'ohp', dbshoulder: 'ohp', latraise: 'side', cablelat: 'side', pushdown: 'tri', dbtri: 'tri',
+  latpull: 'vpull', assistpull: 'vpull', seatedrow: 'row', dbrow: 'row', dbcurl: 'curl', cablecurl: 'curl', hammer: 'curl', facepull: 'rear', reardelt: 'rear', squat: 'squat', legpress: 'squat', goblet: 'squat',
+  legext: 'quad', splitsquat: 'single', lunge: 'single', dbrdl: 'hinge', bbrdl: 'hinge', hipthrust: 'hinge', legcurl: 'hamcurl', calf: 'calf', crunch: 'core', legraise: 'core', benchtuck: 'core' };
+// muscles each movement trains: the first one counts a full hard set, the others half a set
+const MOVE_MUS = { press: ['chest', 'triceps', 'shoulders'], fly: ['chest'], ohp: ['shoulders', 'triceps'], side: ['shoulders'], tri: ['triceps'], vpull: ['back', 'biceps'], row: ['back', 'biceps'], curl: ['biceps'],
+  rear: ['shoulders', 'back'], squat: ['quads', 'glutes'], quad: ['quads'], single: ['quads', 'glutes'], hinge: ['hamstrings', 'glutes'], hamcurl: ['hamstrings'], calf: ['calves'], core: ['core'] };
+// weekly hard-set targets: modest, for two or three lift days a week
+const MUS_TARGET = { chest: 6, back: 8, shoulders: 6, biceps: 4, triceps: 4, quads: 6, hamstrings: 4, glutes: 4, calves: 3, core: 4 };
+const MUS_NAME = { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', core: 'Core' };
+const PUSH_M = ['chest', 'shoulders', 'triceps'], PULL_M = ['back', 'biceps'], LOWER_M = ['quads', 'hamstrings', 'glutes', 'calves'];
+// the smallest step each kind of equipment allows: 5 lb dumbbells, 5 lb on a barbell, one plate on a stack
+const coachInc = (key, inc) => { const e = eqOf(key); if (inc < 0) return inc; return e === 'dumbbell' || e === 'barbell' ? 5 : inc; };
+const e1rm = (w, r) => (isNum(w) && isNum(r) && r > 0 ? w * (1 + r / 30) : 0); // Epley, from one set
+const hourOf = iso => { try { return Number(tzHour.format(new Date(iso))) % 24; } catch (e) { return null; } };
+const fixOf = pid => { const f = P(pid).coachFix; return f && typeof f === 'object' ? f : {}; };
+// The set pattern of one session of one exercise, from the weight of each set.
+function setPattern(ws) {
+  const w = (ws || []).filter(isNum); if (w.length < 2 || w.every(x => x === w[0])) return 'straight';
+  const up = w.every((x, i) => i === 0 || x >= w[i - 1]), down = w.every((x, i) => i === 0 || x <= w[i - 1]);
+  if (up) return 'ramp';
+  if (down) return w.slice(1).every(x => x === w[1]) ? 'top' : 'drop';
+  return 'straight';
+}
+const PATTERN_WORD = { straight: 'straight sets', ramp: 'ramping up', top: 'a top set, then lighter sets', drop: 'drop sets' };
+
+/* --- what the coach learns --- */
+function coachLearn(pid) {
+  return cached('coach:' + pid, () => {
+    const recs = recordsOf(pid), fix = fixOf(pid), t = todayIso(), from28 = addDays(t, -28);
+    const out = { pid, lifts: 0, acts: 0, eq: {}, away: {}, pattern: {}, trend: {}, mus: {}, weak: [], balance: null, reps: { above: 0, inrange: 0, below: 0 }, skips: {}, swaps: {}, len: null,
+      days: [0, 0, 0, 0, 0, 0, 0], hours: {}, onTired: {}, onShort: {}, busy: [], rate: {}, out: {}, easy: {}, actsBy: {}, fix };
+    const lens = [], patterns = {}, e1 = {}, takenAt = {};
+    recs.forEach(r => {
+      const n = r.n, rec = r.rec, ex = n.ex, keys = n.keys;
+      if (n.kind === 'strength') {
+        out.lifts++; out.days[dow(r.date)]++;
+        const h = hourOf(rec.savedAt || rec.updatedAt); if (h != null) out.hours[h] = (out.hours[h] || 0) + 1;
+        lens.push(n.liftMin);
+        if (rec.checkin === 'tired' || rec.checkin === 'short') { const bag = rec.checkin === 'tired' ? out.onTired : out.onShort; bag[n.day || 'lift'] = (bag[n.day || 'lift'] || 0) + 1; }
+        keys.forEach(k => {
+          const e = ex[k], mv = MOVE_OF[k], eq = (rec.ex[k] && rec.ex[k].eq) || eqOf(k), sp = EX[k];
+          if (mv) { out.eq[mv] = out.eq[mv] || {}; out.eq[mv][eq] = (out.eq[mv][eq] || 0) + 1; }
+          const ws = e.reps.map((x, i) => (x == null ? null : e.ws && isNum(e.ws[i]) ? e.ws[i] : e.w));
+          (patterns[k] = patterns[k] || []).push(setPattern(ws));
+          e.reps.forEach(x => { if (x == null || !sp) return; if (x > sp.hi) out.reps.above++; else if (x < sp.lo) out.reps.below++; else out.reps.inrange++; });
+          if (!sp.bw && sp.inc > 0) { const best = Math.max.apply(null, e.reps.map((x, i) => e1rm(ws[i], x)).concat([0])); if (best > 0) (e1[k] = e1[k] || []).push({ date: r.date, v: Math.round(best) }); }
+          if (r.date >= from28) (MOVE_MUS[mv] || []).forEach((m, i) => { out.mus[m] = (out.mus[m] || 0) + e.reps.filter(x => x != null).length * (i === 0 ? 1 : 0.5); });
+        });
+        (n.planned || []).forEach(k => { if (!ex[k]) out.skips[k] = (out.skips[k] || 0) + 1; });
+        Object.keys(n.swaps || {}).forEach(b => { const to = n.swaps[b]; out.swaps[b + '>' + to] = (out.swaps[b + '>' + to] || 0) + 1; const mv = MOVE_OF[b]; if (mv) { out.away[mv] = out.away[mv] || {}; out.away[mv][eqOf(b)] = (out.away[mv][eqOf(b)] || 0) + 1; } });
+      }
+      n.acts.forEach(a => { if (!a || !a.a) return; out.acts++; const x = out.actsBy[a.a] = out.actsBy[a.a] || { n: 0, min: 0, good: 0, hurt: 0, last: '', name: actName(a), days: [0, 0, 0, 0, 0, 0, 0], hours: {} };
+        x.n++; x.min += a.min; if (a.feel === 'good' || a.feel === 'great') x.good++; if (a.hurt) x.hurt++; if (r.date > x.last) x.last = r.date; x.days[dow(r.date)]++; const h = hourOf(a.at); if (h != null) x.hours[h] = (x.hours[h] || 0) + 1; });
+      (Array.isArray(rec.taken) ? rec.taken : []).forEach(x => { if (!x || !EX[x.ex]) return; const h = hourOf(x.at); if (h == null) return; (takenAt[x.ex] = takenAt[x.ex] || []).push(h); });
+      const rate = rec.rate && typeof rec.rate === 'object' ? rec.rate : {};
+      Object.keys(rate).forEach(k => { const v = rate[k] || {}; if (!EX[k]) return; const o = out.rate[k] = out.rate[k] || { down: [], up: 0, last: null };
+        if (v.t === -1) o.down.push(r.date); if (v.t === 1) o.up++; if (v.f) o.last = { f: v.f, date: r.date }; });
+    });
+    // weekly sets, as a 4-week average, against each muscle's target; the furthest under are the weak spots
+    Object.keys(MUS_TARGET).forEach(m => { out.mus[m] = Math.round(((out.mus[m] || 0) / 4) * 10) / 10; });
+    if (out.lifts >= 2) out.weak = Object.keys(MUS_TARGET).filter(m => out.mus[m] < MUS_TARGET[m] * 0.75).sort((a, b) => out.mus[a] / MUS_TARGET[a] - out.mus[b] / MUS_TARGET[b]).slice(0, 3);
+    const s = arr => sum(arr, m => out.mus[m] || 0);
+    if (out.lifts) out.balance = { push: s(PUSH_M), pull: s(PULL_M), upper: s(PUSH_M.concat(PULL_M)), lower: s(LOWER_M) };
+    Object.keys(patterns).forEach(k => { const last = patterns[k].slice(-4), c = {}; last.forEach(p => { c[p] = (c[p] || 0) + 1; }); const p = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; out.pattern[k] = { p, n: c[p], of: last.length }; });
+    Object.keys(e1).forEach(k => { const pts = e1[k], last = pts[pts.length - 1], back = pts.filter(x => x.date <= addDays(last.date, -21)).pop() || pts[0], l3 = pts.slice(-3);
+      out.trend[k] = { pts: pts.slice(-12), now: last.v, pct: back && back.v ? Math.round((last.v - back.v) / back.v * 100) : 0, stall: l3.length === 3 && l3[2].v <= l3[0].v }; });
+    if (lens.length) out.len = Math.round(sum(lens.slice(-6), x => x) / Math.min(6, lens.length));
+    // machines found taken two or more times around the same time of day (within an hour)
+    Object.keys(takenAt).forEach(k => { const hs = takenAt[k]; hs.forEach(h => { const n = hs.filter(x => Math.abs(x - h) <= 1).length; if (n >= 2 && !out.busy.some(b => b.key === k && Math.abs(b.hour - h) <= 1)) out.busy.push({ key: k, hour: h, n }); }); });
+    Object.keys(fix.busy || {}).forEach(k => { if (fix.busy[k] === false) out.busy = out.busy.filter(b => b.key !== k); });
+    // two thumbs-down: left out for four weeks from the second; "too easy" last time: up a step next time
+    Object.keys(out.rate).forEach(k => { const o = out.rate[k]; if (o.down.length >= 2) { const until = addDays(o.down[o.down.length - 1], 28); if (until > t) out.out[k] = until; } if (o.last && o.last.f === 'easy') out.easy[k] = o.last.date; });
+    return out;
+  });
+}
+// the equipment a person picks for a movement: a correction wins; otherwise the kind picked in most sessions
+function coachEq(pid, mv) {
+  const L = coachLearn(pid), f = L.fix.eq && L.fix.eq[mv]; if (f && EQ_NAME[f]) return { eq: f, fixed: true, n: 0, of: 0 };
+  const c = L.eq[mv]; if (!c) return null; const tot = sum(Object.keys(c), k => c[k]), best = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+  return tot >= 2 && c[best] / tot >= 0.6 ? { eq: best, fixed: false, n: c[best], of: tot } : null;
+}
+const coachOut = (pid, key) => { const u = coachLearn(pid).out[key]; return u && u > todayIso() ? u : null; };
+// The exercise the coach puts in a slot: the planned one, unless the person prefers other equipment for that movement
+// (and the day's plan has an alternate on it), or has thumbed the planned one down twice.
+function coachPick(pid, base, taken) {
+  const mv = MOVE_OF[base], pref = mv && coachEq(pid, mv), cands = [base].concat(alts(base)).filter(k => !taken || !taken[k]);
+  const ok = k => !coachOut(pid, k);
+  // what the person swapped this slot to the last time it came up: they swapped away from the planned one
+  const last = recordsOf(pid).filter(r => r.n.kind === 'strength' && r.n.swaps && r.n.swaps[base]).pop(), was = last && last.n.swaps[base];
+  if (!(pref && pref.fixed) && was && EX[was] && was !== base && ok(was) && (!taken || !taken[was])) return was;
+  const away = (coachLearn(pid).away[mv] || {})[eqOf(base)] || 0; // only where the person has swapped away from this equipment before, or said so
+  if (pref && eqOf(base) !== pref.eq && (pref.fixed || away >= 1)) { const k = cands.find(x => eqOf(x) === pref.eq && MOVE_OF[x] === mv && ok(x)); if (k) return k; }
+  if (!ok(base)) { const k = cands.find(x => x !== base && ok(x)); if (k) return k; }
+  return null;
+}
+// Swap choices for a slot when a machine is taken or a lift does not feel right: same movement or same muscles,
+// Healthplex equipment; ones done before first, then the preferred equipment, then the rest.
+function coachSwaps(pid, slots, p) {
+  const busy = {}; slots.forEach(x => { if (x.base !== p.base) { busy[x.base] = 1; busy[x.key] = 1; } });
+  const mus = (MOVE_MUS[MOVE_OF[p.key]] || [])[0], pool = Object.keys(EX).filter(k => k !== p.key && !busy[k] && !EX[k].bw === !EX[p.key].bw && (alts(p.base).includes(k) || alts(p.key).includes(k) || k === p.base || (MOVE_MUS[MOVE_OF[k]] || [])[0] === mus));
+  const done = k => recordsOf(pid).filter(r => r.n.ex[k]).length, pref = coachEq(pid, MOVE_OF[p.key]);
+  const score = k => (done(k) ? 100 + Math.min(50, done(k)) : 0) + (pref && eqOf(k) === pref.eq ? 20 : 0) + (MOVE_OF[k] === MOVE_OF[p.key] ? 10 : 0) - (coachOut(pid, k) ? 1000 : 0);
+  return pool.filter(k => !coachOut(pid, k)).sort((a, b) => score(b) - score(a)).slice(0, 3).map(k => { const l = recordsOf(pid).filter(r => r.n.ex[k]).pop();
+    return { key: k, w: EX[k].bw ? null : l && isNum(l.n.ex[k].w) ? l.n.ex[k].w : null, done: done(k) }; });
+}
+const busyNow = (pid, hour) => coachLearn(pid).busy.filter(b => Math.abs(b.hour - hour) <= 1);
+const hourWord = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
+// What the coach prescribes for one exercise on a day: the weight of each set, in the person's own set pattern, and why.
+function coachRx(pid, key, date, at) { // at: { kind, base } when prescribing a day other than the one the date holds
+  const sl = at && slotOf(at.kind, at.base), L = coachLearn(pid), ex = EX[key], sp = sl ? Object.assign({}, ex, { sets: sl.sets }, key === at.base ? { lo: sl.lo, hi: sl.hi } : null) : specFor(key, date) || ex, sg = suggest(key, date), why = [], n = sg.deload ? 2 : sp.sets;
+  if (ex.bw) { why.push(sg.why); return { key, sets: Array.from({ length: n }, () => ({ w: null, r: sg.reps || sp.lo })), pattern: 'straight', why }; }
+  let w = sg.w; const hist = recordsOf(pid).filter(r => r.date < date && r.n.ex[key] && !r.rec.deload).slice(-2).map(r => r.n.ex[key]);
+  const inc = coachInc(key, ex.inc), lastAt = hist.length ? hist[hist.length - 1] : null;
+  if (hist.length === 2 && hist.every(e => e.w === hist[0].w && e.reps.filter(x => x != null).length >= sp.sets && e.reps.filter(x => x != null).every(x => x >= sp.hi)) && w > hist[0].w)
+    why.push(hist[0].reps.filter(x => x != null).length + ' × ' + sp.hi + ' at ' + hist[0].w + ' the last two times, so ' + w + ' today.');
+  else if (L.easy[key] && lastAt && w === lastAt.w && !sg.deload) { w = Math.max(0, w + inc); why.push('You said too easy last time, so up ' + Math.abs(inc) + ' lb to ' + w + '.'); }
+  else why.push(sg.why);
+  const pat = L.fix.pattern && L.fix.pattern[key] ? L.fix.pattern[key] : L.pattern[key] && L.pattern[key].n >= 2 ? L.pattern[key].p : 'straight', st = Math.abs(inc) || 5;
+  const ladder = pat === 'ramp' ? Array.from({ length: n }, (x, i) => w - (n - 1 - i) * st) : pat === 'top' ? Array.from({ length: n }, (x, i) => (i === 0 ? w : w - st)) : pat === 'drop' ? Array.from({ length: n }, (x, i) => w - i * st) : Array.from({ length: n }, () => w);
+  if (pat !== 'straight') why.push(pat === 'ramp' ? 'You usually ramp up, so ' + n + ' climbing sets.' : pat === 'top' ? 'You usually do a top set, then lighter sets.' : 'You usually drop the weight each set.');
+  const mv = MOVE_OF[key], pref = mv && coachEq(pid, mv);
+  if (pref && pref.eq === eqOf(key)) why.push(pref.fixed ? 'You said you prefer ' + EQ_NAME[pref.eq].toLowerCase() + ' for ' + MOVES[mv].toLowerCase() + '.' : 'You pick ' + EQ_NAME[pref.eq].toLowerCase() + ' for ' + MOVES[mv].toLowerCase() + ' (' + pref.n + ' of ' + pref.of + ' times).');
+  const tr = L.trend[key]; if (tr && tr.stall) why.push('Estimated strength has been flat for three sessions.');
+  return { key, sets: ladder.map(x => ({ w: Math.max(0, Math.round(x * 10) / 10), r: sp.hi })), pattern: pat, why, w };
+}
+// The order of a live session: a machine that is usually busy at this hour goes first (get it before the rush), then
+// exercises for a weak spot; everything else keeps the plan's order.
+function coachOrder(pid, slots, hour) {
+  const L = coachLearn(pid), bz = busyNow(pid, hour).map(b => b.key), weak = L.weak;
+  const rank = p => (bz.includes(p.key) ? 0 : weak.includes((MOVE_MUS[MOVE_OF[p.key]] || [])[0]) && !EX[p.key].bw ? 1 : 2);
+  return slots.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p.base);
+}
+// The day's slots as the coach would plan them (no draft involved): used for "next two workouts".
+function coachSlots(pid, date, kind) {
+  const bases = DAYS[kind].phases[phaseFor(date, pid)] || [], sw = state.data[pid].settings.swaps || {}, slots = [], taken = {};
+  bases.forEach(b => { taken[b] = 1; });
+  bases.forEach(b => { const saved = sw[b] && EX[sw[b]] ? sw[b] : null, c = saved ? null : coachPick(pid, b, taken), key = saved || c || b; if (c) taken[c] = 1; slots.push({ base: b, key, coach: !!c }); });
+  return slots;
+}
+// the next two lift workouts, prescribed
+function coachNext(pid, date) {
+  if (P(pid).plan !== 'program') return coachActsNext(pid, date);
+  const from = recordsOf(pid).some(r => r.date === date && r.n.qualifies) ? addDays(date, 1) : date; // today's lift is done: the next one
+  const k1 = nextDayKey(from, pid), k2 = nextAfter(k1, pid), L = coachLearn(pid);
+  return [k1, k2].map((kind, j) => {
+    const slots = coachSlots(pid, from, kind), order = coachOrder(pid, slots, L.hours && Object.keys(L.hours).length ? Number(Object.keys(L.hours).sort((a, b) => L.hours[b] - L.hours[a])[0]) : 18);
+    const list = order.map(b => slots.find(s => s.base === b)).map(s => { const rx = coachRx(pid, s.key, from, { kind, base: s.base });
+      const why = rx.why.slice(); if (s.coach) why.unshift(EX[s.key].name + ' in place of ' + EX[s.base].name + (recordsOf(pid).some(r => r.n.swaps && r.n.swaps[s.base] === s.key) ? ': you swapped to it last time.' : '.'));
+      const mus = (MOVE_MUS[MOVE_OF[s.key]] || [])[0]; if (L.weak.includes(mus) && !EX[s.key].bw) why.push(MUS_NAME[mus] + ' is under its weekly sets (' + L.mus[mus] + ' of ' + MUS_TARGET[mus] + '), so it comes early.');
+      return { key: s.key, name: EX[s.key].name, sets: rx.sets, why }; });
+    return { kind, name: DAYS[kind].name, n: j + 1, list };
+  });
+}
+// Pick-your-own (Jacquie): what she does, how long, and when; the coach suggests, she still chooses.
+function coachActsNext(pid, date) {
+  const L = coachLearn(pid), by = L.actsBy, keys = Object.keys(by).filter(k => ACTS[k] && ACTS[k].mv !== false && !by[k].hurt).sort((a, b) => by[b].n - by[a].n);
+  const heat = Object.keys(by).filter(k => HEAT_KEYS.includes(k)).sort((a, b) => by[b].n - by[a].n)[0];
+  const pickFor = (skip, day) => keys.find(k => !skip.includes(k) && by[k].last < addDays(date, -1)) || keys.find(k => !skip.includes(k)) || null;
+  const a = pickFor([], 0), b = pickFor(a ? [a] : [], 1), mk = (k, j) => {
+    if (!k) return { n: j + 1, name: 'Your pick', list: [], why: ['Not enough logged yet to suggest one.'] };
+    const x = by[k], min = Math.round(x.min / x.n), why = [x.name + ': ' + x.n + ' time' + (x.n === 1 ? '' : 's') + ', usually ' + min + ' min.'];
+    if (x.good) why.push('Felt good ' + x.good + ' of ' + x.n + ' times.');
+    const d = x.days.indexOf(Math.max.apply(null, x.days)); if (x.n >= 3) why.push('Mostly on ' + DOW[d] + 's.');
+    if (j === 1 && heat) why.push('Then ' + by[heat].name.toLowerCase() + ', as you like to (' + by[heat].n + ' times).');
+    return { n: j + 1, name: x.name, key: k, min, list: [], why };
+  };
+  return [mk(a, 0), mk(b, 1)];
+}
+
+/* --- "What the coach knows", from the Coach card --- */
+function coachSpark(pts) {
+  if (!pts || pts.length < 2) return '';
+  const lo = Math.min.apply(null, pts.map(p => p.v)), hi = Math.max.apply(null, pts.map(p => p.v)), W = 120, H = 28, sx = i => (i / (pts.length - 1)) * W, sy = v => H - 3 - (hi === lo ? 0.5 : (v - lo) / (hi - lo)) * (H - 6);
+  return '<svg class="cspark" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path d="' + pts.map((p, i) => (i ? 'L' : 'M') + sx(i).toFixed(1) + ' ' + sy(p.v).toFixed(1)).join(' ') + '"/></svg>';
+}
+OV.coachknow = {
+  html: o => {
+    const pid = me(), L = coachLearn(pid), prog = P(pid).plan === 'program', fix = L.fix;
+    let h = '<div class="ov tall" role="dialog" aria-modal="true" aria-label="What the coach knows" id="coachKnow">' + ovHead('What the coach knows', 'From ' + (prog ? L.lifts + ' lift session' + (L.lifts === 1 ? '' : 's') : L.acts + ' logged activit' + (L.acts === 1 ? 'y' : 'ies')) + ' · tap to correct');
+    if (prog) {
+      const mvs = Object.keys(MOVES).filter(m => L.eq[m] || (fix.eq && fix.eq[m]));
+      h += '<div class="eyebrow">Equipment you pick</div><div class="stack" id="ckEq">' + (mvs.length ? mvs.map(m => { const c = coachEq(pid, m), cur = c ? c.eq : null, opts = Array.from(new Set(Object.keys(MOVE_OF).filter(k => MOVE_OF[k] === m).map(eqOf)));
+        return '<div class="ckrow"><span><b>' + MOVES[m] + '</b><span class="tiny muted">' + (c ? (c.fixed ? 'Your correction' : c.n + ' of ' + c.of + ' sessions') : 'No clear pick yet') + '</span></span>' +
+          (opts.length > 1 ? '<div class="seg" role="group" aria-label="' + MOVES[m] + '">' + opts.map(e => '<button type="button" data-a="ck-eq" data-m="' + m + '" data-v="' + e + '" class="' + (cur === e ? 'on' : '') + '" aria-pressed="' + (cur === e) + '">' + EQ_NAME[e] + '</button>').join('') + '</div>' : '<span class="tiny">' + EQ_NAME[opts[0]] + '</span>') + '</div>'; }).join('') : '<p class="muted">Nothing logged yet.</p>') + '</div>';
+      const tk = Object.keys(L.trend).sort((a, b) => L.trend[b].pts.length - L.trend[a].pts.length).slice(0, 6);
+      h += '<div class="eyebrow">Main lifts · estimated strength</div><div class="stack" id="ckTrend">' + (tk.length ? tk.map(k => { const tr = L.trend[k];
+        return '<div class="ckrow"><span><b>' + esc(EX[k].name) + '</b><span class="tiny muted">' + tr.now + ' lb est. 1-rep max' + (tr.pts.length > 1 ? ' · ' + (tr.pct >= 0 ? '+' : '') + tr.pct + '% over 3 weeks' : '') + (tr.stall ? ' · flat lately' : '') + (L.pattern[k] ? ' · ' + PATTERN_WORD[(fix.pattern && fix.pattern[k]) || L.pattern[k].p] : '') + '</span></span>' + coachSpark(tr.pts) + '</div>'; }).join('') : '<p class="muted">No weighted sets yet.</p>') + '</div>';
+      h += '<div class="eyebrow">Weekly hard sets per muscle · 4-week average</div><div class="ckmus" id="ckMus">' + Object.keys(MUS_TARGET).map(m => { const v = L.mus[m] || 0, t = MUS_TARGET[m];
+        return '<div class="ckm' + (L.weak.includes(m) ? ' weak' : '') + '"><span>' + MUS_NAME[m] + '</span><div class="bar"><i style="width:' + Math.round(clamp(v / t, 0, 1) * 100) + '%"></i></div><span class="num tiny">' + v + ' / ' + t + '</span></div>'; }).join('') + '</div>';
+      if (L.balance) h += '<p class="tiny muted" id="ckBal">Push ' + L.balance.push + ' · pull ' + L.balance.pull + ' sets a week; upper ' + L.balance.upper + ' · lower ' + L.balance.lower + '.</p>';
+      h += '<div class="eyebrow">Weak spots</div><p id="ckWeak">' + (L.weak.length ? L.weak.map(m => MUS_NAME[m]).join(', ') + '. Exercises for ' + (L.weak.length > 1 ? 'these' : 'it') + ' move earlier in a session.' : 'None right now.') + '</p>';
+      h += '<div class="eyebrow">Busy machines</div><div class="stack" id="ckBusy">' + (L.busy.length ? L.busy.map(b => '<div class="ckrow"><span><b>' + esc(EX[b.key].name) + '</b><span class="tiny muted">Taken ' + b.n + ' times around ' + hourWord(b.hour) + '</span></span><button type="button" class="small" data-a="ck-busy" data-k="' + b.key + '">Not true</button></div>').join('') : '<p class="muted">None found taken twice yet. Tap Taken in live mode when one is.</p>') + '</div>';
+      const out = Object.keys(L.out); if (out.length) h += '<div class="eyebrow">Left out for now</div><p id="ckOut">' + out.map(k => esc(EX[k].name) + ' until ' + nice(L.out[k])).join(' · ') + '</p>';
+      h += '<p class="tiny muted">Sets: ' + L.reps.inrange + ' in range, ' + L.reps.above + ' above, ' + L.reps.below + ' below.' + (L.len ? ' Lifting takes about ' + L.len + ' min.' : '') + '</p>';
+    } else {
+      const by = L.actsBy, ks = Object.keys(by).sort((a, b) => by[b].n - by[a].n).slice(0, 8);
+      h += '<div class="eyebrow">What you do</div><div class="stack" id="ckActs">' + (ks.length ? ks.map(k => '<div class="ckrow"><span><b>' + esc(by[k].name) + '</b><span class="tiny muted">' + by[k].n + ' time' + (by[k].n === 1 ? '' : 's') + ' · usually ' + Math.round(by[k].min / by[k].n) + ' min' + (by[k].good ? ' · felt good ' + by[k].good + '×' : '') + '</span></span></div>').join('') : '<p class="muted">Nothing logged yet.</p>') + '</div>';
+    }
+    const nx = coachNext(pid, todayIso());
+    h += '<div class="eyebrow">Next two workouts</div><div class="stack" id="ckNext">' + nx.map(w => '<div class="cknext"><b>' + w.n + '. ' + esc(w.name) + '</b>' + (w.list.length ? '<ul>' + w.list.map(x => '<li><b>' + esc(x.name) + '</b> ' + esc(x.sets.map(s => (s.w != null ? s.w + '×' : '') + s.r).join(' · ')) + '<span class="tiny muted">' + esc(x.why.join(' ')) + '</span></li>').join('') + '</ul>' : '<p class="tiny muted">' + esc((w.why || []).join(' ')) + '</p>') + '</div>').join('') + '</div>';
+    return h + '<p class="tiny muted">Worked out from your own log each time you open this. Corrections are saved on your profile and win over what was learned.</p><div class="row"><button type="button" class="small" data-a="ov-close">Close</button></div></div>';
+  }
+};
+ACT['coach-know'] = () => openOv({ type: 'coachknow' });
+const coachFixSave = async patch => { const pid = me(), cur = fixOf(pid), next = Object.assign({}, cur); Object.keys(patch).forEach(k => { next[k] = Object.assign({}, cur[k], patch[k]); }); if (await saveProfile(pid, { coachFix: next })) renderOv(); };
+ACT['ck-eq'] = el => coachFixSave({ eq: { [el.dataset.m]: el.dataset.v } });
+ACT['ck-busy'] = el => coachFixSave({ busy: { [el.dataset.k]: false } });
+
 /* ---- 70-ui-fuel.js ---- */
 /* ---------- Fuel: calories, water, food log ---------- */
 const RING_C = 326.7; // circumference of the r=52 ring
@@ -7315,6 +7691,191 @@ ACT['custom-save'] = async () => {
   openOv({ type: 'fooditem', food: customFood(id), meal: o.meal, date: o.date, qty: '1', pi: 0, back: o.id ? o.list : o.back });
   toast(o.id ? 'Food updated. Past logs keep their numbers.' : 'Saved. It now shows up in search.', 3000);
 };
+
+/* ---- 71-live.js ---- */
+/* ---------- Version 24: rest lengths, haptics, "Next up", minimize, the number pad, Taken, Not feeling this ---------- */
+// Workout settings live on each person's profile under `workout` (Me > Workout). Nothing here writes unless tapped.
+const WK_DEF = { haptics: true, auto: true, after: 'next', small: 60, core: 30 };
+const wkSet = pid => Object.assign({}, WK_DEF, P(pid || me()).workout || {});
+// big lifts: squat, bench, press, row, deadlift, pulldown (and the leg press, the machine squat)
+const BIG = ['squat', 'legpress', 'chestpress', 'dbbench', 'inclinedb', 'shoulderpress', 'dbshoulder', 'latpull', 'assistpull', 'seatedrow', 'dbrow', 'bbrdl', 'dbrdl'];
+const restCat = key => (CORE.includes(key) || (EX[key] && EX[key].bw) ? 'core' : BIG.includes(key) ? 'big' : 'small');
+const REST_CAT = { big: 'Big lifts', small: 'Machines and smaller lifts', core: 'Core and stretches' };
+function restLen(key, pid) {
+  const w = wkSet(pid), own = w.restEx && isNum(w.restEx[key]) ? w.restEx[key] : null; if (own) return own;
+  const c = restCat(key); if (c === 'big') return isNum(w.big) ? w.big : restSeconds(); // the Program tab's old setting, until one is chosen here
+  return isNum(w[c]) ? w[c] : WK_DEF[c];
+}
+// One short tap, only where it helps: 10 seconds left, and 0. Off in Me > Workout turns every one off.
+function buzz(why) {
+  (window.__buzz = window.__buzz || []).push(why);
+  if (!wkSet().haptics) return;
+  try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) { /* not supported (iPhone browsers have no vibration) */ }
+}
+const blurField = () => { const a = document.activeElement; if (a && a.matches && a.matches('input, textarea, select') && a.blur) a.blur(); };
+// a countdown that runs on a start time and a length, so locking the phone or leaving the app never skews it
+function restMarks(r) {
+  const left = r.end - Date.now();
+  if (left <= 10000 && left > 0 && !r.at10 && r.total > 12) { r.at10 = true; buzz('10s'); }
+  if (left <= 0 && !r.over) { r.over = true; if (!r.skipped) buzz('0'); return true; }
+  return false;
+}
+const restStore = () => { if (!wm || wm.plan.kind !== 'lift') return; const d = state.drafts[wm.date]; if (!d || !d.wm) return; d.wm.rest = wm.rest ? { end: wm.rest.end, total: wm.rest.total, key: wm.rest.key, to: wm.rest.to, chip: !!wm.rest.chip } : null; d.wm.ms = wmElapsed(); d.wm.at = Date.now(); d.wm.live = true; persistDrafts(); };
+function restBegin(key, to, chip) {
+  const sec = restLen(key, wm.pid);
+  wm.rest = { end: Date.now() + sec * 1000, total: sec, key, to, over: false, at10: false, chip: !!chip };
+  wm.restDone = null; restStore();
+}
+// -15 / +15: the length used is kept with the session (rest), so the coach can see a habit forming
+function restNudge(d) {
+  const r = wm.rest; if (!r) return;
+  const left = Math.max(0, r.end - Date.now()); if (d < 0 && left <= 15000) { r.end = Date.now(); } else r.end = Math.max(r.end, Date.now()) + d * 1000;
+  r.total = clamp(r.total + d, 15, 600); r.over = false; r.at10 = r.end - Date.now() <= 10000;
+  const dr = draft(wm.date); dr.rest = Object.assign({}, dr.rest, { [r.key]: r.total }); persistDrafts(); restStore();
+}
+// Three sessions in a row with the same changed rest for one exercise: ask once.
+function restAsk(pid, key, date) {
+  const w = wkSet(pid); if ((w.asked || {})[key] || (w.restEx || {})[key]) return null;
+  const used = recordsOf(pid).filter(r => r.date < date && r.n.ex[key]).slice(-3).map(r => (r.rec.rest && isNum(r.rec.rest[key]) ? r.rec.rest[key] : null));
+  if (used.length < 3 || used.some(x => x == null) || !used.every(x => x === used[0])) return null;
+  const now = restLen(key, pid); return used[0] !== now ? used[0] : null;
+}
+ACT['rest-adopt'] = async el => { const pid = me(), w = wkSet(pid), k = el.dataset.k, v = Number(el.dataset.v), yes = el.dataset.yes === '1';
+  const next = Object.assign({}, P(pid).workout || {}, { asked: Object.assign({}, w.asked, { [k]: 1 }) }); if (yes) next.restEx = Object.assign({}, w.restEx, { [k]: v });
+  if (await saveProfile(pid, { workout: next })) { if (wm) wmDraw(); toast(yes ? 'Rest for ' + EX[k].name.toLowerCase() + ' is ' + restWord(v) + ' from now on.' : 'Kept as it is.'); } };
+const restWord = s => (s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : s + ' s');
+
+/* --- the rest screen: "Next up" first, the timer smaller --- */
+function nextUpHTML(p, same) {
+  const s = wmSets(p), sg = suggest(p.key, wm.date), sp = specFor(p.key, wm.date), ex = EX[p.key], rx = coachRx(wm.pid, p.key, wm.date), i = s.next < 0 ? 0 : s.next, set = rx.sets[i] || rx.sets[rx.sets.length - 1] || { w: sg.w, r: sp.hi };
+  const w = ex.bw ? '' : (same && s.w !== '' && !(rx.pattern !== 'straight' && set) ? s.w : set.w) + ' lb' + (ex.per ? ' each' : ''), reps = same && i > 0 && s.reps[i - 1] != null ? s.reps[i - 1] : set.r;
+  if (same) return '<div class="wm-nextup big" id="wmNextUp"><div class="eyebrow">Next up</div><b>Set ' + (i + 1) + ' of ' + s.n + ' · ' + esc(ex.name) + '</b><span class="num">' + (w ? w + ' × ' : '') + reps + '</span></div>';
+  const G = GUIDE[p.key], how = G && G.steps && G.steps[0] ? G.steps[0] : '';
+  return '<div class="wm-nextup big" id="wmNextUp"><div class="eyebrow">Next ' + (eqOf(p.key) === 'machine' ? 'machine' : 'exercise') + '</div><b>' + esc(ex.name) + '</b><span class="tiny muted">' + esc(ex.equip) + '</span>' +
+    '<span class="num">' + (w ? w + ' × ' : '') + sp.lo + '–' + sp.hi + ' · ' + (sg.deload ? 2 : sp.sets) + ' sets</span>' + (how ? '<span class="tiny">' + esc(how) + '</span>' : '') +
+    '<button type="button" class="wm-btn sm" id="wmNextTaken" data-a="wm-taken" data-k="' + p.key + '">Taken?</button></div>';
+}
+function liveRestHTML() {
+  const slots = wmSlots(), p = slots[wm.rest.to], same = wm.rest.to === wm.i, C = 339.3, ask = restAsk(wm.pid, wm.rest.key, wm.date);
+  return wmTopHTML(slots.length + 1, wm.i + 1, (1 + wmLiftFrac() * slots.length) / (slots.length + 1)) + '<div class="wm-body wm-center wm-restv">' + nextUpHTML(p, same) +
+    (wm.restOf && motionOf() !== 'full' ? '<div class="wm-pips" id="wmRestPips" aria-hidden="true">' + wm.restOf.reps.map((r, i) => '<span class="wm-pip' + (r != null ? ' on' : '') + (i === wm.restOf.i ? ' new' : '') + '">' + (r != null ? r : i + 1) + '</span>').join('') + '</div>' : '') +
+    '<div class="wm-restrow"><div class="wm-ring sm" id="wmRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rbg" cx="60" cy="60" r="54"/><circle class="rfg" id="wmRingFg" cx="60" cy="60" r="54" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg><b class="num" id="wmRestTime">' + wmTime(wm.rest.end - Date.now() + 999) + '</b></div>' +
+    '<div class="row wm-restbtns"><button type="button" class="wm-btn sm" id="wmRestLess" data-a="wm-restless">−15</button><button type="button" class="wm-btn sm" id="wmRestAdd" data-a="wm-restadd">+15</button><button type="button" class="wm-btn sm" id="wmRestSkip" data-a="wm-restskip">Skip</button></div></div>' +
+    (ask ? '<div class="banner" id="restAsk"><span>Make ' + restWord(ask) + ' your rest for ' + esc(EX[wm.rest.key].name.toLowerCase()) + '? You set it that way the last three times.</span><div class="row"><button type="button" class="small" data-a="rest-adopt" data-k="' + wm.rest.key + '" data-v="' + ask + '" data-yes="1">Yes</button><button type="button" class="quiet" data-a="rest-adopt" data-k="' + wm.rest.key + '" data-v="' + ask + '" data-yes="0">No</button></div></div>' : '') +
+    '<button type="button" class="primary wm-log" id="wmStartNow" data-a="wm-restskip">Start now</button></div>';
+}
+// the small countdown on an exercise screen: after an exercise's last set, or once a rest has run out
+function restChipHTML() {
+  const r = wm.rest;
+  if (r && r.chip) return '<div class="wm-chip" id="wmRestChip" role="timer"><span>Rest <b class="num" id="wmChipTime">' + wmTime(r.end - Date.now() + 999) + '</b></span><button type="button" class="wm-btn sm" data-a="wm-restless">−15</button><button type="button" class="wm-btn sm" data-a="wm-restadd">+15</button><button type="button" class="wm-btn sm" data-a="wm-restskip" aria-label="Dismiss rest">×</button></div>';
+  if (wm.restDone && Date.now() - wm.restDone < 15 * 60000) return '<div class="wm-chip done" id="wmRestChip"><span>Rest done <b class="num" id="wmChipTime">' + wmTime(Date.now() - wm.restDone) + '</b> ago</span></div>';
+  return '';
+}
+ACT['wm-restless'] = () => { restNudge(-15); wmRestTick(); if (wm.view === 'main') wmDraw(); };
+
+/* --- minimize: a glass pill above the tab bar; the app works underneath --- */
+const wmFull = () => !!(wm && !wm.mini);
+const wmPillEl = $('#wmPill');
+function wmPillDraw() {
+  if (!wmPillEl) return;
+  if (!wm || !wm.mini) { wmPillEl.hidden = true; return; }
+  let t = wm.plan.title || 'Workout', sub = wmTime(wmElapsed());
+  if (wm.plan.kind === 'lift') { const p = wmSlots()[wm.i]; if (p) { const s = wmSets(p); t = EX[p.key].name; sub = s.next < 0 ? 'All sets logged' : 'Set ' + (s.next + 1) + ' of ' + s.n; } else if (wm.i < 0) t = 'Warm-up'; }
+  const r = wm.rest; if (r && !r.over) sub += ' · rest ' + wmTime(r.end - Date.now() + 999); else if (wm.restDone) sub += ' · rest done';
+  wmPillEl.hidden = false; wmPillEl.innerHTML = '<span class="wp-dot" aria-hidden="true"></span><span class="wp-t"><b>' + esc(t) + '</b><span class="num">' + esc(sub) + '</span></span><span class="wp-up" aria-hidden="true">⌃</span>';
+  wmPillEl.setAttribute('aria-label', 'Live workout: ' + t + ', ' + sub + '. Tap to go back to full screen');
+}
+ACT['wm-mini'] = () => { if (!wm) return; wm.mini = true; restStore(); wmEl.hidden = true; document.body.style.overflow = ''; if (wm.stale || true) render(); wmPillDraw(); dockLook(); };
+ACT['wm-max'] = () => { if (!wm) return; if (state.ov) closeOv(); wm.mini = false; wmEl.hidden = false; document.body.style.overflow = 'hidden'; wmPillDraw(); wmDraw(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) restStore(); else if (wm) { wmTick(); if (wm.mini) wmPillDraw(); } });
+
+/* --- the number pad: weight and reps without the iPhone keyboard --- */
+function padHTML() {
+  const p = wm.pad, keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', p.f === 'w' ? '.' : '', '0', '⌫'];
+  return '<div class="wm-pad" id="wmPad" role="dialog" aria-label="' + (p.f === 'w' ? 'Weight' : 'Reps') + '"><div class="wm-padsheet"><span class="grab" aria-hidden="true"></span><div class="eyebrow">' + (p.f === 'w' ? 'Weight, lb' : 'Reps') + '</div><b class="num" id="wmPadVal">' + esc(p.v || '0') + '</b>' +
+    '<div class="wm-keys">' + keys.map(k => (k ? '<button type="button" class="wm-btn" data-a="wm-padkey" data-k="' + k + '"' + (k === '⌫' ? ' aria-label="Delete"' : '') + '>' + k + '</button>' : '<span></span>')).join('') + '</div>' +
+    '<div class="row"><button type="button" class="wm-btn" data-a="wm-padx">Cancel</button><button type="button" class="primary" id="wmPadOk" data-a="wm-padok">Done</button></div></div></div>';
+}
+ACT['wm-pad'] = el => { blurField(); wm.pad = { f: el.dataset.f, v: '' }; wmDraw(); };
+ACT['wm-padkey'] = el => { const p = wm.pad; if (!p) return; const k = el.dataset.k; if (k === '⌫') p.v = p.v.slice(0, -1); else if (k === '.') { if (!p.v.includes('.')) p.v = (p.v || '0') + '.'; } else if (p.v.length < 6) p.v = p.v === '0' ? k : p.v + k; wmPatch('wmPadVal', p.v || '0'); };
+ACT['wm-padx'] = () => { wm.pad = null; wmDraw(); };
+ACT['wm-padok'] = () => { const p = wm.pad; if (!p) return; const v = Number(p.v); if (p.v !== '' && isFinite(v)) { if (p.f === 'w') wm.w = clamp(Math.round(v * 10) / 10, 0, 2000); else wm.r = clamp(Math.round(v), 0, 100); } wm.pad = null; wmDraw(); };
+
+/* --- Taken: swap for now, or come back to it --- */
+function takenHTML(p) {
+  const opts = coachSwaps(wm.pid, wmSlots(), p);
+  return '<div class="wm-taken" id="wmTakenBox"><b>' + esc(EX[p.key].name) + ' is taken</b>' +
+    '<div class="eyebrow">Swap for now</div>' + (opts.length ? opts.map(o => '<button type="button" class="wm-btn" data-a="wm-takeswap" data-base="' + p.base + '" data-to="' + o.key + '"><span>' + esc(EX[o.key].name) + '</span><span class="tiny muted">' + (EX[o.key].bw ? 'bodyweight' : o.w != null ? o.w + ' lb' + (EX[o.key].per ? ' each' : '') + ' last time' : 'Pick a starting weight') + '</span></button>').join('') : '<p class="tiny muted">Nothing else here works the same muscles.</p>') +
+    '<button type="button" class="wm-btn" id="wmComeBack" data-a="wm-comeback" data-k="' + p.key + '">Come back to it</button><button type="button" class="wm-btn sm" data-a="wm-takenx">Cancel</button></div>';
+}
+const takenNote = key => { const d = draft(wm.date); d.taken = (d.taken || []).concat([{ ex: key, at: new Date().toISOString() }]); d.recovered = false; persistDrafts(); };
+ACT['wm-taken'] = el => { const k = el.dataset.k, slots = wmSlots(), i = slots.findIndex(x => x.key === k); if (i < 0) return; if (wm.view === 'rest') { wm.rest.chip = true; wm.view = 'main'; } wm.i = i; wmLoadEx(); wm.takenOpen = true; wmDraw(); };
+ACT['wm-takenx'] = () => { wm.takenOpen = false; wmDraw(); };
+ACT['wm-takeswap'] = el => { const p = wmSlots()[wm.i]; if (!p) return; takenNote(p.key); const d = draft(wm.date); d.swaps[el.dataset.base] = el.dataset.to; d.eqs = Object.assign({}, d.eqs, { [el.dataset.to]: eqOf(el.dataset.to) }); persistDrafts(); wm.takenOpen = false; wmLoadEx(); wmDraw(); };
+ACT['wm-comeback'] = el => { const k = el.dataset.k; takenNote(k); const d = draft(wm.date); d.park = (d.park || []).filter(x => x !== k).concat([k]); persistDrafts(); wm.takenOpen = false; wmLoadEx(); wmDraw(); };
+// a parked machine waiting while the next exercise is about to start
+function parkedWaiting() { const d = state.drafts[wm.date], park = (d && d.park) || []; return wmSlots().find(p => park.includes(p.key) && wmSets(p).next >= 0 && p !== wmSlots()[wm.i]) || null; }
+const parkAskHTML = p => '<div class="banner accent" id="wmParkAsk"><span><b>' + esc(EX[p.key].name) + ' open now?</b></span><div class="row"><button type="button" class="small" data-a="wm-parknow" data-k="' + p.key + '">Do it now</button><button type="button" class="small" data-a="wm-parkstill" data-k="' + p.key + '">Still taken</button></div></div>';
+ACT['wm-parknow'] = el => { const d = draft(wm.date); d.park = (d.park || []).filter(x => x !== el.dataset.k); persistDrafts(); const i = wmSlots().findIndex(x => x.key === el.dataset.k); if (i >= 0) wm.i = i; wm.parkAsk = false; wmLoadEx(); wmDraw(); };
+ACT['wm-parkstill'] = el => { wm.parkAsk = false; const i = wmSlots().findIndex(x => x.key === el.dataset.k); if (i >= 0) { wm.i = i; wmLoadEx(); wm.takenOpen = true; wm.parkSkip = el.dataset.k; } wmDraw(); };
+ACT['wm-parkskip'] = el => { const k = el.dataset.k, d = draft(wm.date); d.park = (d.park || []).filter(x => x !== k); persistDrafts(); wm.takenOpen = false; wm.parkSkip = null; const s = wmSlots(), nx = s.findIndex(x => x.key !== k && wmSets(x).next >= 0); if (nx >= 0) wm.i = nx; wmLoadEx(); wmDraw(); };
+// the live order: the coach's order chosen when the session started (busy machines first, weak spots early), then
+// whatever was parked with "Come back to it" moves after everything else
+function liveOrder(slots) {
+  const d = state.drafts[wm.date], order = (d && d.order) || [], park = (d && d.park) || [];
+  const at = b => { const i = order.indexOf(b); return i < 0 ? 99 : i; };
+  return slots.map((p, i) => ({ p, i })).sort((a, b) => (park.includes(a.p.key) ? 1 : 0) - (park.includes(b.p.key) ? 1 : 0) || at(a.p.base) - at(b.p.base) || a.i - b.i).map(x => x.p);
+}
+
+/* --- Not feeling this: another session for today, or another exercise --- */
+function notFeelingHTML(p) {
+  const any = wmLiftAny(), kind = wmKind(), other = rotation(wm.pid).filter(k => k !== kind), sw = coachSwaps(wm.pid, wmSlots(), p);
+  return '<div class="wm-taken" id="wmNotFeel"><b>Not feeling this?</b><div class="eyebrow">This exercise instead</div>' + (sw.length ? sw.map(o => '<button type="button" class="wm-btn" data-a="wm-nfswap" data-base="' + p.base + '" data-to="' + o.key + '"><span>' + esc(EX[o.key].name) + '</span><span class="tiny muted">' + esc(EX[o.key].equip) + '</span></button>').join('') : '<p class="tiny muted">No other exercise for these muscles here.</p>') +
+    '<div class="eyebrow">A different session today</div>' + (any ? '<p class="tiny muted">Sets are logged already: finish or save those first.</p>' :
+      other.map(k => '<button type="button" class="wm-btn" data-a="wm-nfday" data-k="' + k + '">' + esc(DAYS[k].name) + ' instead</button>').join('') +
+      '<button type="button" class="wm-btn" data-a="wm-nfplan" data-c="short">Express: three lifts</button><button type="button" class="wm-btn" data-a="wm-nfplan" data-c="tired">Cardio: track or pool</button><button type="button" class="wm-btn" data-a="wm-nfplan" data-c="sore">Recovery: stretch and heat</button>') +
+    '<button type="button" class="wm-btn sm" data-a="wm-nfx">Cancel</button></div>';
+}
+ACT['wm-notfeel'] = () => { wm.nfOpen = !wm.nfOpen; wm.takenOpen = false; wmDraw(); };
+ACT['wm-nfx'] = () => { wm.nfOpen = false; wmDraw(); };
+ACT['wm-nfswap'] = el => { const d = draft(wm.date); d.swaps[el.dataset.base] = el.dataset.to; d.eqs = Object.assign({}, d.eqs, { [el.dataset.to]: eqOf(el.dataset.to) }); persistDrafts(); wm.nfOpen = false; wmLoadEx(); wmDraw(); };
+function nfSwitch(plan) { const date = wm.date; wmDropDraft(); wmClose(); state.selDate = date; wmOpen(plan, null); }
+ACT['wm-nfday'] = el => { const k = el.dataset.k; if (!DAYS[k] || wmLiftAny()) return; nfSwitch({ kind: 'lift', title: DAYS[k].name, felt: null, day: k, express: false }); };
+ACT['wm-nfplan'] = el => { if (wmLiftAny()) return; const c = el.dataset.c, pv = ciPreview(wm.pid, wm.date, c); if (!pv) return; nfSwitch(pv.lift ? { kind: 'lift', title: pv.title, felt: c, day: pv.lift.kind, express: pv.lift.express } : pv.plan); };
+
+/* --- after the workout: an optional rating per exercise --- */
+function rateHTML() {
+  const m = wmM(), keys = Object.keys(m.ex).filter(k => m.ex[k].reps.some(r => r !== '' && r != null)), rate = m.rate || {};
+  if (!keys.length) return '';
+  return '<div class="wm-rate" id="wmRate"><div class="eyebrow">How was each one? (optional)</div>' + keys.map(k => { const v = rate[k] || {};
+    return '<div class="wm-raterow" data-k="' + k + '"><b>' + esc(EX[k].name) + '</b><div class="seg" role="group" aria-label="' + esc(EX[k].name) + '">' + [['easy', 'Too easy'], ['right', 'Right'], ['hard', 'Too hard']].map(f => '<button type="button" data-a="wm-rate" data-k="' + k + '" data-f="' + f[0] + '" class="' + (v.f === f[0] ? 'on' : '') + '" aria-pressed="' + (v.f === f[0]) + '">' + f[1] + '</button>').join('') + '</div>' +
+      '<div class="row"><button type="button" class="wm-btn sm' + (v.t === 1 ? ' on' : '') + '" data-a="wm-thumb" data-k="' + k + '" data-t="1" aria-pressed="' + (v.t === 1) + '" aria-label="Thumbs up">👍</button><button type="button" class="wm-btn sm' + (v.t === -1 ? ' on' : '') + '" data-a="wm-thumb" data-k="' + k + '" data-t="-1" aria-pressed="' + (v.t === -1) + '" aria-label="Thumbs down">👎</button></div></div>'; }).join('') + '</div>';
+}
+const rateSet = (k, patch) => { const d = draft(wm.date); d.rate = Object.assign({}, d.rate); const cur = Object.assign({}, d.rate[k]); Object.keys(patch).forEach(x => { if (cur[x] === patch[x]) delete cur[x]; else cur[x] = patch[x]; }); if (Object.keys(cur).length) d.rate[k] = cur; else delete d.rate[k]; if (!Object.keys(d.rate).length) delete d.rate; persistDrafts(); };
+ACT['wm-rate'] = el => { rateSet(el.dataset.k, { f: el.dataset.f }); wmDraw(); };
+ACT['wm-thumb'] = el => { rateSet(el.dataset.k, { t: Number(el.dataset.t) }); wmDraw(); };
+
+/* --- Me > Workout --- */
+function workoutCardHTML(pid) {
+  const w = wkSet(pid), seg = (a, v, opts) => '<div class="seg" role="group">' + opts.map(o => '<button type="button" data-a="wk-set" data-k="' + a + '" data-v="' + o[0] + '" class="' + (String(v) === String(o[0]) ? 'on' : '') + '" aria-pressed="' + (String(v) === String(o[0])) + '">' + o[1] + '</button>').join('') + '</div>';
+  const row = c => { const v = c === 'big' ? (isNum(w.big) ? w.big : restSeconds()) : w[c];
+    return '<div class="wkrow" data-cat="' + c + '"><span><b>' + REST_CAT[c] + '</b><span class="tiny muted">' + (c === 'big' ? 'squat, bench, press, row, deadlift, pulldown' : c === 'small' ? 'machines, cables, arms, shoulders' : 'crunches, leg raises, stretches') + '</span></span><div class="stepper sm"><button type="button" data-a="wk-rest" data-c="' + c + '" data-d="-15" aria-label="15 seconds less">−</button><b class="num" id="wkRest-' + c + '">' + restWord(v) + '</b><button type="button" data-a="wk-rest" data-c="' + c + '" data-d="15" aria-label="15 seconds more">+</button></div></div>'; };
+  const own = Object.keys(w.restEx || {}).filter(k => EX[k]);
+  return '<section class="card stack" id="workoutCard"><h3>Workout</h3><div class="eyebrow">Rest timer</div>' + ['big', 'small', 'core'].map(row).join('') +
+    (own.length ? '<p class="tiny muted" id="wkOwn">Own rest: ' + own.map(k => esc(EX[k].name) + ' ' + restWord(w.restEx[k])).join(' · ') + ' <button type="button" class="quiet" data-a="wk-ownclear">Clear</button></p>' : '') +
+    '<div class="wkrow"><span><b>Start rest automatically after a set</b></span>' + seg('auto', w.auto ? 1 : 0, [[1, 'On'], [0, 'Off']]) + '</div>' +
+    '<div class="wkrow"><span><b>After an exercise\'s last set</b></span>' + seg('after', w.after, [['next', 'Go to next exercise'], ['rest', 'Full rest screen']]) + '</div>' +
+    '<div class="wkrow"><span><b>Haptics</b><span class="tiny muted">One short tap at 10 seconds left and at 0. iPhone browsers have no vibration.</span></span>' + seg('haptics', w.haptics ? 1 : 0, [[1, 'On'], [0, 'Off']]) + '</div></section>';
+}
+async function wkSave(patch) { const pid = me(), next = Object.assign({}, P(pid).workout || {}, patch); if (await saveProfile(pid, { workout: next })) render(); }
+ACT['wk-set'] = el => { const k = el.dataset.k, v = el.dataset.v; wkSave({ [k]: k === 'after' ? v : v === '1' }); };
+ACT['wk-rest'] = el => { const c = el.dataset.c, w = wkSet(), cur = c === 'big' ? (isNum(w.big) ? w.big : restSeconds()) : w[c]; wkSave({ [c]: clamp(cur + Number(el.dataset.d), 30, 180) }); };
+ACT['wk-ownclear'] = () => wkSave({ restEx: {} });
+// after a reload: a live lift that was running today comes back minimized, clock and rest timer where they were
+function liveComeBack() {
+  const t = todayIso(), d = state.drafts[t]; if (!state.pid || wm || state.ov || P(me()).plan !== 'program' || !d || !d.wm || !d.wm.live || !wmDraftOn(t)) return;
+  state.selDate = t; wmOpen({ kind: 'lift', title: d.wm.title || 'Lift', felt: d.checkin || null, day: kindFor(t, d), express: d.checkin === 'short' }, null, true, { mini: true });
+}
 
 /* ---- 72-ui-health.js ---- */
 /* ---------- Apple Health import: the paste box and the shortcut recipe ---------- */
@@ -8016,8 +8577,8 @@ function restItemOf(o) { // what the sheet is showing: { name, serv, vals, src, 
   if (c && o.lid == null) {
     const p = chainPick(c, o.gi, o.ii, o.vi); if (!p) return null;
     const ing = p.v.ing || p.it.ing || null, canMilk = milkCan(c, p.it, p.v), ms = canMilk && !p.fixed ? milkSwap(c, p.it, p.v, o.milk) : null;
-    const cs = custSum(ms ? ms.vals : p.vals, ing, o.mods), words = (ms ? [o.milk] : []).concat(cs.words);
-    return { c, pick: p, ing, canMilk, name: p.name, serv: p.serv, vals: cs.vals, base: p.vals, src: p.fixed ? 'Ours' : 'Official', est: false, approx: cs.est || !!(ms && ms.est), carbsEst: !!(ms && ms.carbsEst), words, milk: ms ? o.milk : '' };
+    const cs = custSum(ms ? ms.vals : p.vals, ing, o.mods, c.id), words = (ms ? [o.milk] : []).concat(cs.words);
+    return { c, pick: p, ing, canMilk, name: p.name, serv: p.serv, vals: cs.vals, base: p.vals, src: p.fixed ? 'Ours' : 'Official', est: false, approx: cs.est || !!(ms && ms.est), carbsEst: !!(ms && ms.carbsEst), words, milk: ms ? o.milk : '', part: cs.part };
   }
   const d = localRest(o.rid), x = d && localItems(d).find(y => y.id === o.lid); return x ? { d, x, name: x.n, serv: x.serv || '1 serving', vals: x, src: x.checked ? 'Checked' : 'Estimate', est: !x.checked } : null;
 }
@@ -8067,7 +8628,8 @@ OV.restitem = {
       '<div class="chips portx" role="group" aria-label="How many">' + [0.5, 1, 1.5, 2].map(m => '<button type="button" data-a="rest-qty" data-v="' + m + '" class="' + (restQty(o) === m ? 'on' : '') + '">' + (m === 0.5 ? '½' : m) + '×</button>').join('') + '</div>' + mealSeg(o) +
       (r.canMilk && !r.pick.fixed ? '<label class="f">Milk<select id="restMilk" data-ovf="milk"><option value="">' + esc(r.pick.v.m) + ' (standard)</option>' + MILKS.map(m => '<option value="' + esc(m) + '"' + (o.milk === m ? ' selected' : '') + '>' + esc(m) + (milkRow(r.c, r.pick.it.n, r.pick.v.s, m) ? '' : ' · est.') + '</option>').join('') + '</select></label>' : '') +
       ingRowsHTML(o, r) +
-      (custNote(r) ? '<p class="tiny" id="custLine"><b>' + esc(custNote(r)) + '</b>' + (r.approx ? ' <span class="chip est">est.</span>' : '') + '</p>' : '') +
+      (custNote(r) ? '<p class="tiny" id="custLine"><b>' + esc(custNote(r)) + '</b>' + (r.approx ? ' <span class="chip est">est.</span>' : '') + (r.part && r.part.length ? ' <span class="chip part">partial</span>' : '') + '</p>' : '') +
+      (r.part && r.part.length ? '<p class="tiny muted" id="partNote">Partial: ' + esc(r.c.name) + ' gives no ' + esc(partWords(r.part)) + ', so ' + (r.part.length > 1 ? 'those totals leave them' : 'that total leaves it') + ' out instead of counting zero.</p>' : '') +
       (r.milk ? '<p class="tiny muted" id="milkNote">' + (r.approx ? 'An estimate: this drink\'s own numbers plus the difference ' + esc(r.milk) + ' makes in a Starbucks Caffè Latte of the same size, scaled down when this drink has less milk (judged by its protein next to the latte\'s).' : 'Calories, protein and fat are Starbucks\' own for ' + esc(r.milk) + '. It gives no carbs for other milks, so carbs are worked out from the calories.') + '</p>' : '') +
       '<div id="factsBox">' + factsHTML(restN(r.vals, restQty(o)), fmtQty(restQty(o)) + ' × ' + r.serv) + '</div>' +
       (r.c ? '<p class="tiny muted" id="restFit">' + esc(restFit(o, r)) + '</p>' : '') +
@@ -8091,7 +8653,7 @@ function restEntry(o, r, q) { // the entry as it is logged: the numbers of this 
   if (r.c) {
     const mods = {}; (r.ing || []).forEach(g => { const lv = o.mods && o.mods[g.n]; if (lv && lv !== (g.on ? 'reg' : 'none') && ingLevels(g).includes(lv)) mods[g.n] = lv; });
     item.rc = { g: r.pick.g.name, n: r.pick.it.n, v: r.pick.it.v ? varLabel(r.pick.v) : '', mods }; if (r.milk) item.rc.milk = r.milk;
-    if (custNote(r)) item.sub = custNote(r).slice(0, 160); if (r.approx) item.est = true;
+    if (custNote(r)) item.sub = custNote(r).slice(0, 160); if (r.approx) item.est = true; if (r.part && r.part.length) item.partial = partWords(r.part).slice(0, 160);
   }
   return item;
 }
@@ -8389,19 +8951,27 @@ function ingAt(g, lv) { // its numbers at a level: published where the chain giv
 const LV_WORD = { none: 'None', light: 'Light', reg: 'Regular', extra: 'Extra' };
 const lowFirst = s => { const t = String(s); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
 // A menu item with its changes applied. mods = { ingredient name: level }. Returns { vals, est, words }.
-function custSum(base, ing, mods) {
-  const t = { k: base.k, p: base.p, c: base.c, f: base.f, na: isNum(base.na) ? base.na : null }, words = []; let est = false;
+// Version 24: Burger King's own menu data leaves some nutrient fields out of some ingredients (read again from the raw
+// file its site loads, Nov 2026). restaurants.json carries those as 0 (protein, carbs, fat) or without sodium. A change
+// that touches one is not counted as zero: the total is marked partial, and says which nutrient is missing.
+const NUT_MISS = { burgerking: {"American Cheese":["carbs"],"BBQ Sauce":["fat","protein"],"Bacon":["carbs"],"Burger Patty":["carbs"],"Creamy Spicy Sauce":["protein"],"Fiery Glaze Sauce":["protein"],"Hashbrown":["protein","sodium"],"Honey Mustard":["protein"],"Honey Mustard Sauce":["protein"],"Ketchup":["fat","protein"],"Lettuce":["carbs","fat","protein","sodium"],"Mayo":["protein"],"Onion":["fat","protein","sodium"],"Onion Rings":["protein"],"Picante Sauce":["fat","protein"],"Pickle":["fat"],"Royal Sauce":["protein"],"Sausage Patty":["carbs"],"Savory Royal Sauce":["protein"],"Spicy Glaze Sauce":["protein"],"Syrup":["fat","protein"],"Tartar Sauce":["protein"],"Tomato":["carbs","fat","protein","sodium"],"Whopper Jr Patty":["carbs"],"Whopper Patty":["carbs"]} };
+const NUT_WORD = { protein: 'p', carbs: 'c', fat: 'f', sodium: 'na' };
+function nutMissing(cid, g) { const m = (NUT_MISS[cid] || {})[g.n]; if (!m) return []; return m.filter(w => (w === 'sodium' ? !isNum(g.na) : g[NUT_WORD[w]] === 0)); }
+function custSum(base, ing, mods, cid) {
+  const t = { k: base.k, p: base.p, c: base.c, f: base.f, na: isNum(base.na) ? base.na : null }, words = [], part = []; let est = false;
   (ing || []).forEach(g => {
     const def = g.on ? 'reg' : 'none', lv = mods && mods[g.n]; if (!lv || lv === def || !ingLevels(g).includes(lv)) return;
     const a = ingAt(g, def), b = ingAt(g, lv);
     ['k', 'p', 'c', 'f'].forEach(k => { t[k] += b.v[k] - a.v[k]; }); if (t.na != null) t.na += (b.v.na || 0) - (a.v.na || 0);
     est = est || a.est || b.est;
+    const miss = cid ? nutMissing(cid, g) : []; if (miss.length) part.push({ n: g.n, miss });
     words.push(lv === 'none' ? 'No ' + lowFirst(g.n) : lv === 'reg' ? 'add ' + lowFirst(g.n) : (lv === 'light' ? 'light ' : 'extra ') + lowFirst(g.n));
   });
   ['k', 'p', 'c', 'f'].forEach(k => { t[k] = Math.max(0, Math.round(t[k] * 100) / 100); });
   if (t.na == null) delete t.na; else t.na = Math.max(0, Math.round(t.na));
-  return { vals: t, est, words };
+  return { vals: t, est, words, part };
 }
+const partWords = part => { const by = {}; part.forEach(x => x.miss.forEach(w => { (by[w] = by[w] || []).push(x.n); })); return Object.keys(by).map(w => w + ' for ' + by[w].join(' and ')).join('; '); };
 /* --- Starbucks milks: its own numbers for three hot drinks; every other swap is an estimate from its own latte numbers --- */
 const MILKS = ['Nonfat Milk', 'Whole Milk', 'Oatmilk', 'Almondmilk', 'Soymilk', 'Coconutmilk'];
 const milkRow = (c, drink, size, milk) => { const r = c.milk && c.milk.rows.find(x => x[0] === drink && x[1] === size && x[2] === milk); return r ? { k: r[3], p: r[4], f: r[5] } : null; };
@@ -8610,7 +9180,7 @@ function renderMe() {
     (atHealthplex(pid) ? '' : '<div class="row"><button type="button" class="small" id="gymHp" data-a="gym-hp">' + HEALTHPLEX + '</button><span class="tiny muted">one tap, if that is your gym</span></div>') +
     '<p class="tiny muted">Shown next to the date at the top and in the morning plan. Leave it empty to show no gym.</p></section>';
 
-  h += sleepGoalHTML(pid) + tabPosHTML();
+  h += workoutCardHTML(pid) + sleepGoalHTML(pid) + tabPosHTML();
   h += '<section class="card stack" id="bodyCard"><div class="row between"><h3>Daily targets</h3>' + (g.ready ? '<span class="chip good">' + (g.kcalSrc === 'doctor' ? 'doctor' : 'estimate') + '</span>' : '<span class="chip warn">placeholder</span>') + '</div>' +
     '<div class="kv"><span>Calories</span><b id="tKcal">' + commas(g.kcal) + '</b><span class="muted">Counts between</span><b class="muted">' + commas(g.lo) + '–' + commas(g.hi) + '</b><span>Water</span><b id="tWater">' + g.waterOz + ' oz</b><span>Protein</span><b id="tProtein">' + g.protein + ' g</b><span class="muted">Carbs · fat guide</span><b class="muted">' + g.carbs + ' · ' + g.fat + ' g</b></div>' +
     (lockedDiffer ? '<div class="banner" id="lockedTargets"><span><b>This week, locked:</b> ' + commas(wk.kcal) + ' calories (counts ' + commas(wk.lo) + '–' + commas(wk.hi) + ') · ' + wk.waterOz + ' oz water · ' + wk.protein + ' g protein.</span><span><span class="chip accent">' + mon + '</span> the numbers above. The week already running is scored on the locked ones.</span></div>' : '<p class="tiny muted" id="lockedTargets">These are also this week\'s locked targets. A change here starts the next Monday.</p>') +
@@ -8890,7 +9460,7 @@ const detKey = d => d.dataset.dk || (d.dataset.hdate ? 'h:' + d.dataset.hdate : 
 let drawnTab = null;
 function newDay() { if (state.ready) openWeek(false); } // a new day can start a new week, bring last week's result, and close an older week
 function render(focusSel) {
-  if (wm) { wm.stale = true; return; } // workout mode covers the page: nothing behind it is redrawn until it closes
+  if (wmFull()) { wm.stale = true; return; } // workout mode covers the page (minimized, the app works as usual): nothing behind it is redrawn until it closes
   if (typing) { pendingRender = true; return; }
   pendingRender = false;
   document.documentElement.classList.toggle('nopid', !state.pid); // nothing is drawn for a profile nobody has chosen yet
@@ -8954,7 +9524,8 @@ function onLogChange(e) {
   // The bar takes room at the foot of the sheet, which moves what is under a finger. A field is usually left by a tap on
   // something else, so the bar waits until that tap has landed.
   const key = el.dataset.ex, date = state.selDate;
-  setTimeout(() => { if (liftOpen() && state.selDate === date && date === todayIso()) restStart(restFor(key), EX[key].name); }, 260);
+  if (!wkSet().auto) { setTimeout(() => { if (document.activeElement === el) el.blur(); }, 260); return; }
+  setTimeout(() => { if (liftOpen() && state.selDate === date && date === todayIso()) { restStart(restLen(key), EX[key].name); if (document.activeElement === el) el.blur(); /* the set is saved: let go of its field (iOS offers Undo Typing while one holds typed text) */ } }, 260);
 }
 [main, ovRoot].forEach(r => { r.addEventListener('input', onLogInput); r.addEventListener('change', onLogChange); });
 // One-tap fills for an exercise. Both write only into fields that are still empty, in the draft and on screen, without a re-render.
@@ -8987,7 +9558,7 @@ document.addEventListener('change', onFormInput);
 // one click handler for every data-a action, in the page and in overlays
 // Actions that save one thing per tap. A second tap while the first is still saving is dropped, so a slow
 // connection cannot log the same food or activity twice. Water is left out on purpose: tapping it twice means two glasses.
-const ONE_AT_A_TIME = ['usual-log', 'usual-one', 'order-del', 'food-item', 'food-again-open', 'plan-rest', 'rest-add', 'rb-add', 'rest-fav', 'usual-save', 'rest-edit-save', 'rest-fix-clear', 'rest-litem-del', 'rest-new-save', 'restadd-save', 'sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
+const ONE_AT_A_TIME = ['rest-adopt', 'wk-set', 'wk-rest', 'wk-ownclear', 'ck-eq', 'ck-busy', 'usual-log', 'usual-one', 'order-del', 'food-item', 'food-again-open', 'plan-rest', 'rest-add', 'rb-add', 'rest-fav', 'usual-save', 'rest-edit-save', 'rest-fix-clear', 'rest-litem-del', 'rest-new-save', 'restadd-save', 'sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
 const busy = {};
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
@@ -9139,7 +9710,7 @@ function route() {
   if (changed && !jump) window.scrollTo(0, tabScroll[tab] || 0);
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }
-window.MorningLaps = { custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,

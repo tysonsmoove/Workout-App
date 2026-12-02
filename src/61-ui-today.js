@@ -11,13 +11,17 @@ const markRow = (date, id) => { state.rowHot = { date, id, until: Date.now() + 1
 const todayRow = (date, id, attrs, icon, name, sum) => '<button type="button" class="trow' + (rowHot(date, id) ? ' new' : '') + '" data-row="' + esc(id) + '" ' + attrs + '><span class="tr-i" aria-hidden="true">' + icon + '</span><span class="tr-t"><b>' + name + '</b><span class="tiny muted">' + sum + '</span></span><span class="tr-c" aria-hidden="true">›</span></button>';
 function liftRowSum(n) {
   const sets = sum(n.keys, k => n.ex[k].reps.filter(r => r != null).length);
-  return n.keys.length + ' lift' + (n.keys.length === 1 ? '' : 's') + ' · ' + sets + ' set' + (sets === 1 ? '' : 's') + ' · ' + (n.qualifies ? 'lift day' : 'not a lift day yet');
+  return n.keys.length + ' lift' + (n.keys.length === 1 ? '' : 's') + ' · ' + sets + ' set' + (sets === 1 ? '' : 's') + ' · ' + (n.liftLive ? n.liftMin + ' min · ' : '') + (n.qualifies ? 'lift day' : 'not a lift day yet');
 }
 function todayRows(pid, date) {
   const rec = state.sessions[date], n = rec ? normalize(rec) : null, program = P(pid).plan === 'program', d = program ? state.drafts[date] : null, typed = draftTyped(d), rows = [];
   if (n && (n.program || n.kind === 'rest' || n.ambiguous)) {
     const open = program ? 'data-a="lift-open"' : n.kind === 'rest' ? 'data-a="rest-open"' : 'data-a="go-history"', more = typed ? ' · unsaved changes' : '';
-    if (n.kind === 'strength') rows.push(todayRow(date, 'prog', open, '🏋️', esc(n.day ? DAYS[n.day].name : 'Lift'), liftRowSum(n) + more));
+    if (n.kind === 'strength') {
+      // a run logged on its own keeps its own row next to the lift (it is stored in the same day, as treadmill minutes)
+      if (n.tmApart) rows.push(todayRow(date, 'tm', open, '🏃', esc(n.tm.title || 'Treadmill'), n.tm.minutes + ' min'));
+      rows.push(todayRow(date, 'prog', open, '🏋️', esc(n.day ? DAYS[n.day].name : 'Lift'), liftRowSum(n) + more));
+    }
     else if (n.kind === 'cardio') rows.push(todayRow(date, 'prog', open, '🏃', 'Treadmill', n.tm.minutes + ' min' + (n.tm.title ? ' · ' + esc(n.tm.title) : '') + more));
     else if (n.kind === 'rest') rows.push(todayRow(date, 'prog', open, '🛌', 'Rest day', (n.notes ? esc(n.notes) : 'Doesn\'t count as activity') + more));
     else rows.push(todayRow(date, 'prog', open, '🏋️', esc(DAYS[rec.day] ? DAYS[rec.day].name : 'Lift'), 'No sets saved · tap to check' + more));

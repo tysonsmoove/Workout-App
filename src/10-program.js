@@ -111,7 +111,7 @@ function normalize(rec) {
     const e = rec.ex[k] || {};
     // Legacy records stored blank sets as 0, so a legacy 0 reads as "not logged". v2 keeps 0 as a failed set.
     const reps = (e.reps || []).map(r => legacy ? (isNum(r) && r > 0 ? r : null) : (isNum(r) ? r : null));
-    if (reps.some(r => r != null)) ex[k] = { w: isNum(e.w) ? e.w : null, reps };
+    if (reps.some(r => r != null)) { ex[k] = { w: isNum(e.w) ? e.w : null, reps }; if (Array.isArray(e.ws) && e.ws.some(isNum)) ex[k].ws = e.ws.map(x => (isNum(x) ? x : null)); }
   });
   const keys = Object.keys(ex);
   const mainLogged = keys.filter(k => !EX[k].bw).length;
@@ -130,8 +130,13 @@ function normalize(rec) {
   const sets = sum(keys, k => ex[k].reps.filter(r => r != null).length);
   // Lifting time is estimated at 3 minutes a logged set. A deload session has 2 sets where a normal one has 3, so its
   // sets count 4.5 minutes each: a recovery week with the same lift days carries the same minutes, and the same points.
-  const progMin = program ? (tm ? tm.minutes : 0) + Math.round(sets * (rec.deload ? 4.5 : 3)) : 0;
-  return Object.assign(base, { kind, day: DAYS[rec.day] ? rec.day : null, qualifies, complete, ex, keys, mainLogged, legacy, ambiguous, tm, acts, program, progMin, actMin, minutes: progMin + actMin, allMin: progMin + actAll,
+  // Version 24: a workout saved from live mode carries the minutes of its own clock (liveMin, Start to Finish without
+  // pauses, as corrected on the Finish line). liveTm says the treadmill minutes were the warm-up inside that clock;
+  // otherwise they are a separate run (logged with Log it) and add to it. Records without liveMin read as before.
+  const live = kind === 'strength' && isNum(rec.liveMin) && rec.liveMin >= 0 ? Math.round(rec.liveMin) : null;
+  const liftMin = kind === 'strength' ? (live != null ? (rec.liveTm && tm ? Math.max(0, live - tm.minutes) : live) : Math.round(sets * (rec.deload ? 4.5 : 3))) : 0;
+  const progMin = program ? (tm ? tm.minutes : 0) + liftMin : 0;
+  return Object.assign(base, { kind, day: DAYS[rec.day] ? rec.day : null, qualifies, complete, ex, keys, mainLogged, legacy, ambiguous, tm, acts, program, progMin, actMin, liftMin, liftLive: live != null, tmApart: !!(tm && tm.minutes > 0 && kind === 'strength' && !(live != null && rec.liveTm) && (tm.solo || (DAYS[rec.day] && DAYS[rec.day].full && tm.minutes > 10))), /* a run logged on its own (marked from version 24; before that, more than a full-body warm-up) */ minutes: progMin + actMin, allMin: progMin + actAll,
     phase: program || kind === 'rest' ? rec.phase || null : null, planned, plannedBase: rec.plannedBase || null, swaps: rec.swaps || {}, qualifyOverride: rec.qualifyOverride == null ? null : rec.qualifyOverride });
 }
 // the part of a day the lifting log owns: a lift, a treadmill entry, a rest day (or an old entry that needs checking)
@@ -259,7 +264,8 @@ function suggestRule(key, date) {
     const fourth = logged.length >= ex.sets && logged.every(r => r >= ex.hi + 3);
     return { w: last.w, sets: fourth ? ex.sets + 1 : ex.sets, last, text: last.w + unit + (fourth ? ' · add a 4th set' : ' · ' + (top + 1) + ' reps'), why: 'Holding weight. ' + (fourth ? 'Every set is past ' + (ex.hi + 3) + '; add a set.' : 'Beat last time by one rep per set, 3-second lowering.') };
   }
-  if (allHi) return { w: stepUp(ex, last.w), sets: ex.sets, last, text: stepUp(ex, last.w) + unit, why: 'All ' + logged.length + ' sets hit ' + ex.hi + '. Up ' + Math.abs(ex.inc) + ' lb.' + (ex.inc < 0 ? ' (Less assist.)' : '') };
+  // Version 24: up by the smallest step the equipment allows (5 lb dumbbells, 5 lb on a barbell, one plate on a stack)
+  if (allHi) { const up = Object.assign({}, ex, { inc: coachInc(key, ex.inc) }); return { w: stepUp(up, last.w), sets: ex.sets, last, text: stepUp(up, last.w) + unit, why: 'All ' + logged.length + ' sets hit ' + ex.hi + '. Up ' + Math.abs(up.inc) + ' lb.' + (ex.inc < 0 ? ' (Less assist.)' : '') }; }
   if (anyLow) return { w: stepDown(ex, last.w), sets: ex.sets, last, text: stepDown(ex, last.w) + unit, why: 'A set fell under ' + ex.lo + '. Down one step' + (ex.inc < 0 ? ' (more assist)' : '') + '.' };
   if (logged.length < ex.sets) return { w: last.w, sets: ex.sets, last, text: last.w + unit, why: 'Only ' + logged.length + ' of ' + ex.sets + ' sets logged last time, so no increase. Log all ' + ex.sets + ' at ' + ex.hi + ' to move up.' };
   return { w: last.w, sets: ex.sets, last, text: last.w + unit, why: 'In range but not every set at ' + ex.hi + '. Same weight, chase ' + ex.hi + '.' };
@@ -268,15 +274,36 @@ function suggestRule(key, date) {
 // The daily check-in: how the day's "How are you feeling?" was answered. Saved as `checkin` on the day's record.
 const CHECKIN_WORDS = { strong: 'feeling strong', short: 'short on time', tired: 'tired, just want to move', sore: 'sore or run down', rest: 'not going today', good: 'feeling good', low: 'low energy', extra: 'class or game' };
 
+// Optional fields a lift day may carry from version 24 on: per-exercise rest lengths used, machines found taken, and the
+// after-workout ratings. Old records have none of them and read exactly as before.
+const V24_KEEP = ['rest', 'taken', 'rate'];
+// Total volume = weight × reps, added up. A dumbbell exercise logged "each hand" counts both dumbbells (weight × 2);
+// bodyweight moves add nothing. Per-set weights, when a set was lifted at its own weight, are used set by set.
+function volumeOf(ex) {
+  const lines = []; let total = 0;
+  Object.keys(ex || {}).forEach(k => {
+    const e = ex[k], def = EX[k]; if (!def || def.bw || !e) return;
+    const reps = (e.reps || []).map(r => (isNum(r) ? r : null)), two = def.per ? 2 : 1; let v = 0;
+    reps.forEach((r, i) => { if (r == null) return; const w = e.ws && isNum(e.ws[i]) ? e.ws[i] : e.w; if (isNum(w)) v += r * w * two; });
+    if (!v) return; total += v;
+    const done = reps.filter(r => r != null), same = !e.ws || e.ws.every((x, i) => reps[i] == null || x == null || x === e.w);
+    const text = same ? done.length + ' × ' + (done.every(r => r === done[0]) ? done[0] : '(' + done.join(' + ') + ')') + ' × ' + e.w + (two === 2 ? ' × 2 dumbbells' : '') + ' = ' + commas(Math.round(v))
+      : reps.map((r, i) => (r == null ? null : r + ' × ' + (isNum(e.ws[i]) ? e.ws[i] : e.w))).filter(Boolean).join(' + ') + (two === 2 ? ', × 2 dumbbells' : '') + ' = ' + commas(Math.round(v));
+    lines.push({ key: k, name: def.name, v: Math.round(v), text });
+  });
+  return { total: Math.round(total), lines };
+}
+
 /* ---------- Drafts (this device, localStorage) ---------- */
-const emptyDraft = () => ({ kindSel: null, tm: { minutes: '', title: '' }, notes: '', ex: {}, swaps: {}, extra: {}, countAs: null, closed: {}, created: Date.now(), updatedAt: Date.now(), recovered: false, fromRecord: false });
+const emptyDraft = () => ({ kindSel: null, tm: { minutes: '', title: '' }, notes: '', ex: {}, swaps: {}, extra: {}, countAs: null, closed: {}, created: Date.now(), updatedAt: Date.now(), recovered: false, fromRecord: false, seed: { tm: '', title: '', at: '' } });
 function seedFromRecord(rec) {
   const d = emptyDraft(); const n = normalize(rec);
   d.fromRecord = true;
   d.kindSel = n.kind === 'strength' ? (n.day || null) : (n.kind === 'cardio' || n.kind === 'rest') ? n.kind : null;
-  d.tm = { minutes: n.tm ? String(n.tm.minutes) : '', title: n.tm && n.tm.title ? n.tm.title : '' };
+  d.tm = { minutes: n.tm ? String(n.tm.minutes) : '', title: n.tm && n.tm.title ? n.tm.title : '' }; if (n.tm && n.tm.solo) d.tm.solo = true;
   d.notes = n.notes; d.swaps = Object.assign({}, n.swaps); d.countAs = n.qualifyOverride; if (rec.checkin) d.checkin = rec.checkin;
-  Object.keys(n.ex).forEach(k => { d.ex[k] = { w: n.ex[k].w == null ? '' : String(n.ex[k].w), reps: n.ex[k].reps.map(r => r == null ? '' : String(r)) }; });
+  Object.keys(n.ex).forEach(k => { d.ex[k] = { w: n.ex[k].w == null ? '' : String(n.ex[k].w), reps: n.ex[k].reps.map(r => r == null ? '' : String(r)) }; if (n.ex[k].ws) d.ex[k].ws = n.ex[k].ws.map(x => (x == null ? '' : String(x))); });
+  d.seed = { tm: d.tm.minutes, title: d.tm.title, at: rec.updatedAt || rec.savedAt || '' }; // what the day looked like when this draft was taken from it
   return d;
 }
 function model(date) { // what the form shows
@@ -311,8 +338,11 @@ function plannedFor(date, kind, m, all) { // all: every slot of the day, also on
   // a saved lift day keeps the exercises it was saved with: today's default swaps apply to new workouts only
   const own = n && n.kind === 'strength' && n.day === kind;
   const dflt = own ? (n.swaps || {}) : (state.settings.swaps || {});
+  const coachTaken = {}; bases.forEach(b => { coachTaken[b] = 1; });
   const slots = settleSwaps(bases.map(b => {
-    let key = m.swaps[b] != null ? m.swaps[b] : (dflt[b] || b);
+    // Version 24: a new workout gets the person's preferred equipment for the movement (the coach), where nothing was chosen
+    let key = m.swaps[b] != null ? m.swaps[b] : (dflt[b] || (own ? null : coachPick(me(), b, coachTaken)) || b);
+    if (key !== b) coachTaken[key] = 1;
     if (!EX[key]) key = b;
     return { base: b, key };
   }));
@@ -343,9 +373,15 @@ function parseDraft(date, m) {
     doc.kind = 'rest'; doc.notes = m.notes.trim(); return { doc, errors, kind: 'rest' };
   }
   if (kept.length) doc.acts = kept;
-  const min = m.tm.minutes === '' ? null : Number(m.tm.minutes);
+  // Version 24: the day may have changed since this draft was taken from it (a run logged with Log it on this phone or
+  // another, while a live workout was open). What this draft did not touch is taken from the day as it is now, so a
+  // save never puts back an old copy of something saved in between. Activities are always the day's own (above).
+  const seed = m.seed || null, moved = !!(existing && seed && (existing.updatedAt || existing.savedAt || '') !== seed.at);
+  let tmIn = m.tm;
+  if (moved && existing.treadmill && isNum(existing.treadmill.minutes) && m.tm.minutes === seed.tm && m.tm.title === seed.title) tmIn = { minutes: String(existing.treadmill.minutes), title: existing.treadmill.title || '', solo: !!existing.treadmill.solo };
+  const min = tmIn.minutes === '' ? null : Number(tmIn.minutes);
   if (min != null && (!isFinite(min) || min < 0 || min !== Math.floor(min))) errors.push('Treadmill minutes must be a whole number, 0 or more.');
-  if (min != null || m.tm.title.trim()) doc.treadmill = { minutes: min == null ? 0 : min, title: m.tm.title.trim() };
+  if (min != null || tmIn.title.trim()) { doc.treadmill = { minutes: min == null ? 0 : min, title: tmIn.title.trim() }; if (tmIn.solo && min > 0) doc.treadmill.solo = true; } // solo: logged on its own (Log it), not a lift's warm-up
   doc.notes = m.notes.trim();
   const ex = {}; let plannedPairs = [];
   if (DAYS[kind]) {
@@ -361,7 +397,12 @@ function parseDraft(date, m) {
       const w = Number(e.w);
       if (!isFinite(w) || w < 0) { errors.push(def.name + ': weight must be 0 or more.'); return; }
       ex[p.key] = { w, reps };
+      // per-set weights (live mode keeps the weight of each set): kept only when the sets differ
+      const ws = Array.isArray(e.ws) ? reps.map((r, i) => (r == null || e.ws[i] === '' || e.ws[i] == null || !isFinite(Number(e.ws[i])) ? null : Number(e.ws[i]))) : null;
+      if (ws && ws.some(x => x != null && x !== w)) { ex[p.key].ws = ws; ex[p.key].w = Math.max.apply(null, ws.filter(x => x != null).concat([w])); }
+      if (m.eqs && m.eqs[p.key]) ex[p.key].eq = m.eqs[p.key];
     });
+    if (moved && existing.ex) plannedPairs.forEach(p => { if (!ex[p.key] && !m.ex[p.key] && existing.ex[p.key]) ex[p.key] = JSON.parse(JSON.stringify(existing.ex[p.key])); }); // sets saved elsewhere since
   }
   const keys = Object.keys(ex);
   if (keys.length) {
@@ -371,6 +412,9 @@ function parseDraft(date, m) {
     doc.planned = plannedPairs.map(p => p.key); doc.plannedBase = plannedPairs.map(p => p.base);
     doc.swaps = {}; plannedPairs.forEach(p => { if (p.key !== p.base) doc.swaps[p.base] = p.key; });
     doc.qualifyOverride = m.countAs; doc.qualifies = m.countAs == null ? auto : !!m.countAs;
+    if (m.live && isNum(m.live.min)) { doc.liveMin = Math.max(0, Math.round(m.live.min)); if (m.live.tm) doc.liveTm = true; }
+    else if (existing && existing.day === kind && isNum(existing.liveMin)) { doc.liveMin = existing.liveMin; if (existing.liveTm) doc.liveTm = true; }
+    V24_KEEP.forEach(f => { if (m[f] != null) doc[f] = JSON.parse(JSON.stringify(m[f])); else if (existing && existing[f] != null && existing.day === kind) doc[f] = existing[f]; });
     if (deloadOn(date)) doc.deload = true; // a recovery session: it counts as a lift day, and the weight rule reads past it
     doc.complete = plannedPairs.filter(p => !(slotOf(kind, p.base) || {}).optional).every(p => ex[p.key]); // "if there's time" lifts are not needed for a finished session
     return { doc, errors, kind: 'strength', mainLogged, auto };

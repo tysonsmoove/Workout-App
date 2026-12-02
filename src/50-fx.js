@@ -160,6 +160,7 @@ function onReady() {
   applySkin();
   if (!state.pid) askWho();
   render();
+  liveComeBack();
   openWeek(true);
 }
 // Start-of-visit and start-of-day housekeeping, in order: lock this week's targets, then announce, then close any

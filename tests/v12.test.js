@@ -399,13 +399,13 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     check('FB typing a digit alone does not start it', await page.$eval('#rest', r => r.hidden));
     await page.keyboard.type('2'); await page.focus('#r-pushdown-1');
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
-    check('FB leaving the field with a set logged starts 90 seconds for a main lift', await page.$eval('#rest', r => !r.hidden) && await txt(page, '#restTime') === '1:30' && (await txt(page, '#restLabel')).includes('Cable triceps pushdown'), await txt(page, '#restTime'));
+    check('FB leaving the field with a set logged starts the rest: 60 seconds for a smaller lift (version 24 rest lengths)', await page.$eval('#rest', r => !r.hidden) && await txt(page, '#restTime') === '1:00' && (await txt(page, '#restLabel')).includes('Cable triceps pushdown'), await txt(page, '#restTime'));
     await page.clock.fastForward(10000);
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
-    check('FB it counts down', await txt(page, '#restTime') === '1:20');
+    check('FB it counts down', await txt(page, '#restTime') === '0:50');
     await page.click('[data-a="timer-add"]');
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
-    check('FB +15 s adds fifteen seconds', await txt(page, '#restTime') === '1:35');
+    check('FB +15 s adds fifteen seconds', await txt(page, '#restTime') === '1:05');
     await page.keyboard.type('11');
     check('FB it runs without a re-render, so typing keeps its place', await page.evaluate(() => document.getElementById('tmMin').__mark === 1 && document.querySelector('.ex[data-ex="pushdown"]').__mark === 1 && document.activeElement.id === 'r-pushdown-1') && await val(page, '#r-pushdown-1') === '11');
     await page.clock.fastForward(96000);
@@ -417,7 +417,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     await page.click('h1'); await page.click('#kindSeg [data-kind="pull"]'); await page.waitForSelector('#r-crunch-0');
     await fill(page, '#r-crunch-0', 15); await page.focus('#r-crunch-1');
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
-    check('FB core and bodyweight moves get 60 seconds', await txt(page, '#restTime') === '1:00');
+    check('FB core and bodyweight moves get 30 seconds (version 24)', await txt(page, '#restTime') === '0:30');
     await page.click('[data-a="timer-x"]'); await page.click('h1');
     await go(page, 'program'); await page.click('[data-a="rest-len"][data-v="120"]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.settings')).rest === 120);
     check('FB the Program tab offers 60, 90 or 120', (await page.$$eval('[data-a="rest-len"]', els => els.map(e => e.dataset.v))).join() === '60,90,120' && await page.$eval('[data-a="rest-len"][data-v="120"]', b => b.classList.contains('on')));
@@ -426,7 +426,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     check('FB a main lift now rests 120 seconds', await txt(page, '#restTime') === '2:00');
     await fill(page, '#r-legraise-0', 10); await page.focus('#r-legraise-1');
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
-    check('FB core stays at 60', await txt(page, '#restTime') === '1:00');
+    check('FB core stays at 30', await txt(page, '#restTime') === '0:30');
     const box = await page.evaluate(() => { const r = document.getElementById('rest').getBoundingClientRect(), s = document.getElementById('savebar').getBoundingClientRect(); return { above: r.bottom <= s.top + 1, inView: r.top >= 0 && r.right <= innerWidth && r.left >= 0 }; });
     check('FB it sits just above the save bar', box.above && box.inView, JSON.stringify(box));
     await page.click('[data-a="timer-x"]'); await page.click('h1'); await pickDate(page, '2026-11-20'); await page.waitForSelector('#r-shoulderpress-0');

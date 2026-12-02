@@ -34,7 +34,7 @@ const detKey = d => d.dataset.dk || (d.dataset.hdate ? 'h:' + d.dataset.hdate : 
 let drawnTab = null;
 function newDay() { if (state.ready) openWeek(false); } // a new day can start a new week, bring last week's result, and close an older week
 function render(focusSel) {
-  if (wm) { wm.stale = true; return; } // workout mode covers the page: nothing behind it is redrawn until it closes
+  if (wmFull()) { wm.stale = true; return; } // workout mode covers the page (minimized, the app works as usual): nothing behind it is redrawn until it closes
   if (typing) { pendingRender = true; return; }
   pendingRender = false;
   document.documentElement.classList.toggle('nopid', !state.pid); // nothing is drawn for a profile nobody has chosen yet
@@ -98,7 +98,8 @@ function onLogChange(e) {
   // The bar takes room at the foot of the sheet, which moves what is under a finger. A field is usually left by a tap on
   // something else, so the bar waits until that tap has landed.
   const key = el.dataset.ex, date = state.selDate;
-  setTimeout(() => { if (liftOpen() && state.selDate === date && date === todayIso()) restStart(restFor(key), EX[key].name); }, 260);
+  if (!wkSet().auto) { setTimeout(() => { if (document.activeElement === el) el.blur(); }, 260); return; }
+  setTimeout(() => { if (liftOpen() && state.selDate === date && date === todayIso()) { restStart(restLen(key), EX[key].name); if (document.activeElement === el) el.blur(); /* the set is saved: let go of its field (iOS offers Undo Typing while one holds typed text) */ } }, 260);
 }
 [main, ovRoot].forEach(r => { r.addEventListener('input', onLogInput); r.addEventListener('change', onLogChange); });
 // One-tap fills for an exercise. Both write only into fields that are still empty, in the draft and on screen, without a re-render.
@@ -131,7 +132,7 @@ document.addEventListener('change', onFormInput);
 // one click handler for every data-a action, in the page and in overlays
 // Actions that save one thing per tap. A second tap while the first is still saving is dropped, so a slow
 // connection cannot log the same food or activity twice. Water is left out on purpose: tapping it twice means two glasses.
-const ONE_AT_A_TIME = ['usual-log', 'usual-one', 'order-del', 'food-item', 'food-again-open', 'plan-rest', 'rest-add', 'rb-add', 'rest-fav', 'usual-save', 'rest-edit-save', 'rest-fix-clear', 'rest-litem-del', 'rest-new-save', 'restadd-save', 'sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
+const ONE_AT_A_TIME = ['rest-adopt', 'wk-set', 'wk-rest', 'wk-ownclear', 'ck-eq', 'ck-busy', 'usual-log', 'usual-one', 'order-del', 'food-item', 'food-again-open', 'plan-rest', 'rest-add', 'rb-add', 'rest-fav', 'usual-save', 'rest-edit-save', 'rest-fix-clear', 'rest-litem-del', 'rest-new-save', 'restadd-save', 'sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
 const busy = {};
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
@@ -283,7 +284,7 @@ function route() {
   if (changed && !jump) window.scrollTo(0, tabScroll[tab] || 0);
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
 }
-window.MorningLaps = { custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,

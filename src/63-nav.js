@@ -52,12 +52,17 @@ function stripPlace() {
   const el = $('#dayStrip'); if (!el) return;
   const weeks = stripWeeks(), page = el.querySelector('.wk[data-ws="' + stripShown(weeks) + '"]');
   if (page) el.scrollLeft = page.offsetLeft - el.offsetLeft;
+  // Only a finger (or a wheel) moves the strip to another week. A scroll the page causes itself (a redraw, live mode
+  // closing, the layout settling) is never read as one: that is how the strip ended up on Dec 7-13 after a save.
+  const touched = () => { el.dataset.touch = String(Date.now()); };
+  ['touchstart', 'pointerdown', 'wheel'].forEach(ev => el.addEventListener(ev, touched, { passive: true }));
   el.addEventListener('scroll', () => {
     clearTimeout(stripT);
     stripT = setTimeout(() => {
       const w = el.clientWidth; if (!el.isConnected || !w) return; // the page was redrawn since
+      if (!(Date.now() - Number(el.dataset.touch || 0) < 3000)) { const want = el.querySelector('.wk[data-ws="' + stripShown(stripWeeks()) + '"]'); if (want && Math.abs(el.scrollLeft - (want.offsetLeft - el.offsetLeft)) > 2) el.scrollLeft = want.offsetLeft - el.offsetLeft; return; }
       const ws = stripWeeks()[Math.round(el.scrollLeft / w)]; if (!ws) return;
-      state.stripWs = ws; state.stripFor = state.selDate; const lab = $('#monthLabel'); if (lab) lab.textContent = weekLabel(ws);
+      state.stripWs = ws; state.stripFor = state.selDate; const lab = $('#monthLabel'); if (lab) lab.textContent = weekLabel(ws); tabbarChrome();
     }, 90);
   }, { passive: true });
 }
@@ -73,7 +78,7 @@ function dayStep(d) {
   if (to < lo || to > dayMax()) { toast(to > dayMax() ? 'That is as far ahead as plans go.' : 'Older days are in the month view.', 2200); return; }
   pickDay(to, d < 0 ? 'l' : 'r');
 }
-ACT['day-today'] = () => pickDay(todayIso());
+ACT['day-today'] = () => { state.stripWs = null; if (state.selDate === todayIso()) { render(); return; } pickDay(todayIso()); };
 
 /* --- the month view --- */
 const ymOf = iso => iso.slice(0, 7);
@@ -136,7 +141,7 @@ function tabbarChrome() {
   const nav = $('#tabs'), top = topTab(state.tab), t = todayIso(), pill = $('#todayPill');
   nav.style.setProperty('--i', Math.max(0, TOP_TABS.indexOf(top)));
   nav.querySelectorAll('a').forEach(a => { const on = a.dataset.tab === top; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (pill) pill.hidden = !((state.tab === 'train' || state.tab === 'fuel') && state.selDate !== t);
+  if (pill) pill.hidden = !((state.tab === 'train' || state.tab === 'fuel') && (state.selDate !== t || (state.stripWs && state.stripFor === state.selDate && state.stripWs !== weekStart(t)))); // also while another week is showing
 }
 // scrolling down shrinks the bar to its icons; scrolling up, or stopping, brings the labels back
 let barY = 0, barT = 0;
@@ -167,7 +172,7 @@ document.addEventListener('touchstart', e => {
     if (el.closest('input[type=range], textarea, select, [data-nodrag]')) return;
     g.sheet = sheet; g.root = root; g.top = atScrollTop(el, sheet); g.h = sheet.offsetHeight; g.kind = 'sheet?'; g.month = root.id === 'ov' && !!state.ov && state.ov.type === 'month';
   } else {
-    if (state.ov || state.guide || wm || (state.tab !== 'train' && state.tab !== 'fuel')) return; // never while a sheet or live mode is open
+    if (state.ov || state.guide || wmFull() || (state.tab !== 'train' && state.tab !== 'fuel')) return; // never while a sheet or live mode is open
     if (!el.closest || !el.closest('[data-swipe]') || el.closest('.wstrip, input, textarea, select, [data-noswipe]')) return;
     const a = document.activeElement; if (a && a.matches && a.matches('input, textarea, select')) return; // nor while a field has the cursor
     g.kind = 'day?';

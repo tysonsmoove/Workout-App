@@ -18,8 +18,8 @@ const wmTime = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math
 const wmElapsed = () => wm.ms + (Date.now() - wm.started);
 
 /* --- opening and closing --- */
-function wmOpen(plan, fromEl, resume) {
-  if (wm) return;
+function wmOpen(plan, fromEl, resume, opts) {
+  if (wm) { if (wm.mini) { ACT['wm-max'](); toast('Finish or end this workout first.'); } return; }
   const held = state.ov ? state.ovQ.slice() : []; // a badge or a week's result waiting behind the sheet: shown when the session closes
   if (state.guide) { state.guide = null; renderGuide(); }
   if (state.ov) { state.ov = null; state.ovQ = []; renderOv(); }
@@ -36,6 +36,7 @@ function wmOpen(plan, fromEl, resume) {
   wmDraw();
   wm.tick = setInterval(wmTick, 250);
   if (wm.view === 'start') wm.go = setTimeout(wmGo, 2500);
+  if (opts && opts.mini) { wm.mini = true; wmEl.hidden = true; document.body.style.overflow = ''; wmPillDraw(); }
 }
 function wmGo() { if (!wm || wm.view !== 'start') return; clearTimeout(wm.go); wm.view = 'main'; wm.started = Date.now(); wmDraw(); }
 ACT['wm-go'] = () => wmGo(); // a tap skips the start sequence
@@ -46,16 +47,17 @@ function wmClose() {
   try { if (wm.fs && (document.fullscreenElement || document.webkitFullscreenElement)) { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { const pr = x.call(document); if (pr && pr.catch) pr.catch(() => {}); } } } catch (e) { /* not in full screen */ }
   const held = wm.held || [];
   wm = null; wmEl.hidden = true; wmEl.innerHTML = ''; wmEl.classList.remove('zoom'); document.body.style.overflow = '';
-  render();
+  wmPillDraw(); render();
   held.forEach(o => queueOv(o));
 }
 // Leaving keeps everything: the lift draft is already saved as typed; a timed session is paused and remembered.
 function wmKeep() {
   if (!wm) return;
-  if (wm.plan.kind === 'lift') { const d = state.drafts[wm.date]; if (d && d.wm) { d.wm.ms = wmElapsed(); persistDrafts(); } }
+  if (wm.plan.kind === 'lift') { const d = state.drafts[wm.date]; if (d && d.wm) { d.wm.ms = wmElapsed(); d.wm.live = false; d.wm.rest = null; persistDrafts(); } }
   else { wm.st.forEach((s, i) => { if (s.on) { s.ms = wmStageMs(i); s.on = false; } }); wmStore(); }
 }
 ACT['wm-resume'] = el => {
+  if (wm && wm.mini) { ACT['wm-max'](); return; }
   const r = wmResumable(me(), state.selDate); if (!r) { render(); return; }
   if (r.kind === 'lift') { const d = state.drafts[state.selDate]; wmOpen({ kind: 'lift', title: d.wm.title || 'Lift', felt: d.checkin || null, day: kindFor(state.selDate, d), express: d.checkin === 'short' }, el, true); }
   else { const s = lsGet(WM_KEY, null); wmOpen(s.plan, el, true); }
@@ -69,7 +71,7 @@ ACT['wm-lift'] = el => { // from the lifting log: this day's lift, guided
 /* --- the top strip: one lap per exercise or stage, the avatar moving along --- */
 function wmTopHTML(laps, cur, frac) {
   const n = Math.max(1, laps), pct = clamp(frac, 0, 1) * 100;
-  let h = '<div class="wm-top"><button type="button" class="wm-x" data-a="wm-quit" aria-label="End early">✕</button><div class="wm-strip" id="wmStrip" role="img" aria-label="Lap ' + Math.min(n, cur + 1) + ' of ' + n + '" style="--p:' + pct.toFixed(1) + '%"><i class="wm-fill" id="wmFill"></i>';
+  let h = '<div class="wm-top"><button type="button" class="wm-x" data-a="wm-quit" aria-label="End early">✕</button><button type="button" class="wm-x wm-min" id="wmMin" data-a="wm-mini" aria-label="Minimize: keep the workout running and use the app">⌄</button><div class="wm-strip" id="wmStrip" role="img" aria-label="Lap ' + Math.min(n, cur + 1) + ' of ' + n + '" style="--p:' + pct.toFixed(1) + '%"><i class="wm-fill" id="wmFill"></i>';
   for (let i = 1; i < n; i++) h += '<span class="wm-lapmark" style="left:' + (i / n * 100).toFixed(2) + '%"></span>';
   return h + '<span class="wm-car" id="wmCar">' + avatarHTML(wm.pid, 'sm') + '</span><span class="wm-end" aria-hidden="true"></span></div><span class="wm-clock num" id="wmClock">' + wmTime(wmElapsed()) + '</span></div>';
 }
@@ -86,7 +88,8 @@ function wmDraw() {
   if (wm.view === 'finish') { wmEl.innerHTML = (motionOf() === 'full' ? '' : '<div class="wm-stripe" id="wmStripe" aria-hidden="true"></div>') + (wm.plan.kind === 'lift' ? wmLiftFinishHTML() : wmStagesFinishHTML()); wmCountUp(); return; }
   // every screen keeps its own place: back from a rest, an exercise with "How to" open is where it was left
   const scr = wm.view + ':' + wm.plan.kind + ':' + (wm.plan.kind === 'lift' ? wm.i + ':' + ((wmSlots()[wm.i] || {}).key || '') : wm.si);
-  wmEl.innerHTML = wm.plan.kind === 'lift' ? (wm.view === 'rest' ? wmRestHTML() : wmLiftHTML()) : wmStageHTML();
+  if (wm.resumeRest && wm.rest && wm.view === 'main') { wm.resumeRest = false; wm.view = 'rest'; }
+  wmEl.innerHTML = (wm.plan.kind === 'lift' ? (wm.view === 'rest' && wm.rest ? wmRestHTML() : wmLiftHTML()) : wmStageHTML()) + (wm.pad ? padHTML() : '');
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wmEl.querySelector('#wmHow') || wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top) b2.scrollTop = top;
   figKick();
 }
@@ -113,7 +116,8 @@ const wmNum = (v, unit) => '<span data-count="' + v + '">' + commas(v) + '</span
 function wmTick() {
   if (!wm || wm.view === 'start') return;
   const c = $('#wmClock'); if (c) c.textContent = wmTime(wmElapsed());
-  if (wm.plan.kind === 'lift') { if (wm.view === 'rest') wmRestTick(); } else if (wm.view === 'main') wmStageTick();
+  if (wm.plan.kind === 'lift') { if (wm.rest || wm.restDone) wmRestTick(); } else if (wm.view === 'main') wmStageTick();
+  if (wm && wm.mini) wmPillDraw();
 }
 
 /* --- ending early --- */
@@ -138,8 +142,12 @@ ACT['wm-drop'] = () => { // discard needs a second tap
 /* --- lifts: one exercise at a time --- */
 function wmLiftInit(resume) {
   const d = draft(wm.date), p = wm.plan;
-  if (!resume) { if (DAYS[p.day] && kindFor(wm.date, d) !== p.day) d.kindSel = p.day; if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title }; d.recovered = false; persistDrafts(); }
-  else wm.ms = (d.wm && d.wm.ms) || 0;
+  const rec0 = state.sessions[wm.date], n0 = rec0 ? normalize(rec0) : null; wm.tmBefore = n0 && n0.tm && n0.tm.minutes > 0 && !rec0.liveTm && (n0.kind === 'cardio' || n0.tm.solo || n0.tmApart) ? n0.tm.minutes : 0; // a run logged before Start stays its own entry
+  if (wm.tmBefore) d.tm.solo = true;
+  if (!resume) { if (DAYS[p.day]) d.kindSel = p.day; /* the day is this lift, whatever else is saved on it meanwhile (a run from the other phone) */ if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title, live: true }; d.recovered = false;
+    const k0 = kindFor(wm.date, d); if (DAYS[k0]) d.order = coachOrder(wm.pid, plannedFor(wm.date, k0, d), Number(tzHour.format(new Date())) % 24); persistDrafts(); }
+  else { wm.ms = (d.wm && d.wm.ms) || 0; if (d.wm && d.wm.live && d.wm.at) wm.ms += clamp(Date.now() - d.wm.at, 0, 3 * 3600000); // still running while away
+    const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip }; if (!r0.chip) wm.resumeRest = true; } }
   const slots = wmSlots(), firstOpen = slots.findIndex(s => wmSets(s).next >= 0), touched = d.tm.minutes !== '' || wmLiftAny();
   wm.i = touched ? (firstOpen < 0 ? slots.length - 1 : firstOpen) : -1; // a fresh session opens on the warm-up
   wm.warm = d.tm.minutes !== '' ? Number(d.tm.minutes) || 0 : DAYS[wmKind()].full ? 5 : TREAD_MIN[phaseOf(wm.date)];
@@ -147,7 +155,7 @@ function wmLiftInit(resume) {
 }
 const wmM = () => state.drafts[wm.date] || model(wm.date);
 const wmKind = () => kindFor(wm.date, wmM());
-const wmSlots = () => { const k = wmKind(); return DAYS[k] ? plannedFor(wm.date, k, wmM()) : []; };
+const wmSlots = () => { const k = wmKind(); return DAYS[k] ? liveOrder(plannedFor(wm.date, k, wmM())) : []; };
 function wmSets(p) { // the sets of one slot: how many, which are logged, which is next
   const m = wmM(), n = setCount(p.key, m, wm.date), e = m.ex[p.key] || { w: '', reps: [] }, reps = [];
   for (let i = 0; i < n; i++) reps.push(e.reps[i] == null || e.reps[i] === '' ? null : Number(e.reps[i]));
@@ -159,7 +167,8 @@ function wmLoadEx() { // the steppers start from the suggestion and from last ti
   const all = wmSlots(); if (wm.i >= all.length) wm.i = all.length - 1; // a lift past the first three leaves a short session when its only set is removed
   const p = all[wm.i]; wm.edit = null; wm.swap = false; if (!p) return;
   const ex = EX[p.key], sg = suggest(p.key, wm.date), s = wmSets(p), i = s.next < 0 ? s.n - 1 : s.next, sp = specFor(p.key, wm.date);
-  wm.w = ex.bw ? null : s.w !== '' && isFinite(Number(s.w)) ? Number(s.w) : (sg.w != null ? sg.w : ex.start);
+  const rx = ex.bw ? null : coachRx(wm.pid, p.key, wm.date), rset = rx && (rx.sets[i] || rx.sets[rx.sets.length - 1]), wsI = (wmM().ex[p.key] || {}).ws;
+  wm.w = ex.bw ? null : wsI && wsI[i] !== '' && wsI[i] != null && isFinite(Number(wsI[i])) ? Number(wsI[i]) : rx && rx.pattern !== 'straight' && rset ? rset.w : s.w !== '' && isFinite(Number(s.w)) ? Number(s.w) : (rset ? rset.w : sg.w != null ? sg.w : ex.start);
   const prev = i > 0 && s.reps[i - 1] != null ? s.reps[i - 1] : null, last = sg.last && sg.last.reps[i] != null ? sg.last.reps[i] : null;
   wm.r = prev != null ? prev : ex.bw && sg.reps ? sg.reps : last != null ? clamp(last, sp.lo, sp.hi + 5) : sp.lo;
 }
@@ -167,6 +176,10 @@ function wmLiftHTML() {
   const slots = wmSlots(), kind = wmKind(), day = DAYS[kind], n = slots.length;
   if (wm.i >= n) wm.i = n - 1;
   let h = wmTopHTML(n + 1, wm.i + 1, (1 + wmLiftFrac() * n) / (n + 1) * (wm.i < 0 && !wmLiftAny() ? 0 : 1));
+  if (wm.i < 0 && wm.tmBefore > 0) { // a run is already logged today: it stays its own entry, and counts as the warm-up
+    return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(day.name) + '</div><h2 id="wmName">Warm-up done</h2><p class="wm-target" id="wmRunKept">Your ' + wm.tmBefore + '-minute run is logged on its own. It stays that way.</p>' +
+      '<button type="button" class="primary wm-log" id="wmWarmSkip" data-a="wm-next">Start lifting</button></div>';
+  }
   if (wm.i < 0) { // the warm-up lap
     const full = day.full;
     return h + '<div class="wm-body"><div class="eyebrow">Warm-up · ' + esc(day.name) + '</div><h2 id="wmName">' + (full ? 'Warm-up' : 'Treadmill · Fitness+') + '</h2>' +
@@ -177,18 +190,22 @@ function wmLiftHTML() {
   }
   const p = slots[wm.i], key = p.key, ex = EX[key], sp = specFor(key, wm.date), sg = suggest(key, wm.date), s = wmSets(p);
   const editing = wm.edit != null, idx = editing ? wm.edit : s.next, done = s.next < 0 && !editing, stand = key === p.base ? defaultSwapOption(p.base) : null, opts = swapOptions(slots, p);
-  h += '<div class="wm-body"><div class="wm-demo" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + '</div>' +
+  const pk = wm.parkAsk ? parkedWaiting() : null;
+  h += '<div class="wm-body">' + restChipHTML() + (pk ? parkAskHTML(pk) : '') + (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') + '<div class="wm-demo" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + '</div>' +
     '<div class="eyebrow">Lift ' + (wm.i + 1) + ' of ' + n + ' · ' + esc(day.name) + '</div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' + mySetLine(wm.pid, key) +
     '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
     '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) : 'First time. ' + esc(sg.why)) + '</p>' +
     '<p class="tiny muted" id="wmEquip">' + esc(ex.equip) + (ex.per ? ' · weight is one dumbbell' : '') + '</p>' +
-    '<div class="row wm-tools"><button type="button" class="wm-btn sm" data-a="wm-swap"' + (opts.length ? '' : ' disabled') + ' aria-expanded="' + !!wm.swap + '">Swap</button><button type="button" class="wm-btn sm" id="wmNotGym" data-a="wm-notgym"' + (stand ? '' : ' disabled') + '>Not at my gym</button></div>';
+    '<p class="tiny wm-why" id="wmWhy">' + esc(coachRx(wm.pid, key, wm.date).why.slice(0, 2).join(' ')) + '</p>' +
+    '<div class="row wm-tools"><button type="button" class="wm-btn sm" id="wmTaken" data-a="wm-taken" data-k="' + key + '">Taken</button><button type="button" class="wm-btn sm" id="wmNotFeel" data-a="wm-notfeel" aria-expanded="' + !!wm.nfOpen + '">Not feeling this</button><button type="button" class="wm-btn sm" data-a="wm-swap"' + (opts.length ? '' : ' disabled') + ' aria-expanded="' + !!wm.swap + '">Swap</button><button type="button" class="wm-btn sm" id="wmNotGym" data-a="wm-notgym"' + (stand ? '' : ' disabled') + '>Not at my gym</button></div>';
+  if (wm.takenOpen) h += takenHTML(p) + (wm.parkSkip === key ? '<button type="button" class="wm-btn sm" data-a="wm-parkskip" data-k="' + key + '">Skip it today</button>' : '');
+  if (wm.nfOpen) h += notFeelingHTML(p);
   if (wm.swap) h += '<div class="wm-swaps" id="wmSwaps">' + opts.map(k => '<button type="button" class="wm-btn" data-a="wm-swapto" data-base="' + p.base + '" data-to="' + k + '">' + esc(EX[k].name) + (k === p.base ? ' <span class="tiny muted">(planned)</span>' : '') + '</button>').join('') + '</div>';
   h += '<div class="wm-pips" id="wmPips" aria-label="Sets">' + s.reps.map((r, i) => '<button type="button" class="wm-pip' + (r != null ? ' on' : '') + (wm.justSet === p.key + ':' + i ? ' new' : '') + (wm.edit === i ? ' edit' : '') + (i === s.next && !editing ? ' next' : '') + '" data-a="wm-pip" data-i="' + i + '"' + (r == null ? ' disabled' : '') + ' aria-label="Set ' + (i + 1) + (r != null ? ': ' + r + ' reps, tap to change' : ', not logged') + '">' + (r != null ? r : i + 1) + '</button>').join('') + '</div>';
   if (wm.err) h += '<p class="banner bad" id="wmErr">' + esc(wm.err) + '</p>';
   if (done) h += '<p class="wm-done" id="wmDone">All ' + s.n + ' sets logged. Tap a set to change it.</p>';
-  else h += '<div class="wm-steps' + (ex.bw ? ' one' : '') + '">' + (ex.bw ? '' : '<div class="wm-step"><span class="eyebrow">Weight lb' + (ex.per ? ' each' : '') + '</span><div><button type="button" data-a="wm-w" data-d="-1" aria-label="Less weight">−</button><b class="num" id="wmW">' + wm.w + '</b><button type="button" data-a="wm-w" data-d="1" aria-label="More weight">+</button></div></div>') +
-    '<div class="wm-step"><span class="eyebrow">Reps</span><div><button type="button" data-a="wm-r" data-d="-1" aria-label="One rep fewer">−</button><b class="num" id="wmR">' + wm.r + '</b><button type="button" data-a="wm-r" data-d="1" aria-label="One rep more">+</button></div></div></div>' +
+  else h += '<div class="wm-steps' + (ex.bw ? ' one' : '') + '">' + (ex.bw ? '' : '<div class="wm-step"><span class="eyebrow">Weight lb' + (ex.per ? ' each' : '') + '</span><div><button type="button" data-a="wm-w" data-d="-1" aria-label="Less weight">−</button><button type="button" class="wm-val num" id="wmW" data-a="wm-pad" data-f="w" aria-label="Weight ' + wm.w + ', tap to type">' + wm.w + '</button><button type="button" data-a="wm-w" data-d="1" aria-label="More weight">+</button></div></div>') +
+    '<div class="wm-step"><span class="eyebrow">Reps</span><div><button type="button" data-a="wm-r" data-d="-1" aria-label="One rep fewer">−</button><button type="button" class="wm-val num" id="wmR" data-a="wm-pad" data-f="r" aria-label="Reps ' + wm.r + ', tap to type">' + wm.r + '</button><button type="button" data-a="wm-r" data-d="1" aria-label="One rep more">+</button></div></div></div>' +
     '<button type="button" class="primary wm-log" id="wmLog" data-a="wm-log">' + (editing ? 'Update set ' + (idx + 1) : 'Log set ' + (idx + 1)) + '</button>' +
     (editing ? '<div class="row"><button type="button" class="wm-btn sm danger" id="wmDel" data-a="wm-del">Delete set ' + (idx + 1) + '</button><button type="button" class="wm-btn sm" data-a="wm-editx">Cancel</button></div>' : '');
   h += wmHowHTML(key, wm.howKey === key);
@@ -198,14 +215,16 @@ function wmLiftHTML() {
 }
 const wmPatch = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
 ACT['wm-warm'] = el => { wm.warm = clamp(wm.warm + Number(el.dataset.d), 0, 60); wmPatch('wmWarm', wm.warm); };
-ACT['wm-warmlog'] = () => { const d = draft(wm.date); d.tm.minutes = String(wm.warm); d.recovered = false; persistDrafts(); wm.i = 0; wmLoadEx(); wmDraw(); };
+ACT['wm-warmlog'] = () => { const d = draft(wm.date); d.tm.minutes = String(wm.warm); d.liveTm = true; d.recovered = false; persistDrafts(); wm.i = 0; wmLoadEx(); wmDraw(); };
 ACT['wm-w'] = el => { const p = wmSlots()[wm.i], step = Math.abs(EX[p.key].inc) || 5; wm.w = Math.max(0, Math.round((wm.w + Number(el.dataset.d) * step) * 100) / 100); wmPatch('wmW', wm.w); };
 ACT['wm-r'] = el => { wm.r = clamp(wm.r + Number(el.dataset.d), 0, 100); wmPatch('wmR', wm.r); };
 ACT['wm-pip'] = el => { const p = wmSlots()[wm.i], s = wmSets(p), i = Number(el.dataset.i); if (s.reps[i] == null) return; wm.edit = i; wm.r = s.reps[i]; if (!EX[p.key].bw && s.w !== '') wm.w = Number(s.w); wm.err = ''; wmDraw(); };
 ACT['wm-editx'] = () => { wmLoadEx(); wmDraw(); };
 function wmWrite(i, value) { // one set into the draft, exactly as typing it into the lifting log would
   const p = wmSlots()[wm.i], key = p.key, d = draft(wm.date); d.ex[key] = d.ex[key] || { w: '', reps: [] };
-  if (!EX[key].bw && value !== '') d.ex[key].w = String(wm.w);
+  if (!EX[key].bw && value !== '') { d.ex[key].w = String(wm.w); d.ex[key].ws = d.ex[key].ws || []; while (d.ex[key].ws.length <= i) d.ex[key].ws.push(''); d.ex[key].ws[i] = String(wm.w); }
+  if (!EX[key].bw && value === '' && d.ex[key].ws && d.ex[key].ws.length > i) d.ex[key].ws[i] = '';
+  d.eqs = Object.assign({}, d.eqs, { [key]: eqOf(key) });
   while (d.ex[key].reps.length <= i) d.ex[key].reps.push('');
   d.ex[key].reps[i] = value; d.recovered = false; delete state.formError[wm.date]; persistDrafts();
 }
@@ -215,10 +234,13 @@ ACT['wm-log'] = el => {
   const r = el.getBoundingClientRect(); burst({ count: 16, x: (r.left + r.width / 2) / window.innerWidth, y: r.top / window.innerHeight }); // a small burst, in this person's style
   if (editing) { wmLoadEx(); wmDraw(); return; }
   const after = wmSets(p), last = after.next < 0, nextSlot = last ? slots.slice(wm.i + 1).find(x => wmSets(x).next >= 0) : null;
-  if (last && !nextSlot) { wmLoadEx(); wmDraw(); return; } // the last set of the last lift: no rest, straight to Finish
-  const sec = restFor(p.key);
-  wm.rest = { end: Date.now() + sec * 1000, total: sec, to: last ? slots.indexOf(nextSlot) : wm.i, over: false };
-  wm.view = 'rest'; wmDraw();
+  blurField(); wm.restDone = null;
+  if (last && !nextSlot) { wm.rest = null; restStore(); wmLoadEx(); wmDraw(); return; } // the last set of the last lift: no rest, straight to Finish
+  const w = wkSet(wm.pid), to = last ? slots.indexOf(nextSlot) : wm.i;
+  if (last && parkedWaiting()) wm.parkAsk = true;
+  if (!w.auto) { wm.rest = null; wm.restKey = p.key; if (last) { wm.i = to; wmLoadEx(); } wmDraw(); return; }
+  if (last && w.after !== 'rest') { restBegin(p.key, to, true); wm.i = to; wmLoadEx(); wmDraw(); return; }
+  restBegin(p.key, to, false); wm.view = 'rest'; wmDraw();
 };
 ACT['wm-del'] = () => { if (wm.edit == null) return; wmWrite(wm.edit, ''); wmLoadEx(); wmDraw(); };
 ACT['wm-swap'] = () => { wm.swap = !wm.swap; wmDraw(); };
@@ -227,28 +249,27 @@ ACT['wm-notgym'] = async () => { const p = wmSlots()[wm.i]; if (!p) return; if (
 ACT['wm-prev'] = () => { if (wm.i >= 0) { wm.i--; wm.err = ''; wmLoadEx(); wmDraw(); } };
 ACT['wm-next'] = () => { const n = wmSlots().length; if (wm.i < n - 1) { wm.i++; wm.err = ''; wmLoadEx(); wmDraw(); } };
 // rest: a big ring, +15 s, Skip, and what comes next
-function wmRestHTML() {
-  const slots = wmSlots(), p = slots[wm.rest.to], s = wmSets(p), sg = suggest(p.key, wm.date), sp = specFor(p.key, wm.date), same = wm.rest.to === wm.i, C = 339.3;
-  return wmTopHTML(slots.length + 1, wm.i + 1, (1 + wmLiftFrac() * slots.length) / (slots.length + 1)) + '<div class="wm-body wm-center"><div class="eyebrow">Rest</div>' +
-    '<div class="wm-ring" id="wmRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rbg" cx="60" cy="60" r="54"/><circle class="rfg" id="wmRingFg" cx="60" cy="60" r="54" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg><b class="num" id="wmRestTime">' + wmTime(wm.rest.end - Date.now() + 999) + '</b></div>' +
-    (wm.restOf && motionOf() !== 'full' ? '<div class="wm-pips" id="wmRestPips" aria-hidden="true">' + wm.restOf.reps.map((r, i) => '<span class="wm-pip' + (r != null ? ' on' : '') + (i === wm.restOf.i ? ' new' : '') + '">' + (r != null ? r : i + 1) + '</span>').join('') + '</div>' : '') +
-    '<div class="row" style="justify-content:center"><button type="button" class="wm-btn" id="wmRestAdd" data-a="wm-restadd">+15 s</button><button type="button" class="wm-btn on" id="wmRestSkip" data-a="wm-restskip">Skip</button></div>' +
-    '<div class="wm-nextup" id="wmNextUp"><div class="eyebrow">' + (same ? 'Next' : 'Next lift') + '</div><b>' + esc(EX[p.key].name) + '</b><span class="muted">' + (same ? 'Set ' + (s.next + 1) + ' of ' + s.n : sp.sets + ' × ' + sp.lo + '–' + sp.hi) + (EX[p.key].bw ? '' : ' · ' + (same && s.w !== '' ? s.w : sg.w) + ' lb') + '</span></div></div>';
-}
+function wmRestHTML() { return liveRestHTML(); }
 function wmRestTick() {
-  const left = wm.rest.end - Date.now(), fg = $('#wmRingFg');
-  wmPatch('wmRestTime', wmTime(left + 999)); if (fg) fg.setAttribute('stroke-dashoffset', (339.3 * clamp(1 - left / (wm.rest.total * 1000), 0, 1)).toFixed(1));
-  if (left <= 0 && !wm.rest.over) { wm.rest.over = true; try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) { /* not supported */ } wmRestEnd(); }
+  const r = wm.rest; if (!r) { if (wm.restDone) wmPatch('wmChipTime', wmTime(Date.now() - wm.restDone)); return; }
+  const left = r.end - Date.now(), fg = $('#wmRingFg');
+  wmPatch('wmRestTime', wmTime(left + 999)); wmPatch('wmChipTime', wmTime(left + 999)); if (fg) fg.setAttribute('stroke-dashoffset', (339.3 * clamp(1 - left / (r.total * 1000), 0, 1)).toFixed(1));
+  if (restMarks(r)) wmRestEnd(true);
 }
-function wmRestEnd() { if (!wm || wm.view !== 'rest') return; wm.i = wm.rest.to; wm.view = 'main'; wm.rest = null; wm.justSet = null; wm.restOf = null; wmLoadEx(); wmDraw(); }
-ACT['wm-restadd'] = () => { if (wm.rest) { wm.rest.end = Math.max(wm.rest.end, Date.now()) + 15000; wm.rest.total += 15; wmRestTick(); } };
-ACT['wm-restskip'] = () => wmRestEnd();
+function wmRestEnd(timeUp) {
+  if (!wm || !wm.rest) return;
+  const r = wm.rest; wm.rest = null; wm.restDone = timeUp ? r.end : null; wm.justSet = null; wm.restOf = null; restStore();
+  if (wm.view === 'rest') { wm.i = r.to; wm.view = 'main'; wmLoadEx(); }
+  if (!wm.mini) wmDraw(); else wmPillDraw();
+}
+ACT['wm-restadd'] = () => { restNudge(15); wmRestTick(); };
+ACT['wm-restskip'] = () => { if (wm.rest) { wm.rest.skipped = true; wmRestEnd(false); } };
 // the finish: a checkered flag, what was done, then the same save as the Save button
 function wmLiftSummary() {
   const r = parseDraft(wm.date, wmM()), doc = r.doc, ex = doc.ex || {}, keys = Object.keys(ex); let sets = 0, lb = 0; const ups = [];
   keys.forEach(k => { const reps = ex[k].reps.filter(x => x != null), last = lastLog(k, wm.date); sets += reps.length;
     if (!EX[k].bw) { lb += sum(reps) * ex[k].w * (EX[k].per ? 2 : 1); if (last && last.w != null && (EX[k].inc < 0 ? ex[k].w < last.w : ex[k].w > last.w)) ups.push(EX[k].name + ' ' + last.w + ' → ' + ex[k].w + ' lb'); } });
-  return { r, sets, lb: Math.round(lb), ups, lifts: keys.length, minutes: r.errors.length ? 0 : normalize(doc).progMin, warm: doc.treadmill ? doc.treadmill.minutes : 0, counts: r.kind === 'strength' && !!doc.qualifies, kind: r.kind, day: doc.day };
+  return { r, sets, lb: volumeOf(ex).total, vol: volumeOf(ex), ups, lifts: keys.length, minutes: isNum(wm.finMin) ? wm.finMin : Math.round(wmElapsed() / 60000), warm: doc.treadmill ? doc.treadmill.minutes : 0, counts: r.kind === 'strength' && !!doc.qualifies, kind: r.kind, day: doc.day };
 }
 function wmPointsHTML() {
   const pid = wm.pid, o = otherPid(pid), b = wm.before, a = wm.after, lead = b[pid] <= b[o] && a[pid] > a[o], gain = a[pid] - b[pid];
@@ -259,20 +280,25 @@ const wmHeatAsk = () => atHealthplex(wm.pid) && wm.date === todayIso() && !heatD
 function wmLiftFinishHTML() {
   const s = wm.sum || wmLiftSummary(), slots = wmSlots().length || 1;
   let h = wmTopHTML(slots + 1, slots, 1) + '<div class="wm-body wm-center">' + (motionOf() === 'full' ? wmFlag('chk', true) : '') + '<h2 id="wmFinishTitle">' + (wm.saved ? 'Saved' : 'Finish line') + '</h2>' +
-    '<div class="wm-sum" id="wmSummary"><div><span class="muted">Sets</span><b class="num">' + wmNum(s.sets) + '</b></div><div><span class="muted">Total lifted</span><b class="num">' + wmNum(s.lb, ' lb') + '</b></div>' +
-    '<div><span class="muted">Minutes</span><b class="num">' + wmNum(s.minutes) + '</b></div><div><span class="muted">' + (s.kind === 'strength' ? (s.counts ? 'Counts as a lift day' : 'Not a lift day yet') : s.kind === 'cardio' ? 'Warm-up only' : 'Nothing logged') + '</span><b>' + (s.kind === 'strength' ? esc(DAYS[s.day].name) : '') + '</b></div></div>' +
+    '<div class="wm-sum" id="wmSummary"><div><span class="muted">Sets</span><b class="num">' + wmNum(s.sets) + '</b></div><button type="button" class="wm-volbtn" id="wmVolBtn" data-a="wm-vol" aria-expanded="' + !!wm.volOpen + '"><span class="muted">Total volume (weight × reps)</span><b class="num">' + wmNum(s.lb, ' lb') + ' ›</b></button>' +
+    (wm.volOpen ? '<div class="wm-vol" id="wmVol">' + s.vol.lines.map(l => '<div><span>' + esc(l.name) + '</span><span class="num tiny">' + esc(l.text) + '</span></div>').join('') + (s.vol.lines.some(l => EX[l.key].per) ? '<p class="tiny muted">Dumbbells logged "each hand" count both dumbbells.</p>' : '') + '</div>' : '') +
+    '<div><span class="muted">Minutes · from the live clock</span>' + (wm.saved ? '<b class="num">' + wmNum(s.minutes) + '</b>' : '<span class="wm-minrow"><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="-1" aria-label="One minute less">−</button><b class="num" id="wmFinMin">' + s.minutes + '</b><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="1" aria-label="One minute more">+</button></span>') + '</div><div><span class="muted">' + (s.kind === 'strength' ? (s.counts ? 'Counts as a lift day' : 'Not a lift day yet') : s.kind === 'cardio' ? 'Warm-up only' : 'Nothing logged') + '</span><b>' + (s.kind === 'strength' ? esc(DAYS[s.day].name) : '') + '</b></div></div>' +
     (s.ups.length ? '<p class="wm-ups" id="wmUps"><b>Up from last time:</b> ' + s.ups.map(esc).join(' · ') + '</p>' : '');
   if (wm.err) h += '<p class="banner bad" id="wmErr">' + esc(wm.err) + '</p>';
+  if (!wm.saved) h += rateHTML();
   if (wm.saved) h += wmPointsHTML() + wmHeatAsk() + '<button type="button" class="primary wm-log" id="wmDoneBtn" data-a="wm-done">Done</button>';
   else h += '<button type="button" class="primary wm-log" id="wmSave" data-a="wm-save">Save workout</button><button type="button" class="wm-btn" data-a="wm-unfinish">Back to the lifts</button>';
   return h + '</div>';
 }
-ACT['wm-finish'] = () => { wm.view = 'finish'; wm.err = ''; wm.sum = null; wm.counted = false; wmDraw(); burst({ kind: 'flags', count: 40, y: 0.4 }); }; // the burst is Full only
+ACT['wm-vol'] = () => { wm.volOpen = !wm.volOpen; if (wm.sum) wm.sum = wmLiftSummary(); wmDraw(); };
+ACT['wm-fmin'] = el => { wm.finMin = clamp((isNum(wm.finMin) ? wm.finMin : 0) + Number(el.dataset.d), 1, 300); wmPatch('wmFinMin', wm.finMin); };
+ACT['wm-finish'] = () => { blurField(); if (wm.rest) { wm.rest = null; restStore(); } wm.finMin = Math.max(1, Math.round(wmElapsed() / 60000)); wm.view = 'finish'; wm.err = ''; wm.sum = null; wm.counted = false; wmDraw(); burst({ kind: 'flags', count: 40, y: 0.4 }); }; // the burst is Full only
 ACT['wm-unfinish'] = () => { wm.view = 'main'; wm.err = ''; wm.fin = null; wmDraw(); }; // going back drops what was typed on the finish screen: the next Finish starts from the clock again
 ACT['wm-save'] = async () => { // the same save as the Save button: same rules, same celebration, same lift-day credit
   const s = wmLiftSummary(); if (s.r.errors.length) { wm.err = s.r.errors[0]; wmDraw(); return; }
   if (state.selDate !== wm.date) state.selDate = wm.date;
-  const d = state.drafts[wm.date]; if (d) delete d.wm; // the record is the lifting log's own; "in progress" ends here
+  state.stripWs = null; // the week strip shows the week of the day just saved
+  const d = state.drafts[wm.date]; if (d) { delete d.wm; d.live = { min: s.minutes, tm: !!d.liveTm }; } // the record is the lifting log's own; "in progress" ends here
   const ok = await save();
   if (!wm) return;
   if (!ok) { wm.err = 'Not saved. Your sets are kept on this phone: try again.'; const d2 = state.drafts[wm.date]; if (d2) { d2.wm = { at: Date.now(), ms: wmElapsed(), title: wm.plan.title }; persistDrafts(); } wm.view = 'finish'; wmDraw(); return; }
@@ -345,7 +371,7 @@ function wmStageTick() {
   const i = wm.si, g = wm.plan.stages[i], s = wm.st[i], ms = wmStageMs(i); if (!s.on) return;
   const strip = $('#wmStrip'); if (strip) strip.style.setProperty('--p', ((i + clamp(ms / (g.min * 60000), 0, 1)) / wm.plan.stages.length * 100).toFixed(1) + '%');
   if (g.type === 'stretch') { const at = stretchAt(g, ms); if (!at.x || String(at.i + 1) !== ((($('#wmStretchN') || {}).textContent || '').split(' ')[1] || '')) { if (!at.x) { s.ms = ms; s.on = false; wmStore(); } wmDraw(); return; } wmPatch('wmStageTime', wmTime(at.left + 999)); return; }
-  if (g.type === 'heat') { const left = s.min * 60000 - ms; if (left <= 0) { s.ms = s.min * 60000; s.on = false; try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* not supported */ } wmStore(); wmDraw(); return; } wmPatch('wmStageTime', wmTime(left + 999)); return; }
+  if (g.type === 'heat') { const left = s.min * 60000 - ms; if (left <= 0) { s.ms = s.min * 60000; s.on = false; try { buzz('heat'); } catch (e) { /* not supported */ } wmStore(); wmDraw(); return; } wmPatch('wmStageTime', wmTime(left + 999)); return; }
   wmPatch('wmStageTime', wmTime(ms));
   if (g.type === 'laps') wmPatch('wmPace', wmPace(s.laps, ms)); else if (g.type === 'timer') wmPatch('wmSeg', wmSegText(s, ms, g));
 }

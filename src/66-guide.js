@@ -73,7 +73,7 @@ async function saveGear(pid, key, patch) {
 // finishing its upload, a save from the other phone).
 const gdFocus = root => { const a = document.activeElement; return a && a.id && root.contains(a) && a.classList.contains('gsetin') ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null; };
 function gdRefocus(k) { const el = k && document.getElementById(k.id); if (!el) return; el.focus({ preventScroll: true }); try { el.setSelectionRange(k.s, k.e); } catch (e) { /* not a text field any more */ } }
-const gdRefresh = page => { if (wm) { const k = gdFocus(wmEl); wmDraw(); gdRefocus(k); } else { if (page) render(); renderGuide(); } };
+const gdRefresh = page => { if (wmFull()) { const k = gdFocus(wmEl); wmDraw(); gdRefocus(k); } else { if (page) render(); renderGuide(); } };
 ACT['guide-set-save'] = async el => {
   const key = el.dataset.k, inp = el.parentNode.querySelector('.gsetin'), pid = (inp && inp.dataset.pid) || me(), v = String(inp ? inp.value : '').replace(/\s+/g, ' ').trim().slice(0, 60);
   if ((gearOf(pid, key).note || '') === v) { delete gdDraft[pid + ':' + key]; toast(v ? 'Already saved.' : 'Type your settings first, like "Seat 4".'); return; }
@@ -203,7 +203,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.guid
 // One tap on "Swap to it": this workout only, exactly as Swap in the exercise's own menu does it.
 ACT['guide-swap'] = el => {
   const to = el.dataset.to; if (!EX[to]) return;
-  if (wm) { const slots = wmSlots(), p = slots[wm.i]; if (!p || !swapOptions(slots, p).includes(to)) return;
+  if (wmFull()) { const slots = wmSlots(), p = slots[wm.i]; if (!p || !swapOptions(slots, p).includes(to)) return;
     const d = draft(wm.date); d.swaps[p.base] = to; d.recovered = false; persistDrafts(); wmLoadEx(); wm.howKey = to; wmDraw(); toast('Swapped to ' + EX[to].name + ' for this workout.'); return; }
   const g = state.guide, c = g ? guideCtx(g) : null; if (!c || !c.slot || !c.swap.includes(to)) return;
   const d = draft(state.selDate); d.swaps[c.slot.base] = to; d.recovered = false; state.menu = null; persistDrafts();

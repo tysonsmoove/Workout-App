@@ -72,7 +72,7 @@ ACT['heat-pick'] = el => { const k = el.dataset.k, a = ACTS[k]; openOv({ type: '
 ACT['water-bottle'] = async () => {
   const pid = me(), date = state.waterDate || todayIso(), before = scoreSnapshot();
   const ok = await addWater(date, BOTTLE_OZ); if (!ok) return;
-  if (wm) wmDraw(); else render();
+  if (wmFull()) wmDraw(); else render();
   celebrate('+' + BOTTLE_OZ + ' oz · ' + Math.round(dayTotals(pid, date).water) + ' of ' + weekGoals(pid, weekStart(date)).waterOz, { ms: 2200, before });
 };
 
@@ -275,7 +275,7 @@ ACT['cilog-room'] = el => { state.ov.room = el.dataset.k; renderOv(); };
 function treadmillDraft(date, min, felt) {
   const d = draft(date), lifting = !!DAYS[kindFor(date, d)] && Object.keys(d.ex).some(k => d.ex[k].reps.some(r => r !== '' && r != null));
   if (!lifting) d.kindSel = 'cardio';
-  d.tm.minutes = String(min); if (felt && !(lifting && d.checkin)) d.checkin = felt; d.recovered = false; persistDrafts();
+  d.tm.minutes = String(min); if (lifting) d.tm.solo = true; /* next to lifts: a run of its own, not their warm-up */ if (felt && !(lifting && d.checkin)) d.checkin = felt; d.recovered = false; persistDrafts();
   return lifting;
 }
 ACT['cilog-save'] = async () => {

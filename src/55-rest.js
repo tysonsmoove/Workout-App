@@ -16,16 +16,17 @@ function restDraw() {
   const ms = restT.end - Date.now(), left = Math.max(0, Math.ceil(ms / 1000));
   $('#restTime').textContent = restClock();
   $('#restFill').style.width = (restT.total ? clamp(1 - ms / (restT.total * 1000), 0, 1) * 100 : 0).toFixed(1) + '%';
+  if (left <= 10 && left > 0 && !restT.at10 && restT.total > 12) { restT.at10 = true; buzz('10s'); } // one short tap at 10 seconds left
   if (left <= 0 && !restT.done) {
     restT.done = true; bar.classList.add('done'); $('#restLabel').textContent = restLabel();
-    try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) { /* not supported */ }
+    buzz('0'); // and one at 0
     clearInterval(restT.tick); restT.tick = 0; restT.hide = setTimeout(restStop, 8000);
   }
 }
 function restStart(sec, label) {
   const bar = $('#rest'); if (!bar) return; // only while the lift sheet is open
   clearInterval(restT.tick); clearTimeout(restT.hide);
-  restT.total = sec; restT.end = Date.now() + sec * 1000; restT.done = false; restT.label = label || '';
+  restT.total = sec; restT.end = Date.now() + sec * 1000; restT.done = false; restT.at10 = false; restT.label = label || '';
   bar.hidden = false; bar.classList.remove('done'); $('#restLabel').textContent = restLabel();
   restDraw(); restT.tick = setInterval(restDraw, 250);
 }
@@ -35,7 +36,7 @@ function restStop() {
 }
 ACT['timer-add'] = () => {
   if (!restT.end) return;
-  restT.end = Math.max(restT.end, Date.now()) + 15000; restT.total += 15;
+  restT.end = Math.max(restT.end, Date.now()) + 15000; restT.total += 15; restT.at10 = restT.end - Date.now() <= 10000;
   if (restT.done) { restT.done = false; clearTimeout(restT.hide); const bar = $('#rest'); if (bar) { bar.classList.remove('done'); $('#restLabel').textContent = restLabel(); } restT.tick = setInterval(restDraw, 250); }
   restDraw();
 };

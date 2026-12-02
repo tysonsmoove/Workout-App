@@ -182,7 +182,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.click('#wmStart'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main');
     check('F sets typed in the log show up in live mode', (await txt(page, '#wmName')) === 'Barbell back squat' && same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.textContent : '-')), ['9', '-', '-']) && !(await has(page, '#wmStartSeq')));
     await page.click('#wmLog'); await skipRest(); await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
-    check('F and sets logged live show up in the log', await val(page, '#r-squat-0') === '9' && await val(page, '#r-squat-1') === '9' && await val(page, '#w-squat') === '155');
+    check('F and sets logged live show up in the log', await val(page, '#r-squat-0') === '9' && await val(page, '#r-squat-1') === '9' && await val(page, '#w-squat') === '150');
   });
 
   await section('Q', async () => { // the Log it sheets
@@ -319,7 +319,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.waitForFunction(() => Array.from(document.querySelectorAll('#wmSummary [data-count]')).every(e => e.textContent === Number(e.dataset.count).toLocaleString('en-US')));
     const fin1 = await page.$$eval('#wmSummary [data-count]', els => els.map(e => e.textContent));
     check('A Subtle: the finish screen has a thin checkered stripe along the top instead of the flag', fin0.stripe && !fin0.flag && fin0.sh <= 10 && fin0.top === 0, JSON.stringify(fin0));
-    check('A Subtle: the numbers count up once', fin0.first.some((t, i) => t !== fin1[i]) && same(fin1, ['15', (await page.evaluate(() => Number(document.querySelectorAll('#wmSummary [data-count]')[1].dataset.count).toLocaleString('en-US'))), '50']) && fin1[1] !== '0', JSON.stringify([fin0.first, fin1]));
+    check('A Subtle: the numbers count up once', fin0.first.some((t, i) => t !== fin1[i]) && same(fin1, ['15', (await page.evaluate(() => Number(document.querySelectorAll('#wmSummary [data-count]')[1].dataset.count).toLocaleString('en-US')))]) /* version 24: minutes are the live clock, with − and +, not a counted-up estimate */ && fin1[1] !== '0', JSON.stringify([fin0.first, fin1]));
     await page.click('[data-a="wm-unfinish"]'); await page.click('#wmFinish'); await waitView('finish');
     check('A (still no bursts on the finish screen)', (await fxn()).burst === 0);
     await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');

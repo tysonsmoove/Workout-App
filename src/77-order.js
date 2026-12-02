@@ -39,19 +39,27 @@ function ingAt(g, lv) { // its numbers at a level: published where the chain giv
 const LV_WORD = { none: 'None', light: 'Light', reg: 'Regular', extra: 'Extra' };
 const lowFirst = s => { const t = String(s); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
 // A menu item with its changes applied. mods = { ingredient name: level }. Returns { vals, est, words }.
-function custSum(base, ing, mods) {
-  const t = { k: base.k, p: base.p, c: base.c, f: base.f, na: isNum(base.na) ? base.na : null }, words = []; let est = false;
+// Version 24: Burger King's own menu data leaves some nutrient fields out of some ingredients (read again from the raw
+// file its site loads, Nov 2026). restaurants.json carries those as 0 (protein, carbs, fat) or without sodium. A change
+// that touches one is not counted as zero: the total is marked partial, and says which nutrient is missing.
+const NUT_MISS = { burgerking: {"American Cheese":["carbs"],"BBQ Sauce":["fat","protein"],"Bacon":["carbs"],"Burger Patty":["carbs"],"Creamy Spicy Sauce":["protein"],"Fiery Glaze Sauce":["protein"],"Hashbrown":["protein","sodium"],"Honey Mustard":["protein"],"Honey Mustard Sauce":["protein"],"Ketchup":["fat","protein"],"Lettuce":["carbs","fat","protein","sodium"],"Mayo":["protein"],"Onion":["fat","protein","sodium"],"Onion Rings":["protein"],"Picante Sauce":["fat","protein"],"Pickle":["fat"],"Royal Sauce":["protein"],"Sausage Patty":["carbs"],"Savory Royal Sauce":["protein"],"Spicy Glaze Sauce":["protein"],"Syrup":["fat","protein"],"Tartar Sauce":["protein"],"Tomato":["carbs","fat","protein","sodium"],"Whopper Jr Patty":["carbs"],"Whopper Patty":["carbs"]} };
+const NUT_WORD = { protein: 'p', carbs: 'c', fat: 'f', sodium: 'na' };
+function nutMissing(cid, g) { const m = (NUT_MISS[cid] || {})[g.n]; if (!m) return []; return m.filter(w => (w === 'sodium' ? !isNum(g.na) : g[NUT_WORD[w]] === 0)); }
+function custSum(base, ing, mods, cid) {
+  const t = { k: base.k, p: base.p, c: base.c, f: base.f, na: isNum(base.na) ? base.na : null }, words = [], part = []; let est = false;
   (ing || []).forEach(g => {
     const def = g.on ? 'reg' : 'none', lv = mods && mods[g.n]; if (!lv || lv === def || !ingLevels(g).includes(lv)) return;
     const a = ingAt(g, def), b = ingAt(g, lv);
     ['k', 'p', 'c', 'f'].forEach(k => { t[k] += b.v[k] - a.v[k]; }); if (t.na != null) t.na += (b.v.na || 0) - (a.v.na || 0);
     est = est || a.est || b.est;
+    const miss = cid ? nutMissing(cid, g) : []; if (miss.length) part.push({ n: g.n, miss });
     words.push(lv === 'none' ? 'No ' + lowFirst(g.n) : lv === 'reg' ? 'add ' + lowFirst(g.n) : (lv === 'light' ? 'light ' : 'extra ') + lowFirst(g.n));
   });
   ['k', 'p', 'c', 'f'].forEach(k => { t[k] = Math.max(0, Math.round(t[k] * 100) / 100); });
   if (t.na == null) delete t.na; else t.na = Math.max(0, Math.round(t.na));
-  return { vals: t, est, words };
+  return { vals: t, est, words, part };
 }
+const partWords = part => { const by = {}; part.forEach(x => x.miss.forEach(w => { (by[w] = by[w] || []).push(x.n); })); return Object.keys(by).map(w => w + ' for ' + by[w].join(' and ')).join('; '); };
 /* --- Starbucks milks: its own numbers for three hot drinks; every other swap is an estimate from its own latte numbers --- */
 const MILKS = ['Nonfat Milk', 'Whole Milk', 'Oatmilk', 'Almondmilk', 'Soymilk', 'Coconutmilk'];
 const milkRow = (c, drink, size, milk) => { const r = c.milk && c.milk.rows.find(x => x[0] === drink && x[1] === size && x[2] === milk); return r ? { k: r[3], p: r[4], f: r[5] } : null; };

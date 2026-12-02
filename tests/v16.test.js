@@ -121,7 +121,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
       previews.push(await page.evaluate(() => ({ t: document.getElementById('ciTitle').textContent, time: document.getElementById('ciTime').textContent, moves: Array.from(document.querySelectorAll('#ciMoves li')).map(l => l.textContent), start: (document.getElementById('ciStart') || document.getElementById('ciRest')).textContent, faded: document.querySelectorAll('#checkin .cic.fade').length })));
       await page.click('[data-a="ci-back"]'); await page.waitForSelector('#ciPreview', { state: 'detached' });
     }
-    check('C each choice opens a preview with the session, the time, the first moves and Start', previews[0].t === 'Full Body A' && previews[0].time === 'about 45 min' && previews[0].moves.length === 3 && previews[0].moves[0].startsWith('Barbell back squat · 3 × 6–10 · 155 lb') && previews[0].start === 'Start live' && previews[0].faded === 4 &&
+    check('C each choice opens a preview with the session, the time, the first moves and Start', previews[0].t === 'Full Body A' && previews[0].time === 'about 45 min' && previews[0].moves.length === 3 && previews[0].moves[0].startsWith('Barbell back squat · 3 × 6–10 · 150 lb') && previews[0].start === 'Start live' && previews[0].faded === 4 &&
       previews[1].t === 'Express Full Body A' && previews[1].time === 'about 25 min' && previews[1].moves.length === 3 && previews[1].moves.every(m => m.includes(' · 3 × ')) && previews[2].t === 'Easy cardio' && previews[3].t === 'Recovery' && previews[3].moves.length === 3 && previews[4].t === 'Rest day' && previews[4].start === 'Log rest day', JSON.stringify(previews));
     check('C picking a choice and backing out writes nothing, not even a draft', (await writes(page)).length === 0 && (await all(page)) === before);
     await page.click('[data-a="ci-pick"][data-v="tired"]');
@@ -168,7 +168,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('P the Phase label is hidden, and the treadmill block is a 5–10 min warm-up', !tr.status.includes('Phase') && tr.warm.includes('Warm-up (track, treadmill or bike)') && tr.warm.includes('5–10 min'), tr.status + ' | ' + tr.warm);
     check('P phase badges already earned are kept', same(await ML(page, () => window.MorningLaps.badgesFor('tyson').filter(b => b.earned).map(b => b.id).sort()), badges0) && badges0.length > 0, JSON.stringify(badges0));
     const sg = await ML(page, () => { const M = window.MorningLaps; return ['squat', 'latpull', 'legcurl', 'dbbench'].map(k => { const s = M.suggest(k, '2026-12-09'); return [k, s.w, s.last ? s.last.date : null, M.specFor(k, '2026-12-09').sets]; }); });
-    check('P suggestions come from the existing history: squat, lat pulldown, leg curl', same(sg, [['squat', 155, '2026-12-04', 3], ['latpull', 110, '2026-12-02', 3], ['legcurl', 60, '2026-12-04', 2], ['dbbench', 30, null, 3]]), JSON.stringify(sg));
+    check('P suggestions come from the existing history: squat, lat pulldown, leg curl', same(sg, [['squat', 150, '2026-12-04', 3], ['latpull', 110, '2026-12-02', 3], ['legcurl', 60, '2026-12-04', 2], ['dbbench', 30, null, 3]]), JSON.stringify(sg));
     await ctx.close();
     // A and B alternate after counted lift days; a partial day does not move it
     const alt = async (thisWeek, want) => { await open({ me: 'tyson', time: at(FRI), init: local(seedDocs({ settings: full, thisWeek })) }); const k = await ML(page, () => window.MorningLaps.nextDayKey('2026-12-11')); await ctx.close(); return k === want; };
@@ -392,14 +392,14 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await page.evaluate(() => { window.__mut = 0; new MutationObserver(m => { window.__mut += m.length; }).observe(document.getElementById('main'), { childList: true, subtree: true, attributes: true, characterData: true }); });
     await page.click('#wmWarmLog');
     const lift1 = await page.evaluate(() => ({ name: document.getElementById('wmName').textContent, target: document.getElementById('wmTarget').textContent, last: document.getElementById('wmLast').textContent, demo: !!document.querySelector('#wmDemo .fig[data-fig="squat"] svg.figs'), cues: document.querySelectorAll('#wmDemo .figlegend span').length, how: !!document.getElementById('wmHowBtn') && !document.getElementById('wmHow'), equip: document.getElementById('wmEquip').textContent, pips: document.querySelectorAll('#wmPips .wm-pip').length, w: document.getElementById('wmW').textContent, r: document.getElementById('wmR').textContent, log: document.getElementById('wmLog').textContent, laps: document.querySelectorAll('.wm-lapmark').length, eyebrow: document.querySelector('#wm .eyebrow').textContent, clock: document.getElementById('wmClock').textContent }));
-    check('W a lift screen: name, target, last time', lift1.name === 'Barbell back squat' && lift1.target === '3 × 6–10 · 155 lb' && lift1.last.includes('Fri Dec 4: 145 lb × 10 / 10 / 10') && lift1.eyebrow === 'Lift 1 of 6 · Full Body A', JSON.stringify(lift1));
+    check('W a lift screen: name, target, last time', lift1.name === 'Barbell back squat' && lift1.target === '3 × 6–10 · 150 lb' && lift1.last.includes('Fri Dec 4: 145 lb × 10 / 10 / 10') && lift1.eyebrow === 'Lift 1 of 6 · Full Body A', JSON.stringify(lift1));
     check('W the demo of this exact lift with its two markers, a How to button with the card closed, and the equipment', lift1.demo && lift1.cues === 2 && lift1.how && lift1.equip.includes('Squat rack'), JSON.stringify(lift1));
-    check('W big steppers pre-filled from the suggestion and last time, and a "Log set" button', lift1.w === '155' && lift1.r === '10' && lift1.log === 'Log set 1' && lift1.pips === 3);
+    check('W big steppers pre-filled from the suggestion and last time, and a "Log set" button', lift1.w === '150' && lift1.r === '10' && lift1.log === 'Log set 1' && lift1.pips === 3);
     check('W a race-track strip with one lap per exercise, and the elapsed time', lift1.laps === 6 && /^\d+:\d\d$/.test(lift1.clock) && await has(page, '#wmCar .av'));
     const sizes = await page.evaluate(() => Array.from(document.querySelectorAll('#wm button')).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), b.textContent.slice(0, 12)]; }).filter(x => x[0] < 44 || x[1] < 44));
     check('W every button is at least 44 px', sizes.length === 0, JSON.stringify(sizes));
     await page.click('#wm [data-a="wm-w"][data-d="1"]');
-    check('W the weight stepper moves by the exercise\'s own step (10 lb for the squat)', (await txt(page, '#wmW')) === '165');
+    check('W the weight stepper moves by the exercise\'s own step (10 lb for the squat)', (await txt(page, '#wmW')) === '160');
     await page.click('#wm [data-a="wm-w"][data-d="-1"]'); await stepTo('wmR', 'wm-r', 8);
     const car0 = await page.evaluate(() => document.getElementById('wmCar').getBoundingClientRect().left);
     await page.click('#wmLog'); await waitView('rest');
@@ -425,13 +425,13 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('W nothing re-renders the page behind it while tapping and logging', (await page.evaluate(() => window.__mut)) === 0, String(await page.evaluate(() => window.__mut)));
     // leave and resume
     const dr = await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09']);
-    check('W sets go into the same draft the lifting log uses', same(dr.ex.squat, { w: '155', reps: ['8', '8', '8'] }) && dr.tm.minutes === '5' && dr.checkin === 'strong' && !('wmSets' in dr), JSON.stringify(dr.ex));
+    check('W sets go into the same draft the lifting log uses', same({ w: dr.ex.squat.w, reps: dr.ex.squat.reps }, { w: '150', reps: ['8', '8', '8'] }) && same(dr.ex.squat.ws, ['150', '150', '150']) && dr.tm.minutes === '5' && dr.checkin === 'strong' && !('wmSets' in dr), JSON.stringify(dr.ex));
     await page.click('[data-a="wm-quit"]');
     check('"End early" offers save, keep, or discard after a confirm step', same(await page.$$eval('#wm .wm-center button', els => els.map(b => b.textContent)), ['Save what\'s logged', 'Keep it and leave', 'Discard…', 'Back to the workout']));
     await page.click('#wmQuitDrop');
     check('W discard needs a second tap', (await txt(page, '#wmQuitDrop')) === 'Tap again to discard everything' && await wmv() === 'quit' && !!(await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'])));
     await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
-    check('W leaving mid-workout: Train shows "Resume workout", and the normal log has the sets', (await txt(page, '#wmResume')) === 'Resume workout' && await val(page, '#r-squat-2') === '8' && await val(page, '#w-squat') === '155' && (await txt(page, '#wmStart')) === 'Resume workout');
+    check('W leaving mid-workout: Train shows "Resume workout", and the normal log has the sets', (await txt(page, '#wmResume')) === 'Resume workout' && await val(page, '#r-squat-2') === '8' && await val(page, '#w-squat') === '150' && (await txt(page, '#wmStart')) === 'Resume workout');
     await page.reload(); await page.waitForSelector('#wmResume'); await settled(page);
     await page.click('#wmResume'); await waitView('main');
     check('W resuming after a reload keeps every set and opens on the next unfinished lift, with no start sequence', (await txt(page, '#wmName')) === 'Dumbbell bench press' && !(await has(page, '#wmStartSeq')));
@@ -449,7 +449,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     const sc0 = await score(page, 'tyson');
     await page.click('#wmFinish'); await waitView('finish');
     const fin = await page.evaluate(() => ({ flag: !!document.querySelector('#wm .wm-flag.chk'), sum: document.getElementById('wmSummary').textContent, ups: (document.getElementById('wmUps') || {}).textContent || '', save: !!document.getElementById('wmSave') }));
-    check('W the finish: a checkered flag and a summary of sets, pounds lifted, increases and minutes', fin.flag && fin.sum.includes('Sets6') && fin.sum.includes('Total lifted' + (155 * 24 + 30 * 2 * 30).toLocaleString('en-US') + ' lb') && fin.sum.includes('Minutes23') && fin.sum.includes('Counts as a lift day') && fin.ups.includes('Barbell back squat 145 → 155 lb') && fin.save, JSON.stringify(fin));
+    check('W the finish: a checkered flag and a summary of sets, pounds lifted, increases and minutes', fin.flag && fin.sum.includes('Sets6') && fin.sum.includes('Total volume (weight × reps)' + (150 * 24 + 30 * 2 * 30).toLocaleString('en-US') + ' lb') && /Minutes · from the live clock−\d+\+/.test(fin.sum) && fin.sum.includes('Counts as a lift day') && fin.ups.includes('Barbell back squat 145 → 150 lb') && fin.save, JSON.stringify(fin));
     await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');
     const rec = await ses(page, WED), sc1 = await score(page, 'tyson'), pts = await txt(page, '#wmPoints');
     check('W a finished lift gets lift-day credit exactly as a normal save would', rec.kind === 'strength' && rec.qualifies === true && rec.day === 'fba' && sc1.lifts === sc0.lifts + 1 && sc1.total > sc0.total && !(await page.evaluate(() => (JSON.parse(localStorage.getItem('ml.drafts') || '{}'))['2026-12-09'])), JSON.stringify([rec.qualifies, sc0.lifts, sc1.lifts]));
@@ -459,11 +459,12 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     const viaWm = rec; await ctx.close();
     // the same inputs through the normal log
     await open({ me: 'tyson', time: at(WED), init: seed() });
-    await fill(page, '#tmMin', 5); await fill(page, '#w-squat', 155); for (let i = 0; i < 3; i++) await fill(page, '#r-squat-' + i, 8); await fill(page, '#w-dbbench', 30); for (let i = 0; i < 3; i++) await fill(page, '#r-dbbench-' + i, 10);
+    await fill(page, '#tmMin', 5); await fill(page, '#w-squat', 150); for (let i = 0; i < 3; i++) await fill(page, '#r-squat-' + i, 8); await fill(page, '#w-dbbench', 30); for (let i = 0; i < 3; i++) await fill(page, '#r-dbbench-' + i, 10);
     await page.evaluate(() => { const b = document.querySelector('#rest:not([hidden]) [data-a="timer-x"]'); if (b) b.click(); }); await page.click('h1'); await page.click('#saveBtn');
     await page.waitForFunction(d => { const r = JSON.parse(localStorage.getItem('ml.sessions'))[d]; return r && r.kind === 'strength'; }, WED);
     const viaLog = await ses(page, WED), strip = r => { const c = Object.assign({}, r); ['savedAt', 'updatedAt', 'progAt', 'checkin'].forEach(k => delete c[k]); return c; };
-    check('W sets logged in workout mode match what the normal log saves for the same inputs', same(strip(viaWm), strip(viaLog)) && viaWm.checkin === 'strong' && !viaLog.checkin, JSON.stringify(strip(viaWm)) + ' vs ' + JSON.stringify(strip(viaLog)));
+    const strip24 = r => { const c = strip(r); delete c.liveMin; delete c.liveTm; delete c.rest; Object.keys(c.ex || {}).forEach(k => { delete c.ex[k].eq; delete c.ex[k].ws; }); return c; }; // version 24 adds the clock, the equipment and rest lengths used
+    check('W sets logged in workout mode match what the normal log saves for the same inputs', same(strip24(viaWm), strip(viaLog)) && viaWm.checkin === 'strong' && isFinite(viaWm.liveMin) && !viaLog.checkin, JSON.stringify(strip(viaWm)) + ' vs ' + JSON.stringify(strip(viaLog)));
     await ctx.close();
     // "Not at my gym" from inside, and End early: save what's logged
     await open({ me: 'tyson', time: at(WED), init: seed() });

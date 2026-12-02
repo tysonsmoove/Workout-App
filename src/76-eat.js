@@ -153,8 +153,8 @@ function restItemOf(o) { // what the sheet is showing: { name, serv, vals, src, 
   if (c && o.lid == null) {
     const p = chainPick(c, o.gi, o.ii, o.vi); if (!p) return null;
     const ing = p.v.ing || p.it.ing || null, canMilk = milkCan(c, p.it, p.v), ms = canMilk && !p.fixed ? milkSwap(c, p.it, p.v, o.milk) : null;
-    const cs = custSum(ms ? ms.vals : p.vals, ing, o.mods), words = (ms ? [o.milk] : []).concat(cs.words);
-    return { c, pick: p, ing, canMilk, name: p.name, serv: p.serv, vals: cs.vals, base: p.vals, src: p.fixed ? 'Ours' : 'Official', est: false, approx: cs.est || !!(ms && ms.est), carbsEst: !!(ms && ms.carbsEst), words, milk: ms ? o.milk : '' };
+    const cs = custSum(ms ? ms.vals : p.vals, ing, o.mods, c.id), words = (ms ? [o.milk] : []).concat(cs.words);
+    return { c, pick: p, ing, canMilk, name: p.name, serv: p.serv, vals: cs.vals, base: p.vals, src: p.fixed ? 'Ours' : 'Official', est: false, approx: cs.est || !!(ms && ms.est), carbsEst: !!(ms && ms.carbsEst), words, milk: ms ? o.milk : '', part: cs.part };
   }
   const d = localRest(o.rid), x = d && localItems(d).find(y => y.id === o.lid); return x ? { d, x, name: x.n, serv: x.serv || '1 serving', vals: x, src: x.checked ? 'Checked' : 'Estimate', est: !x.checked } : null;
 }
@@ -204,7 +204,8 @@ OV.restitem = {
       '<div class="chips portx" role="group" aria-label="How many">' + [0.5, 1, 1.5, 2].map(m => '<button type="button" data-a="rest-qty" data-v="' + m + '" class="' + (restQty(o) === m ? 'on' : '') + '">' + (m === 0.5 ? '½' : m) + '×</button>').join('') + '</div>' + mealSeg(o) +
       (r.canMilk && !r.pick.fixed ? '<label class="f">Milk<select id="restMilk" data-ovf="milk"><option value="">' + esc(r.pick.v.m) + ' (standard)</option>' + MILKS.map(m => '<option value="' + esc(m) + '"' + (o.milk === m ? ' selected' : '') + '>' + esc(m) + (milkRow(r.c, r.pick.it.n, r.pick.v.s, m) ? '' : ' · est.') + '</option>').join('') + '</select></label>' : '') +
       ingRowsHTML(o, r) +
-      (custNote(r) ? '<p class="tiny" id="custLine"><b>' + esc(custNote(r)) + '</b>' + (r.approx ? ' <span class="chip est">est.</span>' : '') + '</p>' : '') +
+      (custNote(r) ? '<p class="tiny" id="custLine"><b>' + esc(custNote(r)) + '</b>' + (r.approx ? ' <span class="chip est">est.</span>' : '') + (r.part && r.part.length ? ' <span class="chip part">partial</span>' : '') + '</p>' : '') +
+      (r.part && r.part.length ? '<p class="tiny muted" id="partNote">Partial: ' + esc(r.c.name) + ' gives no ' + esc(partWords(r.part)) + ', so ' + (r.part.length > 1 ? 'those totals leave them' : 'that total leaves it') + ' out instead of counting zero.</p>' : '') +
       (r.milk ? '<p class="tiny muted" id="milkNote">' + (r.approx ? 'An estimate: this drink\'s own numbers plus the difference ' + esc(r.milk) + ' makes in a Starbucks Caffè Latte of the same size, scaled down when this drink has less milk (judged by its protein next to the latte\'s).' : 'Calories, protein and fat are Starbucks\' own for ' + esc(r.milk) + '. It gives no carbs for other milks, so carbs are worked out from the calories.') + '</p>' : '') +
       '<div id="factsBox">' + factsHTML(restN(r.vals, restQty(o)), fmtQty(restQty(o)) + ' × ' + r.serv) + '</div>' +
       (r.c ? '<p class="tiny muted" id="restFit">' + esc(restFit(o, r)) + '</p>' : '') +
@@ -228,7 +229,7 @@ function restEntry(o, r, q) { // the entry as it is logged: the numbers of this 
   if (r.c) {
     const mods = {}; (r.ing || []).forEach(g => { const lv = o.mods && o.mods[g.n]; if (lv && lv !== (g.on ? 'reg' : 'none') && ingLevels(g).includes(lv)) mods[g.n] = lv; });
     item.rc = { g: r.pick.g.name, n: r.pick.it.n, v: r.pick.it.v ? varLabel(r.pick.v) : '', mods }; if (r.milk) item.rc.milk = r.milk;
-    if (custNote(r)) item.sub = custNote(r).slice(0, 160); if (r.approx) item.est = true;
+    if (custNote(r)) item.sub = custNote(r).slice(0, 160); if (r.approx) item.est = true; if (r.part && r.part.length) item.partial = partWords(r.part).slice(0, 160);
   }
   return item;
 }
