@@ -18,8 +18,19 @@ const profDoc = pid => (state.data[pid] && state.data[pid].profile) || {};
 const lockOf = pid => { const l = profDoc(pid).lock; return l && l.hash && l.salt && ['4', '6', 'custom'].includes(l.kind) ? l : null; };
 const lockVer = pid => Number(profDoc(pid).lockVer) || 0;
 const remMap = () => { const m = lsGet('ml.rem', {}); return m && typeof m === 'object' ? m : {}; };
-const isRemembered = pid => remMap()[pid] === lockVer(pid) && !!lockOf(pid);
-function remSet(pid, on) { const m = remMap(); if (on) m[pid] = lockVer(pid); else delete m[pid]; lsSet('ml.rem', m); }
+// Version 30: the iPhone Claude app can empty this page's own storage when the app is closed, so "This is my phone" is
+// also kept in the signed-in account's private corner (data/users/<id>/prefs, field rem = { pid: lockVer }). Another
+// account has its own corner, so it is never remembered for this profile. It is written only on the unlock tap (and
+// cleared by Forget This Phone or a passcode change on this phone); opening the app only reads it.
+const acctRemMap = () => { const m = state.acct && state.acct.rem; return m && typeof m === 'object' ? m : {}; };
+const remAt = (pid, v) => remMap()[pid] === v || acctRemMap()[pid] === v;
+const isRemembered = pid => remAt(pid, lockVer(pid)) && !!lockOf(pid);
+function remAcctSet(pid, on) {
+  if (!acctPath) return; // no signed-in account store: this phone's storage only (before the account is ready, acctFlush waits for it)
+  const m = Object.assign({}, acctRemMap()); if (on) { if (m[pid] === lockVer(pid)) return; m[pid] = lockVer(pid); } else { if (!(pid in m)) return; delete m[pid]; }
+  state.acct.rem = m; acctLocal.rem = m; acctFlush(); // written now: the app may be closed right after
+}
+function remSet(pid, on, acct) { const m = remMap(); if (on) m[pid] = lockVer(pid); else delete m[pid]; lsSet('ml.rem', m); if (!on || acct) remAcctSet(pid, on); }
 const unlMap = () => Object.assign({}, ssGet('ml.unl', {}), lockMem.unl);
 function unlSet(pid, on) { const m = ssGet('ml.unl', {}); if (on) { m[pid] = lockVer(pid); lockMem.unl[pid] = lockVer(pid); } else { delete m[pid]; delete lockMem.unl[pid]; } ssSet('ml.unl', m); }
 const hasLockHint = pid => !!lsGet('ml.haslock', {})[pid];
@@ -28,9 +39,9 @@ function lockHintSync() { const h = lsGet('ml.haslock', {}), want = {}; PIDS.for
 function lockNeeded(pid) {
   if (!pid) return false;
   const known = state.storage === 'local' || state.ready || !!(state.gotDoc && state.gotDoc[PATH.profile(pid)]);
-  if (!known) return hasLockHint(pid) && !(remMap()[pid] != null) && unlMap()[pid] == null; // not loaded yet: a profile seen with a passcode stays covered
+  if (!known) return hasLockHint(pid) && !(remMap()[pid] != null) && !(acctRemMap()[pid] != null) && unlMap()[pid] == null; // not loaded yet: a profile seen with a passcode stays covered
   if (!lockOf(pid)) return false;
-  const v = lockVer(pid); return remMap()[pid] !== v && unlMap()[pid] !== v;
+  const v = lockVer(pid); return !remAt(pid, v) && unlMap()[pid] !== v;
 }
 /* --- hashing: WebCrypto PBKDF2 (SHA-256), a random salt per profile --- */
 const b64e = u8 => btoa(String.fromCharCode.apply(null, Array.from(u8)));
@@ -111,7 +122,7 @@ async function lockTry(code) {
   failAdd(pid); lk.input = ''; lockDraw(); dotsShake();
 }
 function lockOpen(pid) { // right code: unlocked here until someone switches away; remembered only if the switch is on
-  failSet(pid, null); unlSet(pid, true); if (lk.rem) remSet(pid, true);
+  failSet(pid, null); unlSet(pid, true); if (lk.rem) remSet(pid, true, true);
   lk.pid = null; lk.input = ''; lk.step = ''; lockRoot().hidden = true; lockRoot().innerHTML = '';
   render(); if (state.ready) announce();
 }

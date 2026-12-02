@@ -350,6 +350,9 @@ function plannedFor(date, kind, m, all) { // all: every slot of the day, also on
   // Version 29: the coach rebuilt today's workout: the exercises with sets logged, then the new ones, in that order
   const rb = m.rebuild || (own && rec.rebuild) || null, rbOn = !!(rb && rb.kind === kind && Array.isArray(rb.keys));
   if (rbOn) bases = (rb.keep || []).concat(rb.keys).filter((k, i, a) => EX[k] && a.indexOf(k) === i);
+  // Version 30: a body part the coach moved here from another day this week (the day's plan carries it as `add`)
+  const mvp = !own && !rbOn && typeof planOn === 'function' && P(me()).plan === 'program' ? planOn(me(), date) : null;
+  if (mvp && Array.isArray(mvp.add)) bases = bases.concat(mvp.add.filter(k => EX[k] && !bases.includes(k)));
   const dflt = rbOn ? {} : own ? (n.swaps || {}) : (state.settings.swaps || {});
   const coachTaken = {}; bases.forEach(b => { coachTaken[b] = 1; });
   const slots = settleSwaps(bases.map(b => {

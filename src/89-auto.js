@@ -75,10 +75,15 @@ chatTools = function (who, cards) {
     return t;
   }).concat(P(who).plan === 'program' ? [{
     name: 'change_today',
-    description: 'Change today\'s lift workout at once, a workout in progress too (open or minimized): day switches today to that session (push, pull, legs, fba, fbb); exercises (names from the list) set a custom one. Sets already logged stay; exercises not started are replaced. Call it right away when they don\'t want something today ("not feeling legs"): pick a day without it. Undo is on the Done card.',
-    inputSchema: { type: 'object', properties: { day: { type: 'string', enum: Object.keys(DAYS) }, exercises: { type: 'array', items: { type: 'string' }, maxItems: 10 }, why: { type: 'string' } } },
+    description: 'Change today\'s lift workout at once, a workout in progress too (open or minimized): day switches today to that session (push, pull, legs, fba, fbb); exercises (names from the list) set a custom one. Sets already logged stay; exercises not started are replaced. When they don\'t want something today ("not feeling legs"), call it right away with drop. Undo is on the Done card.',
+    inputSchema: { type: 'object', properties: { drop: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'What they don\'t want today: body parts (legs, chest, back, shoulders, arms, core) or exercise names. The app rebuilds today from this week\'s sets and moves a body part to a later day.' }, day: { type: 'string', enum: Object.keys(DAYS) }, exercises: { type: 'array', items: { type: 'string' }, maxItems: 10 }, why: { type: 'string' } } },
     execute: i => {
-      mine(); const day = DAYS[i.day] ? i.day : null, keys = (Array.isArray(i.exercises) ? i.exercises : []).slice(0, 10).map(exKey).filter(Boolean);
+      mine();
+      if (Array.isArray(i.drop) && i.drop.length && !DAYS[i.day] && !(Array.isArray(i.exercises) && i.exercises.length)) { // Version 30: rebuilt from the week, not just cut down
+        const x = smartToday(me(), todayIso(), i.drop); if (!x) throw new Error('Name a body part (legs, chest, back, shoulders, arms, core) or an exercise from the list.');
+        return Object.assign(autoPush(cards, [{ t: 'rebuild', date: todayIso(), day: x.kind, keys: x.keys, title: x.label, label: x.label, why: x.why, move: x.move }]), { why_line: x.why, minutes: { before: x.min0, now: x.min1 } });
+      }
+      const day = DAYS[i.day] ? i.day : null, keys = (Array.isArray(i.exercises) ? i.exercises : []).slice(0, 10).map(exKey).filter(Boolean);
       if (!day && !keys.length) throw new Error('Give day or exercises.');
       if (!day && !DAYS[kindFor(todayIso(), model(todayIso()))]) throw new Error('Today is not a lift day: give day.');
       const list = keys.length ? keys : DAYS[day].phases[phaseOf(todayIso())];
@@ -112,18 +117,18 @@ function liftPersist(pid, date, d) { // the day's lifts saved the way Log it sav
 const REBUILD_F = ['kindSel', 'rebuild', 'order', 'park', 'swaps', 'split', 'cut', 'eqs', 'addon', 'addonWhy', 'ex'];
 const rebuildSnap = d => { const o = {}; REBUILD_F.forEach(k => { o[k] = d[k] === undefined ? undefined : logClone(d[k]); }); o.wmTitle = d.wm ? d.wm.title : undefined; return o; };
 const rebuildSig = date => { const m = model(date), o = rebuildSnap(m); delete o.ex; return autoSig(o); };
-const rebuildTitle = l => (DAYS[l.day] ? DAYS[l.day].name : l.title || 'Workout') + ' (' + l.keys.map(k => EX[k].name).join(', ') + ')';
+const rebuildTitle = l => (l.label || (DAYS[l.day] ? DAYS[l.day].name : l.title || 'Workout')) + ' (' + l.keys.map(k => EX[k].name).join(', ') + ')';
 const setsLogged = (m, k) => !!(m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
 // Sets already logged stay; exercises not started are replaced by the new ones. Returns the draft as it was, or null.
-function dayRebuild(date, day, keys, workout) {
+function dayRebuild(date, day, keys, workout, meta) {
   const m0 = model(date), k0 = kindFor(date, m0), kind = DAYS[day] ? day : k0; if (!DAYS[kind]) return null;
   const keep = (DAYS[k0] ? plannedFor(date, k0, m0, true) : []).map(p => p.key).filter(k => setsLogged(m0, k));
   Object.keys(m0.ex || {}).forEach(k => { if (EX[k] && setsLogged(m0, k) && !keep.includes(k)) keep.push(k); });
   const list = (keys && keys.length ? keys : DAYS[kind].phases[phaseOf(date)]).filter((k, i, a) => EX[k] && !keep.includes(k) && a.indexOf(k) === i);
   const d = draft(date), before = rebuildSnap(d);
-  d.kindSel = kind; d.rebuild = { kind, keep, keys: list, at: new Date().toISOString(), by: 'coach' }; d.order = keep.concat(list); d.park = [];
+  d.kindSel = kind; d.rebuild = Object.assign({ kind, keep, keys: list, at: new Date().toISOString(), by: 'coach' }, meta && meta.label ? { label: String(meta.label).slice(0, 60) } : null, meta && meta.why ? { why: String(meta.why).slice(0, 220) } : null); d.order = keep.concat(list); d.park = [];
   (workout || []).forEach(x => { if (x.w != null && list.includes(x.key) && !setsLogged(d, x.key)) d.ex[x.key] = { w: String(x.w), reps: [] }; });
-  if (d.wm && DAYS[day]) d.wm.title = DAYS[kind].name;
+  if (d.wm && (DAYS[day] || (meta && meta.label))) d.wm.title = meta && meta.label ? String(meta.label).slice(0, 60) : DAYS[kind].name;
   d.recovered = false; d.updatedAt = Date.now(); persistDrafts();
   return before;
 }
@@ -176,6 +181,7 @@ function autoUndoData(pid, lines, snap, beforeModels) {
     [['sleep', PATH.sleep(pid, date)], ['plan', PATH.plan(pid, date)]].forEach(([w, p]) => { if (p in snap.docs) items.push({ k: 'doc', what: w, date, path: p, label: w, before: snap.docs[p], after: autoSig(getDoc(p)) }); });
     if (snap.weigh && date in snap.weigh) items.push({ k: 'weigh', date, label: 'weigh-in', before: snap.weigh[date], after: P(pid).weighIns[date] });
   });
+  (snap.moved || []).forEach(x => items.push({ k: 'doc', what: 'plan', date: x.date, path: x.path, label: dayLong30(x.date) + '\'s plan', before: snap.docs[x.path], after: autoSig(getDoc(x.path)) }));
   (snap.rebuilds || []).forEach(x => items.push({ k: 'rebuild', date: x.date, label: 'today\'s workout', before: x.before, after: rebuildSig(x.date), i: x.i, title: x.title, day: x.day }));
   (snap.swaps || []).forEach(s => items.push({ k: 'swap', date: s.date, label: EX[s.to].name + ' swap', before: s.before, after: autoSig(swapSnap(model(s.date))), to: s.to, i: s.i }));
   return { items };
@@ -204,7 +210,8 @@ function autoRows(lines, undo) {
     else if (l.t === 'fedit') { r.text = 'Changed ' + l.name + ' to ' + fmtQty(l.qty) + ' × ' + l.unit + ', ' + MEAL_NAME[l.meal].toLowerCase(); r.edit = 'food'; r.ids = [l.id]; }
     else if (l.t === 'plan') { r.text = 'Planned ' + rel(l.date) + ': ' + (l.workout ? (l.title || 'Workout') + ' (' + l.workout.map(x => EX[x.key].name + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') + ')' : (PLAN_WORD[l.plan] || l.plan) + (l.when ? ', ' + WHEN[l.when] : '')); r.edit = 'plan'; r.day = ''; }
     else if (l.t === 'swap') { r.text = 'Swapped ' + EX[l.from].name + ' for ' + EX[l.to].name + ', today'; r.edit = 'lift'; }
-    else if (l.t === 'rebuild') { r.text = 'Changed today\'s workout: ' + rebuildTitle(l); r.edit = 'lift'; }
+    else if (l.t === 'rebuild') { r.text = 'Changed today\'s workout: ' + rebuildTitle(l) + (l.why ? '. ' + l.why : ''); r.edit = 'lift';
+      if (l.move) { rows.push(r); rows.push({ day: '', date: l.move.date, text: 'Moved ' + l.move.word + ' to ' + dayLong30(l.move.date) + ': ' + l.move.keys.map(k => EX[k].name).join(', '), edit: 'plan' }); return; } }
     else return;
     rows.push(r);
   });
@@ -244,7 +251,13 @@ async function autoCommit(pid, cards) {
       if (!ok) break; if (!(l.date in snap.drafts)) snap.drafts[l.date] = logClone(state.drafts[l.date] || null);
       if (l.workout) { const p = PATH.plan(pid, l.date); if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); ok = await savePlan(pid, l.date, { plan: 'lift', workout: l.workout, when: null, act: null, with: null, by: 'coach' }); if (!ok) break; }
       const live = liveOn(pid, l.date), i0 = live ? wm.i : null, cur = live ? liveCurKey() : null, title0 = live ? wm.plan.title : null, day0 = live ? wm.plan.day : null;
-      const b = dayRebuild(l.date, l.day, l.keys, l.workout); if (!b) { ok = false; snap.msg = 'Today is not a lift day, so name the session (day).'; break; }
+      const b = dayRebuild(l.date, l.day, l.keys, l.workout, { label: l.label, why: l.why }); if (!b) { ok = false; snap.msg = 'Today is not a lift day, so name the session (day).'; break; }
+      if (l.move && planDateOk(l.move.date)) { // Version 30: the dropped body part goes onto a later day's plan
+        const mp = PATH.plan(pid, l.move.date), cur = planOn(pid, l.move.date); if (!(mp in snap.docs)) snap.docs[mp] = logClone(getDoc(mp));
+        const add = ((cur && Array.isArray(cur.add)) ? cur.add : []).concat(l.move.keys).filter((k, i, a) => EX[k] && a.indexOf(k) === i);
+        ok = await savePlan(pid, l.move.date, { plan: cur && ['lift', 'express', 'long'].includes(cur.plan) ? cur.plan : 'lift', add, addWord: l.move.word, addFrom: l.date, by: 'coach' }); if (!ok) break;
+        (snap.moved = snap.moved || []).push({ date: l.move.date, path: mp });
+      }
       snap.rebuilds.push({ date: l.date, before: b, i: i0, title: title0, day: day0 }); if (live) { snap.live = true; liveRebuildFollow(cur); }
     }
   } catch (e) { ok = false; }
