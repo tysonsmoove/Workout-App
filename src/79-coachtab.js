@@ -16,7 +16,7 @@ function bubbleHTML(who, m, label) {
   const name = side === 'them' ? (P(m.by) ? P(m.by).name : '') : who === 'team' && side === 'coach' ? 'Coach' : '';
   return '<div class="cmsg ' + side + (m.tip ? ' tipmsg' : '') + '" data-id="' + esc(m.id) + '">' + (name ? '<span class="cwho tiny">' + esc(name) + '</span>' : '') +
     (m.quote ? '<blockquote class="cquote tiny">' + esc(m.quote) + '</blockquote>' : '') + '<p class="ctext">' + esc(m.text).replace(/\n/g, '<br>') + '</p>' +
-    (m.cards || []).map((c, i) => c.kind === 'log' ? logCardHTML(who, m, c, i) : '<div class="ccard' + (c.applied ? ' done' : '') + '" data-kind="' + esc(c.kind) + '"><span>' + esc(c.title) + '</span>' + (c.applied ? '<span class="chip good">Applied</span>' : '<button type="button" class="small tint" data-a="chat-apply" data-m="' + esc(m.id) + '" data-c="' + i + '">Apply</button>') + '</div>').join('') +
+    (m.cards || []).map((c, i) => c.kind === 'log' || c.kind === 'done' ? logCardHTML(who, m, c, i) : '<div class="ccard' + (c.applied ? ' done' : '') + '" data-kind="' + esc(c.kind) + '"><span>' + esc(c.title) + '</span>' + (c.applied ? '<span class="chip good">Applied</span>' : '<button type="button" class="small tint" data-a="chat-apply" data-m="' + esc(m.id) + '" data-c="' + i + '">Apply</button>') + '</div>').join('') +
     '</div>' + (m.role === 'coach' && m.mem && m.mem.ops && m.mem.ops.length && who !== 'team' ? memTagHTML(m) : '');
 }
 function threadHTML(who) {
@@ -30,7 +30,9 @@ function threadHTML(who) {
   return h;
 }
 const chatEmptyText = who => (who === 'team' ? 'Plan things together here: a partner day at the Healthplex, a walk, an easy week.' : 'Ask anything about your training. The coach knows your log, plans and scores.');
-const chatPrivacyLine = who => 'Coach is the app\'s AI coach. ' + (who === 'team' ? 'Shared stats only: no sleep, weight or food.' : 'Your chat is yours: it isn\'t shown to ' + esc(P(otherPid(me())).name) + '.') + ' Suggestions change nothing until you tap Apply or Log it.';
+// version 29: the coach acts for you in your own chat, with Undo; the Team chat still asks with Apply
+const chatPrivacyLine = who => 'Coach is the app\'s AI coach. ' + (who === 'team' ? 'Shared stats only: no sleep, weight or food. A plan for you both changes only when you tap Apply.'
+  : 'It logs and changes things for you; tap Undo on any change. Your chat isn\'t shown to ' + esc(P(otherPid(me())).name) + '.');
 const chatOff = () => !caps.sample || state.chatNote === 'off';
 // the thread, the typing bubble and the notes: the part of the chat that changes while a reply comes in
 function chatListInner(who) {

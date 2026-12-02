@@ -54,7 +54,7 @@ const withChat = (o, pid) => Object.assign({ tProfile: { tips: 'off' }, jProfile
   const lastAsked = () => page.evaluate(() => (window.__chatAsked || []).slice(-1)[0] || null);
   const has = s => page.$(s).then(Boolean);
   const txt = s => page.$eval(s, e => e.textContent.replace(/\s+/g, ' ').trim()).catch(() => '');
-  const bubbles = () => page.$$eval('#coachChat .cmsg:not(.typing)', e => e.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+  const bubbles = () => page.$$eval('#coachChat .cmsg:not(.typing):not(.hellomsg)', /* version 29: the morning hello is checked in v29 */ e => e.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
   const store = () => page.evaluate(() => JSON.stringify(window.__store));
   const chatDocs = () => page.evaluate(() => JSON.stringify(Object.keys(window.__store).filter(k => /\/chat\/|^teamchat\//.test(k)).sort().map(k => [k, window.__store[k]])));
   // what changed in the account log since the last mark (every key written or removed)
@@ -72,7 +72,7 @@ const withChat = (o, pid) => Object.assign({ tProfile: { tips: 'off' }, jProfile
       await open({ me: pid, init: 'window.__sampleMode="ok";' + acct(seedDocs(withChat({}, pid))) + STUB });
       await go(page, 'coach'); await page.waitForTimeout(60);
       const note = await txt('#chatNote, .chatpriv');
-      check('V ' + pid + ': the note says "Coach is the app\'s AI coach. Your chat is yours: it isn\'t shown to ' + other + '. Suggestions change nothing until you tap Apply or Log it."', note.includes('Coach is the app\'s AI coach. Your chat is yours: it isn\'t shown to ' + other + '. Suggestions change nothing until you tap Apply or Log it.'), note);
+      check('V ' + pid + ': the note says "Coach is the app\'s AI coach. It logs and changes things for you; tap Undo on any change. Your chat isn\'t shown to ' + other + '." (version 29 wording)', note.includes('Coach is the app\'s AI coach. It logs and changes things for you; tap Undo on any change. Your chat isn\'t shown to ' + other + '.'), note);
       check('V ' + pid + ': no "AI" tag under any reply', !(await has('#coachChat .aitag')) && (await bubbles()).every(b => !/\bAI$/.test(b)), JSON.stringify(await bubbles()));
       // the typing indicator: "Coach is typing" with the dots after it
       await page.evaluate(() => { window.__chatHold = true; window.__chatScript = []; window.__chatText = 'Hi.\nMEMORY: hi'; });
@@ -87,7 +87,7 @@ const withChat = (o, pid) => Object.assign({ tProfile: { tips: 'off' }, jProfile
       if (pid === 'tyson') {
         await page.click('[data-a="coach-seg"][data-v="team"]'); await page.waitForTimeout(80);
         const tn = await txt('#chatNote, .chatpriv');
-        check('V Team: the note starts "Coach is the app\'s AI coach." and keeps "Suggestions change nothing until you tap Apply or Log it."', /Coach is the app's AI coach\./.test(tn) && /Suggestions change nothing until you tap Apply or Log it\./.test(tn), tn);
+        check('V Team: the note starts "Coach is the app\'s AI coach." and says a plan for both changes only on Apply (version 29 wording)', /Coach is the app's AI coach\./.test(tn) && /changes only when you tap Apply\./.test(tn), tn);
       }
       await ctx.close();
     }

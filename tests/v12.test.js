@@ -410,7 +410,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     check('FB it runs without a re-render, so typing keeps its place', await page.evaluate(() => document.getElementById('tmMin').__mark === 1 && document.querySelector('.ex[data-ex="pushdown"]').__mark === 1 && document.activeElement.id === 'r-pushdown-1') && await val(page, '#r-pushdown-1') === '11');
     await page.clock.fastForward(96000);
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
-    check('FB at zero it flashes and buzzes, with no sound', await page.$eval('#rest', r => r.classList.contains('done')) && (await txt(page, '#restLabel')).includes('Rest over') && await page.evaluate(() => window.__vib.length === 1 && !document.querySelector('audio') && !/AudioContext|new Audio\(/.test(document.documentElement.innerHTML)), await txt(page, '#restLabel'));
+    check('FB at zero it flashes and buzzes, with no sound', await page.$eval('#rest', r => r.classList.contains('done')) && (await txt(page, '#restLabel')).includes('Rest over') && await page.evaluate(() => window.__vib.length === 1 && !document.querySelector('audio') && !(window.__chime || []).length), await txt(page, '#restLabel'));
     await page.click('[data-a="timer-x"]');
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB the dismiss button hides it', await page.$eval('#rest', r => r.hidden));

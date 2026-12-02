@@ -42,7 +42,7 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
       await say('I\'m going to leave around 7am today', () => { window.__chatScript = []; window.__chatText = 'Sounds good. Leave at 7 and you are lifting by 7:20.\nMEMORY: leaving at 7'; window.__chatToolOut = null; });
       await idle(); await page.waitForTimeout(80);
       const a = await lastAsked();
-      check('M ' + label + ', ' + pid + ': the coach answers (no "couldn\'t answer"), with every tool sent and none refused', (await coachMsgs()) === n0 + 1 && !(await has('#chatFail')) && !(await page.evaluate(() => (window.__chatRejected || []).length)) && a && a.tools.includes('propose_log') && a.tools.includes('find_food'), JSON.stringify({ n: await coachMsgs(), n0, tools: a && a.tools, rej: await page.evaluate(() => window.__chatRejected || null) }));
+      check('M ' + label + ', ' + pid + ': the coach answers (no "couldn\'t answer"), with every tool sent and none refused', (await coachMsgs()) === n0 + 1 && !(await has('#chatFail')) && !(await page.evaluate(() => (window.__chatRejected || []).length)) && a && a.tools.includes('log_it') && a.tools.includes('find_food') /* version 29: log_it */, JSON.stringify({ n: await coachMsgs(), n0, tools: a && a.tools, rej: await page.evaluate(() => window.__chatRejected || null) }));
       if (pid === 'tyson' && time === '2026-12-02T11:12:00Z') check('M the context has the time: "Wednesday, December 2, 2026, 6:12 AM in Indianapolis"', /Right now it is Wednesday, December 2, 2026, 6:12\s?AM in Indianapolis/.test(a.input), (a.input.match(/Right now[^\n]*/) || [''])[0]);
       if (pid === 'tyson' && time === '2026-12-09T05:30:00Z') {
         check('M after midnight the time line says 12:30 AM on the new day', /Right now it is Wednesday, December 9, 2026, 12:30\s?AM in Indianapolis/.test(a.input), (a.input.match(/Right now[^\n]*/) || [''])[0]);
@@ -93,7 +93,7 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
     await say('What did I eat?', () => { window.__sampleMode = 'ok'; window.__toolDescMax = 200; window.__chatRejected = []; });
     await idle(); await page.waitForTimeout(60);
     const why4 = await txt('#chatFail #chatWhy');
-    check('D4 a broken tool definition shows Details (the service\'s reason and the tool) instead of failing silently', /\(invalid_request\): tools\[find_food\]: description over 200 bytes/.test(why4), why4);
+    check('D4 a broken tool definition shows Details (the service\'s reason and the tool) instead of failing silently', /\(invalid_request\): tools\[\w+\]: description over 200 bytes/.test(why4) /* version 29: the first long one is swap_exercise */, why4);
     // the page's own check leaves out a tool that would sink the call, and says so under the reply
     const g = await page.evaluate(() => { const M = window.MorningLaps, ok = { name: 'a', description: 'fine', inputSchema: { type: 'object', properties: {} }, execute: () => 1 };
       const c1 = M.toolsCheck([ok, Object.assign({}, ok, { name: 'big', description: 'x'.repeat(2645) }), Object.assign({}, ok, { name: 'sch', inputSchema: { type: 'object', properties: { p: { description: 'y'.repeat(4200) } } } }), Object.assign({}, ok, { name: 'bad name' }), ok], 0);

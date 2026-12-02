@@ -26,8 +26,8 @@ function seedDocs(opt) {
     kv['profiles/jacquie/sessions/' + d(0)] = day(d(0), [act(d(0), 'walkeasy', 'Easy walk', 20)]);
     kv['profiles/jacquie/sessions/' + d(2)] = day(d(2), [act(d(2), 'chairyoga', 'Chair yoga', 20)]);
   });
-  kv['profiles/jacquie'] = Object.assign({ name: 'Jacquie', place: HP, placeSince: '2026-11-01', body: { sex: 'f', age: 30, heightIn: 64, weightLb: 150, activity: 'light', pace: 'maintain' } }, opt.jProfile);
-  kv['profiles/tyson'] = Object.assign({ name: 'Tyson', place: HP, placeSince: '2026-11-01', body: { sex: 'm', age: 34, heightIn: 70, weightLb: 190, activity: 'light', pace: 'maintain' } }, opt.tProfile);
+  kv['profiles/jacquie'] = Object.assign({ name: 'Jacquie', place: HP, placeSince: '2026-11-01', body: { sex: 'f', age: 30, heightIn: 64, weightLb: 150, activity: 'light', pace: 'maintain' } /* version 29: these suites predate the one-time memory catch-up */, coachMemCaught: '2026-12-01T00:00:00.000Z' }, opt.catchup ? { coachMemCaught: undefined } : null, opt.jProfile);
+  kv['profiles/tyson'] = Object.assign({ name: 'Tyson', place: HP, placeSince: '2026-11-01', body: { sex: 'm', age: 34, heightIn: 70, weightLb: 190, activity: 'light', pace: 'maintain' } , coachMemCaught: '2026-12-01T00:00:00.000Z' }, opt.catchup ? { coachMemCaught: undefined } : null, opt.tProfile);
   kv['comp/settings'] = { start: '2026-10-26', stakes: '' };
   // food: Tyson's own recent high-protein item, and one of Jacquie's that must never show up in Tyson's tips
   kv['profiles/tyson/food/' + plus(WED, -1)] = { v: 1, date: plus(WED, -1), items: [{ id: 'f1', meal: 'l', name: 'Grilled chicken breast', qty: 1, unit: 'serving', n: [280, 52, 0, 6] }], water: 40 };

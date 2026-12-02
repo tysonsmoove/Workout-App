@@ -108,7 +108,7 @@ function chatPrompt(who, msgs) {
   const t = todayIso(), today = msgs.filter(m => msgDay(m) === t), tail = today.slice(-30), skipped = today.length - tail.length;
   const before = msgs.filter(m => msgDay(m) && msgDay(m) < t), lastDay = before.length ? msgDay(before[before.length - 1]) : null, prev = lastDay ? before.filter(m => msgDay(m) === lastDay).slice(-10) : [];
   const since = Date.parse(addDays(t, -7) + 'T00:00:00Z'), applied = [];
-  msgs.forEach(m => (m.cards || []).forEach(c => { const at = Date.parse(c.appliedAt || ''); if (c.applied && at >= since) applied.push(tzFmt.format(new Date(at)) + ': ' + (c.title || c.kind)); }));
+  msgs.forEach(m => (m.cards || []).forEach(c => { const at = Date.parse(c.appliedAt || ''); if (c.applied && !c.undone && at >= since) applied.push(tzFmt.format(new Date(at)) + ': ' + (c.title || c.kind)); }));
   const mem = before.slice().reverse().find(m => m.role === 'coach' && m.memory);
   const by = m => (m.role === 'coach' ? 'Coach' : who === 'team' ? (P(m.by) ? P(m.by).name : 'Someone') : P(who).name);
   const line = m => by(m) + ': ' + m.text + (m.cards && m.cards.length ? ' [proposed: ' + m.cards.map(c => c.title + (c.applied ? ' (applied)' : '')).join('; ') + ']' : '');
@@ -229,16 +229,19 @@ async function chatAsk(who) {
     }
   }
   const memOps = cards.mem && cards.mem.ops.length && who !== 'team' && who === me() ? await memCommit(who, cards.mem) : []; // version 28: saved as part of the send, while "Coach is typing" still shows
+  const auto = cards.auto && who !== 'team' && who === me() ? await autoCommit(who, cards) : (delete cards.auto, null); // version 29: the coach's changes, saved as part of the send too
+  if (cards.catchup && who !== 'team' && who === me()) await memCaughtSave(who); // version 29: the one-time memory catch-up is done with this send
   chatBusy[who] = false; state.chatLive = null;
   if (memOps === null) errs.push('remember: the memory notes could not be saved');
   const notes = dropped.map(d => 'left out ' + d.name + ' (' + d.why + ')').concat(errs.map(x => 'a lookup broke: ' + x));
   if (notes.length) state.chatToolNote = { who, text: notes.join('; ') };
-  const m = /\n?MEMORY:\s*([\s\S]*)$/.exec(text), memory = m ? m[1].trim().slice(0, 600) : '', reply = (m ? text.slice(0, m.index) : text).trim().slice(0, 3000) || (cards.length ? 'Here is what I suggest.' : '…');
-  const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: false })); if (memOps && memOps.length) doc.mem = { ops: memOps };
+  const m = /\n?MEMORY:\s*([\s\S]*)$/.exec(text), memory = m ? m[1].trim().slice(0, 600) : '', reply = ((m ? text.slice(0, m.index) : text).trim().slice(0, 3000) || (cards.length ? 'Here is what I suggest.' : '…')) + (auto && auto.failed ? '\n\n' + auto.msg : '');
+  const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: c.kind === 'done' })); if (memOps && memOps.length) doc.mem = { ops: memOps };
   const near = chatNearEnd(); // version 28: scrolled up to read, the page stays put and the jump button gets a dot
   const saved = write(chatPath(who, id), doc); // on this phone at once (the typing line gives way to the reply); the save finishes behind it
   if (!chatShowing(who)) { state.coachDot = true; tabbarChrome(); } // a reply to something asked, while looking elsewhere
   chatRedraw(); if (near) chatScroll(); else { state.chatJumpDot = true; chatJumpShow(); }
+  if (auto && auto.card) autoToast(who, id, cards.indexOf(auto.card), auto);
   await saved;
 }
 ACT['chat-send'] = async el => {
