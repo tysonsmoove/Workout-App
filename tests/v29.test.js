@@ -302,6 +302,92 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     check('R3 with On: a chime at 10 seconds left and at 0, in the live workout', on.includes('10s') && on.includes('0'), JSON.stringify(on));
   });
 
+  /* --- L: a coach change to today's workout reaches the live workout at once (version 29 add-on) --- */
+  const draftOf = d => M(x => JSON.parse(JSON.stringify(window.MorningLaps.state.drafts[x] || null)), d);
+  const repsOf = (d, k) => ((d && d.ex[k]) || { reps: [] }).reps.filter(r => r !== '' && r != null);
+  const LEGS = ['legpress', 'legext', 'legcurl', 'dbrdl', 'calf', 'squat', 'lunge', 'bbrdl', 'hipthrust', 'goblet', 'splitsquat'];
+  const keysNow = () => M(() => window.MorningLaps.wmSlots().map(p => p.key));
+  const skipRest = async () => { const s = await wmS(); if (s && s.view === 'rest') { await page.click('#wmRestSkip'); await waitView('main'); } };
+  const liveLegs = async warm => {
+    await go(page, 'train'); await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet');
+    if (await page.$('#kindSeg [data-kind="legs"]')) await page.click('#kindSeg [data-kind="legs"]');
+    else await M(d => { const X = window.MorningLaps; X.draft(d).kindSel = 'legs'; X.render(); }, WED);
+    await page.waitForSelector('#wmStart');
+    await page.click('#wmStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState());
+    await page.clock.fastForward(2600); await waitView('main');
+    if (warm) return;
+    if ((await wmS()).i < 0) await page.click(await page.$('#wmWarmSkip') ? '#wmWarmSkip' : '[data-a="wm-next"]');
+    await page.waitForSelector('#wmLog');
+  };
+  const toastTxt = () => M(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.replace(/\s+/g, ' ').trim() : ''; });
+  await section('L', async () => {
+    await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed({ tProfile: { tips: 'off', plan: 'program' } }) + STUB });
+    // 1. the coach sheet over live mode, with a set logged on the current exercise
+    await liveLegs();
+    const k0 = await keysNow(), s0 = await wmS(), title0 = await M(() => window.MorningLaps.wmState().plan.title);
+    await page.click('#wmLog'); await page.waitForTimeout(150); await skipRest();
+    const d0 = await draftOf(WED), r0 = repsOf(d0, s0.key);
+    check('L0 a legs workout is live with one set logged on ' + s0.key, LEGS.includes(s0.key) && r0.length === 1 && title0 === 'Legs', JSON.stringify([k0, r0, title0]));
+    await page.click('#wmAsk'); await page.waitForSelector('#chatSheet');
+    const o1 = await send('Not feeling legs today', [{ tool: 'change_today', args: { day: 'push' } }], 'Switched you to push. Your leg press set stays.\nMEMORY: x');
+    const ask1 = await lastAsked();
+    check('L1 the coach sees the live workout: current exercise, sets logged, exercises left', /WORKOUT IN PROGRESS \(open on screen\)/.test(ask1.input) && ask1.input.includes('Current exercise: ') && /Sets logged: .*1 set\(s\) logged/.test(ask1.input) && /Exercises left: /.test(ask1.input) && ask1.tools.includes('change_today'), (ask1.input.match(/WORKOUT IN PROGRESS[^\n]*/) || [''])[0].slice(0, 300));
+    check('L1 the instructions say to change the workout at once, not just in words', /TODAY'S WORKOUT: when they say they don't want something today/.test(ask1.input) || /TODAY'S WORKOUT/.test(await M(() => window.MorningLaps.chatPrompt('tyson', []))));
+    const k1 = await keysNow(), s1 = await wmS(), d1 = await draftOf(WED), t1 = await toastTxt(), title1 = await M(() => window.MorningLaps.wmState().plan.title);
+    const push = await M(() => window.MorningLaps.DAYS.push.phases[window.MorningLaps.phaseFor('2026-12-09')]);
+    check('L1 from the coach sheet over live mode the live workout changes at once (no tap)', o1[0] && o1[0].ok && o1[0].saved.length === 1 && title1 === 'Push' && push.every(k => k1.includes(k)), JSON.stringify([k1, title1, o1[0]]).slice(0, 300));
+    check('L1 the set already logged stays, and that exercise stays (it was started)', k1[0] === s0.key && JSON.stringify(repsOf(d1, s0.key)) === JSON.stringify(r0) && s1.key === s0.key, JSON.stringify([k1, s1, repsOf(d1, s0.key)]));
+    check('L1 leg exercises not started are gone', k1.filter(k => LEGS.includes(k)).length === 1, JSON.stringify(k1));
+    check('L1 a toast says "Coach updated your workout" with Undo', /Coach updated your workout/.test(t1) && /Undo/.test(t1), t1);
+    // Undo: the previous live workout, exactly
+    await M(() => { const c = [...document.querySelectorAll('#chatList .donecard')].pop(); c.querySelector('[data-a="auto-undo"]').click(); }); await page.waitForTimeout(400);
+    const k2 = await keysNow(), s2 = await wmS(), d2 = await draftOf(WED), title2 = await M(() => window.MorningLaps.wmState().plan.title);
+    check('L2 Undo puts back the previous live workout exactly', JSON.stringify(k2) === JSON.stringify(k0) && s2.key === s0.key && s2.i === s0.i && title2 === title0 && JSON.stringify(repsOf(d2, s0.key)) === JSON.stringify(r0) && !d2.rebuild && d2.kindSel === d0.kindSel && JSON.stringify(d2.order) === JSON.stringify(d0.order), JSON.stringify([k0, k2, s2, title2]));
+    await ctx.close(); ctx = null;
+
+    // 2. the Coach tab while live is minimized, current exercise not started: no legs left anywhere
+    await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed({ tProfile: { tips: 'off', plan: 'program' } }) + STUB });
+    await liveLegs();
+    const m0 = await wmS();
+    await page.click('#wmMin'); await page.waitForFunction(() => window.MorningLaps.wmState().mini);
+    await go(page, 'coach');
+    const o3 = await send('No legs today', [{ tool: 'change_today', args: { day: 'push' } }], 'Push today instead.\nMEMORY: x');
+    const ask3 = await lastAsked();
+    const k3 = await keysNow(), s3 = await wmS(), t3 = await toastTxt();
+    const today = await M(() => { const X = window.MorningLaps, m = X.state.drafts['2026-12-09']; return X.plannedFor('2026-12-09', m.kindSel, m).map(p => p.key); });
+    check('L3 the coach sees the minimized workout', /WORKOUT IN PROGRESS \(minimized\)/.test(ask3.input) && /\(not started\)/.test(ask3.input), (ask3.input.match(/WORKOUT IN PROGRESS[^\n]*/) || [''])[0].slice(0, 200));
+    check('L3 from the Coach tab, the minimized workout changes at once and the current exercise switches (it had no sets)', o3[0] && o3[0].ok && s3.mini && s3.key !== m0.key && k3[s3.i] === s3.key && !LEGS.includes(s3.key), JSON.stringify([m0, s3, k3]));
+    check('L3 "not feeling legs" leaves no leg exercises in today\'s plan or the live workout', k3.length > 0 && !k3.some(k => LEGS.includes(k)) && !today.some(k => LEGS.includes(k)), JSON.stringify([k3, today]));
+    check('L3 the toast says "Coach updated your workout"', /Coach updated your workout/.test(t3), t3);
+    check('L3 the minimized bar shows the new exercise', await M(n => { const p = document.querySelector('#wmPill, .wm-pill'); return !p || p.textContent.includes(n); }, await M(k => window.MorningLaps.EX[k].name, s3.key)));
+    // log a set on the new exercise, finish, save; then reload
+    await M(() => window.MorningLaps.wmState() && document.querySelector('[data-a="wm-max"]') && document.querySelector('[data-a="wm-max"]').click()); await page.waitForFunction(() => !window.MorningLaps.wmState().mini);
+    await page.waitForSelector('#wmLog'); await page.click('#wmLog'); await page.waitForTimeout(150); await skipRest();
+    await page.click('#wmFinish'); await waitView('finish'); await page.clock.fastForward(1500);
+    if (await page.$('#wmSave')) await page.click('#wmSave'); else await page.click('[data-a="wm-save"]');
+    await page.waitForFunction(() => !window.MorningLaps.wmState() || window.MorningLaps.wmState().saved, null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(400);
+    const rec = await M(() => JSON.parse(JSON.stringify(window.MorningLaps.state.sessions['2026-12-09'] || null)));
+    check('L4 Finish saves the changed workout: push, the set on ' + s3.key + ', no legs planned', rec && rec.day === 'push' && rec.ex && rec.ex[s3.key] && !(rec.planned || []).some(k => LEGS.includes(k)) && !Object.keys(rec.ex).some(k => LEGS.includes(k)), JSON.stringify(rec).slice(0, 300));
+    await page.reload(); await page.waitForFunction(() => window.MorningLaps && (window.MorningLaps.state.ready || window.MorningLaps.state.storage === 'local')); await page.clock.fastForward(2500);
+    const after = await M(() => { const X = window.MorningLaps, d = '2026-12-09', r = X.state.sessions[d], m = X.state.drafts[d] || null; const kind = (m && m.kindSel) || (r && r.day); return { kind, keys: X.plannedFor(d, kind, m || { ex: {}, swaps: {}, extra: {} }).map(p => p.key), day: r && r.day }; });
+    check('L4 after a reload the day is still the changed workout (no old copy brings legs back)', after.day === 'push' && !after.keys.some(k => LEGS.includes(k)), JSON.stringify(after));
+  });
+
+  /* --- T: no tips on the warm-up; the start tip on the first exercise's screen --- */
+  await section('T', async () => {
+    await open({ me: 'tyson', init: tysonSeed({ tProfile: { tips: 'some', plan: 'program' } }) + STUB });
+    await liveLegs(true);
+    check('T0 a fresh workout opens on the warm-up', (await wmS()).i < 0);
+    await page.waitForTimeout(1500);
+    const warmTip = await M(() => { const t = document.getElementById('tipb'); return t && !t.hidden ? t.textContent : ''; });
+    check('T1 no tip on the warm-up', warmTip === '', warmTip);
+    await page.click(await page.$('#wmWarmSkip') ? '#wmWarmSkip' : '[data-a="wm-next"]'); await page.waitForSelector('#wmLog');
+    const first = await wmS();
+    await page.waitForFunction(() => { const t = document.getElementById('tipb'); return t && !t.hidden && /First up/.test(t.textContent); }, null, { timeout: 4000 }).catch(() => {});
+    const tipT = await M(() => { const t = document.getElementById('tipb'); return t && !t.hidden ? t.textContent : ''; }), name = await M(k => window.MorningLaps.EX[k].name, first.key);
+    check('T2 the start tip appears on the first exercise screen, for that exercise', /First up: /.test(tipT) && tipT.includes(name), tipT + ' / ' + name);
+  });
+
   check('no page errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   await browser.close();
   finish('v29');

@@ -11,13 +11,15 @@ const tipDayKey = pid => 'ml.tipday';
 function tipDayCount(pid) { const m = lsGet(tipDayKey(pid), {}), r = m[pid]; return r && r.d === todayIso() ? r.n : 0; }
 function tipDayBump(pid) { const m = lsGet(tipDayKey(pid), {}); m[pid] = { d: todayIso(), n: tipDayCount(pid) + 1 }; lsSet(tipDayKey(pid), m); }
 // held while something else needs the screen: a sheet, the number pad, the passcode screen, the start lights, the keyboard, the New PR badge
-const tipHeld = () => !!(state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
+const tipWarm = () => !!(wm && !wm.mini && wm.plan.kind === 'lift' && wm.view === 'main' && wm.i < 0); // version 29: the warm-up screen
+const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
 // t: { text, lvl: 'some'|'more', live: true when part of a live workout, ex: exercise key or null, acts: [{ label, run }], fin: the finish tip }
 function tipPush(t) {
   const pid = me(); if (!pid || !t || !t.text) return false;
   const lvl = tipsLevel(pid); if (lvl === 'off' || (lvl === 'some' && t.lvl === 'more')) return false;
   if (t.live) {
-    if (!wm) return false; const w = wm.tips = wm.tips || { n: 0, ex: {} };
+    if (!wm || tipWarm()) return false; // version 29: no tips during the warm-up
+    const w = wm.tips = wm.tips || { n: 0, ex: {} };
     if (t.ex && w.ex[t.ex]) return false; // one per exercise
     if (w.n >= (t.fin ? TIP_WORKOUT_MAX : TIP_WORKOUT_MAX - 1)) return false; // five per workout, one kept back for the finish
     w.n++; if (t.ex) w.ex[t.ex] = 1;
@@ -117,14 +119,14 @@ function tipBest(pid, key, date) { // the best before today: heaviest weight (li
 // the first lift and its target, once the workout is on screen: after the start lights (Full) or right away (Subtle, Off).
 // Never when coming back to a workout already going.
 function tipFirstUp() {
-  if (!wm || wm.view !== 'main' || wm.plan.kind !== 'lift' || wm.tipFirst) return; wm.tipFirst = 1;
-  const p = wmSlots()[0]; if (!p) return; const sp = specFor(p.key, wm.date), sg = suggest(p.key, wm.date);
+  if (!wm || wm.view !== 'main' || wm.plan.kind !== 'lift' || wm.tipFirst || wm.i < 0) return; wm.tipFirst = 1; // version 29: not on the warm-up; on the first exercise's screen
+  const p = wmSlots()[wm.i]; if (!p) return; const sp = specFor(p.key, wm.date), sg = suggest(p.key, wm.date);
   tipPush({ live: true, lvl: 'some', text: 'First up: ' + EX[p.key].name + ', ' + (sg.deload ? 2 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + (EX[p.key].bw ? ' bodyweight' : ' at ' + sg.w + ' lb' + tipW(p.key)) + '.' });
 }
 const _wmGo = wmGo;
 wmGo = function () { const was = wm && wm.view; _wmGo(); if (was === 'start') tipFirstUp(); };
 const _wmOpen = wmOpen;
-wmOpen = function (plan, fromEl, resume, opts) { const had = !!wm; _wmOpen(plan, fromEl, resume, opts); if (!had && wm && !resume) { const w = wm; setTimeout(() => { if (wm === w) tipFirstUp(); }, 400); } }; // after the zoom in, so the bubble is placed under the settled top bar
+wmOpen = function (plan, fromEl, resume, opts) { const had = !!wm; _wmOpen(plan, fromEl, resume, opts); if (!had && wm && resume) wm.tipFirst = 1; if (!had && wm && !resume) { const w = wm; setTimeout(() => { if (wm === w) tipFirstUp(); }, 400); } }; // after the zoom in, so the bubble is placed under the settled top bar
 const _wmLog = ACT['wm-log'];
 ACT['wm-log'] = el => {
   const slots = wmSlots(), p = slots[wm.i]; if (!p) return _wmLog(el);
@@ -230,3 +232,7 @@ function tipSnap(colPath) {
   const ws = weekStart(t), a = weekScore(pid, ws).total, b = weekScore(o, ws).total;
   tipPush({ lvl: 'some', text: P(o).name + ' just logged today. This week: you ' + a + ', ' + P(o).name + ' ' + b + '.' });
 }
+
+// Version 29: the start tip waits for the first exercise's screen (after the warm-up is logged or skipped)
+const _wmDrawV29 = wmDraw;
+wmDraw = function () { _wmDrawV29.apply(this, arguments); if (wm && !wm.tipFirst && !wm.mini && wm.plan.kind === 'lift' && wm.view === 'main' && wm.i >= 0) { const w = wm; setTimeout(() => { if (wm === w) tipFirstUp(); }, 250); } };

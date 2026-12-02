@@ -96,7 +96,8 @@ chatTools = function (who, cards) { const list = _chatToolsV29a(who, cards); if 
 const _chatPromptV29a = chatPrompt;
 chatPrompt = function (who, msgs) {
   const p = _chatPromptV29a(who, msgs); if (who === 'team') return p;
-  const i = p.indexOf('\n\n--- EARLIER'), extra = nutritionBlock(who) + (who === me() && !memCaught(who) ? catchUpBlock(who) : '');
+  const lv = who === me() ? liveContext(who) : ''; // version 29: a workout in progress, open or minimized
+  const i = p.indexOf('\n\n--- EARLIER'), extra = (lv ? '\n\n' + lv : '') + nutritionBlock(who) + (who === me() && !memCaught(who) ? catchUpBlock(who) : '');
   return i >= 0 ? p.slice(0, i) + extra + p.slice(i) : p + extra;
 };
 async function memCaughtSave(pid) { return saveProfile(pid, { coachMemCaught: new Date().toISOString() }); }
