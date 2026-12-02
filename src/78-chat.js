@@ -111,7 +111,7 @@ function chatPrompt(who, msgs) {
   msgs.forEach(m => (m.cards || []).forEach(c => { const at = Date.parse(c.appliedAt || ''); if (c.applied && !c.undone && at >= since) applied.push(tzFmt.format(new Date(at)) + ': ' + (c.title || c.kind)); }));
   const mem = before.slice().reverse().find(m => m.role === 'coach' && m.memory);
   const by = m => (m.role === 'coach' ? 'Coach' : who === 'team' ? (P(m.by) ? P(m.by).name : 'Someone') : P(who).name);
-  const line = m => by(m) + ': ' + m.text + (m.cards && m.cards.length ? ' [proposed: ' + m.cards.map(c => c.title + (c.applied ? ' (applied)' : '')).join('; ') + ']' : '');
+  const line = m => by(m) + ': ' + m.text + (m.photo ? ' [sent a photo with this message; the photo is not kept]' : '') + (m.cards && m.cards.length ? ' [proposed: ' + m.cards.map(c => c.title + (c.applied ? ' (applied)' : '')).join('; ') + ']' : '');
   return COACH_STYLE + '\n\n--- FACTS ---\n' + chatNowLine() + '\n' + exactBlock(who) + '\n' + chatContext(who) + (who === 'team' ? '' : memNotesBlock(who)) +
     '\n\n--- EARLIER (the chat starts fresh each day; this is only for context) ---\n' + (mem ? 'Your summary from before: ' + mem.memory + '\n' : '') +
     (prev.length ? 'Last messages on ' + shortD(lastDay) + ':\n' + prev.map(line).join('\n') + '\n' : 'No earlier messages.\n') +
@@ -154,6 +154,19 @@ function chatTools(who, cards) {
   return tools;
 }
 /* --- sending --- */
+// Version 31: one photo can go with a message in your own chat (a label, a plate, a menu, a machine). It is held on this
+// phone only until Send, goes with that one call, and is never saved.
+let chatPhoto = null; // { who, blob }
+const chatPhotoOk = who => who !== 'team' && who === me() && !!caps.sample && !!caps.images;
+const chatPhotoBtn = who => (chatPhotoOk(who) ? fileButton('chatphoto', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', false, 'small camb', 'chatPhoto').replace('aria-label="', 'aria-label="Add a photo') : '');
+const chatPhotoChip = who => (chatPhoto && chatPhoto.who === who ? '<div class="row chatphoto" id="chatPhotoChip"><span class="chip accent">Photo added</span><button type="button" class="quiet small" data-a="chat-photo-x">Remove</button><span class="tiny muted">Sent with your next message, then not kept.</span></div>' : '');
+FILES.chatphoto = async file => {
+  const who = (chatCtx() || {}).who; if (!who || !chatPhotoOk(who)) return;
+  let blob = null; try { blob = await shrinkPhoto(file); } catch (e) { blob = null; }
+  if (!blob) { toast('That photo could not be opened. Try another.'); return; }
+  chatPhoto = { who, blob }; if (chatSheetOpen()) renderOv(); else render();
+};
+ACT['chat-photo-x'] = () => { chatPhoto = null; if (chatSheetOpen()) renderOv(); else render(); };
 const chatBusy = {}; // who -> true while a reply is on its way
 // Version 26: the chat lives on the Coach tab, and in a sheet over live mode. Whichever is showing is "the chat view".
 const chatSheetOpen = () => !!(state.ov && state.ov.type === 'chat');
@@ -208,12 +221,13 @@ async function chatAsk(who) {
   if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
   chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
   const msgs = chatMsgs(who); let cards = [], text = '', retried = false, errs = [], dropped = [];
+  const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
   for (;;) {
-    cards = []; errs = [];
+    cards = []; errs = []; if (photo) cards.photo = photo;
     try {
       let max = 0; try { const l = caps.sample.limits ? await caps.sample.limits() : null; max = l && l.tools ? Number(l.tools.maxCount) || 0 : 0; } catch (e) { max = 0; }
       const chk = toolsCheck(chatTools(who, cards), max); dropped = chk.dropped;
-      const r = await caps.sample(chatPrompt(who, msgs), { tools: toolsWatch(chk.ok, errs), cache: false, onText: p => { state.chatLive = { who, text: String(p.text || '').replace(/\n?MEMORY:[\s\S]*$/, '') }; const el = $('#chatLive'); if (el) el.textContent = state.chatLive.text; } });
+      const r = await caps.sample(chatPrompt(who, msgs), { tools: toolsWatch(chk.ok, errs), cache: false, ...(photo ? { images: [photo] } : {}), onText: p => { state.chatLive = { who, text: String(p.text || '').replace(/\n?MEMORY:[\s\S]*$/, '') }; const el = $('#chatLive'); if (el) el.textContent = state.chatLive.text; } });
       text = String((r && r.text) || ''); break;
     } catch (e) {
       const code = e && e.code;
@@ -245,10 +259,10 @@ async function chatAsk(who) {
   await saved;
 }
 ACT['chat-send'] = async el => {
-  const c = chatCtx(); if (!c) return; const who = c.who, text = String(el.dataset.text || c.text() || '').trim().slice(0, 1000);
+  const c = chatCtx(); if (!c) return; const who = c.who, withPhoto = !!(chatPhoto && chatPhoto.who === who && who !== 'team'), text = String(el.dataset.text || c.text() || '').trim().slice(0, 1000) || (withPhoto ? 'Photo' : '');
   if (!text) { toast('Type a message first.'); return; } if (chatBusy[who]) return;
   if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
-  const doc = { v: 1, role: 'me', text, at: new Date().toISOString() }; if (who === 'team') doc.by = me();
+  const doc = { v: 1, role: 'me', text, at: new Date().toISOString() }; if (who === 'team') doc.by = me(); if (withPhoto) doc.photo = true;
   if (state.chatQuote && state.chatQuote.who === who) { doc.quote = state.chatQuote.text.slice(0, 300); state.chatQuote = null; }
   c.clear(); if (!(await write(chatPath(who, uid()), doc))) return;
   chatRedraw(); chatScroll(); await chatAsk(who);
@@ -282,7 +296,7 @@ OV.chat = { // the chat as a sheet: opened over live mode, so the workout stays 
     let h = '<div class="ov tall chatsheet" role="dialog" aria-modal="true" aria-label="' + (who === 'team' ? 'Team chat' : 'Coach chat') + '" id="chatSheet">' + ovHead(who === 'team' ? 'Team chat' : 'Coach', who === 'team' ? 'You both read this one' : 'Just you and the coach');
     if (chatOff()) return h + chatOffHTML() + '<div class="row"><button type="button" class="small tint" data-a="ov-close">Close</button></div></div>';
     h += '<div class="chatlist" id="chatList" data-scroll aria-live="polite">' + chatListInner(who) + '</div>';
-    return h + chatChipsHTML(who) + '<div class="chatin"><textarea id="chatText" class="plaintext" data-ovf="text" rows="1" maxlength="1000" placeholder="Message the coach" aria-label="Message">' + esc(o.text || '') + '</textarea>' +
+    return h + chatChipsHTML(who) + chatPhotoChip(who) + '<div class="chatin">' + chatPhotoBtn(who) + '<textarea id="chatText" class="plaintext" data-ovf="text" rows="1" maxlength="1000" placeholder="Message the coach" aria-label="Message">' + esc(o.text || '') + '</textarea>' +
       '<button type="button" class="sendbtn" id="chatSend" data-a="chat-send" data-keepfocus aria-label="Send"' + (busy ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>' +
       '<p class="tiny muted">' + chatPrivacyLine(who) + '</p></div>';
   },

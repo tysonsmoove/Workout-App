@@ -3,7 +3,7 @@ function bodyVals(pid) {
   const p = P(pid), b = p.body, d = p.doctor, lb = latestWeight(pid), f = state.forms.body || {};
   const v = (k, stored) => k in f ? f[k] : (stored == null ? '' : String(stored));
   return { sex: v('sex', b.sex), age: v('age', b.age), ft: v('ft', b.heightIn ? Math.floor(b.heightIn / 12) : ''), inch: v('inch', b.heightIn ? Math.round((b.heightIn % 12) * 10) / 10 : ''), lb: v('lb', lb),
-    activity: v('activity', b.activity || 'light'), pace: v('pace', b.pace || 'maintain'), dkcal: v('dkcal', d.kcal), dwater: v('dwater', d.waterOz) };
+    activity: v('activity', b.activity || 'light'), pace: v('pace', b.pace || 'maintain'), dkcal: v('dkcal', d.kcal), dwater: v('dwater', d.waterOz), dprotein: v('dprotein', d.protein) };
 }
 function sparkSVG(pts) {
   if (pts.length < 2) return '';
@@ -64,7 +64,8 @@ function renderMe() {
     '</div>' +
     '<div><div class="eyebrow">From your doctor (optional, replaces the estimate)</div><div class="formgrid" style="margin-top:4px">' +
     '<label class="f">Calories a day<input type="number" data-form="body" data-k="dkcal" inputmode="numeric" min="800" max="6000" value="' + esc(v.dkcal) + '" placeholder="–"></label>' +
-    '<label class="f">Water oz a day<input type="number" data-form="body" data-k="dwater" inputmode="numeric" min="20" max="250" value="' + esc(v.dwater) + '" placeholder="–"></label></div></div>' +
+    '<label class="f">Water oz a day<input type="number" data-form="body" data-k="dwater" inputmode="numeric" min="20" max="250" value="' + esc(v.dwater) + '" placeholder="–"></label>' +
+    '<label class="f">Protein g a day<input type="number" data-form="body" data-k="dprotein" inputmode="numeric" min="30" max="400" value="' + esc(v.dprotein) + '" placeholder="–"></label></div></div>' +
     '<div class="row"><button type="button" class="primary" data-a="body-save">Save Targets</button></div>' +
     '<p class="tiny muted">These are general estimates for healthy adults, not medical advice. If you are pregnant, nursing, or managing a condition such as diabetes, kidney or heart disease, use the numbers your doctor gives you. Your weight and calories stay on this screen and never show in the competition.</p></section>';
 
@@ -139,15 +140,16 @@ ACT['form-set'] = el => { const f = el.dataset.form; (state.forms[f] = state.for
 ACT['plan-set'] = async el => { if (P(me()).plan === el.dataset.v) return; await saveProfile(me(), { plan: el.dataset.v }); settle(); render(); toast((el.dataset.v === 'program' ? 'Lifting program on. Your Train tab is the Push, Pull, Legs log.' : 'Pick-your-own on. Your Train tab is the activity menu.') + ' Scoring switches ' + nice(nextMonday()) + '.', 3800); };
 ACT['body-save'] = async () => {
   const pid = me(), v = bodyVals(pid), num = s => { const t = String(s).trim(); return t === '' ? null : Number(t); };
-  const age = num(v.age), ft = num(v.ft), inch = num(v.inch), lb = num(v.lb), dkcal = num(v.dkcal), dwater = num(v.dwater);
+  const age = num(v.age), ft = num(v.ft), inch = num(v.inch), lb = num(v.lb), dkcal = num(v.dkcal), dwater = num(v.dwater), dprotein = num(v.dprotein);
   const bad = (x, lo, hi) => x != null && !(x >= lo && x <= hi);
   if (bad(age, 18, 100)) { toast('The estimate is for adults: enter an age from 18 to 100, or leave it blank and use your doctor\'s numbers.', 4000); return; }
   if (bad(ft, 3, 8) || bad(inch, 0, 11.99)) { toast('Height: feet from 3 to 8, inches from 0 to 11.'); return; }
   if (bad(lb, 60, 700)) { toast('Weight: 60 to 700 lb.'); return; }
   if (bad(dkcal, 800, 6000)) { toast('Doctor\'s calories: 800 to 6,000, or blank.'); return; }
   if (bad(dwater, 20, 250)) { toast('Doctor\'s water: 20 to 250 oz, or blank.'); return; }
+  if (bad(dprotein, 30, 400)) { toast('Protein: 30 to 400 g, or blank.'); return; }
   const heightIn = ft != null ? ft * 12 + (inch || 0) : null;
-  const patch = { body: { sex: v.sex === 'm' || v.sex === 'f' ? v.sex : null, age, heightIn, weightLb: lb, activity: ACTIVITY[v.activity] ? v.activity : 'light', pace: PACE[v.pace] ? v.pace : 'maintain' }, doctor: { kcal: dkcal, waterOz: dwater } };
+  const patch = { body: { sex: v.sex === 'm' || v.sex === 'f' ? v.sex : null, age, heightIn, weightLb: lb, activity: ACTIVITY[v.activity] ? v.activity : 'light', pace: PACE[v.pace] ? v.pace : 'maintain' }, doctor: { kcal: dkcal, waterOz: dwater, protein: dprotein } };
   if (lb != null && lb !== latestWeight(pid)) { patch.weighIns = {}; patch.weighIns[todayIso()] = lb; }
   typing = false;
   const was = thisWeek(pid);

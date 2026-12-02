@@ -74,8 +74,8 @@ function renderCoach() {
   if (off) return h + chatOffHTML() + '</section>';
   h += '<div class="chatlist" id="chatList" aria-live="polite">' + chatListInner(who) + '</div><p class="tiny muted chatpriv">' + chatPrivacyLine(who) + '</p></section>';
   h += '<button type="button" class="chatjump" id="chatJump" data-a="chat-jump" aria-label="Jump to the newest message" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><i class="jdot" id="chatJumpDot" hidden></i></button>';
-  h += '<div class="composer" id="composer">' + chatChipsHTML(who) +
-    '<div class="chatin"><textarea id="chatText" class="plaintext" data-form="chat" data-k="text" rows="1" maxlength="1000" placeholder="' + (who === 'team' ? 'Message the team' : 'Message the coach') + '" aria-label="Message">' + esc((state.forms.chat || {}).text || '') + '</textarea>' +
+  h += '<div class="composer" id="composer">' + chatChipsHTML(who) + chatPhotoChip(who) +
+    '<div class="chatin">' + chatPhotoBtn(who) + '<textarea id="chatText" class="plaintext" data-form="chat" data-k="text" rows="1" maxlength="1000" placeholder="' + (who === 'team' ? 'Message the team' : 'Message the coach') + '" aria-label="Message">' + esc((state.forms.chat || {}).text || '') + '</textarea>' +
     '<button type="button" class="sendbtn" id="chatSend" data-a="chat-send" data-keepfocus aria-label="Send"' + (chatBusy[who] ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>';
   return h;
 }

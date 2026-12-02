@@ -41,6 +41,7 @@ function goalsFor(pid) {
     g.lo = Math.round(g.kcal * 0.8 / 10) * 10; g.hi = Math.round(g.kcal * 1.1 / 10) * 10;
     if (sexed) g.lo = Math.max(g.lo, Math.min(g.kcal, b.sex === 'm' ? 1500 : 1200)); // the counted range never rewards eating under the safe minimum
     g.protein = lb > 0 ? Math.min(Math.round(lb * 0.7), Math.round(g.kcal * 0.35 / 4)) : Math.round(g.kcal * 0.2 / 4);
+    if (doc.protein > 0) { g.protein = Math.round(doc.protein); g.proteinSrc = 'doctor'; } // version 31: a protein target set by hand (Me, or the coach with Apply)
     g.fat = Math.round(g.kcal * 0.3 / 9);
     g.carbs = Math.max(0, Math.round((g.kcal - g.protein * 4 - g.fat * 9) / 4));
     return g;
@@ -185,7 +186,7 @@ function normBarcode(text, format) {
 }
 function findByBarcode(code) { return code ? Object.keys(state.customFoods).find(id => state.customFoods[id] && state.customFoods[id].barcode === code) || null : null; }
 // an item logged from an estimate says so wherever it is listed
-const estTag = it => (it && it.restName && String(it.name).indexOf(it.restName) !== 0 ? ' <span class="chip rest">' + esc(it.restName) + '</span>' : '') + (it && it.partial ? ' <span class="chip part">partial</span>' : '') + (it && (it.src === 'Estimate' || it.est) ? ' <span class="chip est">est.</span>' : ''); // and the restaurant it came from
+const estTag = it => (it && it.restName && String(it.name).indexOf(it.restName) !== 0 ? ' <span class="chip rest">' + esc(it.restName) + '</span>' : '') + (it && it.partial ? ' <span class="chip part">partial</span>' : '') + (it && (it.src === 'Estimate' || it.est) ? ' <span class="chip est">est.</span>' : '') + (it && it.src === 'Label' && !it.est ? ' <span class="chip lbl">from your label</span>' : ''); // version 31: numbers they gave from a label are exact, never est. // and the restaurant it came from
 
 // nutrients for qty × the chosen portion
 function amountNutrients(food, portion, qty) {

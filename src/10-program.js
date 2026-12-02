@@ -61,7 +61,8 @@ const FULL_ROTATION = ['fba', 'fbb'];
 const EXPRESS_LIFTS = 3; // "short on time": the first three lifts of the day
 // The split is a setting. A profile that never chose one keeps Push / Pull / Legs; old days stay whatever they were.
 const splitOf = pid => state.data[pid || me()].settings.split === 'full' ? 'full' : 'ppl';
-const rotation = pid => splitOf(pid) === 'full' ? FULL_ROTATION : ROTATION;
+// Version 31: the program's day order can be set (Program tab, or the coach with Apply); any order of the same days
+const rotation = pid => { const base = splitOf(pid) === 'full' ? FULL_ROTATION : ROTATION, o = state.data[pid || me()].settings.order; return Array.isArray(o) && o.length === base.length && base.every(k => o.includes(k)) ? o.slice() : base; };
 const nextAfter = (day, pid) => { const rot = rotation(pid); return rot[(rot.indexOf(day) + 1) % rot.length]; }; // a day from the other split leads to the first day of this one
 const slotOf = (kind, base) => (DAYS[kind] && DAYS[kind].slots && DAYS[kind].slots[base]) || null;
 const alts = k => { const a = EX[k] && EX[k].alt; return (Array.isArray(a) ? a : a ? [a] : []).filter(x => EX[x]); };
