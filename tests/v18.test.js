@@ -154,7 +154,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     // a pick-your-own profile whose gym is not the Healthplex: no check-in, the same card
     await open({ me: 'jacquie', init: local(seedDocs({ jGym: '' })) });
     const n = await lay();
-    check('T with another gym (or none) she has the same card and switch, no check-in, and "Add to today"', n.today && n.sw && !n.ci && n.add[1] <= 844 && (await txt(page, '#todayEmpty')) === 'Nothing logged yet today.' && same(n.kids, ['largeTitle', 'strip', 'subnav', 'today', 'otherToday']), JSON.stringify(n.kids));
+    check('T with another gym (or none) she has the same card and switch, no check-in, and "Add to today"', n.today && n.sw && !n.ci && n.add[1] <= 844 && (await txt(page, '#todayEmpty')).startsWith('Nothing logged yet today.') /* version 34: the quiet Rest day status */ && same(n.kids, ['largeTitle', 'strip', 'subnav', 'today', 'otherToday']), JSON.stringify(n.kids));
     await go(page, 'me');
     check('T her one-tap Healthplex gym button on Me is still there', (await txt(page, '#gymHp')).includes('Healthplex'));
   });
@@ -284,7 +284,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const add = await page.evaluate(() => { const g = id => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return [e.querySelector('.tr-t b').textContent, e.querySelector('.tr-t .tiny').textContent, Math.round(r.width), Math.round(r.height)]; }; return { head: document.querySelector('#ov .ov-head h2').textContent, sub: document.querySelector('#ov .ov-head .tiny').textContent, c: ['addLift', 'addCardio', 'addRecovery', 'addMore'].map(g), n: document.querySelectorAll('#addGrid .addc').length, rest: (document.getElementById('addRest') || {}).textContent, health: !!document.querySelector('#ov [data-a="health"]'), fits: document.querySelector('#ov .ov').scrollHeight <= document.querySelector('#ov .ov').clientHeight + 1 }; });
     check('A "Add to today" opens one sheet with four big choices', add.head === 'Add to Today' && add.n === 4 && same(add.c.map(x => x[0]), ['Lift', 'Cardio', 'Recovery', 'Something else']) && add.c.every(x => x[2] >= 160 && x[3] >= 84) && add.fits, JSON.stringify(add));
     check('A Lift names the next day, Cardio and Recovery say what is in them, and the sheet says which mode is on', add.c[0][1] === 'Full Body A next' && add.c[1][1].includes('Track') && add.c[1][1].includes('lap swim') && add.c[2][1].includes('sauna') && add.c[3][1].includes('classes') && add.sub.startsWith('Log it is on'), JSON.stringify(add));
-    check('A a rest day and the Apple Health import are in the sheet too', add.rest === 'Log a rest day' && add.health);
+    check('A the Apple Health import is in the sheet too, and no "Log a rest day" (version 34: an empty day is a rest day)', add.rest === undefined && add.health);
     // Cardio: the same picker as the Log it cardio sheet
     await tap('#addCardio'); await page.waitForSelector('#cilogSave');
     const cs = await page.evaluate(() => ({ opts: Array.from(document.querySelectorAll('#cilogOpts0 button')).map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), min: document.getElementById('cilogMin0').value, laps: !!document.getElementById('cilogLaps0'), head: document.querySelector('#ov .ov-head h2').textContent }));
@@ -371,10 +371,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await open({ me: 'jacquie', init: local(seedDocs({ jGym: '' })) }); // not at the Healthplex
     await tap('#addBtn'); await tap('#addLift'); await page.waitForSelector('#actLog');
     check('J with another gym, Machine circuit is the general light machine circuit', (await page.evaluate(() => window.MorningLaps.state.ov.k)) === 'machines' && await val(page, '#actMin') === '20');
-    await page.click('[data-a="ov-close"]'); await tap('#addBtn'); await tap('#addRest'); await page.waitForFunction(d => !!(JSON.parse(localStorage.getItem('ml.kv') || '{}'))['profiles/jacquie/sessions/' + d] && !window.MorningLaps.state.ov, WED);
-    check('J a rest day from the Add sheet is one row', same(await rows(), ['Rest day | Doesn\'t count as activity']) && (await txt(page, '#dayLine')) === 'Rest day logged');
-    await tap('[data-row="prog"]'); await page.waitForSelector('#restRemove'); await tap('#restRemove'); await page.waitForFunction(d => !(JSON.parse(localStorage.getItem('ml.kv') || '{}'))['profiles/jacquie/sessions/' + d] && !window.MorningLaps.state.ov, WED);
-    check('J tapping the rest row offers to remove it, with Undo', (await page.evaluate(() => !document.getElementById('todayRows'))) && (await txt(page, '#toast')).includes('Undo'));
+    await page.click('[data-a="ov-close"]'); await tap('#addBtn'); await page.waitForSelector('#addGrid');
+    check('J the Add sheet has no rest day to log (version 34: a day with nothing logged is one)', !(await has(page, '#addRest')));
   });
 
   // ---------- past days ----------
@@ -431,15 +429,12 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await run('treadmill.plain', 'tyson', async () => { await page.click('#addBtn'); await page.click('#addCardio'); await page.click('#cilogOpts0 [data-v="treadmill"]'); await fill(page, '#cilogMin0', 22); await page.click('#cilogSave'); await page.waitForFunction(d => { const r = (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[d]; return r && r.kind === 'cardio'; }, WED); });
     await run('recovery.checkin', 'tyson', async () => { await pick('sore'); await page.click('#ciLog'); await fill(page, '#cilogHeatMin', 12); await page.click('#cilogSave'); await closed(); });
     await run('recovery.plain', 'tyson', async () => { await page.click('#addBtn'); await page.click('#addRecovery'); await fill(page, '#cilogHeatMin', 12); await page.click('#cilogSave'); await closed(); });
-    await run('rest.plain', 'tyson', async () => { await page.click('#addBtn'); await page.click('#addRest'); await page.waitForFunction(d => { const r = (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[d]; return r && r.kind === 'rest'; }, WED); });
-    await run('rest.checkin', 'tyson', async () => { await pick('rest'); await page.click('#ciRest'); await page.waitForFunction(d => { const r = (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[d]; return r && r.kind === 'rest'; }, WED); });
     await run('j.circuit', 'jacquie', async () => { await page.click('#addBtn'); await page.click('#addLift'); await page.click('#actLog'); await closed(); });
     await run('j.walk', 'jacquie', async () => { await page.click('#addBtn'); await page.click('#addMore'); await page.click('#moreAll'); await page.click('.act[data-k="walkeasy"]'); await fill(page, '#actMin', 20); await page.click('[data-a="act-feel"][data-v="good"]'); await fill(page, '[data-ovf="note"]', 'around the block'); await page.click('#actLog'); await closed(); });
     await run('j.good.checkin', 'jacquie', async () => { await pick('good'); await page.click('#ciLog'); await fill(page, '#cilogLaps0', 6); await page.click('#cilogSave'); await closed(); });
     await run('j.sore.checkin', 'jacquie', async () => { await pick('sore'); await page.click('#ciLog'); await fill(page, '#cilogMin0', 8); await page.click('#cilogHeat [data-k="hpwhirl"]'); await fill(page, '#cilogHeatMin', 10); await page.click('#cilogSave'); await closed(); });
-    await run('j.rest.plain', 'jacquie', async () => { await page.click('#addBtn'); await page.click('#addRest'); await page.waitForFunction(d => !!(JSON.parse(localStorage.getItem('ml.kv') || '{}'))['profiles/jacquie/sessions/' + d], WED); });
-    await run('j.rest.checkin', 'jacquie', async () => { await pick('rest'); await page.click('#ciRest'); await page.waitForFunction(d => !!(JSON.parse(localStorage.getItem('ml.kv') || '{}'))['profiles/jacquie/sessions/' + d], WED); });
-    check('R all ' + Object.keys(GOLD).length + ' version 17 inputs were compared', Object.keys(GOLD).length === 17 && results.filter(r => /^R .*identical to version 17/.test(r.name)).length === 17);
+    // version 34: the four rest-day inputs are gone (a day with nothing logged is a rest day), so 13 of the 17 are compared
+    check('R all 13 version 17 inputs that still exist were compared', Object.keys(GOLD).length === 17 && results.filter(r => /^R .*identical to version 17/.test(r.name)).length === 13);
   });
 
   // ---------- animations stay Subtle; Off stays off ----------
@@ -483,7 +478,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
       await page.click('#ciExtra'); await page.waitForSelector('#hpExtra'); await sheet(who + ' class or game'); await shut();
       if (who === 'tyson') {
         await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); await sheet('lift sheet');
-        await page.click('#kindSeg [data-kind="cardio"]'); await sheet('lift sheet, treadmill'); await page.click('#kindSeg [data-kind="rest"]'); await sheet('lift sheet, rest'); await page.click('#kindSeg [data-kind="fba"]');
+        await page.click('#kindSeg [data-kind="cardio"]'); await sheet('lift sheet, treadmill'); /* version 34: no Rest choice in the lift sheet */ await page.click('#kindSeg [data-kind="fba"]');
         await page.click('[data-menu="squat"]'); await sheet('lift sheet, exercise menu'); await page.keyboard.press('Escape'); await page.evaluate(() => { const d = document.querySelector('.ls-body details.sessopts'); d.open = true; }); await sheet('lift sheet, session options');
         await page.evaluate(() => { const st = window.MorningLaps.state; delete st.drafts[st.selDate]; }); await shut();
         await pick('strong'); await startLive(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await page.click('[data-a="wm-swap"]'); await fit('swap'); await page.click('[data-a="wm-swap"]');
@@ -506,7 +501,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     }
     await page.waitForTimeout(400);
     check('G smoke: every tab draws for both profiles, with nothing broken in the text', bad.length === 0, bad.join(' '));
-    check('G every sheet and live-mode screen was shown: ' + screens.length, screens.length >= 70 && ['tyson month view', 'tyson add sheet', 'tyson health sheet', 'tyson cardio sheet', 'tyson recovery sheet', 'tyson something else', 'tyson show all', 'tyson activity sheet', 'tyson class or game', 'lift sheet', 'lift sheet, treadmill', 'lift sheet, rest', 'lift sheet, exercise menu', 'warm-up', 'lift', 'swap', 'lift finish', 'quit', 'laps', 'lengths', 'timer', 'recovery', 'stretch', 'heat', 'jacquie month view', 'jacquie add sheet', 'jacquie something else', 'her machine circuit', 'her log sheet', 'her laps', 'circuit', 'her finish', 'her stretch', 'her heat'].every(s => screens.includes(s)), screens.join(', '));
+    check('G every sheet and live-mode screen was shown: ' + screens.length, screens.length >= 70 && ['tyson month view', 'tyson add sheet', 'tyson health sheet', 'tyson cardio sheet', 'tyson recovery sheet', 'tyson something else', 'tyson show all', 'tyson activity sheet', 'tyson class or game', 'lift sheet', 'lift sheet, treadmill', 'lift sheet, exercise menu', 'warm-up', 'lift', 'swap', 'lift finish', 'quit', 'laps', 'lengths', 'timer', 'recovery', 'stretch', 'heat', 'jacquie month view', 'jacquie add sheet', 'jacquie something else', 'her machine circuit', 'her log sheet', 'her laps', 'circuit', 'her finish', 'her stretch', 'her heat'].every(s => screens.includes(s)), screens.join(', '));
     check('G at 390 px wide nothing scrolls sideways', wide.length === 0, wide.join(' '));
     check('G showing screens and sheets writes nothing to the log', (await writes(page)).length === 0, JSON.stringify(await writes(page)));
   });

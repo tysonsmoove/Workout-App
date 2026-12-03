@@ -118,11 +118,11 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await watchWrites(page); const before = await all(page), previews = [];
     for (const c of ['strong', 'short', 'tired', 'sore', 'rest']) {
       await page.click('[data-a="ci-pick"][data-v="' + c + '"]'); await page.waitForSelector('#ciPreview');
-      previews.push(await page.evaluate(() => ({ t: document.getElementById('ciTitle').textContent, time: document.getElementById('ciTime').textContent, moves: Array.from(document.querySelectorAll('#ciMoves li')).map(l => l.textContent), start: (document.getElementById('ciStart') || document.getElementById('ciRest')).textContent, faded: document.querySelectorAll('#checkin .cic.fade').length })));
+      previews.push(await page.evaluate(() => ({ t: document.getElementById('ciTitle').textContent, time: document.getElementById('ciTime').textContent, moves: Array.from(document.querySelectorAll('#ciMoves li')).map(l => l.textContent), start: (document.getElementById('ciStart') || document.getElementById('ciRest') || document.getElementById('ciRestOk')).textContent, faded: document.querySelectorAll('#checkin .cic.fade').length })));
       await page.click('[data-a="ci-back"]'); await page.waitForSelector('#ciPreview', { state: 'detached' });
     }
     check('C each choice opens a preview with the session, the time, the first moves and Start', previews[0].t === 'Full Body A' && previews[0].time === 'about 45 min' && previews[0].moves.length === 3 && previews[0].moves[0].startsWith('Barbell back squat · 3 × 6–10 · 150 lb') && previews[0].start === 'Start Live' && previews[0].faded === 4 &&
-      previews[1].t === 'Express Full Body A' && previews[1].time === 'about 25 min' && previews[1].moves.length === 3 && previews[1].moves.every(m => m.includes(' · 3 × ')) && previews[2].t === 'Easy cardio' && previews[3].t === 'Recovery' && previews[3].moves.length === 3 && previews[4].t === 'Rest day' && previews[4].start === 'Log Rest Day', JSON.stringify(previews));
+      previews[1].t === 'Express Full Body A' && previews[1].time === 'about 25 min' && previews[1].moves.length === 3 && previews[1].moves.every(m => m.includes(' · 3 × ')) && previews[2].t === 'Easy cardio' && previews[3].t === 'Recovery' && previews[3].moves.length === 3 && previews[4].t === 'Rest day' && previews[4].start === 'Got it', JSON.stringify(previews));
     check('C picking a choice and backing out writes nothing, not even a draft', (await writes(page)).length === 0 && (await all(page)) === before);
     await page.click('[data-a="ci-pick"][data-v="tired"]');
     const opts = await page.$$eval('#ciOpts button', els => els.map(e => e.textContent));
@@ -145,8 +145,10 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await ctx.close();
     // a rest day from the check-in
     await open({ me: 'tyson', time: at(WED), init: local(seedDocs({ settings: full })) });
-    await page.click('[data-a="ci-pick"][data-v="rest"]'); await page.click('#ciRest'); await page.waitForFunction(d => { const r = JSON.parse(localStorage.getItem('ml.sessions'))[d]; return r && r.kind === 'rest'; }, WED);
-    check('C "Not going today" saves a rest day with its check-in', (await ses(page, WED)).checkin === 'rest' && !(await has(page, '#ciExtra')));
+    // version 34: a day with nothing logged is a rest day on its own, so "Not going today" has nothing to save
+    await watchWrites(page); await page.click('[data-a="ci-pick"][data-v="rest"]'); await page.waitForSelector('#ciRestNote');
+    const restNote = await txt(page, '#ciRestNote'); await page.click('#ciRestOk'); await page.waitForSelector('#ciPreview', { state: 'detached' });
+    check('C "Not going today" says there is nothing to log, and Got it writes nothing', restNote === 'Nothing to log. A day with nothing logged is a rest day on its own.' && (await writes(page)).length === 0 && !(await ses(page, WED)), restNote);
     const never = await ML(page, () => { const M = window.MorningLaps, out = []; for (let i = 0; i < 28; i++) { const d = new Date(Date.UTC(2026, 10, 9 + i)).toISOString().slice(0, 10); out.push(M.checkinSuggest('tyson', d).choice, M.checkinSuggest('jacquie', d).choice); } return Array.from(new Set(out)); });
     check('C a class is never the suggestion on any day', never.every(c => ['strong', 'short', 'tired', 'sore', 'good', 'low'].includes(c)), JSON.stringify(never));
   });

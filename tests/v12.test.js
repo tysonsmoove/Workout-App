@@ -89,7 +89,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     check('B1 every default swap the Program tab offers keeps every day whole (' + r.defaults + ' defaults tried)', r.defaults >= 20 && !r.bad.some(x => x.indexOf('default') === 0));
     check('B1 old saved swaps that collide no longer drop a lift (the five named cases and a double goblet)', r.old.every(Boolean), JSON.stringify(r.old));
     check('B1 Phase 3 Push: Incline DB press and Pec deck are not offered to each other', !r.incline.includes('pecdeck') && r.incline.includes('chestpress') && !r.pec.includes('inclinedb') && r.pec.length > 0, r.incline.join() + ' / ' + r.pec.join());
-    check('B1 Phase 3 Pull: Hammer curl is offered Cable curl, not DB curl', r.hammer.join() === 'cablecurl', r.hammer.join());
+    check('B1 Phase 3 Pull: Hammer curl is offered Cable curl, not DB curl', r.hammer.includes('cablecurl') && !r.hammer.includes('dbcurl'), r.hammer.join()); // version 34: the curl machine and incline curl are offered too
     check('B1 with no alternate left the swap is empty', r.calf.length === 0);
     // the same on screen
     await page.click('#kindSeg [data-kind="push"]'); await page.waitForSelector('.ex[data-ex="inclinedb"]');

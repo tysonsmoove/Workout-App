@@ -216,7 +216,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     strengthDays(d4).forEach(k => { const r = d4.sessions[k]; delete r.ex.dbcurl; r.planned = Object.keys(r.ex); r.plannedBase = Object.keys(r.ex); });
     await open({ me: 'tyson', time: NOON, init: local(d4) });
     const dir = await M(() => { const M = window.MorningLaps; return [M.swapDir('tyson'), M.coachPick('tyson', 'dbcurl', null, M.state.today), M.coachWhyOf('tyson', 'dbcurl')]; });
-    check('G swaps that went free weights to machines 3 of 3 times: a movement not done yet gets the cable or machine version, and the Why says so', dir[0] && dir[0].to === 'machine' && dir[0].n === 3 && dir[1] === 'cablecurl' && /swapped free weights for machines 3 of 3 times/.test(dir[2]), JSON.stringify(dir));
+    check('G swaps that went free weights to machines 3 of 3 times: a movement not done yet gets the cable or machine version, and the Why says so', dir[0] && dir[0].to === 'machine' && dir[0].n === 3 && ['cablecurl', 'machinecurl'].includes(dir[1]) /* version 34 added the curl machine */ && /swapped free weights for machines 3 of 3 times/.test(dir[2]), JSON.stringify(dir));
     await go(page, 'coach'); await page.click('#coachKnowBtn'); await page.waitForSelector('#coachKnow');
     const curlRow = await page.$('[data-a="ck-eq"][data-m="curl"][data-v="dumbbell"]');
     if (curlRow) { await curlRow.click(); await page.waitForFunction(() => ((window.MorningLaps.state.data.tyson.profile.coachFix || {}).eq || {}).curl === 'dumbbell'); }

@@ -257,7 +257,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const js = await kv(page, 'profiles/jacquie/sessions/' + WED);
     check('Q her recovery sheet saves the stretch and the whirlpool', js.acts.length === 2 && js.acts[0].a === 'stretchfull' && js.acts[0].min === 8 && js.acts[1].a === 'hpwhirl' && js.acts[1].mv === false && js.checkin === 'sore', JSON.stringify(js.acts));
     await ctx.close(); await open({ me: 'jacquie', init: local(seedDocs()) }); await pick('rest');
-    check('Q rest is unchanged: one "Log Rest Day" button', (await txt(page, '#ciRest')) === 'Log Rest Day' && !(await has(page, '#ciLog')) && !(await has(page, '#ciStart')));
+    check('Q rest has nothing to log (version 34): a note and "Got it", no Log It or Start', (await txt(page, '#ciRestOk')) === 'Got it' && (await txt(page, '#ciRestNote')).startsWith('Nothing to log') && !(await has(page, '#ciLog')) && !(await has(page, '#ciStart')));
   });
 
   await section('E', async () => { // a live finish screen can be corrected
@@ -338,10 +338,11 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await ctx.close();
     // a badge alone
     await open({ me: 'tyson', init: local(seedDocs()) });
-    await pick('rest'); await page.click('#ciRest'); await page.waitForFunction(d => { const r = JSON.parse(localStorage.getItem('ml.sessions'))[d]; return r && r.kind === 'rest'; }, WED);
+    // version 34: a rest day is no longer logged (an empty day is one), so the badge here is First Bite: one food
+    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await fill(page, '[data-ovf="kcal"]', 400); await page.click('[data-a="quick-save"]'); await page.waitForSelector('#ov', { state: 'hidden' });
     await page.waitForFunction(() => window.MorningLaps.state.fxn.milestone > 0, null, { timeout: 4000 }).catch(() => {});
     const b = await fxn(), seen = await page.evaluate(() => window.__seen.slice());
-    check('A a badge fires exactly one milestone effect, and no particles', b.milestone === 1 && b.burst === 0 && (await kv(page, 'profiles/tyson')).badges.rest === WED, JSON.stringify([b, seen]));
+    check('A a badge fires exactly one milestone effect, and no particles', b.milestone === 1 && b.burst === 0 && (await kv(page, 'profiles/tyson')).badges.fuel1 === WED, JSON.stringify([b, seen]));
     const pop = await page.evaluate(() => { const st = document.createElement('div'); st.className = 'pop'; document.body.appendChild(st); const cs = getComputedStyle(st), out = [cs.animationName, parseFloat(cs.animationDuration)]; st.remove(); return out; });
     check('A Subtle: the badge medal fades in instead of the bouncy, rotating pop', pop[0] === 'mlFade' && pop[1] === 0.2, JSON.stringify(pop));
     await go(page, 'fuel'); await page.click('[data-a="water"][data-oz="8"]'); await page.waitForTimeout(300);

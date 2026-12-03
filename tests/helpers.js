@@ -92,6 +92,10 @@ async function newPage(browser, { time, width = 390, height = 844, init, me = 't
       };
       new MutationObserver(sweep).observe(ov, { childList: true, attributes: true });
       sweep(); // one may already be showing by the time the page finishes loading
+      // version 34: a past day opens on its recap; the suites written before it go straight to the editor, as a tap on
+      // Edit does (window.__keepRecap keeps the recap, for the suites that check it)
+      const main = document.getElementById('main');
+      if (main) new MutationObserver(() => { const e = !window.__keepRecap && document.getElementById('recapEdit'); if (!e) return; const f = document.activeElement && document.activeElement.id; e.click(); const x = f && document.getElementById(f); if (x && document.activeElement !== x) x.focus(); }).observe(main, { childList: true, subtree: true }); // the focus stays where it was
     });
   }, me);
   if (init) await page.addInitScript(init);

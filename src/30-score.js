@@ -216,11 +216,19 @@ function liftPR(pid) {
   }));
   return pr;
 }
+// A past day with nothing logged is a rest day on its own: nothing is saved for it. Only the Smart Rest badge counts
+// these days; they earn no points.
+function autoRestDates(pid) {
+  const t = todayIso(), out = []; let d = startDate(pid), guard = 0;
+  while (d < t && guard++ < 1100) { if (!dayInfo(pid, d).logged) out.push(d); d = addDays(d, 1); }
+  return out;
+}
+const autoRestCount = pid => autoRestDates(pid).length;
 function statsFor(pid) {
   return cached('stats:' + pid, () => {
     const recs = recordsOf(pid), t = todayIso(), other = otherPid(pid), food = state.data[pid].food;
     const activeDates = recs.filter(r => dayInfo(pid, r.date).active).map(r => r.date);
-    const s = { activeDays: activeDates.length, minutes: sum(recs, r => dayInfo(pid, r.date).minutes), liftDays: recs.filter(r => r.n.qualifies).length, restDays: recs.filter(r => r.n.kind === 'rest').length,
+    const s = { activeDays: activeDates.length, minutes: sum(recs, r => dayInfo(pid, r.date).minutes), liftDays: recs.filter(r => r.n.qualifies).length, restDays: recs.filter(r => r.n.kind === 'rest').length + autoRestCount(pid),
       rested: restedWeek(pid), three: false, goalWeeks: 0, goalRun: 0, bestScore: 0, water5: false, fuel5: false, triple: false, teamDay: false, teamWeek: false };
     let run = 0, prev = null; s.streak = 0; s.comeback = false;
     activeDates.forEach(d => { run = prev && addDays(prev, 1) === d ? run + 1 : 1; if (prev && toUTC(d) - toUTC(prev) >= 8 * 86400000) s.comeback = true; s.streak = Math.max(s.streak, run); prev = d; });
@@ -260,7 +268,7 @@ const BADGES = [
   { id: 'goal4', icon: '🏆', name: 'Four-Time Winner', desc: 'Four goal weeks in a row.', has: s => s.goalRun >= 4, prog: s => s.goalRun + '/4' },
   { id: 'streak3', icon: '🔥', name: 'Three in a Row', desc: 'Active three days straight.', has: s => s.streak >= 3, prog: s => s.streak + '/3' },
   { id: 'comeback', icon: '🪃', name: 'Bounce Back', desc: 'Get moving again after a week or more away.', has: s => s.comeback },
-  { id: 'rest', icon: '🛌', name: 'Smart Rest', desc: 'Log a rest day. Recovery is part of the plan.', has: s => s.restDays >= 1 },
+  { id: 'rest', icon: '🛌', name: 'Smart Rest', desc: 'Take a rest day. A day with nothing logged counts on its own.', has: s => s.restDays >= 1 },
   { id: 'min100', icon: '💯', name: 'Century', desc: '100 active minutes logged.', has: s => s.minutes >= 100, prog: s => Math.min(s.minutes, 100) + '/100' },
   { id: 'min500', icon: '🏁', name: 'The 500', desc: '500 active minutes logged.', has: s => s.minutes >= 500, prog: s => Math.min(s.minutes, 500) + '/500' },
   { id: 'min1500', icon: '🛣️', name: 'Long Haul', desc: '1,500 active minutes logged.', has: s => s.minutes >= 1500, prog: s => Math.min(s.minutes, 1500) + '/1,500' },

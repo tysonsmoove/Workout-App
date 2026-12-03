@@ -116,7 +116,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   const savedAct = (pid, n) => page.waitForFunction(([p, d, k]) => { const r = p === 'tyson' ? (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[d] : (JSON.parse(localStorage.getItem('ml.kv') || '{}'))['profiles/jacquie/sessions/' + d]; return r && (r.acts || []).length >= k && !window.MorningLaps.state.ov; }, [pid, WED, n]);
   const recOf = (pid, d) => pid === 'tyson' ? ses(page, d || WED) : kv(page, 'profiles/jacquie/sessions/' + (d || WED));
 
-  // every guide key: the 33 lifts, the 4 circuit stations, the 8 stretches
+  // every guide key: the 35 lifts (version 34 added the curl machine and the incline curl), the 4 circuit stations, the 8 stretches
   const KEYS = () => page.evaluate(() => { const M = window.MorningLaps; return Object.keys(M.EX).concat(M.GD_STATIONS, M.STRETCHES.map(s => s.g)); });
   const guideOf = () => page.evaluate(() => { const g = window.MorningLaps.state.guide; return g ? g.key : null; });
   const openLib = async (group, key) => { await go(page, 'program'); await page.waitForSelector('#guideLib'); if (!(await page.$eval('[data-group="' + group + '"]', d => d.open))) await page.click('[data-group="' + group + '"] summary'); await page.click('.glrow[data-k="' + key + '"]'); await page.waitForSelector('#guideSheet[data-guide="' + key + '"]'); };
@@ -127,7 +127,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   await section('F', async () => {
     await open({ me: 'tyson', init: local(seedDocs()) });
     const keys = await KEYS();
-    check('F there are 45 moves: 33 lifts, 4 circuit stations, 8 stretches', keys.length === 45, String(keys.length));
+    check('F there are 47 moves: 35 lifts, 4 circuit stations, 8 stretches', keys.length === 47, String(keys.length));
     const r = await page.evaluate(ks => { const M = window.MorningLaps, FL = 136, out = { none: [], bad: [], limb: [], floor: [], marks: [], views: 0, tempo: [], total: {} };
       const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
       ks.forEach(k => { const def = M.fgDef(k); if (!def || !(def.keys || def.front)) { out.none.push(k); return; }
@@ -143,12 +143,12 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
               const low = Math.max(J.F.heel[1], J.F.toe[1], J.F2.heel[1], J.F2.toe[1], J.K[1] + 3.5, J.K2[1] + 3.5, J.H[1] + 6.25, J.S[1] + 6.25, J.Hd[1] + 6.5, J.W[1] + 3, J.W2[1] + 3, J.E[1] + 3);
               if (low > FL + 1.2) out.floor.push(k + '@' + pos + ' ' + low.toFixed(1)); } } }); });
       return out; }, keys);
-    check('F every move has its own animation: ' + r.views + ' views of 45 moves', r.none.length === 0 && r.views >= 50, JSON.stringify(r.none));
+    check('F every move has its own animation: ' + r.views + ' views of 47 moves', r.none.length === 0 && r.views >= 50, JSON.stringify(r.none));
     check('F no frame of any animation has a broken number in it (40 frames of every view)', r.bad.length === 0, r.bad.slice(0, 5).join(' '));
     check('F the body keeps its proportions in every frame: thigh, shin and torso never stretch, arms only foreshorten', r.limb.length === 0, r.limb.slice(0, 4).join(' | '));
     check('F nothing sinks through the floor in any frame: feet, knees, hips, hands, head', r.floor.length === 0, r.floor.slice(0, 6).join(' | '));
     check('F every view has one or two markers, and they show at its key position', r.marks.length === 0, r.marks.slice(0, 6).join(' | '));
-    const lifts = keys.slice(0, 37), stretches = keys.slice(37);
+    const lifts = keys.slice(0, 39), stretches = keys.slice(39);
     const loop = k => Object.keys(r.total).filter(x => x.split(':')[0] === k).map(x => r.total[x]);
     check('F a rep takes 4 seconds: about 2 lowering, a half-second pause, about 1 lifting, a half-second reset', lifts.every(k => loop(k).every(t => Math.abs(t - 4) < 0.001)), JSON.stringify(lifts.filter(k => !loop(k).every(t => Math.abs(t - 4) < 0.001))));
     check('F a stretch eases in, holds, and eases out', stretches.every(k => loop(k).every(t => Math.abs(t - 6.5) < 0.001)));
@@ -262,8 +262,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         [g.easier, g.harder].forEach(a => { if (a.k && (!M.EX[a.k] || !M.EX[k] || !(M.EX[k].alt || []).includes(a.k))) why.push('swap target ' + a.k); });
         lens.push(host.textContent.length); if (why.length) bad.push(k + ': ' + why.join('; ')); });
       return { bad, min: Math.min.apply(null, lens), names: ks.map(k => M.gdName(k)) }; }, keys);
-    check('C all 45 moves have a full card: Equipment, Set up (2 to 4), Do it (3 to 5), Breathe, Feel it in, Common mistakes (2, each with its fix), Easier and harder', cards.bad.length === 0 && cards.min > 600, cards.bad.slice(0, 5).join(' | '));
-    check('C every move has a name of its own, the circuit stations too', new Set(cards.names).size === 45 && cards.names.every(n => n && !/^s[tx]_/.test(n)) && cards.names[33] === 'Leg press (light circuit)', JSON.stringify(cards.names.slice(33)));
+    check('C all 47 moves have a full card: Equipment, Set up (2 to 4), Do it (3 to 5), Breathe, Feel it in, Common mistakes (2, each with its fix), Easier and harder', cards.bad.length === 0 && cards.min > 600, cards.bad.slice(0, 5).join(' | '));
+    check('C every move has a name of its own, the circuit stations too', new Set(cards.names).size === 47 && cards.names.every(n => n && !/^s[tx]_/.test(n)) && cards.names[35] === 'Leg press (light circuit)', JSON.stringify(cards.names.slice(35)));
     // the muscle map highlights the right side of the body
     const mm = await page.evaluate(() => { const M = window.MorningLaps, host = document.createElement('div'), on = (k) => { host.innerHTML = M.mmHTML(M.GUIDE[k].main, M.GUIDE[k].also); const svg = host.querySelector('svg'); return { main: host.querySelectorAll('.mm.on').length, also: host.querySelectorAll('.mm.also').length, key: host.querySelector('.mmkey').textContent, label: svg.getAttribute('aria-label'), frontOn: Array.from(host.querySelectorAll('.mm.on')).filter(e => { const x = Number(e.getAttribute('cx') || e.getAttribute('x') || (e.getAttribute('d') || '').slice(1).split(' ')[0]); return x < 66; }).length }; };
       return { squat: on('squat'), curl: on('dbcurl'), pull: on('latpull'), calf: on('calf') }; });
@@ -423,9 +423,9 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await watchWrites(page);
     await go(page, 'program'); await page.waitForSelector('#guideLib');
     const lib = await page.evaluate(() => ({ title: document.querySelector('#guideLib h3').textContent, groups: Array.from(document.querySelectorAll('#guideLib .glgroup')).map(d => d.querySelector('summary').textContent.trim() + ':' + d.querySelectorAll('.glrow').length + ':' + d.open), ph: document.getElementById('glQ').placeholder, y: document.getElementById('guideLib').getBoundingClientRect().top, first: Array.from(document.querySelectorAll('[data-group="fba"] .glrow')).map(r => r.dataset.k), second: Array.from(document.querySelectorAll('[data-group="fbb"] .glrow')).map(r => r.dataset.k), keys: Array.from(document.querySelectorAll('#guideLib .glrow')).map(r => r.dataset.k) }));
-    check('G the Program tab has an "Exercise guide" library, near the top', lib.title === 'Exercise guide' && lib.y < 700 && lib.ph === 'Search 45 moves', JSON.stringify([lib.title, lib.y, lib.ph]));
-    check('G grouped by Full Body A, Full Body B, other lifts, stretches and Healthplex activities', same(lib.groups, ['Full Body A 6:6:false', 'Full Body B 8:8:false', 'Other lifts 19:19:false', 'Stretches 8:8:false', 'Healthplex activities 4:4:false']), JSON.stringify(lib.groups));
-    check('G every exercise and station is in it once, in workout order within a day', lib.keys.length === 45 && new Set(lib.keys).size === 45 && same(lib.first, ['squat', 'dbbench', 'latpull', 'dbshoulder', 'legcurl', 'legraise']) && same(lib.second, ['dbrdl', 'inclinedb', 'seatedrow', 'lunge', 'latraise', 'facepull', 'dbcurl', 'pushdown']), JSON.stringify(lib.first));
+    check('G the Program tab has an "Exercise guide" library, near the top', lib.title === 'Exercise guide' && lib.y < 700 && lib.ph === 'Search 47 moves', JSON.stringify([lib.title, lib.y, lib.ph]));
+    check('G grouped by Full Body A, Full Body B, other lifts, stretches and Healthplex activities', same(lib.groups, ['Full Body A 6:6:false', 'Full Body B 8:8:false', 'Other lifts 21:21:false', 'Stretches 8:8:false', 'Healthplex activities 4:4:false']), JSON.stringify(lib.groups));
+    check('G every exercise and station is in it once, in workout order within a day', lib.keys.length === 47 && new Set(lib.keys).size === 47 && same(lib.first, ['squat', 'dbbench', 'latpull', 'dbshoulder', 'legcurl', 'legraise']) && same(lib.second, ['dbrdl', 'inclinedb', 'seatedrow', 'lunge', 'latraise', 'facepull', 'dbcurl', 'pushdown']), JSON.stringify(lib.first));
     const vis = () => page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#guideLib .glrow')).filter(r => !r.hidden && r.closest('details').open && !r.closest('details').hidden).map(r => r.dataset.k), groups: Array.from(document.querySelectorAll('#guideLib .glgroup')).filter(d => !d.hidden).map(d => d.dataset.group), none: !document.getElementById('glNone').hidden, focus: document.activeElement.id, muts: window.__muts }));
     await page.evaluate(() => { window.__muts = 0; new MutationObserver(m => { m.forEach(x => { if (x.type === 'childList') window.__muts++; }); }).observe(document.getElementById('main'), { childList: true, subtree: true }); });
     await page.click('#glQ'); await page.keyboard.type('row');
@@ -447,13 +447,13 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await fill(page, '#glQ', '');
     const all = await page.evaluate(async () => { const M = window.MorningLaps, bad = [], seen = []; for (const g of M.guideGroups()) for (const k of g[2]) { M.guideOpen(k, { from: 'lib' }); const S = document.getElementById('guideSheet'), body = S.querySelector('.gd-body');
       if (!S || S.dataset.guide !== k || !S.querySelector('svg.figs') || !S.querySelector('.gcard') || document.documentElement.scrollWidth > innerWidth || body.scrollWidth > body.clientWidth + 1 || /undefined|NaN/.test(S.textContent)) bad.push(k); seen.push(k); M.guideClose(); } return { bad, n: seen.length, open: !!document.getElementById('guideSheet') }; });
-    check('G all 45 guides open in the sheet at 390 px with a picture and a card, and nothing scrolls sideways', all.n === 45 && all.bad.length === 0 && !all.open, JSON.stringify(all.bad));
+    check('G all 47 guides open in the sheet at 390 px with a picture and a card, and nothing scrolls sideways', all.n === 47 && all.bad.length === 0 && !all.open, JSON.stringify(all.bad));
     check('G browsing the library and its guides saves nothing', (await writes(page)).length === 0, JSON.stringify(await writes(page)));
     await ctx.close();
     await open({ me: 'jacquie', init: local(seedDocs()) });
     await go(page, 'program'); await page.waitForSelector('#guideLib');
     const jl = await page.evaluate(() => ({ groups: Array.from(document.querySelectorAll('#guideLib .glgroup')).map(d => d.dataset.group), rows: document.querySelectorAll('#guideLib .glrow').length, plan: !!document.querySelector('#main .card h2') && /Move \d day/.test(document.querySelector('#main .card h2').textContent), wide: document.documentElement.scrollWidth - innerWidth }));
-    check('G Jacquie\'s Plan tab has the same library', jl.plan && same(jl.groups, ['fba', 'fbb', 'lifts', 'stretch', 'hp']) && jl.rows === 45 && jl.wide <= 0, JSON.stringify(jl));
+    check('G Jacquie\'s Plan tab has the same library', jl.plan && same(jl.groups, ['fba', 'fbb', 'lifts', 'stretch', 'hp']) && jl.rows === 47 && jl.wide <= 0, JSON.stringify(jl));
   });
 
   // ---------- M: My settings per machine ----------
@@ -621,7 +621,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const links = await page.evaluate(ks => { const M = window.MorningLaps, host = document.createElement('div'); return ks.map(k => { host.innerHTML = M.guideCardHTML(k, { pid: 'tyson', from: 'lib' }); const a = host.querySelectorAll('a[data-watch]'), u = a.length === 1 ? new URL(a[0].href) : null;
       return { k, n: a.length, proto: u && u.protocol, host: u && u.hostname, path: u && u.pathname, q: u && u.searchParams.get('search_query'), params: u && Array.from(u.searchParams.keys()).join(), target: a[0] && a[0].target, rel: a[0] && a[0].rel, text: a[0] && a[0].textContent, act: a[0] && a[0].dataset.a }; }); }, keys);
     const badL = links.filter(l => l.n !== 1 || l.proto !== 'https:' || l.host !== 'www.youtube.com' || l.path !== '/results' || l.params !== 'search_query' || !l.q || l.target !== '_blank' || !/noopener/.test(l.rel) || !/^Watch a demo/.test(l.text) || l.act);
-    check('Y every one of the 45 guides has one "Watch a demo" link: a plain https link to a youtube.com search that opens outside the page', links.length === 45 && badL.length === 0, JSON.stringify(badL.slice(0, 3)));
+    check('Y every one of the 47 guides has one "Watch a demo" link: a plain https link to a youtube.com search that opens outside the page', links.length === 47 && badL.length === 0, JSON.stringify(badL.slice(0, 3)));
     const q = k => links.find(l => l.k === k).q;
     check('Y the search is for the exact exercise', q('dbrdl') === 'dumbbell romanian deadlift proper form' && q('squat') === 'barbell back squat proper form' && q('pecdeck') === 'pec deck chest fly machine proper form' && q('st_legpress') === 'leg press machine proper form' && q('sx_calf') === 'standing calf stretch how to' && q('sx_child') === 'child\'s pose stretch how to' && new Set(links.map(l => l.q)).size >= 42, JSON.stringify(['dbrdl', 'pecdeck', 'st_legpress', 'sx_calf', 'sx_child'].map(q)));
     await ctx.route(/youtube\.com/, r => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>stub</title>' })); // the test never reaches the real site
@@ -715,7 +715,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
       await page.click('#ciExtra'); await page.waitForSelector('#hpExtra'); await sheet(who + ' class or game'); await shut();
       if (who === 'tyson') {
         await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); await sheet('lift sheet');
-        await page.click('#kindSeg [data-kind="cardio"]'); await sheet('lift sheet, treadmill'); await page.click('#kindSeg [data-kind="rest"]'); await sheet('lift sheet, rest'); await page.click('#kindSeg [data-kind="fba"]');
+        await page.click('#kindSeg [data-kind="cardio"]'); await sheet('lift sheet, treadmill'); /* version 34: no Rest choice in the lift sheet */ await page.click('#kindSeg [data-kind="fba"]');
         await page.click('[data-menu="squat"]'); await sheet('lift sheet, exercise menu'); await page.click('.menu [data-act="howto"]'); await guide('lift sheet guide, from the menu'); await page.click('#guideClose'); await page.waitForSelector('#guideSheet', { state: 'detached' });
         await page.click('.exname[data-k="latpull"]'); await guide('lift sheet guide, from the name'); await page.click('#guideSheet .figplay'); await page.click('#guideSheet .figplay'); await page.keyboard.press('Escape'); await page.waitForSelector('#guideSheet', { state: 'detached' });
         await page.evaluate(() => { const d = document.querySelector('.ls-body details.sessopts'); d.open = true; }); await sheet('lift sheet, session options');
@@ -742,8 +742,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     }
     await page.waitForTimeout(400);
     check('S smoke: every tab draws for both profiles, with nothing broken in the text', bad.length === 0, bad.join(' '));
-    check('S all 45 guides were opened from the library by a tap, for each profile, each with its picture, its card and its Watch a demo link', guides.tyson === 45 && guides.jacquie === 45, JSON.stringify(guides));
-    check('S every sheet and live-mode screen was shown: ' + screens.length, screens.length >= 170 && ['tyson month view', 'tyson add sheet', 'tyson health sheet', 'tyson cardio sheet', 'tyson recovery sheet', 'tyson something else', 'tyson show all', 'tyson activity sheet', 'tyson class or game', 'lift sheet', 'lift sheet, treadmill', 'lift sheet, rest', 'lift sheet, exercise menu', 'lift sheet guide, from the menu', 'lift sheet guide, from the name', 'warm-up', 'lift', 'lift how to', 'lift, front view', 'swap', 'lift finish', 'quit', 'laps', 'lengths', 'timer', 'recovery', 'stretch', 'stretch how to', 'heat', 'jacquie month view', 'jacquie add sheet', 'jacquie something else', 'her machine circuit', 'her log sheet', 'her laps', 'circuit', 'circuit how to 0', 'circuit how to 3', 'her finish', 'her stretch', 'her stretch how to', 'her heat', 'tyson library search', 'jacquie library search'].every(s => screens.includes(s)), screens.filter(s => !/ guide /.test(s)).join(', '));
+    check('S all 47 guides were opened from the library by a tap, for each profile, each with its picture, its card and its Watch a demo link', guides.tyson === 47 && guides.jacquie === 47, JSON.stringify(guides));
+    check('S every sheet and live-mode screen was shown: ' + screens.length, screens.length >= 170 && ['tyson month view', 'tyson add sheet', 'tyson health sheet', 'tyson cardio sheet', 'tyson recovery sheet', 'tyson something else', 'tyson show all', 'tyson activity sheet', 'tyson class or game', 'lift sheet', 'lift sheet, treadmill', 'lift sheet, exercise menu', 'lift sheet guide, from the menu', 'lift sheet guide, from the name', 'warm-up', 'lift', 'lift how to', 'lift, front view', 'swap', 'lift finish', 'quit', 'laps', 'lengths', 'timer', 'recovery', 'stretch', 'stretch how to', 'heat', 'jacquie month view', 'jacquie add sheet', 'jacquie something else', 'her machine circuit', 'her log sheet', 'her laps', 'circuit', 'circuit how to 0', 'circuit how to 3', 'her finish', 'her stretch', 'her stretch how to', 'her heat', 'tyson library search', 'jacquie library search'].every(s => screens.includes(s)), screens.filter(s => !/ guide /.test(s)).join(', '));
     check('S at 390 px wide nothing scrolls sideways', wide.length === 0, wide.join(' '));
     check('S showing screens, sheets and guides writes nothing', (await writes(page)).length === 0, JSON.stringify(await writes(page)));
   });

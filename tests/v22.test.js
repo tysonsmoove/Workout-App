@@ -311,9 +311,9 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await ctx.close();
     const d4 = base(); d4.kv['profiles/jacquie/plans/' + MON0] = { v: 1, date: MON0, plan: 'rest', at: '2026-11-29T23:00:00Z' };
     await open({ me: 'jacquie', time: M10, init: local(d4) });
-    const jr = await page.evaluate(() => [document.getElementById('planRowTitle').textContent, Array.from(document.querySelectorAll('#planRow button')).map(b => b.textContent)]);
-    await page.click('#planLog'); await page.waitForFunction(() => !!(JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie/sessions/2026-11-30']));
-    check('F3 a planned rest day offers "Log Rest Day", and logging it removes the row', same(jr, ['Planned · Rest day', ['Log Rest Day', 'Not today']]) && (await kv(page, 'profiles/jacquie/sessions/' + MON0)).kind === 'rest' && !(await has(page, '#planRow')), JSON.stringify(jr));
+    const jr = await page.evaluate(() => [document.getElementById('planRowTitle').textContent, Array.from(document.querySelectorAll('#planRow button')).map(b => b.textContent), (document.getElementById('planRestNote') || {}).textContent]);
+    // version 34: a day with nothing logged is a rest day on its own, so there is nothing to log and nothing is written
+    check('F3 a planned rest day says there is nothing to log, with only "Not today", and writes nothing', same(jr, ['Planned · Rest day', ['Not today'], 'Nothing to log. A day with nothing logged is a rest day on its own.']) && !(await kv(page, 'profiles/jacquie/sessions/' + MON0)), JSON.stringify(jr));
     await ctx.close();
     // 4: no dead button
     const d5 = base(); d5.kv['profiles/tyson/notes/' + MON0] = note({ [MON0]: 'express', [TUE0]: 'recovery' }); [0, 1, 2, 3, 4, 5, 6].forEach(i => { const d = plus(MON0, i); d5.kv['profiles/tyson/plans/' + d] = { v: 1, date: d, plan: 'rest', at: '2026-11-29T23:00:00Z' }; });

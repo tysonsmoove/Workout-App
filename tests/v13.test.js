@@ -249,7 +249,7 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     check('W1 best weight increase, days in calorie range, days the water goal was met, badges earned that week', g['best:tyson'].includes('+10 lb') && g['best:tyson'].includes('Leg press machine') && g['best:jacquie'] === '–' && g['cal:jacquie'] === '2' && g['cal:tyson'] === '0' && g['water:jacquie'] === '1' && g['water:tyson'] === '0' && g['badges:jacquie'].includes('💧') && g['badges:jacquie'].includes('🍎') && g['badges:tyson'] === '–', JSON.stringify(g));
     check('W2 Monday: it says Provisional, with no winner', await txt(page, '#recapState') === 'Provisional' && (await txt(page, '#recapHead')).includes('leads') && (await txt(page, '#provLine')).includes('Provisional:') && !(await kv(page, 'results/2026-11-30')));
     // the same week in History, for each of you
-    const hist = async () => page.$$eval('details.hi', els => els.filter(e => e.dataset.hdate >= '2026-11-30' && e.dataset.hdate <= '2026-12-06').map(e => ({ d: e.dataset.hdate, t: e.querySelector('summary').textContent })));
+    const hist = async () => page.$$eval('details.hi', els => els.filter(e => !e.classList.contains('autorest') && e.dataset.hdate >= '2026-11-30' && e.dataset.hdate <= '2026-12-06').map(e => ({ d: e.dataset.hdate, t: e.querySelector('summary').textContent }))); // version 34: days with nothing logged are listed as rest days, and left out here
     await go(page, 'history'); const hj = await hist();
     const jMin = hj.reduce((s, r) => s + Number((/(\d+) min/.exec(r.t) || [0, 0])[1]), 0);
     await switchTo(page, 'tyson'); await go(page, 'history'); const ht = await hist();

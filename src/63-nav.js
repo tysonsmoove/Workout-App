@@ -22,10 +22,10 @@ function dayDot(pid, date, mode) {
   if (mode === 'fuel') { const c = dotClass(date, 'fuel'); return c ? 'on ' + c : ''; }
   const c = dotClass(date, mode).trim(), rec = state.sessions[date];
   if (c) return 'on ' + c;
-  if (rec) return 'on rest';
+  if (rec || date < todayIso() && date >= startDate(pid) && !(state.drafts[date] && draftHasContent(state.drafts[date]))) return 'on rest'; // version 34: a past day with nothing logged is a rest day (from the start date on)
   return date >= todayIso() && planOn(pid, date) ? 'plan' : '';
 }
-const dotWord = c => !c ? 'nothing logged' : c === 'plan' ? 'planned' : /draft/.test(c) && !/lift|cardio|part|rest/.test(c) ? 'unsaved draft' : 'logged';
+const dotWord = c => !c ? 'nothing logged' : c === 'plan' ? 'planned' : c === 'on rest' ? 'rest day' : /draft/.test(c) && !/lift|cardio|part|rest/.test(c) ? 'unsaved draft' : 'logged';
 function dayPillHTML(pid, date, mode, t) {
   const c = dayDot(pid, date, mode), sel = date === state.selDate;
   return '<button type="button" class="dpill' + (sel ? ' sel' : '') + (date === t ? ' today' : '') + (date > t ? ' fut' : '') + '" data-date="' + date + '" aria-pressed="' + sel + '" aria-label="' + (date === t ? 'Today, ' : '') + nice(date) + ', ' + dotWord(c) + '"' + (date > dayMax() ? ' disabled' : '') + '>' +

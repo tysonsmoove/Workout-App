@@ -6,6 +6,20 @@
 /* --- one row per logged thing --- */
 const actDist = a => { const m = /^\d+ (?:laps?|lengths?) \(([\d.]+ (?:mi|yd))\)/.exec(a.note || ''); return m ? m[1] : ''; };
 const draftTyped = d => !!(d && (d.tm.minutes !== '' || d.tm.title || d.notes || Object.keys(d.ex).some(k => d.ex[k].w !== '' || d.ex[k].reps.some(r => r !== '' && r != null))));
+// Version 34: a draft taken from a saved day shows as changed only when it really differs from what is saved: the
+// kind, the treadmill entry, the notes, and every logged set's reps and weight. A copy that matches is not "unsaved".
+function draftSig(x) {
+  const ex = x.ex || {}, num = v => (v === '' || v == null ? '' : String(Number(v)));
+  return JSON.stringify([x.kindSel || null, num(x.tm && x.tm.minutes), (x.tm && x.tm.title || '').trim(), String(x.notes || '').trim(), Object.keys(ex).filter(k => (ex[k].reps || []).some(r => r !== '' && r != null)).sort().map(k => {
+    const e = ex[k], sets = []; (e.reps || []).forEach((r, i) => { if (r === '' || r == null) return; const w = e.ws && e.ws[i] !== '' && e.ws[i] != null ? e.ws[i] : e.w; sets.push(num(r) + '@' + num(w)); });
+    return [k, sets];
+  })]);
+}
+function draftDiffers(d, rec) {
+  if (!d) return false;
+  if (!rec || !lifted(rec) || d.addTo) return draftTyped(d); // nothing saved to compare with, or a new workout for a saved day
+  return draftSig(d) !== draftSig(seedFromRecord(rec));
+}
 const rowHot = (date, id) => { const h = state.rowHot; return !!(h && h.date === date && h.id === id && Date.now() < h.until); };
 const markRow = (date, id) => { state.rowHot = { date, id, until: Date.now() + 1200 }; }; // the row that was just saved shows a short highlight
 const todayRow = (date, id, attrs, icon, name, sum) => '<button type="button" class="trow' + (rowHot(date, id) ? ' new' : '') + '" data-row="' + esc(id) + '" ' + attrs + '><span class="tr-i" aria-hidden="true">' + icon + '</span><span class="tr-t"><b>' + name + '</b><span class="tiny muted">' + sum + '</span></span><span class="tr-c" aria-hidden="true">›</span></button>';
@@ -15,17 +29,18 @@ function liftRowSum(n) {
 }
 function todayRows(pid, date) {
   const rec = state.sessions[date], n = rec ? normalize(rec) : null, program = P(pid).plan === 'program', d = program ? state.drafts[date] : null, typed = draftTyped(d), rows = [];
-  if (n && (n.program || n.kind === 'rest' || n.ambiguous)) {
-    const open = program ? 'data-a="lift-open"' : n.kind === 'rest' ? 'data-a="rest-open"' : 'data-a="go-history"', more = typed ? ' · unsaved changes' : '';
+  // Version 34: a rest day is never a row. A day with nothing logged is a rest day on its own, and an old saved rest
+  // day shows the same quiet status (todayHTML). A past day's leftover draft shows as its own note, never on the row.
+  if (n && (n.program || n.ambiguous)) {
+    const open = program ? 'data-a="lift-open"' : 'data-a="go-history"', more = date >= todayIso() && !(d && d.addTo) && draftDiffers(d, rec) ? ' · unsaved changes' : '';
     if (n.kind === 'strength') {
       // a run logged on its own keeps its own row next to the lift (it is stored in the same day, as treadmill minutes)
       if (n.tmApart) rows.push(todayRow(date, 'tm', open, icon('cardio'), esc(n.tm.title || 'Treadmill'), n.tm.minutes + ' min'));
       rows.push(todayRow(date, 'prog', open, icon('lift'), esc(n.day ? DAYS[n.day].name : 'Lift'), liftRowSum(n) + more));
     }
     else if (n.kind === 'cardio') rows.push(todayRow(date, 'prog', open, icon('cardio'), 'Treadmill', n.tm.minutes + ' min' + (n.tm.title ? ' · ' + esc(n.tm.title) : '') + more));
-    else if (n.kind === 'rest') rows.push(todayRow(date, 'prog', open, icon('rest'), 'Rest day', (n.notes ? esc(n.notes) : 'Doesn\'t count as activity') + more));
     else rows.push(todayRow(date, 'prog', open, icon('lift'), esc(DAYS[rec.day] ? DAYS[rec.day].name : 'Lift'), 'No sets saved · tap to check' + more));
-  } else if (typed) { // sets typed but not saved yet: one row, so they are not lost from sight
+  } else if (typed && !(n && n.kind === 'rest' && d.kindSel === 'rest')) { // sets typed but not saved yet: one row, so they are not lost from sight
     const k = kindFor(date, d);
     rows.push(todayRow(date, 'draft', 'data-a="lift-open"', icon('edit'), esc(DAYS[k] ? DAYS[k].name : k === 'rest' ? 'Rest day' : 'Treadmill'), (d.recovered ? 'Recovered draft' : 'Draft') + ' · not saved yet'));
   }
@@ -62,12 +77,32 @@ function todayHTML() {
   if (going) h += '<div class="trow going" id="wmGoing"><span class="tr-i" aria-hidden="true">' + icon('timer') + '</span><span class="tr-t"><b>Workout in progress</b><span class="tiny muted">' + esc(going.title) + '</span></span><button type="button" class="small on" id="wmResume" data-a="wm-resume">Resume Workout</button></div>';
   if (isToday && !rows.length && !going) h += planRowHTML(pid, date);
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
-  else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : '<p class="muted" id="todayEmpty">Nothing logged ' + (isToday ? 'yet today' : 'for ' + nice(date)) + '.</p>');
+  else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : restStatusHTML(pid, date));
+  if (rows.length && !going) h += draftNoteHTML(pid, date);
   h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'Today' : nice(date)) + '</button>' +
     '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + sleepCardHTML(pid, date) + sleepAddHTML(pid, date) + (isToday ? cheerLinesHTML(pid) + coachLineHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
   return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '');
 }
 
+
+/* --- Version 34: rest days are automatic --- */
+// Nothing is ever logged for a rest day. A day with nothing logged is one on its own, and so is an old saved rest day.
+// The status goes away as soon as anything is logged. It writes nothing.
+function restStatusHTML(pid, date) {
+  const isToday = date === todayIso(), early = !isToday && date < startDate(pid); // before the start date a day is not counted at all
+  return '<div class="reststat" id="restStatus"><span class="tr-i" aria-hidden="true">' + icon('rest') + '</span><span class="tr-t"><b>' + (early ? 'Nothing logged' : 'Rest day') + '</b><span class="tiny muted" id="todayEmpty">' +
+    (isToday ? 'Nothing logged yet today. Log anything and this goes away.' : early ? 'Before your start date, so it does not count.' : 'Nothing logged for ' + nice(date) + ', so it counts as rest.') + '</span></span></div>';
+}
+// A draft left on a past day that is not part of a live workout: when it was last touched, and Discard or Review.
+// Nothing is dropped without a tap.
+function draftNoteHTML(pid, date) {
+  const d = state.drafts[date], rec = state.sessions[date];
+  if (P(pid).plan !== 'program' || date >= todayIso() || !d || (d.wm && d.wm.live) || !draftHasContent(d)) return '';
+  const diff = draftDiffers(d, rec), at = new Date(d.updatedAt || d.created || Date.now());
+  return '<div class="banner draftnote" id="draftNote"><span>Draft from ' + esc(shortDay(at)) + ', ' + esc(tzTime.format(at)) + (diff ? ' · not saved' : ' · same as what\'s saved') + '</span><div class="row"><button type="button" class="small" id="draftDiscard" data-a="draft-discard">Discard</button><button type="button" class="small" id="draftReview" data-a="lift-open">Review</button></div></div>';
+}
+const shortDay = at => { const iso = tzFmt.format(at); return iso === todayIso() ? 'today' : nice(iso); };
+ACT['draft-discard'] = () => { const date = state.selDate; if (!state.drafts[date]) return; delete state.drafts[date]; delete state.formError[date]; persistDrafts(); render(); toast('Draft discarded. What\'s saved is unchanged.'); };
 
 /* --- the Add sheet: four choices --- */
 // Cardio for the picker. A lifting profile keeps its list; a pick-your-own profile gets the gentle equivalents, safest first.
@@ -108,7 +143,7 @@ OV.add = {
       big('addCardio', 'add-cardio', icon('cardio'), 'Cardio', hp ? 'Track, treadmill, bike, elliptical, lap swim' : 'Treadmill, bike, elliptical, walk') +
       big('addRecovery', 'add-recovery', icon('recovery'), 'Recovery', hp ? 'Stretch, sauna, steam or whirlpool' : 'Stretch') +
       big('addMore', 'add-more', icon('more'), 'Something else', hp ? 'Walks, stretches, everyday moves, classes' : 'Walks, stretches, everyday moves') + '</div>' +
-      '<div class="row addfoot">' + (logged ? '' : '<button type="button" class="quiet" id="addRest" data-a="add-rest">Log a rest day</button>') + healthButton() + '</div></div>';
+      '<div class="row addfoot">' + healthButton() + '</div></div>'; // version 34: no "Log a rest day": a day with nothing logged is one
     return h;
   }
 };

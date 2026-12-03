@@ -201,7 +201,7 @@ function checkinHTML() {
       '<ol class="ci-moves" id="ciMoves">' + pv.moves.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' + (pv.more ? '<span class="tiny muted">' + pv.more + '</span>' : '') +
       (pv.warn ? '<p class="banner" id="ciWarn">' + esc(pv.warn) + ' You can still do it: keep it short and easy.</p>' : pv.note ? '<p class="tiny muted" id="ciNote">' + esc(pv.note) + '</p>' : '') +
       // two equal buttons: type it in, or do it live. The one this person used last leads.
-      (pv.rest ? '<div class="row two">' + btn('ciRest', 'ci-rest', 'Log Rest Day', true) + '</div>' : '<div class="row two" id="ciGo">' + btn('ciLog', 'ci-log', 'Log It', mode === 'log') + btn('ciStart', 'ci-start', 'Start Live', mode === 'live') + '</div>') +
+      (pv.rest ? '<p class="tiny muted" id="ciRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</p><div class="row two">' + btn('ciRestOk', 'ci-back', 'Got it', true) + '</div>' : '<div class="row two" id="ciGo">' + btn('ciLog', 'ci-log', 'Log It', mode === 'log') + btn('ciStart', 'ci-start', 'Start Live', mode === 'live') + '</div>') +
       '<div class="row"><button type="button" class="quiet" data-a="ci-back">Back</button></div></div>';
   });
   if (atHealthplex(pid)) h += '<div class="row"><button type="button" class="quiet" id="ciExtra" data-a="hp-extra">Class or game (optional)</button></div>';

@@ -444,6 +444,53 @@ const GUIDE = {
     harder: { k: 'dbcurl', text: 'Dumbbell biceps curl: palms up puts more of the work on the biceps.' },
     stress: []
   },
+  machinecurl: {
+    equip: 'Biceps curl machine with an arm pad, start at 40 lb',
+    where: 'Machine area: a seat facing a slanted arm pad with two handles in front of it.',
+    setup: [
+      'Set the seat so your armpits rest on the top edge of the pad when you sit.',
+      'Put the pin in the weight stack.',
+      'Lay the backs of your upper arms flat on the pad and grip the handles palms up.'
+    ],
+    steps: [
+      'Curl the handles up toward your shoulders. Your upper arms stay on the pad.',
+      'Squeeze for a moment at the top.',
+      'Lower slowly until your arms are almost straight.'
+    ],
+    breathe: 'Breathe out as you curl up, in as you lower.',
+    main: ['biceps'],
+    also: ['forearms'],
+    mistakes: [
+      ['Lifting your arms off the pad', 'Keep the backs of your arms pressed down the whole time.'],
+      ['Dropping the weight on the way down', 'Lower for two or three seconds and stop just short of straight.']
+    ],
+    easier: { k: null, text: 'Use a lighter weight and stop a little short of straight at the bottom.' },
+    harder: { k: null, text: 'Pause for two seconds at the top of each rep.' },
+    stress: ['wrist']
+  },
+  inclinecurl: {
+    equip: 'Two dumbbells, start at 15 lb each, and an adjustable bench',
+    where: 'Free-weight area: an adjustable bench near the dumbbell rack.',
+    setup: [
+      'Set the bench back to about 45 degrees and sit with your back and head on it.',
+      'Hold a dumbbell in each hand, arms hanging straight down, palms forward.'
+    ],
+    steps: [
+      'Keeping your back on the bench, curl the weights up toward your shoulders.',
+      'Squeeze for a moment at the top.',
+      'Lower slowly until your arms hang straight again.'
+    ],
+    breathe: 'Breathe out as you curl up, in as you lower.',
+    main: ['biceps'],
+    also: ['forearms'],
+    mistakes: [
+      ['Lifting your back off the bench', 'Keep your back and head on the pad. Go lighter if you need to.'],
+      ['Elbows swinging forward', 'Keep them pointing at the floor the whole way.']
+    ],
+    easier: { k: 'machinecurl', text: 'Biceps curl machine: the pad holds your arms in place.' },
+    harder: { k: null, text: 'Lower for three seconds on every rep.' },
+    stress: ['wrist', 'shoulder']
+  },
   facepull: {
     equip: 'Cable station with the rope handle',
     where: 'Cable station: a tall tower with a weight stack and a pulley that slides up and down.',

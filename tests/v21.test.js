@@ -202,13 +202,18 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('D the week strip is in the Today card under its header, with the month and year above it', st.inCard && st.under && st.month === 'December 2026' && st.letters === 'MTWTFSS', JSON.stringify([st.inCard, st.under, st.month, st.letters]));
     check('D it reaches 8 weeks back and 1 week ahead, a week to a page, and opens on this week', st.weeks.length === 10 && st.weeks[0] === '2026-10-12' && st.weeks[9] === '2026-12-14' && st.pills === 70 && Math.abs(st.left - 8 * st.w) <= 1, JSON.stringify([st.weeks, st.left, st.w]));
     check('D today is bold and the selected day is a filled pill', Number(st.todayW) >= 700 && Number(st.otherW) < 700 && st.selBg === st.fgRgb && st.selDate === WED, JSON.stringify([st.todayW, st.otherW, st.selBg, st.fgRgb]));
-    const logged = new Set(Object.keys(d0.sessions)), wrong = st.dots.filter(([d, c]) => (logged.has(d) !== /\bon\b/.test(c)) || ((d === THU || d === SAT) !== (c === 'plan')));
-    check('D the dots match the seed: filled on every logged day, a ring on the two planned days, nothing on open days', wrong.length === 0 && st.dots.filter(x => /\bon\b/.test(x[1])).length === 30, JSON.stringify(wrong.slice(0, 5)));
+    // version 34: a past day with nothing logged (from the start date on) is a rest day, with the rest dot
+    const logged = new Set(Object.keys(d0.sessions)), rest = new Set(await page.evaluate(() => window.MorningLaps.autoRestDates('tyson')));
+    const wrong = st.dots.filter(([d, c]) => ((logged.has(d) || rest.has(d)) !== /\bon\b/.test(c)) || (rest.has(d) && c !== 'on rest') || ((d === THU || d === SAT) !== (c === 'plan')));
+    const nRest = st.dots.filter(x => rest.has(x[0])).length;
+    check('D the dots match the seed: filled on every logged day, the rest dot on past empty days, a ring on the two planned days, nothing on open days', wrong.length === 0 && nRest > 0 && st.dots.filter(x => /\bon\b/.test(x[1])).length === 30 + nRest, JSON.stringify([nRest, wrong.slice(0, 5)]));
     // swipe the day
+    await page.evaluate(() => { window.__keepRecap = true; }); // version 34: yesterday opens on its recap, and the slide is the recap's
     await swipeOn('#today .daybody', 0.8, 30, 0.2, 34);
     const y1 = await page.evaluate(() => ({ d: window.MorningLaps.state.selDate, t: document.getElementById('todayTitle').textContent, pill: !document.getElementById('todayPill').hidden, anim: getComputedStyle(document.querySelector('#today .daybody')).animationName, dur: getComputedStyle(document.querySelector('#today .daybody')).animationDuration }));
     check('D swiping left on Today shows yesterday, sliding the way the finger went in 200 ms', y1.d === TUE && y1.t === 'Yesterday' && y1.anim === 'dayL' && y1.dur === '0.2s', JSON.stringify(y1));
     const glass = await page.$eval('#todayPill', e => { const c = getComputedStyle(e); return [c.backdropFilter || c.webkitBackdropFilter, c.position, e.textContent]; });
+    await page.evaluate(() => { window.__keepRecap = false; });
     check('D off today a small glass "Today" pill floats above the bar', y1.pill && /blur\(24px\)/.test(glass[0]) && glass[1] === 'fixed' && glass[2] === 'Today', JSON.stringify(glass));
     await swipeOn('#today .daybody', 0.2, 30, 0.8, 34);
     check('D swiping right comes back to today, and the pill goes', (await sel()) === WED && await page.$eval('#todayPill', e => e.hidden) && (await page.$eval('#today .daybody', e => getComputedStyle(e).animationName)) === 'dayR');
@@ -234,7 +239,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); di += await dateInputs();
     const m1 = await page.evaluate(() => ({ title: document.getElementById('monthTitle').textContent, days: document.querySelectorAll('#monthGrid .dpill').length, head: Array.from(document.querySelectorAll('.mhead span')).map(s => s.textContent).join(''), lead: Array.from(document.getElementById('monthGrid').children).findIndex(c => c.matches('.dpill')),
       dots: Array.from(document.querySelectorAll('#monthGrid .dpill')).map(p => [p.dataset.date, p.querySelector('.dot').className.replace('dot', '').trim()]), off: Array.from(document.querySelectorAll('#monthGrid .dpill:disabled')).map(p => p.dataset.date) }));
-    const mWrong = m1.dots.filter(([d, c]) => (logged.has(d) !== /\bon\b/.test(c)) || ((d === THU || d === SAT) !== (c === 'plan')));
+    const mWrong = m1.dots.filter(([d, c]) => ((logged.has(d) || rest.has(d)) !== /\bon\b/.test(c)) || ((d === THU || d === SAT) !== (c === 'plan')));
     check('D the month label opens a month the app draws: December 2026, 31 days from a Tuesday, the same dots', m1.title === 'December 2026' && m1.days === 31 && m1.head === 'MTWTFSS' && m1.lead === 1 && mWrong.length === 0, JSON.stringify([m1.title, m1.days, m1.lead, mWrong.slice(0, 3)]));
     check('D days past next week cannot be picked', m1.off.length === 11 && m1.off[0] === '2026-12-21', JSON.stringify(m1.off.slice(0, 2)));
     await page.click('#monthPrev'); await page.waitForFunction(() => document.getElementById('monthTitle').textContent === 'November 2026');

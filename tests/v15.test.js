@@ -513,11 +513,10 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('U (removing the walk from a Watch day leaves the Watch\'s 35 minutes)', w1.acts.length === 1 && w1.acts[0].id === 'hk-exercise' && w1.acts[0].min === 35, JSON.stringify(w1.acts));
     await undo(); check('U Undo puts a day with a Watch top-up back exactly', same(await kv(page, wpath), w0) && (await kv(page, wpath)).acts[1].min === 15, JSON.stringify(await kv(page, wpath)));
     // a rest day
-    await pickDate(page, '2026-12-09'); await page.click('#addRest'); await page.waitForSelector('[data-a="rest-open"]');
-    const rpath = 'profiles/jacquie/sessions/2026-12-09', r0 = await kv(page, rpath);
-    await page.click('[data-a="rest-open"]'); await page.click('[data-a="rest-undo"]'); await undoToast();
-    check('U removing a rest day shows "Removed · Undo"', (await txt(page, '#toast')).replace(/\s+/g, ' ') === 'Removed · Undo' && (await kv(page, rpath)) === null && r0.kind === 'rest');
-    await undo(); check('U Undo puts the rest day back exactly', same(await kv(page, rpath), r0) && await has(page, '[data-a="rest-open"]'));
+    // version 34: there is no rest day to log or remove: a day with nothing logged is a rest day on its own
+    await pickDate(page, '2026-12-06');
+    check('U an empty day shows the quiet "Rest day" status and writes nothing', (await txt(page, '#restStatus')).startsWith('Rest day') && !(await kv(page, 'profiles/jacquie/sessions/2026-12-06')));
+    await pickDate(page, '2026-12-09');
     // a saved meal
     const mpath = 'profiles/jacquie/meals/m1', m0 = await kv(page, mpath);
     await addFood('b'); await page.click('#myMeals [data-a="meal-edit"]'); await page.waitForSelector('[data-a="meal-del"]'); await page.click('[data-a="meal-del"]'); await page.click('[data-a="meal-del"]');
@@ -581,9 +580,10 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
   const stored = page => page.evaluate(() => { const out = {}, s = JSON.parse(localStorage.getItem('ml.sessions') || '{}'), kv = JSON.parse(localStorage.getItem('ml.kv') || '{}'); Object.keys(s).forEach(d => { out['sessions/' + d] = s[d]; }); out['settings/program'] = JSON.parse(localStorage.getItem('ml.settings')); Object.keys(kv).forEach(p => { out[p] = kv[p]; }); return out; });
   const sortKeys = o => { const out = {}; Object.keys(o).sort().forEach(k => { out[k] = o[k]; }); return out; };
   await section('K', async () => {
-    await open({ me: 'tyson', time: WED, init: local(seedDocs({ thisWeek: [lift('2026-12-07', 'push', 3, SETS('push', 6), { deload: true }), COMBINED] })) });
+    const kd = seedDocs({ thisWeek: [lift('2026-12-07', 'push', 3, SETS('push', 6), { deload: true }), COMBINED] });
+    kd.kv['profiles/jacquie/sessions/2026-12-09'] = { v: 2, date: '2026-12-09', kind: 'rest', savedAt: '2026-12-09T15:00:00.000Z', updatedAt: '2026-12-09T15:00:00.000Z' }; // a rest day saved before version 34, for the spreadsheet
+    await open({ me: 'tyson', time: WED, init: local(kd) });
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await switchTo(page, 'jacquie'); await pickDate(page, '2026-12-09'); await page.click('#addRest'); await page.waitForSelector('[data-a="rest-open"]'); await switchTo(page, 'tyson'); // a rest day for the spreadsheet
     await go(page, 'me'); await watchWrites(page);
     check('K Me has "Download a backup"', (await txt(page, '#backupCard [data-a="backup-all"]')) === 'Download a backup' && !(await has(page, '[data-a="backup-copy"]')));
     await page.click('[data-a="backup-all"]'); await page.waitForFunction(() => window.__saved.length === 3);

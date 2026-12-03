@@ -22,7 +22,7 @@ function statusText(date) {
   const all = state.sessions[date], rec = lifted(all) ? all : null; const d = state.drafts[date]; const st = state.status[date];
   if (st && st.s === 'saving') return 'Saving…';
   if (st && st.s === 'failed') return 'Save failed · inputs kept';
-  const hasDraft = d && draftHasContent(d);
+  const hasDraft = d && (rec ? draftDiffers(d, rec) : draftHasContent(d)); // version 34: a copy that matches what is saved is not "unsaved"
   if (rec && st && st.s === 'synced') return 'Saved · synced' + (hasDraft ? ' · unsaved changes' : '');
   if (rec && st && st.s === 'local') return 'Saved in this browser' + (hasDraft ? ' · unsaved changes' : '');
   if (rec) return 'Saved' + (hasDraft ? ' · unsaved changes' : '');
@@ -34,6 +34,8 @@ function statusText(date) {
 function renderTrain() { return todayHTML(); }
 // The typed-in lift log: kind buttons, warm-up, exercises, notes, session options. It is drawn in the lift sheet
 // (OV.lift), never on the page. Returns the body and what the sheet needs for its head and its Save bar.
+// Version 34: "Use N lb" never offers a starting guess (no earlier history for the lift) below a weight already typed or saved
+const useWHidden = (ex, e, sg) => !!(ex.bw || String(e.w) === String(sg.w) || (!sg.last && !sg.reset && !sg.deload && e.w !== '' && isFinite(Number(e.w)) && (ex.inc < 0 ? Number(e.w) < Number(sg.w) : Number(e.w) > Number(sg.w))));
 function liftLogHTML(date) {
   const rec = state.sessions[date]; const n = rec ? normalize(rec) : null;
   const m = model(date); const d = state.drafts[date];
@@ -47,7 +49,7 @@ function liftLogHTML(date) {
 
   const rot = rotation(), segDays = !DAYS[kind] || rot.includes(kind) ? rot : rot.concat([kind]), full = !!(DAYS[kind] ? DAYS[kind].full : splitOf() === 'full'); // an old day from the other split keeps its own button
   let h = '<div class="sess"><div class="seg" id="kindSeg" aria-label="Workout type">' + segDays.map(k => '<button type="button" data-kind="' + k + '" class="' + (kind === k ? 'on' : '') + '" aria-pressed="' + (kind === k) + '">' + DAYS[k].name + '</button>').join('') +
-    '<button type="button" data-kind="cardio" class="' + (kind === 'cardio' ? 'on' : '') + '" aria-pressed="' + (kind === 'cardio') + '">Treadmill</button><button type="button" data-kind="rest" class="' + (kind === 'rest' ? 'on' : '') + '" aria-pressed="' + (kind === 'rest') + '">Rest</button></div>' +
+    '<button type="button" data-kind="cardio" class="' + (kind === 'cardio' ? 'on' : '') + '" aria-pressed="' + (kind === 'cardio') + '">Treadmill</button>' + (kind === 'rest' ? '<button type="button" data-kind="rest" class="on" aria-pressed="true">Rest</button>' : '') + '</div>' +
     '<div class="status"><span id="statusLine">' + esc(statusText(date)) + '</span>' + (full ? '' : '<span>·</span><span>Phase ' + phase + '</span>') + '</div>' +
     '<p class="tiny muted" id="whyLine" style="margin-top:-4px">' + esc(why) + '</p>';
   if (d && d.recovered && draftHasContent(d)) h += '<div class="banner"><span>Unsaved draft from ' + tzTime.format(new Date(d.updatedAt)) + ' restored. Not saved until you tap Save.</span><div class="row"><button type="button" class="small" id="discardDraft">Discard draft</button></div></div>';
@@ -173,7 +175,7 @@ function renderExercise(p, m, date) {
     return h;
   }
   const rx = (sg.deload ? 2 : ex.sets) + ' sets · ' + ex.lo + '–' + ex.hi + ' reps' + (ex.bw ? ' · bodyweight' : ex.per ? ' · lb per hand' : '') + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '');
-  const useHidden = ex.bw || String(e.w) === String(sg.w);
+  const useHidden = useWHidden(ex, e, sg);
   h += '<div class="exrx"><span>' + esc(rx) + '</span>' + (ex.bw ? '' : '<button type="button" class="small" data-usew="' + key + '" data-val="' + sg.w + '"' + (useHidden ? ' hidden' : '') + '>Use ' + sg.w + ' lb</button>') + '</div>';
   const qf = quickFills(key, e, nSets, sg);
   if (sg.last) h += '<div class="exlast" data-last="' + key + '"><span>Last · ' + nice(sg.last.date) + ': <b>' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) + '</b></span><button type="button" class="small" data-same="' + key + '"' + (qf.same ? '' : ' hidden') + '>Same as last time</button></div>';
@@ -447,12 +449,24 @@ function painCardHTML(pid) {
   }
   return h + '<p class="tiny muted">This is a log, not medical advice. With past injuries, or if pain is sharp, new, or keeps coming back, talk to your doctor or physical therapist before doing that activity again.</p></section>';
 }
+// Version 34: a rest day in History: nothing to do but add a workout to it. An old saved rest day keeps Remove.
+function restHistHTML(date, r) {
+  const notes = r && r.n.notes ? '<p>“' + esc(r.n.notes) + '”</p>' : '';
+  return '<details class="hi autorest" data-hdate="' + date + '"><summary><div class="hdate num">' + nice(date).replace(/^(\w+) /, '$1<br>') + '</div><div><b>Rest day</b><div class="tiny muted">' + (r ? 'Saved as a rest day' : 'Nothing logged') + '</div></div><span class="chip">rest</span><span class="chev" aria-hidden="true"></span></summary>' +
+    '<div class="hbody"><p class="tiny muted">A day with nothing logged is a rest day on its own. It earns no points and costs none.</p>' + notes +
+    '<div class="row"><button type="button" class="small" data-a="hist-add" data-date="' + date + '">Add a workout</button>' + (r ? '<button type="button" class="small ' + (state.confirmRemove === date ? 'danger' : '') + '" data-remove="' + date + '">' + (state.confirmRemove === date ? 'Tap again to remove ' + nice(date) : 'Remove') + '</button>' : '') + '</div></div></details>';
+}
+ACT['hist-add'] = el => { const d = el.dataset.date; if (!validIso(d) || d > todayIso()) return; state.selDate = d; state.confirmRemove = null; state.afterRoute = 'add'; location.hash = 'train'; if (state.tab === 'train') route(); };
 function renderHistory() {
   const pid = me(), list = records().filter(r => r.n.kind !== 'empty' || r.n.ambiguous).reverse();
   let h = '<section class="card"><div class="row between"><h2>History</h2><span class="chip">' + list.length + ' saved</span></div>';
   if (!list.length) h += '<p class="muted" style="margin-top:10px">Nothing saved yet. Your first session shows up here.</p>';
   h += '<div class="hist" style="margin-top:8px">';
-  list.forEach(r => {
+  // Version 34: a past day with nothing logged is a rest day on its own (the last 60 days), with Add a workout on it
+  const rests = autoRestDates(pid).slice(-60), all = list.map(r => ({ date: r.date, r })).concat(rests.map(d => ({ date: d, r: null }))).sort((a, b) => (a.date < b.date ? 1 : -1));
+  all.forEach(x => {
+    if (!x.r || x.r.n.kind === 'rest') { h += restHistHTML(x.date, x.r); return; }
+    const r = x.r;
     const n = r.n, di = dayInfo(pid, r.date);
     let what, chip;
     if (n.kind === 'rest') { what = 'Rest'; chip = '<span class="chip">no credit</span>'; }

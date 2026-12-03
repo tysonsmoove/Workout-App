@@ -34,6 +34,7 @@ A phone-first fitness tracker for two people, Tyson and Jacquie: workouts, nutri
 | `src/65-workout.js` | Workout mode: the full-screen guided session (`#wm`, outside `#main`) |
 | `src/74-ui-scan.js` | Scan a barcode, read a Nutrition Facts label, describe a restaurant meal |
 | `src/82-backup.js` | Backup: one JSON of every document, plus workouts and food as CSV |
+| `src/89-v34.js` | Version 34: going live on a saved day, the Dec 1 restore, the coach and the live list, gap prompts, coach style, the past-day recap |
 | `src/90-main.js` | Render loop, events, routing, boot |
 | `tools/build_foods.py` | Builds `foods.json` from USDA FoodData Central downloads |
 | `tests/` | Playwright suites |
@@ -401,6 +402,38 @@ The button is hidden when `sample` or images are not available.
 - **My usual**: the day's order from a place, saved as a meal (`rest`, `usual`), logged again in one tap.
 - The food search also lists restaurant items, with the restaurant's name. A logged item carries `rest`, `restName` and `src` (`Official`, `Ours`, `Checked` or `Estimate`).
 
+## Version 34: rest is automatic, saved workouts stay saved
+
+Scoring is unchanged. The one change in `src/30-score.js` is the Smart Rest badge: `autoRestDates(pid)` (past days from the start date with nothing logged) counts toward it. Badges already earned stay.
+
+### Rest days (`restStatusHTML`, `draftNoteHTML` in `src/61-ui-today.js`; `dayDot` in `src/63-nav.js`; `restHistHTML` in `src/60-ui-train.js`)
+
+- A day with nothing logged is a rest day. There is no "Log a rest day" button any more: not in the Add sheet, the lift sheet's kind switch, the check-in or a planned rest day's row. Each says there is nothing to log.
+- The Today card shows a quiet "Rest day" status (`#restStatus`) until anything is logged. Days before the start date say "Nothing logged" instead and do not count.
+- The week strip and month view give a past empty day the rest dot. History lists it as "Rest day", with "Add a workout" (`hist-add`, which opens the Add sheet for that day).
+- Rest records saved before version 34 show the same way, count as nothing, and are never rewritten.
+
+### Saved workouts stay saved (`src/89-v34.js`)
+
+- Going live on a day with a lift saved asks first (`OV.livesaved`): add to this day's workout (`live-addto`), or start a new one (`live-new`, merged into the day on save). The saved minutes are kept and the session's minutes are added. A saved day is never re-timed to the live clock.
+- "Unsaved changes" shows only when the draft really differs from the record (`draftDiffers`, comparing kind, treadmill, notes and every set as reps at weight). A stale past-day draft is a quiet note: "Draft from <day>, <time>", with Discard and Review.
+- "Use N lb" never offers a starting guess below the weight logged (`useWHidden`).
+- Dec 1: a card on that day (Tyson only, and only while the record still has the bad live save) shows the day and the week's Move minutes and score before and after. "Restore Dec 1" sets leg raises to one set and the time to 37 min. It writes only on that tap.
+
+### The coach and the live workout (`src/89-v34.js`)
+
+- The coach's context always names the exercise on screen, by name, key and set. "This one", "the one I'm on" and "it" mean that exercise (`swap_exercise` with `from: "current"`).
+- `swap_exercise` reaches any exercise in the live list, coach-added ones too. With no `to`, it picks the best same-muscle option that fits the coach's memory notes (back-supported, machines, cables). A refusal lists real options.
+- Lists the coach rebuilds (`fixKeys`) apply "never use" (the Default swaps). They also keep one exercise per small muscle (biceps, triceps, side delts, rear delts) unless the coach passes `allow_double`. The program's own days keep their pairs.
+- A workout the coach plans for a later day is that day's workout on the Train card, the check-in, the Coach tab and the coach's own context (`planWorkoutFor`). A body part the coach moved in from another day (the plan's `add`) follows that list.
+- New lifts: Biceps curl machine (preacher) and Incline dumbbell curl, each with its animation and how-to card.
+
+### Gap prompts, coach style, the recap (`src/89-v34.js`)
+
+- After any log, a usual meal (logged on at least 2 of the last 14 days) still missing at the next meal's time gets one toast with "Tell Coach". The morning hello asks once about yesterday's gaps. What was asked is kept on the phone only (`ml.gaps`).
+- Me > Coach > Coach style: Tough love, Balanced or Gentle. Tyson defaults to Tough love and Jacquie to Gentle; nothing is saved until one is picked. Every style: no weight or body comments, lighter options for soreness, no pushing through pain, more understanding after a break, no swearing unless they swear first.
+- A past day opens on its recap: title, big numbers, one row of stats (Move and Fuel points, food, protein, water, sleep), and a rule-based coach comment. "Coach's take" asks Claude only on a tap and saves the answer to `profiles/<pid>/recaps/<date>`. Edit opens the editor. Its container class is `dayrecap` (`.recap` is the Compete tab's last-week table).
+
 ## Apple Health and Apple Watch
 
 A web page cannot read Apple Health. A Shortcut on the iPhone copies the day's Exercise Minutes, steps, active calories, water and weight as text, and the user pastes it into the app. The steps to build the Shortcut are in `docs/apple-health-shortcut.md` and inside the app under Me. Imports are idempotent: Exercise Minutes become one entry holding only the minutes not already logged by hand.
@@ -453,8 +486,11 @@ node tests/v13.test.js     # version 13: saved meals, stalled lifts, deload week
 node tests/v16.test.js     # version 16: check-in rules, Full Body A/B, Healthplex activities, lift goal, gym info, Not at my gym, Jacquie's check-in, workout mode, animations, smoke of every tab and workout-mode screen
 node tests/v21.test.js     # version 21: the week strip, month view and day swipes (real touch input), the glass tab bar and its contrast, sheets that close on a swipe, sleep, Snap a meal with a canned answer for each kind of photo, restaurants and restaurants.json, a smoke test of every tab, sheet and live screen
 node tests/v20.test.js     # version 20: the Tomorrow section before and after 5 p.m., plan chips, the night-before list, "Planned last night", long days, the week strip and its goal math, Join, cheers, patterns against the seed, the coach note with sample available, null, declined and rate limited, smoke of every tab and new card
-node tests/v19.test.js     # version 19: every animation's joints, tempo, views, equipment and markers; the player; the 45 how-to cards; the guide in the lift sheet, live mode and the library; My settings; the machine photo with `assets` null and available; Watch a demo; every guide swap on every day; records identical to before; smoke of every tab, sheet, guide and live screen
+node tests/v19.test.js     # version 19: every animation's joints, tempo, views, equipment and markers; the player; the 47 how-to cards; the guide in the lift sheet, live mode and the library; My settings; the machine photo with `assets` null and available; Watch a demo; every guide swap on every day; records identical to before; smoke of every tab, sheet, guide and live screen
 node tests/v18.test.js     # version 18: the Today card at 390 x 844, the lift sheet and its rest timer, the Add sheet in both modes, Jacquie's Train, past days, records identical to version 17's, smoke of every tab, sheet and live screen
 node tests/v17.test.js     # version 17: the top of Train at 390 x 844, the Log it / Go live switch, logging every kind of session without live mode, live finish edits, Subtle / Full / Off animations, smoke of every tab, live screen and Log it sheet
 ML_ZXING=/path/to/zxing/umd/index.min.js node tests/v15.test.js   # version 15: Health paste box, reset plus deload, stuck-lift lines, barcode scanning, meal estimates, undo, backup, smoke of every tab
+node tests/v34.test.js     # version 34: empty days are rest days, going live on a saved day, unsaved changes, starting guesses, the Dec 1 restore, the coach and the live list, the planned workout, gap prompts, coach style, the recap
 ```
+
+Version 34: a past day opens on its recap. `tests/helpers.js` taps Edit for the suites written before it, so they reach the editor as before; `window.__keepRecap` keeps the recap for the suites that check it.

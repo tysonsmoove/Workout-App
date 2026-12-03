@@ -346,7 +346,7 @@ function planRowHTML(pid, date) {
   const p = planFor(pid, date); if (!p || planSkipped(pid, date)) return '';
   const tx = planText(pid, p, date), f = ciFrom(pid, date), rest = f.choice === 'rest';
   return '<div class="planrow stack" id="planRow"><div class="trow going"><span class="tr-i" aria-hidden="true">' + icon('plan') + '</span><span class="tr-t"><b id="planRowTitle">Planned · ' + esc(PLAN_WORD[p.plan] || 'Plan') + '</b><span class="tiny muted" id="planRowSub">' + esc(tx.title + (tx.time ? ' · ' + tx.time : '')) + (p.unsaved ? ' · from your coach note' : '') + '</span></span></div>' +
-    '<div class="row planacts">' + (rest ? '<button type="button" class="small on" id="planLog" data-a="plan-rest">Log Rest Day</button>' : '<button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLog" data-a="plan-log">Log It</button>') +
+    '<div class="row planacts">' + (rest ? '<span class="tiny muted" id="planRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</span>' : '<button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLog" data-a="plan-log">Log It</button>') +
     '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
 }
 const planPick = () => { const pid = me(), date = todayIso(), f = ciFrom(pid, date); state.selDate = date; state.ci = { pid, date, choice: f.choice, opt: f.opt || null }; }; // the same choice the check-in would open on

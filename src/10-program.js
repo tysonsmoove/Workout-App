@@ -20,9 +20,9 @@ const EX = {
   assistpull:  { name: 'Assisted pull-up machine', equip: 'Machine. Weight = assist; less assist is harder', sets: 3, lo: 8, hi: 12, inc: -5, start: 80, alt: ['latpull'] },
   seatedrow:   { name: 'Seated cable row', equip: 'Cable row station', sets: 3, lo: 8, hi: 12, inc: 5, start: 80, alt: ['dbrow'] },
   dbrow:       { name: 'One-arm dumbbell row', equip: 'Dumbbell + bench', sets: 3, lo: 8, hi: 12, inc: 5, start: 30, per: 'each hand', alt: ['seatedrow'] },
-  dbcurl:      { name: 'Dumbbell biceps curl', equip: 'Dumbbells', sets: 3, lo: 10, hi: 12, inc: 2.5, start: 20, per: 'each hand', alt: ['cablecurl', 'hammer'] },
-  cablecurl:   { name: 'Cable biceps curl', equip: 'Cable station', sets: 3, lo: 10, hi: 12, inc: 5, start: 40, alt: ['dbcurl', 'hammer'] },
-  hammer:      { name: 'Hammer curl', equip: 'Dumbbells', sets: 3, lo: 10, hi: 12, inc: 2.5, start: 20, per: 'each hand', alt: ['dbcurl', 'cablecurl'] },
+  dbcurl:      { name: 'Dumbbell biceps curl', equip: 'Dumbbells', sets: 3, lo: 10, hi: 12, inc: 2.5, start: 20, per: 'each hand', alt: ['cablecurl', 'hammer', 'machinecurl', 'inclinecurl'] },
+  cablecurl:   { name: 'Cable biceps curl', equip: 'Cable station', sets: 3, lo: 10, hi: 12, inc: 5, start: 40, alt: ['dbcurl', 'hammer', 'machinecurl', 'inclinecurl'] },
+  hammer:      { name: 'Hammer curl', equip: 'Dumbbells', sets: 3, lo: 10, hi: 12, inc: 2.5, start: 20, per: 'each hand', alt: ['dbcurl', 'cablecurl', 'machinecurl', 'inclinecurl'] },
   facepull:    { name: 'Cable face pull', equip: 'Cable station + rope', sets: 3, lo: 12, hi: 15, inc: 5, start: 30, alt: ['reardelt'] },
   reardelt:    { name: 'Dumbbell rear-delt fly', equip: 'Dumbbells', sets: 3, lo: 12, hi: 15, inc: 2.5, start: 10, per: 'each hand', alt: ['facepull'] },
   legpress:    { name: 'Leg press machine', equip: 'Machine', sets: 3, lo: 10, hi: 12, inc: 10, start: 140, alt: ['goblet'] },
@@ -38,8 +38,13 @@ const EX = {
   hipthrust:   { name: 'Dumbbell hip thrust', equip: 'Dumbbell + flat bench', sets: 3, lo: 10, hi: 15, inc: 5, start: 30, alt: ['legcurl', 'dbrdl', 'bbrdl'] },
   crunch:      { name: 'Crunches', equip: 'Mat', sets: 3, lo: 15, hi: 20, bw: true },
   legraise:    { name: 'Lying leg raises', equip: 'Mat', sets: 3, lo: 10, hi: 15, bw: true },
-  benchtuck:   { name: 'Bench knee tucks', equip: 'Flat bench', sets: 3, lo: 10, hi: 15, bw: true, note: 'Sit on the end of the bench, legs hanging, lean back and pull knees to chest.' }
+  benchtuck:   { name: 'Bench knee tucks', equip: 'Flat bench', sets: 3, lo: 10, hi: 15, bw: true, note: 'Sit on the end of the bench, legs hanging, lean back and pull knees to chest.' },
+  // Version 34: two curls with the body supported, for anyone who prefers a back or chest pad to standing
+  machinecurl: { name: 'Biceps curl machine (preacher)', equip: 'Machine with an arm pad', sets: 3, lo: 10, hi: 12, inc: 5, start: 40, alt: ['inclinecurl', 'cablecurl', 'dbcurl'] },
+  inclinecurl: { name: 'Incline dumbbell curl', equip: 'Dumbbells + incline bench', sets: 3, lo: 10, hi: 12, inc: 2.5, start: 15, per: 'each hand', alt: ['machinecurl', 'dbcurl', 'cablecurl'] }
 };
+// Version 34: exercises done with the back (or chest) on a pad, for someone who wants back support
+['chestpress', 'dbbench', 'shoulderpress', 'dbshoulder', 'inclinedb', 'pecdeck', 'latpull', 'legpress', 'legext', 'legcurl', 'machinecurl', 'inclinecurl'].forEach(k => { EX[k].back = true; });
 const CORE = ['crunch', 'legraise', 'benchtuck'];
 const DAYS = {
   push: { name: 'Push', sub: 'Chest, shoulders, triceps',

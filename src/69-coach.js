@@ -8,14 +8,14 @@ const EQ_NAME = { machine: 'Machines', dumbbell: 'Dumbbells', cable: 'Cables', b
 const EQ_OF = { chestpress: 'machine', dbbench: 'dumbbell', shoulderpress: 'machine', dbshoulder: 'dumbbell', pushdown: 'cable', dbtri: 'dumbbell', inclinedb: 'dumbbell', pecdeck: 'machine',
   latraise: 'dumbbell', cablelat: 'cable', latpull: 'machine', assistpull: 'machine', seatedrow: 'cable', dbrow: 'dumbbell', dbcurl: 'dumbbell', cablecurl: 'cable', hammer: 'dumbbell',
   facepull: 'cable', reardelt: 'dumbbell', legpress: 'machine', goblet: 'dumbbell', legext: 'machine', splitsquat: 'dumbbell', legcurl: 'machine', dbrdl: 'dumbbell', calf: 'machine',
-  squat: 'barbell', lunge: 'dumbbell', bbrdl: 'barbell', hipthrust: 'dumbbell', crunch: 'body', legraise: 'body', benchtuck: 'body' };
+  squat: 'barbell', lunge: 'dumbbell', bbrdl: 'barbell', hipthrust: 'dumbbell', crunch: 'body', legraise: 'body', benchtuck: 'body', machinecurl: 'machine', inclinecurl: 'dumbbell' };
 const eqOf = key => EQ_OF[key] || 'machine';
 // movements: exercises that do the same job, so one can stand in for another
 const MOVES = { press: 'Chest press', fly: 'Chest fly', ohp: 'Shoulder press', side: 'Side raise', tri: 'Triceps', vpull: 'Pulldown', row: 'Row', curl: 'Biceps curl', rear: 'Rear delts',
   squat: 'Squat or leg press', quad: 'Leg extension', single: 'Single-leg', hinge: 'Hinge', hamcurl: 'Leg curl', calf: 'Calves', core: 'Core' };
 const MOVE_OF = { chestpress: 'press', dbbench: 'press', inclinedb: 'press', pecdeck: 'fly', shoulderpress: 'ohp', dbshoulder: 'ohp', latraise: 'side', cablelat: 'side', pushdown: 'tri', dbtri: 'tri',
   latpull: 'vpull', assistpull: 'vpull', seatedrow: 'row', dbrow: 'row', dbcurl: 'curl', cablecurl: 'curl', hammer: 'curl', facepull: 'rear', reardelt: 'rear', squat: 'squat', legpress: 'squat', goblet: 'squat',
-  legext: 'quad', splitsquat: 'single', lunge: 'single', dbrdl: 'hinge', bbrdl: 'hinge', hipthrust: 'hinge', legcurl: 'hamcurl', calf: 'calf', crunch: 'core', legraise: 'core', benchtuck: 'core' };
+  legext: 'quad', splitsquat: 'single', lunge: 'single', dbrdl: 'hinge', bbrdl: 'hinge', hipthrust: 'hinge', legcurl: 'hamcurl', calf: 'calf', crunch: 'core', legraise: 'core', benchtuck: 'core', machinecurl: 'curl', inclinecurl: 'curl' };
 // muscles each movement trains: the first one counts a full hard set, the others half a set
 const MOVE_MUS = { press: ['chest', 'triceps', 'shoulders'], fly: ['chest'], ohp: ['shoulders', 'triceps'], side: ['shoulders'], tri: ['triceps'], vpull: ['back', 'biceps'], row: ['back', 'biceps'], curl: ['biceps'],
   rear: ['shoulders', 'back'], squat: ['quads', 'glutes'], quad: ['quads'], single: ['quads', 'glutes'], hinge: ['hamstrings', 'glutes'], hamcurl: ['hamstrings'], calf: ['calves'], core: ['core'] };

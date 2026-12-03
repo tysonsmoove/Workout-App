@@ -100,8 +100,9 @@ const logAct = async (page, k, opts = {}) => {
   check('F protected area is flagged on activities that load it', (await txt(page, '.act[data-k="walkbrisk"] .aw')).includes('knees') && !(await has(page, '.act[data-k="walkeasy"] .aw')));
   const order = await page.$$eval('.act', els => els.map(e => e.dataset.k));
   check('F flagged activities sort below safe ones', order.indexOf('walkbrisk') > order.indexOf('recbike'), order.join(','));
-  await pickDate(page, '2026-11-01'); await page.click('#addRest'); await page.waitForFunction(() => document.getElementById('dayLine').textContent.includes('Rest day logged'));
-  check('F rest day logs, earns its badge, adds no active day', (await seen(page)).includes('Smart Rest') && await txt(page, '#actCount') === '2/3');
+  // version 34: nothing to log for a rest day. Nov 1 is before her first day (Nov 2), so it does not count at all
+  await pickDate(page, '2026-11-01'); await page.waitForSelector('#restStatus');
+  check('F an empty day before the start says so, with no rest button, and adds no active day', (await txt(page, '#restStatus')).startsWith('Nothing logged') && !(await has(page, '#addRest')) && await txt(page, '#actCount') === '2/3', await txt(page, '#restStatus'));
   await go(page, 'history'); await hiOpen(page, 'details.hi[data-hdate="2026-11-03"] summary');
   const h3 = await txt(page, 'details.hi[data-hdate="2026-11-03"]');
   check('F history shows what was done', h3.includes('Easy walk') && h3.includes('20 min · Just right') && h3.includes('active day'), h3);
@@ -110,7 +111,7 @@ const logAct = async (page, k, opts = {}) => {
   await go(page, 'program'); await page.click('[data-a="move-goal"][data-v="2"]'); await page.waitForSelector('[data-lock="goal"]');
   check('F lowering the goal does not move the week already running', await txt(page, '#actCount') === '2/3' && (await score(page, 'jacquie')).total === beforeGoal && (await txt(page, '[data-lock="goal"]')).includes('Starts Mon Nov 9'), await txt(page, '[data-lock="goal"]'));
   await go(page, 'me');
-  check('F badges tally on Me', /^\d+ of \d+$/.test(await txt(page, '#badgeCount')) && Number((await txt(page, '#badgeCount')).split(' ')[0]) >= 2, await txt(page, '#badgeCount'));
+  check('F badges tally on Me', /^\d+ of \d+$/.test(await txt(page, '#badgeCount')) && Number((await txt(page, '#badgeCount')).split(' ')[0]) >= 1 /* version 34: no rest day is logged here any more */, await txt(page, '#badgeCount'));
   check('F earned badges are recorded on the profile', !!((await kv(page, 'profiles/jacquie')).badges || {}).green, JSON.stringify((await kv(page, 'profiles/jacquie')).badges));
   await go(page, 'program'); await page.click('[data-a="move-goal"][data-v="7"]'); await page.waitForFunction(() => document.querySelector('[data-a="move-goal"][data-v="7"]').classList.contains('on')); await go(page, 'me');
   await go(page, 'compete'); // version 26: the stats row is on Train and Compete only
