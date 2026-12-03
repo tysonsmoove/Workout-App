@@ -75,8 +75,8 @@ async function swipe(page, x1, y1, x2, y2, ms = 160, steps = 8) {
   for (let i = 1; i <= steps; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps) }); await wait(ms / steps); }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
-async function newPage(browser, { time, width = 390, height = 844, init, me = 'tyson', scheme = 'light', reducedMotion = 'no-preference', legacy = module.exports.legacyDefault } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: width < 900, hasTouch: width < 900, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion });
+async function newPage(browser, { time, width = 390, height = 844, init, me = 'tyson', scheme = 'light', reducedMotion = 'no-preference', legacy = module.exports.legacyDefault, device } = {}) {
+  const ctx = await browser.newContext(device ? Object.assign({}, require('playwright').devices[device], { colorScheme: scheme, reducedMotion }) : { viewport: { width, height }, isMobile: width < 900, hasTouch: width < 900, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion }); // version 37: a named device (e.g. 'iPhone 15', for WebKit)
   const page = await ctx.newPage();
   if (process.env.ML_TIMEOUT) page.setDefaultTimeout(Number(process.env.ML_TIMEOUT));
   await page.clock.install({ time: time || T('2026-11-03T12:00:00Z') }); // Tue Nov 3, 07:00 Indianapolis

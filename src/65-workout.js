@@ -169,7 +169,7 @@ function liveFreeze(date) {
 const setsLoggedIn = (m, k) => !!(m && m.ex && m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
 const wmM = () => state.drafts[wm.date] || model(wm.date);
 const wmKind = () => kindFor(wm.date, wmM());
-const wmSlots = () => { const k = wmKind(); return DAYS[k] ? liveOrder(plannedFor(wm.date, k, wmM())) : []; };
+let wmSlots = () => { const k = wmKind(); return DAYS[k] ? liveOrder(plannedFor(wm.date, k, wmM())) : []; };
 function wmSets(p) { // the sets of one slot: how many, which are logged, which is next
   const m = wmM(), n = setCount(p.key, m, wm.date), e = m.ex[p.key] || { w: '', reps: [] }, reps = [];
   for (let i = 0; i < n; i++) reps.push(e.reps[i] == null || e.reps[i] === '' ? null : Number(e.reps[i]));

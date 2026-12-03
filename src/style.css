@@ -1473,3 +1473,12 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 .pgrows > .pgrow:first-child { border-top: 0; }
 .pgrow .chev { transform: rotate(45deg); }
 #pgSheet .pgbody { min-width: 0; }
+
+/* ---------- Version 37: what broke, and a way out ---------- */
+.errbar { position: fixed; z-index: 58; left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top, 0px)); max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--card); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.errbar[hidden] { display: none; }
+.errbar-t { flex: 1; min-width: 0; font-size: .9375rem; overflow-wrap: anywhere; }
+.wmfail { position: fixed; z-index: 50; left: 12px; right: 12px; bottom: calc(12px + var(--lift, 0px) + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: var(--card); color: var(--fg); border: 2px solid var(--bad, #d33); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.wmfail p { margin: 0; overflow-wrap: anywhere; }
+.wmfail .row { display: flex; gap: 8px; flex-wrap: nowrap; }
+.wmfail .row > * { flex: 1; }

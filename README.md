@@ -435,6 +435,15 @@ Scoring is unchanged. The one change in `src/30-score.js` is the Smart Rest badg
 - Me > Coach > Coach style: Tough love, Balanced or Gentle. Tyson defaults to Tough love and Jacquie to Gentle; nothing is saved until one is picked. Every style: no weight or body comments, lighter options for soreness, no pushing through pain, more understanding after a break, no swearing unless they swear first.
 - A past day opens on its recap: title, big numbers, one row of stats (Move and Fuel points, food, protein, water, sleep), and a rule-based coach comment. "Coach's take" asks Claude only on a tap and saves the answer to `profiles/<pid>/recaps/<date>`. Edit opens the editor. Its container class is `dayrecap` (`.recap` is the Compete tab's last-week table).
 
+## Version 37: live workout buttons after leaving the app, and a way out if anything breaks
+
+- The problem (Dec 3): in live mode, after about ten minutes in another app, only ✕ in the top bar answered. The warm-up stepper, Log Warm-Up, Skip, and Leave and Back on "End early?" did nothing, even after reopening. A WebKit iPhone 15 run in the lab (preview with and without a drag, Start, hidden for ten minutes, back) did not reproduce it: every button worked and nothing threw. The pattern points to taps in the screen's scrolling body not turning into clicks on the iPhone after the return, because ✕ sits outside that body.
+- Coming back from another app now redraws the live screen (main, rest or "End early?"), so a scroll area iOS left stuck is replaced with a fresh one (`src/89-v37.js`).
+- A tap inside live mode that never becomes a click still runs its button: if no click arrives 350 ms after the finger lifts, and the finger did not move, the button is clicked for it. A real click in that time cancels this, so nothing runs twice.
+- Every action in the click dispatcher (`src/90-main.js`), and the promise it returns, is in try/catch. A live-mode action that throws shows a banner inside live mode with the error and "Close live workout". That button closes live mode no matter what (it does not need `wmKeep` or a redraw), keeps the draft (warm-up minutes, the frozen list, every logged set) and leaves the normal app usable.
+- Any other error, and any unhandled promise rejection, shows a dismissible banner: "Something broke: <message>".
+- A saved live workout that fails to open (after a reload, from Resume or from the pill) opens the normal app with "Your workout is saved. Tap to resume."
+
 ## Version 36: drag to reorder in the Workout Preview, and a Today pill that stays put
 
 - Dragging an exercise by its grip moves only that exercise. The grip never starts the swipe-down-to-close gesture (`data-nodrag`, and `src/63-nav.js` skips `[data-pvdrag]` and `.pvgrip`), and the page does not scroll under the finger. Near the top or bottom 60 px of the sheet's scrolling part, the sheet scrolls by itself, and the drop place follows. The other rows slide up or down by one row (150 ms, none with motion Off), so nothing overlaps, and the row drops into the gap. The save and its Undo are the same as before.
@@ -529,6 +538,7 @@ node tests/v17.test.js     # version 17: the top of Train at 390 x 844, the Log 
 ML_ZXING=/path/to/zxing/umd/index.min.js node tests/v15.test.js   # version 15: Health paste box, reset plus deload, stuck-lift lines, barcode scanning, meal estimates, undo, backup, smoke of every tab
 node tests/v35.test.js     # version 35: tough love only when earned, left-out body parts and asked moves, the workout preview, the Program tab
 node tests/v36.test.js     # version 36: drag to reorder in the preview (real touch), the Today pill centered and one tap to today
+node tests/v37.test.js     # version 37: live buttons after leaving the app (WebKit iPhone 15 and Chromium), a full reload mid-warm-up, the safety-net banners
 node tests/v34.test.js     # version 34: empty days are rest days, going live on a saved day, unsaved changes, starting guesses, the Dec 1 restore, the coach and the live list, the planned workout, gap prompts, coach style, the recap
 ```
 

@@ -1479,6 +1479,15 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 .pgrow .chev { transform: rotate(45deg); }
 #pgSheet .pgbody { min-width: 0; }
 
+/* ---------- Version 37: what broke, and a way out ---------- */
+.errbar { position: fixed; z-index: 58; left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top, 0px)); max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--card); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.errbar[hidden] { display: none; }
+.errbar-t { flex: 1; min-width: 0; font-size: .9375rem; overflow-wrap: anywhere; }
+.wmfail { position: fixed; z-index: 50; left: 12px; right: 12px; bottom: calc(12px + var(--lift, 0px) + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: var(--card); color: var(--fg); border: 2px solid var(--bad, #d33); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.wmfail p { margin: 0; overflow-wrap: anywhere; }
+.wmfail .row { display: flex; gap: 8px; flex-wrap: nowrap; }
+.wmfail .row > * { flex: 1; }
+
 </style>
 
 <div class="wrap">
@@ -7070,7 +7079,7 @@ function liveFreeze(date) {
 const setsLoggedIn = (m, k) => !!(m && m.ex && m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
 const wmM = () => state.drafts[wm.date] || model(wm.date);
 const wmKind = () => kindFor(wm.date, wmM());
-const wmSlots = () => { const k = wmKind(); return DAYS[k] ? liveOrder(plannedFor(wm.date, k, wmM())) : []; };
+let wmSlots = () => { const k = wmKind(); return DAYS[k] ? liveOrder(plannedFor(wm.date, k, wmM())) : []; };
 function wmSets(p) { // the sets of one slot: how many, which are logged, which is next
   const m = wmM(), n = setCount(p.key, m, wm.date), e = m.ex[p.key] || { w: '', reps: [] }, reps = [];
   for (let i = 0; i < n; i++) reps.push(e.reps[i] == null || e.reps[i] === '' ? null : Number(e.reps[i]));
@@ -14698,6 +14707,137 @@ render = function (focusSel) {
   renderOv();
 };
 
+/* ---- 89-v37.js ---- */
+/* ---------- Version 37: live workout buttons keep working after leaving the app, and a way out if anything breaks ---------- */
+// What happened (Dec 3): in live mode, after ten minutes in another app, only ✕ in the top bar answered. Nothing in the
+// screen's body did (the warm-up stepper, Log Warm-Up, Skip, then Leave and Back on "End early?").
+// 1. Coming back redraws the live screen, so a scroll area iOS left stuck is replaced with a fresh one.
+// 2. A tap inside live mode that iOS turns into no click still runs its button: if no click comes 350 ms after the finger
+//    lifts (and it did not move), the button is clicked for it. A real click in that time cancels this, so nothing runs twice.
+// 3. A button whose action throws no longer leaves a dead screen: in live mode a banner shows the error and a
+//    "Close live workout" button that closes live mode no matter what, keeping the draft and every logged set.
+// 4. Any other error shows a banner ("Something broke: ...") that can be dismissed.
+// 5. A saved live workout that fails to open (on a reload, or Resume) opens the normal app with "Your workout is saved. Tap to resume".
+const v37 = { rescued: 0, pend: null, errs: [] };
+const errText = err => String((err && (err.message || err.reason)) || err || 'Unknown error').slice(0, 200);
+const errIgnore = msg => /ResizeObserver loop|^Script error\.?$/i.test(String(msg || ''));
+// the dismissible banner, for errors outside live mode (and on top of everything but the passcode screen)
+function errBanner(msg, opts) {
+  let el = document.getElementById('errBar');
+  if (!el) { el = document.createElement('div'); el.id = 'errBar'; el.className = 'errbar'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+  const resume = opts && opts.resume;
+  el.innerHTML = '<span class="errbar-t" id="errBarText">' + esc(msg) + '</span>' +
+    (resume ? '<button type="button" class="small tint" id="errBarResume" data-a="err-resume" data-date="' + esc(resume) + '">Resume</button>' : '') +
+    '<button type="button" class="small quiet" id="errBarX" data-a="err-x" aria-label="Dismiss">✕</button>';
+  el.dataset.kind = resume ? 'resume' : 'err';
+  el.hidden = false;
+}
+const errBarHide = () => { const el = document.getElementById('errBar'); if (el) { el.hidden = true; el.innerHTML = ''; } };
+ACT['err-x'] = () => errBarHide();
+ACT['err-resume'] = el => {
+  const date = el && el.dataset ? el.dataset.date : todayIso(); errBarHide();
+  if (wm) { if (wm.mini) ACT['wm-max'](); return; }
+  state.selDate = date || todayIso();
+  ACT['wm-resume'](null);
+};
+// Live mode is closed whatever state it is in. Nothing here needs the screen to draw, and wmKeep is not needed:
+// the draft (warm-up minutes, the frozen list, every logged set) is already in state.drafts and saved on this phone.
+function wmBail() {
+  const w = wm; if (!w) { wmEl.hidden = true; wmEl.innerHTML = ''; document.body.style.overflow = ''; return null; }
+  const date = w.date;
+  try {
+    if (w.plan && w.plan.kind === 'lift') { const d = state.drafts[date]; if (d && d.wm) { try { d.wm.ms = w.ms + (Date.now() - w.started); } catch (e) { /* keep the old time */ } d.wm.live = false; d.wm.rest = null; } }
+    else if (Array.isArray(w.st)) { w.st.forEach(s => { if (s && s.on) s.on = false; }); try { wmStore(); } catch (e) { /* the stages stay as last saved */ } }
+  } catch (e) { /* the draft stays as it was */ }
+  try { persistDrafts(); } catch (e) { /* already on this phone */ }
+  try { clearInterval(w.tick); clearTimeout(w.go); } catch (e) { /* gone */ }
+  try { if (w.lock) w.lock.release(); } catch (e) { /* gone */ }
+  try { if (w.fs && (document.fullscreenElement || document.webkitFullscreenElement)) { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { const pr = x.call(document); if (pr && pr.catch) pr.catch(() => {}); } } } catch (e) { /* not in full screen */ }
+  wm = null; wmEl.hidden = true; wmEl.innerHTML = ''; wmEl.classList.remove('zoom'); document.body.style.overflow = '';
+  const f = document.getElementById('wmFail'); if (f) f.remove();
+  try { wmPillDraw(); } catch (e) { /* no pill */ }
+  try { render(); } catch (e) { console.error(e); }
+  return date;
+}
+ACT['wm-bail'] = () => { const date = wmBail(); if (date && wmDraftOn(date)) errBanner('Your workout is saved. Tap to resume.', { resume: date }); };
+ACT['wm-failx'] = () => { const f = document.getElementById('wmFail'); if (f) f.remove(); };
+// the banner inside live mode: the error, and the way out
+function wmFailShow(msg) {
+  let el = document.getElementById('wmFail');
+  if (!el) { el = document.createElement('div'); el.id = 'wmFail'; el.className = 'wmfail'; el.setAttribute('role', 'alert'); }
+  el.innerHTML = '<p><b>Something broke in the live workout.</b> Everything you logged is saved.</p><p class="tiny" id="wmFailText">' + esc(msg) + '</p>' +
+    '<div class="row"><button type="button" class="primary" id="wmFailClose" data-a="wm-bail">Close live workout</button><button type="button" class="wm-btn" id="wmFailX" data-a="wm-failx">Keep trying</button></div>';
+  (wmEl.hidden ? document.body : wmEl).appendChild(el);
+}
+// every action goes through here when it throws (90-main.js)
+function actFail(a, err) {
+  console.error(err);
+  const msg = errText(err); v37.errs.push({ a, msg });
+  if (wm && (!wm.mini || String(a).startsWith('wm-'))) { wmFailShow(msg); return; }
+  if (!errIgnore(msg)) errBanner('Something broke: ' + msg);
+}
+window.addEventListener('error', e => {
+  const msg = errText(e && (e.error || e.message)); if (errIgnore(e && e.message) || errIgnore(msg)) return;
+  v37.errs.push({ a: 'window', msg });
+  if (wm && !wm.mini && !wmEl.hidden) wmFailShow(msg); else errBanner('Something broke: ' + msg);
+});
+window.addEventListener('unhandledrejection', e => {
+  const msg = errText(e && e.reason); if (errIgnore(msg)) return;
+  v37.errs.push({ a: 'promise', msg });
+  if (wm && !wm.mini && !wmEl.hidden) wmFailShow(msg); else errBanner('Something broke: ' + msg);
+});
+// a saved live workout that fails to open: the normal app, and a way back in
+const _v37wmOpen = wmOpen;
+wmOpen = function (plan, fromEl, resume, opts) {
+  try { return _v37wmOpen.apply(this, arguments); }
+  catch (err) {
+    console.error(err); v37.errs.push({ a: 'open', msg: errText(err) });
+    const date = wmBail() || state.selDate;
+    if (date && wmDraftOn(date)) errBanner('Your workout is saved. Tap to resume.', { resume: date });
+    else errBanner('Something broke: ' + errText(err));
+  }
+};
+const _v37max = ACT['wm-max'];
+ACT['wm-max'] = function () {
+  try { return _v37max.apply(this, arguments); }
+  catch (err) {
+    console.error(err); v37.errs.push({ a: 'wm-max', msg: errText(err) });
+    const date = wmBail(); if (date && wmDraftOn(date)) errBanner('Your workout is saved. Tap to resume.', { resume: date }); else errBanner('Something broke: ' + errText(err));
+  }
+};
+// 1. back from another app: the live screen is drawn again (only while it is on screen, and not mid-start or at the finish)
+function wmWakeRedraw() {
+  if (!wm || wm.mini || wmEl.hidden || document.visibilityState === 'hidden') return;
+  if (wm.view !== 'main' && wm.view !== 'quit' && wm.view !== 'rest') return;
+  try { wmDraw(); } catch (err) { actFail('wake', err); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') wmWakeRedraw(); });
+window.addEventListener('pageshow', wmWakeRedraw);
+// 2. a tap with no click
+wmEl.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1) { v37.t = null; return; }
+  const el = e.target && e.target.closest && e.target.closest('[data-a]'), p = e.touches[0];
+  v37.t = el && wmEl.contains(el) ? { el, x: p.clientX, y: p.clientY, at: Date.now(), moved: false } : null;
+}, { passive: true, capture: true });
+wmEl.addEventListener('touchmove', e => {
+  const g = v37.t, p = e.touches[0]; if (!g || !p) return;
+  if (Math.abs(p.clientX - g.x) > 10 || Math.abs(p.clientY - g.y) > 10) g.moved = true;
+}, { passive: true, capture: true });
+wmEl.addEventListener('touchcancel', () => { v37.t = null; }, { passive: true, capture: true });
+wmEl.addEventListener('touchend', e => {
+  const g = v37.t; v37.t = null; if (!g || g.moved || e.touches.length || Date.now() - g.at > 800) return;
+  const tok = {}; v37.pend = tok;
+  setTimeout(() => {
+    if (v37.pend !== tok) return; v37.pend = null;
+    const el = g.el; if (!wm || !el.isConnected || el.disabled || !wmEl.contains(el)) return;
+    v37.rescued++; el.click();
+  }, 350);
+}, { passive: true, capture: true });
+document.addEventListener('click', () => { v37.pend = null; }, true); // the click came: nothing to do
+// for the tests only: make the list of exercises throw, as a broken draft would
+const _v37slots = wmSlots;
+wmSlots = () => { if (v37.slotsThrow) throw new Error(v37.slotsThrow); return _v37slots(); };
+
 /* ---- 90-main.js ---- */
 /* ---------- Page chrome and the render loop ---------- */
 const main = $('#main'), ovRoot = $('#ov');
@@ -14857,12 +14997,13 @@ document.addEventListener('click', e => {
   const a = el.dataset.a, fn = ACT[a]; if (!fn) return;
   if (el.tagName === 'A') e.preventDefault();
   if ((main.contains(el) || ovRoot.contains(el)) && !el.closest('#rest')) typing = false; // the rest bar's buttons leave the field being typed in alone
-  if (!ONE_AT_A_TIME.includes(a)) { fn(el, e); return; }
+  // version 37: an action that throws (or whose promise fails) shows what broke, and in live mode a way out (89-v37.js)
+  if (!ONE_AT_A_TIME.includes(a)) { let r; try { r = fn(el, e); } catch (err) { actFail(a, err); return; } if (r && typeof r.then === 'function') r.then(null, err => actFail(a, err)); return; }
   if (busy[a]) return;
   busy[a] = true;
   const free = () => { busy[a] = false; };
-  let r; try { r = fn(el, e); } catch (err) { free(); throw err; }
-  Promise.resolve(r).then(free, err => { free(); throw err; });
+  let r; try { r = fn(el, e); } catch (err) { free(); actFail(a, err); return; }
+  Promise.resolve(r).then(free, err => { free(); actFail(a, err); });
 });
 // overlay fields write straight into the overlay's state
 function onOvInput(e) {
@@ -15005,7 +15146,7 @@ function route() {
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
   if (then === 'add' && tab === 'train' && !isFuture(state.selDate)) openOv({ type: 'add', date: state.selDate }); // version 34: History's Add a workout
 }
-window.MorningLaps = { pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31DayTotals, v31Weeks, savedMeals, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, nutritionLines, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { v37, wmBail, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31DayTotals, v31Weeks, savedMeals, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, nutritionLines, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,
