@@ -505,7 +505,7 @@ function adoptAccount() {
   PIDS.forEach(pid => {
     const mine = state.draftsBy[pid], kept = theirs[pid] && typeof theirs[pid] === 'object' ? theirs[pid] : {};
     Object.keys(kept).forEach(date => {
-      const d = kept[date]; if (!validIso(date) || !draftShaped(d)) return;
+      const d = dbCopy(kept[date]); if (!validIso(date) || !draftShaped(d)) return; // version 38: a deep copy, never the account's read-only original
       const rec = state.data[pid].sessions[date], saved = lifted(rec) ? Date.parse(rec.progAt || rec.updatedAt || rec.savedAt || '') || 0 : 0; // an activity logged later does not make a lifting draft stale
       if (saved >= (d.updatedAt || 0)) return;
       const cur = mine[date];

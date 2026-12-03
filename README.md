@@ -435,6 +435,15 @@ Scoring is unchanged. The one change in `src/30-score.js` is the Smart Rest badg
 - Me > Coach > Coach style: Tough love, Balanced or Gentle. Tyson defaults to Tough love and Jacquie to Gentle; nothing is saved until one is picked. Every style: no weight or body comments, lighter options for soreness, no pushing through pain, more understanding after a break, no swearing unless they swear first.
 - A past day opens on its recap: title, big numbers, one row of stats (Move and Fuel points, food, protein, water, sleep), and a rule-based coach comment. "Coach's take" asks Claude only on a tap and saves the answer to `profiles/<pid>/recaps/<date>`. Edit opens the editor. Its container class is `dayrecap` (`.recap` is the Compete tab's last-week table).
 
+## Version 38: the real cause of the dead live-workout buttons (read-only database data)
+
+- The cause: the database hands back read-only (frozen) data, and the app kept parts of it by reference. When iOS reloaded the page in the background, `adoptAccount` restored the live draft from the account's drafts doc with a shallow `Object.assign`, so `d.wm`, `d.tm`, the frozen list and the sets stayed read-only. Every live button that writes to them threw ("Attempted to assign to readonly property"), and starting again resumed the same draft. The tests missed it because the test database returned plain, writable objects. Version 37's iOS-tap theory was wrong; its safety net stays.
+- Every document is deep-copied the moment it arrives from the database (`dbCopy` in `src/00-core.js`: `structuredClone`, else JSON), in `subCol`, `subDoc` and `subOwn`. Documents sent to the database are copies too (`put`, `acctFlush`).
+- `adoptAccount` builds restored drafts from a deep copy.
+- A draft that is already read-only (any part frozen, sealed or not writable) is replaced with a deep copy after the account's drafts are adopted, and again before live mode opens (Start, Resume, the pill). Nothing in it is lost (`src/89-v38.js`).
+- The test database (`tests/helpers.js` `fakeDb`) now hands back deep-frozen copies on every snapshot, as the real runtime does (`window.__thawDb = true` turns that off). The whole suite runs that way.
+- Standing rule: every version runs a live-workout smoke test in WebKit (iPhone 15, real taps) before publishing: start from the preview, log the warm-up, hide the page for 10 minutes, reload, resume, tap every button, finish (`tests/v38.test.js`, section K). If it fails, nothing is published.
+
 ## Version 37: live workout buttons after leaving the app, and a way out if anything breaks
 
 - The problem (Dec 3): in live mode, after about ten minutes in another app, only ✕ in the top bar answered. The warm-up stepper, Log Warm-Up, Skip, and Leave and Back on "End early?" did nothing, even after reopening. A WebKit iPhone 15 run in the lab (preview with and without a drag, Start, hidden for ten minutes, back) did not reproduce it: every button worked and nothing threw. The pattern points to taps in the screen's scrolling body not turning into clicks on the iPhone after the return, because ✕ sits outside that body.
@@ -539,6 +548,7 @@ ML_ZXING=/path/to/zxing/umd/index.min.js node tests/v15.test.js   # version 15: 
 node tests/v35.test.js     # version 35: tough love only when earned, left-out body parts and asked moves, the workout preview, the Program tab
 node tests/v36.test.js     # version 36: drag to reorder in the preview (real touch), the Today pill centered and one tap to today
 node tests/v37.test.js     # version 37: live buttons after leaving the app (WebKit iPhone 15 and Chromium), a full reload mid-warm-up, the safety-net banners
+node tests/v38.test.js     # version 38: live workout restored from read-only account data (WebKit iPhone 15 and Chromium), the standing smoke test, read-only drafts repaired
 node tests/v34.test.js     # version 34: empty days are rest days, going live on a saved day, unsaved changes, starting guesses, the Dec 1 restore, the coach and the live list, the planned workout, gap prompts, coach style, the recap
 ```
 

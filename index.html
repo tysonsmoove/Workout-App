@@ -1770,6 +1770,13 @@ function slot(path) { // where a document lives in state: { map, key } or { obj,
   if (path === 'comp/settings') return { obj: state, field: 'comp', dflt: () => ({ start: null, stakes: '' }) };
   return null;
 }
+// Version 38: the database hands back read-only data (in the real runtime snap.data() is frozen), so nothing from it is
+// kept by reference: every document is deep-copied the moment it enters the app, and every document sent to it is a copy too.
+function dbCopy(v) {
+  if (v == null || typeof v !== 'object') return v;
+  try { if (typeof structuredClone === 'function') return structuredClone(v); } catch (e) { /* not cloneable that way: JSON below */ }
+  return JSON.parse(JSON.stringify(v));
+}
 function getDoc(path) { const t = slot(path); if (!t) return null; return t.map ? (t.map[t.key] || null) : t.obj[t.field]; }
 function applyDoc(path, doc) {
   const t = slot(path); if (!t) return; bump();
@@ -1813,7 +1820,7 @@ async function put(path, doc) {
   if (!state.ready) throw NOT_READY;
   dropUndo(path); applyDoc(path, doc);
   if (!db) { localPut(path, doc); return 'local'; }
-  try { await queueWrite(path, () => db.doc(path).set(doc)); return 'synced'; } catch (e) { noteWriteError(e); throw e; }
+  try { await queueWrite(path, () => db.doc(path).set(dbCopy(doc))); return 'synced'; } catch (e) { noteWriteError(e); throw e; }
 }
 async function del(path) {
   if (!state.ready) throw NOT_READY;
@@ -1904,7 +1911,7 @@ function acctFlush() {
   clearTimeout(acctT); acctT = null;
   if (!acctPath || !db || !state.ready || !Object.keys(acctLocal).length) return;
   const doc = Object.assign({ v: 1 }, state.acct, { updatedAt: new Date().toISOString() });
-  queueWrite(acctPath, () => db.doc(acctPath).set(doc)).catch(() => {}); // a missed write only means being asked or shown once more
+  queueWrite(acctPath, () => db.doc(acctPath).set(dbCopy(doc))).catch(() => {}); // a missed write only means being asked or shown once more
 }
 function draftsFlush() {
   clearTimeout(draftsT); draftsT = null;
@@ -1965,7 +1972,7 @@ async function connect() {
   const subCol = colPath => {
     need.add(colPath);
     db.collection(colPath).onSnapshot(snap => {
-      replaceCol(colPath, snap.docs.filter(d => d.exists).map(d => [d.id, d.data()]));
+      replaceCol(colPath, snap.docs.filter(d => d.exists).map(d => [d.id, dbCopy(d.data())])); // version 38: a copy, never the read-only original
       if (typeof tipSnap === 'function') tipSnap(colPath); // Version 26: the other person logged (a pop-up only; nothing is written)
       if (!snap.metadata.fromCache) got(colPath); render();
     }, fail);
@@ -1973,7 +1980,7 @@ async function connect() {
   const subDoc = path => {
     need.add(path);
     db.doc(path).onSnapshot(snap => {
-      applyDoc(path, snap.exists ? snap.data() : null); (state.gotDoc = state.gotDoc || {})[path] = true;
+      applyDoc(path, snap.exists ? dbCopy(snap.data()) : null); (state.gotDoc = state.gotDoc || {})[path] = true;
       if (path === PATH.profile(me())) applySkin();
       if (!snap.metadata.fromCache) got(path); render();
     }, fail);
@@ -1981,7 +1988,7 @@ async function connect() {
   // this person's private memory: read before the page is called ready, so the profile is known without asking
   const subOwn = (path, take) => {
     need.add(path);
-    db.doc(path).onSnapshot(snap => { take(snap.exists ? snap.data() || {} : {}); if (!snap.metadata.fromCache) got(path); }, () => got(path)); // unreadable: carry on without it
+    db.doc(path).onSnapshot(snap => { take(snap.exists ? dbCopy(snap.data()) || {} : {}); if (!snap.metadata.fromCache) got(path); }, () => got(path)); // unreadable: carry on without it
   };
   if (acctPath) {
     subOwn(acctPath, d => { state.acct = Object.assign({}, d, acctLocal); });
@@ -2563,7 +2570,7 @@ function adoptAccount() {
   PIDS.forEach(pid => {
     const mine = state.draftsBy[pid], kept = theirs[pid] && typeof theirs[pid] === 'object' ? theirs[pid] : {};
     Object.keys(kept).forEach(date => {
-      const d = kept[date]; if (!validIso(date) || !draftShaped(d)) return;
+      const d = dbCopy(kept[date]); if (!validIso(date) || !draftShaped(d)) return; // version 38: a deep copy, never the account's read-only original
       const rec = state.data[pid].sessions[date], saved = lifted(rec) ? Date.parse(rec.progAt || rec.updatedAt || rec.savedAt || '') || 0 : 0; // an activity logged later does not make a lifting draft stale
       if (saved >= (d.updatedAt || 0)) return;
       const cur = mine[date];
@@ -14838,6 +14845,47 @@ document.addEventListener('click', () => { v37.pend = null; }, true); // the cli
 const _v37slots = wmSlots;
 wmSlots = () => { if (v37.slotsThrow) throw new Error(v37.slotsThrow); return _v37slots(); };
 
+/* ---- 89-v38.js ---- */
+/* ---------- Version 38: drafts restored from read-only database data ---------- */
+// The cause of the dead live-workout buttons (Dec 3): the database hands back read-only (frozen) data. adoptAccount
+// restored the account's draft copy with a shallow Object.assign, so the live workout's own parts (d.wm, d.tm, the
+// frozen list, the sets) stayed the read-only originals, and every live button that writes to them threw
+// ("Attempted to assign to readonly property"). 00-core.js now copies every document as it arrives (dbCopy).
+// A draft that is already read-only when the page loads (or when live mode opens) is repaired here: it is replaced
+// with a deep copy, so nothing in it is lost.
+function deepWritable(v, seen) {
+  if (v == null || typeof v !== 'object') return true;
+  seen = seen || new Set(); if (seen.has(v)) return true; seen.add(v);
+  if (Object.isFrozen(v) || Object.isSealed(v) || !Object.isExtensible(v)) return false;
+  for (const k of Object.keys(v)) {
+    const ds = Object.getOwnPropertyDescriptor(v, k);
+    if (ds && 'value' in ds && !ds.writable) return false;
+    if (!deepWritable(v[k], seen)) return false;
+  }
+  return true;
+}
+// every draft on this phone, or one day's: returns how many were repaired
+function draftsThaw(date) {
+  let n = 0;
+  PIDS.forEach(pid => {
+    const all = state.draftsBy[pid]; if (!all) return;
+    if (!deepWritable(all)) { state.draftsBy[pid] = dbCopy(all); n++; }
+    const m = state.draftsBy[pid];
+    Object.keys(m).forEach(k => { if (date && k !== date) return; if (!deepWritable(m[k])) { m[k] = dbCopy(m[k]); n++; } });
+  });
+  if (n) { v38.thawed += n; try { persistDrafts(); } catch (e) { /* kept in memory */ } }
+  return n;
+}
+const v38 = { thawed: 0 };
+// after the account's drafts are adopted (load), before a live workout comes back
+const _v38adopt = adoptAccount;
+adoptAccount = function () { const r = _v38adopt.apply(this, arguments); draftsThaw(); return r; };
+// before live mode opens (Start, Resume, the reload's own come-back) and before the pill brings it back
+const _v38open = wmOpen;
+wmOpen = function () { try { draftsThaw(state.selDate); } catch (e) { console.error(e); } return _v38open.apply(this, arguments); };
+const _v38max = ACT['wm-max'];
+ACT['wm-max'] = function () { try { if (wm) draftsThaw(wm.date); } catch (e) { console.error(e); } return _v38max.apply(this, arguments); };
+
 /* ---- 90-main.js ---- */
 /* ---------- Page chrome and the render loop ---------- */
 const main = $('#main'), ovRoot = $('#ov');
@@ -15146,7 +15194,7 @@ function route() {
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
   if (then === 'add' && tab === 'train' && !isFuture(state.selDate)) openOv({ type: 'add', date: state.selDate }); // version 34: History's Add a workout
 }
-window.MorningLaps = { v37, wmBail, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31DayTotals, v31Weeks, savedMeals, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, nutritionLines, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { v37, v38, deepWritable, draftsThaw, dbCopy, wmBail, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31DayTotals, v31Weeks, savedMeals, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, nutritionLines, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,

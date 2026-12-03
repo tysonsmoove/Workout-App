@@ -246,6 +246,13 @@ function slot(path) { // where a document lives in state: { map, key } or { obj,
   if (path === 'comp/settings') return { obj: state, field: 'comp', dflt: () => ({ start: null, stakes: '' }) };
   return null;
 }
+// Version 38: the database hands back read-only data (in the real runtime snap.data() is frozen), so nothing from it is
+// kept by reference: every document is deep-copied the moment it enters the app, and every document sent to it is a copy too.
+function dbCopy(v) {
+  if (v == null || typeof v !== 'object') return v;
+  try { if (typeof structuredClone === 'function') return structuredClone(v); } catch (e) { /* not cloneable that way: JSON below */ }
+  return JSON.parse(JSON.stringify(v));
+}
 function getDoc(path) { const t = slot(path); if (!t) return null; return t.map ? (t.map[t.key] || null) : t.obj[t.field]; }
 function applyDoc(path, doc) {
   const t = slot(path); if (!t) return; bump();
@@ -289,7 +296,7 @@ async function put(path, doc) {
   if (!state.ready) throw NOT_READY;
   dropUndo(path); applyDoc(path, doc);
   if (!db) { localPut(path, doc); return 'local'; }
-  try { await queueWrite(path, () => db.doc(path).set(doc)); return 'synced'; } catch (e) { noteWriteError(e); throw e; }
+  try { await queueWrite(path, () => db.doc(path).set(dbCopy(doc))); return 'synced'; } catch (e) { noteWriteError(e); throw e; }
 }
 async function del(path) {
   if (!state.ready) throw NOT_READY;
@@ -380,7 +387,7 @@ function acctFlush() {
   clearTimeout(acctT); acctT = null;
   if (!acctPath || !db || !state.ready || !Object.keys(acctLocal).length) return;
   const doc = Object.assign({ v: 1 }, state.acct, { updatedAt: new Date().toISOString() });
-  queueWrite(acctPath, () => db.doc(acctPath).set(doc)).catch(() => {}); // a missed write only means being asked or shown once more
+  queueWrite(acctPath, () => db.doc(acctPath).set(dbCopy(doc))).catch(() => {}); // a missed write only means being asked or shown once more
 }
 function draftsFlush() {
   clearTimeout(draftsT); draftsT = null;
@@ -441,7 +448,7 @@ async function connect() {
   const subCol = colPath => {
     need.add(colPath);
     db.collection(colPath).onSnapshot(snap => {
-      replaceCol(colPath, snap.docs.filter(d => d.exists).map(d => [d.id, d.data()]));
+      replaceCol(colPath, snap.docs.filter(d => d.exists).map(d => [d.id, dbCopy(d.data())])); // version 38: a copy, never the read-only original
       if (typeof tipSnap === 'function') tipSnap(colPath); // Version 26: the other person logged (a pop-up only; nothing is written)
       if (!snap.metadata.fromCache) got(colPath); render();
     }, fail);
@@ -449,7 +456,7 @@ async function connect() {
   const subDoc = path => {
     need.add(path);
     db.doc(path).onSnapshot(snap => {
-      applyDoc(path, snap.exists ? snap.data() : null); (state.gotDoc = state.gotDoc || {})[path] = true;
+      applyDoc(path, snap.exists ? dbCopy(snap.data()) : null); (state.gotDoc = state.gotDoc || {})[path] = true;
       if (path === PATH.profile(me())) applySkin();
       if (!snap.metadata.fromCache) got(path); render();
     }, fail);
@@ -457,7 +464,7 @@ async function connect() {
   // this person's private memory: read before the page is called ready, so the profile is known without asking
   const subOwn = (path, take) => {
     need.add(path);
-    db.doc(path).onSnapshot(snap => { take(snap.exists ? snap.data() || {} : {}); if (!snap.metadata.fromCache) got(path); }, () => got(path)); // unreadable: carry on without it
+    db.doc(path).onSnapshot(snap => { take(snap.exists ? dbCopy(snap.data()) || {} : {}); if (!snap.metadata.fromCache) got(path); }, () => got(path)); // unreadable: carry on without it
   };
   if (acctPath) {
     subOwn(acctPath, d => { state.acct = Object.assign({}, d, acctLocal); });

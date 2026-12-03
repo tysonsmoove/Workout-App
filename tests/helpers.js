@@ -129,7 +129,10 @@ function fakeDb() {
   const store = {}, cols = [], docs = {}, errs = [], first = window.__snapDelay || 10; window.__failSet = false; window.__store = store;
   window.__failListen = () => errs.forEach(fn => fn({ code: 'unavailable', message: 'test' }));
   const meta = { fromCache: false, hasPendingWrites: false };
-  const snapOf = p => ({ id: p.split('/').pop(), exists: p in store, data: () => store[p], metadata: meta });
+  // version 38: like the real runtime, every snapshot hands back read-only data (a deep-frozen copy), never the stored object.
+  // window.__thawDb = true (set before this runs) hands back plain writable objects, as before.
+  const freeze = v => { if (v && typeof v === 'object' && !Object.isFrozen(v)) { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
+  const snapOf = p => ({ id: p.split('/').pop(), exists: p in store, data: () => (store[p] === undefined ? undefined : window.__thawDb ? store[p] : freeze(JSON.parse(JSON.stringify(store[p])))), metadata: meta });
   const inCol = c => Object.keys(store).filter(k => k.indexOf(c + '/') === 0 && k.slice(c.length + 1).indexOf('/') < 0);
   const colSnap = c => ({ docs: inCol(c).sort().map(snapOf), metadata: meta });
   const notify = () => { cols.forEach(x => x.fn(colSnap(x.c))); Object.keys(docs).forEach(p => docs[p].forEach(fn => fn(snapOf(p)))); };
