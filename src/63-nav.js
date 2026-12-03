@@ -187,7 +187,7 @@ document.addEventListener('touchstart', e => {
   const t = e.touches[0], el = e.target, sheet = el.closest && el.closest('#ov .ov, #gd .ov'), g = { x: t.clientX, y: t.clientY, t0: Date.now(), kind: '', dx: 0, dy: 0 };
   if (sheet) {
     const root = sheet.parentNode; if (root.classList.contains('center') || sheetLocked(root)) return;
-    if (el.closest('input[type=range], textarea, select, [data-nodrag]')) return;
+    if (el.closest('input[type=range], textarea, select, [data-nodrag], [data-pvdrag], .pvgrip')) return; // version 36: a drag grip never starts a sheet swipe
     g.sheet = sheet; g.root = root; g.top = atScrollTop(el, sheet); g.h = sheet.offsetHeight; g.kind = 'sheet?'; g.month = root.id === 'ov' && !!state.ov && state.ov.type === 'month';
     if (root.classList.contains('push')) { if (t.clientX > 28) return; g.kind = 'edge?'; g.w = sheet.offsetWidth; } // a drill-in page: a swipe from the left edge goes back
   } else {

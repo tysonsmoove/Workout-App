@@ -295,7 +295,7 @@ OV.pv = {
     h += '<ol class="pvlist" id="pvList">' + rows.map((r, i) => {
       const opts = edit && open === i ? swapOptions(v.slots, v.slots[i]).filter(k => EX[k] && neverTo(k) === k && !planNoMus(me(), date).includes(primaryMus(k)) && !keys.includes(k)).slice(0, 6) : [];
       return '<li class="pvrow' + (open === i ? ' open' : '') + '" data-key="' + r.key + '" data-i="' + i + '">' +
-        '<div class="pvline">' + (edit ? '<span class="pvgrip" data-pvdrag="' + i + '" aria-hidden="true">' + '<i></i><i></i><i></i></span>' : '') +
+        '<div class="pvline">' + (edit ? '<span class="pvgrip" data-pvdrag="' + i + '" data-nodrag aria-hidden="true">' + '<i></i><i></i><i></i></span>' : '') +
         '<button type="button" class="pvmain" data-a="guide-open" data-k="' + r.key + '" data-from="pv"><b class="pvname">' + esc(EX[r.key].name) + (r.addon ? ' <span class="chip">extra</span>' : '') + '</b><span class="pvrx num">' + esc(r.rx) + '</span><span class="tiny muted pveq">' + esc(r.equip) + '</span>' + (r.why ? '<span class="tiny pvwhy">' + esc(r.why) + '</span>' : '') + '</button>' +
         (edit ? '<button type="button" class="pvmore" data-a="pv-edit" data-i="' + i + '" aria-expanded="' + (open === i) + '" aria-label="Change ' + esc(EX[r.key].name) + '">Edit</button>' : '') + '</div>' +
         (edit && open === i ? '<div class="pvedit" id="pvEdit">' +
@@ -362,19 +362,36 @@ chatPrompt = function (who, msgs) {
   return p + '\nWORKOUT PREVIEW OPEN (' + (d === todayIso() ? 'today' : dayLong30(d) + ' ' + d) + ', not started): ' + pvTitle(d, v) + ': ' + v.slots.filter(s => EX[s.key]).map(s => { const r = pvRow(d, s); return EX[s.key].name + ' ' + r.rx; }).join('; ') + '. Changes to it: ' + (d === todayIso() ? 'change_today or swap_exercise (today).' : 'plan_workout with date ' + d + '.') + ' They show in the preview at once.';
 };
 // drag to reorder (the grip at the left of each row); the Move up / Move down buttons do the same
-function pvDragWire() {
+function pvDragWire() { // version 36: the grip drags its row only; the other rows make room, and the sheet scrolls itself near its edges
   const list = document.getElementById('pvList'); if (!list) return;
   list.querySelectorAll('[data-pvdrag]').forEach(g => {
+    g.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // the page never scrolls under a drag
     g.onpointerdown = e => {
-      const row = g.closest('.pvrow'), from = Number(g.dataset.pvdrag), rows = Array.from(list.children), y0 = e.clientY; let to = from;
+      if (e.button > 0) return;
+      const row = g.closest('.pvrow'), rows = Array.from(list.children), from = rows.indexOf(row); if (from < 0) return;
+      const sheet = list.closest('.ov'), body = list.closest('.pvbody'), sc = body && body.scrollHeight > body.clientHeight + 1 ? body : sheet;
+      const gap = parseFloat(getComputedStyle(list).rowGap) || 0, step = row.offsetHeight + gap, mids = rows.map(r => r.offsetTop + r.offsetHeight / 2), mid0 = mids[from];
+      const y0 = e.clientY, s0 = sc.scrollTop, still = reducedMotion(); let to = from, y = e.clientY, raf = 0, done = false;
       e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (x) { /* not capturable */ }
-      row.classList.add('drag');
-      g.onpointermove = ev => {
-        const dy = ev.clientY - y0; row.style.transform = 'translateY(' + dy + 'px)';
-        const mid = ev.clientY; to = rows.reduce((n, r, k) => { if (k === from) return n; const b = r.getBoundingClientRect(), c = b.top + b.height / 2; return k < from && mid < c ? Math.min(n, k) : k > from && mid > c ? Math.max(n, k) : n; }, from);
-        rows.forEach((r, k) => r.classList.toggle('dropat', k === to && to !== from));
+      row.classList.add('drag'); list.classList.add('dragging'); if (still) list.classList.add('still');
+      const place = () => {
+        const dy = y - y0 + (sc.scrollTop - s0), c = mid0 + dy; row.style.transform = 'translateY(' + dy + 'px)';
+        to = from; rows.forEach((r, k) => { if (k > from && c > mids[k]) to = Math.max(to, k); if (k < from && c < mids[k]) to = Math.min(to, k); });
+        rows.forEach((r, k) => { if (k === from) return; const sh = from < to && k > from && k <= to ? -step : to < from && k >= to && k < from ? step : 0; r.style.transform = sh ? 'translateY(' + sh + 'px)' : ''; });
       };
-      g.onpointerup = g.onpointercancel = () => { g.onpointermove = g.onpointerup = g.onpointercancel = null; row.classList.remove('drag'); row.style.transform = ''; rows.forEach(r => r.classList.remove('dropat')); if (to !== from) pvMove(from, to); };
+      const tick = () => { // near the top or bottom edge of the sheet's scrolling part, scroll it, faster the closer to the edge
+        raf = 0; if (done) return; const b = sc.getBoundingClientRect(), top = Math.max(b.top, 0), bot = Math.min(b.bottom, innerHeight), E = 60;
+        const v = y < top + E ? -Math.ceil((top + E - y) / 5) : y > bot - E ? Math.ceil((y - (bot - E)) / 5) : 0;
+        if (v) { const before = sc.scrollTop; sc.scrollTop = before + Math.max(-16, Math.min(16, v)); if (sc.scrollTop !== before) place(); }
+        raf = requestAnimationFrame(tick);
+      };
+      place(); raf = requestAnimationFrame(tick);
+      g.onpointermove = ev => { y = ev.clientY; place(); };
+      g.onpointerup = g.onpointercancel = () => {
+        done = true; if (raf) cancelAnimationFrame(raf); g.onpointermove = g.onpointerup = g.onpointercancel = null;
+        if (to !== from) { list.classList.add('still'); const t = rows[to]; row.style.transform = 'translateY(' + ((to > from ? t.offsetTop + t.offsetHeight - row.offsetHeight : t.offsetTop) - row.offsetTop) + 'px)'; pvMove(from, to).then(() => { if (document.contains(list)) { rows.forEach(r => { r.style.transform = ''; }); row.classList.remove('drag'); list.classList.remove('dragging', 'still'); } }); return; } // it drops into the gap, then the list is drawn in its new order
+        row.classList.remove('drag'); rows.forEach(r => { r.style.transform = ''; }); list.classList.remove('dragging'); setTimeout(() => list.classList.remove('still'), 160);
+      };
     };
   });
 }

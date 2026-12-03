@@ -763,7 +763,7 @@ details.tmr > summary { min-height: 32px; }
 /* the bar and the Today pill step aside for a sheet, the guide and live mode */
 .ov-root:not([hidden]) ~ .tabbar, .wm:not([hidden]) ~ .tabbar, .ov-root:not([hidden]) ~ .todaypill, .wm:not([hidden]) ~ .todaypill { visibility: hidden; opacity: 0; pointer-events: none; }
 .nopid .tabbar, .nopid .todaypill { visibility: hidden; }
-.todaypill { position: fixed; z-index: 19; left: 50%; transform: translateX(-50%); bottom: calc(var(--bar-h) + var(--lift, 0px) + 22px + env(safe-area-inset-bottom, 0px)); min-height: 36px; padding: 6px 18px; border-radius: 999px; color: var(--tab-on); font-weight: 600; font-size: .875rem; }
+.todaypill { position: fixed; z-index: 19; left: 50%; translate: -50% 0; bottom: calc(var(--bar-h) + var(--lift, 0px) + 22px + env(safe-area-inset-bottom, 0px)); min-height: 36px; padding: 6px 18px; border-radius: 999px; color: var(--tab-on); font-weight: 600; font-size: .875rem; }
 .todaypill[hidden] { display: none; }
 
 /* the day: title, month, a strip of week pages that scrolls sideways and snaps */
@@ -813,7 +813,7 @@ details.tmr > summary { min-height: 32px; }
 .ov { will-change: transform; }
 button:active:not(:disabled), a.act:active, .tabbar a:active, .subnav a:active { background-image: linear-gradient(hsl(var(--nh) 10% calc(10% + 80% * var(--dk)) / .1), hsl(var(--nh) 10% calc(10% + 80% * var(--dk)) / .1)); }
 :root[data-motion="subtle"] button:active:not(:disabled), :root[data-motion="full"] button:active:not(:disabled), :root[data-motion="subtle"] .tabbar a:active, :root[data-motion="full"] .tabbar a:active { transform: scale(.975); }
-:root[data-motion="subtle"] .todaypill:active, :root[data-motion="full"] .todaypill:active { transform: translateX(-50%) scale(.975); }
+:root[data-motion="subtle"] .todaypill:active, :root[data-motion="full"] .todaypill:active { transform: scale(.975); } /* version 36: centered by translate, so a press only scales */
 
 /* ---------- Version 21: sleep ---------- */
 .sleepask { padding: 10px 12px; border-radius: 12px; background: var(--soft); gap: 8px; }
@@ -1433,9 +1433,10 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 #pvSheet .pvbody { min-width: 0; }
 .pvwarm { margin: 0 0 8px; font-size: .9rem; }
 .pvlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.pvrow { min-width: 0; border-radius: 12px; background: var(--soft); padding: 4px 6px; transition: transform .12s; }
+.pvrow { min-width: 0; border-radius: 12px; background: var(--soft); padding: 4px 6px; }
 .pvrow.drag { position: relative; z-index: 2; box-shadow: 0 6px 18px rgba(0,0,0,.18); transition: none; }
-.pvrow.dropat { box-shadow: 0 -2px 0 var(--accent) inset, 0 2px 0 var(--accent); }
+.pvlist.dragging .pvrow:not(.drag) { transition: transform .15s ease; } /* version 36: the other rows slide to make room */
+.pvlist.still .pvrow, .pvlist.still .pvrow:not(.drag) { transition: none; }
 .pvline { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .pvgrip { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 3px; width: 28px; min-height: 44px; cursor: grab; touch-action: none; align-items: center; }
 .pvgrip i { display: block; width: 14px; height: 2px; border-radius: 1px; background: var(--muted); }

@@ -435,6 +435,11 @@ Scoring is unchanged. The one change in `src/30-score.js` is the Smart Rest badg
 - Me > Coach > Coach style: Tough love, Balanced or Gentle. Tyson defaults to Tough love and Jacquie to Gentle; nothing is saved until one is picked. Every style: no weight or body comments, lighter options for soreness, no pushing through pain, more understanding after a break, no swearing unless they swear first.
 - A past day opens on its recap: title, big numbers, one row of stats (Move and Fuel points, food, protein, water, sleep), and a rule-based coach comment. "Coach's take" asks Claude only on a tap and saves the answer to `profiles/<pid>/recaps/<date>`. Edit opens the editor. Its container class is `dayrecap` (`.recap` is the Compete tab's last-week table).
 
+## Version 36: drag to reorder in the Workout Preview, and a Today pill that stays put
+
+- Dragging an exercise by its grip moves only that exercise. The grip never starts the swipe-down-to-close gesture (`data-nodrag`, and `src/63-nav.js` skips `[data-pvdrag]` and `.pvgrip`), and the page does not scroll under the finger. Near the top or bottom 60 px of the sheet's scrolling part, the sheet scrolls by itself, and the drop place follows. The other rows slide up or down by one row (150 ms, none with motion Off), so nothing overlaps, and the row drops into the gap. The save and its Undo are the same as before.
+- The floating Today pill is centered with `translate`, so the press effect (`transform: scale(.975)`) no longer moves it half its width to the right. One tap goes to today. The live workout pill was checked and had no such problem.
+
 ## Version 35: earned tough love, left-out body parts, the workout preview, a shorter Program tab
 
 Scoring is unchanged (`src/30-score.js` is not touched).
@@ -523,6 +528,7 @@ node tests/v18.test.js     # version 18: the Today card at 390 x 844, the lift s
 node tests/v17.test.js     # version 17: the top of Train at 390 x 844, the Log it / Go live switch, logging every kind of session without live mode, live finish edits, Subtle / Full / Off animations, smoke of every tab, live screen and Log it sheet
 ML_ZXING=/path/to/zxing/umd/index.min.js node tests/v15.test.js   # version 15: Health paste box, reset plus deload, stuck-lift lines, barcode scanning, meal estimates, undo, backup, smoke of every tab
 node tests/v35.test.js     # version 35: tough love only when earned, left-out body parts and asked moves, the workout preview, the Program tab
+node tests/v36.test.js     # version 36: drag to reorder in the preview (real touch), the Today pill centered and one tap to today
 node tests/v34.test.js     # version 34: empty days are rest days, going live on a saved day, unsaved changes, starting guesses, the Dec 1 restore, the coach and the live list, the planned workout, gap prompts, coach style, the recap
 ```
 
