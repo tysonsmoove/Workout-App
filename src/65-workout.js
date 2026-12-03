@@ -146,7 +146,9 @@ function wmLiftInit(resume) {
   const rec0 = state.sessions[wm.date], n0 = rec0 ? normalize(rec0) : null; wm.tmBefore = n0 && n0.tm && n0.tm.minutes > 0 && !rec0.liveTm && (n0.kind === 'cardio' || n0.tm.solo || n0.tmApart) ? n0.tm.minutes : 0; // a run logged before Start stays its own entry
   if (wm.tmBefore) d.tm.solo = true;
   if (!resume) { if (DAYS[p.day]) d.kindSel = p.day; /* the day is this lift, whatever else is saved on it meanwhile (a run from the other phone) */ if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title, live: true }; d.recovered = false;
-    const k0 = kindFor(wm.date, d); if (DAYS[k0]) { const sl0 = plannedFor(wm.date, k0, d), ad = d.checkin === 'short' ? null : coachAddon(wm.pid, sl0); if (ad) { d.addon = ad.key; d.addonWhy = ad.why; } d.order = coachOrder(wm.pid, plannedFor(wm.date, k0, d), Number(tzHour.format(new Date())) % 24); } persistDrafts(); }
+    const k0 = kindFor(wm.date, d), pre = DAYS[k0] && typeof pvStartFix === 'function' ? pvStartFix(wm.date) : null; // version 35: the list the preview shows, in its order
+    if (pre) { d.order = pre.order; if (pre.addon) { d.addon = pre.addon.key; d.addonWhy = pre.addon.why; } else { delete d.addon; delete d.addonWhy; } }
+    else if (DAYS[k0]) { const sl0 = plannedFor(wm.date, k0, d), ad = d.checkin === 'short' ? null : coachAddon(wm.pid, sl0); if (ad) { d.addon = ad.key; d.addonWhy = ad.why; } d.order = coachOrder(wm.pid, plannedFor(wm.date, k0, d), Number(tzHour.format(new Date())) % 24); } state.pvFix = null; persistDrafts(); }
   else { wm.ms = (d.wm && d.wm.ms) || 0; if (d.wm && d.wm.live && d.wm.at) wm.ms += clamp(Date.now() - d.wm.at, 0, 3 * 3600000); // still running while away
     const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, toKey: r0.toKey || null, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip }; if (!r0.chip) wm.resumeRest = true; } }
   liveFreeze(wm.date);

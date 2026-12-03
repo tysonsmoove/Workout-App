@@ -2,7 +2,7 @@
 // Headless browser, browser-only mode, seeded storage: two profiles with six-plus weeks of history, both gyms set to
 // the Healthplex, Tyson on Full Body A/B. This suite goes through the real buttons (no legacy adapter).
 // Run: node tests/v18.test.js   (ML_ONLY=T,F runs just those sections)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, pickDay } = require('./helpers');
+const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, pickDay, pgOpen } = require('./helpers');
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -141,7 +141,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.evaluate(() => { const f = document.getElementById('coachSum'); if (f) f.open = true; }); /* version 32: suggestions fold into one row */ await page.click('#nudgeCard summary');
     check('T a tap opens a Coach line with its buttons', await page.evaluate(() => document.getElementById('nudgeCard').open && document.querySelector('#nudgeCard [data-a="nudge-yes"]').getBoundingClientRect().height > 0));
     await go(page, 'train');
-    await go(page, 'program');
+    await go(page, 'program'); await pgOpen(page, 'morning'); // version 35: Morning plan is a screen of its own
     const plan = await page.evaluate(() => { const d = document.getElementById('morningPlan'); return d ? d.textContent : ''; });
     check('T the morning plan moved to the Program tab', plan.includes('Morning plan') && plan.includes('At the Healthplex. Warm-up 5–10 min.') && plan.includes('Full Body A'), plan.slice(0, 120));
     await go(page, 'train'); await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));

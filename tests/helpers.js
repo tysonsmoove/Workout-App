@@ -232,4 +232,21 @@ async function hiOpen(page, sel) {
   await page.evaluate(s => { const t = document.querySelector(s); const d = t && t.closest('details'); document.querySelectorAll('details.hi[open]').forEach(x => { if (x !== d) x.open = false; }); }, sel);
   await page.click(sel);
 }
-module.exports = { hiOpen, chromium, URL, results, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, capStub, finish, liftSheet, pickDay, swipe, savedWait, legacyDefault: false };
+// Version 35: the Program tab's sections are screens of their own (Exercise guide, Your gym, Morning plan, How it works,
+// Program days, Default swaps, Goals and rest timer): open one from its row, and close it again
+async function pgOpen(page, k) {
+  if (k === 'split') { await pgClose(page); if (!(await page.$('#pgSplitSheet'))) { await page.click('#pgSplitBtn'); await page.waitForSelector('#pgSplitSheet #splitCard'); } return; }
+  if (await page.$('#pgSheet[data-pg="' + k + '"]')) return;
+  await pgClose(page);
+  await page.waitForSelector('[data-a="pg-open"][data-k="' + k + '"]'); await page.click('[data-a="pg-open"][data-k="' + k + '"]'); await page.waitForSelector('#pgSheet[data-pg="' + k + '"]');
+}
+async function pgClose(page) {
+  if (await page.$('#pgSheet')) { await page.click('#ovBack'); await page.waitForFunction(() => !document.getElementById('pgSheet')); }
+  if (await page.$('#pgSplitSheet')) { await page.click('#pgSplitSheet [data-a="ov-close"]'); await page.waitForFunction(() => !document.getElementById('pgSplitSheet')); }
+}
+// Version 35: a planned lift day in the week strip opens its workout preview; "Plan for this day" opens the plan sheet
+async function wkPlan(page, d) {
+  await page.click('.wkday[data-day="' + d + '"]'); await page.waitForSelector('#planSheet, #pvSheet');
+  if (await page.$('#pvSheet')) { await page.click('#pvPlan'); await page.waitForSelector('#planSheet'); }
+}
+module.exports = { wkPlan, pgOpen, pgClose, hiOpen, chromium, URL, results, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, capStub, finish, liftSheet, pickDay, swipe, savedWait, legacyDefault: false };

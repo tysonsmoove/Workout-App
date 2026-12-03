@@ -92,12 +92,12 @@ const lockFor = code => { const salt = crypto.randomBytes(16).toString('base64')
     check('O4 Program week view: today names the changed workout', cell === 'Full Body B · no legs', cell);
     const sum = await M(() => { const m = document.getElementById('main').textContent.match(/to go · ([^.]*?) (is|are) open/); return m ? m[1] : ''; });
     check('O4 the week summary no longer lists today as open', !/\bWed\b/.test(sum), sum);
-    await page.click('#main [data-a="dayplan-open"][data-day="' + WED + '"]'); await page.waitForSelector('#planNowList');
+    await page.click('#main [data-a="dayplan-open"][data-day="' + WED + '"]'); await page.waitForSelector('#pvSheet'); await page.click('#pvPlan'); /* version 35: today opens the preview first */ await page.waitForSelector('#planNowList');
     const sheet = await M(() => ({ list: document.getElementById('planNowList').textContent, now: (document.getElementById('planNow') || {}).textContent || '', chip: !!document.querySelector('#ov .chip.accent') }));
     check('O3 Plan sheet: the changed name and the same exercises (not "Full Body B · about 45 min planned")', sheet.list === nm.join(', ') && sheet.now.includes('Full Body B · no legs') && sheet.chip, JSON.stringify(sheet));
     await M(() => window.MorningLaps.closeOv ? window.MorningLaps.closeOv() : document.querySelector('#ov [data-a="ov-close"]').click()); await page.waitForFunction(() => !window.MorningLaps.state.ov);
     await go(page, 'coach');
-    const pin = await M(() => (document.getElementById('coachPinBtn') || {}).textContent || '');
+    const pin = await M(() => (document.getElementById('coachPinOpen') /* version 35: the bar's text opens the preview */ || document.getElementById('coachPinBtn') || {}).textContent || '');
     if (!(await page.$('#coachTodayList'))) await page.click('#coachPinBtn');
     await page.waitForSelector('#coachTodayList');
     const pinList = await M(() => Array.from(document.querySelectorAll('#coachTodayList li')).map(l => l.textContent));

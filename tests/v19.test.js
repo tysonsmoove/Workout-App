@@ -3,7 +3,7 @@
 // the Program (or Plan) tab; and "My settings", a short line per person per move.
 // Headless browser, browser-only mode, seeded storage: the same two profiles and six weeks of history as version 18.
 // Run: node tests/v19.test.js   (ML_ONLY=F,P runs just those sections)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish } = require('./helpers');
+const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, pgOpen, pgClose } = require('./helpers');
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -119,7 +119,9 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   // every guide key: the 35 lifts (version 34 added the curl machine and the incline curl), the 4 circuit stations, the 8 stretches
   const KEYS = () => page.evaluate(() => { const M = window.MorningLaps; return Object.keys(M.EX).concat(M.GD_STATIONS, M.STRETCHES.map(s => s.g)); });
   const guideOf = () => page.evaluate(() => { const g = window.MorningLaps.state.guide; return g ? g.key : null; });
-  const openLib = async (group, key) => { await go(page, 'program'); await page.waitForSelector('#guideLib'); if (!(await page.$eval('[data-group="' + group + '"]', d => d.open))) await page.click('[data-group="' + group + '"] summary'); await page.click('.glrow[data-k="' + key + '"]'); await page.waitForSelector('#guideSheet[data-guide="' + key + '"]'); };
+  // version 35: on the lifting program the library is the Program tab's Exercise guide screen; Jacquie's Plan tab still has it on the page
+  const libOpen = async () => { await go(page, 'program'); if (await page.$('[data-a="pg-open"][data-k="guide"]')) await pgOpen(page, 'guide'); await page.waitForSelector('#guideLib'); };
+  const openLib = async (group, key) => { await libOpen(); if (!(await page.$eval('[data-group="' + group + '"]', d => d.open))) await page.click('[data-group="' + group + '"] summary'); await page.click('.glrow[data-k="' + key + '"]'); await page.waitForSelector('#guideSheet[data-guide="' + key + '"]'); };
   const scrub = (sel, v) => page.evaluate(([s, x]) => { const el = document.querySelector(s + ' .figscrub'); el.value = String(x); el.dispatchEvent(new Event('input', { bubbles: true })); }, [sel, v]);
   const svgOf = sel => page.$eval(sel + ' svg.figs', el => el.innerHTML);
 
@@ -238,7 +240,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.evaluate(() => { window.__anims = []; document.addEventListener('animationstart', e => window.__anims.push(e.animationName + ':' + getComputedStyle(e.target).animationDuration), true); });
     await openLib('fba', 'squat'); await page.clock.runFor(400);
     const an = await page.evaluate(() => window.__anims.slice());
-    check('P Subtle: the guide sheet arrives with one 0.2 s rise and nothing else is animated by the page', same(an.filter(a => a !== 'mlFade:0.15s' /* version 26: the quick tab cross-fade on the way to Program */), ['mlRise:0.2s']), JSON.stringify(an));
+    check('P Subtle: the guide sheet arrives with one 0.2 s rise and nothing else is animated by the page', same(an.filter(a => a !== 'mlFade:0.15s' /* version 26: the quick tab cross-fade on the way to Program */ && a !== 'pushIn:0.25s' /* version 35: the Exercise guide screen slides in first */), ['mlRise:0.2s']), JSON.stringify(an));
   });
 
   // ---------- C: a full how-to card for every move ----------
@@ -280,7 +282,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.click('#guideSheet .galt [data-a="guide-open"]'); await page.waitForSelector('#guideSheet[data-guide="goblet"]');
     check('C "See it" goes on to that move\'s guide', (await txt(page, '#guideTitle')) === 'Goblet squat' && (await page.$eval('#guideSheet .fig', f => f.dataset.fig)) === 'goblet');
     await page.keyboard.press('Escape'); await page.waitForSelector('#guideSheet', { state: 'detached' });
-    check('C Escape closes the guide', (await guideOf()) === null && (await page.$eval('#gd', e => e.hidden)) && (await page.evaluate(() => document.body.style.overflow)) === '');
+    check('C Escape closes the guide', (await guideOf()) === null && (await page.$eval('#gd', e => e.hidden)) && (await page.evaluate(() => document.body.style.overflow === (window.MorningLaps.state.ov ? 'hidden' : '')))); // version 35: the Exercise guide screen under it keeps the page still
     await openLib('fba', 'squat'); await page.mouse.click(195, 10); await page.waitForSelector('#guideSheet', { state: 'detached' });
     check('C a tap outside the sheet closes it too', (await guideOf()) === null);
     await ctx.close();
@@ -421,7 +423,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   await section('G', async () => {
     await open({ me: 'tyson', init: local(seedDocs()) });
     await watchWrites(page);
-    await go(page, 'program'); await page.waitForSelector('#guideLib');
+    await libOpen();
     const lib = await page.evaluate(() => ({ title: document.querySelector('#guideLib h3').textContent, groups: Array.from(document.querySelectorAll('#guideLib .glgroup')).map(d => d.querySelector('summary').textContent.trim() + ':' + d.querySelectorAll('.glrow').length + ':' + d.open), ph: document.getElementById('glQ').placeholder, y: document.getElementById('guideLib').getBoundingClientRect().top, first: Array.from(document.querySelectorAll('[data-group="fba"] .glrow')).map(r => r.dataset.k), second: Array.from(document.querySelectorAll('[data-group="fbb"] .glrow')).map(r => r.dataset.k), keys: Array.from(document.querySelectorAll('#guideLib .glrow')).map(r => r.dataset.k) }));
     check('G the Program tab has an "Exercise guide" library, near the top', lib.title === 'Exercise guide' && lib.y < 700 && lib.ph === 'Search 47 moves', JSON.stringify([lib.title, lib.y, lib.ph]));
     check('G grouped by Full Body A, Full Body B, other lifts, stretches and Healthplex activities', same(lib.groups, ['Full Body A 6:6:false', 'Full Body B 8:8:false', 'Other lifts 21:21:false', 'Stretches 8:8:false', 'Healthplex activities 4:4:false']), JSON.stringify(lib.groups));
@@ -451,7 +453,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('G browsing the library and its guides saves nothing', (await writes(page)).length === 0, JSON.stringify(await writes(page)));
     await ctx.close();
     await open({ me: 'jacquie', init: local(seedDocs()) });
-    await go(page, 'program'); await page.waitForSelector('#guideLib');
+    await libOpen();
     const jl = await page.evaluate(() => ({ groups: Array.from(document.querySelectorAll('#guideLib .glgroup')).map(d => d.dataset.group), rows: document.querySelectorAll('#guideLib .glrow').length, plan: !!document.querySelector('#main .card h2') && /Move \d day/.test(document.querySelector('#main .card h2').textContent), wide: document.documentElement.scrollWidth - innerWidth }));
     check('G Jacquie\'s Plan tab has the same library', jl.plan && same(jl.groups, ['fba', 'fbb', 'lifts', 'stretch', 'hp']) && jl.rows === 47 && jl.wide <= 0, JSON.stringify(jl));
   });
@@ -560,7 +562,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     // per exercise, per person, and after a reload
     await page.click('#guideClose'); await openLib('fba', 'squat'); await page.waitForSelector('#guideSheet .gphotoin');
     check('A the photo belongs to that exercise only: the squat has none', !(await has(page, '#guideSheet img.gphoto')) && (await txt(page, '#guideSheet .gphotobtn')) === 'Add a photo of the machine I use');
-    await page.click('#guideClose'); await switchTo(page, 'jacquie'); await openLib('fba', 'latpull'); await page.waitForSelector('#guideSheet .gphotoin');
+    await page.click('#guideClose'); await pgClose(page); await switchTo(page, 'jacquie'); await openLib('fba', 'latpull'); await page.waitForSelector('#guideSheet .gphotoin');
     check('A and to that person only: Jacquie\'s lat pulldown has no photo and no settings', !(await has(page, '#guideSheet img.gphoto')) && (await val(page, '#gdSet')) === '');
     await page.click('#guideClose'); await switchTo(page, 'tyson');
     await page.reload(); await settled(page); await openLib('fba', 'latpull'); await page.waitForSelector('#guideSheet img.gphoto');
@@ -699,7 +701,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
       for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || junk(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); screens.push(who + ' ' + tab); }
       // every guide, from the library, by real taps
-      await go(page, 'program'); await page.waitForSelector('#guideLib');
+      await libOpen();
       for (const g of await page.$$eval('#guideLib .glgroup', ds => ds.map(d => d.dataset.group))) { await page.click('[data-group="' + g + '"] summary');
         for (const k of await page.$$eval('[data-group="' + g + '"] .glrow', rs => rs.map(r => r.dataset.k))) { await page.click('.glrow[data-k="' + k + '"]'); await page.waitForSelector('#guideSheet[data-guide="' + k + '"]'); await guide(who + ' guide ' + k); guides[who]++; await page.click('#guideClose'); await page.waitForSelector('#guideSheet', { state: 'detached' }); }
         await page.click('[data-group="' + g + '"] summary'); }
@@ -812,7 +814,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await pick('strong'); await page.click('#ciLog'); await page.waitForSelector('#liftSheet');
     for (const k of ['squat', 'dbbench', 'latpull', 'dbshoulder', 'legcurl', 'legraise']) { await page.click('.exname[data-k="' + k + '"]'); await page.waitForSelector('#guideSheet[data-guide="' + k + '"]'); await page.clock.runFor(300); await page.click('#guideClose'); await page.waitForSelector('#guideSheet', { state: 'detached' }); }
     await page.click('#liftClose'); await page.waitForSelector('#liftSheet', { state: 'detached' });
-    await go(page, 'program'); await page.waitForSelector('#guideLib'); await fill(page, '#glQ', 'press'); await fill(page, '#glQ', '');
+    await libOpen(); await fill(page, '#glQ', 'press'); await fill(page, '#glQ', '');
     const after = await page.evaluate(() => ({ sessions: localStorage.getItem('ml.sessions'), kv: localStorage.getItem('ml.kv'), settings: localStorage.getItem('ml.settings'), scores: JSON.stringify([window.MorningLaps.weekScore('tyson'), window.MorningLaps.weekScore('jacquie')]) }));
     check('D opening every guide of a workout and searching the library changes no saved data and no score', same(before, after) && (await writes(page)).length === 0, JSON.stringify(await writes(page)));
     // the picture never draws outside its own sheet

@@ -5,6 +5,7 @@
 // Sunday evening and Monday morning; claude.use("sample") is stubbed as available, null, declined and rate limited.
 // Run: node tests/v20.test.js   (ML_ONLY=T,W runs just those sections)
 const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish } = require('./helpers');
+const { wkPlan } = require('./helpers'); // version 35
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -225,14 +226,14 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('W a fresh week on Wednesday: the math is the locked goal less what is logged, and names the open days', a.tyson.ok && a.tyson.locked && a.tyson.text === '3 lifts and 2 active days to go · Wed, Thu, Fri, Sat and Sun are open' && a.jacquie.ok && a.jacquie.text === '3 active days to go · Wed, Thu, Fri, Sat and Sun are open', JSON.stringify([a.tyson.text, a.jacquie.text, a.tyson.ok, a.jacquie.ok]));
     check('W past days are shown and cannot be planned; today and the days ahead are open', same(await st(), ['07:open:off:Nothing', '08:open:off:Nothing', '09:open:on:Open', '10:open:on:Open', '11:open:on:Open', '12:open:on:Open', '13:open:on:Open']), JSON.stringify(await st()));
     check('W showing the strip wrote nothing', (await writes(page)).length === 0);
-    await page.click('.wkday[data-day="' + SAT + '"]'); await page.waitForSelector('#planSheet');
+    await wkPlan(page, SAT); await page.waitForSelector('#planSheet');
     check('W tapping a day opens its plan with the same chips', (await page.$$eval('#planSheet [data-a="dayplan-set"]', els => els.map(e => e.dataset.v))).join() === 'lift,express,cardio,recovery,rest,long' && (await txt(page, '#planSheet h2')) === 'Plan for Sat Dec 12');
     await page.click('#planSheet [data-a="dayplan-set"][data-v="lift"]'); await waitPlan('tyson', SAT, 'lift'); await page.click('#planSheet [data-a="ov-close"]');
-    await page.click('.wkday[data-day="' + THU + '"]'); await page.click('#planSheet [data-a="dayplan-set"][data-v="long"]'); await waitPlan('tyson', THU, 'long'); await page.click('#planSheet .primary');
+    await wkPlan(page, THU); await page.click('#planSheet [data-a="dayplan-set"][data-v="long"]'); await waitPlan('tyson', THU, 'long'); await page.click('#planSheet .primary');
     const b = await math();
     check('W planned days show as planned, and the open days in the math shrink to match', same((await st()).slice(2), ['09:open:on:Open', '10:planned:on:long work day', '11:open:on:Open', '12:planned:on:Full Body A', '13:open:on:Open']) && b.tyson.text === '3 lifts and 2 active days to go · Wed, Fri and Sun are open' && b.tyson.ok, JSON.stringify([await st(), b.tyson.text]));
     check('W planning a day never writes a session: only the two plan documents were written, and no score moved', same(await sessionsRaw(), ses0) && same(await writes(page), ['ml.kv', 'ml.kv']) && (await scores()) === sc0 && (await ses(page, SAT)) === null);
-    await page.click('.wkday[data-day="' + SAT + '"]'); await page.click('#planSheet [data-a="dayplan-set"][data-v="cardio"]'); await waitPlan('tyson', SAT, 'cardio'); await page.click('#planSheet [data-a="dayplan-act"][data-v="hpswim"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-12'] || {}).act === 'hpswim'); await page.click('#planSheet [data-a="dayplan-when"][data-v="pm"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-12'] || {}).when === 'pm');
+    await wkPlan(page, SAT); await page.click('#planSheet [data-a="dayplan-set"][data-v="cardio"]'); await waitPlan('tyson', SAT, 'cardio'); await page.click('#planSheet [data-a="dayplan-act"][data-v="hpswim"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-12'] || {}).act === 'hpswim'); await page.click('#planSheet [data-a="dayplan-when"][data-v="pm"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-12'] || {}).when === 'pm');
     check('W a plan can be changed from the strip, down to what and when', (await txt(page, '#planNow')) === 'Lap swim · 20 to 30 min planned' && (await st())[5] === '12:planned:on:lap swim, evening');
     await ctx.close();
     // Wednesday with a lift on Monday and the treadmill on Tuesday
@@ -442,7 +443,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await planOpen('#tomorrow');
     await page.click('#planSheet [data-a="dayplan-when"][data-v="am"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson/plans/2026-12-10'] || {}).when === 'am'); await planClose();
     check('R after Join, moving your plan to the morning is no longer "together" for either of you', same(await page.evaluate(() => [window.MorningLaps.together('tyson', '2026-12-10'), window.MorningLaps.together('jacquie', '2026-12-10'), document.getElementById('tmrState').textContent]), [false, false, 'planned']));
-    await go(page, 'program'); await page.click('.wkday[data-day="' + SAT + '"]'); await page.waitForSelector('#planSheet');
+    await go(page, 'program'); await wkPlan(page, SAT); await page.waitForSelector('#planSheet');
     await page.evaluate(() => { const M = window.MorningLaps; M.state.data.jacquie.plans['2026-12-12'] = { v: 1, date: '2026-12-12', plan: 'low', at: '2026-12-09T20:00:00Z' }; window.dispatchEvent(new HashChangeEvent('hashchange')); });
     check('R an open plan sheet follows a change made on the other phone', (await page.evaluate(() => (document.getElementById('planOther') || { firstChild: {} }).firstChild.textContent)) === 'Jacquie: therapy pool' && await has(page, '#planOtherJoin'));
     await ctx.close();
@@ -484,7 +485,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await open({ me: 'tyson', time: MON_7AM, init: 'window.__sampleMode="ok";' + local(ds) + STUB }); await watchWrites(page);
     if (await page.$('#ciFold')) await page.click('#ciFold'); // version 32: with a plan showing, the check-in is one row until tapped
     await ciOpen(); await look('monday check-in from a plan', '#checkin .cic.sug [data-planned]'); await look('monday tomorrow line', 'details#tomorrow'); await page.click('#tomorrow summary'); await look('monday tomorrow opened', '#tomorrow #nightList');
-    await go(page, 'program'); await page.click('.wkday[data-day="2026-12-16"]'); await page.waitForSelector('#planSheet'); await look('monday plan sheet', '#planSheet'); await page.click('#planSheet [data-a="ov-close"]'); await noOv();
+    await go(page, 'program'); await wkPlan(page, '2026-12-16'); await page.waitForSelector('#planSheet'); await look('monday plan sheet', '#planSheet'); await page.click('#planSheet [data-a="ov-close"]'); await noOv();
     await page.waitForTimeout(300);
     check('S smoke: every tab and every new card and sheet drew for both profiles, with nothing broken in the text (' + seen.length + ' screens)', bad.length === 0 && seen.length >= 36, bad.join(' ') + ' | ' + seen.length);
     check('S at 390 px wide nothing scrolls sideways', wide.length === 0, wide.join(' '));

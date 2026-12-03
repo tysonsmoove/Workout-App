@@ -286,7 +286,7 @@ coachNext = function (pid, date) {
   const lifted = recordsOf(pid).some(r => r.date === date && r.n.qualifies), from = lifted ? addDays(date, 1) : date;
   for (let i = 0; i < 7; i++) {
     const d = addDays(from, i), w = d === todayIso() || i === 0 ? dayWorkout(pid, d) : null, p = typeof planOn === 'function' ? planOn(pid, d) : null;
-    const pw = w || (p && Array.isArray(p.workout) ? dayWorkout(pid, d) : null);
+    const pw = w || (p && (Array.isArray(p.workout) || planNoWords(pid, d).length) ? dayWorkout(pid, d) : null); // version 35: a day that leaves a body part out has its own list too
     if (pw) {
       const list = pw.keys.map(k => { const rx = coachRx(pid, k, d); return { key: k, name: EX[k].name, sets: rx.sets, why: [] }; });
       if (list.length) list[0].why = [pw.title + (d === todayIso() ? ' is today\'s workout.' : ' is planned for ' + dayLong30(d) + '.')];

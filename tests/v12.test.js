@@ -2,7 +2,7 @@
 // browser-only mode with seeded localStorage: two profiles, three weeks of history, Tyson in Phase 3.
 // "Carry" below means a fresh browser context opened later in time with the same storage, as a phone would be.
 // Run: node tests/v12.test.js  (see tests/helpers.js for the local server it expects)
-const { hiOpen, chromium, check, T, newPage, val, txt, has, fill, go, score, finish } = require('./helpers');
+const { hiOpen, chromium, check, T, newPage, val, txt, has, fill, go, score, finish, pgOpen } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const seen = page => page.evaluate(() => window.__seen.slice());
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
@@ -105,7 +105,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     await page.click('[data-menu="calf"]'); await page.waitForSelector('.menu [data-act="swap"]');
     check('B1 screen: a swap with nothing left shows as unavailable', await page.$eval('.menu [data-act="swap"]', b => b.disabled && b.textContent.includes('already in today\'s workout')), await txt(page, '.menu [data-act="swap"]'));
     check('B1 screen: Legs still has all eight moves', await count() === 8);
-    await page.keyboard.press('Escape'); await go(page, 'program');
+    await page.keyboard.press('Escape'); await go(page, 'program'); await pgOpen(page, 'swaps'); // version 35: Default swaps is a screen of its own
     check('B1 screen: the default swap offered for Incline DB press is one that is free in every phase', (await txt(page, 'li[data-swaprow="inclinedb"] [data-gswap]')) === 'Use Dumbbell bench press', await txt(page, 'li[data-swaprow="inclinedb"]'));
     await page.click('li[data-swaprow="dbrdl"] [data-gswap]'); await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('ml.settings')).swaps.dbrdl);
     const dflt = await ML(page, () => { const M = window.MorningLaps, sw = JSON.parse(localStorage.getItem('ml.settings')).swaps; return { to: sw.dbrdl, counts: [2, 3].map(ph => M.planSlots('legs', ph, sw).length), want: [2, 3].map(ph => M.DAYS.legs.phases[ph].length) }; });
@@ -116,7 +116,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     check('B1 screen: an old colliding default swap leaves Push with five lifts', await page.$$eval('.ex[data-ex]', els => els.length) === 5 && await has(page, '.ex[data-ex="pecdeck"]'));
     await page.click('#kindSeg [data-kind="pull"]'); await page.waitForSelector('.ex[data-ex="hammer"]');
     check('B1 screen: and Pull with all eight moves', await page.$$eval('.ex[data-ex]', els => els.length) === 8);
-    await go(page, 'program');
+    await go(page, 'program'); await pgOpen(page, 'swaps');
     check('B1 screen: the Program tab explains the collision and offers Undo', (await txt(page, 'li[data-swaprow="inclinedb"]')).includes('already in that day\'s workout') && (await txt(page, 'li[data-swaprow="inclinedb"] [data-gswap]')) === 'Undo');
   });
 
@@ -282,7 +282,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     check('B7 Tyson\'s default is still Avon Anytime Fitness', (await txt(page, '#todayLine')).includes('Avon Anytime Fitness'));
     await go(page, 'me'); await fill(page, '[data-form="gym"][data-k="place"]', 'Indianapolis Healthplex'); await page.click('[data-a="gym-save"]'); await toastWith(page, 'Gym set');
     check('B7 the header updates', (await txt(page, '#todayLine')).includes('Indianapolis Healthplex') && (await kv(page, 'profiles/tyson')).place === 'Indianapolis Healthplex');
-    await go(page, 'program');
+    await go(page, 'program'); await pgOpen(page, 'morning');
     check('B7 the morning plan updates', (await txt(page, 'details[data-dk="morning"]')).includes('At the Healthplex')); // version 16: the Healthplex has its own morning plan. Version 18: it lives on the Program tab
     await go(page, 'train');
     const where = [];
@@ -419,7 +419,7 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field
     check('FB core and bodyweight moves get 30 seconds (version 24)', await txt(page, '#restTime') === '0:30');
     await page.click('[data-a="timer-x"]'); await page.click('h1');
-    await go(page, 'program'); await page.click('[data-a="rest-len"][data-v="120"]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.settings')).rest === 120);
+    await go(page, 'program'); await pgOpen(page, 'goals'); await page.click('[data-a="rest-len"][data-v="120"]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.settings')).rest === 120);
     check('FB the Program tab offers 60, 90 or 120', (await page.$$eval('[data-a="rest-len"]', els => els.map(e => e.dataset.v))).join() === '60,90,120' && await page.$eval('[data-a="rest-len"][data-v="120"]', b => b.classList.contains('on')));
     await go(page, 'train'); await page.waitForSelector('#r-latpull-0'); await fill(page, '#w-latpull', 80); await fill(page, '#r-latpull-0', 10); await page.focus('#r-latpull-1');
     await page.waitForTimeout(330); // the rest bar waits a moment for the tap that left the field

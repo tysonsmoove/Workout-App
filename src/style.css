@@ -1429,3 +1429,46 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 .rstat b { font-size: .875rem; white-space: nowrap; }
 .recapmsg { max-width: none; }
 .recapmsg p { margin: 2px 0 0; }
+/* Version 35: the workout preview */
+#pvSheet .pvbody { min-width: 0; }
+.pvwarm { margin: 0 0 8px; font-size: .9rem; }
+.pvlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pvrow { min-width: 0; border-radius: 12px; background: var(--soft); padding: 4px 6px; transition: transform .12s; }
+.pvrow.drag { position: relative; z-index: 2; box-shadow: 0 6px 18px rgba(0,0,0,.18); transition: none; }
+.pvrow.dropat { box-shadow: 0 -2px 0 var(--accent) inset, 0 2px 0 var(--accent); }
+.pvline { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pvgrip { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 3px; width: 28px; min-height: 44px; cursor: grab; touch-action: none; align-items: center; }
+.pvgrip i { display: block; width: 14px; height: 2px; border-radius: 1px; background: var(--muted); }
+.pvmain { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; background: none; border: 0; padding: 6px 2px; text-align: left; font: inherit; color: inherit; min-height: 44px; }
+.pvmain .pvname { font-weight: 600; }
+.pvmain .pvrx { font-size: .9rem; }
+.pvmain .pvwhy, .pvmain .pveq { overflow-wrap: anywhere; }
+.pvmore { flex: none; min-height: 40px; padding: 0 12px; border-radius: 10px; }
+.pvedit { padding: 6px 4px 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pvsteps { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.pvstep { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.pvstep > div { display: flex; align-items: center; gap: 4px; }
+.pvstep button { flex: none; width: 32px; height: 36px; border-radius: 10px; padding: 0; }
+.pvstep b { min-width: 30px; text-align: center; white-space: nowrap; font-size: .92rem; }
+.pvmoves { flex-wrap: wrap; gap: 6px; }
+.pvswaps { display: flex; flex-direction: column; gap: 6px; }
+.pvswaps .wm-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 8px 12px; min-height: 44px; border-radius: 12px; }
+.pvacts { flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pvacts > button { flex: 1 1 auto; }
+.trow.pvtap { background: none; color: inherit; font: inherit; border-radius: 12px; }
+.trow.pvtap .chev { transform: rotate(45deg); }
+.cpin-x { flex: none; width: 40px; min-height: 40px; padding: 0; background: none; display: flex; align-items: center; justify-content: center; }
+.cpin-x .chev { transform: translateY(-2px) rotate(135deg); }
+.cpin.open .cpin-x .chev { transform: translateY(2px) rotate(-45deg); }
+/* Version 35: the Program tab */
+.nucards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.nucard { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; text-align: left; padding: 10px 12px; border-radius: 14px; background: var(--soft); color: inherit; font: inherit; border: 0; }
+.nucard .nut { font-size: 1rem; overflow-wrap: anywhere; }
+.nucard .nul { overflow-wrap: anywhere; }
+.nucard .eyebrow { overflow-wrap: anywhere; }
+.nunone { margin: 0; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--line); min-width: 0; overflow-wrap: anywhere; }
+.pgrows { padding-top: 4px; padding-bottom: 4px; }
+.pgrow { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 6px 2px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: inherit; font: inherit; text-align: left; }
+.pgrows > .pgrow:first-child { border-top: 0; }
+.pgrow .chev { transform: rotate(45deg); }
+#pgSheet .pgbody { min-width: 0; }

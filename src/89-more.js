@@ -45,7 +45,7 @@ ACT['chat-send'] = async el => {
   const c = chatCtx();
   if (c && c.who !== 'team' && c.who === me() && !chatBusy[c.who] && caps.sample && String(el.dataset.text || c.text() || '').trim()) {
     const hi = helloFor(c.who); // saved with their reply, before it, at the time it was first shown
-    if (hi && !(await write(chatPath(c.who, uid()), { v: 1, role: 'coach', text: hi.text, at: hi.at, hello: true }))) return;
+    if (hi && !(await write(chatPath(c.who, uid()), Object.assign({ v: 1, role: 'coach', text: hi.text, at: hi.at, hello: true }, hi.push ? { push: hi.push } : {})))) return;
   }
   return _chatSendV28(el);
 };

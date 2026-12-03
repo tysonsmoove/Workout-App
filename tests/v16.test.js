@@ -4,7 +4,7 @@
 // Push / Pull / Legs history has weights on squat, latpull, inclinedb, dbrdl and seatedrow; Jacquie with her gym blank
 // or set to the Healthplex, one "Go easy on" area and one pain-flagged activity.
 // Run: node tests/v16.test.js   (ML_ONLY=C,W runs just those sections)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, score, finish } = require('./helpers');
+const { chromium, check, results, T, newPage, val, txt, has, fill, go, score, finish, pgOpen } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const kvAll = page => page.evaluate(() => JSON.parse(localStorage.getItem('ml.kv') || '{}'));
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
@@ -158,11 +158,11 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await open({ me: 'tyson', time: at(WED), init: local(seedDocs()) });
     const before = await page.evaluate(() => localStorage.getItem('ml.sessions')), badges0 = await ML(page, () => window.MorningLaps.badgesFor('tyson').filter(b => b.earned).map(b => b.id).sort());
     check('P before: Push / Pull / Legs, with a Phase label', (await txt(page, '#kindSeg')).includes('Push') && (await txt(page, '.sess .status')).includes('Phase 3'));
-    await go(page, 'program');
+    await go(page, 'program'); await pgOpen(page, 'split'); // version 35: the split is a sheet from its row
     check('P the Program tab has the Split setting', same(await page.$$eval('#splitCard [data-a="split-set"]', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Full body A/B:false', 'Push / Pull / Legs:true']));
     await page.click('[data-a="split-set"][data-v="full"]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.settings')).split === 'full');
     check('P switching splits leaves every old record identical', (await page.evaluate(() => localStorage.getItem('ml.sessions'))) === before);
-    const prog = await txt(page, '#main');
+    await pgOpen(page, 'days'); const prog = await txt(page, '#pgSheet'); // version 35: Program days is a screen of its own
     check('P the plan lists A and B with each slot\'s own sets and range, and the optional lifts', prog.includes('Full Body A day') && prog.includes('Full Body B day') && /Seated dumbbell shoulder press[^×]*2 × 8–12/.test(prog) && /Barbell back squat[^×]*3 × 6–10/.test(prog) && /Dumbbell Romanian deadlift[^×]*3 × 8–12/.test(prog) && /Walking lunges[^×]*2 × 10–12/.test(prog) && /Dumbbell biceps curl if there's time[^×]*2 × 10–12/.test(prog) && prog.includes('Warm-up (track, treadmill or bike)') && !/Phase \d/.test(prog.replace(/Phases do not apply[^.]*\./, '')), prog.slice(0, 300));
     await go(page, 'train'); await page.waitForSelector('#kindSeg'); // version 18: the lift log is a sheet
     const tr = await page.evaluate(() => ({ seg: document.getElementById('kindSeg').textContent, status: document.querySelector('.sess .status').textContent, ex: Array.from(document.querySelectorAll('.ex[data-ex]')).map(e => e.dataset.ex + ':' + e.querySelectorAll('[data-field="rep"]').length), warm: document.querySelector('#logForm .bhead').textContent, why: document.getElementById('whyLine').textContent }));
@@ -253,10 +253,10 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     const wk = [lift(MON, 'fba', 3, FULLA()), tread(TUE, 3)];
     await open({ me: 'tyson', time: at(WED), init: local(seedDocs({ settings: full, thisWeek: wk })) });
     const s0 = await score(page, 'tyson'), g0 = await ML(page, () => { const g = window.MorningLaps.weekGoals('tyson', '2026-12-07'); return [g.goal, g.liftGoal, g.locked]; });
-    await go(page, 'program');
+    await go(page, 'program'); await pgOpen(page, 'goals');
     check('G the weekly lift goal is a setting: 2 or 3', same(await page.$$eval('#liftGoalRow [data-a="lift-goal"]', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['2 lift days:false', '3 lift days:true']));
     await page.click('[data-a="lift-goal"][data-v="2"]'); await toastWith(page, 'Weekly lift goal: 2');
-    await fill(page, '#goalIn', 4); await page.click('h1'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.settings')).goal === 4);
+    await fill(page, '#goalIn', 4); await page.click('#pgSheet h2'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.settings')).goal === 4);
     const s1 = await score(page, 'tyson'), g1 = await ML(page, () => { const M = window.MorningLaps, g = M.weekGoals('tyson', '2026-12-07'), l = M.liveGoals('tyson'); return [g.goal, g.liftGoal, g.locked, l.goal, l.liftGoal]; });
     check('G this week\'s score does not move, and this week keeps 5 and 3', same(s0, s1) && same(g0, [5, 3, true]) && same(g1, [5, 3, true, 4, 2]) && /this week/i.test(await txt(page, '#liftGoalRow')), JSON.stringify([g0, g1, s0.total, s1.total, Object.keys(s0).filter(k => JSON.stringify(s0[k]) !== JSON.stringify(s1[k])), await txt(page, '#liftGoalRow')]));
     // next week: 4 and 2 lock, and two lift days give full lift credit
@@ -289,19 +289,19 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('M without the Healthplex as the gym there is no gym card', !(await has(page, '#gymInfo')) && !(await has(page, '#gymBanner')));
     await go(page, 'me'); await fill(page, '[data-form="gym"][data-k="place"]', HP); await page.click('[data-a="gym-save"]'); await toastWith(page, 'Gym set');
     check('M saving a new gym keeps the day it changed', (await kv(page, 'profiles/tyson')).placeSince === WED);
-    await go(page, 'program');
+    await go(page, 'program'); await pgOpen(page, 'gym');
     const card = await txt(page, '#gymInfo');
     check('M "Your gym" shows the Healthplex facts', ['Mon–Fri 5:15 a.m.–10 p.m.', 'Sat–Sun 7 a.m.–8 p.m.', '1/8 mile · 8 laps = 1 mile', '25-yard lap pool, 6 lanes', 'Therapy pool, about 90°F', 'Dry sauna, steam room and whirlpool', 'towels provided', 'pickleball gear', '6 indoor, 3 outdoor', '1 racquetball', '(317) 920-7400', 'Massage therapist', '3660 Guion Rd'].every(x => card.includes(x)), card);
     check('M with the line about hours', card.includes('Hours as of Nov 2026. Check the Healthplex site before holidays.'));
     check('M the first-week banner shows once, on Program and Train', (await txt(page, '#gymBanner')) === 'First week at the Healthplex: if a machine isn\'t there, use ··· → Not at my gym.' && (await page.$$('#gymBanner')).length === 1);
     check('M no Healthplex artwork is used: no images at all on the page', (await page.$$('#main img, #main picture, #wm img')).length === 0 && !/healthplex[^"']*\.(png|svg|jpg)/i.test(await page.content()));
-    await go(page, 'program');
+    await go(page, 'program'); await pgOpen(page, 'morning');
     const plan = await page.evaluate(() => { const d = document.getElementById('morningPlan'); d.open = true; return d.textContent; });
     check('M the morning plan is the Healthplex one for a full-body day', ['6:00', 'Up. Water, small bite.', '6:20', 'At the Healthplex. Warm-up 5–10 min.', '6:30', 'Full Body A (about 40 min, or 25 for express).', '7:15', 'Optional sauna or steam, 10 min. Drink water.', '7:35', 'Shower. Out the door by 8:15, at IMS by 9.', 'Weekdays the Healthplex opens at 5:15'].every(x => plan.includes(x)), plan);
     await go(page, 'train'); check('M the morning plan is no longer on Train', !(await has(page, '#morningPlan')));
-    await page.click('[data-a="ci-pick"][data-v="tired"]'); await go(page, 'program');
+    await page.click('[data-a="ci-pick"][data-v="tired"]'); await go(page, 'program'); await pgOpen(page, 'morning');
     const p2 = await page.evaluate(() => document.getElementById('morningPlan').textContent);
-    await go(page, 'train'); await page.click('[data-a="ci-pick"][data-v="sore"]'); await go(page, 'program');
+    await go(page, 'train'); await page.click('[data-a="ci-pick"][data-v="sore"]'); await go(page, 'program'); await pgOpen(page, 'morning');
     const p3 = await page.evaluate(() => document.getElementById('morningPlan').textContent);
     await go(page, 'train');
     check('M the plan follows the check-in: cardio and recovery days get their own short version', p2.includes('Easy cardio, 20 to 30 min') && !p2.includes('Full Body A') && p3.includes('10 easy minutes on the track or in the therapy pool, then stretch') && p3.includes('Sauna, steam or whirlpool, 10 min'), p2 + ' | ' + p3);
@@ -320,7 +320,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('M an exercise with no stand-in says so instead of dropping out', await page.$eval('.menu [data-act="notgym"]', b => b.disabled && b.textContent.includes('no stand-in')));
     await ctx.close();
     await open({ me: 'tyson', time: at(SAT), init: local(seedDocs({ settings: full, tGym: HP, tSince: '2026-12-01' })) });
-    await go(page, 'program');
+    await go(page, 'program'); await pgOpen(page, 'morning');
     const wk = await page.evaluate(() => document.getElementById('morningPlan').textContent);
     check('M on a weekend the plan notes the gym opens at 7; after the first week the banner is gone', wk.includes('Weekend: the Healthplex opens at 7') && !(await has(page, '#gymBanner')), wk.slice(-160));
   });

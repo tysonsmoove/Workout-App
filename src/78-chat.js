@@ -251,6 +251,8 @@ async function chatAsk(who) {
   if (notes.length) state.chatToolNote = { who, text: notes.join('; ') };
   const m = /\n?MEMORY:\s*([\s\S]*)$/.exec(text), memory = m ? m[1].trim().slice(0, 600) : '', reply = ((m ? text.slice(0, m.index) : text).trim().slice(0, 3000) || (cards.length ? 'Here is what I suggest.' : '…')) + (auto && auto.failed ? '\n\n' + auto.msg : '');
   const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: c.kind === 'done' })); if (memOps && memOps.length) doc.mem = { ops: memOps };
+  if (who !== 'team' && state.pushNow && state.pushNow[who]) doc.push = state.pushNow[who]; // version 35: the day's one push was used here
+  if (cards.offer) doc.offer = cards.offer; // version 35: a move the coach asked about, done only on a yes
   const near = chatNearEnd(); // version 28: scrolled up to read, the page stays put and the jump button gets a dot
   const saved = write(chatPath(who, id), doc); // on this phone at once (the typing line gives way to the reply); the save finishes behind it
   if (!chatShowing(who)) { state.coachDot = true; tabbarChrome(); } // a reply to something asked, while looking elsewhere

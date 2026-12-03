@@ -85,7 +85,7 @@ function smartToday(pid, date, drop) {
   const movable = out.filter(k => D.mus.includes(primaryMus(k)));
   if (D.mus.length && movable.length) {
     const sun = addDays(weekStart(date), 6), days = []; for (let d = addDays(date, 1); d <= sun; d = addDays(d, 1)) days.push(d);
-    const fit = d => { const p = planOn(pid, d); return !dayInfo(pid, d).logged && !(p && ['rest', 'recovery', 'cardio'].includes(p.plan)) && planDateOk(d); };
+    const fit = d => { const p = planOn(pid, d); return !D.mus.some(mu => planNoMus(pid, d).includes(mu)) && !dayInfo(pid, d).logged && !(p && ['rest', 'recovery', 'cardio'].includes(p.plan)) && planDateOk(d); };
     const rank = d => { const p = planOn(pid, d); return (d >= addDays(date, 2) ? 2 : 0) + (p && (p.plan === 'lift' || p.plan === 'long' || p.plan === 'express') ? 1 : !p ? 1 : 0); };
     const best = days.filter(fit).sort((a, b) => rank(b) - rank(a) || (a < b ? -1 : 1))[0];
     if (best) move = { date: best, keys: movable, word: groupWords(D.mus.filter(mu => movable.some(k => primaryMus(k) === mu))).join(' and ') || listAnd(dw) };

@@ -380,7 +380,7 @@ async function logApply(pid, lines, snap) {
       W.forEach(l => { prof.weighIns = Object.assign({}, prof.weighIns); prof.weighBy = Object.assign({}, prof.weighBy); if (l.t === 'del') { delete prof.weighIns[date]; delete prof.weighBy[date]; } else { prof.weighIns[date] = l.lb; prof.weighBy[date] = 'coach'; if (date === todayIso()) prof.body = Object.assign({}, prof.body, { weightLb: l.lb }); } });
       prof.updatedAt = now; if (!(await write(PATH.profile(pid), prof))) return false;
     }
-    for (const l of L.filter(x => x.t === 'plan' || (x.t === 'del' && x.what === 'plan'))) { const p = PATH.plan(pid, date); touch(p); if (!(await savePlan(pid, date, l.t === 'del' ? null : { plan: l.plan, when: l.when, act: null, with: null, by: 'coach' }))) return false; }
+    for (const l of L.filter(x => x.t === 'plan' || (x.t === 'del' && x.what === 'plan'))) { const p = PATH.plan(pid, date); touch(p); if (!(await savePlan(pid, date, l.t === 'del' ? null : Object.assign({ plan: l.plan, when: l.when, act: null, with: null, by: 'coach' }, Array.isArray(l.no) ? { no: l.no } : {})))) return false; }
   }
   return true;
 }

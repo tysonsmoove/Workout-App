@@ -332,13 +332,31 @@ ACT.rest = async () => { const before = scoreSnapshot(); const ok = await logRes
 ACT['rest-undo'] = async () => { const path = PATH.session(me(), state.selDate), before = getDoc(path); if (!(await write(path, null))) return; if (state.ov) closeOv(); settle(); render(); offerUndo('Removed', path, before); };
 
 /* ---------- Program tab ---------- */
+// Version 35: the page is short: This week, Next up, the split as one row, then rows that open their own screens.
+// Every section that was on the page is in one of those screens, with the same content and the same ids.
 function renderProgram() {
+  const fullSplit = splitOf() === 'full', pid = me();
+  const nx = typeof pvNextDays === 'function' ? pvNextDays(pid, 2) : [];
+  let h = gymBannerHTML() + weekStripHTML(pid) + '<section class="card stack" id="nextUp"><h3>Next up</h3>';
+  h += nx.length ? '<div class="nucards">' + nx.map((d, i) => { const v = pvPlan(d), keys = v.slots.filter(p => EX[p.key]).map(p => p.key);
+    return '<button type="button" class="nucard" id="nextUp' + i + '" data-a="pv-open" data-day="' + d + '"><span class="eyebrow">' + (d === todayIso() ? 'Today' : esc(dayLong30(d) + ' · ' + nice(d))) + '</span><b class="nut">' + esc(pvTitle(d, v)) + '</b><span class="tiny muted">about ' + estMin30(keys, d) + ' min</span><span class="tiny nul">' + esc(keys.slice(0, 3).map(k => EX[k].name).join(', ') + (keys.length > 3 ? ' +' + (keys.length - 3) + ' more' : '')) + '</span></button>'; }).join('') + (nx.length === 1 ? '<p class="nunone tiny muted" id="nextUpMore">No other lift planned in the next two weeks. Tap a day above to plan one.</p>' : '') + '</div>'
+    : '<p class="tiny muted" id="nextUpNone">No lift planned yet. Tap a day above to plan one.</p>';
+  h += '</section><section class="card pgrows" id="pgSplitRow">' + pgRow('pgSplitBtn', 'pg-split', 'Split: ' + (fullSplit ? 'Full body A/B' : 'Push / Pull / Legs')) + '</section>';
+  h += '<section class="card pgrows" id="pgRows">' + pgRow('pgGuideBtn', 'pg-open', 'Exercise guide', 'guide') + (atHealthplex(pid) ? pgRow('pgGymBtn', 'pg-open', 'Your gym', 'gym') : '') + pgRow('pgMorningBtn', 'pg-open', 'Morning plan', 'morning') + pgRow('pgHowBtn', 'pg-open', 'How it works', 'how') + '</section>';
+  h += '<section class="card pgrows" id="pgRows2">' + pgRow('pgDaysBtn', 'pg-open', 'Program days', 'days') + pgRow('pgSwapsBtn', 'pg-open', 'Default swaps', 'swaps') + pgRow('pgGoalsBtn', 'pg-open', 'Goals and rest timer', 'goals') + '</section>';
+  return h;
+}
+const pgRow = (id, a, label, k) => '<button type="button" class="pgrow" id="' + id + '" data-a="' + a + '"' + (k ? ' data-k="' + k + '"' : '') + '><span>' + esc(label) + '</span><span class="chev" aria-hidden="true"></span></button>';
+function pgSplitHTML() {
+  const fullSplit = splitOf() === 'full';
+  return '<section class="card stack" id="splitCard"><div class="row between"><h3>Split</h3><span class="tiny muted">changes the next lift, never your history</span></div>' +
+    '<div class="seg" aria-label="Split"><button type="button" data-a="split-set" data-v="full" class="' + (fullSplit ? 'on' : '') + '" aria-pressed="' + fullSplit + '">Full body A/B</button><button type="button" data-a="split-set" data-v="ppl" class="' + (fullSplit ? '' : 'on') + '" aria-pressed="' + !fullSplit + '">Push / Pull / Legs</button></div>' +
+    '<p class="tiny muted">' + (fullSplit ? 'Two sessions train everything, so a week with only two lifts still covers the whole body. A and B alternate after each counted lift day.' : 'Three sessions train everything. Each day repeats once the other two are done.') + '</p></section>';
+}
+function pgHowHTML() {
   const t = todayIso(); const phase = phaseFor(t); const cw = completedWeeks(t); const ws = weekStats(t);
   const fullSplit = splitOf() === 'full', rot = rotation(), lg = liveGoals(me()).liftGoal;
-  let h = gymBannerHTML() + weekStripHTML(me()) + '<section class="card stack" id="splitCard"><div class="row between"><h3>Split</h3><span class="tiny muted">changes the next lift, never your history</span></div>' +
-    '<div class="seg" aria-label="Split"><button type="button" data-a="split-set" data-v="full" class="' + (fullSplit ? 'on' : '') + '" aria-pressed="' + fullSplit + '">Full body A/B</button><button type="button" data-a="split-set" data-v="ppl" class="' + (fullSplit ? '' : 'on') + '" aria-pressed="' + !fullSplit + '">Push / Pull / Legs</button></div>' +
-    '<p class="tiny muted">' + (fullSplit ? 'Two sessions train everything, so a week with only two lifts still covers the whole body. A and B alternate after each counted lift day.' : 'Three sessions train everything. Each day repeats once the other two are done.') + '</p></section>' + guideLibHTML() + renderMorning(phase, kindFor(t, model(t)) === 'rest' ? 'rest' : liftKindFor(t)) + gymCardHTML() +
-    '<section class="card"><div class="eyebrow">How the rotation works</div><h2>' + (fullSplit ? 'Full Body A → B, repeat' : 'Push → Pull → Legs, repeat') + '</h2>' +
+  let h = '<section class="card"><div class="eyebrow">How the rotation works</div><h2>' + (fullSplit ? 'Full Body A → B, repeat' : 'Push → Pull → Legs, repeat') + '</h2>' +
     '<p style="margin-top:8px">Days aren\'t tied to weekdays. The next lift is the one after your last <b>counted</b> lift day. Skip a morning and nothing goes out of sync. ' + (fullSplit ? 'Every session opens with a 5 to 10 minute warm-up on the track, treadmill or bike.' : 'Every session opens with a Fitness+ treadmill workout.') + ' Aim for ' + ws.goal + ' activity days a week: ' + ws.liftGoal + ' lifts, the rest treadmill-only or any ' + minMin(me()) + '-minute activity.</p></section>';
   const upcoming = nextDayKey(addDays(t, 1)); const lastL = lastLift(addDays(t, 1));
   h += '<section class="card"><div class="row between"><div><div class="eyebrow">Progress</div><h3 style="font-family:var(--display);font-size:1.25rem">Week ' + (cw + 1) + (fullSplit ? '' : ' · Phase ' + phase + (phase === 3 ? ' (full)' : '')) + '</h3></div><span class="chip ' + (ws.lifts >= ws.liftGoal ? 'good' : '') + '">' + ws.lifts + '/' + ws.liftGoal + ' lift days this week</span></div>' +
@@ -350,6 +368,20 @@ function renderProgram() {
     (fullSplit ? '<li><b>Finished on a full-body day:</b> every lift except the two marked "if there\'s time". An express session plans the first ' + EXPRESS_LIFTS + ' lifts and still counts as a lift day.</li><li><b>Week complete:</b> your weekly lift goal met, Mon–Sun. Phases do not apply to the full-body split.</li>'
       : '<li><b>Week complete:</b> ' + LIFT_GOAL + ' lift days Mon–Sun. Each completed week unlocks the next phase: Phase 2 adds exercises, Phase 3 swaps in squats, lunges and flys. Phase 3 is the full program.</li>') +
     '<li>Credit is computed from saved entries, so re-saving or editing never double-counts, and removing an entry removes its credit.</li></ul></section>';
+  h += '<section class="card" id="weightRules"><h3>Weight rules</h3><ul class="rules">' +
+    '<li>Only logged sets count. A blank set is not a failed set; a 0 is.</li>' +
+    '<li>All ' + EX.chestpress.sets + ' sets logged and every one at the top of the range: next time goes up one step (5 lb machines and dumbbells, 2.5 lb lateral raises and curls, 10 lb leg press, squat and calves).</li>' +
+    '<li>Any logged set under the bottom of the range: down one step.</li>' +
+    '<li>Fewer than ' + EX.chestpress.sets + ' sets logged, or in range but not all at the top: same weight.</li>' +
+    '<li>Dumbbell moves marked <b>per hand</b> track one dumbbell\'s weight. Machines track the stack. Each exercise and each substitute keeps its own history; a swap never carries a weight across.</li>' +
+    '<li><b>Can\'t go higher</b> (in an exercise\'s ··· menu) holds that exercise\'s weight: suggestions ask for one more rep per set, then a 4th set once every set is 3 past the top. It changes suggestions only, never saved entries.</li>' +
+    '<li>Assisted pull-up is the one inverted machine: the weight is assistance, so "up" means less of it.</li></ul>' + '</section>';
+  return h;
+}
+function pgDaysHTML() {
+  const t = todayIso(); const phase = phaseFor(t); const cw = completedWeeks(t); const ws = weekStats(t);
+  const fullSplit = splitOf() === 'full', rot = rotation(), lg = liveGoals(me()).liftGoal;
+  let h = '';
   rot.forEach(k => {
     const d = DAYS[k];
     h += '<section class="card"><div class="row between"><h3>' + d.name + ' day</h3><span class="muted tiny">' + d.sub + '</span></div><div class="plan"><ul>';
@@ -362,6 +394,12 @@ function renderProgram() {
     if (phase < 3 && !d.full) { const next = d.phases[phase + 1].filter(x => !d.phases[phase].includes(x)); if (next.length) h += '<p class="tiny muted" style="margin-top:8px">Unlocks in Phase ' + (phase + 1) + ': ' + next.map(x => EX[x].name).join(', ') + '.</p>'; }
     h += '</section>';
   });
+  return h;
+}
+function pgSwapsHTML() {
+  const t = todayIso(); const phase = phaseFor(t); const cw = completedWeeks(t); const ws = weekStats(t);
+  const fullSplit = splitOf() === 'full', rot = rotation(), lg = liveGoals(me()).liftGoal;
+  let h = '';
   h += '<section class="card"><h3>Default swaps</h3><p class="tiny muted" style="margin-top:4px">Swap here to change every future workout. Swap from an exercise\'s ··· menu on the Log screen to change one workout only. Saved workouts keep whatever you did.</p><div class="plan" style="margin-top:8px"><ul>';
   Object.keys(EX).filter(k => alts(k).length && !EX[k].bw && rot.some(r => Object.values(DAYS[r].phases).some(p => p.includes(k)))).forEach(k => {
     const cur = (state.settings.swaps || {})[k] && EX[state.settings.swaps[k]] ? state.settings.swaps[k] : k, opt = defaultSwapOption(k), clash = cur !== k && defaultSwapTaken(k)[cur];
@@ -370,15 +408,13 @@ function renderProgram() {
       (cur !== k ? '<button type="button" class="small" data-gswap="' + k + '" data-to="' + k + '">Undo</button>' : opt ? '<button type="button" class="small" data-gswap="' + k + '" data-to="' + opt + '">Use ' + esc(EX[opt].name) + '</button>' : '<button type="button" class="small" disabled>Unavailable</button>') + '</li>';
   });
   h += '</ul></div></section>';
-  h += '<section class="card"><h3>Weight rules</h3><ul class="rules">' +
-    '<li>Only logged sets count. A blank set is not a failed set; a 0 is.</li>' +
-    '<li>All ' + EX.chestpress.sets + ' sets logged and every one at the top of the range: next time goes up one step (5 lb machines and dumbbells, 2.5 lb lateral raises and curls, 10 lb leg press, squat and calves).</li>' +
-    '<li>Any logged set under the bottom of the range: down one step.</li>' +
-    '<li>Fewer than ' + EX.chestpress.sets + ' sets logged, or in range but not all at the top: same weight.</li>' +
-    '<li>Dumbbell moves marked <b>per hand</b> track one dumbbell\'s weight. Machines track the stack. Each exercise and each substitute keeps its own history; a swap never carries a weight across.</li>' +
-    '<li><b>Can\'t go higher</b> (in an exercise\'s ··· menu) holds that exercise\'s weight: suggestions ask for one more rep per set, then a 4th set once every set is 3 past the top. It changes suggestions only, never saved entries.</li>' +
-    '<li>Assisted pull-up is the one inverted machine: the weight is assistance, so "up" means less of it.</li></ul>' +
-    '<div class="row" style="margin-top:10px"><label class="f" style="flex:1">Weekly activity goal<input type="number" id="goalIn" inputmode="numeric" min="3" max="7" value="' + (state.settings.goal || GOAL) + '"></label></div>' +
+  return h;
+}
+function pgGoalsHTML() {
+  const t = todayIso(); const phase = phaseFor(t); const cw = completedWeeks(t); const ws = weekStats(t);
+  const fullSplit = splitOf() === 'full', rot = rotation(), lg = liveGoals(me()).liftGoal;
+  let h = '<section class="card" id="goalsCard"><h3>Goals</h3>' +
+    '<div class="row"><label class="f" style="flex:1">Weekly activity goal<input type="number" id="goalIn" inputmode="numeric" min="3" max="7" value="' + (state.settings.goal || GOAL) + '"></label></div>' +
     lockNote(me(), 'goal', v => v + ' activity days') +
     '<div class="stack" id="liftGoalRow" style="margin-top:10px"><div class="eyebrow">Weekly lift goal</div><div class="seg">' + [2, 3].map(v => '<button type="button" data-a="lift-goal" data-v="' + v + '" class="' + (lg === v ? 'on' : '') + '" aria-pressed="' + (lg === v) + '">' + v + ' lift days</button>').join('') + '</div>' +
     '<p class="tiny muted">Lift days that fill the lift share of your Move score.</p>' + lockNote(me(), 'liftGoal', v => v + ' lift days') + '</div></section>';

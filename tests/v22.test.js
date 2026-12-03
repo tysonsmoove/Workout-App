@@ -3,6 +3,7 @@
 // small fixes from review. Headless browser, browser-only mode, seeded storage.
 // Run: node tests/v22.test.js   (ML_ONLY=K runs just that section)
 const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
+const { wkPlan } = require('./helpers'); // version 35
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -284,8 +285,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const t1 = await page.evaluate(() => [document.getElementById('tmrLine').textContent, document.getElementById('tmrState').textContent]);
     check('F2 Tomorrow follows the week plan: "Tue recovery" in the note shows Recovery, not the next lift', /^Tomorrow · Recovery/.test(t1[0]) && !/Full Body/.test(t1[0]) && t1[1] === 'from your coach note', JSON.stringify(t1));
     // 3: today's planned item is the first row
-    const pr = await page.evaluate(() => { const r = document.getElementById('planRow'), body = document.querySelector('#today .daybody'); return { title: document.getElementById('planRowTitle').textContent, sub: document.getElementById('planRowSub').textContent, btns: Array.from(r.querySelectorAll('button')).map(b => b.textContent), first: body.firstElementChild === r }; });
-    check('F3 today\'s plan is the first row of the Today card: "Planned · Express lift" with Start, Log it and Not today', pr.title === 'Planned · Express lift' && /^Express Full Body A · about 25 min/.test(pr.sub) && same(pr.btns, ['Start', 'Log It', 'Not today']) && pr.first, JSON.stringify(pr));
+    const pr = await page.evaluate(() => { const r = document.getElementById('planRow'), body = document.querySelector('#today .daybody'); return { title: document.getElementById('planRowTitle').textContent, sub: document.getElementById('planRowSub').textContent, btns: Array.from(r.querySelectorAll('button:not(#planRowOpen)' /* version 35: the row itself opens the preview */)).map(b => b.textContent), open: !!r.querySelector('#planRowOpen[data-a="pv-open"]'), first: body.firstElementChild === r }; });
+    check('F3 today\'s plan is the first row of the Today card: "Planned · Express lift" with Start, Log it and Not today', pr.title === 'Planned · Express lift' && /^Express Full Body A · about 25 min/.test(pr.sub) && same(pr.btns, ['Start', 'Log It', 'Not today']) && pr.open && pr.first, JSON.stringify(pr));
     check('F3 showing it wrote nothing', (await writes(page)).length === 0);
     // 5: the name once
     await go(page, 'coach'); const nl = await page.$$eval('#noteLines li', a => a.map(l => l.textContent)); await go(page, 'train'); // version 26: the note is on the Coach tab
@@ -361,7 +362,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
         if (who === 'tyson') { await sheet('lift sheet', async () => { await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); });
           await sheet('guide', async () => { await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); await page.click('#liftSheet [data-a="guide-open"]'); await page.waitForSelector('#guideSheet'); }, '#guideSheet'); }
         await pickDay(page, SAT); await look(who + ' a day ahead', '#futureDay'); await page.click('#todayPill'); await page.waitForFunction(d => window.MorningLaps.state.selDate === d, WED);
-        await go(page, 'program'); await sheet(who + ' plan sheet', async () => { await page.click('.wkday[data-day="' + SAT + '"]'); await page.waitForSelector('#planSheet'); });
+        await go(page, 'program'); await sheet(who + ' plan sheet', async () => { await wkPlan(page, SAT); await page.waitForSelector('#planSheet'); });
         await go(page, 'me'); await look(who + ' sleep goal', '#sleepCard'); await look(who + ' tab bar position', '#tabPosCard');
         await go(page, 'fuel'); await look(who + ' Fuel strip', '#fuelDay #dayStrip');
         await sheet(who + ' Add food', async () => { await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); await page.waitForFunction(() => window.MorningLaps.restDb.state === 'ready' && window.MorningLaps.foodCount() > 0); await page.fill('#foodQ', 'chicken sandwich'); await page.waitForSelector('#foodRestHits'); });

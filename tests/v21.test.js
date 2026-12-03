@@ -5,6 +5,7 @@
 // and rate limited, with a canned answer for each kind of photo (barcode, label, single, plate, menu, unknown).
 // Run: node tests/v21.test.js   (ML_ONLY=D,B runs just those sections)
 const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
+const { wkPlan } = require('./helpers'); // version 35
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -378,7 +379,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       ['night-before list', async () => { await page.click('#nightEdit'); await page.waitForSelector('#nightText'); }],
       ['sleep', async () => { await page.click('#sleepLine'); await page.waitForSelector('#sleepSheet'); }],
       ['profile chooser', async () => { await page.click('#whoBtn'); await page.waitForSelector('[data-a="who-pick"]'); }],
-      ['day plan', async () => { await go(page, 'program'); await page.click('.wkday[data-day="' + SAT + '"]'); await page.waitForSelector('#planSheet'); }],
+      ['day plan', async () => { await go(page, 'program'); await wkPlan(page, SAT); await page.waitForSelector('#planSheet'); }],
       ['Add food', async () => { await go(page, 'fuel'); await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); }],
       ['Quick add', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="food-quick"]'); await page.waitForSelector('[data-a="quick-save"]'); }],
       ['Describe it', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="describe-open"]'); await page.waitForSelector('#descText'); }],
@@ -746,7 +747,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
         await sheet('guide', async () => { await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); await page.click('#liftSheet [data-a="guide-open"]'); await page.waitForSelector('#guideSheet'); }, '#guideSheet'); }
       await pickDay(page, SAT); await look(who + ' a day ahead', '#futureDay'); await page.click('#todayPill'); await page.waitForFunction(d => window.MorningLaps.state.selDate === d, WED);
       await pickDay(page, TUE); await page.waitForTimeout(320); await look(who + ' yesterday', '#today'); await look(who + ' Today pill', '#todayPill'); await page.click('#todayPill'); await page.waitForFunction(d => window.MorningLaps.state.selDate === d, WED);
-      await go(page, 'program'); await sheet(who + ' plan sheet', async () => { await page.click('.wkday[data-day="' + SAT + '"]'); await page.waitForSelector('#planSheet'); });
+      await go(page, 'program'); await sheet(who + ' plan sheet', async () => { await wkPlan(page, SAT); await page.waitForSelector('#planSheet'); });
       await go(page, 'history'); await look(who + ' patterns with sleep', '#patterns [data-pat="sleep2w"]');
       await go(page, 'me'); await look(who + ' sleep goal', '#sleepCard');
       await go(page, 'fuel'); await look(who + ' Fuel strip', '#fuelDay #dayStrip'); await look(who + ' Snap a meal', '#fuelSnap');

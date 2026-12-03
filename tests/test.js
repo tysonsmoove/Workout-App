@@ -3,6 +3,7 @@
 const path = require('path');
 const { hiOpen, chromium, check, T, newPage, val, txt, has, fill, toastText, fakeDb, finish, savedWait, liftSheet, pickDay } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
+const H = require('./helpers');
 const SHOTS = process.env.ML_SHOTS ? process.env.ML_SHOTS + '/' : null;
 const shot = (page, name) => SHOTS ? page.screenshot({ path: SHOTS + name }) : Promise.resolve();
 async function menu(page, key, act) { await page.click('[data-menu="' + key + '"]'); await page.waitForSelector('.menu[data-menufor="' + key + '"]'); await page.click('.menu [data-act="' + act + '"]'); }
@@ -72,7 +73,7 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   check('T3 push draft returns', await val(page, '#w-chestpress') === '75' && await val(page, '#r-chestpress-2') === '8' && await val(page, '#w-shoulderpress') === '55');
 
   // Test 4: tabs and dates
-  await page.click('a[href="#program"]'); await page.waitForSelector('#nextLift');
+  await page.click('a[href="#program"]'); await page.waitForSelector('#pgRows');
   await page.click('a[href="#history"]'); await page.waitForSelector('text=History');
   await page.click('#tabs a[data-tab="train"]'); await page.waitForSelector('#w-chestpress');
   check('T4 draft survives tab switch', await val(page, '#w-chestpress') === '75' && await val(page, '#tmMin') === '18');
@@ -120,8 +121,9 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   await page.click('a[href="#history"]'); await page.waitForSelector('details.hi');
   check('T6 history says Treadmill', (await txt(page, 'details.hi[data-hdate="2026-11-03"] summary')).includes('Treadmill'));
   check('T6 history chip activity, no lift day', (await txt(page, 'details.hi[data-hdate="2026-11-03"] summary')).includes('activity') && !(await txt(page, 'details.hi[data-hdate="2026-11-03"] summary')).includes('lift day'));
-  await page.click('a[href="#program"]'); await page.waitForSelector('#nextLift');
+  await page.click('a[href="#program"]'); await H.pgOpen(page, 'how'); await page.waitForSelector('#nextLift');
   check('T6 program next lift Push', (await txt(page, '#nextLift')).includes('Next lift day: Push'));
+  await H.pgClose(page);
 
   // Test 7: one set, two blanks, plus a 0 as failed set (yesterday, Push)
   await page.click('#tabs a[data-tab="train"]'); await page.click('.datebar [data-date="2026-11-02"]'); await page.waitForSelector('#w-chestpress');
@@ -178,8 +180,9 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   await savedWait(page);
   check('T8 lifts 2/3', await txt(page, '#liftCount') === '2/3');
   check('T8 activity 2/5', await txt(page, '#actCount') === '2/5');
-  await page.click('a[href="#program"]'); await page.waitForSelector('#nextLift');
+  await page.click('a[href="#program"]'); await H.pgOpen(page, 'how'); await page.waitForSelector('#nextLift');
   check('T8 next lift Pull', (await txt(page, '#nextLift')).includes('Next lift day: Pull'));
+  await H.pgClose(page);
   await page.click('a[href="#history"]'); await page.waitForSelector('details.hi[data-hdate="2026-11-03"]');
   check('T8 history finished lift day', (await txt(page, 'details.hi[data-hdate="2026-11-03"] summary')).includes('Push · finished'));
   check('T8 one entry per date', (await page.$$('details.hi')).length === 2);
@@ -223,14 +226,15 @@ async function details(page, key) { await menu(page, key, 'details'); await page
   check('T10 by-exercise lists both chest press days', exh.includes('Tue Nov 3') && exh.includes('Mon Nov 2') && exh.includes('12 / – / –'));
 
   // Test 11: default swap must not rewrite saved records
-  await page.click('a[href="#program"]'); await page.click('button[data-gswap="chestpress"]'); await page.waitForSelector('button[data-gswap="chestpress"]:has-text("Undo")');
+  await page.click('a[href="#program"]'); await H.pgOpen(page, 'swaps'); await page.click('button[data-gswap="chestpress"]'); await page.waitForSelector('button[data-gswap="chestpress"]:has-text("Undo")'); await H.pgClose(page);
   await page.click('a[href="#history"]'); await page.waitForSelector('details.hi[data-hdate="2026-11-03"]'); await hiOpen(page, 'details.hi[data-hdate="2026-11-03"] summary');
   check('T11 saved record keeps Chest press machine', (await txt(page, 'details.hi[data-hdate="2026-11-03"]')).includes('Chest press machine') && (await txt(page, 'details.hi[data-hdate="2026-11-03"]')).includes('70 lb × 12 / 12 / 12'));
   await page.click('#tabs a[data-tab="train"]'); await page.click('.datebar [data-date="2026-11-03"]'); await page.waitForSelector('#w-chestpress');
   check('T11 editing saved entry shows its own exercises, not the new default swap', await has(page, '#w-chestpress') && !(await has(page, '#w-dbbench')));
   await page.click('.datebar [data-date="2026-11-04"]'); await page.click('#kindSeg [data-kind="push"]'); await page.waitForSelector('#w-dbbench');
   check('T11 new workout uses default swap', await has(page, '#w-dbbench'));
-  await page.click('a[href="#program"]'); await page.click('button[data-gswap="chestpress"]'); // undo
+  await page.click('a[href="#program"]'); await H.pgOpen(page, 'swaps'); await page.click('button[data-gswap="chestpress"]'); // undo
+  await page.waitForSelector('button[data-gswap="chestpress"]:has-text("Use")'); await H.pgClose(page);
 
   // Add 4th and 5th sets via the menu
   await page.click('#tabs a[data-tab="train"]'); await page.click('.datebar [data-date="2026-11-04"]'); await page.click('#kindSeg [data-kind="pull"]'); await page.waitForSelector('#w-latpull');

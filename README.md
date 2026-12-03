@@ -35,6 +35,7 @@ A phone-first fitness tracker for two people, Tyson and Jacquie: workouts, nutri
 | `src/74-ui-scan.js` | Scan a barcode, read a Nutrition Facts label, describe a restaurant meal |
 | `src/82-backup.js` | Backup: one JSON of every document, plus workouts and food as CSV |
 | `src/89-v34.js` | Version 34: going live on a saved day, the Dec 1 restore, the coach and the live list, gap prompts, coach style, the past-day recap |
+| `src/89-v35.js` | Version 35: tough love only when earned, left-out body parts, the workout preview, the Program tab's screens |
 | `src/90-main.js` | Render loop, events, routing, boot |
 | `tools/build_foods.py` | Builds `foods.json` from USDA FoodData Central downloads |
 | `tests/` | Playwright suites |
@@ -434,6 +435,37 @@ Scoring is unchanged. The one change in `src/30-score.js` is the Smart Rest badg
 - Me > Coach > Coach style: Tough love, Balanced or Gentle. Tyson defaults to Tough love and Jacquie to Gentle; nothing is saved until one is picked. Every style: no weight or body comments, lighter options for soreness, no pushing through pain, more understanding after a break, no swearing unless they swear first.
 - A past day opens on its recap: title, big numbers, one row of stats (Move and Fuel points, food, protein, water, sleep), and a rule-based coach comment. "Coach's take" asks Claude only on a tap and saves the answer to `profiles/<pid>/recaps/<date>`. Edit opens the editor. Its container class is `dayrecap` (`.recap` is the Compete tab's last-week table).
 
+## Version 35: earned tough love, left-out body parts, the workout preview, a shorter Program tab
+
+Scoring is unchanged (`src/30-score.js` is not touched).
+
+### Tough love only when it's earned (`src/89-v35.js`)
+
+- Tough love's default voice is a direct, friendly coach: short, confident, a little funny.
+- The app decides when a push is allowed (`pushVerdict`) and tells the coach in the prompt (`TOUGH LOVE NOW: yes` or `no`, with the reason). The triggers: a planned workout missed, two or more days in a row with nothing (`idleDays`), an excuse on a day the plan says go when not sore or hurt, protein missed three or more days this week, or being asked ("roast me", "get on me").
+- Never a push for routine logging, questions, soreness, pain, a bad night's sleep, or a day the work got done (that gets a celebration).
+- At most one push a day, enforced in the app: a reply that was allowed one is saved with `push`, and so is a morning hello that pushed. Once one is used, every later message that day gets `no (already pushed once today)`.
+- Balanced and Gentle are unchanged.
+
+### A body part left out of a day wins (`src/89-v35.js`)
+
+- A day's plan can carry `no` (for example `no: ["legs"]`). Every list for that day leaves those muscles out: the Train card, the preview, live mode, the coach's next-workout card and the coach's context ("Left out by their request…"). Sets already logged stay.
+- A save strips excluded exercises from anything moved onto that day (`add`). A move never lands on a day that leaves that body part out.
+- The coach's tools: `change_today` keeps a dropped body part off today. When it is dropped because of soreness (`sore: true`, a sore check-in, or the message says so), nothing moves. The coach asks once ("Want legs on Saturday instead?"), and `move_body_part` moves it only after a yes. `plan_workout` and `plan_day` take `exclude`, and refuse exercises the day leaves out.
+
+### The workout preview (`OV.pv` in `src/89-v35.js`)
+
+- Tapping the Train Today card, the Coach tab's Today bar (`#coachPinOpen`; the chevron still folds the card open), a planned lift day in the week strip, or a Next up card opens the preview. It shows the name, about how long, the warm-up, and each exercise with sets × reps @ weight, equipment and its Why line. Tapping an exercise opens its how-to.
+- One function (`pvPlan`) builds the list the way Start builds it: the program day, a rebuild or a planned workout, the coach's extra exercise and the coach's order. A planned or rebuilt list keeps its own order. Start pins the order shown (`pvStartFix` in `wmLiftInit`), so the preview, live mode and what Finish saves are the same list.
+- Edits save to that day's plan at once, with Undo: swap (the same options as live mode), remove, move up or down or drag by the grip, and sets, reps or weight. The list is stored as the plan's `workout` (`[{key, sets, reps, w}]`, null meaning the usual). Live mode's targets read those numbers (`specFor`, `suggest`, `coachRx`). A coach rebuild of today made after an edit wins.
+- "Ask the coach" opens the chat over the preview with the workout in the coach's context. Its changes show when the chat closes.
+- Days ahead open the same preview, without Start, and with "Plan for this day" for the plan sheet. Today's preview has "Change today's plan" for the same sheet. Opening the preview writes nothing.
+
+### The Program tab
+
+- Top to bottom: This week (a planned lift day opens its preview), Next up (the next two planned lifts: name, length, first three exercises; with only one, the second space says no other lift is planned in the next two weeks), one Split row (its sheet has the choice and its explanation), then rows that each open their own screen: Exercise guide, Your gym (Healthplex only), Morning plan, How it works (the rotation, progress, Activity day / Lift day / Finished, and the weight rules), Program days, Default swaps, and Goals and rest timer.
+- The content of each screen is the same as when it was on the page, with the same ids (`#guideLib`, `#gymInfo`, `#morningPlan`, `#nextLift`, `#splitCard`, `[data-swaprow]`, `#goalIn`, `#liftGoalRow`, `#restCard`).
+
 ## Apple Health and Apple Watch
 
 A web page cannot read Apple Health. A Shortcut on the iPhone copies the day's Exercise Minutes, steps, active calories, water and weight as text, and the user pastes it into the app. The steps to build the Shortcut are in `docs/apple-health-shortcut.md` and inside the app under Me. Imports are idempotent: Exercise Minutes become one entry holding only the minutes not already logged by hand.
@@ -490,6 +522,7 @@ node tests/v19.test.js     # version 19: every animation's joints, tempo, views,
 node tests/v18.test.js     # version 18: the Today card at 390 x 844, the lift sheet and its rest timer, the Add sheet in both modes, Jacquie's Train, past days, records identical to version 17's, smoke of every tab, sheet and live screen
 node tests/v17.test.js     # version 17: the top of Train at 390 x 844, the Log it / Go live switch, logging every kind of session without live mode, live finish edits, Subtle / Full / Off animations, smoke of every tab, live screen and Log it sheet
 ML_ZXING=/path/to/zxing/umd/index.min.js node tests/v15.test.js   # version 15: Health paste box, reset plus deload, stuck-lift lines, barcode scanning, meal estimates, undo, backup, smoke of every tab
+node tests/v35.test.js     # version 35: tough love only when earned, left-out body parts and asked moves, the workout preview, the Program tab
 node tests/v34.test.js     # version 34: empty days are rest days, going live on a saved day, unsaved changes, starting guesses, the Dec 1 restore, the coach and the live list, the planned workout, gap prompts, coach style, the recap
 ```
 
