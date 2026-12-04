@@ -126,7 +126,7 @@ module.exports = {
     /* --- how scoring stays fair --- */
     await S.tap('details[data-dk="fair"] summary'); await S.waitFor('details[data-dk="fair"][open]');
     await show(S, '#fairRules');
-    await S.step('how-scoring-stays-fair-open');
+    await S.step('how-scoring-stays-fair-open', { mask: ['#tabs'] }); // C2: the tab bar shrinks at random
     await S.tap('details[data-dk="fair"] summary'); await S.waitFn(() => !document.querySelector('details[data-dk="fair"]').open);
     await S.step('how-scoring-stays-fair-closed');
 

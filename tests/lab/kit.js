@@ -135,7 +135,7 @@ async function open(engine, W, opts) {
   S.settle = async () => {
     const t0 = Date.now();
     for (;;) {
-      const busy = await S.page.evaluate(() => { const an = document.getAnimations ? document.getAnimations() : []; return an.some(a => { if (a.playState !== 'running') return false; const tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return !tm || tm.iterations !== Infinity; }); }).catch(() => false);
+      const busy = await S.page.evaluate(() => { const an = document.getAnimations ? document.getAnimations() : []; if (document.querySelector('body :active')) return true; /* a touch's pressed look lingers a moment after the finger lifts */ return an.some(a => { if (a.playState !== 'running') return false; const tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return !tm || tm.iterations !== Infinity; }); }).catch(() => false);
       if (!busy || Date.now() - t0 > SETTLE_MS) break;
       await new Promise(r => setTimeout(r, 50));
     }
@@ -161,6 +161,7 @@ async function open(engine, W, opts) {
   S.keyboard = px => S.page.evaluate(h => { const vv = window.visualViewport; if (!vv) return false; if (!window.__vvH) { window.__vvH = vv.height; Object.defineProperty(vv, 'height', { configurable: true, get: () => window.__vvH - (window.__kb || 0) }); } window.__kb = h; vv.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('resize')); return true; }, px);
   // iOS reloads the page in the background: same phone storage unless wipe, same account
   S.reload = async o => { if (o && o.wipe) await S.page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* none */ } }); await S.page.reload(); await S.page.waitForSelector(o && o.ready || '#main .card, #ov:not([hidden]) .ov, #wm:not([hidden])'); await S.page.waitForFunction(() => window.MorningLaps && window.MorningLaps.state.ready, null, { timeout: 12000 }).catch(() => {}); };
+  S.sheetTop = () => S.page.evaluate(() => { document.querySelectorAll('#ov, #ov *').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); });
   S.pageTrips = () => S.page.evaluate(() => (window.__trips || []).splice(0)).catch(() => []);
   S.banner = () => S.page.evaluate(() => { const e = document.getElementById('errBar'), f = document.getElementById('wmFail'); return (e && !e.hidden ? 'errBar: ' + e.textContent.trim().slice(0, 200) : '') + (f ? ' wmFail: ' + f.textContent.trim().slice(0, 200) : ''); }).catch(() => '');
   S.checkTrips = async label => {

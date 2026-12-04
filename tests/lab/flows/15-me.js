@@ -189,7 +189,7 @@ module.exports = {
     await toastGone(S);
     await S.tap('#remCard summary'); await S.waitFor('#remCard details[open]');
     await show(S, '#remCard summary');
-    await S.step('reminder-steps');
+    await S.step('reminder-steps', { mask: ['#barCheck'] }); // the bar check line reads the window height: 852 or 659 in Chromium, by run
     await show(S, '#remSteps > p');
     await S.step('reminder-steps-end');
     await S.tap('#remCard summary'); await S.waitFn(() => !document.querySelector('#remCard details').open);

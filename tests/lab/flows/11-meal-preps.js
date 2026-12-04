@@ -214,6 +214,7 @@ module.exports = {
     await S.step('tyson-fuel-shared-count');
     await tap(S, '#fuelPreps'); await S.waitFor('#prepsSheet');
     await tap(S, row('KFC Famous Bowl Casserole') + ' [data-a="prep-share"]'); await toastOn(S, 'Only on your shelf');
+    await S.sheetTop(); // Chromium sometimes leaves the re-drawn sheet scrolled part way down
     await S.step('sharing-off-again');
     await toastOff(S);
     await J.waitFn(() => !document.getElementById('fuelPrepChips'));
