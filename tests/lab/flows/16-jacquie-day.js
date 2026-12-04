@@ -98,7 +98,8 @@ module.exports = {
     await S.step('tyson-sees-her-cheer');
 
     /* ---- tomorrow: Join Tyson's track walk, then her own plan sheet ---- */
-    for (let i = 0; i < 4; i++) { console.log(JSON.stringify(await J.M(() => { const e = document.querySelector('#main [data-a="dayplan-join"]'), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return [r.x, r.y, r.width, r.height, cs.visibility, e.disabled, scrollY, document.getAnimations().map(a => (a.animationName || a.transitionProperty) + ':' + a.playState + ':' + (a.effect.target.id || a.effect.target.className))]; }))); await J.wait(100); }
+    for (const sel of ['#main [data-a="dayplan-open"]', '#main [data-a="dayplan-join"]']) { const t0 = Date.now(); const r = await J.loc(sel).tap({ trial: true, timeout: 3000 }).then(() => 'ok', e => 'FAIL'); console.log(sel, r, Date.now() - t0); }
+    await J.ff(100); { const t0 = Date.now(); const r = await J.loc('#main [data-a="dayplan-join"]').tap({ trial: true, timeout: 3000 }).then(() => 'ok', e => 'FAIL'); console.log('after ff', r, Date.now() - t0); }
     await tap(J, '#main [data-a="dayplan-join"]'); await toastOn(J, 'Planned together with Tyson');
     await J.step('joined-tysons-track-walk');
     await toastOff(J);
