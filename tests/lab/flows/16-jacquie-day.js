@@ -21,7 +21,8 @@ module.exports = {
     W.del = async (...a) => { pend++; try { return await del0(...a); } finally { pend--; } };
     const drain = async P => { for (let ok = 0; ok < 2;) { await P.wait(35); ok = pend ? 0 : ok + 1; } }; // every write that has started has landed
     const go = async (P, ms) => { await drain(P); await P.ff(ms || 400); await drain(P); };             // after a tap: writes land, timers run
-    const tap = async (P, sel) => { await P.tap(sel); await go(P); };
+    // two phones in one browser: the one that is tapped comes to the front first (a page in the back draws no frames in WebKit, and a tap waits for one)
+    let front = null; const tap = async (P, sel) => { if (front !== P) { front = P; await P.page.bringToFront(); } await P.tap(sel); await go(P); };
     const toastOn = (P, re) => P.waitFn(s => { const t = document.getElementById('toast'); return !!t && !t.hidden && new RegExp(s).test(t.textContent); }, re);
     const toastOff = async P => { await go(P, 9000); await P.waitFn(() => { const t = document.getElementById('toast'); return !t || t.hidden; }); };
     const noOv = P => P.waitFn(() => !window.MorningLaps.state.ov && document.getElementById('ov').hidden);
@@ -64,7 +65,7 @@ module.exports = {
     await tap(J, '#ov [data-a="act"][data-k="walkeasy"]'); await J.waitFor('#actLog');
     await J.step('walk-sheet');
     await tap(J, '#ov [data-a="act-min"][data-d="5"]'); await tap(J, '#ov [data-a="act-feel"][data-v="good"]'); await J.waitFor('#ov [data-a="act-feel"][data-v="good"].on');
-    await J.step('walk-25-min-just-right');
+    await J.step('walk-20-min-just-right');
     await tap(J, '#actLog'); await toastOn(J, 'easy walk logged'); await cards(J, 'walk');
     await J.step('walk-logged');
     await toastOff(J);
@@ -98,8 +99,6 @@ module.exports = {
     await S.step('tyson-sees-her-cheer');
 
     /* ---- tomorrow: Join Tyson's track walk, then her own plan sheet ---- */
-    for (const sel of ['#main [data-a="dayplan-open"]', '#main [data-a="dayplan-join"]']) { const t0 = Date.now(); const r = await J.loc(sel).tap({ trial: true, timeout: 3000 }).then(() => 'ok', e => 'FAIL'); console.log(sel, r, Date.now() - t0); }
-    await J.ff(100); { const t0 = Date.now(); const r = await J.loc('#main [data-a="dayplan-join"]').tap({ trial: true, timeout: 3000 }).then(() => 'ok', e => 'FAIL'); console.log('after ff', r, Date.now() - t0); }
     await tap(J, '#main [data-a="dayplan-join"]'); await toastOn(J, 'Planned together with Tyson');
     await J.step('joined-tysons-track-walk');
     await toastOff(J);

@@ -43,7 +43,8 @@ module.exports = {
     W.del = async (...a) => { pend++; try { return await del0(...a); } finally { pend--; } };
     const drain = async P => { for (let ok = 0; ok < 2;) { await P.wait(35); ok = pend ? 0 : ok + 1; } }; // every write that has started has landed
     const go = async (P, ms) => { await drain(P); await P.ff(ms || 400); await drain(P); };             // after a tap: writes land, timers run
-    const tap = async (P, sel) => { await P.tap(sel); await go(P); };
+    // two phones in one browser: the one that is tapped comes to the front first (a page in the back draws no frames in WebKit, and a tap waits for one)
+    let front = null; const tap = async (P, sel) => { if (front !== P) { front = P; await P.page.bringToFront(); } await P.tap(sel); await go(P); };
     const toastOn = (P, re) => P.waitFn(s => { const t = document.getElementById('toast'); return !!t && !t.hidden && new RegExp(s).test(t.textContent); }, re);
     // a serving was logged: the toast is up; a coach tip waiting behind a sheet gets its turn (it retries every 0.7 s)
     const logged = async (P, re) => { await toastOn(P, re); await go(P, 750); };
