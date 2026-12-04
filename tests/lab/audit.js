@@ -21,7 +21,7 @@ function args(argv) { const a = { engines: ['webkit'], jobs: 3, names: [], out: 
 // ---- in the page ----
 // The layer a person can touch right now, its controls, and where everything is scrolled to.
 function pageLook() {
-  const vis = el => { if (!el || el.hidden) return false; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none' || Number(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
+  const vis = el => { if (!el || el.hidden) return false; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none' || Number(cs.opacity) === 0) return false; const d = el.closest('details:not([open])'); if (d && !(el.closest('summary') && el.closest('summary').parentElement === d)) return false; if (el.checkVisibility && !el.checkVisibility()) return false; const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
   const M = window.MorningLaps, st = M && M.state, wm = M && M.wmState && M.wmState();
   const ov = document.getElementById('ov'), gd = document.getElementById('gd'), wmEl = document.getElementById('wm');
   const ovOn = ov && !ov.hidden, gdOn = gd && !gd.hidden, wmOn = wmEl && !wmEl.hidden;
@@ -43,7 +43,7 @@ function pageLook() {
     const a = el.dataset.a || (el.dataset.date ? 'date' : el.dataset.menu ? 'menu' : el.dataset.act ? 'act:' + el.dataset.act : el.tagName.toLowerCase() + (el.type ? ':' + el.type : ''));
     const val = el.dataset.v || el.dataset.k || el.dataset.tab || '';
     el.setAttribute('data-lab-i', String(++n));
-    out.push({ i: n, a, val, id: el.id || '', text: (el.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40), on: el.classList.contains('on') || el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-current') === 'true' || el.checked === true, tag: el.tagName.toLowerCase() });
+    out.push({ i: n, a, val, id: el.id || '', text: (el.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40), on: el.classList.contains('on') || el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-current') === 'true' || el.getAttribute('aria-current') === 'page' || el.checked === true || (el.tagName === 'A' && (el.getAttribute('href') || '').charAt(0) === '#' && el.getAttribute('href') === location.hash), tag: el.tagName.toLowerCase() });
   }));
   return { sig, layer, controls: out };
 }
@@ -67,7 +67,8 @@ function pageArm(i) {
 function pageAfter() {
   const T = window.__labTap; if (!T) return null;
   if (T.mo) T.mo.disconnect(); ['touchstart', 'click'].forEach(k => T['off_' + k] && T['off_' + k]());
-  const scroll = T.scrollers.map(s => s.el ? (s.el.isConnected ? { name: s.name, dy: s.el.scrollTop - s.top, dx: s.el.scrollLeft - s.left } : { name: s.name, gone: true }) : { name: 'window', dy: window.scrollY - s.top, dx: window.scrollX - s.left });
+  const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const scroll = T.scrollers.map(s => s.el ? (s.el.isConnected ? { name: s.name, dy: s.el.scrollTop - s.top, dx: s.el.scrollLeft - s.left } : { name: s.name, gone: true }) : { name: 'window', dy: window.scrollY - s.top, dx: window.scrollX - s.left, clamped: window.scrollY < s.top && window.scrollY >= maxY - 1 });
   const r = { clicked: T.clicked, sameTarget: !T.clicked || !T.touchTarget || T.clickTarget === T.touchTarget || T.touchTarget.contains(T.clickTarget) || (T.clickTarget && T.clickTarget.contains(T.touchTarget)), touchConnectedAtClick: T.touchConnectedAtClick, elConnected: T.el.isConnected, muts: T.muts, scroll, htmlChanged: T.html !== document.body.innerHTML.length + ':' + (document.activeElement ? document.activeElement.tagName + document.activeElement.id : '') };
   window.__labTap = null; return r;
 }
@@ -84,8 +85,9 @@ async function auditScreen(S, reg, findings, where) {
     const c = todo[0]; reg[keyOf(c)] = (reg[keyOf(c)] || 0) + 1; did++;
     const what = { flow: where.flow, step: where.step, screen: home, action: c.a, value: c.val, id: c.id, text: c.text };
     const writes0 = S.W.writes.length; await S.pageTrips();
-    const arm = await S.page.evaluate(pageArm, c.i).catch(() => null);
+    let arm = await S.page.evaluate(pageArm, c.i).catch(() => null);
     if (!arm) { L = await look(); if (!L || L.sig !== home) return { did, left: true }; continue; }
+    if (arm.covered) { await S.wait(450); await S.settle(); arm = await S.page.evaluate(pageArm, c.i).catch(() => null); if (!arm) continue; }
     if (arm.covered) { findings.push(Object.assign({ kind: 'covered', detail: 'under ' + arm.covered }, what)); continue; }
     await S.page.touchscreen.tap(arm.x, arm.y);
     await S.wait(180); await S.ff(450); await S.settle();
@@ -99,7 +101,8 @@ async function auditScreen(S, reg, findings, where) {
       else if (!navigated && !after.muts && !wrote && !after.htmlChanged) findings.push(Object.assign({ kind: 'dead', detail: c.on ? 'already selected (allowed)' : 'nothing changed', allowed: !!c.on }, what));
       if (after.clicked && (after.touchConnectedAtClick === false || !after.sameTarget)) findings.push(Object.assign({ kind: 'midtap', detail: 'the element under the finger was replaced between touch and click' }, what));
       if (!navigated) {
-        const moved = after.scroll.filter(s => !s.gone && (Math.abs(s.dy) > 1 || Math.abs(s.dx) > 1));
+        const retab = c.tag === 'a' && c.on; // the current tab tapped again: to the top, on purpose
+        const moved = after.scroll.filter(s => !s.gone && !s.clamped && !(retab && s.name === 'window') && (Math.abs(s.dy) > 1 || Math.abs(s.dx) > 1));
         if (moved.length) findings.push(Object.assign({ kind: 'scroll', detail: moved.map(s => s.name + ' moved ' + Math.round(s.dy) + ' px' + (s.dx ? ' / ' + Math.round(s.dx) + ' px across' : '')).join('; ') }, what));
         if (!after.elConnected) findings.push(Object.assign({ kind: 'replaced', detail: 'the tapped element was taken out of the page (a redraw made a new copy, or the row was removed)' }, what));
         const gone = after.scroll.filter(s => s.gone); if (gone.length && after.elConnected) findings.push(Object.assign({ kind: 'replaced', detail: 'a scrolling area was rebuilt: ' + gone.map(s => s.name).join(', ') }, what));
