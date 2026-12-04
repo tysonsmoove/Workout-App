@@ -155,7 +155,7 @@ async function open(engine, W, opts) {
   S.tab = async t => { await S.tap('#tabs a[data-tab="' + t + '"]'); await S.page.waitForFunction(x => window.MorningLaps.state.tab === x && !!document.querySelector('#tabs a.on[data-tab="' + x + '"]'), t); };
   S.hash = async t => { await S.page.evaluate(x => { location.hash = x; }, t); await S.page.waitForFunction(x => window.MorningLaps.state.tab === x, t); };
   // the page goes to the background (another app) for ms of clock time, then comes back
-  S.setVisible = vis => S.page.evaluate(v => { window.__vis = v; if (!window.__visHooked) { window.__visHooked = true; Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__vis === 'hidden' }); } document.dispatchEvent(new Event('visibilitychange')); if (v === 'hidden') window.dispatchEvent(new Event('pagehide')); else { window.dispatchEvent(new Event('pageshow')); window.dispatchEvent(new Event('focus')); } }, vis ? 'visible' : 'hidden');
+  S.setVisible = vis => S.page.evaluate(v => { window.__vis = v; if (!window.__visHooked) { window.__visHooked = true; Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__vis === 'hidden' }); } if (v === 'visible') { delete document.visibilityState; delete document.hidden; window.__visHooked = false; } document.dispatchEvent(new Event('visibilitychange')); if (v === 'hidden') window.dispatchEvent(new Event('pagehide')); else { window.dispatchEvent(new Event('pageshow')); window.dispatchEvent(new Event('focus')); } }, vis ? 'visible' : 'hidden');
   S.away = async ms => { await S.setVisible(false); await S.ff(ms); await S.setVisible(true); await S.wait(120); };
   // the keyboard opens over the page: the visual viewport shrinks by px (0 closes it)
   S.keyboard = px => S.page.evaluate(h => { const vv = window.visualViewport; if (!vv) return false; if (!window.__vvH) { window.__vvH = vv.height; Object.defineProperty(vv, 'height', { configurable: true, get: () => window.__vvH - (window.__kb || 0) }); } window.__kb = h; vv.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('resize')); return true; }, px);
@@ -168,16 +168,18 @@ async function open(engine, W, opts) {
     const b = await S.banner(); if (b.trim()) S.trips.push({ kind: 'banner', msg: b.trim(), step: label || W.label });
   };
   // what is on screen: the text a person can read, and the markup that draws it
-  S.screen = () => S.page.evaluate(vol => {
+  S.screen = extra => S.page.evaluate(vol => {
     const skip = el => vol.some(s => { try { return el.matches(s); } catch (e) { return false; } });
     const shown = el => { if (el.hidden) return false; const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
-    const text = [], roots = [document.querySelector('.wrap'), document.getElementById('ov'), document.getElementById('gd'), document.getElementById('wm'), document.getElementById('todayPill'), document.getElementById('wmPill'), document.getElementById('tabs'), document.getElementById('toast'), document.getElementById('errBar')].filter(Boolean);
+    // a closed <details> shows its summary and nothing else
+    const kids = el => el.tagName === 'DETAILS' && !el.open ? Array.from(el.childNodes).filter(c => c.nodeType === 1 && c.tagName === 'SUMMARY') : Array.from(el.childNodes);
+    const text = [], roots = [document.querySelector('.wrap'), document.getElementById('ov'), document.getElementById('gd'), document.getElementById('wm'), document.getElementById('todayPill'), document.getElementById('wmPill'), document.getElementById('tabs'), document.getElementById('toast'), document.getElementById('tipb'), document.getElementById('errBar')].filter(Boolean);
     const walkText = el => {
       if (el.nodeType === 3) { const t = el.nodeValue.replace(/\s+/g, ' ').trim(); if (t) text.push(t); return; }
       if (el.nodeType !== 1 || !shown(el) || skip(el) || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
       if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') { text.push('[' + (el.type || el.tagName.toLowerCase()) + (el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? ' on' : ' off') : ' "' + (el.tagName === 'SELECT' ? (el.selectedOptions[0] || {}).textContent || '' : el.value) + '"' + (el.placeholder ? ' ph "' + el.placeholder + '"' : '')) + ']'); return; }
       if (el.tagName === 'svg' || el.tagName === 'SVG' || el.tagName === 'CANVAS') return;
-      el.childNodes.forEach(walkText);
+      kids(el).forEach(walkText);
     };
     const strip = el => { // markup without what the lab itself or time adds
       if (el.nodeType === 3) return el.nodeValue.replace(/\s+/g, ' ');
@@ -185,16 +187,16 @@ async function open(engine, W, opts) {
       if (skip(el)) return '<' + el.tagName.toLowerCase() + ' volatile>';
       const at = Array.from(el.attributes).filter(a => !/^(style)$/.test(a.name) || el.tagName !== 'HTML').map(a => a.name + '="' + a.value + '"').sort().join(' ');
       if (el.tagName === 'svg' || el.tagName === 'SVG') return '<svg ' + at + '>';
-      return '<' + el.tagName.toLowerCase() + (at ? ' ' + at : '') + '>' + Array.from(el.childNodes).map(strip).join('') + '</' + el.tagName.toLowerCase() + '>';
+      return '<' + el.tagName.toLowerCase() + (at ? ' ' + at : '') + '>' + kids(el).map(strip).join('') + '</' + el.tagName.toLowerCase() + '>';
     };
     roots.forEach(walkText);
     const M = window.MorningLaps, st = M && M.state;
     return { text, html: roots.map(strip).join('\n'), tab: st ? st.tab : '', ov: st && st.ov ? st.ov.type : '', hash: location.hash, root: document.documentElement.className + ' | ' + ['data-font', 'data-shape', 'data-backdrop', 'data-motion', 'data-fx'].map(k => document.documentElement.getAttribute(k)).join(','), scroll: Math.round(window.scrollY) };
-  }, S.volatile);
+  }, S.volatile.concat(extra || []));
   S.step = async (label, o) => {
     o = o || {}; const i = ++S.n, id = String(i).padStart(3, '0') + '-' + label.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 60);
     await S.settle();
-    const rec = Object.assign({ i, label, id }, await S.screen());
+    const rec = Object.assign({ i, label, id }, await S.screen(o.mask));
     rec.writes = W.writes.filter(w => !w.__seen); rec.writes.forEach(w => { Object.defineProperty(w, '__seen', { value: true, enumerable: false }); });
     rec.writes = rec.writes.map(w => Object.assign({}, w));
     // what was asked of the AI since the last step: the coach's prompt, its tools (names, descriptions, schemas), the estimates' prompts
@@ -224,7 +226,7 @@ function canonWrites(writes) {
   const idOf = tok => { if (!ids.has(tok)) ids.set(tok, '<id' + (ids.size + 1) + '>'); return ids.get(tok); };
   const fix = (v, key) => {
     if (typeof v === 'string') {
-      return v.replace(/(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g, '$1T<time>Z').replace(/\bm[h-j][0-9a-z]{6}[0-9a-z]{2,7}\b/g, idOf);
+      return v.replace(/(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g, '$1T<time>Z').replace(/\bm[h-z](?=[0-9a-z]*\d)[0-9a-z]{8,13}\b/g, idOf);
     }
     if (typeof v === 'number') { if (v > 1.7e12 && v < 1.9e12) return '<ms>'; return v; }
     if (Array.isArray(v)) return v.map(x => fix(x));
@@ -233,7 +235,7 @@ function canonWrites(writes) {
   };
   return writes.map(w => fix({ step: w.step, who: w.who, op: w.op, path: w.path, data: w.data, code: w.code }));
 }
-const canonText = t => t.map(x => x.replace(/\bm[h-j][0-9a-z]{6}[0-9a-z]{2,7}\b/g, '<id>'));
+const canonText = t => t.map(x => x.replace(/\bm[h-z](?=[0-9a-z]*\d)[0-9a-z]{8,13}\b/g, '<id>'));
 
 /* ---------- seed: six weeks of Tyson's lifting and Jacquie's activities (the version 26 seed, as an account log) ---------- */
 const HP = 'Indianapolis Healthplex';

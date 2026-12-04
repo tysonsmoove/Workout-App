@@ -18,7 +18,7 @@ async function recordFlow(file, engine, o) {
   };
   const limit = (flow.timeout || 240) * 1000; let timer;
   try { await Promise.race([flow.run(L), new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('flow timed out after ' + limit / 1000 + ' s')), limit); })]); }
-  catch (e) { error = String(e && e.stack || e).split('\n').slice(0, 6).join('\n'); }
+  catch (e) { error = String(e && e.stack || e).split('\n').slice(0, 20).join('\n'); }
   clearTimeout(timer);
   for (const S of sessions) await S.close().catch(() => {});
   const rec = { flow: name, engine, ms: Date.now() - t0, error,
