@@ -43,11 +43,14 @@ function tools(S, K) {
     // comes). A save starts its write at once, so no write within 0.6 s means the tap did nothing: `first` records
     // that screen, then the button is tapped again, as a person would.
     cheer: async (sel, part, label, o) => {
-      o = o || {}; const sig = () => S.W.seq + ':' + S.W.writes.length, n = sig(), end = Date.now() + 600; await X.tapH(sel);
+      o = o || {}; const sig = () => S.W.seq + ':' + S.W.writes.length, n = sig(), end = Date.now() + 600;
+      const landed = async () => { await X.toast(part); if (o.ov !== undefined) await X.ov(o.ov); };
+      await X.tapH(sel);
       while (sig() === n && Date.now() < end) await nap(20);
-      if (o.first) await S.step(o.first);
-      if (sig() === n) await X.tapH(sel);
-      await X.toast(part); if (o.ov !== undefined) await X.ov(o.ov); await S.step(label, o.step); if (!o.keep) await X.free();
+      const done = sig() !== n; // where the first tap does save (Chromium), `first` shows the saved screen, toast and all
+      if (o.first) { if (done) await landed(); await S.step(o.first); }
+      if (!done) await X.tapH(sel);
+      await landed(); await S.step(label, o.step); if (!o.keep) await X.free();
     },
     close: async () => { await S.tap('#ov [data-a="ov-close"]'); await X.ov(''); },
     // the Add food sheet for a meal, with the food list (and, the first time, the restaurant list) loaded

@@ -45,7 +45,9 @@ async function start(S, at) {
   S.fill = async (sel, v) => { await still(); return fill(sel, v); };
   S.type = async (sel, v) => { await still(); return type(sel, v); };
   S.pass = async ms => { await S.page.clock.runFor(ms); await idle(S, 2); }; // ms of the app's clock, every timer in between fired in order
-  S.snap = async (label, o) => { await idle(S); return S.step(label, o); };
+  // A write that finishes late redraws the screen in real time. One more quarter second of the app's clock after the
+  // account is quiet lets whatever follows a redraw (the rest bar's next tick) happen before the step is taken.
+  S.snap = async (label, o) => { await idle(S); await S.page.clock.runFor(260); await idle(S, 2); return S.step(label, o); };
   S.ovIs = type => S.waitFn(t => { const o = window.MorningLaps.state.ov; return (o ? o.type : '') === t; }, type);
   S.toastHas = text => S.waitFn(t => { const el = document.getElementById('toast'); return !!el && !el.hidden && el.textContent.indexOf(t) >= 0; }, text);
 }

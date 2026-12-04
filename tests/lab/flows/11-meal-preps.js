@@ -35,36 +35,45 @@ module.exports = {
     } }));
     const S = await L.open(W, { who: 'tyson', time: K.at(WED) });
 
-    /* ---- helpers (kit gaps: see the report) ---- */
+    /* ---- helpers (kit gaps: see the report) ----
+       The clock: after the page has loaded it is stopped (page.clock.pauseAt) and moves only with ff, so a toast or a
+       coach tip is on screen for as long as the flow says, and the ids the app makes from the clock are the same every run. */
+    let pend = 0; const set0 = W.set, del0 = W.del;
+    W.set = async (...a) => { pend++; try { return await set0(...a); } finally { pend--; } };
+    W.del = async (...a) => { pend++; try { return await del0(...a); } finally { pend--; } };
+    const drain = async P => { for (let ok = 0; ok < 2;) { await P.wait(35); ok = pend ? 0 : ok + 1; } }; // every write that has started has landed
+    const go = async (P, ms) => { await drain(P); await P.ff(ms || 400); await drain(P); };             // after a tap: writes land, timers run
+    const tap = async (P, sel) => { await P.tap(sel); await go(P); };
     const toastOn = (P, re) => P.waitFn(s => { const t = document.getElementById('toast'); return !!t && !t.hidden && new RegExp(s).test(t.textContent); }, re);
     // a serving was logged: the toast is up; a coach tip waiting behind a sheet gets its turn (it retries every 0.7 s)
-    const logged = async (P, re) => { await toastOn(P, re); await P.ff(750); await P.wait(80); };
-    const toastOff = async P => { await P.ff(9000); await P.waitFn(() => { const t = document.getElementById('toast'); return !t || t.hidden; }); };
+    const logged = async (P, re) => { await toastOn(P, re); await go(P, 750); };
+    const toastOff = async P => { await go(P, 9000); await P.waitFn(() => { const t = document.getElementById('toast'); return !t || t.hidden; }); };
     // a fresh load locks the past weeks' goals and results one write at a time: wait until the account goes quiet
-    const quiet = async P => { let last = -1, same = 0; for (let k = 0; k < 80 && same < 3; k++) { await P.ff(400); await P.wait(60); const n = W.writes.length; same = n === last ? same + 1 : 0; last = n; } };
-    // the cards that greet a fresh phone (a badge, last week's result): each is recorded, then closed with its own button
-    const greet = async (P, label) => { for (let n = 1; n < 9 && await P.M(() => !!window.MorningLaps.state.ov); n++) { await P.step(label + '-' + n); const was = await P.M(() => document.getElementById('ov').textContent); await P.tap('#ov [data-a="ov-close"]'); await P.waitFn(t => !window.MorningLaps.state.ov || document.getElementById('ov').textContent !== t, was); await P.wait(200); } };
+    const quiet = async P => { let last = -1, same = 0; for (let k = 0; k < 80 && same < 3; k++) { await P.ff(400); await P.wait(60); const n = W.writes.length + pend; same = n === last ? same + 1 : 0; last = n; } };
+    // the cards that greet a fresh phone (badges, last week's result): each is recorded, then closed with its own button
+    const greet = async (P, label) => { for (let n = 1; n < 9 && await P.M(() => !!window.MorningLaps.state.ov); n++) { await P.step(label + '-' + n); await P.tap('#ov:not([hidden]) [data-a="ov-close"]'); await P.ff(600); await P.wait(150); } };
+    const boot = async (P, label, at) => { await quiet(P); await greet(P, label); await quiet(P); await P.page.clock.pauseAt(at); await P.wait(60); };
     const noOv = P => P.waitFn(() => !window.MorningLaps.state.ov && document.getElementById('ov').hidden);
-    const read = async text => { await S.fill('#prepText', text); await S.tap('#prepRead'); };
-    const save = async re => { await S.tap('#prepSave'); await S.waitFor('#prepsSheet'); await toastOn(S, re); };
+    const read = async text => { await S.fill('#prepText', text); await tap(S, '#prepRead'); };
+    const save = async re => { await tap(S, '#prepSave'); await S.waitFor('#prepsSheet'); await toastOn(S, re); };
     const chip = (box, name) => box + ' .pc-log[aria-label^="Log 1 serving of ' + name + '"]';
     const more = (box, name) => box + ' .pc-more[aria-label="Other amounts of ' + name + '"]';
     const row = name => '#prepsSheet .preprow:has(.prepname:text-is("' + name + '"))';
     // a finger held on a chip for longer than half a second (the touchscreen API has taps only: the mouse stands in)
-    const hold = async sel => { const l = S.loc(sel); await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); await S.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await S.page.mouse.down(); await S.ff(700); await S.waitFor('#prepMenu'); await S.page.mouse.up(); await S.wait(150); };
+    const hold = async sel => { const l = S.loc(sel); await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); await S.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await S.page.mouse.down(); await S.ff(700); await S.waitFor('#prepMenu'); await S.page.mouse.up(); await go(S); };
 
     /* ---- Fuel, and the Meal Preps sheet ---- */
-    await quiet(S); await greet(S, 'greeting');
+    await boot(S, 'greeting', K.at(WED, '19:33'));
     await S.step('train-at-start');
-    await S.tab('fuel'); await S.waitFor('#fuelPreps'); await S.ff(600);
+    await S.tab('fuel'); await S.waitFor('#fuelPreps'); await go(S, 600);
     await S.step('fuel-with-one-prep-chip');
-    await S.tap('#fuelPreps'); await S.waitFor('#prepsSheet');
+    await tap(S, '#fuelPreps'); await S.waitFor('#prepsSheet');
     await S.step('preps-sheet');
 
     /* ---- a pasted caption ---- */
     await S.fill('#prepText', KFC);
     await S.step('caption-pasted');
-    await S.tap('#prepRead'); await S.waitFor('#prepNewSheet');
+    await tap(S, '#prepRead'); await S.waitFor('#prepNewSheet');
     await S.step('confirm-card-from-caption');
     await save('Saved "KFC');
     await S.step('caption-prep-saved');
@@ -73,25 +82,25 @@ module.exports = {
     /* ---- whole-batch numbers only: the card divides by the servings ---- */
     await read(BOWLS); await S.waitFor('#prepNewSheet #prepF_bk');
     await S.step('confirm-card-whole-batch-only');
-    await S.tap('#prepMode [data-v="per"]'); await S.waitFor('#prepNewSheet #prepF_kcal');
+    await tap(S, '#prepMode [data-v="per"]'); await S.waitFor('#prepNewSheet #prepF_kcal');
     await S.step('whole-batch-card-switched-to-per-serving');
-    await S.tap('#prepNewSheet [data-a="prep-back"]'); await S.waitFor('#prepsSheet');
+    await tap(S, '#prepNewSheet [data-a="prep-back"]'); await S.waitFor('#prepsSheet');
     await S.step('back-to-sheet-nothing-saved');
 
     /* ---- per serving and whole batch more than 5% apart: Save waits for a pick ---- */
     await read(CHILI); await S.waitFor('#prepPick');
     await S.step('confirm-card-numbers-disagree');
-    await S.tap('#prepPickBatch'); await S.waitFn(() => !document.getElementById('prepPick') && !document.getElementById('prepSave').disabled);
+    await tap(S, '#prepPickBatch'); await S.waitFn(() => !document.getElementById('prepPick') && !document.getElementById('prepSave').disabled);
     await S.step('picked-whole-batch-numbers');
     await save('Saved "Turkey chili');
     await S.step('picked-prep-saved');
     await toastOff(S);
 
     /* ---- typed in, with the Whole batch toggle, shared from the start ---- */
-    await S.tap('#prepType'); await S.waitFor('#prepNewSheet');
+    await tap(S, '#prepType'); await S.waitFor('#prepNewSheet');
     await S.step('type-it-in-empty-card');
     await S.fill('#prepF_name', 'Turkey Taco Rice'); await S.fill('#prepF_sv', '8');
-    await S.tap('#prepMode [data-v="batch"]'); await S.waitFor('#prepF_bk');
+    await tap(S, '#prepMode [data-v="batch"]'); await S.waitFor('#prepF_bk');
     await S.step('typed-whole-batch-toggle');
     await S.fill('#prepF_bk', '4000'); await S.fill('#prepF_bp', '320'); await S.fill('#prepF_bc', '400'); await S.fill('#prepF_bf', '96');
     await S.waitFn(() => /500 cal/.test(document.getElementById('prepPer').textContent));
@@ -100,15 +109,15 @@ module.exports = {
     await S.waitFn(() => document.getElementById('prepSave').disabled);
     await S.step('typed-bad-link-save-waits');
     await S.fill('#prepF_link', ''); await S.waitFn(() => !document.getElementById('prepSave').disabled);
-    await S.tap('#prepShareNew'); await S.waitFor('#prepShareNew.on');
+    await tap(S, '#prepShareNew'); await S.waitFor('#prepShareNew.on');
     await S.step('typed-jacquie-eats-this-too-on');
-    await S.tap('#prepShareNew'); await S.waitFor('#prepShareNew:not(.on)');
+    await tap(S, '#prepShareNew'); await S.waitFor('#prepShareNew:not(.on)');
     await save('Saved "Turkey Taco Rice');
     await S.step('typed-prep-saved');
     await toastOff(S);
 
     /* ---- a link on its own, then a caption with a link ---- */
-    await S.tap('#prepRead'); await S.waitFor('#prepMsg');
+    await tap(S, '#prepRead'); await S.waitFor('#prepMsg');
     await S.step('read-with-nothing-pasted');
     await read(LINK); await S.waitFn(() => /Instagram or TikTok/.test((document.getElementById('prepMsg') || {}).textContent || ''));
     await S.step('link-only-message');
@@ -120,7 +129,7 @@ module.exports = {
 
     /* ---- a screenshot of the caption, read by the AI stand-in ---- */
     await S.M(() => { window.__mealReply = { name: 'Overnight Oats #mealprep', servings: 5, per_serving: { calories: 380, protein_g: 30, carbs_g: 45, fat_g: 9 }, batch: { calories: 1900, protein_g: 150, carbs_g: 225, fat_g: 45 } }; });
-    await S.page.setInputFiles('#prepShotFile', { name: 'caption.png', mimeType: 'image/png', buffer: png(360, 480) });
+    await S.page.setInputFiles('#prepShotFile', { name: 'caption.png', mimeType: 'image/png', buffer: png(360, 480) }); await S.wait(300); await go(S);
     await S.waitFor('#prepNewSheet');
     await S.step('confirm-card-from-screenshot');
     await save('Saved "Overnight Oats');
@@ -128,101 +137,102 @@ module.exports = {
     await toastOff(S);
 
     /* ---- the shelf rules: Past preps, the days setting, Made it again ---- */
-    await S.tap('#pastPreps > summary'); await S.waitFor('#pastPreps[open]');
+    await tap(S, '#pastPreps > summary'); await S.waitFor('#pastPreps[open]');
     await S.step('past-preps-open');
-    await S.page.selectOption('#prepDays', '7'); await toastOn(S, '7 days');
+    await S.page.selectOption('#prepDays', '7'); await drain(S); await toastOn(S, '7 days');
     await S.step('shelf-days-7-lentil-soup-back');
     await toastOff(S);
-    await S.page.selectOption('#prepDays', '3'); await toastOn(S, '3 days');
+    await S.page.selectOption('#prepDays', '3'); await drain(S); await toastOn(S, '3 days');
     await S.step('shelf-days-3-taco-rice-off');
     await toastOff(S);
-    await S.page.selectOption('#prepDays', '5'); await toastOn(S, '5 days');
+    await S.page.selectOption('#prepDays', '5'); await drain(S); await toastOn(S, '5 days');
     await S.step('shelf-days-back-to-5');
     await toastOff(S);
-    await S.tap(row('Egg Bites') + ' [data-a="prep-again"]'); await toastOn(S, 'New batch of Egg Bites');
+    await tap(S, row('Egg Bites') + ' [data-a="prep-again"]'); await toastOn(S, 'New batch of Egg Bites');
     await S.step('made-it-again');
     await toastOff(S);
 
     /* ---- back on Fuel: the chips ---- */
-    await S.tap('#prepsSheet [data-a="ov-close"]'); await noOv(S); await S.waitFor('#fuelPrepChips');
+    await tap(S, '#prepsSheet [data-a="ov-close"]'); await noOv(S); await S.waitFor('#fuelPrepChips');
     await S.step('fuel-shelf-chips');
-    await S.tap(chip('#fuelPrepChips', 'KFC')); await logged(S, 'Logged 1 serving');
+    await tap(S, chip('#fuelPrepChips', 'KFC')); await logged(S, 'Logged 1 serving');
     await S.step('chip-tap-logged-one-serving');
     await toastOff(S);
     await S.step('fuel-after-one-serving');
-    await S.tap(more('#fuelPrepChips', 'KFC Famous Bowl Casserole')); await S.waitFor('#prepMenu');
+    await tap(S, more('#fuelPrepChips', 'KFC Famous Bowl Casserole')); await S.waitFor('#prepMenu');
     await S.step('chip-menu');
-    await S.tap('#prepMenu [data-a="ov-meal"][data-v="s"]'); await S.waitFor('#prepMenu [data-a="ov-meal"][data-v="s"].on');
+    await tap(S, '#prepMenu [data-a="ov-meal"][data-v="s"]'); await S.waitFor('#prepMenu [data-a="ov-meal"][data-v="s"].on');
     await S.step('chip-menu-meal-snacks');
-    await S.tap('#prepMenu [data-a="prep-amt"][data-v="0.5"]'); await logged(S, 'Logged ½ serving');
+    await tap(S, '#prepMenu [data-a="prep-amt"][data-v="0.5"]'); await logged(S, 'Logged ½ serving');
     await S.step('half-serving-logged-to-snacks');
-    await S.tap('#toast [data-a="prep-undo"]'); await toastOn(S, 'Put back');
+    await tap(S, '#toast [data-a="prep-undo"]'); await toastOn(S, 'Put back');
     await S.step('undo-put-back');
     await toastOff(S);
     await hold(chip('#fuelPrepChips', 'KFC'));
     await S.step('long-press-opens-menu');
-    await S.tap('#prepMenu [data-a="prep-menu-x"]'); await noOv(S);
+    await tap(S, '#prepMenu [data-a="prep-menu-x"]'); await noOv(S);
     await S.step('menu-cancelled-nothing-logged');
     // the last 2 servings of Taco Rice: off the shelf
-    await S.tap(more('#fuelPrepChips', 'Taco Rice')); await S.waitFor('#prepMenu');
+    await tap(S, more('#fuelPrepChips', 'Taco Rice')); await S.waitFor('#prepMenu');
     await S.step('chip-menu-two-left');
-    await S.tap('#prepMenu [data-a="prep-amt"][data-v="2"]'); await logged(S, 'last of it');
+    await tap(S, '#prepMenu [data-a="prep-amt"][data-v="2"]'); await logged(S, 'last of it');
     await S.step('last-two-servings-off-the-shelf');
     await toastOff(S);
 
     /* ---- the chips at the top of the Add sheet ---- */
-    await S.tap('#main [data-a="food-add"][data-meal="d"]'); await S.waitFor('#sheetPrepChips');
+    await tap(S, '#main [data-a="food-add"][data-meal="d"]'); await S.waitFor('#sheetPrepChips');
     await S.step('add-sheet-prep-chips');
-    await S.tap(chip('#sheetPrepChips', 'Turkey chili')); await logged(S, 'Logged 1 serving to Dinner');
+    await tap(S, chip('#sheetPrepChips', 'Turkey chili')); await logged(S, 'Logged 1 serving to Dinner');
     await S.step('add-sheet-chip-logged-to-dinner');
     await toastOff(S);
 
     /* ---- sharing: Jacquie's phone on the same account ---- */
-    const J = await L.open(W, { who: 'jacquie', time: K.at(WED, '19:36') });
-    await quiet(J); await greet(J, 'jacquie-greeting');
-    await J.tab('fuel'); await J.waitFor('#fuelPreps'); await J.ff(600);
+    const J = await L.open(W, { who: 'jacquie', time: K.at(WED, '19:50') });
+    await boot(J, 'jacquie-greeting', K.at(WED, '19:55'));
+    await J.tab('fuel'); await J.waitFor('#fuelPreps'); await go(J, 600);
     await J.step('jacquie-fuel-no-preps');
-    await S.tap('#fuelPreps'); await S.waitFor('#prepsSheet');
+    await tap(S, '#fuelPreps'); await S.waitFor('#prepsSheet');
     await S.step('preps-sheet-full-shelf');
-    await S.tap(row('KFC Famous Bowl Casserole') + ' [data-a="prep-share"]'); await toastOn(S, 'shelf too');
+    await tap(S, row('KFC Famous Bowl Casserole') + ' [data-a="prep-share"]'); await toastOn(S, 'shelf too');
     await S.step('shared-with-jacquie-on');
     await toastOff(S);
     await J.waitFor('#fuelPrepChips');
     await J.step('jacquie-chip-arrived');
-    await J.tap('#fuelPreps'); await J.waitFor('#prepsSheet');
+    await tap(J, '#fuelPreps'); await J.waitFor('#prepsSheet');
     await J.step('jacquie-preps-sheet-tysons-prep');
-    await J.tap(chip('#prepsChips', 'KFC')); await logged(J, 'Logged 1 serving');
+    await tap(J, chip('#prepsChips', 'KFC')); await logged(J, 'Logged 1 serving');
     await J.step('jacquie-logged-from-the-same-batch');
     await toastOff(J);
     await J.step('jacquie-fuel-after-serving');
     // Tyson's phone hears about it: the sheet he has open, then his Fuel screen
     await S.waitFn(() => window.__store && Object.keys(window.__store).some(k => k.indexOf('preps/') === 0 && window.__store[k].name === 'KFC Famous Bowl Casserole' && window.__store[k].left === 8));
-    await S.ff(400); await S.wait(120);
+    await go(S);
     await S.step('tyson-open-sheet-after-jacquie-logged');
-    await S.tap('#prepsSheet [data-a="ov-close"]'); await noOv(S);
+    await tap(S, '#prepsSheet [data-a="ov-close"]'); await noOv(S);
     await S.waitFn(() => /8 left/.test(document.querySelector('#fuelPrepChips .pc-log[aria-label^="Log 1 serving of KFC"]').textContent));
     await S.step('tyson-fuel-shared-count');
-    await S.tap('#fuelPreps'); await S.waitFor('#prepsSheet');
-    await S.tap(row('KFC Famous Bowl Casserole') + ' [data-a="prep-share"]'); await toastOn(S, 'Only on your shelf');
+    await tap(S, '#fuelPreps'); await S.waitFor('#prepsSheet');
+    await tap(S, row('KFC Famous Bowl Casserole') + ' [data-a="prep-share"]'); await toastOn(S, 'Only on your shelf');
     await S.step('sharing-off-again');
     await toastOff(S);
     await J.waitFn(() => !document.getElementById('fuelPrepChips'));
     await J.step('jacquie-chip-gone-her-line-stays');
-    await S.tap('#prepsSheet [data-a="ov-close"]'); await noOv(S);
+    await tap(S, '#prepsSheet [data-a="ov-close"]'); await noOv(S);
 
     /* ---- the logged line (Version 40 has no way to edit or delete the prep itself) ---- */
     const line = '#main .fooditem[data-a="food-item"]:has(.fn:text("Turkey chili"))';
-    await S.tap(line); await S.waitFor('#ov #fQty');
+    await tap(S, line); await S.waitFor('#ov #fQty');
     await S.step('logged-line-sheet');
     await S.fill('#fQty', '2'); await S.waitFn(() => !document.getElementById('foodAdd').disabled);
     await S.step('logged-line-amount-2');
-    await S.tap('#foodAdd'); await toastOn(S, 'Updated');
+    await tap(S, '#ov h2'); // the keyboard goes away first: with the field still focused, WebKit's tap on Update does nothing (see the report)
+    await tap(S, '#foodAdd'); await toastOn(S, 'Updated');
     await S.step('logged-line-updated');
     await toastOff(S);
-    await S.tap(line); await S.waitFor('#ov [data-a="food-del"]');
-    await S.tap('#ov [data-a="food-del"]'); await toastOn(S, 'Removed');
+    await tap(S, line); await S.waitFor('#ov [data-a="food-del"]');
+    await tap(S, '#ov [data-a="food-del"]'); await toastOn(S, 'Removed');
     await S.step('logged-line-removed-batch-count-unchanged');
-    await S.tap('#toast button'); await S.waitFor(line);
+    await tap(S, '#toast button'); await S.waitFor(line);
     await S.step('removed-line-undone');
     await toastOff(S);
     await S.step('fuel-at-the-end');
