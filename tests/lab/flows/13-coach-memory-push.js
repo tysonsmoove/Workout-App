@@ -95,9 +95,10 @@ module.exports = {
     await T.say('Also I skip dairy', [{ tool: 'remember', args: { add: ['Skips dairy'] } }], 'Noted.\nMEMORY: Tyson skips dairy; sore left knee; no lunges.');
     await S.step('wed-reply-remembered');
     await T.tap(last + ' ~ .memtag'); await S.waitFor('#memChg');
-    await T.tap('#memUndo'); await S.waitFn(() => !document.querySelector('#memUndo'));
+    await S.step('memory-update-sheet-second');
+    await T.tap('#memUndo'); await T.ovGone(); // Undo puts the note back out and closes the sheet
     await S.step('memory-update-undone');
-    await T.tap('#ov:not([hidden]) .row [data-a="ov-close"]', 600); await T.ovGone();
+    await T.ff(3000);
 
     /* --- the coach style, in Me --- */
     await S.tab('me'); await T.ff(600);
@@ -118,6 +119,8 @@ module.exports = {
     await J.step('jacquie-wed-hello');
     await TJ.say('Not feeling it today', [], 'That is okay. A ten minute easy walk still counts, if you want it.\nMEMORY: Jacquie was not feeling it on Wednesday.');
     await J.step('jacquie-wed-reply');
+    await TJ.tap('#coachPinBtn'); await J.waitFor('#coachToday'); // a tap off the message box: the keyboard goes, the tab bar is back
+    await J.step('jacquie-today-card');
     await J.tab('me'); await TJ.ff(600);
     await J.loc('#coachStyleCard').scrollIntoViewIfNeeded(); await TJ.ff(300);
     await J.step('jacquie-me-coach-style');

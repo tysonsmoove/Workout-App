@@ -5,7 +5,8 @@
 const toastIs = (S, text) => S.waitFn(t => { const e = document.getElementById('toast'); return !!e && !e.hidden && e.textContent.indexOf(t) >= 0; }, text);
 // a toast leaves on the app's own clock: move the clock past it, so the next step never catches it half gone
 const toastGone = async S => { await S.ff(6000); await S.waitFn(() => { const e = document.getElementById('toast'); return !e || e.hidden; }); };
-const show = (S, sel) => S.loc(sel).scrollIntoViewIfNeeded(); // a scroll, the way a thumb would bring a card into view
+// a scroll, the way a thumb would bring a card into view; then the page's own scroll handler has run (the title bar)
+const show = async (S, sel) => { await S.loc(sel).scrollIntoViewIfNeeded(); await S.waitFn(() => { const n = document.getElementById('navbar'); return !n || n.classList.contains('scrolled') === (window.scrollY > 34); }); await S.wait(80); };
 const noteIs = (S, text) => S.waitFn(t => { const e = document.getElementById('backupNote'); return !!e && e.textContent.indexOf(t) >= 0; }, text);
 const ovClosed = S => S.waitFn(() => !window.MorningLaps.state.ov && document.getElementById('ov').hidden);
 // On opening, the seeded account closes its finished weeks and announces them: n sheets, one after another (for Tyson
@@ -134,6 +135,7 @@ module.exports = {
     await E.step('browser-only-two-phones-card');
     await E.reload(); await E.ff(1500);
     await E.tab('me'); await E.ff(600);
+    await show(E, '#backupCard'); await show(E, '#bodyCard h3'); // from a known place, whatever the browser restored
     await show(E, '[data-a="weigh-save"]');
     await E.step('browser-only-after-reload');
     await show(E, '#backupCard');

@@ -39,6 +39,14 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 |---|---|---|---|---|
 | C1 | The Me / Team switch scrolls away with the messages: in a long chat it can only be reached by scrolling all the way up. | The Me / Team switch stays pinned in the compact Coach header (under the title bar, above the "Today" bar) at any scroll position, each button at least 44 pt. A left or right swipe on the chat area also switches, without taking a sideways scroll inside a message or the system back-swipe from the screen edge. Each chat keeps its own scroll position when you switch away and back, and opens at the newest message the first time. | 12-coach-chat, the Me / Team steps (`EXPECT_SEG_PINNED`); every Coach tab screenshot (the header) | found |
 
+## Coach tab, more (found by the lab; clear bugs under the standing rule)
+
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| C2 | The tab bar shrinks to icons at random when a coach reply scrolls the chat (the app forgives only the first scroll event of a redraw). | A scroll the app makes itself never shrinks the tab bar. | 12-coach-chat, 13-coach-memory-push (`#tabs`, masked in the flows until fixed) | found |
+| C3 | After the coach moves a body part, the Done card's undo list holds the same plan path twice. | Each document is in an undo list once. | 12-coach-chat, the move_body_part step (writes on Undo) | found |
+| C4 | The Me / Team buttons are 32 px tall. | 44 pt (with C1). | 12-coach-chat | found |
+
 ## Fuel (found by the lab; Tyson: fix all five)
 
 | # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
@@ -93,3 +101,16 @@ options.
 | D3 | Team week rows wrap the chip under the name and show no progress bar. | Fix in the Compete redesign. | Part B | 14-compete `team-week`, `team-week-jacquie-locked-in` | planned |
 | D4 | A sideways swipe on a day with the finger moving left goes to the day before. | The iPhone convention: finger moves left = next day. The same direction everywhere the app swipes between days. | Part A | 03-train-nav, the day-swipe step (the flow's expected day changes) | found |
 | D5 | A first open on a phone with history shows four pop-ups in a row (two badges, two final weeks). | One welcome-back card that combines what those pop-ups say, most important first, each part dismissible. With a flow step. | Part B | every flow's boot steps on a seeded account | planned |
+
+## Judgment calls for Tyson (next phase report)
+
+- Coach wording. The rule is that the coach's prompts and tool texts stay as they are, so these two typos are not
+  fixed without a yes: the change_setting tool result says "A card with a button button is shown"; the prompt says
+  "Coach style Jacquie picked (Me > Coach): Gentle" when she never picked one (it is the default).
+- Sunday's hello says "Today: Express Full Body A": to be checked against the program before calling it a bug.
+
+## Lab notes (not app bugs until seen on a real iPhone)
+
+- Playwright's WebKit drops the click of a touch on an element whose `pointerdown` calls `preventDefault`
+  (the chat's Send button, the rest bar's "+15 s" and "×": T1). Safari on a phone still clicks. The rebuild makes
+  these buttons act without depending on that, and the two-minute iPhone checklist includes both.

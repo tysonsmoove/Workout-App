@@ -5,7 +5,8 @@
 const toastIs = (S, text) => S.waitFn(t => { const e = document.getElementById('toast'); return !!e && !e.hidden && e.textContent.indexOf(t) >= 0; }, text);
 // a toast leaves on the app's own clock: move the clock past it, so the next step never catches it half gone
 const toastGone = async S => { await S.ff(6000); await S.waitFn(() => { const e = document.getElementById('toast'); return !e || e.hidden; }); };
-const show = (S, sel) => S.loc(sel).scrollIntoViewIfNeeded(); // a scroll, the way a thumb would bring a card into view
+// a scroll, the way a thumb would bring a card into view; then the page's own scroll handler has run (the title bar)
+const show = async (S, sel) => { await S.loc(sel).scrollIntoViewIfNeeded(); await S.waitFn(() => { const n = document.getElementById('navbar'); return !n || n.classList.contains('scrolled') === (window.scrollY > 34); }); await S.wait(80); };
 const textIs = (S, sel, text) => S.waitFn(([s, t]) => { const e = document.querySelector(s); return !!e && e.textContent.trim() === t; }, [sel, text]);
 const pressed = (S, sel) => S.waitFor(sel + '[aria-pressed="true"]');
 const ovClosed = S => S.waitFn(() => !window.MorningLaps.state.ov && document.getElementById('ov').hidden);

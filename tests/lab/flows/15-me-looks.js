@@ -6,7 +6,8 @@
 const WEBFONTS = process.env.ML_WEBFONTS !== '0';
 const toastIs = (S, text) => S.waitFn(t => { const e = document.getElementById('toast'); return !!e && !e.hidden && e.textContent.indexOf(t) >= 0; }, text);
 const toastGone = async S => { await S.ff(6000); await S.waitFn(() => { const e = document.getElementById('toast'); return !e || e.hidden; }); };
-const show = (S, sel) => S.loc(sel).scrollIntoViewIfNeeded();
+// a scroll, the way a thumb would bring a card into view; then the page's own scroll handler has run (the title bar)
+const show = async (S, sel) => { await S.loc(sel).scrollIntoViewIfNeeded(); await S.waitFn(() => { const n = document.getElementById('navbar'); return !n || n.classList.contains('scrolled') === (window.scrollY > 34); }); await S.wait(80); };
 const ovClosed = S => S.waitFn(() => !window.MorningLaps.state.ov && document.getElementById('ov').hidden);
 async function opening(S, n) { // the seeded account's opening pop-ups, each closed with its own button
   for (let i = 0; i < n; i++) {

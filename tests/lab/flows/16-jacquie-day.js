@@ -34,7 +34,6 @@ module.exports = {
     // a badge or a lead change that a log earns: recorded, then closed
     const cards = async (P, label) => { await go(P, 600); for (let n = 1; n < 6 && await P.M(() => { const o = window.MorningLaps.state.ov; return !!o && ['badge', 'lead'].includes(o.type); }); n++) { await P.step(label + '-card-' + n); await tap(P, '#ov:not([hidden]) [data-a="ov-close"]'); await go(P, 600); } };
 
-    const dbg = async (P, root) => console.log(JSON.stringify(await P.M(r => Array.from(document.querySelectorAll((r || '#ov') + ' [data-a]')).filter(e => e.offsetParent).map(e => e.dataset.a + ':' + JSON.stringify(Object.assign({}, e.dataset)).replace(/"a":"[^"]*",?/, '') + ' ' + (e.id || '') + ' ' + e.textContent.trim().slice(0, 24)), root)).slice(0, 3000));
     const J = await L.open(W, { who: 'jacquie', time: K.at(WED) });
     await boot(J, 'greeting', K.at(WED, '19:33'));
     const S = await L.open(W, { who: 'tyson', time: K.at(WED) });
@@ -99,10 +98,12 @@ module.exports = {
     await S.step('tyson-sees-her-cheer');
 
     /* ---- tomorrow: Join Tyson's track walk, then her own plan sheet ---- */
+    await tap(J, '#tomorrow > summary'); await J.waitFor('#tomorrow[open]');
+    await J.step('tomorrow-opened');
     await tap(J, '#main [data-a="dayplan-join"]'); await toastOn(J, 'Planned together with Tyson');
     await J.step('joined-tysons-track-walk');
     await toastOff(J);
-    await S.waitFor('#main [data-together]');
+    await tap(S, '#tomorrow > summary'); await S.waitFor('#tomorrow[open] [data-together]');
     await S.step('tyson-sees-together');
     await tap(J, '#main [data-a="dayplan-open"]'); await J.waitFor('#planSheet');
     await J.step('plan-sheet-tomorrow');
@@ -110,6 +111,84 @@ module.exports = {
     await J.step('plan-evening-no-longer-together');
     await tap(J, '#planSheet [data-a="dayplan-when"][data-v="am"]'); await J.waitFor('#planSheet [data-a="dayplan-when"][data-v="am"].on');
     await J.step('plan-morning-again');
-    await dbg(J);
+    await tap(J, '#planSheet [data-a="ov-close"], #planSheet #ovBack'); await noOv(J);
+    await J.step('train-planned-together');
+
+    /* ---- last night's sleep ---- */
+    await tap(J, '#sleepAdd'); await J.waitFor('#sleepSheet');
+    await J.step('sleep-sheet');
+    await tap(J, '#sleepSheet [data-a="sleep-step"][data-f="bed"][data-d="-15"]');
+    await tap(J, '#sleepSheet [data-a="sleep-step"][data-f="wake"][data-d="15"]');
+    await tap(J, '#sleepSheet [data-a="sleep-feel"][data-v="rested"]'); await J.waitFor('#sleepSheet [data-a="sleep-feel"][data-v="rested"].on');
+    await J.step('sleep-times-and-rested');
+    await tap(J, '#sxSave'); await J.waitFor('#sleepLine'); await go(J, 800);
+    await J.step('sleep-saved');
+    await toastOff(J);
+
+    /* ---- Fuel: water, a food by search, Copy from yesterday ---- */
+    await J.tab('fuel'); await go(J, 600);
+    await J.step('fuel');
+    await tap(J, '#main [data-a="water"][data-oz="8"]'); await sees(J, '#waterNow', '8');
+    await J.step('water-8-oz');
+    await tap(J, '#main [data-a="water"][data-oz="16.9"]'); await sees(J, '#waterNow', '24.9|25');
+    await J.step('water-bottle');
+    await toastOff(J);
+    await tap(J, '#main [data-a="food-add"][data-meal="l"]'); await J.waitFor('#foodQ');
+    await J.step('add-food-sheet');
+    await J.fill('#foodQ', 'banana'); await go(J, 800); await J.waitFor('#foodRes button');
+    await J.step('food-search-banana');
+    await tap(J, '#foodRes [data-a="food-pick"][data-i="0"]'); await J.waitFor('#ov #foodAdd');
+    await J.step('banana-sheet');
+    await tap(J, '#foodAdd'); await toastOn(J, 'Added to Lunch'); await cards(J, 'banana');
+    await J.step('banana-added-to-lunch');
+    await toastOff(J);
+    await tap(J, '#main [data-a="meal-copy"]'); await go(J, 600);
+    await J.step('copy-from-yesterday');
+    await toastOff(J);
+    await J.step('fuel-after-food');
+
+    /* ---- Tyson logs water on his phone; it reaches hers ---- */
+    await S.page.bringToFront(); front = S;
+    await S.tab('fuel'); await go(S, 600);
+    await tap(S, '#main [data-a="water"][data-oz="12"]'); await sees(S, '#waterNow', '12');
+    await S.step('tyson-logs-12-oz-water');
+    await toastOff(S);
+
+    /* ---- Compete: scored against her own goals ---- */
+    await J.page.bringToFront(); front = J;
+    await J.waitFn(d => window.__store && (window.__store['profiles/tyson/food/' + d] || {}).water === 12, WED);
+    await J.tab('compete'); await go(J, 600);
+    await J.step('compete');
+    await tap(J, '#fairRules > summary').catch(() => {});
+    await J.step('compete-how-scoring-stays-fair');
+
+    /* ---- Coach: the hello, one message ---- */
+    await J.tab('coach'); await go(J, 600);
+    await J.step('coach-hello');
+    await J.M(() => { window.__chatScript = []; window.__chatText = 'That sounds like a good day already, Jacquie: a pool walk, an easy walk and a stretch. If your hips still feel tight tonight, five minutes of the hips and low-back mobility is plenty. No need to push.\nMEMORY: Hips felt tight after stretching on Dec 9.'; });
+    await J.fill('#chatText', 'My hips felt tight today. Anything gentle I can do tonight?');
+    await J.step('coach-message-typed');
+    // the keyboard goes away first: with the box focused, Send keeps the focus (preventDefault on pointerdown) and Playwright's WebKit then drops the click
+    await tap(J, '#coachSeg [data-a="coach-seg"][data-v="me"]'); await J.waitFn(() => document.activeElement.id !== 'chatText');
+    await tap(J, '#chatSend'); await J.waitFn(() => (window.__chatAsked || []).length > 0); await go(J, 1500);
+    await J.waitFn(() => /No need to push/.test(document.getElementById('main').textContent));
+    await J.step('coach-answered');
+
+    /* ---- Me: her look ---- */
+    await J.tab('me'); await go(J, 600);
+    await J.step('me-peony');
+    await tap(J, '#lookCard [data-a="skin-preset"][data-v="lilac"]'); await J.waitFor('#lookCard [data-a="skin-preset"][data-v="lilac"].on');
+    await J.step('look-lilac');
+    await tap(J, '#lookCard [data-a="skin-set"][data-k="font"][data-v="soft"]'); await go(J, 500);
+    await tap(J, '#lookCard [data-a="skin-set"][data-k="backdrop"][data-v="dots"]'); await go(J, 500);
+    await J.step('look-soft-headings-dots');
+    await S.page.bringToFront(); front = S;
+    await S.tab('me'); await go(S, 600);
+    await S.step('tyson-me-his-own-look');
+    await S.tab('train'); await go(S, 600);
+    await S.step('tyson-train-at-the-end');
+    await J.page.bringToFront(); front = J;
+    await J.tab('train'); await go(J, 600);
+    await J.step('train-at-the-end');
   }
 };
