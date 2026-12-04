@@ -197,6 +197,9 @@ async function open(engine, W, opts) {
     const rec = Object.assign({ i, label, id }, await S.screen());
     rec.writes = W.writes.filter(w => !w.__seen); rec.writes.forEach(w => { Object.defineProperty(w, '__seen', { value: true, enumerable: false }); });
     rec.writes = rec.writes.map(w => Object.assign({}, w));
+    // what was asked of the AI since the last step: the coach's prompt, its tools (names, descriptions, schemas), the estimates' prompts
+    rec.ai = await S.page.evaluate(() => { const n = window.__labAiSeen || (window.__labAiSeen = { chat: 0, ask: 0 }), chat = (window.__chatAsked || []).slice(n.chat), ask = (window.__asked || []).slice(n.ask); n.chat += chat.length; n.ask += ask.length;
+      return chat.map(c => ({ kind: 'chat', input: c.input, system: c.system, tools: c.toolDefs || c.tools, images: (c.images || []).length })).concat(ask.map(a => ({ kind: 'json', input: a.input, images: (a.images || []).length, mode: a.mode }))); }).catch(() => []);
     if (S.outDir && S.shots && o.shot !== false) {
       const file = path.join(S.outDir, S.flow + '.' + id + '.png');
       const mask = S.volatile.concat(o.mask || []).map(s => S.page.locator(s));

@@ -14,7 +14,7 @@ try { const b = require(path.join(root, 'build.js')); if (b && b.order) order = 
 const decl = {};      // name -> [{ file, line, kind }]
 const reassign = [];  // { name, file, line, saved, note }
 const tables = { ACT: [], OV: [], TOOL: [] };
-const timers = [], listeners = [], observers = [], dbcalls = [], snaps = [];
+const timers = [], listeners = [], observers = [], dbcalls = [], snaps = [], methodWraps = [], lsKeys = [];
 const mods = [];
 const text = n => n.type === 'Identifier' ? n.name : n.type === 'Literal' ? String(n.value) : null;
 
@@ -24,7 +24,10 @@ for (const f of order) {
   const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script', locations: true, allowReturnOutsideFunction: true, onComment: comments });
   const noteAt = line => { // the comment lines directly above a statement
     const out = []; for (let i = line - 2; i >= 0 && /^\s*(\/\/|\/\*|\*)/.test(lines[i]); i--) out.unshift(lines[i].trim().replace(/^\/\/\s?|^\/\*+\s?|\*\/$/g, '').trim());
-    return out.join(' ').slice(0, 400);
+    if (out.length) return out.join(' ').slice(0, 400);
+    // no comment directly above: the nearest one before it (within 40 lines) says what this part of the file is for
+    for (let i = line - 2; i >= Math.max(0, line - 42); i--) if (/^\s*(\/\/|\/\*)/.test(lines[i])) return '(section) ' + lines[i].trim().replace(/^\/\/\s?|^\/\*+\s?|\*\/$/g, '').replace(/^-+\s*|\s*-+$/g, '').trim().slice(0, 300);
+    return '';
   };
   mods.push({ file: f, lines: lines.length, bytes: Buffer.byteLength(code), head: (comments[0] ? comments[0].value.trim().split('\n')[0].replace(/^-+\s*|\s*-+$/g, '') : '').slice(0, 200) });
   const add = (name, line, kind) => { (decl[name] = decl[name] || []).push({ file: f, line, kind }); };
@@ -33,6 +36,7 @@ for (const f of order) {
     if (st.type === 'FunctionDeclaration') add(st.id.name, st.loc.start.line, st.async ? 'async function' : 'function');
     else if (st.type === 'VariableDeclaration') st.declarations.forEach(d => {
       if (d.id.type === 'Identifier') { add(d.id.name, st.loc.start.line, st.kind); if (d.init && d.init.type === 'Identifier') savedAs[d.init.name] = (savedAs[d.init.name] || []).concat({ as: d.id.name, line: st.loc.start.line });
+        if (d.init && d.init.type === 'MemberExpression' && d.init.object.type === 'MemberExpression') { const full = code.slice(d.init.start, d.init.end); savedAs[full] = (savedAs[full] || []).concat({ as: d.id.name, line: st.loc.start.line }); }
         if (d.init && d.init.type === 'MemberExpression' && d.init.object.type === 'Identifier' && tables[d.init.object.name]) { const k = d.init.computed ? text(d.init.property) : d.init.property.name; savedAs[d.init.object.name + '.' + k] = (savedAs[d.init.object.name + '.' + k] || []).concat({ as: d.id.name, line: st.loc.start.line }); }
         if (d.init && d.init.type === 'ObjectExpression' && tables[d.id.name]) d.init.properties.forEach(p => { if (p.key) tables[d.id.name].push({ key: text(p.key), file: f, line: p.loc.start.line, how: 'literal' }); }); }
       else if (d.id.type === 'ObjectPattern' || d.id.type === 'ArrayPattern') walk.simple(d.id, { Identifier(n) { add(n.name, st.loc.start.line, st.kind); } });
@@ -49,6 +53,10 @@ for (const f of order) {
           const s = (savedAs[n.left.name] || []).filter(x => x.line <= n.loc.start.line).pop();
           reassign.push({ name: n.left.name, file: f, line: n.loc.start.line, saved: s ? s.as : null, note: noteAt(s ? Math.min(s.line, n.loc.start.line) : n.loc.start.line) });
         }
+      } else if (n.left.type === 'MemberExpression' && n.left.object.type === 'MemberExpression' && n.left.object.object.type === 'Identifier' && tables[n.left.object.object.name] && n.operator === '=' && top) {
+        // a method of one sheet replaced after the fact: OV.food.html = function ...
+        const full = code.slice(n.left.start, n.left.end), s = (savedAs[full] || []).filter(x => x.line <= n.loc.start.line).pop();
+        methodWraps.push({ name: full, file: f, line: n.loc.start.line, saved: s ? s.as : null, note: noteAt(s ? Math.min(s.line, n.loc.start.line) : n.loc.start.line) });
       } else if (n.left.type === 'MemberExpression' && n.left.object.type === 'Identifier' && tables[n.left.object.name] && n.operator === '=') {
         const k = n.left.computed ? text(n.left.property) : n.left.property.name;
         if (k != null) { const s = (savedAs[n.left.object.name + '.' + k] || []).filter(x => x.line <= n.loc.start.line).pop(); tables[n.left.object.name].push({ key: k, file: f, line: n.loc.start.line, how: 'assign', saved: s ? s.as : null, note: s ? noteAt(Math.min(s.line, n.loc.start.line)) : '' }); }
@@ -60,6 +68,8 @@ for (const f of order) {
       const c = n.callee, at = { file: f, line: n.loc.start.line, in: owner };
       const name = c.type === 'Identifier' ? c.name : c.type === 'MemberExpression' && !c.computed ? c.property.name : null;
       if (c.type === 'Identifier' && /^(setInterval|setTimeout|requestAnimationFrame)$/.test(name)) timers.push(Object.assign({ kind: name, ms: n.arguments[1] ? code.slice(n.arguments[1].start, n.arguments[1].end).slice(0, 40) : '' }, at));
+      else if (c.type === 'Identifier' && /^(lsGet|lsSet|prefGet|prefSet)$/.test(name) && n.arguments[0]) lsKeys.push(Object.assign({ fn: name, key: code.slice(n.arguments[0].start, n.arguments[0].end).slice(0, 70) }, at));
+      else if (c.type === 'MemberExpression' && c.object.type === 'Identifier' && /^(localStorage|sessionStorage)$/.test(c.object.name) && n.arguments[0]) lsKeys.push(Object.assign({ fn: c.object.name + '.' + name, key: code.slice(n.arguments[0].start, n.arguments[0].end).slice(0, 70) }, at));
       else if (name === 'addEventListener' && n.arguments[0]) listeners.push(Object.assign({ target: code.slice(c.object.start, c.object.end).slice(0, 50), event: code.slice(n.arguments[0].start, n.arguments[0].end) }, at));
       else if (name === 'onSnapshot') snaps.push(Object.assign({ target: code.slice(c.object.start, c.object.end).slice(0, 80) }, at));
       else if (c.type === 'Identifier' && /^(put|del|write)$/.test(name) && n.arguments[0]) dbcalls.push(Object.assign({ fn: name, path: code.slice(n.arguments[0].start, n.arguments[0].end).slice(0, 90) }, at));
@@ -76,8 +86,8 @@ const chains = {};
 reassign.forEach(r => { const base = (decl[r.name] || []).find(d => /function/.test(d.kind)); (chains[r.name] = chains[r.name] || { name: r.name, base, steps: [] }).steps.push(r); });
 const dupDecl = Object.keys(decl).filter(k => decl[k].filter(d => /function/.test(d.kind)).length > 1);
 const tableDup = t => { const m = {}; tables[t].forEach(e => { (m[e.key] = m[e.key] || []).push(e); }); return Object.keys(m).filter(k => m[k].length > 1).map(k => ({ key: k, defs: m[k] })); };
-const out = { modules: mods, chains: Object.values(chains), dupDecl: dupDecl.map(k => ({ name: k, defs: decl[k] })), tables, overrides: { ACT: tableDup('ACT'), OV: tableDup('OV') }, timers, listeners, observers, snaps, dbcalls,
-  counts: { modules: mods.length, lines: mods.reduce((a, m) => a + m.lines, 0), bytes: mods.reduce((a, m) => a + m.bytes, 0), functionReassignments: reassign.length, chains: Object.keys(chains).length, redeclaredFunctions: dupDecl.length, actKeys: new Set(tables.ACT.map(e => e.key)).size, actOverrides: tableDup('ACT').reduce((a, d) => a + d.defs.length - 1, 0), ovKeys: new Set(tables.OV.map(e => e.key)).size, ovOverrides: tableDup('OV').reduce((a, d) => a + d.defs.length - 1, 0), timers: timers.length, listeners: listeners.length, observers: observers.length, snapshots: snaps.length } };
+const out = { modules: mods, chains: Object.values(chains), dupDecl: dupDecl.map(k => ({ name: k, defs: decl[k] })), tables, overrides: { ACT: tableDup('ACT'), OV: tableDup('OV') }, methodWraps, lsKeys, timers, listeners, observers, snaps, dbcalls,
+  counts: { modules: mods.length, lines: mods.reduce((a, m) => a + m.lines, 0), bytes: mods.reduce((a, m) => a + m.bytes, 0), functionReassignments: reassign.length, chains: Object.keys(chains).length, redeclaredFunctions: dupDecl.length, actKeys: new Set(tables.ACT.map(e => e.key)).size, actOverrides: tableDup('ACT').reduce((a, d) => a + d.defs.length - 1, 0), ovKeys: new Set(tables.OV.map(e => e.key)).size, ovOverrides: tableDup('OV').reduce((a, d) => a + d.defs.length - 1, 0), sheetMethodWraps: methodWraps.length, timers: timers.length, listeners: listeners.length, observers: observers.length, snapshots: snaps.length } };
 fs.mkdirSync(path.join(root, 'docs', 'generated'), { recursive: true });
 fs.writeFileSync(path.join(root, 'docs', 'generated', 'map.json'), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out.counts, null, 1));

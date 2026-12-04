@@ -327,7 +327,7 @@
      "file": "84-tips.js",
      "line": 127,
      "saved": "_wmGo",
-     "note": ""
+     "note": "(section) Never when coming back to a workout already going."
     }
    ]
   },
@@ -344,21 +344,21 @@
      "file": "84-tips.js",
      "line": 129,
      "saved": "_wmOpen",
-     "note": ""
+     "note": "(section) Never when coming back to a workout already going."
     },
     {
      "name": "wmOpen",
      "file": "89-more.js",
      "line": 125,
      "saved": "_wmOpenV28",
-     "note": ""
+     "note": "(section) the rest-end sound (Me > Workout), off unless turned on"
     },
     {
      "name": "wmOpen",
      "file": "89-v34.js",
      "line": 10,
      "saved": "_wmOpen34",
-     "note": ""
+     "note": "(section) going live on a day that already has a lift saved ---"
     },
     {
      "name": "wmOpen",
@@ -406,14 +406,14 @@
      "file": "84-tips.js",
      "line": 159,
      "saved": "_wmRestEnd",
-     "note": ""
+     "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
     },
     {
      "name": "wmRestEnd",
      "file": "85-motion.js",
      "line": 40,
      "saved": "_fxRestEnd",
-     "note": ""
+     "note": "(section) a logged set: its dot fills and a check draws; a new best gets the banner, the car and (Full) the flags (with auto rest the rest screen comes first, so the dot fills when the lift comes back after it)"
     }
    ]
   },
@@ -430,7 +430,7 @@
      "file": "84-tips.js",
      "line": 195,
      "saved": "_addFoodItem",
-     "note": ""
+     "note": "(section) logging tips ---"
     }
    ]
   },
@@ -447,7 +447,7 @@
      "file": "84-tips.js",
      "line": 197,
      "saved": "_addFoodItems",
-     "note": ""
+     "note": "(section) logging tips ---"
     }
    ]
   },
@@ -464,7 +464,7 @@
      "file": "84-tips.js",
      "line": 199,
      "saved": "_addWater",
-     "note": ""
+     "note": "(section) logging tips ---"
     }
    ]
   },
@@ -481,7 +481,7 @@
      "file": "84-tips.js",
      "line": 208,
      "saved": "_logActivity",
-     "note": ""
+     "note": "(section) logging tips ---"
     }
    ]
   },
@@ -556,7 +556,7 @@
      "file": "87-coachlog.js",
      "line": 245,
      "saved": "_chatToolsV25",
-     "note": ""
+     "note": "(section) the tools, only in your own chat, on the profile that is open and unlocked ---"
     },
     {
      "name": "chatTools",
@@ -570,14 +570,14 @@
      "file": "89-auto.js",
      "line": 52,
      "saved": "_chatToolsV28",
-     "note": ""
+     "note": "(section) the tools: same lookups as before; the ones that changed things now do it ---"
     },
     {
      "name": "chatTools",
      "file": "89-more.js",
      "line": 95,
      "saved": "_chatToolsV29a",
-     "note": ""
+     "note": "(section) memory catch-up: once per person, on their first private message after this version"
     },
     {
      "name": "chatTools",
@@ -591,21 +591,21 @@
      "file": "89-v34.js",
      "line": 216,
      "saved": "_chatTools34",
-     "note": ""
+     "note": "(section) alternatives for an exercise: same muscle, not already in the list, fitting what the coach knows ---"
     },
     {
      "name": "chatTools",
      "file": "89-v35.js",
      "line": 142,
      "saved": "_chatTools35",
-     "note": ""
+     "note": "(section) the move the coach offered in its last reply before their latest message"
     },
     {
      "name": "chatTools",
      "file": "89-v40.js",
      "line": 451,
      "saved": "_chatToolsV40",
-     "note": ""
+     "note": "(section) a prep the coach adds: saved as part of the message, with Undo (the prep is removed again)"
     }
    ]
   },
@@ -622,63 +622,63 @@
      "file": "87-coachlog.js",
      "line": 247,
      "saved": "_chatPromptV25",
-     "note": ""
+     "note": "(section) the tools, only in your own chat, on the profile that is open and unlocked ---"
     },
     {
      "name": "chatPrompt",
      "file": "89-auto.js",
      "line": 114,
      "saved": "_chatPromptV28",
-     "note": ""
+     "note": "(section) Version 30: rebuilt from the week, not just cut down"
     },
     {
      "name": "chatPrompt",
      "file": "89-more.js",
      "line": 97,
      "saved": "_chatPromptV29a",
-     "note": ""
+     "note": "(section) memory catch-up: once per person, on their first private message after this version"
     },
     {
      "name": "chatPrompt",
      "file": "89-one.js",
      "line": 178,
      "saved": "_chatPromptV30",
-     "note": ""
+     "note": "(section) what the coach knows each screen shows, read from the same functions the screens use ---"
     },
     {
      "name": "chatPrompt",
      "file": "89-v31.js",
      "line": 598,
      "saved": "_chatPromptV31p",
-     "note": ""
+     "note": "(section) what the coach is told it can do ---"
     },
     {
      "name": "chatPrompt",
      "file": "89-v34.js",
      "line": 276,
      "saved": "_chatPrompt34",
-     "note": ""
+     "note": "(section) and set, and what it could be swapped for."
     },
     {
      "name": "chatPrompt",
      "file": "89-v34.js",
      "line": 358,
      "saved": "_chatPromptStyle34",
-     "note": ""
+     "note": "(section) Version 34: coach style, per person ----------"
     },
     {
      "name": "chatPrompt",
      "file": "89-v35.js",
      "line": 59,
      "saved": "_chatPrompt35",
-     "note": ""
+     "note": "(section) the verdict for one message (text) or for the hello (text null): { push: trigger or null, mode, why }"
     },
     {
      "name": "chatPrompt",
      "file": "89-v35.js",
      "line": 359,
      "saved": "_chatPrompt35b",
-     "note": ""
+     "note": "(section) Ask the coach: the chat sheet over the preview, with this workout in the coach's context; closing it goes back to the preview"
     },
     {
      "name": "chatPrompt",
@@ -719,7 +719,7 @@
      "file": "89-auto.js",
      "line": 332,
      "saved": "_logCardHTMLV26",
-     "note": ""
+     "note": "(section) the Done card ---"
     }
    ]
   },
@@ -736,14 +736,14 @@
      "file": "89-more.js",
      "line": 35,
      "saved": "_chatListInnerV28",
-     "note": ""
+     "note": "(section) the morning hello"
     },
     {
      "name": "chatListInner",
      "file": "89-v32.js",
      "line": 37,
      "saved": "_chatListInnerV31",
-     "note": ""
+     "note": "(section) 4: the Coach tab, less clutter"
     }
    ]
   },
@@ -767,7 +767,7 @@
      "file": "89-v31.js",
      "line": 540,
      "saved": "_bubbleHTMLV31",
-     "note": ""
+     "note": "(section) the cards in a bubble ---"
     }
    ]
   },
@@ -784,7 +784,7 @@
      "file": "89-more.js",
      "line": 123,
      "saved": "_buzzV24",
-     "note": ""
+     "note": "(section) the rest-end sound (Me > Workout), off unless turned on"
     }
    ]
   },
@@ -801,7 +801,7 @@
      "file": "89-more.js",
      "line": 128,
      "saved": "_workoutCardHTMLV24",
-     "note": ""
+     "note": "(section) the rest-end sound (Me > Workout), off unless turned on"
     }
    ]
   },
@@ -818,14 +818,14 @@
      "file": "89-one.js",
      "line": 111,
      "saved": "_planTextV30",
-     "note": ""
+     "note": "(section) a later day that the coach moved something to (\"Legs moved to Saturday\")"
     },
     {
      "name": "planText",
      "file": "89-v35.js",
      "line": 120,
      "saved": "_planText35",
-     "note": ""
+     "note": "(section) the lists for a day (card, preview, live start, coach context) leave out what the day excludes; sets already logged stay"
     }
    ]
   },
@@ -866,7 +866,7 @@
      "file": "89-one.js",
      "line": 124,
      "saved": "_ciPreviewV30",
-     "note": ""
+     "note": "(section) the check-in and the Coach Today bar start from the changed workout"
     }
    ]
   },
@@ -958,14 +958,14 @@
      "file": "89-v31.js",
      "line": 48,
      "saved": "_logLinesOfV31",
-     "note": ""
+     "note": "(section) A1: numbers from a label are exact ---"
     },
     {
      "name": "logLinesOf",
      "file": "89-v40.js",
      "line": 369,
      "saved": "_logLinesOfV40",
-     "note": ""
+     "note": "(section) the coach: log a serving from the shelf, add a prep ---"
     }
    ]
   },
@@ -982,7 +982,7 @@
      "file": "89-v31.js",
      "line": 55,
      "saved": "_logLineTextV31",
-     "note": ""
+     "note": "(section) A1: numbers from a label are exact ---"
     }
    ]
   },
@@ -999,7 +999,7 @@
      "file": "89-v31.js",
      "line": 204,
      "saved": "_painNotesV31",
-     "note": ""
+     "note": "(section) the check-in they gave the coach is today's suggestion (until they pick another on the card)"
     }
    ]
   },
@@ -1023,7 +1023,7 @@
      "file": "89-v40.js",
      "line": 406,
      "saved": "_autoStateV40",
-     "note": ""
+     "note": "(section) Undo on the Done card puts the servings back on the shelf (added back, so a serving the other person logged since stays logged)"
     }
    ]
   },
@@ -1040,14 +1040,14 @@
      "file": "89-v31.js",
      "line": 462,
      "saved": "_autoRevertV31",
-     "note": ""
+     "note": "(section) Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds"
     },
     {
      "name": "autoRevert",
      "file": "89-v40.js",
      "line": 408,
      "saved": "_autoRevertV40",
-     "note": ""
+     "note": "(section) Undo on the Done card puts the servings back on the shelf (added back, so a serving the other person logged since stays logged)"
     }
    ]
   },
@@ -1064,7 +1064,7 @@
      "file": "89-v31.js",
      "line": 469,
      "saved": "_autoCommitV31",
-     "note": ""
+     "note": "(section) Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds"
     }
    ]
   },
@@ -1081,7 +1081,7 @@
      "file": "89-v31.js",
      "line": 489,
      "saved": "_autoToastV31",
-     "note": ""
+     "note": "(section) Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds"
     }
    ]
   },
@@ -1115,7 +1115,7 @@
      "file": "89-v32.js",
      "line": 9,
      "saved": "_checkinHTMLV31",
-     "note": ""
+     "note": "(section) 3: the Today card does not repeat the plan"
     }
    ]
   },
@@ -1132,7 +1132,7 @@
      "file": "89-v32.js",
      "line": 29,
      "saved": "_coachOffersHTMLV31",
-     "note": ""
+     "note": "(section) 4: the Coach tab, less clutter"
     }
    ]
   },
@@ -1183,7 +1183,7 @@
      "file": "89-v34.js",
      "line": 59,
      "saved": "_parseDraft34",
-     "note": ""
+     "note": "(section) the save: the saved minutes are never replaced by the live clock ---"
     }
    ]
   },
@@ -1200,7 +1200,7 @@
      "file": "89-v34.js",
      "line": 130,
      "saved": "_todayHTML34",
-     "note": ""
+     "note": "(section) the week's Move minutes and score with the day as it is, and as it would be: read only, nothing is written"
     },
     {
      "name": "todayHTML",
@@ -1224,7 +1224,7 @@
      "file": "89-v34.js",
      "line": 165,
      "saved": "_plannedFor34",
-     "note": ""
+     "note": "(section) a workout the coach planned for a day (plan_workout for a later day): that day's list when it comes"
     },
     {
      "name": "plannedFor",
@@ -1248,7 +1248,7 @@
      "file": "89-v34.js",
      "line": 179,
      "saved": "_dayWorkout34",
-     "note": ""
+     "note": "(section) a workout the coach planned for a day (plan_workout for a later day): that day's list when it comes"
     },
     {
      "name": "dayWorkout",
@@ -1272,7 +1272,7 @@
      "file": "89-v34.js",
      "line": 190,
      "saved": "_autoPush34",
-     "note": ""
+     "note": "(section) that is saved"
     }
    ]
   },
@@ -1289,7 +1289,7 @@
      "file": "89-v34.js",
      "line": 199,
      "saved": "_dayRebuild34",
-     "note": ""
+     "note": "(section) that is saved"
     }
    ]
   },
@@ -1340,7 +1340,7 @@
      "file": "89-v34.js",
      "line": 329,
      "saved": "_put34",
-     "note": ""
+     "note": "(section) a meal is usual when it was logged on at least 2 of the 14 days before"
     }
    ]
   },
@@ -1357,14 +1357,14 @@
      "file": "89-v34.js",
      "line": 363,
      "saved": "_chatContext34",
-     "note": ""
+     "note": "(section) Version 34: coach style, per person ----------"
     },
     {
      "name": "chatContext",
      "file": "89-v35.js",
      "line": 125,
      "saved": "_chatContext35",
-     "note": ""
+     "note": "(section) the lists for a day (card, preview, live start, coach context) leave out what the day excludes; sets already logged stay"
     }
    ]
   },
@@ -1381,7 +1381,7 @@
      "file": "89-v34.js",
      "line": 367,
      "saved": "_helloText34",
-     "note": ""
+     "note": "(section) days in a row with nothing active before today (for the tough-love nudge)"
     },
     {
      "name": "helloText",
@@ -1422,7 +1422,7 @@
      "file": "89-v35.js",
      "line": 84,
      "saved": "_helloFor35",
-     "note": ""
+     "note": "(section) the hello: the push line only on a trigger, once a day, never on a sore day or after a bad night"
     }
    ]
   },
@@ -1439,7 +1439,7 @@
      "file": "89-v35.js",
      "line": 99,
      "saved": "_savePlan35",
-     "note": ""
+     "note": "(section) leaves those muscles out, a move never lands there, and a save strips them from anything moved there (`add`)."
     }
    ]
   },
@@ -1456,7 +1456,7 @@
      "file": "89-v35.js",
      "line": 115,
      "saved": "_planWorkoutFor35",
-     "note": ""
+     "note": "(section) the lists for a day (card, preview, live start, coach context) leave out what the day excludes; sets already logged stay"
     }
    ]
   },
@@ -1473,7 +1473,7 @@
      "file": "89-v35.js",
      "line": 260,
      "saved": "_specFor35",
-     "note": ""
+     "note": "(section) what the day's plan says for one exercise (a preview edit or the coach's planned workout); a coach rebuild of today wins"
     }
    ]
   },
@@ -1490,7 +1490,7 @@
      "file": "89-v35.js",
      "line": 265,
      "saved": "_suggest35",
-     "note": ""
+     "note": "(section) what the day's plan says for one exercise (a preview edit or the coach's planned workout); a coach rebuild of today wins"
     }
    ]
   },
@@ -1507,7 +1507,7 @@
      "file": "89-v35.js",
      "line": 270,
      "saved": "_coachRx35",
-     "note": ""
+     "note": "(section) what the day's plan says for one exercise (a preview edit or the coach's planned workout); a coach rebuild of today wins"
     }
    ]
   },
@@ -1524,7 +1524,7 @@
      "file": "89-v35.js",
      "line": 405,
      "saved": "_coachPinHTML35",
-     "note": ""
+     "note": "(section) where the preview opens: the Train \"Today\" card, the Coach tab's Today bar, the week strip and the Program tab's Next up"
     }
    ]
   },
@@ -1587,7 +1587,7 @@
      "file": "89-v40.js",
      "line": 384,
      "saved": "_logItemV40",
-     "note": ""
+     "note": "(section) the coach: log a serving from the shelf, add a prep ---"
     }
    ]
   },
@@ -4204,7 +4204,7 @@
     "line": 131,
     "how": "assign",
     "saved": "_wmLog",
-    "note": ""
+    "note": "(section) Never when coming back to a workout already going."
    },
    {
     "key": "wm-taken",
@@ -4212,7 +4212,7 @@
     "line": 166,
     "how": "assign",
     "saved": "_wmTaken",
-    "note": ""
+    "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
    },
    {
     "key": "wm-finish",
@@ -4220,7 +4220,7 @@
     "line": 173,
     "how": "assign",
     "saved": "_wmFinish",
-    "note": ""
+    "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
    },
    {
     "key": "sleep-save",
@@ -4228,7 +4228,7 @@
     "line": 217,
     "how": "assign",
     "saved": "_sleepSave",
-    "note": ""
+    "note": "(section) logging tips ---"
    },
    {
     "key": "a",
@@ -4244,7 +4244,7 @@
     "line": 47,
     "how": "assign",
     "saved": "_fxWmLog",
-    "note": ""
+    "note": "(section) a logged set: its dot fills and a check draws; a new best gets the banner, the car and (Full) the flags (with auto rest the rest screen comes first, so the dot fills when the lift comes back after it)"
    },
    {
     "key": "swap-undo",
@@ -4444,7 +4444,7 @@
     "line": 44,
     "how": "assign",
     "saved": "_chatSendV28",
-    "note": ""
+    "note": "(section) a hello saved with a reply keeps its look"
    },
    {
     "key": "v31-open",
@@ -4636,7 +4636,7 @@
     "line": 411,
     "how": "assign",
     "saved": "_dayplanOpen35",
-    "note": ""
+    "note": "(section) where the preview opens: the Train \"Today\" card, the Coach tab's Today bar, the week strip and the Program tab's Next up"
    },
    {
     "key": "pg-open",
@@ -4692,7 +4692,7 @@
     "line": 91,
     "how": "assign",
     "saved": "_v37max",
-    "note": ""
+    "note": "(section) a saved live workout that fails to open: the normal app, and a way back in"
    },
    {
     "key": "wm-max",
@@ -4700,7 +4700,7 @@
     "line": 39,
     "how": "assign",
     "saved": "_v38max",
-    "note": ""
+    "note": "(section) before live mode opens (Start, Resume, the reload's own come-back) and before the pill brings it back"
    },
    {
     "key": "prep-mode",
@@ -5214,7 +5214,7 @@
       "line": 131,
       "how": "assign",
       "saved": "_wmLog",
-      "note": ""
+      "note": "(section) Never when coming back to a workout already going."
      },
      {
       "key": "wm-log",
@@ -5222,7 +5222,7 @@
       "line": 47,
       "how": "assign",
       "saved": "_fxWmLog",
-      "note": ""
+      "note": "(section) a logged set: its dot fills and a check draws; a new best gets the banner, the car and (Full) the flags (with auto rest the rest screen comes first, so the dot fills when the lift comes back after it)"
      }
     ]
    },
@@ -5264,7 +5264,7 @@
       "line": 173,
       "how": "assign",
       "saved": "_wmFinish",
-      "note": ""
+      "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
      }
     ]
    },
@@ -5285,7 +5285,7 @@
       "line": 411,
       "how": "assign",
       "saved": "_dayplanOpen35",
-      "note": ""
+      "note": "(section) where the preview opens: the Train \"Today\" card, the Coach tab's Today bar, the week strip and the Program tab's Next up"
      }
     ]
    },
@@ -5306,7 +5306,7 @@
       "line": 217,
       "how": "assign",
       "saved": "_sleepSave",
-      "note": ""
+      "note": "(section) logging tips ---"
      }
     ]
    },
@@ -5327,7 +5327,7 @@
       "line": 91,
       "how": "assign",
       "saved": "_v37max",
-      "note": ""
+      "note": "(section) a saved live workout that fails to open: the normal app, and a way back in"
      },
      {
       "key": "wm-max",
@@ -5335,7 +5335,7 @@
       "line": 39,
       "how": "assign",
       "saved": "_v38max",
-      "note": ""
+      "note": "(section) before live mode opens (Start, Resume, the reload's own come-back) and before the pill brings it back"
      }
     ]
    },
@@ -5356,7 +5356,7 @@
       "line": 166,
       "how": "assign",
       "saved": "_wmTaken",
-      "note": ""
+      "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
      }
     ]
    },
@@ -5419,7 +5419,7 @@
       "line": 44,
       "how": "assign",
       "saved": "_chatSendV28",
-      "note": ""
+      "note": "(section) a hello saved with a reply keeps its look"
      }
     ]
    },
@@ -5463,6 +5463,507 @@
   ],
   "OV": []
  },
+ "methodWraps": [
+  {
+   "name": "OV.coachknow.html",
+   "file": "88-memory.js",
+   "line": 116,
+   "saved": "_knowHtml",
+   "note": "(section) the Memory section of \"What the coach knows\" ---"
+  },
+  {
+   "name": "OV.plan.html",
+   "file": "89-one.js",
+   "line": 148,
+   "saved": "_planOvV30",
+   "note": "the Plan sheet: the changed workout, its exercises and why"
+  },
+  {
+   "name": "OV.food.html",
+   "file": "89-v40.js",
+   "line": 348,
+   "saved": "_foodOvV40",
+   "note": "(section) where the chips show: the Fuel screen and the top of every Add sheet ---"
+  }
+ ],
+ "lsKeys": [
+  {
+   "fn": "localStorage.getItem",
+   "key": "k",
+   "file": "00-core.js",
+   "line": 27,
+   "in": "lsGet"
+  },
+  {
+   "fn": "localStorage.setItem",
+   "key": "k",
+   "file": "00-core.js",
+   "line": 28,
+   "in": "lsSet"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.sessions'",
+   "file": "00-core.js",
+   "line": 279,
+   "in": "localPut"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.sessions'",
+   "file": "00-core.js",
+   "line": 279,
+   "in": "localPut"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.settings'",
+   "file": "00-core.js",
+   "line": 280,
+   "in": "localPut"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.kv'",
+   "file": "00-core.js",
+   "line": 281,
+   "in": "localPut"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.kv'",
+   "file": "00-core.js",
+   "line": 281,
+   "in": "localPut"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.sessions'",
+   "file": "00-core.js",
+   "line": 284,
+   "in": "localDocs"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.settings'",
+   "file": "00-core.js",
+   "line": 286,
+   "in": "localDocs"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.kv'",
+   "file": "00-core.js",
+   "line": 287,
+   "in": "localDocs"
+  },
+  {
+   "fn": "lsGet",
+   "key": "k",
+   "file": "00-core.js",
+   "line": 382,
+   "in": "prefGet"
+  },
+  {
+   "fn": "lsSet",
+   "key": "k",
+   "file": "00-core.js",
+   "line": 384,
+   "in": "prefSet"
+  },
+  {
+   "fn": "lsSet",
+   "key": "pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid",
+   "file": "00-core.js",
+   "line": 408,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.ui'",
+   "file": "00-core.js",
+   "line": 411,
+   "in": "persistDrafts"
+  },
+  {
+   "fn": "lsGet",
+   "key": "pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid",
+   "file": "00-core.js",
+   "line": 434,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.ui'",
+   "file": "00-core.js",
+   "line": 435,
+   "in": "connect"
+  },
+  {
+   "fn": "prefGet",
+   "key": "'ml.me'",
+   "file": "10-program.js",
+   "line": 501,
+   "in": "adoptAccount"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.me'",
+   "file": "10-program.js",
+   "line": 502,
+   "in": "adoptAccount"
+  },
+  {
+   "fn": "prefGet",
+   "key": "'ml.badges.' + pid",
+   "file": "50-fx.js",
+   "line": 109,
+   "in": "checkBadges"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.badges.' + pid",
+   "file": "50-fx.js",
+   "line": 110,
+   "in": "checkBadges"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.badges.' + pid",
+   "file": "50-fx.js",
+   "line": 112,
+   "in": "checkBadges"
+  },
+  {
+   "fn": "prefGet",
+   "key": "'ml.seenFinalWeek'",
+   "file": "50-fx.js",
+   "line": 149,
+   "in": "announce"
+  },
+  {
+   "fn": "prefGet",
+   "key": "'ml.seenWeek'",
+   "file": "50-fx.js",
+   "line": 151,
+   "in": "announce"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.seenFinalWeek'",
+   "file": "50-fx.js",
+   "line": 156,
+   "in": "announce"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.seenFinalWeek'",
+   "file": "50-fx.js",
+   "line": 159,
+   "in": "announce"
+  },
+  {
+   "fn": "prefGet",
+   "key": "'ml.seenWeek'",
+   "file": "50-fx.js",
+   "line": 161,
+   "in": "announce"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.seenWeek'",
+   "file": "50-fx.js",
+   "line": 161,
+   "in": "announce"
+  },
+  {
+   "fn": "prefGet",
+   "key": "'ml.badges.' + pid",
+   "file": "50-fx.js",
+   "line": 180,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.tabpos'",
+   "file": "64-dock.js",
+   "line": 113,
+   "in": "tabPos"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.tabpos'",
+   "file": "64-dock.js",
+   "line": 128,
+   "in": "ACT.tabpos"
+  },
+  {
+   "fn": "lsGet",
+   "key": "WM_KEY",
+   "file": "65-workout.js",
+   "line": 14,
+   "in": "wmResumable"
+  },
+  {
+   "fn": "lsGet",
+   "key": "WM_KEY",
+   "file": "65-workout.js",
+   "line": 63,
+   "in": "ACT['wm-resume']"
+  },
+  {
+   "fn": "lsSet",
+   "key": "WM_KEY",
+   "file": "65-workout.js",
+   "line": 135,
+   "in": "ACT['wm-leave']"
+  },
+  {
+   "fn": "lsSet",
+   "key": "WM_KEY",
+   "file": "65-workout.js",
+   "line": 139,
+   "in": "ACT['wm-drop']"
+  },
+  {
+   "fn": "lsGet",
+   "key": "WM_KEY",
+   "file": "65-workout.js",
+   "line": 364,
+   "in": "wmStagesInit"
+  },
+  {
+   "fn": "lsSet",
+   "key": "WM_KEY",
+   "file": "65-workout.js",
+   "line": 368,
+   "in": "wmStore"
+  },
+  {
+   "fn": "lsSet",
+   "key": "WM_KEY",
+   "file": "65-workout.js",
+   "line": 501,
+   "in": "ACT['wm-stagelog']"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.night'",
+   "file": "67-plan.js",
+   "line": 110,
+   "in": "nightTicks"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.night'",
+   "file": "67-plan.js",
+   "line": 117,
+   "in": "ACT['night-tick']"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.night'",
+   "file": "67-plan.js",
+   "line": 118,
+   "in": "ACT['night-tick']"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.cheersSeen'",
+   "file": "67-plan.js",
+   "line": 209,
+   "in": "cheerNews"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.cheersSeen'",
+   "file": "67-plan.js",
+   "line": 216,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.cheersSeen'",
+   "file": "67-plan.js",
+   "line": 216,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.planskip'",
+   "file": "67-plan.js",
+   "line": 344,
+   "in": "planSkipped"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.planskip'",
+   "file": "67-plan.js",
+   "line": 356,
+   "in": "ACT['plan-skip']"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.planskip'",
+   "file": "67-plan.js",
+   "line": 356,
+   "in": "ACT['plan-skip']"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.me'",
+   "file": "80-ui-me.js",
+   "line": 184,
+   "in": "switchProfile"
+  },
+  {
+   "fn": "sessionStorage.getItem",
+   "key": "k",
+   "file": "81-lock.js",
+   "line": 14,
+   "in": "ssGet"
+  },
+  {
+   "fn": "sessionStorage.setItem",
+   "key": "k",
+   "file": "81-lock.js",
+   "line": 15,
+   "in": "ssSet"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.rem'",
+   "file": "81-lock.js",
+   "line": 20,
+   "in": "remMap"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.rem'",
+   "file": "81-lock.js",
+   "line": 33,
+   "in": "remSet"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.haslock'",
+   "file": "81-lock.js",
+   "line": 36,
+   "in": "hasLockHint"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.haslock'",
+   "file": "81-lock.js",
+   "line": 37,
+   "in": "lockHintSync"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.haslock'",
+   "file": "81-lock.js",
+   "line": 37,
+   "in": "lockHintSync"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.lockfail'",
+   "file": "81-lock.js",
+   "line": 61,
+   "in": "failOf"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.lockfail'",
+   "file": "81-lock.js",
+   "line": 62,
+   "in": "failSet"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.lockfail'",
+   "file": "81-lock.js",
+   "line": 62,
+   "in": "failSet"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.phone'",
+   "file": "81-lock.js",
+   "line": 176,
+   "in": "phoneId"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.phone'",
+   "file": "81-lock.js",
+   "line": 176,
+   "in": "phoneId"
+  },
+  {
+   "fn": "lsGet",
+   "key": "tipDayKey(pid)",
+   "file": "84-tips.js",
+   "line": 11,
+   "in": "tipDayCount"
+  },
+  {
+   "fn": "lsGet",
+   "key": "tipDayKey(pid)",
+   "file": "84-tips.js",
+   "line": 12,
+   "in": "tipDayBump"
+  },
+  {
+   "fn": "lsSet",
+   "key": "tipDayKey(pid)",
+   "file": "84-tips.js",
+   "line": 12,
+   "in": "tipDayBump"
+  },
+  {
+   "fn": "lsSet",
+   "key": "W.l",
+   "file": "89-v31.js",
+   "line": 305,
+   "in": "v31SetApply"
+  },
+  {
+   "fn": "lsSet",
+   "key": "k",
+   "file": "89-v31.js",
+   "line": 312,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "lsGet",
+   "key": "GAP_KEY",
+   "file": "89-v34.js",
+   "line": 308,
+   "in": "gapAsked"
+  },
+  {
+   "fn": "lsGet",
+   "key": "GAP_KEY",
+   "file": "89-v34.js",
+   "line": 310,
+   "in": "gapMark"
+  },
+  {
+   "fn": "lsSet",
+   "key": "GAP_KEY",
+   "file": "89-v34.js",
+   "line": 312,
+   "in": "gapMark"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.me'",
+   "file": "90-main.js",
+   "line": 314,
+   "in": "boot"
+  }
+ ],
  "timers": [
   {
    "kind": "setTimeout",
@@ -7578,6 +8079,7 @@
   "actOverrides": 15,
   "ovKeys": 46,
   "ovOverrides": 0,
+  "sheetMethodWraps": 3,
   "timers": 58,
   "listeners": 124,
   "observers": 3,

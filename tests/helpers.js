@@ -170,7 +170,7 @@ function capStub() {
   // the coach chat (version 25): a call with tools. Records the prompt, the tool names and the options; runs the steps of
   // window.__chatScript (each { tool, args }) through the page's own tool functions; answers window.__chatText.
   const chat = async (input, opts) => {
-    (window.__chatAsked = window.__chatAsked || []).push({ input: String(input), tools: opts.tools.map(t => t.name), cache: opts.cache, images: opts.images ? Array.from(opts.images).map(b => ({ type: b.type, size: b.size })) : [] }); // version 31: a photo sent with the message
+    (window.__chatAsked = window.__chatAsked || []).push({ input: String(input), tools: opts.tools.map(t => t.name), toolDefs: opts.tools.map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })) /* the lab compares these between builds */, system: opts.system, cache: opts.cache, images: opts.images ? Array.from(opts.images).map(b => ({ type: b.type, size: b.size })) : [] }); // version 31: a photo sent with the message
     if (window.__sampleMode === 'declined') throw { code: 'not_granted', message: 'the viewer said no' };
     if (window.__sampleMode === 'rate') throw { code: 'rate_limited', message: 'slow down' };
     // version 27: the contract's rules for page tools, checked the way the service does: one bad tool fails the whole call
