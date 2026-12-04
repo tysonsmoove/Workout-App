@@ -183,6 +183,8 @@ module.exports = {
     // today in the week strip opens today's preview; Start: the first live screen, then End early and Leave
     await S.tap('#weekStrip .wkday.today'); await pvOpen(S);
     await S.step('a-today-from-week-strip');
+    // the live workout saves its elapsed milliseconds in the draft: from here the clock only moves by S.ff, so they are the same on every run
+    await S.page.clock.pauseAt(K.at(WED, '19:45'));
     await S.tap('#pvStart'); await S.waitFn(() => !!window.MorningLaps.wmState() && !document.getElementById('wm').hidden);
     await S.ff(3000); await S.wait(200);
     await S.step('a-live-first-screen');
