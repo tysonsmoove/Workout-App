@@ -30,6 +30,19 @@ async function start(S, at) {
     await S.waitFn(t => { const o = document.getElementById('ov'); return !o || o.hidden || o.textContent !== t; }, was);
   }
   await S.page.clock.pauseAt(at);
+  // A sheet slides in and the tab bar changes size in real time, whatever the page's clock says. A tap or a focus that
+  // lands while something is still moving scrolls the page to a different place, so every touch waits for stillness.
+  const still = async () => {
+    for (let i = 0; i < 60; i++) {
+      const busy = await S.M(() => (document.getAnimations ? document.getAnimations() : []).some(a => { if (a.playState !== 'running') return false; const tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return !tm || tm.iterations !== Infinity; })).catch(() => false);
+      if (!busy) return;
+      await S.wait(40);
+    }
+  };
+  const tap = S.tap, fill = S.fill, type = S.type;
+  S.tap = async (sel, o) => { await still(); return tap(sel, o); };
+  S.fill = async (sel, v) => { await still(); return fill(sel, v); };
+  S.type = async (sel, v) => { await still(); return type(sel, v); };
   S.pass = async ms => { await S.page.clock.runFor(ms); await idle(S, 2); }; // ms of the app's clock, every timer in between fired in order
   S.snap = async (label, o) => { await idle(S); return S.step(label, o); };
   S.ovIs = type => S.waitFn(t => { const o = window.MorningLaps.state.ov; return (o ? o.type : '') === t; }, type);

@@ -31,6 +31,19 @@ async function start(S, at) {
     await S.waitFn(t => { const o = document.getElementById('ov'); return !o || o.hidden || o.textContent !== t; }, was);
   }
   await S.page.clock.pauseAt(at);
+  // A sheet slides in and the tab bar changes size in real time, whatever the page's clock says. A tap or a focus that
+  // lands while something is still moving scrolls the page to a different place, so every touch waits for stillness.
+  const still = async () => {
+    for (let i = 0; i < 60; i++) {
+      const busy = await S.M(() => (document.getAnimations ? document.getAnimations() : []).some(a => { if (a.playState !== 'running') return false; const tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return !tm || tm.iterations !== Infinity; })).catch(() => false);
+      if (!busy) return;
+      await S.wait(40);
+    }
+  };
+  const tap = S.tap, fill = S.fill, type = S.type;
+  S.tap = async (sel, o) => { await still(); return tap(sel, o); };
+  S.fill = async (sel, v) => { await still(); return fill(sel, v); };
+  S.type = async (sel, v) => { await still(); return type(sel, v); };
   S.pass = async ms => { await S.page.clock.runFor(ms); await idle(S, 2); }; // ms of the app's clock, every timer in between fired in order
   S.snap = async (label, o) => { await idle(S); return S.step(label, o); };
   S.ovIs = type => S.waitFn(t => { const o = window.MorningLaps.state.ov; return (o ? o.type : '') === t; }, type);
@@ -61,7 +74,7 @@ module.exports = {
         await P.waitFn(t => { const el = document.getElementById('ov'); return !el || el.hidden || el.textContent !== t; }, o.text); await P.pass(300);
       }
     };
-    const add = async (P, id) => { await P.settle(); await P.tap('#addBtn'); await P.waitFor('#addGrid'); await P.pass(400); if (id) { await P.tap(id); await P.pass(400); } };
+    const add = async (P, id) => { await P.tap('#addBtn'); await P.waitFor('#addGrid'); await P.pass(400); if (id) { await P.tap(id); await P.pass(400); } };
 
     /* --- the check-in: each choice and its preview --- */
     await S.snap('train-today');
@@ -177,13 +190,13 @@ module.exports = {
     await S.snap('health-paste-box');
     await S.fill('#hkText', HEALTH(K.WED)); await S.waitFn(() => { const b = document.getElementById('hkGo'); return b && !b.disabled; }); await S.pass(100);
     await S.snap('health-paste-preview');
-    await S.settle(); await S.tap('#hkGo'); await gone(S); await S.toastHas('Imported');
+    await S.tap('#hkGo'); await gone(S); await S.toastHas('Imported');
     await S.snap('health-imported');
     await S.pass(4000);
     await add(S, '#addGrid ~ .addfoot [data-a="health"]'); await S.ovIs('health');
     await S.fill('#hkText', HEALTH(K.WED)); await S.waitFn(() => { const b = document.getElementById('hkGo'); return b && !b.disabled; }); await S.pass(100);
     await S.snap('health-same-paste-again-preview');
-    await S.settle(); await S.tap('#hkGo'); await gone(S); await S.waitFn(() => { const t = document.getElementById('toast'); return t && !t.hidden; });
+    await S.tap('#hkGo'); await gone(S); await S.waitFn(() => { const t = document.getElementById('toast'); return t && !t.hidden; });
     await S.snap('health-second-import-changes-nothing');
     await S.pass(4000);
     await S.snap('tyson-train-before-jacquie');

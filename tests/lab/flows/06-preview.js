@@ -19,7 +19,8 @@ async function arrive(S) {
     quiet = 0; await S.tap('#ov [data-a="ov-close"]');
     await S.waitFn(p => { const x = window.MorningLaps.state.ov; return (x ? JSON.stringify(x) : '') !== p; }, o);
   }
-  await S.ff(2500); await S.wait(120); // the sweep is over, prefs are saved
+  await S.ff(2500); // the sweep is over, prefs are saved
+  for (let n = -1; n !== S.W.writes.length;) { n = S.W.writes.length; await S.wait(250); } // the opening writes have all landed
 }
 
 // A finger that stays down and moves. Playwright's WebKit can tap but has no drag (and no CDP), so the same pointer and
