@@ -92,6 +92,15 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 | T5 | A toast covers the lift sheet's head (title and Go Live) while it shows. | A toast never covers a sheet's title or its buttons. | 04-lift-log step 24 | found |
 | T6 | On a past day the "Today" pill overlaps "Add to Tue Dec 8". | The pill never overlaps a button. | 04-lift-log step 48 | found |
 
+## Meal Preps (found by the lab; clear bugs under the standing rule)
+
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| MP1 | With the Meal Preps sheet open, a serving the other person logs from a shared batch does not show: the sheet still says "9 of 10 left" until it is closed, while the Fuel chips say 8. | An open sheet shows the same count as the chips, as soon as the other phone's log arrives. | 11-meal-preps `tyson-open-sheet-after-jacquie-logged` | found |
+| MP2 | A logged prep line changed to amount 2 shows 1,200 cal but still says "1 serving". | The line's label follows its amount. | 11-meal-preps `logged-line-updated` | found |
+| MP3 | A bad recipe link leaves Save disabled with no reason shown: the message "That link doesn't look right" exists but can never appear on the card. | The card says why Save is off. | 11-meal-preps, the bad-link step | found |
+| MP4 | The prep toast covers the prep chips, and the coach tip sits over the "Fuel" title (the same fault as L1). | A toast or tip never covers a title or the control just used. | 11-meal-preps step 39 | found |
+
 ## The standing rule (Tyson, Dec 4)
 
 Anything that is clearly a bug goes straight on this list and gets fixed, without asking: a tap that does nothing,
@@ -117,8 +126,17 @@ options.
   "Coach style Jacquie picked (Me > Coach): Gentle" when she never picked one (it is the default).
 - Sunday's hello says "Today: Express Full Body A": to be checked against the program before calling it a bug.
 
+- Meal Preps shelf count. Changing a logged prep line from 1 serving to 2, or removing the line later, does not move
+  the batch's "left" count; only the toast's Undo (8 s) puts a serving back. Recommendation: the shelf follows the
+  log (edit to 2 takes one more, Remove puts it back), because the count is otherwise wrong for both of you.
+
 ## Lab notes (not app bugs until seen on a real iPhone)
 
 - Playwright's WebKit drops the click of a touch on an element whose `pointerdown` calls `preventDefault`
-  (the chat's Send button, the rest bar's "+15 s" and "×": T1). Safari on a phone still clicks. The rebuild makes
+  (the chat's Send button, the rest bar's "+15 s" and "×": T1). Safari on a phone still clicks. It also drops a
+  button tap made while a text field has focus (Update in the food line sheet, Send in the chat): the flows tap a
+  neutral element first. The rebuild makes
   these buttons act without depending on that, and the two-minute iPhone checklist includes both.
+- v16 "resuming keeps the laps and the time", run alone on a quiet machine (load about 1): Version 40 passed 3 of 3
+  and the folded build passed 3 of 3 (163 checks each). The one failure seen earlier was on a machine at load 11.
+  The same case is a permanent check in both engines: flow 18-live-resume.
