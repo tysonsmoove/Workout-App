@@ -38,7 +38,7 @@ function pageLook() {
   document.querySelectorAll('[data-lab-i]').forEach(el => el.removeAttribute('data-lab-i')); // numbers from an earlier look (the page behind a sheet) must not answer for this one
   roots.forEach(root => root.querySelectorAll(sel).forEach(el => {
     if (el.disabled || el.getAttribute('aria-disabled') === 'true' || !vis(el)) return;
-    if (el.matches('input[type="file"], a[target="_blank"], a[href^="http"], a[href^="mailto"]') || el.querySelector('input[type="file"]')) return; // these leave the page or open a picker
+    if (el.matches('input[type="file"], a[target="_blank"], a[href^="http"], a[href^="mailto"], a[href^="tel:"]') || el.querySelector('input[type="file"]')) return; // these leave the page or open a picker
     const inner = el.querySelector(sel); if (inner && !el.matches('[data-a], button, a, summary')) return; // a wrapper around the real control
     const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh * 6) return;
     const a = el.dataset.a || (el.dataset.date ? 'date' : el.dataset.menu ? 'menu' : el.dataset.act ? 'act:' + el.dataset.act : el.tagName.toLowerCase() + (el.type ? ':' + el.type : ''));
@@ -102,7 +102,7 @@ async function auditScreen(S, reg, findings, where) {
       else if (!navigated && !after.muts && !wrote && !after.htmlChanged) findings.push(Object.assign({ kind: 'dead', detail: c.on ? 'already selected (allowed)' : 'nothing changed', allowed: !!c.on }, what));
       if (after.clicked && (after.touchConnectedAtClick === false || !after.sameTarget)) findings.push(Object.assign({ kind: 'midtap', detail: 'the element under the finger was replaced between touch and click' }, what));
       if (!navigated) {
-        const retab = c.tag === 'a' && c.on; // the current tab tapped again: to the top, on purpose
+        const retab = (c.tag === 'a' && c.on) || c.a === 'chat-jump' || c.a === 'chat-send'; // the current tab tapped again goes to the top, and the chat goes to its newest message: both on purpose
         const moved = after.scroll.filter(s => !s.gone && !s.clamped && !(retab && s.name === 'window') && (Math.abs(s.dy) > 1 || Math.abs(s.dx) > 1));
         if (moved.length) findings.push(Object.assign({ kind: 'scroll', detail: moved.map(s => s.name + ' moved ' + Math.round(s.dy) + ' px' + (s.dx ? ' / ' + Math.round(s.dx) + ' px across' : '')).join('; ') }, what));
         if (!after.elConnected) findings.push(Object.assign({ kind: 'replaced', detail: 'the tapped element was taken out of the page (a redraw made a new copy, or the row was removed)' }, what));

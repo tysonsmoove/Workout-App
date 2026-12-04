@@ -101,6 +101,24 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 | MP3 | A bad recipe link leaves Save disabled with no reason shown: the message "That link doesn't look right" exists but can never appear on the card. | The card says why Save is off. | 11-meal-preps, the bad-link step | found |
 | MP4 | The prep toast covers the prep chips, and the coach tip sits over the "Fuel" title (the same fault as L1). | A toast or tip never covers a title or the control just used. | 11-meal-preps step 39 | found |
 
+## Taps that move the page (found by the tap auditor; clear bugs under the standing rule)
+
+The auditor taps every control the flows reach (1,315 taps in WebKit on Version 40) and checks that a tap which
+stays on the screen leaves every scroll position where it was. These do not. All are fixed by Phase 3 (a tap updates
+the screen in place); the auditor is the check, in both engines.
+
+| # | Tap | What Version 40 does | Step |
+|---|---|---|---|
+| S1 | Save Passcode (Me > Passcode sheet) | The page behind jumps about 3,170 px, to the top of Me. | 02-lock `hint-empty` |
+| S2 | Ask Again on All Phones (Me) | The page jumps about 3,300 px, to the top of Me. | 02-lock `passcode-on-toast` |
+| S3 | Restore Dec 1 (Train, the Dec 1 card) | The page jumps 226 px. | 15-me-backup `dec1-card` |
+| S4 | "Session options" (lift sheet) | Opening it moves the sheet's list 87 px. | 04-lift-log `lift-sheet-open` |
+| S5 | "Past preps" (Meal Preps sheet) | Opening it moves the sheet 278 px. | 11-meal-preps `preps-sheet` |
+| S6 | "Set up the shortcut, once per iPhone" (Health import) | Opening it moves the sheet 66 px. | 15-me `health-import-sheet` |
+| S7 | A menu group in a restaurant (Fuel) | Opening it moves the sheet 4 px. | 10-fuel-snap-restaurants `chain-menu` |
+| S8 | Any of 646 taps | The tapped control is thrown away and drawn again (a whole-screen redraw). Nothing visible on its own, but it is what loses a scroll position, the keyboard and the pressed look. | every flow |
+| S9 | "Delete this food" right after saving a food | The "saved" toast sits on top of the button for a few seconds: the tap lands on the toast. | 10-fuel-snap-restaurants `snap-label-food-saved` |
+
 ## The standing rule (Tyson, Dec 4)
 
 Anything that is clearly a bug goes straight on this list and gets fixed, without asking: a tap that does nothing,
