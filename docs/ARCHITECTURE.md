@@ -1371,3 +1371,103 @@ Reads arrive through the listeners in `connect()`; these are the places that wri
 | MutationObserver | `dockStart` | `64-dock.js:77` |
 | MutationObserver | `` | `84-tips.js:68` |
 
+### Document shapes written (from the recorded flows)
+
+Every field the recorded flows wrote, per path, with the types seen (1260 writes). A field missing here can still exist in older documents: see "Old shapes the readers accept" above.
+
+**`cheers/<id>`**
+
+`at`: string · `date`: string · `from`: string · `item`: string · `to`: string · `v`: number · `what`: string
+
+**`comp/settings`**
+
+`countdown`: object · `countdown.date`: string · `countdown.label`: string · `countdown.setAt`: string · `stakes`: string · `stakesBy`: object · `stakesBy.<date>`: string · `start`: string
+
+**`data/users/<uid>/drafts`**
+
+`jacquie`: object · `tyson`: object · `tyson.<date>`: object · `tyson.<date>.addon`: string · `tyson.<date>.addonWhy`: string · `tyson.<date>.checkin`: string · `tyson.<date>.closed`: object · `tyson.<date>.countAs`: null · `tyson.<date>.created`: number · `tyson.<date>.eqs`: object · `tyson.<date>.ex`: object · `tyson.<date>.extra`: object · `tyson.<date>.fromRecord`: boolean · `tyson.<date>.kindSel`: null or string · `tyson.<date>.liveTm`: boolean · `tyson.<date>.notes`: string · `tyson.<date>.order`: array · `tyson.<date>.park`: array · `tyson.<date>.rate`: object · `tyson.<date>.rebuild`: object · `tyson.<date>.recovered`: boolean · `tyson.<date>.rest`: object · `tyson.<date>.seed`: object · `tyson.<date>.swaps`: object · `tyson.<date>.taken`: array · `tyson.<date>.tm`: object · `tyson.<date>.updatedAt`: number · `tyson.<date>.wlist`: object · `tyson.<date>.wm`: object · `updatedAt`: string · `v`: number
+
+**`data/users/<uid>/prefs`**
+
+`badgesJacquie`: array · `badgesTyson`: array · `me_1m3zdm`: string · `rem`: object · `rem.tyson`: number · `seenFinalWeek_1m3zdm`: string · `seenWeek_1m3zdm`: string · `updatedAt`: string · `v`: number
+
+**`foods/<id>`**
+
+`by`: string · `createdAt`: string · `n`: array · `name`: string · `serving`: string · `src`: string · `updatedAt`: string · `updatedBy`: string
+
+**`iou/<date>`**
+
+`at`: string · `by`: string · `paid`: boolean · `ws`: string
+
+**`preps/<id>`**
+
+`createdAt`: string · `from`: string · `left`: number · `link`: string · `made`: string · `name`: string · `owner`: string · `per`: object · `per.c`: number · `per.f`: number · `per.kcal`: number · `per.p`: number · `servings`: number · `shared`: boolean · `src`: string · `updatedAt`: string · `v`: number
+
+**`profiles/<pid>`**
+
+`avatar`: string · `badges`: object · `badges.fuel1`: string · `badges.goal`: string · `badges.goal2`: string · `badges.goal4`: string · `badges.green`: string · `badges.lift1`: string · `badges.min100`: string · `badges.min500`: string · `badges.phase2`: string · `badges.photo`: string · `badges.pr`: string · `badges.rest`: string · `badges.rotation`: string · `badges.streak3`: string · `badges.team2`: string · `badges.teamday`: string · `badges.teamweek`: string · `badges.three`: string · `badges.water1`: string · `badges.win1`: string · `badges.win3`: string · `body`: object · `body.activity`: string · `body.age`: number · `body.heightIn`: number · `body.pace`: string · `body.sex`: string · `body.weightLb`: number · `coachCi`: object · `coachCi.at`: string · `coachCi.by`: string · `coachCi.choice`: string · `coachCi.date`: string · `coachMem`: object · `coachMem.notes`: array · `coachMem.notes[].at`: string · `coachMem.notes[].id`: string · `coachMem.notes[].text`: string · `coachMem.notes[].up`: string · `coachMem.v`: number · `coachMemCaught`: string · `coachStyle`: string · `doctor`: object · `doctor.kcal`: null or number · `doctor.protein`: null or number · `doctor.waterOz`: null or number · `favorites`: array · `lock`: null or object · `lock.hash`: string · `lock.hint`: string · `lock.iter`: number · `lock.kind`: string · `lock.rhash`: string · `lock.rsalt`: string · `lock.salt`: string · `lockReset`: null or object · `lockReset.at`: string · `lockReset.dev`: string · `lockVer`: number · `motion`: string · `move`: object · `move.protect`: array · `name`: string · `painNotes`: array · `painNotes[].area`: string · `painNotes[].at`: string · `painNotes[].by`: string · `painNotes[].date`: string · `painNotes[].text`: string · `place`: string · `placeSince`: string · `plan`: string · `prepDays`: number · `reminders`: object · `reminders.morning`: string · `reminders.water`: string · `skin`: object · `skin.backdrop`: string · `skin.custom`: null or string · `skin.font`: string · `skin.fx`: string · `skin.preset`: string · `skin.shape`: string · `sleepGoal`: number · `tips`: string · `updatedAt`: string · `weighIns`: object · `weighIns.<date>`: number · `workout`: object · `workout.after`: string · `workout.auto`: boolean · `workout.big`: number · `workout.core`: number · `workout.haptics`: boolean · `workout.small`: number · `workout.sound`: boolean
+
+**`profiles/<pid>/chat/<id>`**
+
+`at`: string · `cards`: array · `cards[].applied`: boolean · `cards[].appliedAt`: string · `cards[].appliedBy`: string · `cards[].arg`: string · `cards[].dayNow`: object · `cards[].dayNow.kcal`: number · `cards[].dayNow.p`: number · `cards[].dayNow.tk`: number · `cards[].dayNow.tp`: number · `cards[].id`: string · `cards[].key`: string · `cards[].kind`: string · `cards[].label`: string · `cards[].lines`: array · `cards[].lines[].date`: string · `cards[].lines[].id`: string · `cards[].lines[].name`: string · `cards[].lines[].t`: string · `cards[].lines[].what`: string · `cards[].pid`: string · `cards[].rows`: array · `cards[].rows[].date`: string · `cards[].rows[].day`: string · `cards[].rows[].edit`: string · `cards[].rows[].est`: boolean · `cards[].rows[].id`: null · `cards[].rows[].ids`: array or null · `cards[].rows[].label`: boolean · `cards[].rows[].num`: string · `cards[].rows[].text`: string · `cards[].screen`: string · `cards[].title`: string · `cards[].undo`: object · `cards[].undo.items`: array · `cards[].undone`: boolean · `cards[].undoneAt`: string · `cards[].value`: string · `hello`: boolean · `mem`: object · `mem.ops`: array · `mem.ops[].at`: string · `mem.ops[].id`: string · `mem.ops[].op`: string · `mem.ops[].text`: string · `mem.undone`: boolean · `mem.undoneAt`: string · `memory`: string · `offer`: object · `offer.date`: string · `offer.from`: string · `offer.keys`: array · `offer.word`: string · `photo`: boolean · `push`: string · `role`: string · `text`: string · `v`: number
+
+**`profiles/<pid>/food/<date>`**
+
+`date`: string · `items`: array · `items[].by`: string · `items[].grams`: null or number · `items[].id`: string · `items[].meal`: string · `items[].n`: array · `items[].name`: string · `items[].prep`: string · `items[].qty`: number · `items[].src`: string · `items[].sub`: string · `items[].unit`: string · `updatedAt`: string · `v`: number · `water`: number
+
+**`profiles/<pid>/health/<date>`**
+
+`active`: number · `date`: string · `exercise`: number · `importedAt`: string · `steps`: number · `v`: number
+
+**`profiles/<pid>/meals/<id>`**
+
+`createdAt`: string · `custom`: boolean · `items`: array · `items[].grams`: null · `items[].n`: array · `items[].name`: string · `items[].partial`: string · `items[].qty`: number · `items[].rc`: object · `items[].rc.g`: string · `items[].rc.mods`: object · `items[].rc.n`: string · `items[].rc.v`: string · `items[].rest`: string · `items[].restName`: string · `items[].src`: string · `items[].sub`: string · `items[].unit`: string · `name`: string · `rest`: string · `updatedAt`: string · `usual`: boolean · `v`: number
+
+**`profiles/<pid>/notes/<date>`**
+
+`ahead`: string · `at`: string · `fix`: string · `plan`: object · `plan.<date>`: string · `v`: number · `well`: string · `ws`: string
+
+**`profiles/<pid>/plans/<date>`**
+
+`act`: string · `add`: array · `addFrom`: string · `addWord`: string · `at`: string · `by`: string · `date`: string · `no`: array · `plan`: string · `v`: number · `when`: string · `with`: string · `workout`: array · `workout[].key`: string · `workout[].reps`: null or number · `workout[].sets`: null or number · `workout[].w`: null or number
+
+**`profiles/<pid>/recaps/<date>`**
+
+`at`: string · `date`: string · `text`: string · `v`: number
+
+**`profiles/<pid>/sessions/<date>`**
+
+`acts`: array · `acts[].a`: string · `acts[].at`: string · `acts[].feel`: null or string · `acts[].hurt`: boolean · `acts[].id`: string · `acts[].min`: number · `acts[].mv`: boolean · `acts[].name`: string · `acts[].note`: string · `checkin`: string · `date`: string · `kind`: string · `savedAt`: string · `updatedAt`: string · `v`: number
+
+**`profiles/<pid>/sleep/<date>`**
+
+`at`: string · `bed`: string · `date`: string · `feel`: string · `hours`: number · `mins`: number · `src`: string · `v`: number · `wake`: string
+
+**`profiles/<pid>/weekgoals/<date>`**
+
+`goal`: number · `hi`: number · `kcal`: number · `liftGoal`: number · `lo`: number · `lockedAt`: string · `minMin`: number · `placeholder`: boolean · `plan`: string · `protein`: number · `scoring`: number · `v`: number · `waterOz`: number · `ws`: string
+
+**`restaurants/<id>`**
+
+`city`: string · `createdAt`: string · `createdBy`: string · `items`: array · `items[].at`: string · `items[].by`: string · `items[].c`: number · `items[].checked`: boolean · `items[].f`: number · `items[].id`: string · `items[].k`: number · `items[].n`: string · `items[].p`: number · `items[].serv`: string · `name`: string · `updatedAt`: string · `v`: number
+
+**`restaurants/fix-<chain>`**
+
+`chain`: string · `fixes`: object · `fixes.<key>`: object · `fixes.<key>.at`: string · `fixes.<key>.by`: string · `fixes.<key>.c`: number · `fixes.<key>.f`: number · `fixes.<key>.k`: number · `fixes.<key>.na`: number · `fixes.<key>.p`: number · `updatedAt`: string · `v`: number
+
+**`results/<date>`**
+
+`closedAt`: string · `final`: boolean · `jacquie`: number · `played`: boolean · `stakes`: string · `teamWeek`: boolean · `tyson`: number · `winner`: string · `ws`: string
+
+**`sessions/<date>`**
+
+`acts`: array · `acts[].a`: string · `acts[].at`: string · `acts[].by`: string · `acts[].feel`: null or string · `acts[].hurt`: boolean · `acts[].id`: string · `acts[].min`: number · `acts[].mv`: boolean · `acts[].name`: string · `acts[].note`: string · `addon`: string · `checkin`: string · `complete`: boolean · `date`: string · `day`: string · `ex`: object · `ex.calf`: object · `ex.calf.eq`: string · `ex.calf.reps`: array · `ex.calf.w`: number · `ex.chestpress`: object · `ex.chestpress.reps`: array · `ex.chestpress.w`: number · `ex.dbbench`: object · `ex.dbbench.eq`: string · `ex.dbbench.reps`: array · `ex.dbbench.w`: number · `ex.latpull`: object · `ex.latpull.reps`: array · `ex.latpull.w`: number · `ex.legcurl`: object · `ex.legcurl.reps`: array · `ex.legcurl.w`: number · `ex.legpress`: object · `ex.legpress.reps`: array · `ex.legpress.w`: number · `ex.legraise`: object · `ex.legraise.reps`: array · `ex.seatedrow`: object · `ex.seatedrow.eq`: string · `ex.seatedrow.reps`: array · `ex.seatedrow.w`: number · `ex.shoulderpress`: object · `ex.shoulderpress.eq`: string · `ex.shoulderpress.reps`: array · `ex.shoulderpress.w`: number · `ex.squat`: object · `ex.squat.eq`: string · `ex.squat.reps`: array · `ex.squat.w`: number · `ex.squat.ws`: array · `kind`: string · `liveMin`: number · `liveTm`: boolean · `notes`: string · `phase`: number · `planned`: array · `plannedBase`: array · `progAt`: string · `qualifies`: boolean · `qualifyOverride`: null · `rate`: object · `rate.calf`: object · `rate.calf.f`: string · `rate.chestpress`: string · `rate.dbbench`: object · `rate.dbbench.f`: string · `rate.dbbench.t`: number · `rate.latpull`: string · `rate.legcurl`: string · `rate.legpress`: string · `rate.legraise`: string · `rate.shoulderpress`: string · `rate.squat`: object · `rate.squat.f`: string · `rate.squat.t`: number · `rest`: object · `rest.squat`: number · `savedAt`: string · `swaps`: object · `swaps.dbbench`: string · `swaps.dbshoulder`: string · `swaps.latpull`: string · `swaps.squat`: string · `taken`: array · `taken[].at`: string · `taken[].ex`: string · `treadmill`: object · `treadmill.minutes`: number · `treadmill.solo`: boolean · `treadmill.title`: string · `updatedAt`: string · `v`: number
+
+**`settings/program`**
+
+`goal`: number · `maxed`: object · `maxed.legcurl`: boolean · `resets`: object · `resets.shoulderpress`: object · `resets.shoulderpress.at`: string · `resets.shoulderpress.from`: number · `resets.shoulderpress.w`: number · `rotateSeen`: object · `rotateSeen.dbcurl`: string · `split`: string · `stallSeen`: object · `stallSeen.legcurl`: string · `startDate`: string · `swaps`: object · `swaps.dbshoulder`: string
+
+**`teamchat/<id>`**
+
+`at`: string · `by`: string · `cards`: array · `cards[].applied`: boolean · `cards[].appliedAt`: string · `cards[].appliedBy`: string · `cards[].date`: string · `cards[].id`: string · `cards[].kind`: string · `cards[].note`: string · `cards[].okBy`: array · `cards[].plans`: object · `cards[].plans.jacquie`: string · `cards[].plans.tyson`: string · `cards[].title`: string · `cards[].when`: string · `memory`: string · `role`: string · `text`: string · `v`: number
+
