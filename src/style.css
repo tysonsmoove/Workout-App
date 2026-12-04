@@ -424,7 +424,7 @@ textarea.plaintext { font-family: var(--body); min-height: 88px; }
 .wm-end { position: absolute; right: 0; top: 0; bottom: 0; width: 12px; border-radius: 0 13px 13px 0; background: conic-gradient(var(--fg) 25%, var(--card) 0 50%, var(--fg) 0 75%, var(--card) 0) 0 0 / 8px 8px; opacity: .55; }
 .wm-clock { font-family: var(--display); font-size: 1.25rem; font-weight: 700; min-width: 3em; text-align: right; flex: none; }
 .wm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 12px; display: grid; gap: 8px; align-content: start; max-width: 560px; width: 100%; margin: 0 auto; }
-.wm-body.wm-center { justify-items: center; text-align: center; align-content: center; gap: 12px; }
+.wm-body.wm-center { justify-items: center; text-align: center; align-content: center; align-content: safe center; gap: 12px; } /* version 39: safe: a finish screen taller than the phone starts at its top instead of overflowing upward, out of reach */
 .wm-body h2 { font-size: 1.75rem; }
 .wm-body h3 { font-size: 1.375rem; }
 .wm-target { font-size: 1.125rem; }

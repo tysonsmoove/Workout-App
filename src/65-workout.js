@@ -325,7 +325,7 @@ function wmLiftFinishHTML() {
   const s = wm.sum || wmLiftSummary(), slots = wmSlots().length || 1;
   let h = wmTopHTML(slots + 1, slots, 1) + '<div class="wm-body wm-center">' + (motionOf() === 'full' ? wmFlag('chk', true) : '') + '<h2 id="wmFinishTitle">' + (wm.saved ? 'Saved' : 'Finish line') + '</h2>' +
     '<div class="wm-sum" id="wmSummary"><div><span class="muted">Sets</span><b class="num">' + wmNum(s.sets) + '</b></div><button type="button" class="wm-volbtn" id="wmVolBtn" data-a="wm-vol" aria-expanded="' + !!wm.volOpen + '"><span class="muted">Total volume (weight × reps)</span><b class="num">' + wmNum(s.lb, ' lb') + ' ›</b></button>' +
-    (wm.volOpen ? '<div class="wm-vol" id="wmVol">' + s.vol.lines.map(l => '<div><span>' + esc(l.name) + '</span><span class="num tiny">' + esc(l.text) + '</span></div>').join('') + (s.vol.lines.some(l => EX[l.key].per) ? '<p class="tiny muted">Dumbbells logged "each hand" count both dumbbells.</p>' : '') + '</div>' : '') +
+    (wm.volOpen ? wmVolHTML(s) : '') +
     '<div><span class="muted">Minutes · from the live clock</span>' + (wm.saved ? '<b class="num">' + wmNum(s.minutes) + '</b>' : '<span class="wm-minrow"><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="-1" aria-label="One minute less">−</button><b class="num" id="wmFinMin">' + s.minutes + '</b><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="1" aria-label="One minute more">+</button></span>') + '</div><div><span class="muted">' + (s.kind === 'strength' ? (s.counts ? 'Counts as a lift day' : 'Not a lift day yet') : s.kind === 'cardio' ? 'Warm-up only' : 'Nothing logged') + '</span><b>' + (s.kind === 'strength' ? esc(DAYS[s.day].name) : '') + '</b></div></div>' +
     (s.ups.length ? '<p class="wm-ups" id="wmUps"><b>Up from last time:</b> ' + s.ups.map(esc).join(' · ') + '</p>' : '');
   if (wm.err) h += '<p class="banner bad" id="wmErr">' + esc(wm.err) + '</p>';
@@ -334,7 +334,15 @@ function wmLiftFinishHTML() {
   else h += '<button type="button" class="primary wm-log" id="wmSave" data-a="wm-save">Save Workout</button><button type="button" class="wm-btn" data-a="wm-unfinish">Back to the lifts</button>';
   return h + '</div>';
 }
-ACT['wm-vol'] = () => { wm.volOpen = !wm.volOpen; if (wm.sum) wm.sum = wmLiftSummary(); wmDraw(); };
+const wmVolHTML = s => '<div class="wm-vol" id="wmVol">' + s.vol.lines.map(l => '<div><span>' + esc(l.name) + '</span><span class="num tiny">' + esc(l.text) + '</span></div>').join('') + (s.vol.lines.some(l => EX[l.key].per) ? '<p class="tiny muted">Dumbbells logged "each hand" count both dumbbells.</p>' : '') + '</div>';
+// version 39: the breakdown opens and closes in place; the rest of the finish screen (and where it is scrolled) stays as it is
+ACT['wm-vol'] = () => {
+  wm.volOpen = !wm.volOpen; if (wm.sum) wm.sum = wmLiftSummary();
+  const btn = $('#wmVolBtn'); if (!btn) { wmDraw(); return; }
+  const old = $('#wmVol'); if (old) old.remove();
+  if (wm.volOpen) btn.insertAdjacentHTML('afterend', wmVolHTML(wm.sum || wmLiftSummary()));
+  btn.setAttribute('aria-expanded', String(!!wm.volOpen));
+};
 ACT['wm-fmin'] = el => { wm.finMin = clamp((isNum(wm.finMin) ? wm.finMin : 0) + Number(el.dataset.d), 1, 300); wmPatch('wmFinMin', wm.finMin); };
 ACT['wm-finish'] = () => { blurField(); if (wm.rest) { wm.rest = null; restStore(); } wm.finMin = Math.max(1, Math.round(wmElapsed() / 60000)); wm.view = 'finish'; wm.err = ''; wm.sum = null; wm.counted = false; wmDraw(); burst({ kind: 'flags', count: 40, y: 0.4 }); }; // the burst is Full only
 ACT['wm-unfinish'] = () => { wm.view = 'main'; wm.err = ''; wm.fin = null; wmDraw(); }; // going back drops what was typed on the finish screen: the next Finish starts from the clock again

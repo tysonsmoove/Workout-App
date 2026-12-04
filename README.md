@@ -435,6 +435,12 @@ Scoring is unchanged. The one change in `src/30-score.js` is the Smart Rest badg
 - Me > Coach > Coach style: Tough love, Balanced or Gentle. Tyson defaults to Tough love and Jacquie to Gentle; nothing is saved until one is picked. Every style: no weight or body comments, lighter options for soreness, no pushing through pain, more understanding after a break, no swearing unless they swear first.
 - A past day opens on its recap: title, big numbers, one row of stats (Move and Fuel points, food, protein, water, sleep), and a rule-based coach comment. "Coach's take" asks Claude only on a tap and saves the answer to `profiles/<pid>/recaps/<date>`. Edit opens the editor. Its container class is `dayrecap` (`.recap` is the Compete tab's last-week table).
 
+## Version 39: the end-of-workout review stays put when you tap a rating
+
+- Tapping Too easy / Right / Too hard or a thumb on "How was each one?" redrew the whole live screen, which moved the list. A tap that then landed on another row's selected option cleared that rating. Now `wm-rate` and `wm-thumb` save with `rateSet` and update only the tapped row in place (`on` and `aria-pressed` on its buttons): the scroll position does not move, nothing else redraws or replays (`src/71-live.js`). Tapping an option already on still clears it, for that row only. Nothing is focused, so nothing scrolls into view.
+- The volume breakdown (Total volume ›) also opens and closes in place now; it was the only other control on the finish screen that redrew everything. The minutes − / + already changed only its number.
+- The finish screen centered its content, so with a long review the title, the summary (with the minutes − / +) and the first rows overflowed above the top of the screen, out of reach. It now centers only when everything fits (`align-content: safe center`).
+
 ## Version 38: the real cause of the dead live-workout buttons (read-only database data)
 
 - The cause: the database hands back read-only (frozen) data, and the app kept parts of it by reference. When iOS reloaded the page in the background, `adoptAccount` restored the live draft from the account's drafts doc with a shallow `Object.assign`, so `d.wm`, `d.tm`, the frozen list and the sets stayed read-only. Every live button that writes to them threw ("Attempted to assign to readonly property"), and starting again resumed the same draft. The tests missed it because the test database returned plain, writable objects. Version 37's iOS-tap theory was wrong; its safety net stays.
@@ -549,6 +555,7 @@ node tests/v35.test.js     # version 35: tough love only when earned, left-out b
 node tests/v36.test.js     # version 36: drag to reorder in the preview (real touch), the Today pill centered and one tap to today
 node tests/v37.test.js     # version 37: live buttons after leaving the app (WebKit iPhone 15 and Chromium), a full reload mid-warm-up, the safety-net banners
 node tests/v38.test.js     # version 38: live workout restored from read-only account data (WebKit iPhone 15 and Chromium), the standing smoke test, read-only drafts repaired
+node tests/v39.test.js     # version 39: ratings on the finish review change only their row, the screen never moves (WebKit iPhone 15 and Chromium), the smoke test with rating and save
 node tests/v34.test.js     # version 34: empty days are rest days, going live on a saved day, unsaved changes, starting guesses, the Dec 1 restore, the coach and the live list, the planned workout, gap prompts, coach style, the recap
 ```
 

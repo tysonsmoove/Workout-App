@@ -158,8 +158,17 @@ function rateHTML() {
       '<div class="row"><button type="button" class="wm-btn sm' + (v.t === 1 ? ' on' : '') + '" data-a="wm-thumb" data-k="' + k + '" data-t="1" aria-pressed="' + (v.t === 1) + '" aria-label="Thumbs up">' + icon('thumbup') + '</button><button type="button" class="wm-btn sm' + (v.t === -1 ? ' on' : '') + '" data-a="wm-thumb" data-k="' + k + '" data-t="-1" aria-pressed="' + (v.t === -1) + '" aria-label="Thumbs down">' + icon('thumbdown') + '</button></div></div>'; }).join('') + '</div>';
 }
 const rateSet = (k, patch) => { const d = draft(wm.date); d.rate = Object.assign({}, d.rate); const cur = Object.assign({}, d.rate[k]); Object.keys(patch).forEach(x => { if (cur[x] === patch[x]) delete cur[x]; else cur[x] = patch[x]; }); if (Object.keys(cur).length) d.rate[k] = cur; else delete d.rate[k]; if (!Object.keys(d.rate).length) delete d.rate; persistDrafts(); };
-ACT['wm-rate'] = el => { rateSet(el.dataset.k, { f: el.dataset.f }); wmDraw(); };
-ACT['wm-thumb'] = el => { rateSet(el.dataset.k, { t: Number(el.dataset.t) }); wmDraw(); };
+// Version 39: a rating changes only its own row, in place. Redrawing the whole finish screen moved the list (and a tap
+// that then landed on another row's selected option cleared that one). Nothing is focused, so nothing scrolls into view.
+function rateRowSync(k) {
+  const row = Array.from(wmEl.querySelectorAll('.wm-raterow')).find(r => r.dataset.k === k);
+  if (!row) { wmDraw(); return; }
+  const v = (wmM().rate || {})[k] || {};
+  row.querySelectorAll('[data-a="wm-rate"]').forEach(b => { const on = v.f === b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  row.querySelectorAll('[data-a="wm-thumb"]').forEach(b => { const on = v.t === Number(b.dataset.t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+}
+ACT['wm-rate'] = el => { rateSet(el.dataset.k, { f: el.dataset.f }); rateRowSync(el.dataset.k); };
+ACT['wm-thumb'] = el => { rateSet(el.dataset.k, { t: Number(el.dataset.t) }); rateRowSync(el.dataset.k); };
 
 /* --- Me > Workout --- */
 function workoutCardHTML(pid) {
