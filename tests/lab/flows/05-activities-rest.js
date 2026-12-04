@@ -61,7 +61,7 @@ module.exports = {
         await P.waitFn(t => { const el = document.getElementById('ov'); return !el || el.hidden || el.textContent !== t; }, o.text); await P.pass(300);
       }
     };
-    const add = async (P, id) => { await P.tap('#addBtn'); await P.waitFor('#addGrid'); await P.pass(400); if (id) { await P.tap(id); await P.pass(400); } };
+    const add = async (P, id) => { await P.settle(); await P.tap('#addBtn'); await P.waitFor('#addGrid'); await P.pass(400); if (id) { await P.tap(id); await P.pass(400); } };
 
     /* --- the check-in: each choice and its preview --- */
     await S.snap('train-today');
@@ -177,13 +177,13 @@ module.exports = {
     await S.snap('health-paste-box');
     await S.fill('#hkText', HEALTH(K.WED)); await S.waitFn(() => { const b = document.getElementById('hkGo'); return b && !b.disabled; }); await S.pass(100);
     await S.snap('health-paste-preview');
-    await S.tap('#hkGo'); await gone(S); await S.toastHas('Imported');
+    await S.settle(); await S.tap('#hkGo'); await gone(S); await S.toastHas('Imported');
     await S.snap('health-imported');
     await S.pass(4000);
     await add(S, '#addGrid ~ .addfoot [data-a="health"]'); await S.ovIs('health');
     await S.fill('#hkText', HEALTH(K.WED)); await S.waitFn(() => { const b = document.getElementById('hkGo'); return b && !b.disabled; }); await S.pass(100);
     await S.snap('health-same-paste-again-preview');
-    await S.tap('#hkGo'); await gone(S); await S.waitFn(() => { const t = document.getElementById('toast'); return t && !t.hidden; });
+    await S.settle(); await S.tap('#hkGo'); await gone(S); await S.waitFn(() => { const t = document.getElementById('toast'); return t && !t.hidden; });
     await S.snap('health-second-import-changes-nothing');
     await S.pass(4000);
     await S.snap('tyson-train-before-jacquie');

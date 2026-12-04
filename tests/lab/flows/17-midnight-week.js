@@ -12,11 +12,12 @@
 const quiet = async (W, ms) => { let n = -1, t = Date.now(); for (;;) { if (W.writes.length !== n) { n = W.writes.length; t = Date.now(); } else if (Date.now() - t >= (ms || 500)) return; await new Promise(r => setTimeout(r, 50)); } };
 // The pop-ups queued when the app opens (badges earned, final weekly results): record each, close it with its own button.
 const popSig = () => { const o = window.MorningLaps.state.ov, r = document.getElementById('ov'), h = r && r.querySelector('h2'), e = r && r.querySelector('.eyebrow'); return o ? o.type + ' ' + (o.type === 'badge' ? (h ? h.textContent : '') : (e ? e.textContent : '')) : ''; };
-async function popups(S, prefix) {
+async function popups(S, prefix, afterFirst) {
   await quiet(S.W);
   for (let i = 0; i < 8; i++) {
     const sig = await S.M(popSig); if (!sig) return;
     await S.step(prefix + '-' + sig.replace(/[^a-z0-9]+/gi, '-').toLowerCase());
+    if (!i && afterFirst) await afterFirst();
     await S.tap('#ov [data-a="ov-close"]');
     await S.waitFn(([f, was]) => (0, eval)('(' + f + ')')() !== was, [popSig.toString(), sig]);
   }
@@ -92,9 +93,10 @@ module.exports = {
     const C = await L.open(WC, { who: 'tyson', time: K.at('2026-12-14', '12:00') }); // 07:00 on Mon Dec 14
     await hold(C, '2026-12-14T12:00:04Z', '(c)'); // the load's toast (5.2 s) is still up, whenever in the first seconds it came
     await quiet(WC); await C.ff(100); await C.waitFor('#toast:not([hidden])');
-    await popups(C, 'c-boot');
+    // The toast lies over the middle of the result pop-ups' button, so it is recorded on the first pop-up and then let
+    // run out (it would be gone by itself 5.2 s after the load).
+    await popups(C, 'c-boot', async () => { await C.ff(6000); await toastGone(C); await quiet(WC); });
     await C.step('c-train-monday-morning');
-    await C.ff(6000); await toastGone(C); await quiet(WC);
     await C.tab('compete');
     await C.step('c-compete-monday-morning');
   }
