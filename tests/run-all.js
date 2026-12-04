@@ -35,7 +35,20 @@ const head = t => console.log('\n==== ' + t + ' ====');
   fs.mkdirSync(lab, { recursive: true });
   const result = { at: new Date().toISOString(), page: sha(fs.readFileSync(opt.file)), engines: opt.engines, stages: {}, perEngine: {} };
   opt.engines.forEach(e => { result.perEngine[e] = {}; });
-  const fail = [];
+  let fail = [];
+  // A run of some stages (--only, --skip, --engine) adds to the earlier parts for the same page and the same lab.
+  // The page passes only when every stage has run in both engines and none failed: a part can never pass alone.
+  const labHash = sha(['run-all.js', 'serve.js', 'lab/kit.js', 'lab/record.js', 'lab/parity.js', 'lab/audit.js'].map(f => sha(fs.readFileSync(path.join(__dirname, f)))).join('|') + fs.readdirSync(path.join(__dirname, 'lab', 'flows')).sort().map(f => f + sha(fs.readFileSync(path.join(__dirname, 'lab', 'flows', f)))).join('|'));
+  result.lab = labHash;
+  const lastFile = path.join(lab, 'last-run.json');
+  const prev = fs.existsSync(lastFile) ? JSON.parse(fs.readFileSync(lastFile, 'utf8')) : null;
+  if (prev && prev.page === result.page && prev.lab === labHash) {
+    const redone = k => { const [s, e] = k.split(':'); return on(s) && (!e || opt.engines.includes(e)); };
+    Object.assign(result.stages, prev.stages);
+    Object.keys(prev.perEngine || {}).forEach(e => { result.perEngine[e] = Object.assign({}, prev.perEngine[e]); });
+    fail = (prev.failed || []).filter(k => !redone(k));
+    console.log('adding to the earlier parts for this page (' + (prev.at || '') + ')');
+  }
 
   if (on('build')) {
     head('build');
@@ -58,8 +71,8 @@ const head = t => console.log('\n==== ' + t + ' ====');
   const now = path.join(lab, 'now');
   if (on('flows')) {
     head('flows');
-    fs.rmSync(now, { recursive: true, force: true });
     for (const e of opt.engines) {
+      fs.rmSync(path.join(now, e), { recursive: true, force: true });
       const r = await sh('node', ['tests/lab/record.js', '--out', now, '--engine', e, '-j', String(opt.jobs), '--url', url]);
       let flows = 0, steps = 0, trips = 0, errors = 0; const tripList = [];
       const dir = path.join(now, e);
@@ -104,13 +117,16 @@ const head = t => console.log('\n==== ' + t + ' ====');
   }
 
   srv.close();
-  result.pass = !fail.length; result.failed = fail;
-  fs.writeFileSync(path.join(lab, 'last-run.json'), JSON.stringify(result, null, 1));
+  const missing = ['build', 'suites'].filter(k => !result.stages[k]);
+  ['webkit', 'chromium'].forEach(e => ['flows', 'parity', 'audit'].forEach(k => { if (!(result.perEngine[e] && result.perEngine[e][k])) missing.push(k + ':' + e); }));
+  result.engines = Object.keys(result.perEngine); result.missing = missing;
+  result.pass = !fail.length && !missing.length; result.failed = fail;
+  fs.writeFileSync(lastFile, JSON.stringify(result, null, 1));
   head('summary');
   if (result.stages.build) console.log('build    ' + result.stages.build);
   if (result.stages.suites) console.log('suites   ' + result.stages.suites.pass + ' passed, ' + result.stages.suites.fail + ' failed');
-  opt.engines.forEach(e => { const p = result.perEngine[e];
+  result.engines.forEach(e => { const p = result.perEngine[e];
     console.log(e.padEnd(9) + (p.flows ? 'flows ' + p.flows.flows + ' (' + p.flows.steps + ' steps, ' + p.flows.errors + ' failed, ' + p.flows.tripwires + ' tripwires)' : '') + (p.parity ? ' | parity ' + p.parity : '') + (p.audit ? ' | audit ' + p.audit.taps + ' taps, findings ' + (Object.keys(p.audit.findings).length ? JSON.stringify(p.audit.findings) : 'none') : '')); });
-  console.log(result.pass ? '\nPASS: this page (' + result.page.slice(0, 12) + ') may be published.' : '\nFAIL (' + fail.join(', ') + '): do not publish.');
+  console.log(result.pass ? '\nPASS: this page (' + result.page.slice(0, 12) + ') may be published.' : fail.length ? '\nFAIL (' + fail.join(', ') + '): do not publish.' : '\nNOT COMPLETE (still to run: ' + missing.join(', ') + '): do not publish.');
   process.exit(result.pass ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

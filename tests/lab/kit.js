@@ -119,6 +119,7 @@ async function open(engine, W, opts) {
     await page.exposeFunction('__labDel', async p => JSON.stringify(await W.del(S.who, p, page)));
     await page.addInitScript(pageInit, opts.seed || 20261209);
     await page.addInitScript(([me, uid, extra]) => { if (me && !localStorage.getItem('ml.me')) localStorage.setItem('ml.me', JSON.stringify(me)); window.__uid = uid; Object.assign(window, extra || {}); }, [opts.me === undefined ? who : opts.me, opts.uid === undefined ? UID[who] || 'u-' + who : opts.uid, opts.globals || null]);
+    await page.addInitScript(() => { window.addEventListener('scroll', () => { window.__labScrollAt = window.scrollY; }, { capture: true, passive: true }); }); // what the page has been told about its scroll position (see settle)
     if (opts.db !== false) await page.addInitScript(dbStub);
     if (opts.caps !== false) await page.addInitScript(H.capStub);
     if (opts.init) await page.addInitScript(opts.init);
@@ -137,7 +138,7 @@ async function open(engine, W, opts) {
   S.settle = async () => {
     const t0 = Date.now();
     for (;;) {
-      const busy = await S.page.evaluate(() => { const an = document.getAnimations ? document.getAnimations() : []; if (document.querySelector('body :active')) return true; /* a touch's pressed look lingers a moment after the finger lifts */ return an.some(a => { if (a.playState !== 'running') return false; const tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return !tm || tm.iterations !== Infinity; }); }).catch(() => false);
+      const busy = await S.page.evaluate(() => { const an = document.getAnimations ? document.getAnimations() : []; if (document.querySelector('body :active')) return true; /* a touch's pressed look lingers a moment after the finger lifts */ if (Math.abs((window.__labScrollAt || 0) - window.scrollY) > 1) return true; /* the page has moved and its scroll event has not arrived yet (the nav bar's look hangs on it) */ return an.some(a => { if (a.playState !== 'running') return false; const tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return !tm || tm.iterations !== Infinity; }); }).catch(() => false);
       if (!busy || Date.now() - t0 > SETTLE_MS) break;
       await new Promise(r => setTimeout(r, 50));
     }

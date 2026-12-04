@@ -35,6 +35,7 @@ function pageLook() {
   const vw = window.innerWidth, vh = window.innerHeight, out = [];
   const sel = 'button, a[href], [data-a], [data-date], [data-menu], [data-act], [role="button"], [role="switch"], [role="tab"], [role="menuitem"], summary, input[type="checkbox"], input[type="radio"], label.remsw, label.sw';
   let n = 0;
+  document.querySelectorAll('[data-lab-i]').forEach(el => el.removeAttribute('data-lab-i')); // numbers from an earlier look (the page behind a sheet) must not answer for this one
   roots.forEach(root => root.querySelectorAll(sel).forEach(el => {
     if (el.disabled || el.getAttribute('aria-disabled') === 'true' || !vis(el)) return;
     if (el.matches('input[type="file"], a[target="_blank"], a[href^="http"], a[href^="mailto"]') || el.querySelector('input[type="file"]')) return; // these leave the page or open a picker
