@@ -33,6 +33,12 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 | E5 | Me jumps to the top on Save Passcode and on Ask Again on All Phones. | The page keeps its place. | 02-lock `recovery-code`, `ask-again-on-all-phones` | found |
 | E6 | The lock screen is clipped (avatar cut off) while "Too many tries" shows. | The lock screen fits. | 02-lock `too-many-tries` | found |
 
+## Coach tab (asked for by Tyson)
+
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| C1 | The Me / Team switch scrolls away with the messages: in a long chat it can only be reached by scrolling all the way up. | The Me / Team switch stays pinned in the compact Coach header (under the title bar, above the "Today" bar) at any scroll position, each button at least 44 pt. A left or right swipe on the chat area also switches, without taking a sideways scroll inside a message or the system back-swipe from the screen edge. Each chat keeps its own scroll position when you switch away and back, and opens at the newest message the first time. | 12-coach-chat, the Me / Team steps (`EXPECT_SEG_PINNED`); every Coach tab screenshot (the header) | found |
+
 ## Under review (may be intended)
 
 - Team week rows on Compete: the chip wraps under the name and no progress bar shows (14-compete `team-week`).

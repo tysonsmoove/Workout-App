@@ -98,6 +98,7 @@ module.exports = {
     await S.step('tyson-sees-her-cheer');
 
     /* ---- tomorrow: Join Tyson's track walk, then her own plan sheet ---- */
+    for (let i = 0; i < 4; i++) { console.log(JSON.stringify(await J.M(() => { const e = document.querySelector('#main [data-a="dayplan-join"]'), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return [r.x, r.y, r.width, r.height, cs.visibility, e.disabled, scrollY, document.getAnimations().map(a => (a.animationName || a.transitionProperty) + ':' + a.playState + ':' + (a.effect.target.id || a.effect.target.className))]; }))); await J.wait(100); }
     await tap(J, '#main [data-a="dayplan-join"]'); await toastOn(J, 'Planned together with Tyson');
     await J.step('joined-tysons-track-walk');
     await toastOff(J);
