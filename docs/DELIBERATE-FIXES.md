@@ -73,10 +73,12 @@ something that differs between WebKit and Chromium. Only real judgment calls go 
 phase report: changing how something is supposed to work, removing something, or a trade-off between two reasonable
 options.
 
-## Judgment calls for Tyson (asked in the phase report, not fixed until answered)
+## Decided by Tyson (Dec 4)
 
-- Preview: removing the one chest exercise retitles the day "Full Body A · no legs and chest" (06-preview `a-removed`).
-- Preview: nothing is pinned in the sheet; the title, ×, and Start scroll with the list.
-- Compete: team week rows wrap the chip under the name and show no progress bar (14-compete `team-week`).
-- Train: a sideways swipe on a day with the finger moving left goes to the day before.
-- Seeded first open: four pop-ups in a row (two badges, two final weeks) before Train can be used.
+| # | Version 40 | Decision | When | Steps that differ | Status |
+|---|---|---|---|---|---|
+| D1 | Removing the one chest exercise retitles the day "Full Body A · no legs and chest". | A day is titled "no X" only when the person asked for no X. Removing a single exercise does not retitle the day. | Part A | 06-preview `a-removed` | found |
+| D2 | Nothing is pinned in the preview sheet: title, × and Start scroll with the list. | Pin the preview's title bar and Start. | Part B | 06-preview, every preview step | planned |
+| D3 | Team week rows wrap the chip under the name and show no progress bar. | Fix in the Compete redesign. | Part B | 14-compete `team-week`, `team-week-jacquie-locked-in` | planned |
+| D4 | A sideways swipe on a day with the finger moving left goes to the day before. | The iPhone convention: finger moves left = next day. The same direction everywhere the app swipes between days. | Part A | 03-train-nav, the day-swipe step (the flow's expected day changes) | found |
+| D5 | A first open on a phone with history shows four pop-ups in a row (two badges, two final weeks). | One welcome-back card that combines what those pop-ups say, most important first, each part dismissible. With a flow step. | Part B | every flow's boot steps on a seeded account | planned |
