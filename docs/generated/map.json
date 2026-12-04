@@ -1,0 +1,7586 @@
+{
+ "modules": [
+  {
+   "file": "00-core.js",
+   "lines": 479,
+   "bytes": 34999,
+   "head": "Dates (calendar math in UTC, \"today\" in Indianapolis)"
+  },
+  {
+   "file": "05-icons.js",
+   "lines": 63,
+   "bytes": 6509,
+   "head": "Version 26: one set of line icons, drawn here, in the tab bar's style"
+  },
+  {
+   "file": "10-program.js",
+   "lines": 551,
+   "bytes": 49108,
+   "head": "Lifting program (Push / Pull / Legs)"
+  },
+  {
+   "file": "20-activities.js",
+   "lines": 168,
+   "bytes": 20547,
+   "head": "Pick-your-own activities: a gentle menu, logged by minutes"
+  },
+  {
+   "file": "30-score.js",
+   "lines": 335,
+   "bytes": 29365,
+   "head": "Weekly targets, locked per week"
+  },
+  {
+   "file": "40-nutrition.js",
+   "lines": 214,
+   "bytes": 15595,
+   "head": "Nutrition: daily targets, food log, food database"
+  },
+  {
+   "file": "45-health.js",
+   "lines": 154,
+   "bytes": 11781,
+   "head": "Apple Health import: text copied by a Shortcut, pasted into the app"
+  },
+  {
+   "file": "50-fx.js",
+   "lines": 214,
+   "bytes": 17243,
+   "head": "Overlays, celebrations, and the action registry"
+  },
+  {
+   "file": "55-rest.js",
+   "lines": 46,
+   "bytes": 3868,
+   "head": "Rest timer: a bar in the foot of the lift sheet"
+  },
+  {
+   "file": "57-moves.js",
+   "lines": 16,
+   "bytes": 1336,
+   "head": "57-moves.js: the cool-down stretch sequence of a guided session."
+  },
+  {
+   "file": "58-figure.js",
+   "lines": 200,
+   "bytes": 20342,
+   "head": "58-figure.js: an articulated figure, drawn from joint angles, with the equipment to scale"
+  },
+  {
+   "file": "59-figures.js",
+   "lines": 229,
+   "bytes": 25968,
+   "head": "59-figures.js: one animation for every exercise, station and stretch"
+  },
+  {
+   "file": "59-guide-text.js",
+   "lines": 1204,
+   "bytes": 60399,
+   "head": "59-guide-text.js: full how-to card text. Pure data, and the only top-level name is GUIDE."
+  },
+  {
+   "file": "60-ui-train.js",
+   "lines": 566,
+   "bytes": 69463,
+   "head": "Train: shared pieces"
+  },
+  {
+   "file": "61-ui-today.js",
+   "lines": 259,
+   "bytes": 24856,
+   "head": "Train: the Today card, the date sheet, the Add sheet, the lift sheet"
+  },
+  {
+   "file": "62-ui-checkin.js",
+   "lines": 313,
+   "bytes": 34794,
+   "head": "The daily check-in, the Healthplex, and the settings that go with them"
+  },
+  {
+   "file": "63-nav.js",
+   "lines": 238,
+   "bytes": 20499,
+   "head": "Version 21: the week strip, the month view, day swipes, the tab bar, sheet gestures"
+  },
+  {
+   "file": "64-dock.js",
+   "lines": 129,
+   "bytes": 10705,
+   "head": "Version 22: keeping the tab bar on the part of the screen that can be seen"
+  },
+  {
+   "file": "65-workout.js",
+   "lines": 503,
+   "bytes": 57169,
+   "head": "Workout mode: a full-screen, guided session"
+  },
+  {
+   "file": "66-guide.js",
+   "lines": 243,
+   "bytes": 24706,
+   "head": "66-guide.js: the guide for every move"
+  },
+  {
+   "file": "67-plan.js",
+   "lines": 357,
+   "bytes": 43010,
+   "head": "67-plan.js: tomorrow, the week, shared plans, cheers, patterns, the Sunday note"
+  },
+  {
+   "file": "68-sleep.js",
+   "lines": 134,
+   "bytes": 14048,
+   "head": "Version 21: sleep"
+  },
+  {
+   "file": "69-coach.js",
+   "lines": 309,
+   "bytes": 35369,
+   "head": "Version 24: a coach that knows each of us, from what is already logged"
+  },
+  {
+   "file": "70-ui-fuel.js",
+   "lines": 260,
+   "bytes": 32907,
+   "head": "Fuel: calories, water, food log"
+  },
+  {
+   "file": "71-live.js",
+   "lines": 194,
+   "bytes": 24700,
+   "head": "Version 24: rest lengths, haptics, \"Next up\", minimize, the number pad, Taken, Not feeling this"
+  },
+  {
+   "file": "72-ui-health.js",
+   "lines": 83,
+   "bytes": 8523,
+   "head": "Apple Health import: the paste box and the shortcut recipe"
+  },
+  {
+   "file": "74-ui-scan.js",
+   "lines": 329,
+   "bytes": 29057,
+   "head": "Scan a barcode, read a label, describe a meal"
+  },
+  {
+   "file": "75-ui-compete.js",
+   "lines": 129,
+   "bytes": 17002,
+   "head": "Compete: the weekly race, and the team week you win together"
+  },
+  {
+   "file": "76-eat.js",
+   "lines": 491,
+   "bytes": 57127,
+   "head": "Version 21: Snap a meal, and restaurants"
+  },
+  {
+   "file": "77-order.js",
+   "lines": 219,
+   "bytes": 23426,
+   "head": "Version 23: customize a restaurant item, builder rules, the Restaurants hub"
+  },
+  {
+   "file": "78-chat.js",
+   "lines": 313,
+   "bytes": 37090,
+   "head": "Version 25: talk to the coach (text only)"
+  },
+  {
+   "file": "79-coachtab.js",
+   "lines": 146,
+   "bytes": 15387,
+   "head": "Version 26: the Coach tab"
+  },
+  {
+   "file": "80-ui-me.js",
+   "lines": 189,
+   "bytes": 26322,
+   "head": "Me: profile, badges, look, daily targets"
+  },
+  {
+   "file": "81-lock.js",
+   "lines": 277,
+   "bytes": 26778,
+   "head": "Version 26: a passcode for each profile"
+  },
+  {
+   "file": "82-backup.js",
+   "lines": 107,
+   "bytes": 8483,
+   "head": "Backup: everything the app holds, as files you keep"
+  },
+  {
+   "file": "83-swipe.js",
+   "lines": 52,
+   "bytes": 4417,
+   "head": "Version 26: swipe a logged row left for Edit and Delete"
+  },
+  {
+   "file": "84-tips.js",
+   "lines": 239,
+   "bytes": 18984,
+   "head": "Version 26: coach tips that pop up while you train and log"
+  },
+  {
+   "file": "85-motion.js",
+   "lines": 135,
+   "bytes": 9769,
+   "head": "Version 26: fun animations"
+  },
+  {
+   "file": "86-liveswap.js",
+   "lines": 84,
+   "bytes": 7682,
+   "head": "Version 26: a swap reaches the workout in progress"
+  },
+  {
+   "file": "87-coachlog.js",
+   "lines": 433,
+   "bytes": 46524,
+   "head": "Version 26: the coach logs and edits for you"
+  },
+  {
+   "file": "88-memory.js",
+   "lines": 130,
+   "bytes": 14105,
+   "head": "Version 28: the coach's memory"
+  },
+  {
+   "file": "89-auto.js",
+   "lines": 438,
+   "bytes": 49484,
+   "head": "Version 29: the coach does it for you, with Undo"
+  },
+  {
+   "file": "89-more.js",
+   "lines": 132,
+   "bytes": 11749,
+   "head": "Version 29: morning hello, nutrition for the coach, memory catch-up, rest-end sound"
+  },
+  {
+   "file": "89-one.js",
+   "lines": 183,
+   "bytes": 17502,
+   "head": "Version 30: one workout everywhere, and smart replacements from the week"
+  },
+  {
+   "file": "89-v31.js",
+   "lines": 606,
+   "bytes": 73434,
+   "head": "Version 31: the coach can do what the app can do"
+  },
+  {
+   "file": "89-v32.js",
+   "lines": 170,
+   "bytes": 18254,
+   "head": "Version 32"
+  },
+  {
+   "file": "89-v34.js",
+   "lines": 454,
+   "bytes": 42462,
+   "head": "Version 34: saved workouts stay saved, the Dec 1 restore"
+  },
+  {
+   "file": "89-v35.js",
+   "lines": 448,
+   "bytes": 45825,
+   "head": "Version 35: tough love only when it's earned"
+  },
+  {
+   "file": "89-v37.js",
+   "lines": 130,
+   "bytes": 8870,
+   "head": "Version 37: live workout buttons keep working after leaving the app, and a way out if anything breaks"
+  },
+  {
+   "file": "89-v38.js",
+   "lines": 40,
+   "bytes": 2378,
+   "head": "Version 38: drafts restored from read-only database data"
+  },
+  {
+   "file": "89-v40.js",
+   "lines": 472,
+   "bytes": 47096,
+   "head": "Version 40: Meal Preps in Fuel"
+  },
+  {
+   "file": "90-main.js",
+   "lines": 329,
+   "bytes": 35289,
+   "head": "Page chrome and the render loop"
+  }
+ ],
+ "chains": [
+  {
+   "name": "wmGo",
+   "base": {
+    "file": "65-workout.js",
+    "line": 41,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "wmGo",
+     "file": "84-tips.js",
+     "line": 127,
+     "saved": "_wmGo",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "wmOpen",
+   "base": {
+    "file": "65-workout.js",
+    "line": 21,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "wmOpen",
+     "file": "84-tips.js",
+     "line": 129,
+     "saved": "_wmOpen",
+     "note": ""
+    },
+    {
+     "name": "wmOpen",
+     "file": "89-more.js",
+     "line": 125,
+     "saved": "_wmOpenV28",
+     "note": ""
+    },
+    {
+     "name": "wmOpen",
+     "file": "89-v34.js",
+     "line": 10,
+     "saved": "_wmOpen34",
+     "note": ""
+    },
+    {
+     "name": "wmOpen",
+     "file": "89-v37.js",
+     "line": 81,
+     "saved": "_v37wmOpen",
+     "note": "a saved live workout that fails to open: the normal app, and a way back in"
+    },
+    {
+     "name": "wmOpen",
+     "file": "89-v38.js",
+     "line": 37,
+     "saved": "_v38open",
+     "note": "before live mode opens (Start, Resume, the reload's own come-back) and before the pill brings it back"
+    }
+   ]
+  },
+  {
+   "name": "wmLoadEx",
+   "base": {
+    "file": "65-workout.js",
+    "line": 208,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "wmLoadEx",
+     "file": "84-tips.js",
+     "line": 157,
+     "saved": "_wmLoadEx",
+     "note": "an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
+    }
+   ]
+  },
+  {
+   "name": "wmRestEnd",
+   "base": {
+    "file": "65-workout.js",
+    "line": 303,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "wmRestEnd",
+     "file": "84-tips.js",
+     "line": 159,
+     "saved": "_wmRestEnd",
+     "note": ""
+    },
+    {
+     "name": "wmRestEnd",
+     "file": "85-motion.js",
+     "line": 40,
+     "saved": "_fxRestEnd",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "addFoodItem",
+   "base": {
+    "file": "40-nutrition.js",
+    "line": 74,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "addFoodItem",
+     "file": "84-tips.js",
+     "line": 195,
+     "saved": "_addFoodItem",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "addFoodItems",
+   "base": {
+    "file": "40-nutrition.js",
+    "line": 79,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "addFoodItems",
+     "file": "84-tips.js",
+     "line": 197,
+     "saved": "_addFoodItems",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "addWater",
+   "base": {
+    "file": "40-nutrition.js",
+    "line": 95,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "addWater",
+     "file": "84-tips.js",
+     "line": 199,
+     "saved": "_addWater",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "logActivity",
+   "base": {
+    "file": "20-activities.js",
+    "line": 138,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "logActivity",
+     "file": "84-tips.js",
+     "line": 208,
+     "saved": "_logActivity",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "wmDraw",
+   "base": {
+    "file": "65-workout.js",
+    "line": 80,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "wmDraw",
+     "file": "84-tips.js",
+     "line": 238,
+     "saved": "_wmDrawV29",
+     "note": "Version 29: the start tip waits for the first exercise's screen (after the warm-up is logged or skipped)"
+    },
+    {
+     "name": "wmDraw",
+     "file": "85-motion.js",
+     "line": 68,
+     "saved": "_fxWmDraw",
+     "note": "a new exercise: the old card slides away and the next slides in"
+    }
+   ]
+  },
+  {
+   "name": "wmRestTick",
+   "base": {
+    "file": "65-workout.js",
+    "line": 297,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "wmRestTick",
+     "file": "85-motion.js",
+     "line": 61,
+     "saved": "_fxRestTick",
+     "note": "rest: the last three seconds pulse"
+    }
+   ]
+  },
+  {
+   "name": "wmCountUp",
+   "base": {
+    "file": "65-workout.js",
+    "line": 109,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "wmCountUp",
+     "file": "85-motion.js",
+     "line": 91,
+     "saved": null,
+     "note": "the odometer on the finish line runs for Full too"
+    }
+   ]
+  },
+  {
+   "name": "chatTools",
+   "base": {
+    "file": "78-chat.js",
+    "line": 124,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "chatTools",
+     "file": "87-coachlog.js",
+     "line": 245,
+     "saved": "_chatToolsV25",
+     "note": ""
+    },
+    {
+     "name": "chatTools",
+     "file": "88-memory.js",
+     "line": 100,
+     "saved": "_chatToolsV26",
+     "note": "the coach's tool, in their own chat only (never the Team chat, never behind a lock screen)"
+    },
+    {
+     "name": "chatTools",
+     "file": "89-auto.js",
+     "line": 52,
+     "saved": "_chatToolsV28",
+     "note": ""
+    },
+    {
+     "name": "chatTools",
+     "file": "89-more.js",
+     "line": 95,
+     "saved": "_chatToolsV29a",
+     "note": ""
+    },
+    {
+     "name": "chatTools",
+     "file": "89-v31.js",
+     "line": 562,
+     "saved": "_chatToolsV31",
+     "note": "--- the tool list: grouped, the most used first, every one checked for the 1 KB limit ---"
+    },
+    {
+     "name": "chatTools",
+     "file": "89-v34.js",
+     "line": 216,
+     "saved": "_chatTools34",
+     "note": ""
+    },
+    {
+     "name": "chatTools",
+     "file": "89-v35.js",
+     "line": 142,
+     "saved": "_chatTools35",
+     "note": ""
+    },
+    {
+     "name": "chatTools",
+     "file": "89-v40.js",
+     "line": 451,
+     "saved": "_chatToolsV40",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "chatPrompt",
+   "base": {
+    "file": "78-chat.js",
+    "line": 107,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "chatPrompt",
+     "file": "87-coachlog.js",
+     "line": 247,
+     "saved": "_chatPromptV25",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-auto.js",
+     "line": 114,
+     "saved": "_chatPromptV28",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-more.js",
+     "line": 97,
+     "saved": "_chatPromptV29a",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-one.js",
+     "line": 178,
+     "saved": "_chatPromptV30",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-v31.js",
+     "line": 598,
+     "saved": "_chatPromptV31p",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-v34.js",
+     "line": 276,
+     "saved": "_chatPrompt34",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-v34.js",
+     "line": 358,
+     "saved": "_chatPromptStyle34",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-v35.js",
+     "line": 59,
+     "saved": "_chatPrompt35",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-v35.js",
+     "line": 359,
+     "saved": "_chatPrompt35b",
+     "note": ""
+    },
+    {
+     "name": "chatPrompt",
+     "file": "89-v40.js",
+     "line": 465,
+     "saved": "_chatPromptV40",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "logTools",
+   "base": {
+    "file": "87-coachlog.js",
+    "line": 223,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "logTools",
+     "file": "89-auto.js",
+     "line": 42,
+     "saved": "_logToolsV26",
+     "note": "--- the tools: same lookups as before; the ones that changed things now do it ---"
+    }
+   ]
+  },
+  {
+   "name": "logCardHTML",
+   "base": {
+    "file": "87-coachlog.js",
+    "line": 273,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "logCardHTML",
+     "file": "89-auto.js",
+     "line": 332,
+     "saved": "_logCardHTMLV26",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "chatListInner",
+   "base": {
+    "file": "79-coachtab.js",
+    "line": 38,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "chatListInner",
+     "file": "89-more.js",
+     "line": 35,
+     "saved": "_chatListInnerV28",
+     "note": ""
+    },
+    {
+     "name": "chatListInner",
+     "file": "89-v32.js",
+     "line": 37,
+     "saved": "_chatListInnerV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "bubbleHTML",
+   "base": {
+    "file": "79-coachtab.js",
+    "line": 14,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "bubbleHTML",
+     "file": "89-more.js",
+     "line": 42,
+     "saved": "_bubbleHTMLV28",
+     "note": "a hello saved with a reply keeps its look"
+    },
+    {
+     "name": "bubbleHTML",
+     "file": "89-v31.js",
+     "line": 540,
+     "saved": "_bubbleHTMLV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "buzz",
+   "base": {
+    "file": "71-live.js",
+    "line": 15,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "buzz",
+     "file": "89-more.js",
+     "line": 123,
+     "saved": "_buzzV24",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "workoutCardHTML",
+   "base": {
+    "file": "71-live.js",
+    "line": 174,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "workoutCardHTML",
+     "file": "89-more.js",
+     "line": 128,
+     "saved": "_workoutCardHTMLV24",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "planText",
+   "base": {
+    "file": "67-plan.js",
+    "line": 35,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "planText",
+     "file": "89-one.js",
+     "line": 111,
+     "saved": "_planTextV30",
+     "note": ""
+    },
+    {
+     "name": "planText",
+     "file": "89-v35.js",
+     "line": 120,
+     "saved": "_planText35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "ciFrom",
+   "base": {
+    "file": "67-plan.js",
+    "line": 138,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "ciFrom",
+     "file": "89-one.js",
+     "line": 119,
+     "saved": "_ciFromV30",
+     "note": "the check-in and the Coach Today bar start from the changed workout"
+    },
+    {
+     "name": "ciFrom",
+     "file": "89-v31.js",
+     "line": 198,
+     "saved": "_ciFromV31",
+     "note": "the check-in they gave the coach is today's suggestion (until they pick another on the card)"
+    }
+   ]
+  },
+  {
+   "name": "ciPreview",
+   "base": {
+    "file": "62-ui-checkin.js",
+    "line": 151,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "ciPreview",
+     "file": "89-one.js",
+     "line": 124,
+     "saved": "_ciPreviewV30",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "coachTodayHTML",
+   "base": {
+    "file": "79-coachtab.js",
+    "line": 53,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "coachTodayHTML",
+     "file": "89-one.js",
+     "line": 131,
+     "saved": "_coachTodayHTMLV30",
+     "note": "the Coach tab's Today panel lists the changed workout itself"
+    }
+   ]
+  },
+  {
+   "name": "planRowHTML",
+   "base": {
+    "file": "67-plan.js",
+    "line": 345,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "planRowHTML",
+     "file": "89-one.js",
+     "line": 139,
+     "saved": "_planRowHTMLV30",
+     "note": "Train's Today card: a changed workout shows as today's plan even when no plan was saved"
+    },
+    {
+     "name": "planRowHTML",
+     "file": "89-v35.js",
+     "line": 400,
+     "saved": "_planRowHTML35",
+     "note": "where the preview opens: the Train \"Today\" card, the Coach tab's Today bar, the week strip and the Program tab's Next up"
+    }
+   ]
+  },
+  {
+   "name": "weekStripHTML",
+   "base": {
+    "file": "67-plan.js",
+    "line": 165,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "weekStripHTML",
+     "file": "89-one.js",
+     "line": 153,
+     "saved": "_weekStripHTMLV30",
+     "note": "the This week strip (Train and the Program tab): today's cell names the changed workout"
+    }
+   ]
+  },
+  {
+   "name": "liveRebuildFollow",
+   "base": {
+    "file": "89-auto.js",
+    "line": 161,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "liveRebuildFollow",
+     "file": "89-one.js",
+     "line": 160,
+     "saved": "_liveRebuildFollowV30",
+     "note": "the live workout's name follows the change too (a workout started before the change keeps its sets)"
+    }
+   ]
+  },
+  {
+   "name": "logLinesOf",
+   "base": {
+    "file": "87-coachlog.js",
+    "line": 176,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "logLinesOf",
+     "file": "89-v31.js",
+     "line": 48,
+     "saved": "_logLinesOfV31",
+     "note": ""
+    },
+    {
+     "name": "logLinesOf",
+     "file": "89-v40.js",
+     "line": 369,
+     "saved": "_logLinesOfV40",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "logLineText",
+   "base": {
+    "file": "87-coachlog.js",
+    "line": 56,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "logLineText",
+     "file": "89-v31.js",
+     "line": 55,
+     "saved": "_logLineTextV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "painNotes",
+   "base": {
+    "file": "20-activities.js",
+    "line": 109,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "painNotes",
+     "file": "89-v31.js",
+     "line": 204,
+     "saved": "_painNotesV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "autoState",
+   "base": {
+    "file": "89-auto.js",
+    "line": 335,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "autoState",
+     "file": "89-v31.js",
+     "line": 456,
+     "saved": "_autoStateV31",
+     "note": "Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds"
+    },
+    {
+     "name": "autoState",
+     "file": "89-v40.js",
+     "line": 406,
+     "saved": "_autoStateV40",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "autoRevert",
+   "base": {
+    "file": "89-auto.js",
+    "line": 347,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "autoRevert",
+     "file": "89-v31.js",
+     "line": 462,
+     "saved": "_autoRevertV31",
+     "note": ""
+    },
+    {
+     "name": "autoRevert",
+     "file": "89-v40.js",
+     "line": 408,
+     "saved": "_autoRevertV40",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "autoCommit",
+   "base": {
+    "file": "89-auto.js",
+    "line": 259,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "autoCommit",
+     "file": "89-v31.js",
+     "line": 469,
+     "saved": "_autoCommitV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "autoToast",
+   "base": {
+    "file": "89-auto.js",
+    "line": 314,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "autoToast",
+     "file": "89-v31.js",
+     "line": 489,
+     "saved": "_autoToastV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "autoCardHTML",
+   "base": {
+    "file": "89-auto.js",
+    "line": 322,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "autoCardHTML",
+     "file": "89-v31.js",
+     "line": 496,
+     "saved": "_autoCardHTMLV31",
+     "note": "the Done card: \"from your label\" on label rows, and the day's totals after the change"
+    }
+   ]
+  },
+  {
+   "name": "checkinHTML",
+   "base": {
+    "file": "62-ui-checkin.js",
+    "line": 188,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "checkinHTML",
+     "file": "89-v32.js",
+     "line": 9,
+     "saved": "_checkinHTMLV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "coachOffersHTML",
+   "base": {
+    "file": "60-ui-train.js",
+    "line": 96,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "coachOffersHTML",
+     "file": "89-v32.js",
+     "line": 29,
+     "saved": "_coachOffersHTMLV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "logFindFood",
+   "base": {
+    "file": "87-coachlog.js",
+    "line": 99,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "logFindFood",
+     "file": "89-v32.js",
+     "line": 162,
+     "saved": "_logFindFoodV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "logFoodLines",
+   "base": {
+    "file": "87-coachlog.js",
+    "line": 138,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "logFoodLines",
+     "file": "89-v32.js",
+     "line": 164,
+     "saved": "_logFoodLinesV31",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "parseDraft",
+   "base": {
+    "file": "10-program.js",
+    "line": 409,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "parseDraft",
+     "file": "89-v34.js",
+     "line": 59,
+     "saved": "_parseDraft34",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "todayHTML",
+   "base": {
+    "file": "61-ui-today.js",
+    "line": 67,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "todayHTML",
+     "file": "89-v34.js",
+     "line": 130,
+     "saved": "_todayHTML34",
+     "note": ""
+    },
+    {
+     "name": "todayHTML",
+     "file": "89-v34.js",
+     "line": 435,
+     "saved": "_todayHTMLRecap34",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "plannedFor",
+   "base": {
+    "file": "10-program.js",
+    "line": 347,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "plannedFor",
+     "file": "89-v34.js",
+     "line": 165,
+     "saved": "_plannedFor34",
+     "note": ""
+    },
+    {
+     "name": "plannedFor",
+     "file": "89-v35.js",
+     "line": 109,
+     "saved": "_plannedFor35",
+     "note": "the lists for a day (card, preview, live start, coach context) leave out what the day excludes; sets already logged stay"
+    }
+   ]
+  },
+  {
+   "name": "dayWorkout",
+   "base": {
+    "file": "89-one.js",
+    "line": 101,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "dayWorkout",
+     "file": "89-v34.js",
+     "line": 179,
+     "saved": "_dayWorkout34",
+     "note": ""
+    },
+    {
+     "name": "dayWorkout",
+     "file": "89-v35.js",
+     "line": 196,
+     "saved": "_dayWorkout35",
+     "note": "a lift day that leaves a body part out has its own list (the program's day without it), on every screen"
+    }
+   ]
+  },
+  {
+   "name": "autoPush",
+   "base": {
+    "file": "89-auto.js",
+    "line": 20,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "autoPush",
+     "file": "89-v34.js",
+     "line": 190,
+     "saved": "_autoPush34",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "dayRebuild",
+   "base": {
+    "file": "89-auto.js",
+    "line": 144,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "dayRebuild",
+     "file": "89-v34.js",
+     "line": 199,
+     "saved": "_dayRebuild34",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "liveContext",
+   "base": {
+    "file": "89-auto.js",
+    "line": 172,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "liveContext",
+     "file": "89-v34.js",
+     "line": 263,
+     "saved": "_liveContext34",
+     "note": "What the coach sees of a workout in progress: always, whatever day it is for, with the exercise on screen by key and set, and what it could be swapped for."
+    }
+   ]
+  },
+  {
+   "name": "coachNext",
+   "base": {
+    "file": "69-coach.js",
+    "line": 237,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "coachNext",
+     "file": "89-v34.js",
+     "line": 284,
+     "saved": "_coachNext34",
+     "note": "The coach card and tips: the next lift is the one actually planned, never the template"
+    }
+   ]
+  },
+  {
+   "name": "put",
+   "base": {
+    "file": "00-core.js",
+    "line": 298,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "put",
+     "file": "89-v34.js",
+     "line": 329,
+     "saved": "_put34",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "chatContext",
+   "base": {
+    "file": "78-chat.js",
+    "line": 85,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "chatContext",
+     "file": "89-v34.js",
+     "line": 363,
+     "saved": "_chatContext34",
+     "note": ""
+    },
+    {
+     "name": "chatContext",
+     "file": "89-v35.js",
+     "line": 125,
+     "saved": "_chatContext35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "helloText",
+   "base": {
+    "file": "89-more.js",
+    "line": 18,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "helloText",
+     "file": "89-v34.js",
+     "line": 367,
+     "saved": "_helloText34",
+     "note": ""
+    },
+    {
+     "name": "helloText",
+     "file": "89-v35.js",
+     "line": 67,
+     "saved": null,
+     "note": "the hello: the push line only on a trigger, once a day, never on a sore day or after a bad night"
+    }
+   ]
+  },
+  {
+   "name": "coachTipsHTML",
+   "base": {
+    "file": "84-tips.js",
+    "line": 97,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "coachTipsHTML",
+     "file": "89-v34.js",
+     "line": 378,
+     "saved": "_coachTipsHTML34",
+     "note": "Me > Coach: the style, one tap. Saved on the profile only when picked."
+    }
+   ]
+  },
+  {
+   "name": "helloFor",
+   "base": {
+    "file": "89-more.js",
+    "line": 28,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "helloFor",
+     "file": "89-v35.js",
+     "line": 84,
+     "saved": "_helloFor35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "savePlan",
+   "base": {
+    "file": "67-plan.js",
+    "line": 52,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "savePlan",
+     "file": "89-v35.js",
+     "line": 99,
+     "saved": "_savePlan35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "planWorkoutFor",
+   "base": {
+    "file": "89-v34.js",
+    "line": 156,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "planWorkoutFor",
+     "file": "89-v35.js",
+     "line": 115,
+     "saved": "_planWorkoutFor35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "specFor",
+   "base": {
+    "file": "10-program.js",
+    "line": 234,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "specFor",
+     "file": "89-v35.js",
+     "line": 260,
+     "saved": "_specFor35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "suggest",
+   "base": {
+    "file": "10-program.js",
+    "line": 240,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "suggest",
+     "file": "89-v35.js",
+     "line": 265,
+     "saved": "_suggest35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "coachRx",
+   "base": {
+    "file": "69-coach.js",
+    "line": 204,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "coachRx",
+     "file": "89-v35.js",
+     "line": 270,
+     "saved": "_coachRx35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "coachPinHTML",
+   "base": {
+    "file": "79-coachtab.js",
+    "line": 92,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "coachPinHTML",
+     "file": "89-v35.js",
+     "line": 405,
+     "saved": "_coachPinHTML35",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "wmSlots",
+   "steps": [
+    {
+     "name": "wmSlots",
+     "file": "89-v37.js",
+     "line": 129,
+     "saved": "_v37slots",
+     "note": "for the tests only: make the list of exercises throw, as a broken draft would"
+    }
+   ]
+  },
+  {
+   "name": "adoptAccount",
+   "base": {
+    "file": "10-program.js",
+    "line": 500,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "adoptAccount",
+     "file": "89-v38.js",
+     "line": 34,
+     "saved": "_v38adopt",
+     "note": "after the account's drafts are adopted (load), before a live workout comes back"
+    }
+   ]
+  },
+  {
+   "name": "renderFuel",
+   "base": {
+    "file": "70-ui-fuel.js",
+    "line": 9,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "renderFuel",
+     "file": "89-v40.js",
+     "line": 342,
+     "saved": "_renderFuelV40",
+     "note": "--- where the chips show: the Fuel screen and the top of every Add sheet ---"
+    }
+   ]
+  },
+  {
+   "name": "logItem",
+   "base": {
+    "file": "87-coachlog.js",
+    "line": 51,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "logItem",
+     "file": "89-v40.js",
+     "line": 384,
+     "saved": "_logItemV40",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "logApply",
+   "base": {
+    "file": "87-coachlog.js",
+    "line": 338,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "logApply",
+     "file": "89-v40.js",
+     "line": 387,
+     "saved": "_logApplyV40",
+     "note": "saving: the servings come off the batch, after the food is in (a failed save puts both back: logRevert)"
+    }
+   ]
+  },
+  {
+   "name": "autoUndoData",
+   "base": {
+    "file": "89-auto.js",
+    "line": 184,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "autoUndoData",
+     "file": "89-v40.js",
+     "line": 399,
+     "saved": "_autoUndoDataV40",
+     "note": "Undo on the Done card puts the servings back on the shelf (added back, so a serving the other person logged since stays logged)"
+    }
+   ]
+  },
+  {
+   "name": "v31Do",
+   "base": {
+    "file": "89-v31.js",
+    "line": 373,
+    "kind": "async function"
+   },
+   "steps": [
+    {
+     "name": "v31Do",
+     "file": "89-v40.js",
+     "line": 416,
+     "saved": "_v31DoV40",
+     "note": "a prep the coach adds: saved as part of the message, with Undo (the prep is removed again)"
+    }
+   ]
+  }
+ ],
+ "dupDecl": [],
+ "tables": {
+  "ACT": [
+   {
+    "key": "ov-close",
+    "file": "50-fx.js",
+    "line": 32,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ov-back",
+    "file": "50-fx.js",
+    "line": 33,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "undo",
+    "file": "50-fx.js",
+    "line": 89,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "timer-add",
+    "file": "55-rest.js",
+    "line": 37,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "timer-x",
+    "file": "55-rest.js",
+    "line": 43,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "fig-play",
+    "file": "58-figure.js",
+    "line": 190,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "fig-view",
+    "file": "58-figure.js",
+    "line": 193,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "stall-open",
+    "file": "60-ui-train.js",
+    "line": 125,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "deload-take",
+    "file": "60-ui-train.js",
+    "line": 126,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "deload-skip",
+    "file": "60-ui-train.js",
+    "line": 127,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "deload-off",
+    "file": "60-ui-train.js",
+    "line": 128,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "stall-x",
+    "file": "60-ui-train.js",
+    "line": 129,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "stall-reset",
+    "file": "60-ui-train.js",
+    "line": 130,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "stall-swap",
+    "file": "60-ui-train.js",
+    "line": 135,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "swapback-yes",
+    "file": "60-ui-train.js",
+    "line": 144,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "swapback-no",
+    "file": "60-ui-train.js",
+    "line": 150,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "nudge-yes",
+    "file": "60-ui-train.js",
+    "line": 151,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "nudge-no",
+    "file": "60-ui-train.js",
+    "line": 157,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "go-history",
+    "file": "60-ui-train.js",
+    "line": 277,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hist-back",
+    "file": "60-ui-train.js",
+    "line": 279,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act",
+    "file": "60-ui-train.js",
+    "line": 300,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act-edit",
+    "file": "60-ui-train.js",
+    "line": 301,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act-min",
+    "file": "60-ui-train.js",
+    "line": 306,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act-feel",
+    "file": "60-ui-train.js",
+    "line": 307,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act-hurt",
+    "file": "60-ui-train.js",
+    "line": 308,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act-fav",
+    "file": "60-ui-train.js",
+    "line": 309,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act-log",
+    "file": "60-ui-train.js",
+    "line": 313,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act-del",
+    "file": "60-ui-train.js",
+    "line": 326,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "surprise",
+    "file": "60-ui-train.js",
+    "line": 327,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "filter",
+    "file": "60-ui-train.js",
+    "line": 328,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "filter-quick",
+    "file": "60-ui-train.js",
+    "line": 329,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "filter-fav",
+    "file": "60-ui-train.js",
+    "line": 330,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest",
+    "file": "60-ui-train.js",
+    "line": 331,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-undo",
+    "file": "60-ui-train.js",
+    "line": 332,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "move-goal",
+    "file": "60-ui-train.js",
+    "line": 452,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "move-min",
+    "file": "60-ui-train.js",
+    "line": 453,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-len",
+    "file": "60-ui-train.js",
+    "line": 454,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "protect",
+    "file": "60-ui-train.js",
+    "line": 455,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hist-add",
+    "file": "60-ui-train.js",
+    "line": 495,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "draft-discard",
+    "file": "61-ui-today.js",
+    "line": 105,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add-open",
+    "file": "61-ui-today.js",
+    "line": 150,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add-back",
+    "file": "61-ui-today.js",
+    "line": 151,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cilog-back",
+    "file": "61-ui-today.js",
+    "line": 152,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add-lift",
+    "file": "61-ui-today.js",
+    "line": 158,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add-cardio",
+    "file": "61-ui-today.js",
+    "line": 171,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add-cardio-live",
+    "file": "61-ui-today.js",
+    "line": 176,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add-recovery",
+    "file": "61-ui-today.js",
+    "line": 177,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add-rest",
+    "file": "61-ui-today.js",
+    "line": 182,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add-more",
+    "file": "61-ui-today.js",
+    "line": 222,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "more-all",
+    "file": "61-ui-today.js",
+    "line": 223,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-open",
+    "file": "61-ui-today.js",
+    "line": 231,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lift-open",
+    "file": "61-ui-today.js",
+    "line": 256,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "split-set",
+    "file": "62-ui-checkin.js",
+    "line": 7,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lift-goal",
+    "file": "62-ui-checkin.js",
+    "line": 12,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "heat-open",
+    "file": "62-ui-checkin.js",
+    "line": 71,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "heat-pick",
+    "file": "62-ui-checkin.js",
+    "line": 72,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "water-bottle",
+    "file": "62-ui-checkin.js",
+    "line": 73,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hp-flip",
+    "file": "62-ui-checkin.js",
+    "line": 91,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hp-start",
+    "file": "62-ui-checkin.js",
+    "line": 92,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hp-extra",
+    "file": "62-ui-checkin.js",
+    "line": 100,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hpextra-pick",
+    "file": "62-ui-checkin.js",
+    "line": 101,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mode-set",
+    "file": "62-ui-checkin.js",
+    "line": 180,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ci-pick",
+    "file": "62-ui-checkin.js",
+    "line": 210,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ci-opt",
+    "file": "62-ui-checkin.js",
+    "line": 217,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ci-back",
+    "file": "62-ui-checkin.js",
+    "line": 218,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ci-start",
+    "file": "62-ui-checkin.js",
+    "line": 219,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ci-rest",
+    "file": "62-ui-checkin.js",
+    "line": 225,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ci-log",
+    "file": "62-ui-checkin.js",
+    "line": 235,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cilog-opt",
+    "file": "62-ui-checkin.js",
+    "line": 274,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cilog-room",
+    "file": "62-ui-checkin.js",
+    "line": 275,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cilog-save",
+    "file": "62-ui-checkin.js",
+    "line": 284,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "day-today",
+    "file": "63-nav.js",
+    "line": 81,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "month-open",
+    "file": "63-nav.js",
+    "line": 104,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "month-nav",
+    "file": "63-nav.js",
+    "line": 110,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "tabpos",
+    "file": "64-dock.js",
+    "line": 128,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-go",
+    "file": "65-workout.js",
+    "line": 42,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-resume",
+    "file": "65-workout.js",
+    "line": 59,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-lift",
+    "file": "65-workout.js",
+    "line": 65,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-howto",
+    "file": "65-workout.js",
+    "line": 107,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-quit",
+    "file": "65-workout.js",
+    "line": 133,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-unquit",
+    "file": "65-workout.js",
+    "line": 134,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-leave",
+    "file": "65-workout.js",
+    "line": 135,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-drop",
+    "file": "65-workout.js",
+    "line": 137,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-warm",
+    "file": "65-workout.js",
+    "line": 261,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-warmlog",
+    "file": "65-workout.js",
+    "line": 262,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-w",
+    "file": "65-workout.js",
+    "line": 263,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-r",
+    "file": "65-workout.js",
+    "line": 264,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-pip",
+    "file": "65-workout.js",
+    "line": 265,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-editx",
+    "file": "65-workout.js",
+    "line": 266,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-log",
+    "file": "65-workout.js",
+    "line": 275,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-del",
+    "file": "65-workout.js",
+    "line": 289,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-swap",
+    "file": "65-workout.js",
+    "line": 290,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-swapto",
+    "file": "65-workout.js",
+    "line": 291,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-notgym",
+    "file": "65-workout.js",
+    "line": 292,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-prev",
+    "file": "65-workout.js",
+    "line": 293,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-next",
+    "file": "65-workout.js",
+    "line": 294,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-restadd",
+    "file": "65-workout.js",
+    "line": 309,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-restskip",
+    "file": "65-workout.js",
+    "line": 310,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-vol",
+    "file": "65-workout.js",
+    "line": 339,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-fmin",
+    "file": "65-workout.js",
+    "line": 346,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-finish",
+    "file": "65-workout.js",
+    "line": 347,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-unfinish",
+    "file": "65-workout.js",
+    "line": 348,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-save",
+    "file": "65-workout.js",
+    "line": 349,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-done",
+    "file": "65-workout.js",
+    "line": 359,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-heat",
+    "file": "65-workout.js",
+    "line": 360,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-toggle",
+    "file": "65-workout.js",
+    "line": 431,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-lap",
+    "file": "65-workout.js",
+    "line": 432,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-lapundo",
+    "file": "65-workout.js",
+    "line": 433,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-station",
+    "file": "65-workout.js",
+    "line": 434,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-sthow",
+    "file": "65-workout.js",
+    "line": 435,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-iv",
+    "file": "65-workout.js",
+    "line": 437,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-stretchnext",
+    "file": "65-workout.js",
+    "line": 438,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-room",
+    "file": "65-workout.js",
+    "line": 439,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-heatmin",
+    "file": "65-workout.js",
+    "line": 440,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-water",
+    "file": "65-workout.js",
+    "line": 441,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-sprev",
+    "file": "65-workout.js",
+    "line": 442,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-snext",
+    "file": "65-workout.js",
+    "line": 443,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-sfinish",
+    "file": "65-workout.js",
+    "line": 473,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-stagelog",
+    "file": "65-workout.js",
+    "line": 486,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "guide-set-save",
+    "file": "66-guide.js",
+    "line": 77,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "guide-photo-del",
+    "file": "66-guide.js",
+    "line": 127,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "guide-open",
+    "file": "66-guide.js",
+    "line": 197,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "guide-close",
+    "file": "66-guide.js",
+    "line": 200,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "guide-swap",
+    "file": "66-guide.js",
+    "line": 204,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "dayplan-set",
+    "file": "67-plan.js",
+    "line": 61,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "dayplan-act",
+    "file": "67-plan.js",
+    "line": 63,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "dayplan-when",
+    "file": "67-plan.js",
+    "line": 65,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "dayplan-join",
+    "file": "67-plan.js",
+    "line": 68,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "night-tick",
+    "file": "67-plan.js",
+    "line": 117,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "night-edit",
+    "file": "67-plan.js",
+    "line": 123,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "night-save",
+    "file": "67-plan.js",
+    "line": 124,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "night-reset",
+    "file": "67-plan.js",
+    "line": 127,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "dayplan-open",
+    "file": "67-plan.js",
+    "line": 180,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cheer",
+    "file": "67-plan.js",
+    "line": 193,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "note-write",
+    "file": "67-plan.js",
+    "line": 320,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "note-use",
+    "file": "67-plan.js",
+    "line": 332,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "plan-start",
+    "file": "67-plan.js",
+    "line": 353,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "plan-log",
+    "file": "67-plan.js",
+    "line": 354,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "plan-rest",
+    "file": "67-plan.js",
+    "line": 355,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "plan-skip",
+    "file": "67-plan.js",
+    "line": 356,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sleep-open",
+    "file": "68-sleep.js",
+    "line": 58,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sleep-step",
+    "file": "68-sleep.js",
+    "line": 66,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sleep-feel",
+    "file": "68-sleep.js",
+    "line": 71,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sleep-save",
+    "file": "68-sleep.js",
+    "line": 76,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sleep-del",
+    "file": "68-sleep.js",
+    "line": 84,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sleepgoal",
+    "file": "68-sleep.js",
+    "line": 130,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rotate-yes",
+    "file": "69-coach.js",
+    "line": 162,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rotate-no",
+    "file": "69-coach.js",
+    "line": 163,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "coach-know",
+    "file": "69-coach.js",
+    "line": 305,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ck-eq",
+    "file": "69-coach.js",
+    "line": 307,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ck-busy",
+    "file": "69-coach.js",
+    "line": 308,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "go-body",
+    "file": "70-ui-fuel.js",
+    "line": 41,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "water",
+    "file": "70-ui-fuel.js",
+    "line": 42,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-add",
+    "file": "70-ui-fuel.js",
+    "line": 49,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-item",
+    "file": "70-ui-fuel.js",
+    "line": 50,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ov-meal",
+    "file": "70-ui-fuel.js",
+    "line": 85,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "meal-copy",
+    "file": "70-ui-fuel.js",
+    "line": 96,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "meal-saveas",
+    "file": "70-ui-fuel.js",
+    "line": 110,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "meal-save",
+    "file": "70-ui-fuel.js",
+    "line": 111,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "meal-add",
+    "file": "70-ui-fuel.js",
+    "line": 120,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "meal-edit",
+    "file": "70-ui-fuel.js",
+    "line": 133,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "meal-rename",
+    "file": "70-ui-fuel.js",
+    "line": 134,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "meal-del",
+    "file": "70-ui-fuel.js",
+    "line": 140,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-pick",
+    "file": "70-ui-fuel.js",
+    "line": 146,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-again",
+    "file": "70-ui-fuel.js",
+    "line": 150,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-back",
+    "file": "70-ui-fuel.js",
+    "line": 184,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-save",
+    "file": "70-ui-fuel.js",
+    "line": 185,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-del",
+    "file": "70-ui-fuel.js",
+    "line": 197,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-quick",
+    "file": "70-ui-fuel.js",
+    "line": 206,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "quick-save",
+    "file": "70-ui-fuel.js",
+    "line": 207,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "custom-edit",
+    "file": "70-ui-fuel.js",
+    "line": 227,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "custom-del",
+    "file": "70-ui-fuel.js",
+    "line": 232,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-custom",
+    "file": "70-ui-fuel.js",
+    "line": 240,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "custom-save",
+    "file": "70-ui-fuel.js",
+    "line": 241,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-adopt",
+    "file": "71-live.js",
+    "line": 48,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-restless",
+    "file": "71-live.js",
+    "line": 80,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-mini",
+    "file": "71-live.js",
+    "line": 94,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-max",
+    "file": "71-live.js",
+    "line": 95,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-pad",
+    "file": "71-live.js",
+    "line": 105,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-padkey",
+    "file": "71-live.js",
+    "line": 106,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-padx",
+    "file": "71-live.js",
+    "line": 107,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-padok",
+    "file": "71-live.js",
+    "line": 108,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-taken",
+    "file": "71-live.js",
+    "line": 118,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-takenx",
+    "file": "71-live.js",
+    "line": 119,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-takeswap",
+    "file": "71-live.js",
+    "line": 120,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-comeback",
+    "file": "71-live.js",
+    "line": 121,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-parknow",
+    "file": "71-live.js",
+    "line": 125,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-parkstill",
+    "file": "71-live.js",
+    "line": 126,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-parkskip",
+    "file": "71-live.js",
+    "line": 127,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-notfeel",
+    "file": "71-live.js",
+    "line": 145,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-nfx",
+    "file": "71-live.js",
+    "line": 146,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-nfswap",
+    "file": "71-live.js",
+    "line": 147,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-nfday",
+    "file": "71-live.js",
+    "line": 149,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-nfplan",
+    "file": "71-live.js",
+    "line": 150,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-rate",
+    "file": "71-live.js",
+    "line": 170,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-thumb",
+    "file": "71-live.js",
+    "line": 171,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wk-set",
+    "file": "71-live.js",
+    "line": 186,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wk-rest",
+    "file": "71-live.js",
+    "line": 187,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wk-ownclear",
+    "file": "71-live.js",
+    "line": 188,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "health",
+    "file": "72-ui-health.js",
+    "line": 54,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hk-toggle",
+    "file": "72-ui-health.js",
+    "line": 55,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hk-import",
+    "file": "72-ui-health.js",
+    "line": 56,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hk-info",
+    "file": "72-ui-health.js",
+    "line": 76,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hk-off",
+    "file": "72-ui-health.js",
+    "line": 77,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "scan-digits",
+    "file": "74-ui-scan.js",
+    "line": 210,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "scan-blank",
+    "file": "74-ui-scan.js",
+    "line": 215,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "scan-link",
+    "file": "74-ui-scan.js",
+    "line": 216,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "scan-prev",
+    "file": "74-ui-scan.js",
+    "line": 221,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "scan-link-pick",
+    "file": "74-ui-scan.js",
+    "line": 222,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "describe-open",
+    "file": "74-ui-scan.js",
+    "line": 285,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "describe-nophoto",
+    "file": "74-ui-scan.js",
+    "line": 292,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "describe-again",
+    "file": "74-ui-scan.js",
+    "line": 293,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "describe-rm",
+    "file": "74-ui-scan.js",
+    "line": 294,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "describe-go",
+    "file": "74-ui-scan.js",
+    "line": 295,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "describe-log",
+    "file": "74-ui-scan.js",
+    "line": 314,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "iou-toggle",
+    "file": "75-ui-compete.js",
+    "line": 101,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "stakes-edit",
+    "file": "75-ui-compete.js",
+    "line": 102,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "stakes-save",
+    "file": "75-ui-compete.js",
+    "line": 103,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cd-edit",
+    "file": "75-ui-compete.js",
+    "line": 113,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cd-cancel",
+    "file": "75-ui-compete.js",
+    "line": 114,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cd-save",
+    "file": "75-ui-compete.js",
+    "line": 115,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cd-clear",
+    "file": "75-ui-compete.js",
+    "line": 124,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-hit",
+    "file": "76-eat.js",
+    "line": 73,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rests-open",
+    "file": "76-eat.js",
+    "line": 106,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-fav",
+    "file": "76-eat.js",
+    "line": 107,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "place-open",
+    "file": "76-eat.js",
+    "line": 111,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-item",
+    "file": "76-eat.js",
+    "line": 141,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-litem",
+    "file": "76-eat.js",
+    "line": 142,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-build",
+    "file": "76-eat.js",
+    "line": 143,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "usual-save",
+    "file": "76-eat.js",
+    "line": 144,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "ing-lv",
+    "file": "76-eat.js",
+    "line": 177,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-qty",
+    "file": "76-eat.js",
+    "line": 223,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-add",
+    "file": "76-eat.js",
+    "line": 224,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "usual-ask",
+    "file": "76-eat.js",
+    "line": 239,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "usual-one",
+    "file": "76-eat.js",
+    "line": 240,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-edit",
+    "file": "76-eat.js",
+    "line": 247,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-edit-off",
+    "file": "76-eat.js",
+    "line": 251,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-chk",
+    "file": "76-eat.js",
+    "line": 252,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-edit-save",
+    "file": "76-eat.js",
+    "line": 260,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-fix-clear",
+    "file": "76-eat.js",
+    "line": 275,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-litem-del",
+    "file": "76-eat.js",
+    "line": 281,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rb-pick",
+    "file": "76-eat.js",
+    "line": 306,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rb-add",
+    "file": "76-eat.js",
+    "line": 315,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-new",
+    "file": "76-eat.js",
+    "line": 330,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-rename",
+    "file": "76-eat.js",
+    "line": 331,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-new-save",
+    "file": "76-eat.js",
+    "line": 332,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-describe",
+    "file": "76-eat.js",
+    "line": 372,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest-hand",
+    "file": "76-eat.js",
+    "line": 373,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restadd-go",
+    "file": "76-eat.js",
+    "line": 374,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restadd-tick",
+    "file": "76-eat.js",
+    "line": 375,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restadd-all",
+    "file": "76-eat.js",
+    "line": 376,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restadd-save",
+    "file": "76-eat.js",
+    "line": 397,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "snap-search",
+    "file": "76-eat.js",
+    "line": 441,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "est-mult",
+    "file": "76-eat.js",
+    "line": 484,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rb-next",
+    "file": "77-order.js",
+    "line": 146,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rb-prev",
+    "file": "77-order.js",
+    "line": 147,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rb-step",
+    "file": "77-order.js",
+    "line": 148,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rb-lv",
+    "file": "77-order.js",
+    "line": 150,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rb-dbl",
+    "file": "77-order.js",
+    "line": 151,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rb-none",
+    "file": "77-order.js",
+    "line": 152,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "order-del",
+    "file": "77-order.js",
+    "line": 172,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "usual-log",
+    "file": "77-order.js",
+    "line": 174,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "menu-sort",
+    "file": "77-order.js",
+    "line": 203,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "fuel-rests",
+    "file": "77-order.js",
+    "line": 204,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chain-open",
+    "file": "77-order.js",
+    "line": 213,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food-again-open",
+    "file": "77-order.js",
+    "line": 214,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-photo-x",
+    "file": "78-chat.js",
+    "line": 169,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-send",
+    "file": "78-chat.js",
+    "line": 263,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-again",
+    "file": "78-chat.js",
+    "line": 272,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-apply",
+    "file": "78-chat.js",
+    "line": 274,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-open",
+    "file": "78-chat.js",
+    "line": 308,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "coach-pin",
+    "file": "79-coachtab.js",
+    "line": 97,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-jump",
+    "file": "79-coachtab.js",
+    "line": 105,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "coach-seg",
+    "file": "79-coachtab.js",
+    "line": 131,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "badge",
+    "file": "80-ui-me.js",
+    "line": 94,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "skin-preset",
+    "file": "80-ui-me.js",
+    "line": 95,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "skin-set",
+    "file": "80-ui-me.js",
+    "line": 96,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "fx-preview",
+    "file": "80-ui-me.js",
+    "line": 97,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "motion-set",
+    "file": "80-ui-me.js",
+    "line": 98,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "avatar-set",
+    "file": "80-ui-me.js",
+    "line": 99,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "name-save",
+    "file": "80-ui-me.js",
+    "line": 100,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rem-save",
+    "file": "80-ui-me.js",
+    "line": 122,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "gym-hp",
+    "file": "80-ui-me.js",
+    "line": 128,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "gym-save",
+    "file": "80-ui-me.js",
+    "line": 132,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "form-set",
+    "file": "80-ui-me.js",
+    "line": 139,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "plan-set",
+    "file": "80-ui-me.js",
+    "line": 140,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "body-save",
+    "file": "80-ui-me.js",
+    "line": 141,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "weigh-save",
+    "file": "80-ui-me.js",
+    "line": 163,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "who",
+    "file": "80-ui-me.js",
+    "line": 178,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "who-pick",
+    "file": "80-ui-me.js",
+    "line": 179,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-key",
+    "file": "81-lock.js",
+    "line": 134,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-go",
+    "file": "81-lock.js",
+    "line": 139,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-forgot",
+    "file": "81-lock.js",
+    "line": 140,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-back",
+    "file": "81-lock.js",
+    "line": 141,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-rc",
+    "file": "81-lock.js",
+    "line": 142,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-rc-go",
+    "file": "81-lock.js",
+    "line": 143,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-reset",
+    "file": "81-lock.js",
+    "line": 149,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-reset-go",
+    "file": "81-lock.js",
+    "line": 150,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-cancel",
+    "file": "81-lock.js",
+    "line": 156,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-reset-seen",
+    "file": "81-lock.js",
+    "line": 183,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-kind",
+    "file": "81-lock.js",
+    "line": 184,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-change",
+    "file": "81-lock.js",
+    "line": 191,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-askall",
+    "file": "81-lock.js",
+    "line": 192,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-forget",
+    "file": "81-lock.js",
+    "line": 193,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lockset-rc",
+    "file": "81-lock.js",
+    "line": 225,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lockset-key",
+    "file": "81-lock.js",
+    "line": 226,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lockset-go",
+    "file": "81-lock.js",
+    "line": 231,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lockset-save",
+    "file": "81-lock.js",
+    "line": 254,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lock-rc-saved",
+    "file": "81-lock.js",
+    "line": 270,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "backup-all",
+    "file": "82-backup.js",
+    "line": 80,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "backup-workouts",
+    "file": "82-backup.js",
+    "line": 81,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "backup-food",
+    "file": "82-backup.js",
+    "line": 82,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "backup-copy",
+    "file": "82-backup.js",
+    "line": 84,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sw-edit",
+    "file": "83-swipe.js",
+    "line": 44,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sw-del",
+    "file": "83-swipe.js",
+    "line": 45,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "tip-x",
+    "file": "84-tips.js",
+    "line": 81,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "tip-open",
+    "file": "84-tips.js",
+    "line": 83,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "tip-act",
+    "file": "84-tips.js",
+    "line": 90,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "tips-set",
+    "file": "84-tips.js",
+    "line": 103,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-log",
+    "file": "84-tips.js",
+    "line": 131,
+    "how": "assign",
+    "saved": "_wmLog",
+    "note": ""
+   },
+   {
+    "key": "wm-taken",
+    "file": "84-tips.js",
+    "line": 166,
+    "how": "assign",
+    "saved": "_wmTaken",
+    "note": ""
+   },
+   {
+    "key": "wm-finish",
+    "file": "84-tips.js",
+    "line": 173,
+    "how": "assign",
+    "saved": "_wmFinish",
+    "note": ""
+   },
+   {
+    "key": "sleep-save",
+    "file": "84-tips.js",
+    "line": 217,
+    "how": "assign",
+    "saved": "_sleepSave",
+    "note": ""
+   },
+   {
+    "key": "a",
+    "file": "85-motion.js",
+    "line": 35,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-log",
+    "file": "85-motion.js",
+    "line": 47,
+    "how": "assign",
+    "saved": "_fxWmLog",
+    "note": ""
+   },
+   {
+    "key": "swap-undo",
+    "file": "86-liveswap.js",
+    "line": 51,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-takeswap",
+    "file": "86-liveswap.js",
+    "line": 64,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-nfswap",
+    "file": "86-liveswap.js",
+    "line": 65,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-swapto",
+    "file": "86-liveswap.js",
+    "line": 66,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-apply",
+    "file": "86-liveswap.js",
+    "line": 69,
+    "how": "assign",
+    "saved": "_chatApply",
+    "note": "Apply in the coach chat: a swap for today reaches the workout in progress (or the day's lift log) at once"
+   },
+   {
+    "key": "log-ed",
+    "file": "87-coachlog.js",
+    "line": 296,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "log-rm",
+    "file": "87-coachlog.js",
+    "line": 297,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "log-cancel",
+    "file": "87-coachlog.js",
+    "line": 298,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "log-go",
+    "file": "87-coachlog.js",
+    "line": 396,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "log-undo",
+    "file": "87-coachlog.js",
+    "line": 416,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-show",
+    "file": "88-memory.js",
+    "line": 90,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-undo",
+    "file": "88-memory.js",
+    "line": 91,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-edit",
+    "file": "88-memory.js",
+    "line": 118,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-cancel",
+    "file": "88-memory.js",
+    "line": 119,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-save",
+    "file": "88-memory.js",
+    "line": 120,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-del",
+    "file": "88-memory.js",
+    "line": 126,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-clear",
+    "file": "88-memory.js",
+    "line": 127,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-clear-no",
+    "file": "88-memory.js",
+    "line": 128,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mem-clear-yes",
+    "file": "88-memory.js",
+    "line": 129,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "auto-undo",
+    "file": "89-auto.js",
+    "line": 409,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "auto-cancel",
+    "file": "89-auto.js",
+    "line": 410,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "auto-undo-last",
+    "file": "89-auto.js",
+    "line": 411,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "auto-edit",
+    "file": "89-auto.js",
+    "line": 413,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-apply",
+    "file": "89-auto.js",
+    "line": 428,
+    "how": "assign",
+    "saved": "_chatApplyV29",
+    "note": "Apply on a card for today's workout (one held back, more than 10 changes): today's workout and a workout in progress follow at once"
+   },
+   {
+    "key": "chat-send",
+    "file": "89-more.js",
+    "line": 44,
+    "how": "assign",
+    "saved": "_chatSendV28",
+    "note": ""
+   },
+   {
+    "key": "v31-open",
+    "file": "89-v31.js",
+    "line": 347,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "v31-set",
+    "file": "89-v31.js",
+    "line": 351,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "v31-set-undo",
+    "file": "89-v31.js",
+    "line": 363,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "v31-held",
+    "file": "89-v31.js",
+    "line": 511,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat-apply",
+    "file": "89-v31.js",
+    "line": 549,
+    "how": "assign",
+    "saved": "_chatApplyV31",
+    "note": "Team chat: a partner day is applied by each of them, for their own plan only"
+   },
+   {
+    "key": "ci-unfold",
+    "file": "89-v32.js",
+    "line": 16,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "live-addto",
+    "file": "89-v34.js",
+    "line": 27,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "live-new",
+    "file": "89-v34.js",
+    "line": 34,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "dec1-restore",
+    "file": "89-v34.js",
+    "line": 120,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "gap-tell",
+    "file": "89-v34.js",
+    "line": 334,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "coach-style",
+    "file": "89-v34.js",
+    "line": 384,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "recap-edit",
+    "file": "89-v34.js",
+    "line": 440,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "recap-take",
+    "file": "89-v34.js",
+    "line": 441,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-open",
+    "file": "89-v35.js",
+    "line": 314,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-edit",
+    "file": "89-v35.js",
+    "line": 315,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-plan",
+    "file": "89-v35.js",
+    "line": 316,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-undo",
+    "file": "89-v35.js",
+    "line": 329,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-remove",
+    "file": "89-v35.js",
+    "line": 335,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-move",
+    "file": "89-v35.js",
+    "line": 336,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-swap",
+    "file": "89-v35.js",
+    "line": 338,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-step",
+    "file": "89-v35.js",
+    "line": 339,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-start",
+    "file": "89-v35.js",
+    "line": 348,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv-ask",
+    "file": "89-v35.js",
+    "line": 357,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "dayplan-open",
+    "file": "89-v35.js",
+    "line": 411,
+    "how": "assign",
+    "saved": "_dayplanOpen35",
+    "note": ""
+   },
+   {
+    "key": "pg-open",
+    "file": "89-v35.js",
+    "line": 431,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pg-split",
+    "file": "89-v35.js",
+    "line": 432,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "err-x",
+    "file": "89-v37.js",
+    "line": 26,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "err-resume",
+    "file": "89-v37.js",
+    "line": 27,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-bail",
+    "file": "89-v37.js",
+    "line": 52,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-failx",
+    "file": "89-v37.js",
+    "line": 53,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-max",
+    "file": "89-v37.js",
+    "line": 91,
+    "how": "assign",
+    "saved": "_v37max",
+    "note": ""
+   },
+   {
+    "key": "wm-max",
+    "file": "89-v38.js",
+    "line": 39,
+    "how": "assign",
+    "saved": "_v38max",
+    "note": ""
+   },
+   {
+    "key": "prep-mode",
+    "file": "89-v40.js",
+    "line": 174,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-pick",
+    "file": "89-v40.js",
+    "line": 175,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-share-new",
+    "file": "89-v40.js",
+    "line": 179,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-back",
+    "file": "89-v40.js",
+    "line": 180,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-save",
+    "file": "89-v40.js",
+    "line": 181,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "preps-open",
+    "file": "89-v40.js",
+    "line": 233,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-type",
+    "file": "89-v40.js",
+    "line": 234,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-read",
+    "file": "89-v40.js",
+    "line": 241,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-share",
+    "file": "89-v40.js",
+    "line": 265,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-again",
+    "file": "89-v40.js",
+    "line": 270,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-log",
+    "file": "89-v40.js",
+    "line": 301,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-undo",
+    "file": "89-v40.js",
+    "line": 302,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-menu",
+    "file": "89-v40.js",
+    "line": 321,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-amt",
+    "file": "89-v40.js",
+    "line": 322,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prep-menu-x",
+    "file": "89-v40.js",
+    "line": 323,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   }
+  ],
+  "OV": [
+   {
+    "key": "badge",
+    "file": "50-fx.js",
+    "line": 191,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "badgeinfo",
+    "file": "50-fx.js",
+    "line": 196,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lead",
+    "file": "50-fx.js",
+    "line": 200,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "weekwin",
+    "file": "50-fx.js",
+    "line": 205,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "act",
+    "file": "60-ui-train.js",
+    "line": 282,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "add",
+    "file": "61-ui-today.js",
+    "line": 131,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "more",
+    "file": "61-ui-today.js",
+    "line": 217,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restday",
+    "file": "61-ui-today.js",
+    "line": 227,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lift",
+    "file": "61-ui-today.js",
+    "line": 245,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "heat",
+    "file": "62-ui-checkin.js",
+    "line": 66,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hpextra",
+    "file": "62-ui-checkin.js",
+    "line": 94,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "cilog",
+    "file": "62-ui-checkin.js",
+    "line": 258,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "month",
+    "file": "63-nav.js",
+    "line": 87,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "night",
+    "file": "67-plan.js",
+    "line": 120,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "plan",
+    "file": "67-plan.js",
+    "line": 176,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "sleep",
+    "file": "68-sleep.js",
+    "line": 52,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "coachknow",
+    "file": "69-coach.js",
+    "line": 275,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "food",
+    "file": "70-ui-fuel.js",
+    "line": 86,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mealname",
+    "file": "70-ui-fuel.js",
+    "line": 103,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "mealedit",
+    "file": "70-ui-fuel.js",
+    "line": 126,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "fooditem",
+    "file": "70-ui-fuel.js",
+    "line": 169,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "quick",
+    "file": "70-ui-fuel.js",
+    "line": 201,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "custom",
+    "file": "70-ui-fuel.js",
+    "line": 216,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "health",
+    "file": "72-ui-health.js",
+    "line": 43,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "hkinfo",
+    "file": "72-ui-health.js",
+    "line": 66,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "scan",
+    "file": "74-ui-scan.js",
+    "line": 185,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "describe",
+    "file": "74-ui-scan.js",
+    "line": 262,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rests",
+    "file": "76-eat.js",
+    "line": 98,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "rest",
+    "file": "76-eat.js",
+    "line": 116,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restitem",
+    "file": "76-eat.js",
+    "line": 191,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restbuild",
+    "file": "76-eat.js",
+    "line": 292,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restnew",
+    "file": "76-eat.js",
+    "line": 324,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "restadd",
+    "file": "76-eat.js",
+    "line": 377,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "snap",
+    "file": "76-eat.js",
+    "line": 433,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "chat",
+    "file": "78-chat.js",
+    "line": 295,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "who",
+    "file": "80-ui-me.js",
+    "line": 173,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "lockset",
+    "file": "81-lock.js",
+    "line": 198,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "backuptext",
+    "file": "82-backup.js",
+    "line": 89,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "memchg",
+    "file": "88-memory.js",
+    "line": 82,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "livesaved",
+    "file": "89-v34.js",
+    "line": 17,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pv",
+    "file": "89-v35.js",
+    "line": 286,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pg",
+    "file": "89-v35.js",
+    "line": 425,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pgsplit",
+    "file": "89-v35.js",
+    "line": 430,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prepnew",
+    "file": "89-v40.js",
+    "line": 141,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "preps",
+    "file": "89-v40.js",
+    "line": 207,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "prepmenu",
+    "file": "89-v40.js",
+    "line": 311,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   }
+  ],
+  "TOOL": []
+ },
+ "overrides": {
+  "ACT": [
+   {
+    "key": "wm-log",
+    "defs": [
+     {
+      "key": "wm-log",
+      "file": "65-workout.js",
+      "line": 275,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "wm-log",
+      "file": "84-tips.js",
+      "line": 131,
+      "how": "assign",
+      "saved": "_wmLog",
+      "note": ""
+     },
+     {
+      "key": "wm-log",
+      "file": "85-motion.js",
+      "line": 47,
+      "how": "assign",
+      "saved": "_fxWmLog",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "wm-swapto",
+    "defs": [
+     {
+      "key": "wm-swapto",
+      "file": "65-workout.js",
+      "line": 291,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "wm-swapto",
+      "file": "86-liveswap.js",
+      "line": 66,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "wm-finish",
+    "defs": [
+     {
+      "key": "wm-finish",
+      "file": "65-workout.js",
+      "line": 347,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "wm-finish",
+      "file": "84-tips.js",
+      "line": 173,
+      "how": "assign",
+      "saved": "_wmFinish",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "dayplan-open",
+    "defs": [
+     {
+      "key": "dayplan-open",
+      "file": "67-plan.js",
+      "line": 180,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "dayplan-open",
+      "file": "89-v35.js",
+      "line": 411,
+      "how": "assign",
+      "saved": "_dayplanOpen35",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "sleep-save",
+    "defs": [
+     {
+      "key": "sleep-save",
+      "file": "68-sleep.js",
+      "line": 76,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "sleep-save",
+      "file": "84-tips.js",
+      "line": 217,
+      "how": "assign",
+      "saved": "_sleepSave",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "wm-max",
+    "defs": [
+     {
+      "key": "wm-max",
+      "file": "71-live.js",
+      "line": 95,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "wm-max",
+      "file": "89-v37.js",
+      "line": 91,
+      "how": "assign",
+      "saved": "_v37max",
+      "note": ""
+     },
+     {
+      "key": "wm-max",
+      "file": "89-v38.js",
+      "line": 39,
+      "how": "assign",
+      "saved": "_v38max",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "wm-taken",
+    "defs": [
+     {
+      "key": "wm-taken",
+      "file": "71-live.js",
+      "line": 118,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "wm-taken",
+      "file": "84-tips.js",
+      "line": 166,
+      "how": "assign",
+      "saved": "_wmTaken",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "wm-takeswap",
+    "defs": [
+     {
+      "key": "wm-takeswap",
+      "file": "71-live.js",
+      "line": 120,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "wm-takeswap",
+      "file": "86-liveswap.js",
+      "line": 64,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "wm-nfswap",
+    "defs": [
+     {
+      "key": "wm-nfswap",
+      "file": "71-live.js",
+      "line": 147,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "wm-nfswap",
+      "file": "86-liveswap.js",
+      "line": 65,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "chat-send",
+    "defs": [
+     {
+      "key": "chat-send",
+      "file": "78-chat.js",
+      "line": 263,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "chat-send",
+      "file": "89-more.js",
+      "line": 44,
+      "how": "assign",
+      "saved": "_chatSendV28",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "key": "chat-apply",
+    "defs": [
+     {
+      "key": "chat-apply",
+      "file": "78-chat.js",
+      "line": 274,
+      "how": "assign",
+      "saved": null,
+      "note": ""
+     },
+     {
+      "key": "chat-apply",
+      "file": "86-liveswap.js",
+      "line": 69,
+      "how": "assign",
+      "saved": "_chatApply",
+      "note": "Apply in the coach chat: a swap for today reaches the workout in progress (or the day's lift log) at once"
+     },
+     {
+      "key": "chat-apply",
+      "file": "89-auto.js",
+      "line": 428,
+      "how": "assign",
+      "saved": "_chatApplyV29",
+      "note": "Apply on a card for today's workout (one held back, more than 10 changes): today's workout and a workout in progress follow at once"
+     },
+     {
+      "key": "chat-apply",
+      "file": "89-v31.js",
+      "line": 549,
+      "how": "assign",
+      "saved": "_chatApplyV31",
+      "note": "Team chat: a partner day is applied by each of them, for their own plan only"
+     }
+    ]
+   }
+  ],
+  "OV": []
+ },
+ "timers": [
+  {
+   "kind": "setTimeout",
+   "ms": "ms || 2200",
+   "file": "00-core.js",
+   "line": 37,
+   "in": "toast"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "300",
+   "file": "00-core.js",
+   "line": 387,
+   "in": "prefSet"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "1500",
+   "file": "00-core.js",
+   "line": 410,
+   "in": "persistDrafts"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "10000",
+   "file": "00-core.js",
+   "line": 437,
+   "in": "connect"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "50-fx.js",
+   "line": 54,
+   "in": "burst"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "50-fx.js",
+   "line": 67,
+   "in": "fxTick"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "6000",
+   "file": "50-fx.js",
+   "line": 81,
+   "in": "offerUndo"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "ms || 6000",
+   "file": "50-fx.js",
+   "line": 87,
+   "in": "toastAction"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "900",
+   "file": "50-fx.js",
+   "line": 126,
+   "in": "milestone"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "8000",
+   "file": "55-rest.js",
+   "line": 23,
+   "in": "restDraw"
+  },
+  {
+   "kind": "setInterval",
+   "ms": "250",
+   "file": "55-rest.js",
+   "line": 31,
+   "in": "restStart"
+  },
+  {
+   "kind": "setInterval",
+   "ms": "250",
+   "file": "55-rest.js",
+   "line": 40,
+   "in": "ACT['timer-add']"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "58-figure.js",
+   "line": 184,
+   "in": "figTick"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "58-figure.js",
+   "line": 186,
+   "in": "figKick"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "90",
+   "file": "63-nav.js",
+   "line": 61,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "200",
+   "file": "63-nav.js",
+   "line": 184,
+   "in": "sheetBack"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "ms",
+   "file": "64-dock.js",
+   "line": 38,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "ms",
+   "file": "64-dock.js",
+   "line": 50,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "0",
+   "file": "64-dock.js",
+   "line": 71,
+   "in": "up"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "300",
+   "file": "64-dock.js",
+   "line": 77,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setInterval",
+   "ms": "250",
+   "file": "64-dock.js",
+   "line": 83,
+   "in": "dockStart"
+  },
+  {
+   "kind": "setInterval",
+   "ms": "1000",
+   "file": "64-dock.js",
+   "line": 88,
+   "in": "dockWake"
+  },
+  {
+   "kind": "setInterval",
+   "ms": "250",
+   "file": "65-workout.js",
+   "line": 37,
+   "in": "wmOpen"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "2500",
+   "file": "65-workout.js",
+   "line": 38,
+   "in": "wmOpen"
+  },
+  {
+   "kind": "setInterval",
+   "ms": "30",
+   "file": "65-workout.js",
+   "line": 114,
+   "in": "wmCountUp"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "900",
+   "file": "66-guide.js",
+   "line": 116,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "0",
+   "file": "67-plan.js",
+   "line": 216,
+   "in": "cheerLinesHTML"
+  },
+  {
+   "kind": "setInterval",
+   "ms": "60000",
+   "file": "67-plan.js",
+   "line": 340,
+   "in": "(top level)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "15000",
+   "file": "74-ui-scan.js",
+   "line": 49,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "0",
+   "file": "74-ui-scan.js",
+   "line": 117,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "CHAT_RETRY_MS",
+   "file": "78-chat.js",
+   "line": 237,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "79-coachtab.js",
+   "line": 97,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "79-coachtab.js",
+   "line": 97,
+   "in": "ACT['coach-pin']"
+  },
+  {
+   "kind": "setInterval",
+   "ms": "30000",
+   "file": "79-coachtab.js",
+   "line": 118,
+   "in": "(top level)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "1000",
+   "file": "81-lock.js",
+   "line": 116,
+   "in": "lockTick"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "700",
+   "file": "84-tips.js",
+   "line": 39,
+   "in": "tipPump"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "TIP_MS + (t.acts && t.acts.length ? 2000",
+   "file": "84-tips.js",
+   "line": 59,
+   "in": "tipDraw"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "400",
+   "file": "84-tips.js",
+   "line": 64,
+   "in": "tipHide"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "400",
+   "file": "84-tips.js",
+   "line": 129,
+   "in": "wmOpen"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "250",
+   "file": "84-tips.js",
+   "line": 238,
+   "in": "wmDraw"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "ms",
+   "file": "85-motion.js",
+   "line": 27,
+   "in": "fxOverlay"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "600",
+   "file": "85-motion.js",
+   "line": 81,
+   "in": "wmDraw"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "1600",
+   "file": "89-v31.js",
+   "line": 337,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "260",
+   "file": "89-v31.js",
+   "line": 337,
+   "in": "toCard"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "260",
+   "file": "89-v31.js",
+   "line": 341,
+   "in": "v31Open"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "2500",
+   "file": "89-v34.js",
+   "line": 331,
+   "in": "put"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "120",
+   "file": "89-v34.js",
+   "line": 336,
+   "in": "ACT['gap-tell']"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "89-v35.js",
+   "line": 386,
+   "in": "tick"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "89-v35.js",
+   "line": 388,
+   "in": "g.onpointerdown"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "160",
+   "file": "89-v35.js",
+   "line": 393,
+   "in": "g.onpointercancel"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "350",
+   "file": "89-v37.js",
+   "line": 120,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "500",
+   "file": "89-v40.js",
+   "line": 331,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "0",
+   "file": "90-main.js",
+   "line": 54,
+   "in": "render"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "Math.max(50, skelUntil - Date.now())",
+   "file": "90-main.js",
+   "line": 59,
+   "in": "render"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "260",
+   "file": "90-main.js",
+   "line": 118,
+   "in": "onLogChange"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "260",
+   "file": "90-main.js",
+   "line": 119,
+   "in": "onLogChange"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "300",
+   "file": "90-main.js",
+   "line": 146,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "90",
+   "file": "90-main.js",
+   "line": 177,
+   "in": "onOvInput"
+  }
+ ],
+ "listeners": [
+  {
+   "target": "document",
+   "event": "'pointerdown'",
+   "file": "55-rest.js",
+   "line": 45,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'input'",
+   "file": "58-figure.js",
+   "line": 197,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'visibilitychange'",
+   "file": "58-figure.js",
+   "line": 199,
+   "in": "(top level)"
+  },
+  {
+   "target": "el",
+   "event": "ev",
+   "file": "63-nav.js",
+   "line": 58,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "el",
+   "event": "'scroll'",
+   "file": "63-nav.js",
+   "line": 59,
+   "in": "stripPlace"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "63-nav.js",
+   "line": 150,
+   "in": "(top level)"
+  },
+  {
+   "target": "window",
+   "event": "'scroll'",
+   "file": "63-nav.js",
+   "line": 165,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'touchstart'",
+   "file": "63-nav.js",
+   "line": 185,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'touchmove'",
+   "file": "63-nav.js",
+   "line": 203,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'touchend'",
+   "file": "63-nav.js",
+   "line": 224,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'touchcancel'",
+   "file": "63-nav.js",
+   "line": 237,
+   "in": "(top level)"
+  },
+  {
+   "target": "window",
+   "event": "ev",
+   "file": "64-dock.js",
+   "line": 63,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "window.visualViewport",
+   "event": "ev",
+   "file": "64-dock.js",
+   "line": 64,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "document",
+   "event": "'focusin'",
+   "file": "64-dock.js",
+   "line": 65,
+   "in": "dockStart"
+  },
+  {
+   "target": "document",
+   "event": "'pointerdown'",
+   "file": "64-dock.js",
+   "line": 70,
+   "in": "dockStart"
+  },
+  {
+   "target": "document",
+   "event": "'pointerup'",
+   "file": "64-dock.js",
+   "line": 72,
+   "in": "dockStart"
+  },
+  {
+   "target": "document",
+   "event": "'pointercancel'",
+   "file": "64-dock.js",
+   "line": 72,
+   "in": "dockStart"
+  },
+  {
+   "target": "document",
+   "event": "'focusout'",
+   "file": "64-dock.js",
+   "line": 73,
+   "in": "dockStart"
+  },
+  {
+   "target": "window",
+   "event": "'resize'",
+   "file": "64-dock.js",
+   "line": 74,
+   "in": "dockStart"
+  },
+  {
+   "target": "window.visualViewport",
+   "event": "'resize'",
+   "file": "64-dock.js",
+   "line": 75,
+   "in": "dockStart"
+  },
+  {
+   "target": "document",
+   "event": "'visibilitychange'",
+   "file": "64-dock.js",
+   "line": 81,
+   "in": "dockStart"
+  },
+  {
+   "target": "window",
+   "event": "'focus'",
+   "file": "64-dock.js",
+   "line": 82,
+   "in": "dockStart"
+  },
+  {
+   "target": "wmEl",
+   "event": "'input'",
+   "file": "65-workout.js",
+   "line": 479,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'input'",
+   "file": "66-guide.js",
+   "line": 62,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'keydown'",
+   "file": "66-guide.js",
+   "line": 63,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'change'",
+   "file": "66-guide.js",
+   "line": 124,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'error'",
+   "file": "66-guide.js",
+   "line": 135,
+   "in": "(top level)"
+  },
+  {
+   "target": "gdEl",
+   "event": "'click'",
+   "file": "66-guide.js",
+   "line": 201,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'keydown'",
+   "file": "66-guide.js",
+   "line": 202,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'input'",
+   "file": "66-guide.js",
+   "line": 242,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'visibilitychange'",
+   "file": "71-live.js",
+   "line": 96,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'change'",
+   "file": "74-ui-scan.js",
+   "line": 37,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "74-ui-scan.js",
+   "line": 58,
+   "in": "(top level)"
+  },
+  {
+   "target": "window",
+   "event": "'scroll'",
+   "file": "79-coachtab.js",
+   "line": 113,
+   "in": "(top level)"
+  },
+  {
+   "target": "nb",
+   "event": "'click'",
+   "file": "79-coachtab.js",
+   "line": 114,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "document",
+   "event": "'DOMContentLoaded'",
+   "file": "79-coachtab.js",
+   "line": 114,
+   "in": "(top level)"
+  },
+  {
+   "target": "nb",
+   "event": "'click'",
+   "file": "79-coachtab.js",
+   "line": 115,
+   "in": "(top level)"
+  },
+  {
+   "target": "t",
+   "event": "'input'",
+   "file": "79-coachtab.js",
+   "line": 129,
+   "in": "coachAfter"
+  },
+  {
+   "target": "document",
+   "event": "'pointerdown'",
+   "file": "79-coachtab.js",
+   "line": 133,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'change'",
+   "file": "81-lock.js",
+   "line": 129,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'keydown'",
+   "file": "81-lock.js",
+   "line": 130,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'keydown'",
+   "file": "81-lock.js",
+   "line": 272,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'touchstart'",
+   "file": "83-swipe.js",
+   "line": 20,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'touchmove'",
+   "file": "83-swipe.js",
+   "line": 27,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'touchend'",
+   "file": "83-swipe.js",
+   "line": 34,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "83-swipe.js",
+   "line": 40,
+   "in": "(top level)"
+  },
+  {
+   "target": "el",
+   "event": "'touchstart'",
+   "file": "84-tips.js",
+   "line": 76,
+   "in": "tipTouch"
+  },
+  {
+   "target": "el",
+   "event": "'touchmove'",
+   "file": "84-tips.js",
+   "line": 77,
+   "in": "tipTouch"
+  },
+  {
+   "target": "el",
+   "event": "'touchend'",
+   "file": "84-tips.js",
+   "line": 79,
+   "in": "tipTouch"
+  },
+  {
+   "target": "el",
+   "event": "'touchcancel'",
+   "file": "84-tips.js",
+   "line": 79,
+   "in": "tipTouch"
+  },
+  {
+   "target": "el",
+   "event": "'animationend'",
+   "file": "85-motion.js",
+   "line": 12,
+   "in": "fxAdd"
+  },
+  {
+   "target": "document",
+   "event": "'pointerdown'",
+   "file": "85-motion.js",
+   "line": 27,
+   "in": "fxOverlay"
+  },
+  {
+   "target": "el",
+   "event": "'animationend'",
+   "file": "85-motion.js",
+   "line": 27,
+   "in": "fxOverlay"
+  },
+  {
+   "target": "g",
+   "event": "'animationend'",
+   "file": "85-motion.js",
+   "line": 81,
+   "in": "wmDraw"
+  },
+  {
+   "target": "document",
+   "event": "'input'",
+   "file": "87-coachlog.js",
+   "line": 319,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'change'",
+   "file": "87-coachlog.js",
+   "line": 320,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointerdown'",
+   "file": "89-more.js",
+   "line": 126,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'toggle'",
+   "file": "89-v32.js",
+   "line": 35,
+   "in": "(top level)"
+  },
+  {
+   "target": "g",
+   "event": "'touchmove'",
+   "file": "89-v35.js",
+   "line": 368,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "goal",
+   "event": "'change'",
+   "file": "89-v35.js",
+   "line": 436,
+   "in": "pgWire"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "89-v35.js",
+   "line": 437,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "window",
+   "event": "'error'",
+   "file": "89-v37.js",
+   "line": 69,
+   "in": "(top level)"
+  },
+  {
+   "target": "window",
+   "event": "'unhandledrejection'",
+   "file": "89-v37.js",
+   "line": 74,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'visibilitychange'",
+   "file": "89-v37.js",
+   "line": 104,
+   "in": "(top level)"
+  },
+  {
+   "target": "window",
+   "event": "'pageshow'",
+   "file": "89-v37.js",
+   "line": 105,
+   "in": "(top level)"
+  },
+  {
+   "target": "wmEl",
+   "event": "'touchstart'",
+   "file": "89-v37.js",
+   "line": 107,
+   "in": "(top level)"
+  },
+  {
+   "target": "wmEl",
+   "event": "'touchmove'",
+   "file": "89-v37.js",
+   "line": 112,
+   "in": "(top level)"
+  },
+  {
+   "target": "wmEl",
+   "event": "'touchcancel'",
+   "file": "89-v37.js",
+   "line": 116,
+   "in": "(top level)"
+  },
+  {
+   "target": "wmEl",
+   "event": "'touchend'",
+   "file": "89-v37.js",
+   "line": 117,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "89-v37.js",
+   "line": 126,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'input'",
+   "file": "89-v40.js",
+   "line": 172,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'change'",
+   "file": "89-v40.js",
+   "line": 173,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'change'",
+   "file": "89-v40.js",
+   "line": 227,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointerdown'",
+   "file": "89-v40.js",
+   "line": 326,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointerup'",
+   "file": "89-v40.js",
+   "line": 334,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointercancel'",
+   "file": "89-v40.js",
+   "line": 335,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointermove'",
+   "file": "89-v40.js",
+   "line": 336,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'contextmenu'",
+   "file": "89-v40.js",
+   "line": 337,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "89-v40.js",
+   "line": 338,
+   "in": "(top level)"
+  },
+  {
+   "target": "window",
+   "event": "'scroll'",
+   "file": "90-main.js",
+   "line": 20,
+   "in": "(top level)"
+  },
+  {
+   "target": "cb",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 89,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "rb",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 89,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "r",
+   "event": "'input'",
+   "file": "90-main.js",
+   "line": 121,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "r",
+   "event": "'change'",
+   "file": "90-main.js",
+   "line": 121,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "document",
+   "event": "'input'",
+   "file": "90-main.js",
+   "line": 137,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'change'",
+   "file": "90-main.js",
+   "line": 138,
+   "in": "(top level)"
+  },
+  {
+   "target": "r",
+   "event": "'focusin'",
+   "file": "90-main.js",
+   "line": 141,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "r",
+   "event": "'focusout'",
+   "file": "90-main.js",
+   "line": 142,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 154,
+   "in": "(top level)"
+  },
+  {
+   "target": "ovRoot",
+   "event": "'input'",
+   "file": "90-main.js",
+   "line": 190,
+   "in": "(top level)"
+  },
+  {
+   "target": "ovRoot",
+   "event": "'change'",
+   "file": "90-main.js",
+   "line": 191,
+   "in": "(top level)"
+  },
+  {
+   "target": "ovRoot",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 192,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'change'",
+   "file": "90-main.js",
+   "line": 193,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'input'",
+   "file": "90-main.js",
+   "line": 194,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 201,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'keydown'",
+   "file": "90-main.js",
+   "line": 202,
+   "in": "(top level)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 233,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 234,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 235,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 236,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 237,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 238,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 239,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 240,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 241,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 242,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 244,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 245,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "goal",
+   "event": "'change'",
+   "file": "90-main.js",
+   "line": 248,
+   "in": "bind"
+  },
+  {
+   "target": "form",
+   "event": "'submit'",
+   "file": "90-main.js",
+   "line": 249,
+   "in": "bind"
+  },
+  {
+   "target": "ca",
+   "event": "'change'",
+   "file": "90-main.js",
+   "line": 250,
+   "in": "bind"
+  },
+  {
+   "target": "dd",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 251,
+   "in": "bind"
+  },
+  {
+   "target": "eh",
+   "event": "'change'",
+   "file": "90-main.js",
+   "line": 252,
+   "in": "bind"
+  },
+  {
+   "target": "ib",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 253,
+   "in": "bind"
+  },
+  {
+   "target": "idm",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 254,
+   "in": "bind"
+  },
+  {
+   "target": "iok",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 255,
+   "in": "bind"
+  },
+  {
+   "target": "sb",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 258,
+   "in": "bindSaveBar"
+  },
+  {
+   "target": "del",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 259,
+   "in": "bindSaveBar"
+  },
+  {
+   "target": "mq",
+   "event": "'change'",
+   "file": "90-main.js",
+   "line": 317,
+   "in": "boot"
+  },
+  {
+   "target": "window",
+   "event": "'hashchange'",
+   "file": "90-main.js",
+   "line": 318,
+   "in": "boot"
+  },
+  {
+   "target": "document",
+   "event": "'visibilitychange'",
+   "file": "90-main.js",
+   "line": 321,
+   "in": "boot"
+  },
+  {
+   "target": "window",
+   "event": "'pagehide'",
+   "file": "90-main.js",
+   "line": 322,
+   "in": "boot"
+  },
+  {
+   "target": "window",
+   "event": "'pageshow'",
+   "file": "90-main.js",
+   "line": 323,
+   "in": "boot"
+  },
+  {
+   "target": "window",
+   "event": "'focus'",
+   "file": "90-main.js",
+   "line": 324,
+   "in": "boot"
+  }
+ ],
+ "observers": [
+  {
+   "kind": "IntersectionObserver",
+   "file": "64-dock.js",
+   "line": 60,
+   "in": "dockStart"
+  },
+  {
+   "kind": "MutationObserver",
+   "file": "64-dock.js",
+   "line": 77,
+   "in": "dockStart"
+  },
+  {
+   "kind": "MutationObserver",
+   "file": "84-tips.js",
+   "line": 68,
+   "in": ""
+  }
+ ],
+ "snaps": [
+  {
+   "target": "db.collection(colPath)",
+   "file": "00-core.js",
+   "line": 453,
+   "in": "subCol"
+  },
+  {
+   "target": "db.doc(path)",
+   "file": "00-core.js",
+   "line": 461,
+   "in": "subDoc"
+  },
+  {
+   "target": "db.doc(path)",
+   "file": "00-core.js",
+   "line": 470,
+   "in": "subOwn"
+  }
+ ],
+ "dbcalls": [
+  {
+   "fn": "db.doc",
+   "path": "path",
+   "file": "00-core.js",
+   "line": 302,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "db.doc",
+   "path": "path",
+   "file": "00-core.js",
+   "line": 308,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "del",
+   "path": "path",
+   "file": "00-core.js",
+   "line": 313,
+   "in": "write"
+  },
+  {
+   "fn": "put",
+   "path": "path",
+   "file": "00-core.js",
+   "line": 313,
+   "in": "write"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.profile(pid)",
+   "file": "00-core.js",
+   "line": 325,
+   "in": "saveProfile"
+  },
+  {
+   "fn": "db.doc",
+   "path": "acctPath",
+   "file": "00-core.js",
+   "line": 393,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "db.doc",
+   "path": "acctDraftsPath",
+   "file": "00-core.js",
+   "line": 401,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "put",
+   "path": "p",
+   "file": "00-core.js",
+   "line": 427,
+   "in": "importLocal"
+  },
+  {
+   "fn": "db.collection",
+   "path": "colPath",
+   "file": "00-core.js",
+   "line": 453,
+   "in": "subCol"
+  },
+  {
+   "fn": "db.doc",
+   "path": "path",
+   "file": "00-core.js",
+   "line": 461,
+   "in": "subDoc"
+  },
+  {
+   "fn": "db.doc",
+   "path": "path",
+   "file": "00-core.js",
+   "line": 470,
+   "in": "subOwn"
+  },
+  {
+   "fn": "put",
+   "path": "path",
+   "file": "10-program.js",
+   "line": 483,
+   "in": "saveRecord"
+  },
+  {
+   "fn": "put",
+   "path": "path",
+   "file": "10-program.js",
+   "line": 541,
+   "in": "removeRecord"
+  },
+  {
+   "fn": "del",
+   "path": "path",
+   "file": "10-program.js",
+   "line": 541,
+   "in": "removeRecord"
+  },
+  {
+   "fn": "put",
+   "path": "path",
+   "file": "10-program.js",
+   "line": 549,
+   "in": "saveSettings"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "20-activities.js",
+   "line": 144,
+   "in": "logActivity"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "20-activities.js",
+   "line": 150,
+   "in": "removeActivity"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "20-activities.js",
+   "line": 162,
+   "in": "syncWatch"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.session(me(), date)",
+   "file": "20-activities.js",
+   "line": 166,
+   "in": "logRest"
+  },
+  {
+   "fn": "put",
+   "path": "path",
+   "file": "30-score.js",
+   "line": 45,
+   "in": "lockWeeks"
+  },
+  {
+   "fn": "put",
+   "path": "path",
+   "file": "30-score.js",
+   "line": 46,
+   "in": "lockWeeks"
+  },
+  {
+   "fn": "put",
+   "path": "'results/' + w.ws",
+   "file": "30-score.js",
+   "line": 179,
+   "in": "closeWeeks"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "40-nutrition.js",
+   "line": 76,
+   "in": "addFoodItem"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "40-nutrition.js",
+   "line": 81,
+   "in": "addFoodItems"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "40-nutrition.js",
+   "line": 93,
+   "in": "changeFoodItem"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "40-nutrition.js",
+   "line": 97,
+   "in": "addWater"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "45-health.js",
+   "line": 134,
+   "in": "applyHealthImport"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "45-health.js",
+   "line": 142,
+   "in": "applyHealthImport"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.sleep(pid, date)",
+   "file": "45-health.js",
+   "line": 148,
+   "in": "applyHealthImport"
+  },
+  {
+   "fn": "write",
+   "path": "u.path",
+   "file": "50-fx.js",
+   "line": 93,
+   "in": "ACT.undo"
+  },
+  {
+   "fn": "put",
+   "path": "PATH.profile(pid)",
+   "file": "50-fx.js",
+   "line": 104,
+   "in": "keepBadges"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "60-ui-train.js",
+   "line": 332,
+   "in": "ACT['rest-undo']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.plan(pid, date)",
+   "file": "67-plan.js",
+   "line": 54,
+   "in": "savePlan"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.plan(pid, date)",
+   "file": "67-plan.js",
+   "line": 57,
+   "in": "savePlan"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.plan(o, date)",
+   "file": "67-plan.js",
+   "line": 76,
+   "in": "ACT['dayplan-join']"
+  },
+  {
+   "fn": "write",
+   "path": "'cheers/' + id",
+   "file": "67-plan.js",
+   "line": 195,
+   "in": "ACT.cheer"
+  },
+  {
+   "fn": "write",
+   "path": "'cheers/' + id",
+   "file": "67-plan.js",
+   "line": 197,
+   "in": "ACT.cheer"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.note(pid, mon)",
+   "file": "67-plan.js",
+   "line": 324,
+   "in": "ACT['note-write']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.note(pid, mon)",
+   "file": "67-plan.js",
+   "line": 330,
+   "in": "ACT['note-write']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.sleep(pid, date)",
+   "file": "68-sleep.js",
+   "line": 80,
+   "in": "ACT['sleep-save']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.sleep(pid, date)",
+   "file": "68-sleep.js",
+   "line": 86,
+   "in": "ACT['sleep-del']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.meal(pid, uid())",
+   "file": "70-ui-fuel.js",
+   "line": 117,
+   "in": "ACT['meal-save']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.meal(pid, o.id)",
+   "file": "70-ui-fuel.js",
+   "line": 137,
+   "in": "ACT['meal-rename']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "70-ui-fuel.js",
+   "line": 143,
+   "in": "ACT['meal-del']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "70-ui-fuel.js",
+   "line": 236,
+   "in": "ACT['custom-del']"
+  },
+  {
+   "fn": "write",
+   "path": "'foods/' + id",
+   "file": "70-ui-fuel.js",
+   "line": 256,
+   "in": "ACT['custom-save']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "72-ui-health.js",
+   "line": 79,
+   "in": "ACT['hk-off']"
+  },
+  {
+   "fn": "write",
+   "path": "'foods/' + id",
+   "file": "74-ui-scan.js",
+   "line": 224,
+   "in": "ACT['scan-link-pick']"
+  },
+  {
+   "fn": "write",
+   "path": "'iou/' + ws",
+   "file": "75-ui-compete.js",
+   "line": 101,
+   "in": "ACT['iou-toggle']"
+  },
+  {
+   "fn": "write",
+   "path": "'comp/settings'",
+   "file": "75-ui-compete.js",
+   "line": 109,
+   "in": "ACT['stakes-save']"
+  },
+  {
+   "fn": "write",
+   "path": "'comp/settings'",
+   "file": "75-ui-compete.js",
+   "line": 120,
+   "in": "ACT['cd-save']"
+  },
+  {
+   "fn": "write",
+   "path": "'comp/settings'",
+   "file": "75-ui-compete.js",
+   "line": 126,
+   "in": "ACT['cd-clear']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.meal(pid, id)",
+   "file": "76-eat.js",
+   "line": 148,
+   "in": "ACT['usual-save']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.meal(pid, uid())",
+   "file": "76-eat.js",
+   "line": 244,
+   "in": "ACT['usual-one']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "76-eat.js",
+   "line": 266,
+   "in": "ACT['rest-edit-save']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "76-eat.js",
+   "line": 272,
+   "in": "ACT['rest-edit-save']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "76-eat.js",
+   "line": 278,
+   "in": "ACT['rest-fix-clear']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "76-eat.js",
+   "line": 285,
+   "in": "ACT['rest-litem-del']"
+  },
+  {
+   "fn": "write",
+   "path": "'restaurants/' + id",
+   "file": "76-eat.js",
+   "line": 335,
+   "in": "ACT['rest-new-save']"
+  },
+  {
+   "fn": "write",
+   "path": "'restaurants/' + id",
+   "file": "76-eat.js",
+   "line": 410,
+   "in": "ACT['restadd-save']"
+  },
+  {
+   "fn": "write",
+   "path": "chatPath(who, id)",
+   "file": "78-chat.js",
+   "line": 257,
+   "in": "chatAsk"
+  },
+  {
+   "fn": "write",
+   "path": "chatPath(who, uid())",
+   "file": "78-chat.js",
+   "line": 269,
+   "in": "ACT['chat-send']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "78-chat.js",
+   "line": 287,
+   "in": "ACT['chat-apply']"
+  },
+  {
+   "fn": "write",
+   "path": "chatPath(pid, uid())",
+   "file": "84-tips.js",
+   "line": 87,
+   "in": "ACT['tip-open']"
+  },
+  {
+   "fn": "write",
+   "path": "u.card.path",
+   "file": "86-liveswap.js",
+   "line": 57,
+   "in": "ACT['swap-undo']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "86-liveswap.js",
+   "line": 79,
+   "in": "ACT['chat-apply']"
+  },
+  {
+   "fn": "del",
+   "path": "'food'",
+   "file": "87-coachlog.js",
+   "line": 208,
+   "in": "logLinesOf"
+  },
+  {
+   "fn": "del",
+   "path": "'activity'",
+   "file": "87-coachlog.js",
+   "line": 209,
+   "in": "logLinesOf"
+  },
+  {
+   "fn": "del",
+   "path": "'water'",
+   "file": "87-coachlog.js",
+   "line": 211,
+   "in": "logLinesOf"
+  },
+  {
+   "fn": "del",
+   "path": "'sleep'",
+   "file": "87-coachlog.js",
+   "line": 212,
+   "in": "logLinesOf"
+  },
+  {
+   "fn": "del",
+   "path": "'weigh'",
+   "file": "87-coachlog.js",
+   "line": 213,
+   "in": "logLinesOf"
+  },
+  {
+   "fn": "del",
+   "path": "'plan'",
+   "file": "87-coachlog.js",
+   "line": 214,
+   "in": "logLinesOf"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "87-coachlog.js",
+   "line": 353,
+   "in": "logApply"
+  },
+  {
+   "fn": "write",
+   "path": "spath",
+   "file": "87-coachlog.js",
+   "line": 370,
+   "in": "logApply"
+  },
+  {
+   "fn": "write",
+   "path": "p",
+   "file": "87-coachlog.js",
+   "line": 376,
+   "in": "logApply"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.profile(pid)",
+   "file": "87-coachlog.js",
+   "line": 381,
+   "in": "logApply"
+  },
+  {
+   "fn": "write",
+   "path": "p",
+   "file": "87-coachlog.js",
+   "line": 389,
+   "in": "logRevert"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.profile(pid)",
+   "file": "87-coachlog.js",
+   "line": 390,
+   "in": "logRevert"
+  },
+  {
+   "fn": "write",
+   "path": "x.path",
+   "file": "87-coachlog.js",
+   "line": 407,
+   "in": "ACT['log-go']"
+  },
+  {
+   "fn": "write",
+   "path": "u.card.path",
+   "file": "87-coachlog.js",
+   "line": 420,
+   "in": "ACT['log-undo']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "88-memory.js",
+   "line": 95,
+   "in": "ACT['mem-undo']"
+  },
+  {
+   "fn": "write",
+   "path": "spath",
+   "file": "89-auto.js",
+   "line": 130,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-auto.js",
+   "line": 358,
+   "in": "autoRevert"
+  },
+  {
+   "fn": "write",
+   "path": "it.path",
+   "file": "89-auto.js",
+   "line": 376,
+   "in": "autoRevert"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.profile(pid)",
+   "file": "89-auto.js",
+   "line": 381,
+   "in": "autoRevert"
+  },
+  {
+   "fn": "write",
+   "path": "x.path",
+   "file": "89-auto.js",
+   "line": 405,
+   "in": "autoUndo"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-auto.js",
+   "line": 434,
+   "in": "ACT['chat-apply']"
+  },
+  {
+   "fn": "write",
+   "path": "chatPath(c.who, uid())",
+   "file": "89-more.js",
+   "line": 48,
+   "in": "ACT['chat-send']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.profile(pid)",
+   "file": "89-v31.js",
+   "line": 314,
+   "in": "v31SetRevert"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 358,
+   "in": "ACT['v31-set']"
+  },
+  {
+   "fn": "write",
+   "path": "u.path",
+   "file": "89-v31.js",
+   "line": 367,
+   "in": "ACT['v31-set-undo']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 380,
+   "in": "v31Do"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 384,
+   "in": "v31Do"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 387,
+   "in": "v31Do"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 394,
+   "in": "v31Do"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 397,
+   "in": "v31Do"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 403,
+   "in": "v31Do"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 414,
+   "in": "v31Do"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.profile(pid)",
+   "file": "89-v31.js",
+   "line": 464,
+   "in": "autoRevert"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 514,
+   "in": "mark"
+  },
+  {
+   "fn": "write",
+   "path": "l.path",
+   "file": "89-v31.js",
+   "line": 520,
+   "in": "ACT['v31-held']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v31.js",
+   "line": 556,
+   "in": "ACT['chat-apply']"
+  },
+  {
+   "fn": "write",
+   "path": "PATH.recap(pid, date)",
+   "file": "89-v34.js",
+   "line": 452,
+   "in": "ACT['recap-take']"
+  },
+  {
+   "fn": "write",
+   "path": "u.path",
+   "file": "89-v35.js",
+   "line": 331,
+   "in": "ACT['pv-undo']"
+  },
+  {
+   "fn": "write",
+   "path": "prepPath(id)",
+   "file": "89-v40.js",
+   "line": 187,
+   "in": "ACT['prep-save']"
+  },
+  {
+   "fn": "write",
+   "path": "prepPath(id)",
+   "file": "89-v40.js",
+   "line": 267,
+   "in": "ACT['prep-share']"
+  },
+  {
+   "fn": "write",
+   "path": "prepPath(id)",
+   "file": "89-v40.js",
+   "line": 274,
+   "in": "ACT['prep-again']"
+  },
+  {
+   "fn": "write",
+   "path": "prepPath(id)",
+   "file": "89-v40.js",
+   "line": 293,
+   "in": "prepLog"
+  },
+  {
+   "fn": "write",
+   "path": "prepPath(u.id)",
+   "file": "89-v40.js",
+   "line": 307,
+   "in": "ACT['prep-undo']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v40.js",
+   "line": 393,
+   "in": "logApply"
+  },
+  {
+   "fn": "write",
+   "path": "prepPath(it.id)",
+   "file": "89-v40.js",
+   "line": 411,
+   "in": "autoRevert"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-v40.js",
+   "line": 419,
+   "in": "v31Do"
+  }
+ ],
+ "counts": {
+  "modules": 52,
+  "lines": 14136,
+  "bytes": 1392305,
+  "functionReassignments": 99,
+  "chains": 64,
+  "redeclaredFunctions": 0,
+  "actKeys": 382,
+  "actOverrides": 15,
+  "ovKeys": 46,
+  "ovOverrides": 0,
+  "timers": 58,
+  "listeners": 124,
+  "observers": 3,
+  "snapshots": 3
+ }
+}
