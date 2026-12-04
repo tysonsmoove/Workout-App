@@ -4,7 +4,7 @@
 // Usage: node tools/map.js [--md]    (--md also prints the Markdown tables that docs/ARCHITECTURE.md embeds)
 const fs = require('fs'), path = require('path');
 const acorn = require('acorn'), walk = require('acorn-walk');
-const root = path.join(__dirname, '..'), src = path.join(root, 'src');
+const root = path.join(__dirname, '..'), src = process.env.ML_SRC || path.join(root, 'src');
 const list = [];
 (function scan(dir, rel) { fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).forEach(e => { if (e.isDirectory()) scan(path.join(dir, e.name), rel + e.name + '/'); else if (/\.js$/.test(e.name)) list.push(rel + e.name); }); })(src, '');
 // build order: build.js decides it; fall back to the sorted listing
@@ -88,7 +88,6 @@ const dupDecl = Object.keys(decl).filter(k => decl[k].filter(d => /function/.tes
 const tableDup = t => { const m = {}; tables[t].forEach(e => { (m[e.key] = m[e.key] || []).push(e); }); return Object.keys(m).filter(k => m[k].length > 1).map(k => ({ key: k, defs: m[k] })); };
 const out = { modules: mods, chains: Object.values(chains), dupDecl: dupDecl.map(k => ({ name: k, defs: decl[k] })), tables, overrides: { ACT: tableDup('ACT'), OV: tableDup('OV') }, methodWraps, lsKeys, timers, listeners, observers, snaps, dbcalls,
   counts: { modules: mods.length, lines: mods.reduce((a, m) => a + m.lines, 0), bytes: mods.reduce((a, m) => a + m.bytes, 0), functionReassignments: reassign.length, chains: Object.keys(chains).length, redeclaredFunctions: dupDecl.length, actKeys: new Set(tables.ACT.map(e => e.key)).size, actOverrides: tableDup('ACT').reduce((a, d) => a + d.defs.length - 1, 0), ovKeys: new Set(tables.OV.map(e => e.key)).size, ovOverrides: tableDup('OV').reduce((a, d) => a + d.defs.length - 1, 0), sheetMethodWraps: methodWraps.length, timers: timers.length, listeners: listeners.length, observers: observers.length, snapshots: snaps.length } };
-fs.mkdirSync(path.join(root, 'docs', 'generated'), { recursive: true });
-fs.writeFileSync(path.join(root, 'docs', 'generated', 'map.json'), JSON.stringify(out, null, 1));
+if (!process.env.ML_SRC) { fs.mkdirSync(path.join(root, 'docs', 'generated'), { recursive: true }); fs.writeFileSync(path.join(root, 'docs', 'generated', 'map.json'), JSON.stringify(out, null, 1)); }
 console.log(JSON.stringify(out.counts, null, 1));
 module.exports = out;
