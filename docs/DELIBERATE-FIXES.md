@@ -47,6 +47,14 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 | C3 | After the coach moves a body part, the Done card's undo list holds the same plan path twice. | Each document is in an undo list once. | 12-coach-chat, the move_body_part step (writes on Undo) | found |
 | C4 | The Me / Team buttons are 32 px tall. | 44 pt (with C1). | 12-coach-chat | found |
 
+## Me (found by the lab; clear bugs under the standing rule)
+
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| M1 | Opening "Set up the three reminders" makes the page 508 px wide on a 393 px screen (a code block does not wrap); in WebKit the page pans sideways. | The page is never wider than the screen. | 15-me `reminder-steps`, `reminder-steps-end` | found |
+| M2 | The backup says "Everything the app holds for both of you" but leaves out Meal Preps, coach chat, recaps and the Team chat. | The backup holds every document the app keeps in the shared account (added: `preps`, `profiles/<pid>/chat`, `profiles/<pid>/recaps`, `teamchat`). The other person's sleep and each person's private `data/users/<uid>/` stay out, and the card says so. | 15-me-backup (the JSON's `docs`; `#backupText` is masked) | found |
+| M3 | The Dec 1 card reads "Now: 15 sets · 0 min" while its own text says the session "saved 1 minute". | The card's numbers agree with its text. | 15-me-backup s3 | found |
+
 ## Fuel (found by the lab; Tyson: fix all five)
 
 | # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
