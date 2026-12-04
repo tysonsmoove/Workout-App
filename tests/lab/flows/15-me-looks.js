@@ -47,7 +47,7 @@ module.exports = {
     const noFonts = async X => { if (!WEBFONTS) await X.page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); };
     const S = await L.open(W, { who: 'tyson', time: K.at(K.WED) });
     await noFonts(S);
-    await opening(S, 4);
+    await opening(S, 4); await S.hold();
     await S.tab('me'); await S.ff(600);
     await show(S, '#lookCard');
     await S.step('look-card');
@@ -121,7 +121,7 @@ module.exports = {
     /* Jacquie's phone, same account: her look is her own */
     const J = await L.open(W, { who: 'jacquie', time: K.at(K.WED) });
     await noFonts(J);
-    await opening(J, 1);
+    await opening(J, 1); await J.hold();
     await J.tab('me'); await J.ff(600);
     await J.step('jacquie-me');
     await show(J, '#lookCard');

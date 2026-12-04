@@ -43,7 +43,7 @@ function tools(S, K) {
     // comes). A save starts its write at once, so no write within 0.6 s means the tap did nothing: `first` records
     // that screen, then the button is tapped again, as a person would.
     cheer: async (sel, part, label, o) => {
-      o = o || {}; const sig = () => S.W.seq + ':' + S.W.writes.length, n = sig(), end = Date.now() + 600;
+      o = o || {}; const sig = () => S.W.seq + ':' + S.W.writes.length, n = sig(), end = Date.now() + 3000; // real time, wide enough for a loaded machine: a second tap on a save that did land would log twice
       const landed = async () => { await X.toast(part); if (o.ov !== undefined) await X.ov(o.ov); };
       await X.tapH(sel);
       while (sig() === n && Date.now() < end) await nap(20);

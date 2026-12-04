@@ -130,6 +130,8 @@ async function open(engine, W, opts) {
   S.M = (fn, arg) => S.page.evaluate(fn, arg);
   S.goto = async () => { await S.page.goto(opts.url || URL); await S.page.waitForSelector(opts.ready || (opts.me === null ? '#ov:not([hidden]) [data-a="who-pick"], html:not(.nopid) #main .card' : '#main .card')); if (opts.me !== null && opts.waitReady !== false) await S.page.waitForFunction(() => window.MorningLaps && window.MorningLaps.state.ready, null, { timeout: 12000 }).catch(() => {}); };
   S.ff = ms => S.page.clock.fastForward(ms);
+  // stop the clock: from here time moves only with S.ff, so a slow machine cannot run a toast out before a step
+  S.hold = async () => { await S.page.clock.pauseAt(new Date(await S.page.evaluate(() => Date.now()) + 1000)); };
   S.wait = ms => S.page.waitForTimeout(ms);
   // wait until nothing is sliding in: no running finite CSS animation or transition, two frames drawn, fonts in
   S.settle = async () => {
