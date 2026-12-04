@@ -12,6 +12,7 @@
 // pointerdown on Send to keep the keyboard up, and Playwright's WebKit then never delivers the click of a touch tap
 // (a real iPhone does; Chromium does). Everything else is a real tap.
 const zlib = require('zlib');
+const EXPECT_SEG_PINNED = false; // Version 40: false. The rebuild sets this to true (deliberate fix C1)
 
 // a small real PNG (a colour gradient), made here
 function png(w, h, rgb) {
@@ -235,6 +236,39 @@ module.exports = {
     await T.step('declined-chat-off');
     await T.tap('#coachSum summary'); await S.waitFor('#coachSum[open]');
     await T.step('suggestions-fold-open');
+    /* --- the Me / Team switch with long chats (a second account: 34 messages of his own today, 16 in the Team chat) --- */
+    const chatDocs = {}, stamp = i => new Date(Date.parse(WED + 'T14:00:00Z') + i * 120000).toISOString(), n2 = i => String(i).padStart(2, '0');
+    for (let i = 0; i < 34; i++) chatDocs['profiles/tyson/chat/c' + n2(i)] = Object.assign({ v: 1, role: i % 2 ? 'me' : 'coach', text: i === 0 ? 'Good morning, Tyson. Today: Full Body A.' : i % 2 ? 'Question ' + (i + 1) / 2 + ': how should I pace the next set?' : 'Answer ' + i / 2 + ': keep two reps in the tank and rest the full two minutes.', at: stamp(i) }, i === 0 ? { hello: true } : {});
+    for (let i = 0; i < 16; i++) chatDocs['teamchat/t' + n2(i)] = Object.assign({ v: 1, role: i % 2 ? 'coach' : 'me', text: i % 2 ? 'Team answer ' + (i + 1) / 2 + ': a walk together on Saturday morning works for both of you.' : 'Team message ' + (i / 2 + 1) + ': what can we do together this week?', at: stamp(i) }, i % 2 ? {} : { by: i % 4 ? 'jacquie' : 'tyson' });
+    const W2 = L.world(K.seed({ docs: chatDocs }));
+    const S2 = await L.open(W2, { who: 'tyson', time: new Date(T0) });
+    const T2 = tools(S2, W2);
+    await T2.boot(new Date(T0 + 180000));
+    // where the switch is: its box, the viewport, the page's scroll, and whether a finger at its middle would reach it
+    const seg = () => S2.M(() => { const e = document.getElementById('coachSeg'), r = e.getBoundingClientRect(), de = document.documentElement, x = r.left + r.width / 2, y = r.top + r.height / 2, hit = y >= 0 && y <= innerHeight ? document.elementFromPoint(x, y) : null;
+      return { segTop: Math.round(r.top), segBottom: Math.round(r.bottom), viewport: innerHeight, scrollY: Math.round(scrollY), scrollMax: Math.round(de.scrollHeight - innerHeight), onScreen: r.top >= 0 && r.bottom <= innerHeight && !!hit && !!hit.closest('#coachSeg'), buttons: Array.from(e.querySelectorAll('button')).map(b => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }), who: document.getElementById('coachChat').dataset.who }; });
+    const notes = {}, note = async (label, rec) => { const n = await seg(); rec.note = n; notes[label] = n;
+      if (EXPECT_SEG_PINNED) { if (!n.onScreen) throw new Error(label + ': the Me / Team switch is not on screen: ' + JSON.stringify(n)); if (n.buttons.some(b => b[0] < 44 || b[1] < 44)) throw new Error(label + ': a Me / Team button is under 44 px: ' + JSON.stringify(n.buttons)); }
+      return n; };
+    await S2.tab('coach'); await T2.ff(600);
+    const a1 = await note('long-chat-opens-at-newest', await T2.step('long-chat-opens-at-newest')); // (a) and (b)
+    await S2.tap('#navTitle'); await T2.ff(400); // the title bar goes to the top of today's chat
+    await note('long-chat-title-tap-top', await T2.step('long-chat-title-tap-top'));
+    await S2.loc('#coachSeg').scrollIntoViewIfNeeded(); await T2.ff(400); // (c) up to the switch
+    const m1 = await note('long-chat-at-switch', await T2.step('long-chat-at-switch'));
+    await T2.tap('[data-a="coach-seg"][data-v="team"]'); await S2.waitFor('#coachChat[data-who="team"]');
+    const t1 = await note('long-chat-team', await T2.step('long-chat-team'));
+    await S2.loc('#coachSeg').scrollIntoViewIfNeeded(); await T2.ff(400);
+    await T2.tap('[data-a="coach-seg"][data-v="me"]'); await S2.waitFor('#coachChat[data-who="tyson"]');
+    const m2 = await note('long-chat-me-again', await T2.step('long-chat-me-again'));
+    await S2.loc('#coachSeg').scrollIntoViewIfNeeded(); await T2.ff(400);
+    await T2.tap('[data-a="coach-seg"][data-v="team"]'); await S2.waitFor('#coachChat[data-who="team"]');
+    const t2 = await note('long-chat-team-again', await T2.step('long-chat-team-again'));
+    if (EXPECT_SEG_PINNED) { // each chat comes back to where it was left
+      if (Math.abs(m2.scrollY - m1.scrollY) > 2) throw new Error('his own chat came back at ' + m2.scrollY + ', left at ' + m1.scrollY);
+      if (Math.abs(t2.scrollY - t1.scrollY) > 2) throw new Error('the Team chat came back at ' + t2.scrollY + ', left at ' + t1.scrollY);
+    }
+    if (process.env.ML_NOTE) console.log('12-coach-chat switch: ' + JSON.stringify(notes) + ' opensAtNewest=' + (a1.scrollMax - a1.scrollY < 4));
     L.note = 'tools: at most ' + T.most + ' per call; longest description ' + T.longest.name + ' ' + T.longest.bytes + ' bytes';
     if (process.env.ML_NOTE) console.log('12-coach-chat ' + L.note);
   }

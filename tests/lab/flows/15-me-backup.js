@@ -38,6 +38,7 @@ module.exports = {
     /* --- 1. Backup on a phone that can save files --- */
     const W = L.world(K.seed());
     const S = await L.open(W, { who: 'tyson', time: K.at(K.WED) });
+    S.volatile.push('#backupText'); // the JSON carries the time it was made
     await opening(S, 4);
     await S.tab('me'); await S.ff(600);
     await show(S, '#backupCard');
@@ -68,19 +69,20 @@ module.exports = {
     await S.step('backup-saving-gone');
     await toastGone(S);
     await S.tap('[data-a="backup-copy"]'); await S.waitFn(() => { const n = document.getElementById('backupNote'); return (n && /^Copied the backup/.test(n.textContent)) || !document.getElementById('ov').hidden; });
-    await S.step('backup-copied', { mask: ['#backupText'] });
+    await S.step('backup-copied');
     if (await S.has('#backupText')) { await S.tap('#ov [data-a="ov-close"]'); await ovClosed(S); } else await toastGone(S);
 
     /* --- 2. a phone that cannot save files, in a view that will not copy either --- */
     const B = await L.open(W, { who: 'tyson', time: K.at(K.WED), globals: { __dlMode: 'null' },
       init: () => { try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('lab: no clipboard in this view')) } }); } catch (e) { /* stays as it is */ } } });
+    B.volatile.push('#backupText');
     await B.ff(1500);
     await B.tab('me'); await B.ff(600);
     await show(B, '#backupCard');
     await B.waitFor('#backupSize');
     await B.step('no-downloads-backup-card');
     await B.tap('[data-a="backup-copy"]'); await B.waitFor('#backupText');
-    await B.step('copy-backup-sheet', { mask: ['#backupText'] }); // the JSON carries the time it was made
+    await B.step('copy-backup-sheet');
     await B.tap('#ov .row [data-a="ov-close"]'); await ovClosed(B);
     await B.step('copy-backup-sheet-closed');
 

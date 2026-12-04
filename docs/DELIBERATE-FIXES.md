@@ -39,8 +39,44 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 |---|---|---|---|---|
 | C1 | The Me / Team switch scrolls away with the messages: in a long chat it can only be reached by scrolling all the way up. | The Me / Team switch stays pinned in the compact Coach header (under the title bar, above the "Today" bar) at any scroll position, each button at least 44 pt. A left or right swipe on the chat area also switches, without taking a sideways scroll inside a message or the system back-swipe from the screen edge. Each chat keeps its own scroll position when you switch away and back, and opens at the newest message the first time. | 12-coach-chat, the Me / Team steps (`EXPECT_SEG_PINNED`); every Coach tab screenshot (the header) | found |
 
-## Under review (may be intended)
+## Fuel (found by the lab; Tyson: fix all five)
 
-- Team week rows on Compete: the chip wraps under the name and no progress bar shows (14-compete `team-week`).
-- Tab bar labels disappear on Compete after scrolling (icons only).
-- Sideways swipe on a day: finger moving left goes to the day before.
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| F1 | WebKit swallows the first tap on Add after a quantity is typed (`#foodAdd`, `#restAdd`): leaving the field rewrites the button under the finger and no tap lands. Chromium saves on the first tap. | The first tap saves, in both engines. | 09-fuel-basics `food-add-first-tap`; 10-fuel-snap-restaurants `own-place-dish-add-first-tap` | found |
+| F2 | On a past day the protein chip says "counts today". | The chip names the day it counts for. | 09-fuel-basics `saved-meal-added-yesterday` | found |
+| F3 | Customize line casing: "extra whopper Patty · No mayo · add american Cheese". | Each item keeps the restaurant's own capitalization, with the change word capitalized: "Extra Whopper patty · No mayo · Add American cheese". | 10-fuel-snap-restaurants `chain-item-customized` and the logged row | found |
+| F4 | With Mayo set to None, a note says "Partial: Burger King gives no protein for Mayo, so that total leaves it out". | No note about an ingredient that was removed. | 10-fuel-snap-restaurants `chain-item-customized` | found |
+| F5 | With a sheet open over a scrolled page, the top bar title ("Fuel") draws over body text. | The title bar never overlaps text. | 10-fuel-snap-restaurants steps 008, 009 | found |
+
+## Workout Preview (found by the lab; clear bugs under the standing rule)
+
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| P1 | "null" in the Why line after changing only sets: "Your plan for today: 4 × null @ 100 lb." | The line shows the reps the row shows. | 06-preview `a-sets-up`, `a-friday-sets-down` | found |
+| P2 | After Sets +, the row says 4 × 8–12 @ 100 lb and the toast says "4 × 8–12 @ 105 lb". | The toast says what the row says. | 06-preview `a-sets-up` | found |
+| P3 | Friday has two names: "Full Body B · about 45 min" on the week strip and plan sheet, "Full Body A · about 50 min" on the Next up card and the preview; an edit flips the strip to A, Undo back to B. | One name and one length for a day, everywhere. | 06-preview steps 31 to 36 | found |
+| P4 | The minimized live pill draws on top of the open preview and covers part of the list. | The pill never covers a sheet's content. | 06-preview `a-preview-while-live` | found |
+| P5 | After the person's own reorder the Train card still says "The workout the coach planned for Wednesday." | The card credits the coach only for a list the coach made. | 06-preview `c-move-down` | found |
+
+## Live workout, more (clear bugs under the standing rule)
+
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| L9 | The water toast is still showing over the restored live screen when the pill is tapped within 2.2 s. | A toast from the page does not cover the live workout. | 08-live-interrupts restore step | found |
+
+## The standing rule (Tyson, Dec 4)
+
+Anything that is clearly a bug goes straight on this list and gets fixed, without asking: a tap that does nothing,
+wrong or contradictory numbers or labels, text overlapping, a note that contradicts what was chosen, broken casing,
+something that differs between WebKit and Chromium. Only real judgment calls go to Tyson, batched into one list per
+phase report: changing how something is supposed to work, removing something, or a trade-off between two reasonable
+options.
+
+## Judgment calls for Tyson (asked in the phase report, not fixed until answered)
+
+- Preview: removing the one chest exercise retitles the day "Full Body A · no legs and chest" (06-preview `a-removed`).
+- Preview: nothing is pinned in the sheet; the title, ×, and Start scroll with the list.
+- Compete: team week rows wrap the chip under the name and show no progress bar (14-compete `team-week`).
+- Train: a sideways swipe on a day with the finger moving left goes to the day before.
+- Seeded first open: four pop-ups in a row (two badges, two final weeks) before Train can be used.

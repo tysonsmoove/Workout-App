@@ -27,6 +27,13 @@ A broken build costs them a set. These rules are standing orders from Tyson.
 - Every coach tool description stays under 1 KB (one over that size broke the coach in Version 26).
 - No network fetches beyond `foods.json`, `restaurants.json` and the chosen web font.
 
+## Bugs
+
+- A clear bug goes on `docs/DELIBERATE-FIXES.md` and gets fixed without asking: a tap that does nothing, wrong or
+  contradictory numbers or labels, overlapping text, a note that contradicts a choice, broken casing, a difference
+  between WebKit and Chromium. Ask Tyson only about judgment calls (changing how something is meant to work,
+  removing something, a trade-off between two reasonable options), batched into one list per report.
+
 ## Code
 
 - Do not add behaviour by saving a function under another name and replacing it: change the function where it
