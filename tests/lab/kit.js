@@ -138,7 +138,7 @@ async function open(engine, W, opts) {
   S.settle = async () => {
     const t0 = Date.now();
     for (;;) {
-      const busy = await S.page.evaluate(() => { const an = document.getAnimations ? document.getAnimations() : []; if (document.querySelector('body :active')) return true; /* a touch's pressed look lingers a moment after the finger lifts */ if (Math.abs((window.__labScrollAt || 0) - window.scrollY) > 1) return true; /* the page has moved and its scroll event has not arrived yet (the nav bar's look hangs on it) */ return an.some(a => { if (a.playState !== 'running') return false; const tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return !tm || tm.iterations !== Infinity; }); }).catch(() => false);
+      const busy = await S.page.evaluate(() => { const an = document.getAnimations ? document.getAnimations() : []; if (document.querySelector('button:active, a:active, summary:active, label:active, input:active, [data-a]:active, [role="button"]:active')) return true; /* a touch's pressed look lingers a moment after the finger lifts. Only controls count: when the tapped button is redrawn mid-tap, Chromium leaves its plain containers :active until the next touch, and they have no pressed look */ if (Math.abs((window.__labScrollAt || 0) - window.scrollY) > 1) return true; /* the page has moved and its scroll event has not arrived yet (the nav bar's look hangs on it) */ return an.some(a => { if (a.playState !== 'running') return false; const tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return !tm || tm.iterations !== Infinity; }); }).catch(() => false);
       if (!busy || Date.now() - t0 > SETTLE_MS) break;
       await new Promise(r => setTimeout(r, 50));
     }
