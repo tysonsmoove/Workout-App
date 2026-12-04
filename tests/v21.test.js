@@ -271,7 +271,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const fs = await page.evaluate(() => { const el = document.getElementById('dayStrip'); return { mode: el.dataset.mode, weeks: el.querySelectorAll('.wk').length, month: !!document.getElementById('monthBtn'), on: Array.from(el.querySelectorAll('.dpill')).filter(p => /\bon\b/.test(p.querySelector('.dot').className)).map(p => p.dataset.date) }; });
     const fed = Object.keys(d0.kv).filter(k => k.indexOf('profiles/tyson/food/') === 0).map(k => k.slice(-10)).sort();
     check('D Fuel has the same strip, with a dot on each day food was logged', fs.mode === 'fuel' && fs.weeks === 10 && fs.month && same(fs.on.sort(), fed), JSON.stringify([fs.on.length, fed.length]));
-    await swipeOn('#fuelDay .daybody', 0.8, 0.3, 0.2, 0.3);
+    await swipeOn('#fuelDay .daybody', 0.8, 120, 0.2, 120); // version 40: the Meal Preps row moves the day down, so 30% of it lands on the tab bar; swipe on the food itself
     check('D and the same swipe: left on Fuel shows yesterday\'s food', (await sel()) === TUE && /Dinner/.test(await txt(page, '#main')));
     await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); di += await dateInputs(); await closeSheet();
     await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); di += await dateInputs(); await closeSheet();

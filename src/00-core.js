@@ -84,6 +84,7 @@ const state = {
   rests: {},          // id -> a restaurant we added ({ name, city, items }), or fix-<chain> -> our corrected numbers for a chain's items
   cheers: {},         // id -> { from, to, date, item }: a cheer on something the other person logged. Never part of a score
   teamchat: {},       // id -> one message of the Team chat with the coach (shared stats only; version 25)
+  preps: {},          // id -> a meal prep batch (version 40): its owner, servings left, per-serving numbers; shared with the partner only when they eat it too
   results: {},        // week start -> final result, once a finished week is closed
   have: {},           // path -> the stored document, for the one-per-person documents (settings, profile, shared settings); null when there is none
   undo: null,         // the last removal, while its "Undo" is still on offer
@@ -243,6 +244,7 @@ function slot(path) { // where a document lives in state: { map, key } or { obj,
   if (s[0] === 'cheers' && s.length === 2) return { map: state.cheers, key: s[1] };
   if (s[0] === 'teamchat' && s.length === 2) return { map: state.teamchat, key: s[1] };
   if (s[0] === 'restaurants' && s.length === 2) return { map: state.rests, key: s[1] };
+  if (s[0] === 'preps' && s.length === 2) return { map: state.preps, key: s[1] };
   if (path === 'comp/settings') return { obj: state, field: 'comp', dflt: () => ({ start: null, stakes: '' }) };
   return null;
 }
@@ -268,6 +270,7 @@ function replaceCol(colPath, entries) {
   else if (colPath === 'cheers') { host = state; field = 'cheers'; }
   else if (colPath === 'teamchat') { host = state; field = 'teamchat'; }
   else if (colPath === 'restaurants') { host = state; field = 'rests'; }
+  else if (colPath === 'preps') { host = state; field = 'preps'; }
   else if (s[0] === 'profiles' && state.data[s[1]] && (s[2] === 'sessions' || s[2] === 'food' || s[2] === 'health' || s[2] === 'weekgoals' || s[2] === 'meals' || s[2] === 'plans' || s[2] === 'notes' || s[2] === 'sleep' || s[2] === 'chat' || s[2] === 'recaps')) { host = state.data[s[1]]; field = s[2]; }
   if (!host) return;
   const m = {}; entries.forEach(e => { m[e[0]] = e[1]; }); host[field] = m; bump();
@@ -471,5 +474,5 @@ async function connect() {
     subOwn(acctDraftsPath, d => { if (!resolved) state.acctDrafts = d; });
   }
   PIDS.forEach(pid => { subCol(PATH.sessions(pid)); subCol(PATH.foodCol(pid)); subCol(PATH.healthCol(pid)); subCol(PATH.weekgoalsCol(pid)); subCol(PATH.mealsCol(pid)); subCol(PATH.plansCol(pid)); subCol(PATH.notesCol(pid)); subCol(PATH.sleepCol(pid)); subCol(PATH.chatCol(pid)); subCol(PATH.recapCol(pid)); subDoc(PATH.settings(pid)); subDoc(PATH.profile(pid)); });
-  subCol('foods'); subCol('results'); subCol('iou'); subCol('cheers'); subCol('teamchat'); subCol('restaurants'); subDoc('comp/settings');
+  subCol('foods'); subCol('results'); subCol('iou'); subCol('cheers'); subCol('teamchat'); subCol('restaurants'); subCol('preps'); subDoc('comp/settings');
 }

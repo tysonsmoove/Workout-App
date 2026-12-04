@@ -1482,3 +1482,23 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 .wmfail p { margin: 0; overflow-wrap: anywhere; }
 .wmfail .row { display: flex; gap: 8px; flex-wrap: nowrap; }
 .wmfail .row > * { flex: 1; }
+
+/* Version 40: Meal Preps */
+.preprowbtn { margin-top: 8px; }
+.preprowbtn #fuelPreps { flex: 1 1 auto; width: 100%; min-height: 50px; border-color: transparent; font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; }
+.prepchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.prepchip { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid var(--accent); border-radius: 999px; overflow: hidden; background: var(--accent-soft, var(--card)); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.prepchip button { border: 0; border-radius: 0; background: transparent; color: var(--fg); min-height: 36px; font-size: .8125rem; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.prepchip .pc-log { padding: 4px 6px 4px 12px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prepchip .pc-more { padding: 4px 12px 4px 8px; border-left: 1px solid var(--line); font-weight: 700; }
+.prepeyebrow { margin-top: 4px; }
+.preprow { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
+.preprow .prepbtns { gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.preprow .preplefts { white-space: nowrap; }
+.preplink { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--accent); text-decoration: none; font-size: .8125rem; }
+#prepAdd textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; }
+.prepamts { gap: 8px; }
+.prepamts button { flex: 1 1 0; min-height: 48px; font-size: 1.125rem; }
+.prepopts .fooditem { text-align: left; }
+#prepMode { margin: 8px 0; }
+#prepShareNew.on, .preprow button.small.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
