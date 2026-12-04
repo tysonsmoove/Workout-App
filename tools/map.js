@@ -12,6 +12,7 @@ let order = list;
 try { const b = require(path.join(root, 'build.js')); if (b && b.order) order = b.order(); } catch (e) { /* build.js without an exported order */ }
 
 const decl = {};      // name -> [{ file, line, kind }]
+const late = [];      // assignments to a name no earlier file declares; a reassignment if a later file declares that function
 const reassign = [];  // { name, file, line, saved, note }
 const tables = { ACT: [], OV: [], TOOL: [] };
 const timers = [], listeners = [], observers = [], dbcalls = [], snaps = [], methodWraps = [], lsKeys = [];
@@ -52,6 +53,10 @@ for (const f of order) {
         if (prior && top && (prior.some(p => /function/.test(p.kind)) || fnish)) {
           const s = (savedAs[n.left.name] || []).filter(x => x.line <= n.loc.start.line).pop();
           reassign.push({ name: n.left.name, file: f, line: n.loc.start.line, saved: s ? s.as : null, note: noteAt(s ? Math.min(s.line, n.loc.start.line) : n.loc.start.line) });
+        } else if (!prior && top && fnish) {
+          // the function may be declared in a LATER file (declarations are hoisted across the one closure): settled after every file is read
+          const s = (savedAs[n.left.name] || []).filter(x => x.line <= n.loc.start.line).pop();
+          late.push({ name: n.left.name, file: f, line: n.loc.start.line, saved: s ? s.as : null, note: noteAt(s ? Math.min(s.line, n.loc.start.line) : n.loc.start.line) });
         }
       } else if (n.left.type === 'MemberExpression' && n.left.object.type === 'MemberExpression' && n.left.object.object.type === 'Identifier' && tables[n.left.object.object.name] && n.operator === '=' && top) {
         // a method of one sheet replaced after the fact: OV.food.html = function ...
@@ -82,6 +87,7 @@ for (const f of order) {
   });
 }
 // chains: base definition + every reassignment, in build order
+late.forEach(r => { if ((decl[r.name] || []).some(d => /function/.test(d.kind))) reassign.push(r); });
 const chains = {};
 reassign.forEach(r => { const base = (decl[r.name] || []).find(d => /function/.test(d.kind)); (chains[r.name] = chains[r.name] || { name: r.name, base, steps: [] }).steps.push(r); });
 const dupDecl = Object.keys(decl).filter(k => decl[k].filter(d => /function/.test(d.kind)).length > 1);

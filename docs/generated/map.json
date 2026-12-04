@@ -1641,6 +1641,23 @@
      "note": "a prep the coach adds: saved as part of the message, with Undo (the prep is removed again)"
     }
    ]
+  },
+  {
+   "name": "render",
+   "base": {
+    "file": "90-main.js",
+    "line": 49,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "render",
+     "file": "89-v35.js",
+     "line": 441,
+     "saved": "_render35",
+     "note": "a screen open over the page shows what the page shows: it is redrawn with it (the search box keeps its text and focus)"
+    }
+   ]
   }
  ],
  "dupDecl": [],
@@ -8072,8 +8089,8 @@
   "modules": 52,
   "lines": 14136,
   "bytes": 1392305,
-  "functionReassignments": 99,
-  "chains": 64,
+  "functionReassignments": 100,
+  "chains": 65,
   "redeclaredFunctions": 0,
   "actKeys": 382,
   "actOverrides": 15,

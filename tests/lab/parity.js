@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const { canonWrites, canonText } = require('./kit');
 let PNG, pixelmatch; try { PNG = require('pngjs').PNG; pixelmatch = require('pixelmatch'); pixelmatch = pixelmatch.default || pixelmatch; } catch (e) { /* screenshots are skipped without them */ }
-function args(argv) { const a = { dirs: [], engine: 'webkit', px: 0.1, ratio: 0.002, html: true, strictHtml: false, allow: null, quiet: false }; for (let i = 0; i < argv.length; i++) { const x = argv[i]; if (x === '--engine') a.engine = argv[++i]; else if (x === '--px') a.px = Number(argv[++i]); else if (x === '--ratio') a.ratio = Number(argv[++i]); else if (x === '--no-html') a.html = false; else if (x === '--strict-html') a.strictHtml = true; else if (x === '--allow') a.allow = JSON.parse(fs.readFileSync(argv[++i], 'utf8')); else if (x === '--quiet') a.quiet = true; else a.dirs.push(x); } return a; }
+function args(argv) { const a = { dirs: [], engine: 'webkit', px: 0.1, ratio: 0.002, html: true, strictHtml: false, allow: null, quiet: false }; for (let i = 0; i < argv.length; i++) { const x = argv[i]; if (x === '--engine') a.engine = argv[++i]; else if (x === '--px') a.px = Number(argv[++i]); else if (x === '--ratio') a.ratio = Number(argv[++i]); else if (x === '--no-html') a.html = false; else if (x === '--strict-html') a.strictHtml = true; else if (x === '--allow') a.allow = JSON.parse(fs.readFileSync(argv[++i], 'utf8')); else if (x === '--quiet') a.quiet = true; else if (x === '--writes-only') a.writesOnly = true; else a.dirs.push(x); } return a; }
 const firstDiff = (x, y) => { const n = Math.max(x.length, y.length); for (let i = 0; i < n; i++) if (JSON.stringify(x[i]) !== JSON.stringify(y[i])) return i; return -1; };
 function shotDiff(fa, fb, a) {
   if (!PNG || !fs.existsSync(fa) || !fs.existsSync(fb)) return { skipped: true };
@@ -57,5 +57,6 @@ if (require.main === module) {
   const a = args(process.argv.slice(2)); if (a.dirs.length !== 2) { console.error('usage: parity.js BEFORE_DIR AFTER_DIR'); process.exit(2); }
   const r = compare(a); if (!a.quiet) r.details.forEach(d => console.log(d));
   console.log('\nparity (' + a.engine + '): ' + r.flows + ' flows, ' + r.steps + ' steps; text ' + r.text + ', ai ' + r.ai + ', writes ' + r.writes + ', screenshots ' + r.shots + ' of ' + r.shotsCompared + ', markup ' + r.html + ', missing ' + r.missing + ', flow errors ' + r.errors);
-  process.exit(r.text || r.ai || r.writes || r.shots || r.missing || r.errors || (a.strictHtml && r.html) ? 1 : 0);
+  // --writes-only: for a redesign. The screens are meant to differ; what is written to the database is not.
+  process.exit((a.writesOnly ? r.writes || r.errors : r.text || r.ai || r.writes || r.shots || r.missing || r.errors || (a.strictHtml && r.html)) ? 1 : 0);
 }
