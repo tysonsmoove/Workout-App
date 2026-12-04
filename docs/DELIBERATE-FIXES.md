@@ -65,6 +65,17 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 |---|---|---|---|---|
 | L9 | The water toast is still showing over the restored live screen when the pill is tapped within 2.2 s. | A toast from the page does not cover the live workout. | 08-live-interrupts restore step | found |
 
+## Train: lift sheet, activities, Health (found by the lab; clear bugs under the standing rule)
+
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| T1 | In the lift sheet's rest bar, "+15 s" and "×" do nothing on a touch in WebKit: the tap gives touchstart and touchend but no click (`preventDefault` on pointerdown inside `#rest`). Chromium works. To be confirmed on a real iPhone; the fix makes the buttons act on the touch itself, so it holds either way. | Both buttons work on the first tap, in both engines. | 04-lift-log step 13 | found |
+| T2 | WebKit swallows the first tap on "Log N min" (`cilog`) when it comes straight from the minutes or laps field: leaving the field rewrites the button under the finger. `#actLog` has the same rewrite. Same cause as F1. | The first tap logs, in both engines. | 05-activities-rest step 13 | found |
+| T3 | Pasting the same Apple Health text a second time toasts "Imported for today: activity totals." and rewrites the day's document. | A paste that changes nothing says "Nothing new to import" and writes nothing. | 05-activities-rest, the second-paste step (one write fewer) | found |
+| T4 | After today's Full Body A is saved, yesterday's day line still says "Full Body A is next." | "Next" names the next workout not yet done. | 04-lift-log, yesterday's recap steps | found |
+| T5 | A toast covers the lift sheet's head (title and Go Live) while it shows. | A toast never covers a sheet's title or its buttons. | 04-lift-log step 24 | found |
+| T6 | On a past day the "Today" pill overlaps "Add to Tue Dec 8". | The pill never overlaps a button. | 04-lift-log step 48 | found |
+
 ## The standing rule (Tyson, Dec 4)
 
 Anything that is clearly a bug goes straight on this list and gets fixed, without asking: a tap that does nothing,
