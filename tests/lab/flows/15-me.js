@@ -193,6 +193,9 @@ module.exports = {
     await show(S, '#remSteps > p');
     await S.step('reminder-steps-end');
     await S.tap('#remCard summary'); await S.waitFn(() => !document.querySelector('#remCard details').open);
+    // Version 40: the open steps made the page 508 px wide (fix E7), and Chromium then reports a taller window. Wait until
+    // the page is its own width again and the bar check line has caught up, so the next step does not depend on timing.
+    await S.waitFn(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && / lift 0$/.test(document.getElementById('barCheck').textContent));
 
     /* workout style */
     await show(S, '[data-a="plan-set"][data-v="choice"]');

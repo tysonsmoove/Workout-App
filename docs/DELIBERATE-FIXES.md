@@ -32,6 +32,7 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 | E4 | A page opened less than a minute before midnight does not notice the new day until redrawn or brought back to the front. | The day rolls over at midnight whenever the page is open. | 17-midnight-week part (a) | found |
 | E5 | Me jumps to the top on Save Passcode and on Ask Again on All Phones. | The page keeps its place. | 02-lock `recovery-code`, `ask-again-on-all-phones` | found |
 | E6 | The lock screen is clipped (avatar cut off) while "Too many tries" shows. | The lock screen fits. | 02-lock `too-many-tries` | found |
+| E7 | Me, "Set up the three reminders" open: the page becomes 508 px wide on a 393 px phone, in both engines. The long lines to copy do not wrap, and they push every card wider, so Me can be dragged sideways. (Found under standing bug rule: overlapping or cut-off layout.) | The page is never wider than the phone; a long line to copy scrolls inside its own box. | 15-me `reminder-steps`, `reminder-steps-end` | found |
 
 ## Coach tab (asked for by Tyson)
 
