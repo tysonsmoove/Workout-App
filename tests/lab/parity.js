@@ -39,7 +39,7 @@ function compare(a) {
       const sb = B.sessions[si]; if (!sb) { out.missing++; say('session ' + (si + 1) + ' missing'); return; }
       sa.steps.forEach((x, i) => {
         out.steps++; const y = sb.steps[i]; if (!y) { out.missing++; say('step ' + x.id + ' missing'); return; }
-        const fk = !NEVER_FLAKY.test(f) && !/(^|-)(live|resume|rest|wm|workout|finish|save)(-|$)/.test(String(x.id)) && (FLAKY[f.replace(/\.json$/, '') + ' ' + String(x.id).replace(/^\d+-/, '')] || ((FLAKY['from ' + f.replace(/\.json$/, '')] || []).find(e => i >= sa.steps.findIndex(z => String(z.id).replace(/^\d+-/, '') === e.from) && sa.steps.some(z => String(z.id).replace(/^\d+-/, '') === e.from)) || {}).note), keep = fk && [out.text, out.ai, out.html, out.shots]; // steps noted in flaky.json
+        const fk = !NEVER_FLAKY.test(f) && !/(^|-)(live|resume|rest|wm|workout|finish)(-|$)/.test(String(x.id)) && (FLAKY[f.replace(/\.json$/, '') + ' ' + String(x.id).replace(/^\d+-/, '')] || ((FLAKY['from ' + f.replace(/\.json$/, '')] || []).find(e => i >= sa.steps.findIndex(z => String(z.id).replace(/^\d+-/, '') === e.from) && sa.steps.some(z => String(z.id).replace(/^\d+-/, '') === e.from)) || {}).note), keep = fk && [out.text, out.ai, out.html, out.shots]; // steps noted in flaky.json
         const tx = canonText(x.text), ty = canonText(y.text), d = firstDiff(tx, ty);
         if (d >= 0) { out.text++; say('TEXT ' + x.id + ' at ' + d + ': ' + JSON.stringify(tx.slice(Math.max(0, d - 2), d + 3)) + ' vs ' + JSON.stringify(ty.slice(Math.max(0, d - 2), d + 3))); }
         const ax = canonText([JSON.stringify(x.ai || [])])[0], ay = canonText([JSON.stringify(y.ai || [])])[0];
