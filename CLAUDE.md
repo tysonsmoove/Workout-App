@@ -15,6 +15,13 @@ A broken build costs them a set. These rules are standing orders from Tyson.
 4. The published page is `index.html` inside the runtime's wrapper. `tests/serve.js` holds the exact wrapper
    (`wrap()`); the lab always tests the wrapped page.
 
+5. Flaky has rules. A suite that fails under load counts as flaky only if it then passes alone three times in a row,
+   and each one is logged with suite, check and error (`.lab/flaky-log.json`). Never for the live workout: anything
+   touching live mode, resume, the rest timer or saving a workout (v16, flows 04, 06, 07, 08, 18 and the like) must
+   pass under load; a failure there is a timing bug to fix in the app. A screen that differs between two runs is app
+   behaviour that is not deterministic: it goes on `docs/DELIBERATE-FIXES.md`, not only in `tests/lab/flaky.json`.
+   `tests/lab/flaky.json` must be empty before Part A ships; every entry is fixed or explained in the final report.
+
 ## Data
 
 - Existing data must keep working. Read every document shape that was ever written (see "Old shapes the readers
