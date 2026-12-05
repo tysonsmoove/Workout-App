@@ -63,9 +63,12 @@ const head = t => console.log('\n==== ' + t + ' ====');
 
   if (on('suites')) {
     head('suites (tests/*.test.js)');
-    const r = await sh('node', ['tests/run-legacy.js', '-j', String(opt.jobs)], { ML_URL: url, ML_LOGS: path.join(lab, 'suites') });
+    // The old suites were written against port 8765, and two of them (v22 K, v30 P) name it outright: serve the page there.
+    let s8; try { s8 = await serve(8765, opt.file); } catch (e) { console.log('port 8765 is taken: stop whatever serves there, the old suites need it'); fail.push('suites'); }
+    const r = s8 ? await sh('node', ['tests/run-legacy.js', '-j', String(opt.jobs)], { ML_URL: 'http://127.0.0.1:8765/index.html', ML_LOGS: path.join(lab, 'suites') }) : { out: '', code: 1 };
+    if (s8) { if (s8.closeAllConnections) s8.closeAllConnections(); await new Promise(res => s8.close(res)); }
     const ok = (r.out.match(/^ok /gm) || []).length, bad = (r.out.match(/^FAIL/gm) || []).length;
-    result.stages.suites = { pass: ok, fail: bad, exit: r.code }; if (r.code !== 0) fail.push('suites');
+    result.stages.suites = { pass: ok, fail: bad, exit: r.code }; if (r.code !== 0 && !fail.includes('suites')) fail.push('suites');
   }
 
   const now = path.join(lab, 'now');

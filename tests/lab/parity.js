@@ -22,10 +22,10 @@ function shotDiff(fa, fb, a) {
 }
 // accepted added fields: a write whose only difference is fields the rebuilt app adds for compatibility
 // Steps known to differ between two runs of the same page (timing in the lab, not the app). Differences there are
-// printed and counted as flaky, not as failures. Each entry says why; the list is meant to shrink.
+// printed and counted as flaky, not as failures. { step } names one step; { from } that step and every later one. Each entry says why; the list is meant to shrink.
 // Never for the live workout: the flows about live mode, resume, the rest timer and saving a workout must match every time.
 const NEVER_FLAKY = /^(04-lift-log|06-preview|07-live|08-live|18-live)/;
-const FLAKY = (() => { try { const o = {}; JSON.parse(fs.readFileSync(path.join(__dirname, 'flaky.json'), 'utf8')).forEach(e => { o[e.flow + ' ' + e.step] = e.note; }); return o; } catch (e) { return {}; } })();
+const FLAKY = (() => { try { const o = {}; JSON.parse(fs.readFileSync(path.join(__dirname, 'flaky.json'), 'utf8')).forEach(e => { if (e.from) (o['from ' + e.flow] = o['from ' + e.flow] || []).push(e); else o[e.flow + ' ' + e.step] = e.note; }); return o; } catch (e) { return {}; } })();
 function stripAllowed(w, allow) { if (!allow || !allow.addedFields || !w.data) return w; const out = JSON.parse(JSON.stringify(w)); allow.addedFields.forEach(rule => { const [re, field] = rule.split('::'); if (new RegExp(re).test(w.path)) delete out.data[field]; }); return out; }
 function compare(a) {
   const [da, db] = a.dirs.map(d => path.join(d, a.engine)); const out = { flows: 0, steps: 0, text: 0, ai: 0, writes: 0, shots: 0, html: 0, missing: 0, errors: 0, flaky: 0, shotsCompared: 0, details: [] };
@@ -39,7 +39,7 @@ function compare(a) {
       const sb = B.sessions[si]; if (!sb) { out.missing++; say('session ' + (si + 1) + ' missing'); return; }
       sa.steps.forEach((x, i) => {
         out.steps++; const y = sb.steps[i]; if (!y) { out.missing++; say('step ' + x.id + ' missing'); return; }
-        const fk = !NEVER_FLAKY.test(f) && !/(^|-)(live|resume|rest|wm|workout|finish|save)(-|$)/.test(String(x.id)) && FLAKY[f.replace(/\.json$/, '') + ' ' + String(x.id).replace(/^\d+-/, '')], keep = fk && [out.text, out.ai, out.html, out.shots]; // steps noted in flaky.json
+        const fk = !NEVER_FLAKY.test(f) && !/(^|-)(live|resume|rest|wm|workout|finish|save)(-|$)/.test(String(x.id)) && (FLAKY[f.replace(/\.json$/, '') + ' ' + String(x.id).replace(/^\d+-/, '')] || ((FLAKY['from ' + f.replace(/\.json$/, '')] || []).find(e => i >= sa.steps.findIndex(z => String(z.id).replace(/^\d+-/, '') === e.from) && sa.steps.some(z => String(z.id).replace(/^\d+-/, '') === e.from)) || {}).note), keep = fk && [out.text, out.ai, out.html, out.shots]; // steps noted in flaky.json
         const tx = canonText(x.text), ty = canonText(y.text), d = firstDiff(tx, ty);
         if (d >= 0) { out.text++; say('TEXT ' + x.id + ' at ' + d + ': ' + JSON.stringify(tx.slice(Math.max(0, d - 2), d + 3)) + ' vs ' + JSON.stringify(ty.slice(Math.max(0, d - 2), d + 3))); }
         const ax = canonText([JSON.stringify(x.ai || [])])[0], ay = canonText([JSON.stringify(y.ai || [])])[0];

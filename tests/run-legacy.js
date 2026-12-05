@@ -15,6 +15,7 @@ function run(f, tag) {
     p.stdout.on('data', on); p.stderr.on('data', on);
     const kill = setTimeout(() => p.kill('SIGKILL'), Number(process.env.ML_SUITE_MS) || 45 * 60000);
     p.on('exit', code => { clearTimeout(kill); out.end(); const m = /(\d+) checks, (\d+) failed/.exec(tail.split('\n').reverse().find(l => /checks, \d+ failed/.test(l)) || '');
+      if (code === 0 && (!m || Number(m[2]) > 0)) code = 1; // a suite that reports a failed check, or no count at all, did not pass whatever its exit code
       res({ f, code, fails: all.split('\n').filter(l => /^FAIL /.test(l)).map(l => l.slice(0, 400)), checks: m ? Number(m[1]) : 0, failed: m ? Number(m[2]) : -1, s: Math.round((Date.now() - t) / 1000) }); });
   });
 }

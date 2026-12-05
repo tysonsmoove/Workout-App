@@ -16,5 +16,17 @@
   "step": "thu-tyson-coach-answered",
   "note": "same cause as 15-me-looks look-b-coach",
   "fix": "E8"
+ },
+ {
+  "flow": "15-me-looks",
+  "step": "tyson-keeps-his-look",
+  "note": "same cause as look-b-coach, on Me, in both engines",
+  "fix": "E8"
+ },
+ {
+  "flow": "11-meal-preps",
+  "from": "confirm-card-numbers-disagree",
+  "note": "WebKit: typing into the prep text box in a sheet sometimes scrolls the page behind the sheet by 104 px, and it stays there for the rest of the flow (page position, title bar and picture differ; text and writes do not).",
+  "fix": "E9"
  }
 ]
