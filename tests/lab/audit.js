@@ -16,7 +16,7 @@ const fs = require('fs'), path = require('path');
 const K = require('./kit');
 const CAP = 2;
 class Stop extends Error {}
-function args(argv) { const a = { engines: ['webkit'], jobs: 3, names: [], out: null, maxReplays: 60, url: null, quiet: false }; for (let i = 0; i < argv.length; i++) { const x = argv[i]; if (x === '--engine') { const e = argv[++i]; a.engines = e === 'both' ? ['webkit', 'chromium'] : [e]; } else if (x === '-j') a.jobs = Number(argv[++i]); else if (x === '--out') a.out = argv[++i]; else if (x === '--max-replays') a.maxReplays = Number(argv[++i]); else if (x === '--url') a.url = argv[++i]; else if (x === '--quiet') a.quiet = true; else a.names.push(x); } return a; }
+function args(argv) { const a = { engines: ['webkit'], jobs: 3, names: [], out: null, maxReplays: 250, url: null, quiet: false }; for (let i = 0; i < argv.length; i++) { const x = argv[i]; if (x === '--engine') { const e = argv[++i]; a.engines = e === 'both' ? ['webkit', 'chromium'] : [e]; } else if (x === '-j') a.jobs = Number(argv[++i]); else if (x === '--out') a.out = argv[++i]; else if (x === '--max-replays') a.maxReplays = Number(argv[++i]); else if (x === '--url') a.url = argv[++i]; else if (x === '--quiet') a.quiet = true; else a.names.push(x); } return a; }
 
 // ---- in the page ----
 // The layer a person can touch right now, its controls, and where everything is scrolled to.
@@ -146,6 +146,7 @@ async function auditFlow(file, engine, o, reg, findings) {
     if (err) { lastError = err; if (!audited) break; }
     if (!audited) break; // a whole replay with nothing left to tap
   }
+  if (replays >= o.maxReplays) findings.push({ kind: 'incomplete', detail: 'still finding controls after ' + o.maxReplays + ' replays: raise --max-replays', flow: name, step: '', screen: '', action: '', value: '', id: '', text: '' }); // never a silent stop
   return { flow: name, engine, replays, taps, error: lastError };
 }
 async function main(a) {
@@ -156,7 +157,7 @@ async function main(a) {
     await Promise.all(Array.from({ length: a.jobs }, async () => { while (q.length) { const r = await auditFlow(q.shift(), engine, a, reg, findings); rows.push(r); if (!a.quiet) console.log((r.error ? 'note' : 'ok  ') + ' ' + engine.padEnd(8) + ' ' + r.flow.padEnd(28) + String(r.taps).padStart(5) + ' taps in ' + String(r.replays + 1).padStart(3) + ' replays' + (r.error ? '  (last replay ended: ' + r.error + ')' : '')); } }));
     const by = {}; findings.filter(f => !f.allowed).forEach(f => { by[f.kind] = (by[f.kind] || 0) + 1; });
     result[engine] = { taps: rows.reduce((n, r) => n + r.taps, 0), controls: Object.keys(reg).length, findings, by, rows };
-    console.log('\ntap audit (' + engine + '): ' + result[engine].taps + ' taps on ' + result[engine].controls + ' kinds of control; tripwire ' + (by.tripwire || 0) + ', dead ' + (by.dead || 0) + ', scroll ' + (by.scroll || 0) + ', midtap ' + (by.midtap || 0) + ', replaced ' + (by.replaced || 0) + ', covered ' + (by.covered || 0));
+    console.log('\ntap audit (' + engine + '): ' + result[engine].taps + ' taps on ' + result[engine].controls + ' kinds of control; tripwire ' + (by.tripwire || 0) + ', dead ' + (by.dead || 0) + ', scroll ' + (by.scroll || 0) + ', midtap ' + (by.midtap || 0) + ', replaced ' + (by.replaced || 0) + ', covered ' + (by.covered || 0) + (by.incomplete ? ', NOT COMPLETE in ' + by.incomplete + ' flow(s)' : ''));
   }
   await K.closeBrowsers();
   if (a.out) fs.writeFileSync(a.out, JSON.stringify(result, null, 1));
