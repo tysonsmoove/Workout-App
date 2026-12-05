@@ -180,6 +180,7 @@ module.exports = {
     await tap(J, '#lookCard [data-a="skin-preset"][data-v="lilac"]'); await J.waitFor('#lookCard [data-a="skin-preset"][data-v="lilac"].on');
     await J.step('look-lilac');
     await tap(J, '#lookCard [data-a="skin-set"][data-k="font"][data-v="soft"]'); await go(J, 500);
+    await J.settle(); // the web font is in before the next tap (in Chromium the page keeps its place differently if it lands mid-redraw)
     await tap(J, '#lookCard [data-a="skin-set"][data-k="backdrop"][data-v="dots"]'); await go(J, 500);
     await J.step('look-soft-headings-dots');
     await S.page.bringToFront(); front = S;

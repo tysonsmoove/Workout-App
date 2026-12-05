@@ -29,6 +29,7 @@ function pageLook() {
   let layer, roots;
   if (gdOn) { layer = 'guide'; roots = [gd]; }
   else if (ovOn) { layer = 'sheet:' + (ov.dataset.type || '') + (sub(ov) ? '/' + sub(ov) : ''); roots = [ov]; }
+  else if (wmOn && document.getElementById('wmPad')) { layer = 'live:pad'; roots = [document.getElementById('wmPad')]; } // the number pad sits over the live screen
   else if (wmOn) { layer = 'live:' + (wm ? wm.view || '' : '') + (wm && wm.warm ? '/warm' : ''); roots = [wmEl]; }
   else { layer = 'tab:' + (st ? st.tab : ''); roots = [document.querySelector('.wrap'), document.getElementById('tabs'), document.getElementById('todayPill'), document.getElementById('wmPill'), document.getElementById('toast')].filter(Boolean); }
   const sig = layer + '|' + (st && st.pid || '');
@@ -89,6 +90,7 @@ async function auditScreen(S, reg, findings, where) {
     let arm = await S.page.evaluate(pageArm, c.i).catch(() => null);
     if (!arm) { L = await look(); if (!L || L.sig !== home) return { did, left: true }; continue; }
     if (arm.covered) { await S.wait(450); await S.settle(); arm = await S.page.evaluate(pageArm, c.i).catch(() => null); if (!arm) continue; }
+    if (arm.covered && process.env.ML_AUDIT_DEBUG) console.log('COVERED', JSON.stringify(what), JSON.stringify(await S.page.evaluate(i => { const el = document.querySelector('[data-lab-i="' + i + '"]'), r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y), tr = t && t.getBoundingClientRect(); return { r: [r.left, r.top, r.width, r.height], y: scrollY, max: document.documentElement.scrollHeight - innerHeight, top: t && t.outerHTML.slice(0, 200), tr: tr && [tr.left, tr.top, tr.width, tr.height], el: el.outerHTML.slice(0, 200), par: el.parentElement.outerHTML.slice(0, 300) }; }, c.i)));
     if (arm.covered) { findings.push(Object.assign({ kind: 'covered', detail: 'under ' + arm.covered }, what)); continue; }
     await S.page.touchscreen.tap(arm.x, arm.y);
     await S.wait(180); await S.ff(450); await S.settle();
@@ -116,6 +118,7 @@ async function auditScreen(S, reg, findings, where) {
       const lay = L2.sig.split('|')[0];
       const tryTap = async sel => { const el = await S.page.$(sel); if (!el || !(await el.isVisible().catch(() => false))) return false; await el.tap().catch(() => {}); await S.wait(150); await S.ff(400); await S.settle(); const L3 = await look(); if (L3 && L3.sig === home) { L = L3; return true; } return false; };
       if (lay.indexOf('sheet:') === 0 || lay === 'guide') back = await tryTap('#gd:not([hidden]) [data-a="guide-close"], #gd:not([hidden]) .xbtn') || await tryTap('#ov:not([hidden]) [data-a="ov-close"]') || await tryTap('#ov:not([hidden]) #ovBack') || await tryTap('#ov:not([hidden]) .xbtn');
+      else if (lay === 'live:pad') back = await tryTap('#wmPad [data-a="wm-padx"]');
       else if (lay.indexOf('tab:') === 0 && home.indexOf('tab:') === 0) back = await tryTap('#tabs a[data-tab="' + home.split('|')[0].slice(4) + '"]');
     }
     await S.pageTrips();
