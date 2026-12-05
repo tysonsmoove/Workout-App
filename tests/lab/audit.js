@@ -31,6 +31,7 @@ function pageLook() {
   else if (ovOn) { layer = 'sheet:' + (ov.dataset.type || '') + (sub(ov) ? '/' + sub(ov) : ''); roots = [ov]; }
   else if (wmOn && document.getElementById('wmPad')) { layer = 'live:pad'; roots = [document.getElementById('wmPad')]; } // the number pad sits over the live screen
   else if (wmOn) { layer = 'live:' + (wm ? wm.view || '' : '') + (wm && wm.warm ? '/warm' : ''); roots = [wmEl]; }
+  else if (document.querySelector('details.hi[open] > .hbody')) { layer = 'tab:history/day'; roots = [document.querySelector('details.hi[open] > .hbody'), document.getElementById('tabs')]; } // an open History day is its own page over the list
   else { layer = 'tab:' + (st ? st.tab : ''); roots = [document.querySelector('.wrap'), document.getElementById('tabs'), document.getElementById('todayPill'), document.getElementById('wmPill'), document.getElementById('toast')].filter(Boolean); }
   const sig = layer + '|' + (st && st.pid || '');
   const vw = window.innerWidth, vh = window.innerHeight, out = [];
@@ -116,8 +117,9 @@ async function auditScreen(S, reg, findings, where) {
     let back = false;
     if (L2) {
       const lay = L2.sig.split('|')[0];
-      const tryTap = async sel => { const el = await S.page.$(sel); if (!el || !(await el.isVisible().catch(() => false))) return false; await el.tap().catch(() => {}); await S.wait(150); await S.ff(400); await S.settle(); const L3 = await look(); if (L3 && L3.sig === home) { L = L3; return true; } return false; };
+      const tryTap = async sel => { const el = await S.page.$(sel); if (!el || !(await el.isVisible().catch(() => false))) return false; await el.tap({ timeout: 1500 }).catch(() => {}); await S.wait(150); await S.ff(400); await S.settle(); const L3 = await look(); if (L3 && L3.sig === home) { L = L3; return true; } return false; };
       if (lay.indexOf('sheet:') === 0 || lay === 'guide') back = await tryTap('#gd:not([hidden]) [data-a="guide-close"], #gd:not([hidden]) .xbtn') || await tryTap('#ov:not([hidden]) [data-a="ov-close"]') || await tryTap('#ov:not([hidden]) #ovBack') || await tryTap('#ov:not([hidden]) .xbtn');
+      else if (lay === 'tab:history/day') back = await tryTap('details.hi[open] [data-a="hist-back"]');
       else if (lay === 'live:pad') back = await tryTap('#wmPad [data-a="wm-padx"]');
       else if (lay.indexOf('tab:') === 0 && home.indexOf('tab:') === 0) back = await tryTap('#tabs a[data-tab="' + home.split('|')[0].slice(4) + '"]');
     }
