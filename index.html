@@ -1516,6 +1516,7 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 /* Version 41: a food's name and serving wrap to two lines, then a clean ellipsis; never cut mid-word */
 .fooditem .fn, .fooditem .fq { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; min-width: 0; }
 .fooditem .fq .fsub { display: inline; }
+.fooditem .fq:has(> .fsub) { line-height: 1.3; }
 /* Version 41: the day a coach card logs to, and Switch on a line */
 .lcday { margin: 2px 0 6px; }
 .lcdayline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
