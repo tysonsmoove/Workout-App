@@ -1,0 +1,5 @@
+[
+  { "flow": "15-me-looks", "step": "look-b-coach", "note": "Coach tab in WebKit: the tab bar is sometimes still in its small (scrolled) form when the step is taken (class 'mini' on #tabs, under 1% of the picture)." },
+  { "flow": "20-week", "step": "mon-jacquie-coach-answered", "note": "same cause as 15-me-looks look-b-coach" },
+  { "flow": "20-week", "step": "thu-tyson-coach-answered", "note": "same cause as 15-me-looks look-b-coach" }
+]

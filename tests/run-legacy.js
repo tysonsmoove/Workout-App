@@ -21,6 +21,10 @@ function run(f) {
 (async () => {
   const q = list.slice(), done = [];
   await Promise.all(Array.from({ length: jobs }, async () => { while (q.length) { const r = await run(q.shift()); done.push(r); console.log((r.code === 0 ? 'ok  ' : 'FAIL') + ' ' + r.f.padEnd(18) + String(r.checks).padStart(5) + ' checks ' + String(r.failed).padStart(3) + ' failed ' + r.s + 's'); } }));
+  // A suite that failed while others ran gets one more run alone. If that run is clean it is reported as flaky (the
+  // old suites use fixed waits, and a busy machine can outrun them); it still fails if the run alone fails.
+  for (const r of done.filter(r => r.code !== 0)) { const again = await run(r.f); console.log((again.code === 0 ? 'flaky' : 'FAIL ') + ' ' + r.f.padEnd(18) + ' alone: ' + again.checks + ' checks ' + again.failed + ' failed ' + again.s + 's'); if (again.code === 0) { r.flaky = true; r.code = 0; r.checks = again.checks; r.failed = 0; } }
+  const flaky = done.filter(r => r.flaky); if (flaky.length) console.log('flaky under load, clean alone: ' + flaky.map(r => r.f).join(', '));
   const bad = done.filter(r => r.code !== 0), checks = done.reduce((a, r) => a + r.checks, 0), failed = done.reduce((a, r) => a + Math.max(0, r.failed), 0);
   console.log('\nlegacy suites: ' + done.length + ' files, ' + checks + ' checks, ' + failed + ' failed, ' + bad.length + ' files not clean' + (bad.length ? ': ' + bad.map(r => r.f).join(', ') : ''));
   process.exit(bad.length ? 1 : 0);

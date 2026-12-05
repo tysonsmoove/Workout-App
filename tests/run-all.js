@@ -38,7 +38,7 @@ const head = t => console.log('\n==== ' + t + ' ====');
   let fail = [];
   // A run of some stages (--only, --skip, --engine) adds to the earlier parts for the same page and the same lab.
   // The page passes only when every stage has run in both engines and none failed: a part can never pass alone.
-  const labHash = sha(['run-all.js', 'serve.js', 'lab/kit.js', 'lab/record.js', 'lab/parity.js', 'lab/audit.js'].map(f => sha(fs.readFileSync(path.join(__dirname, f)))).join('|') + fs.readdirSync(path.join(__dirname, 'lab', 'flows')).sort().map(f => f + sha(fs.readFileSync(path.join(__dirname, 'lab', 'flows', f)))).join('|'));
+  const labHash = sha(['run-all.js', 'serve.js', 'lab/kit.js', 'lab/record.js', 'lab/parity.js', 'lab/audit.js', 'lab/flaky.json', 'run-legacy.js'].map(f => sha(fs.readFileSync(path.join(__dirname, f)))).join('|') + fs.readdirSync(path.join(__dirname, 'lab', 'flows')).sort().map(f => f + sha(fs.readFileSync(path.join(__dirname, 'lab', 'flows', f)))).join('|'));
   result.lab = labHash;
   const lastFile = path.join(lab, 'last-run.json');
   const prev = fs.existsSync(lastFile) ? JSON.parse(fs.readFileSync(lastFile, 'utf8')) : null;
