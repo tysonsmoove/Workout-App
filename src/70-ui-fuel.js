@@ -109,7 +109,7 @@ OV.mealname = {
 };
 ACT['meal-saveas'] = el => { const meal = el.dataset.meal; openOv({ type: 'mealname', meal, date: state.selDate, name: 'Usual ' + MEAL_NAME[meal].toLowerCase() }); };
 ACT['meal-save'] = async () => {
-  const o = state.ov, pid = me(), name = String(o.name || '').trim().slice(0, 40), src = mealItems(pid, o.date, o.meal);
+  const o = state.ov, pid = me(), name = clipWords(o.name, NAME_MAX), src = mealItems(pid, o.date, o.meal);
   if (!name) { toast('Give the meal a name.'); return; }
   if (!src.length) { toast('That meal has nothing in it now.'); closeOv(); return; }
   // the meal keeps its own copy of each item, with the nutrition it was logged with: later edits to a day or a food do not reach it
@@ -132,7 +132,7 @@ OV.mealedit = {
 };
 ACT['meal-edit'] = el => { const o = state.ov, ml = state.data[me()].meals[el.dataset.id]; if (!ml) return; openOv({ type: 'mealedit', id: el.dataset.id, name: ml.name || '', back: { type: 'food', meal: o.meal, date: o.date, q: o.q, keepBlur: true } }); };
 ACT['meal-rename'] = async () => {
-  const o = state.ov, pid = me(), cur = state.data[pid].meals[o.id], name = String(o.name || '').trim().slice(0, 40); if (!cur) { ACT['food-back'](); return; }
+  const o = state.ov, pid = me(), cur = state.data[pid].meals[o.id], name = clipWords(o.name, NAME_MAX); if (!cur) { ACT['food-back'](); return; }
   if (!name) { toast('Give the meal a name.'); return; }
   const ok = await write(PATH.meal(pid, o.id), Object.assign({}, cur, { name, updatedAt: new Date().toISOString() })); if (!ok) return;
   ACT['food-back'](); toast('Renamed to "' + name + '".');

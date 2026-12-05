@@ -232,13 +232,13 @@ function restEntry(o, r, q) { // the entry as it is logged: the numbers of this 
   if (r.c) {
     const mods = {}; (r.ing || []).forEach(g => { const lv = o.mods && o.mods[g.n]; if (lv && lv !== (g.on ? 'reg' : 'none') && ingLevels(g).includes(lv)) mods[g.n] = lv; });
     item.rc = { g: r.pick.g.name, n: r.pick.it.n, v: r.pick.it.v ? varLabel(r.pick.v) : '', mods }; if (r.milk) item.rc.milk = r.milk;
-    if (custNote(r)) item.sub = custNote(r).slice(0, 160); if (r.approx) item.est = true; if (r.part && r.part.length) item.partial = partWords(r.part).slice(0, 160);
+    if (custNote(r)) item.sub = clipWords(custNote(r), 160); if (r.approx) item.est = true; if (r.part && r.part.length) item.partial = clipWords(partWords(r.part), 160);
   }
   return item;
 }
-ACT['usual-ask'] = () => { const o = state.ov, r = restItemOf(o); if (!r) return; o.usualAsk = true; o.usualName = (r.pick.it.n + (custNote(r) ? ', my way' : '')).slice(0, 40); renderOv(); const f = $('#usualName'); if (f) { f.focus({ preventScroll: true }); f.select(); } };
+ACT['usual-ask'] = () => { const o = state.ov, r = restItemOf(o); if (!r) return; o.usualAsk = true; o.usualName = clipWords(r.pick.it.n + (custNote(r) ? ', my way' : ''), NAME_MAX); renderOv(); const f = $('#usualName'); if (f) { f.focus({ preventScroll: true }); f.select(); } };
 ACT['usual-one'] = async () => {
-  const o = state.ov, pid = me(), r = restItemOf(o), q = restQty(o), name = String(o.usualName || '').trim().slice(0, 40); if (!r || !r.c) return;
+  const o = state.ov, pid = me(), r = restItemOf(o), q = restQty(o), name = clipWords(o.usualName, NAME_MAX); if (!r || !r.c) return;
   if (!name) { toast('Give it a name.'); return; } if (!(q > 0)) { toast('Enter how many.'); return; }
   const it = restEntry(o, r, q); delete it.id; delete it.meal;
   if (!(await write(PATH.meal(pid, uid()), { v: 1, name, rest: o.rid, usual: true, custom: true, items: [it], createdAt: new Date().toISOString() }))) return;
@@ -266,8 +266,8 @@ ACT['rest-edit-save'] = async () => {
     if (!(await write(path, Object.assign({}, cur, { fixes, updatedAt: now })))) return;
     o.edit = false; renderOv(); toast('Saved our numbers for ' + r.name + '. The official ones are kept.', 3200); return;
   }
-  const name = String(o.en || '').trim().slice(0, 60); if (!name) { toast('Give the item a name.'); return; }
-  const path = 'restaurants/' + o.rid, items = localItems(r.d).map(x => x.id === o.lid ? Object.assign({}, x, v, { n: name, serv: String(o.es || '').trim().slice(0, 40), checked: !!o.echk, by: me(), at: now }) : x);
+  const name = clipWords(o.en, NAME_MAX); if (!name) { toast('Give the item a name.'); return; }
+  const path = 'restaurants/' + o.rid, items = localItems(r.d).map(x => x.id === o.lid ? Object.assign({}, x, v, { n: name, serv: clipWords(o.es, SERV_MAX), checked: !!o.echk, by: me(), at: now }) : x);
   if (isNum(v.na) === false) items.forEach(x => { if (x.id === o.lid) delete x.na; });
   if (!(await write(path, Object.assign({}, r.d, { items, updatedAt: now })))) return;
   o.edit = false; renderOv(); toast('Saved.');
@@ -398,11 +398,11 @@ ACT['restadd-save'] = async () => {
   const o = state.ov, now = new Date().toISOString(), add = [];
   for (let i = 0; i < o.items.length; i++) {
     if (!o.keep[i]) continue;
-    const r = o.items[i], name = String(r.name || '').trim().slice(0, 60), k = numOrNull(r.kcal), p = numOrNull(r.p), c = numOrNull(r.c), f = numOrNull(r.f);
+    const r = o.items[i], name = clipWords(r.name, NAME_MAX), k = numOrNull(r.kcal), p = numOrNull(r.p), c = numOrNull(r.c), f = numOrNull(r.f);
     if (!name) { toast('Give every kept item a name.'); return; }
     if (k == null || Number.isNaN(k) || k > 10000) { toast('Enter the calories for ' + name + ', 0 to 10,000.', 3200); return; }
     if ([p, c, f].some(v => Number.isNaN(v))) { toast('Protein, carbs and fat must be numbers, or blank.', 3200); return; }
-    add.push({ id: uid() + i.toString(36), n: name, serv: String(r.portion || '').trim().slice(0, 40), k: Math.round(k), p: p || 0, c: c || 0, f: f || 0, checked: false, by: me(), at: now });
+    add.push({ id: uid() + i.toString(36), n: name, serv: clipWords(r.portion, SERV_MAX), k: Math.round(k), p: p || 0, c: c || 0, f: f || 0, checked: false, by: me(), at: now });
   }
   if (!add.length) return;
   let id = o.rid || o.to, cur = id ? localRest(id) : null;

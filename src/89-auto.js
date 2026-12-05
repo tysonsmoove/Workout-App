@@ -13,7 +13,7 @@ const AUTO_MAX = 10;
 const autoHash = s => { let x = 5381; s = String(s); for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
 const autoSig = v => autoHash(canon(v));
 const autoSt = cards => cards.auto || (cards.auto = { lines: [], held: [], over: false });
-const autoWhy = l => (l.t === 'del' ? 'it deletes something' : l.date < addDays(todayIso(), -1) ? 'it changes a day more than one day back' : '');
+const autoWhy = l => (l.t === 'del' ? 'it deletes something' : l.date < addDays(todayIso(), -1) || (l.t === 'fmove' && l.from < addDays(todayIso(), -1)) ? 'it changes a day more than one day back' : l.late ? 'it is just after midnight and they named no day, so it goes on ' + dayFull(l.date) + ' unless they switch the day' : '');
 const autoText = l => (l.t === 'move' ? 'Moved ' + l.word + ' to ' + dayLong30(l.date) + ': ' + l.keys.map(k => EX[k].name).join(', ') : l.t === 'rebuild' ? 'Today\'s workout: ' + rebuildTitle(l) : l.t === 'swap' ? EX[l.to].name + ' instead of ' + EX[l.from].name + (l.always ? ', from now on' : ', today') : l.t === 'plan' && l.workout ? 'Workout on ' + shortD(l.date) + ': ' + l.workout.map(x => EX[x.key].name).join(', ') : (l.date !== todayIso() ? l.date + ': ' : '') + logLineText(l)) + (logNumText(l) ? ' (' + logNumText(l) + ')' : '') + (l.src === 'Estimate' ? ' est.' : '');
 
 // The tools hand lines here. They are saved later, as part of the send; this only sorts them.
@@ -31,10 +31,16 @@ async function autoEntries(pid, cards, i, cache) {
   if (me() !== pid || lockShowing()) throw new Error('This profile is not open now. Nothing can be logged.');
   const list = Array.isArray(i.entries) ? i.entries.slice(0, 40) : []; if (!list.length) throw new Error('Give at least one entry.');
   for (const e of list) { const ty = lower(e && e.type); if (ty === 'food' && !(num(e.qty) > 0)) throw new Error('How much of "' + String(e.ref || 'that food') + '" is unclear. Log nothing yet: ask them one short question (how many or how much).'); }
-  const lines = []; for (const e of list) (await logLinesOf(pid, e || {}, cache)).forEach(l => lines.push(l));
+  let lines = []; for (const e of list) (await logLinesFilled(pid, e || {}, cache)).forEach(l => lines.push(l));
   const bad = lines.map(logCheck).find(Boolean); if (bad) throw new Error(bad + ' Ask them one short question instead of guessing.');
   if (lines.filter(l => l.t === 'del').length > LOG_MAX_DEL) throw new Error('At most ' + LOG_MAX_DEL + ' deletes at once.');
-  return autoPush(cards, lines);
+  // version 41: one version of a food on the card (the other is a Switch on its line), and the day said back
+  const A = autoSt(cards), said = (logDayNow && logDayNow.text) || '', d1 = logDedupe(lines, A.lines, said), d2 = logDedupe(d1.lines, A.held, said); lines = d2.lines;
+  const r = lines.length ? autoPush(cards, lines) : { ok: true, saved: [] }, notes = d1.notes.concat(d2.notes), days = Array.from(new Set(A.lines.concat(A.held).filter(l => LOG_DAY_T.includes(l.t)).map(l => l.date))).sort();
+  if (days.length) { r.day = days.map(dayFull).join(' and '); r.note = (r.note ? r.note + ' ' : '') + 'Name the day in your reply: ' + r.day + '.'; }
+  const late = A.lines.concat(A.held).find(l => l.late); if (late) r.note += ' It is just after midnight and they named no day, so the card puts it on ' + dayFull(late.date) + ': say so, and that they can switch the day on the card.';
+  if (notes.length) { r.same_food = notes; r.note = (r.note ? r.note + ' ' : '') + notes.join(' '); }
+  return r;
 }
 
 /* --- the tools: same lookups as before; the ones that changed things now do it --- */
@@ -182,7 +188,7 @@ function liveContext(pid) {
 
 // what Undo needs, item by item, read right after saving
 function autoUndoData(pid, lines, snap, beforeModels) {
-  const items = [], dates = Array.from(new Set(lines.map(l => l.date)));
+  const items = [], dates = Array.from(new Set(lines.map(l => l.date).concat(lines.filter(l => l.t === 'fmove').map(l => l.from))));
   dates.forEach(date => {
     const fp = PATH.food(pid, date);
     if (fp in snap.docs) {
@@ -190,6 +196,7 @@ function autoUndoData(pid, lines, snap, beforeModels) {
       (b.items || []).forEach(x => { bi[x.id] = x; });
       const fresh = !snap.docs[fp] || undefined; // the day had no food doc: Undo removes it again if it is left empty
       (a.items || []).forEach(x => { if (!bi[x.id]) items.push({ k: 'food', date, id: x.id, label: x.name, after: autoSig(x), fresh }); else if (canon(bi[x.id]) !== canon(x)) items.push({ k: 'food', date, id: x.id, label: x.name, before: bi[x.id], after: autoSig(x) }); });
+      const ai = {}; (a.items || []).forEach(x => { ai[x.id] = true; }); (b.items || []).forEach((x, idx) => { if (!ai[x.id]) items.push({ k: 'food', date, id: x.id, label: x.name, gone: x, idx }); }); // version 41: taken off this day (a move): Undo puts it back where it was
       const dw = Math.round(((a.water || 0) - (b.water || 0)) * 10) / 10; if (dw) items.push({ k: 'water', date, delta: dw, label: 'water', after: a.water || 0, fresh });
     }
     const sp = PATH.session(pid, date);
@@ -214,7 +221,7 @@ function autoUndoData(pid, lines, snap, beforeModels) {
 // the card's lines: food by meal ("Logged breakfast: 2 Egg, 1 Toast · 290 cal, 18 g protein"), everything else one each
 function autoRows(lines, undo) {
   const rows = [], t = todayIso(), foodIds = {}, actIds = {};
-  undo.items.forEach(it => { if (it.k === 'food' && !it.before) (foodIds[it.date] = foodIds[it.date] || []).push(it.id); if (it.k === 'act' && !it.before) (actIds[it.date] = actIds[it.date] || []).push(it.id); });
+  undo.items.forEach(it => { if (it.k === 'food' && !it.before && !it.gone) (foodIds[it.date] = foodIds[it.date] || []).push(it.id); if (it.k === 'act' && !it.before) (actIds[it.date] = actIds[it.date] || []).push(it.id); });
   const groups = {};
   lines.forEach(l => {
     const day = l.date !== t ? l.date : '';
@@ -235,6 +242,11 @@ function autoRows(lines, undo) {
     else if (l.t === 'fedit') { r.text = 'Changed ' + l.name + ' to ' + fmtQty(l.qty) + ' × ' + l.unit + ', ' + MEAL_NAME[l.meal].toLowerCase(); r.edit = 'food'; r.ids = [l.id]; }
     else if (l.t === 'plan') { r.text = 'Planned ' + rel(l.date) + ': ' + (l.workout ? (l.title || 'Workout') + ' (' + l.workout.map(x => EX[x.key].name + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') + ')' : (PLAN_WORD[l.plan] || l.plan) + (l.when ? ', ' + WHEN[l.when] : '')); r.edit = 'plan'; r.day = ''; }
     else if (l.t === 'move') { r.text = autoText(l); r.edit = 'plan'; r.day = ''; }
+    else if (l.t === 'fmove') { // version 41: one row per move, every food in it
+      const g = 'mv|' + l.from + '|' + l.date;
+      if (!groups[g]) { groups[g] = { day: '', date: l.date, move: true, text: 'Moved to ' + dayFull(l.date) + ' from ' + nice(l.from) + ': ', parts: [], lines: [], ids: [], est: false }; rows.push(groups[g]); }
+      groups[g].parts.push(fmtQty(l.qty) + ' ' + l.name); groups[g].lines.push(l); return;
+    }
     else if (l.t === 'swap') { r.text = 'Swapped ' + EX[l.from].name + ' for ' + EX[l.to].name + (l.always ? ', from now on' + (l.today ? ' (today too)' : '') : ', today'); r.edit = 'lift'; }
     else if (l.t === 'rebuild') { r.text = 'Changed today\'s workout: ' + rebuildTitle(l) + (l.why ? '. ' + l.why : ''); r.edit = 'lift';
       if (l.move) { rows.push(r); rows.push({ day: '', date: l.move.date, text: 'Moved ' + l.move.word + ' to ' + dayLong30(l.move.date) + ': ' + l.move.keys.map(k => EX[k].name).join(', '), edit: 'plan' }); return; } }
@@ -244,6 +256,7 @@ function autoRows(lines, undo) {
   return rows.map(r => {
     if (!r.parts) return { day: r.day, date: r.date, text: r.text, num: r.num || '', edit: r.edit || '', id: r.id || null, ids: r.ids || null };
     const tt = logTotals(r.lines);
+    if (r.move) return { day: '', date: r.date, text: r.text + r.parts.join(', '), num: commas(Math.round(tt.kcal)) + ' cal', edit: 'fuel', ids: null };
     return { day: r.day, date: r.date, text: r.text + r.parts.join(', '), num: commas(Math.round(tt.kcal)) + ' cal, ' + fmtQty(Math.round(tt.p * 10) / 10) + ' g protein', est: r.est, edit: 'food', ids: r.ids };
   });
 }
@@ -305,6 +318,8 @@ async function autoCommit(pid, cards) {
   if (snap.live && wm) { wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); }
   const undo = autoUndoData(pid, A.lines, snap, beforeModels), now = new Date().toISOString();
   const card = { id: uid(), kind: 'done', pid, rows: autoRows(A.lines, undo), undo, appliedAt: now, title: 'Done: ' + A.lines.map(autoText).slice(0, 4).join('; ') + (A.lines.length > 4 ? ' and ' + (A.lines.length - 4) + ' more' : '') };
+  const days = Array.from(new Set(A.lines.filter(l => LOG_DAY_T.includes(l.t)).map(l => l.date))).sort(); if (days.length) card.days = days; // version 41: the day it went on, as its own line
+  const alts = A.lines.filter(l => l.t === 'food' && l.alt && l.sid).map(l => ({ date: l.date, id: l.sid, cur: logLean(l), alt: logLean(l.alt) })); if (alts.length) card.alts = alts;
   cards.push(card);
   render();
   const gained = celebrate('', { before });
@@ -323,7 +338,9 @@ function autoCardHTML(who, m, c, ci) {
   const at = 'data-m="' + esc(m.id) + '" data-c="' + ci + '"', ask = !c.undone && state.autoAsk && state.autoAsk.mid === m.id && state.autoAsk.ci === ci ? state.autoAsk : null, live = !c.undone;
   let h = '<div class="ccard logcard donecard' + (c.undone ? ' undone' : '') + '" data-kind="done" id="done-' + esc(m.id) + '-' + ci + '"><div class="lchead"><b>Done</b>' + (c.undone ? '<span class="chip">Undone</span>' : '<span class="chip good">Saved</span>') + '</div><ul class="lclist">' +
     (c.rows || []).map((r, ri) => '<li class="lcline" data-r="' + ri + '"><span class="lctext">' + (r.day ? '<span class="chip">' + esc(rel(r.day)) + '</span> ' : '') + esc(r.text) + (r.est ? ' <span class="chip est">est.</span>' : '') + (r.num ? ' <span class="lcnum num muted">· ' + esc(r.num) + '</span>' : '') + '</span>' +
-      (live && r.edit ? '<span class="lcbtns"><button type="button" class="small" data-a="auto-edit" ' + at + ' data-r="' + ri + '">Edit</button></span>' : '') + '</li>').join('') + '</ul>';
+      (live && r.edit ? '<span class="lcbtns"><button type="button" class="small" data-a="auto-edit" ' + at + ' data-r="' + ri + '">Edit</button></span>' : '') +
+      (live ? (c.alts || []).map((a, ai) => (r.ids && r.ids.includes(a.id) ? '<div class="lcalt"><button type="button" class="small" data-a="auto-alt" ' + at + ' data-i="' + ai + '">' + esc(altText(a.alt)) + '</button></div>' : '')).join('') : '') + '</li>').join('') + '</ul>';
+  if (c.days && c.days.length) h = h.replace('<ul class="lclist">', '<div class="lcday" data-days="' + esc(c.days.join(' ')) + '"><p class="lcdayline"><b class="lcdaytext">' + esc(c.days.map(dayFull).join(' and ')) + '</b></p></div><ul class="lclist">'); // version 41
   if (c.undone) return h + (c.kept && c.kept.length ? '<p class="tiny muted">Kept as you changed them: ' + esc(c.kept.join(', ')) + '.</p>' : '') + '</div>';
   if (ask) return h + '<p class="banner warn" id="autoAsk">Changed since: ' + esc(ask.labels.join(', ')) + '. Undo ' + (ask.labels.length === 1 ? 'it' : 'them') + ' too?</p><div class="row"><button type="button" class="small danger" data-a="auto-undo" data-yes="all" ' + at + '>Undo all</button><button type="button" class="small" data-a="auto-undo" data-yes="keep" ' + at + '>Keep ' + (ask.labels.length === 1 ? 'that one' : 'those') + '</button><button type="button" class="small" data-a="auto-cancel" ' + at + '>Cancel</button></div></div>';
   return h + (autoToday(c) ? '<div class="row"><button type="button" class="small" data-a="auto-undo" ' + at + '>Undo</button></div>' : '') + '</div>';
@@ -333,6 +350,7 @@ logCardHTML = function (who, m, c, ci) { return c && c.kind === 'done' ? autoCar
 const autoCtx = (mid, ci) => { const pid = me(), path = chatPath(pid, mid), cur = getDoc(path), c = cur && Array.isArray(cur.cards) ? cur.cards[ci] : null; return c && c.kind === 'done' && c.pid === pid ? { pid, path, cur, c } : null; };
 // is the entry still as the coach left it? (one that is gone has nothing to undo)
 function autoState(pid, it) {
+  if (it.k === 'food' && it.gone) return ((getDoc(PATH.food(pid, it.date)) || {}).items || []).some(y => y.id === it.id) ? 'changed' : 'same'; // version 41: taken off by a move, still off
   if (it.k === 'food') { const x = ((getDoc(PATH.food(pid, it.date)) || {}).items || []).find(y => y.id === it.id); return !x ? 'gone' : autoSig(x) === it.after ? 'same' : 'changed'; }
   if (it.k === 'water') { const w = (getDoc(PATH.food(pid, it.date)) || {}).water || 0; return w === it.after ? 'same' : 'changed'; }
   if (it.k === 'act') { const x = ((getDoc(PATH.session(pid, it.date)) || {}).acts || []).find(y => y && y.id === it.id); return !x ? 'gone' : autoSig(x) === it.after ? 'same' : 'changed'; }
@@ -353,7 +371,7 @@ async function autoRevert(pid, items) {
       const path = PATH.food(pid, date), cur = getDoc(path); // read now: what is there this moment
       if (cur) {
         let list = (cur.items || []).slice(), water = cur.water || 0;
-        F.forEach(it => { if (it.k === 'water') water = Math.max(0, Math.round((water - it.delta) * 10) / 10); else if (it.before) list = list.map(x => (x.id === it.id ? it.before : x)); else list = list.filter(x => x.id !== it.id); });
+        F.forEach(it => { if (it.k === 'water') water = Math.max(0, Math.round((water - it.delta) * 10) / 10); else if (it.gone) { if (!list.some(x => x.id === it.id)) list.splice(Math.min(isNum(it.idx) ? it.idx : list.length, list.length), 0, logClone(it.gone)); } else if (it.before) list = list.map(x => (x.id === it.id ? it.before : x)); else list = list.filter(x => x.id !== it.id); });
         const empty = !list.length && !water && F.every(it => it.fresh) && Object.keys(cur).every(k => ['v', 'date', 'items', 'water', 'updatedAt'].includes(k));
         if (!(await write(path, empty ? null : Object.assign({}, cur, { items: list, water, updatedAt: now })))) return false;
       }
@@ -408,6 +426,22 @@ async function autoUndo(mid, ci, how) {
 }
 ACT['auto-undo'] = el => autoUndo(el.dataset.m, Number(el.dataset.c), el.dataset.yes || '');
 ACT['auto-cancel'] = () => { state.autoAsk = null; chatRedraw(); };
+ACT['auto-alt'] = async el => { // Version 41: Switch to the other version of a food the coach logged: it takes the saved one's place
+  const mid = el.dataset.m, ci = Number(el.dataset.c), x = autoCtx(mid, ci), i = Number(el.dataset.i), a = x && x.c.alts && x.c.alts[i]; if (!a || x.c.undone || chatBusy[x.pid]) return;
+  const path = PATH.food(x.pid, a.date), cur = getDoc(path), items = cur && Array.isArray(cur.items) ? cur.items.slice() : [], k = items.findIndex(it => it.id === a.id);
+  if (k < 0) { toast('That food was changed or removed since, so there is nothing to switch.', 3200); return; }
+  const line = Object.assign({}, a.alt, { meal: items[k].meal, date: a.date }), it = logItem(line, k); items[k] = it;
+  if (!(await write(path, Object.assign({}, cur, { items, updatedAt: new Date().toISOString() })))) return;
+  const c = x.c, alts = c.alts.map((y, j) => (j === i ? { date: a.date, id: it.id, cur: logLean(line), alt: a.cur } : y));
+  const day = getDoc(path) || { items: [] }, rows = (c.rows || []).map(r => {
+    if (!r.ids || !r.ids.includes(a.id)) return r; const ids = r.ids.map(id => (id === a.id ? it.id : id)), its = ids.map(id => (day.items || []).find(y => y.id === id)).filter(Boolean);
+    const kc = its.reduce((n, y) => n + (y.n && isNum(y.n[0]) ? y.n[0] : 0), 0), pr = its.reduce((n, y) => n + (y.n && isNum(y.n[1]) ? y.n[1] : 0), 0);
+    return Object.assign({}, r, { ids, text: r.text.replace(/:.*$/, ': ') + its.map(y => fmtQty(y.qty) + ' ' + y.name).join(', '), num: commas(Math.round(kc)) + ' cal, ' + fmtQty(Math.round(pr * 10) / 10) + ' g protein', est: its.some(y => y.src === 'Estimate') });
+  });
+  const undo = Object.assign({}, c.undo, { items: (c.undo.items || []).map(u => (u.k === 'food' && u.id === a.id && u.date === a.date ? Object.assign({}, u, { id: it.id, label: it.name, after: autoSig(it) }) : u)) });
+  const doc = getDoc(x.path) || x.cur; await write(x.path, Object.assign({}, doc, { cards: doc.cards.map((y, j) => (j === ci ? Object.assign({}, y, { alts, rows, undo }) : y)) }));
+  settle(); render(); chatRedraw(); toast('Switched to ' + it.name + '.', 2600);
+};
 ACT['auto-undo-last'] = () => { const u = state.autoLast; if (!u || u.who !== me()) return; autoUndo(u.mid, u.ci, ''); if (state.autoAsk && !chatShowing(u.who)) { state.coachSeg = 'me'; location.hash = 'coach'; } };
 // Edit on a line opens the app's own editor for that entry, on its day
 ACT['auto-edit'] = el => {

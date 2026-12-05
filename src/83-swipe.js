@@ -12,11 +12,15 @@ function swipeWrap(row) { // the row goes in a wrapper that also holds the two b
   return w;
 }
 function swipeSet(row, x, anim) { row.style.transition = anim && !reducedMotion() ? 'transform .2s ease-out' : ''; row.style.transform = x ? 'translateX(' + x + 'px)' : ''; }
+// Version 41: Edit and Delete are drawn only while the row is moving or open. Once a close has slid back, the layer is
+// hidden again, so nothing red shows at the row's rounded corners.
 function swipeClose() {
   const s = sw.open; sw.open = null; if (!s || !document.contains(s.row)) return;
-  swipeSet(s.row, 0, true); s.wrap.classList.remove('open'); const acts = s.wrap.querySelector('.swacts'); if (acts) acts.setAttribute('aria-hidden', 'true');
+  const moved = !!s.row.style.transform; swipeSet(s.row, 0, true); s.wrap.classList.remove('open'); const acts = s.wrap.querySelector('.swacts'); if (acts) acts.setAttribute('aria-hidden', 'true');
+  if (moved && !reducedMotion()) { const r = s.row, w = s.wrap; let fired = false; const end = () => { if (fired) return; fired = true; r.removeEventListener('transitionend', end); if (!w.classList.contains('open') && !(sw.cur && sw.cur.row === r)) w.classList.remove('swmoving'); }; r.addEventListener('transitionend', end); setTimeout(end, 260); }
+  else s.wrap.classList.remove('swmoving');
 }
-function swipeOpen(row, wrap) { swipeSet(row, -SWIPE_W, true); wrap.classList.add('open'); const acts = wrap.querySelector('.swacts'); if (acts) acts.removeAttribute('aria-hidden'); sw.open = { row, wrap }; }
+function swipeOpen(row, wrap) { swipeSet(row, -SWIPE_W, true); wrap.classList.add('open', 'swmoving'); const acts = wrap.querySelector('.swacts'); if (acts) acts.removeAttribute('aria-hidden'); sw.open = { row, wrap }; }
 document.addEventListener('touchstart', e => {
   sw.cur = null; if (e.touches.length !== 1 || state.ov || wmFull()) return;
   const row = e.target.closest && e.target.closest(SWIPE_ROWS);
@@ -27,7 +31,7 @@ document.addEventListener('touchstart', e => {
 document.addEventListener('touchmove', e => {
   const g = sw.cur; if (!g || !e.touches.length) return;
   const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-  if (g.kind === '?') { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dx) > Math.abs(dy) * 1.4 && (dx < 0 || g.base)) { g.kind = 'h'; g.wrap = swipeWrap(g.row); } else { sw.cur = null; return; } }
+  if (g.kind === '?') { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dx) > Math.abs(dy) * 1.4 && (dx < 0 || g.base)) { g.kind = 'h'; g.wrap = swipeWrap(g.row); g.wrap.classList.add('swmoving'); } else { sw.cur = null; return; } }
   if (e.cancelable) e.preventDefault();
   g.dx = dx; swipeSet(g.row, Math.max(-SWIPE_W - 40, Math.min(0, g.base + dx)));
 }, { passive: false });

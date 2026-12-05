@@ -18,6 +18,9 @@ const shortDate = s => { const d = new Date(toUTC(s)); return MON[d.getUTCMonth(
 
 /* ---------- Small helpers ---------- */
 const $ = sel => document.querySelector(sel);
+// Version 41: a food's name or serving is kept whole. Only runaway text past `max` characters is cut, at a word, with "…"
+const clipWords = (s, max) => { const t = String(s == null ? '' : s).trim().replace(/\s+/g, ' '); if (t.length <= max) return t; const cut = t.slice(0, max - 1), sp = cut.search(/[\s,;(][^\s,;(]*$/); return (sp > max * 0.5 ? cut.slice(0, sp) : cut).replace(/[\s,;:(]+$/, '') + '…'; };
+const NAME_MAX = 160, SERV_MAX = 120;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isNum = v => typeof v === 'number' && isFinite(v);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));

@@ -2,8 +2,8 @@
  "modules": [
   {
    "file": "00-core.js",
-   "lines": 479,
-   "bytes": 34999,
+   "lines": 482,
+   "bytes": 35449,
    "head": "Dates (calendar math in UTC, \"today\" in Indianapolis)"
   },
   {
@@ -159,7 +159,7 @@
   {
    "file": "74-ui-scan.js",
    "lines": 329,
-   "bytes": 29057,
+   "bytes": 28991,
    "head": "Scan a barcode, read a label, describe a meal"
   },
   {
@@ -171,7 +171,7 @@
   {
    "file": "76-eat.js",
    "lines": 491,
-   "bytes": 57127,
+   "bytes": 57068,
    "head": "Version 21: Snap a meal, and restaurants"
   },
   {
@@ -182,8 +182,8 @@
   },
   {
    "file": "78-chat.js",
-   "lines": 313,
-   "bytes": 37090,
+   "lines": 314,
+   "bytes": 37251,
    "head": "Version 25: talk to the coach (text only)"
   },
   {
@@ -212,8 +212,8 @@
   },
   {
    "file": "83-swipe.js",
-   "lines": 52,
-   "bytes": 4417,
+   "lines": 56,
+   "bytes": 5084,
    "head": "Version 26: swipe a logged row left for Edit and Delete"
   },
   {
@@ -236,8 +236,8 @@
   },
   {
    "file": "87-coachlog.js",
-   "lines": 433,
-   "bytes": 46524,
+   "lines": 594,
+   "bytes": 62382,
    "head": "Version 26: the coach logs and edits for you"
   },
   {
@@ -248,8 +248,8 @@
   },
   {
    "file": "89-auto.js",
-   "lines": 438,
-   "bytes": 49484,
+   "lines": 472,
+   "bytes": 54939,
    "head": "Version 29: the coach does it for you, with Undo"
   },
   {
@@ -267,7 +267,7 @@
   {
    "file": "89-v31.js",
    "lines": 606,
-   "bytes": 73434,
+   "bytes": 73601,
    "head": "Version 31: the coach can do what the app can do"
   },
   {
@@ -309,7 +309,7 @@
   {
    "file": "90-main.js",
    "lines": 329,
-   "bytes": 35289,
+   "bytes": 35321,
    "head": "Page chrome and the render loop"
   }
  ],
@@ -554,7 +554,7 @@
     {
      "name": "chatTools",
      "file": "87-coachlog.js",
-     "line": 245,
+     "line": 373,
      "saved": "_chatToolsV25",
      "note": "(section) the tools, only in your own chat, on the profile that is open and unlocked ---"
     },
@@ -568,7 +568,7 @@
     {
      "name": "chatTools",
      "file": "89-auto.js",
-     "line": 52,
+     "line": 58,
      "saved": "_chatToolsV28",
      "note": "(section) the tools: same lookups as before; the ones that changed things now do it ---"
     },
@@ -620,14 +620,14 @@
     {
      "name": "chatPrompt",
      "file": "87-coachlog.js",
-     "line": 247,
+     "line": 375,
      "saved": "_chatPromptV25",
      "note": "(section) the tools, only in your own chat, on the profile that is open and unlocked ---"
     },
     {
      "name": "chatPrompt",
      "file": "89-auto.js",
-     "line": 114,
+     "line": 120,
      "saved": "_chatPromptV28",
      "note": "(section) Version 30: rebuilt from the week, not just cut down"
     },
@@ -693,14 +693,14 @@
    "name": "logTools",
    "base": {
     "file": "87-coachlog.js",
-    "line": 223,
+    "line": 339,
     "kind": "function"
    },
    "steps": [
     {
      "name": "logTools",
      "file": "89-auto.js",
-     "line": 42,
+     "line": 48,
      "saved": "_logToolsV26",
      "note": "--- the tools: same lookups as before; the ones that changed things now do it ---"
     }
@@ -710,14 +710,14 @@
    "name": "logCardHTML",
    "base": {
     "file": "87-coachlog.js",
-    "line": 273,
+    "line": 416,
     "kind": "function"
    },
    "steps": [
     {
      "name": "logCardHTML",
      "file": "89-auto.js",
-     "line": 332,
+     "line": 349,
      "saved": "_logCardHTMLV26",
      "note": "(section) the Done card ---"
     }
@@ -932,7 +932,7 @@
    "name": "liveRebuildFollow",
    "base": {
     "file": "89-auto.js",
-    "line": 161,
+    "line": 167,
     "kind": "function"
    },
    "steps": [
@@ -949,7 +949,7 @@
    "name": "logLinesOf",
    "base": {
     "file": "87-coachlog.js",
-    "line": 176,
+    "line": 291,
     "kind": "async function"
    },
    "steps": [
@@ -973,7 +973,7 @@
    "name": "logLineText",
    "base": {
     "file": "87-coachlog.js",
-    "line": 56,
+    "line": 104,
     "kind": "function"
    },
    "steps": [
@@ -1007,7 +1007,7 @@
    "name": "autoState",
    "base": {
     "file": "89-auto.js",
-    "line": 335,
+    "line": 352,
     "kind": "function"
    },
    "steps": [
@@ -1031,7 +1031,7 @@
    "name": "autoRevert",
    "base": {
     "file": "89-auto.js",
-    "line": 347,
+    "line": 365,
     "kind": "async function"
    },
    "steps": [
@@ -1055,7 +1055,7 @@
    "name": "autoCommit",
    "base": {
     "file": "89-auto.js",
-    "line": 259,
+    "line": 272,
     "kind": "async function"
    },
    "steps": [
@@ -1072,7 +1072,7 @@
    "name": "autoToast",
    "base": {
     "file": "89-auto.js",
-    "line": 314,
+    "line": 329,
     "kind": "function"
    },
    "steps": [
@@ -1089,7 +1089,7 @@
    "name": "autoCardHTML",
    "base": {
     "file": "89-auto.js",
-    "line": 322,
+    "line": 337,
     "kind": "function"
    },
    "steps": [
@@ -1140,7 +1140,7 @@
    "name": "logFindFood",
    "base": {
     "file": "87-coachlog.js",
-    "line": 99,
+    "line": 150,
     "kind": "function"
    },
    "steps": [
@@ -1157,7 +1157,7 @@
    "name": "logFoodLines",
    "base": {
     "file": "87-coachlog.js",
-    "line": 138,
+    "line": 189,
     "kind": "async function"
    },
    "steps": [
@@ -1280,7 +1280,7 @@
    "name": "dayRebuild",
    "base": {
     "file": "89-auto.js",
-    "line": 144,
+    "line": 150,
     "kind": "function"
    },
    "steps": [
@@ -1297,7 +1297,7 @@
    "name": "liveContext",
    "base": {
     "file": "89-auto.js",
-    "line": 172,
+    "line": 178,
     "kind": "function"
    },
    "steps": [
@@ -1331,7 +1331,7 @@
    "name": "put",
    "base": {
     "file": "00-core.js",
-    "line": 298,
+    "line": 301,
     "kind": "async function"
    },
    "steps": [
@@ -1578,7 +1578,7 @@
    "name": "logItem",
    "base": {
     "file": "87-coachlog.js",
-    "line": 51,
+    "line": 99,
     "kind": "function"
    },
    "steps": [
@@ -1595,7 +1595,7 @@
    "name": "logApply",
    "base": {
     "file": "87-coachlog.js",
-    "line": 338,
+    "line": 493,
     "kind": "async function"
    },
    "steps": [
@@ -1612,7 +1612,7 @@
    "name": "autoUndoData",
    "base": {
     "file": "89-auto.js",
-    "line": 184,
+    "line": 190,
     "kind": "function"
    },
    "steps": [
@@ -3802,7 +3802,7 @@
    {
     "key": "chat-send",
     "file": "78-chat.js",
-    "line": 263,
+    "line": 264,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3810,7 +3810,7 @@
    {
     "key": "chat-again",
     "file": "78-chat.js",
-    "line": 272,
+    "line": 273,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3818,7 +3818,7 @@
    {
     "key": "chat-apply",
     "file": "78-chat.js",
-    "line": 274,
+    "line": 275,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3826,7 +3826,7 @@
    {
     "key": "chat-open",
     "file": "78-chat.js",
-    "line": 308,
+    "line": 309,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4170,7 +4170,7 @@
    {
     "key": "sw-edit",
     "file": "83-swipe.js",
-    "line": 44,
+    "line": 48,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4178,7 +4178,7 @@
    {
     "key": "sw-del",
     "file": "83-swipe.js",
-    "line": 45,
+    "line": 49,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4306,7 +4306,7 @@
    {
     "key": "log-ed",
     "file": "87-coachlog.js",
-    "line": 296,
+    "line": 440,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4314,7 +4314,23 @@
    {
     "key": "log-rm",
     "file": "87-coachlog.js",
-    "line": 297,
+    "line": 441,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "log-day",
+    "file": "87-coachlog.js",
+    "line": 442,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "log-alt",
+    "file": "87-coachlog.js",
+    "line": 449,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4322,7 +4338,7 @@
    {
     "key": "log-cancel",
     "file": "87-coachlog.js",
-    "line": 298,
+    "line": 453,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4330,7 +4346,7 @@
    {
     "key": "log-go",
     "file": "87-coachlog.js",
-    "line": 396,
+    "line": 556,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4338,7 +4354,7 @@
    {
     "key": "log-undo",
     "file": "87-coachlog.js",
-    "line": 416,
+    "line": 577,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4418,7 +4434,7 @@
    {
     "key": "auto-undo",
     "file": "89-auto.js",
-    "line": 409,
+    "line": 427,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4426,7 +4442,15 @@
    {
     "key": "auto-cancel",
     "file": "89-auto.js",
-    "line": 410,
+    "line": 428,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "auto-alt",
+    "file": "89-auto.js",
+    "line": 429,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4434,7 +4458,7 @@
    {
     "key": "auto-undo-last",
     "file": "89-auto.js",
-    "line": 411,
+    "line": 445,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4442,7 +4466,7 @@
    {
     "key": "auto-edit",
     "file": "89-auto.js",
-    "line": 413,
+    "line": 447,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4450,7 +4474,7 @@
    {
     "key": "chat-apply",
     "file": "89-auto.js",
-    "line": 428,
+    "line": 462,
     "how": "assign",
     "saved": "_chatApplyV29",
     "note": "Apply on a card for today's workout (one held back, more than 10 changes): today's workout and a workout in progress follow at once"
@@ -5116,7 +5140,7 @@
    {
     "key": "chat",
     "file": "78-chat.js",
-    "line": 295,
+    "line": 296,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -5425,7 +5449,7 @@
      {
       "key": "chat-send",
       "file": "78-chat.js",
-      "line": 263,
+      "line": 264,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5446,7 +5470,7 @@
      {
       "key": "chat-apply",
       "file": "78-chat.js",
-      "line": 274,
+      "line": 275,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5462,7 +5486,7 @@
      {
       "key": "chat-apply",
       "file": "89-auto.js",
-      "line": 428,
+      "line": 462,
       "how": "assign",
       "saved": "_chatApplyV29",
       "note": "Apply on a card for today's workout (one held back, more than 10 changes): today's workout and a workout in progress follow at once"
@@ -5508,112 +5532,112 @@
    "fn": "localStorage.getItem",
    "key": "k",
    "file": "00-core.js",
-   "line": 27,
+   "line": 30,
    "in": "lsGet"
   },
   {
    "fn": "localStorage.setItem",
    "key": "k",
    "file": "00-core.js",
-   "line": 28,
+   "line": 31,
    "in": "lsSet"
   },
   {
    "fn": "lsGet",
    "key": "'ml.sessions'",
    "file": "00-core.js",
-   "line": 279,
+   "line": 282,
    "in": "localPut"
   },
   {
    "fn": "lsSet",
    "key": "'ml.sessions'",
    "file": "00-core.js",
-   "line": 279,
+   "line": 282,
    "in": "localPut"
   },
   {
    "fn": "lsSet",
    "key": "'ml.settings'",
    "file": "00-core.js",
-   "line": 280,
+   "line": 283,
    "in": "localPut"
   },
   {
    "fn": "lsGet",
    "key": "'ml.kv'",
-   "file": "00-core.js",
-   "line": 281,
-   "in": "localPut"
-  },
-  {
-   "fn": "lsSet",
-   "key": "'ml.kv'",
-   "file": "00-core.js",
-   "line": 281,
-   "in": "localPut"
-  },
-  {
-   "fn": "lsGet",
-   "key": "'ml.sessions'",
    "file": "00-core.js",
    "line": 284,
-   "in": "localDocs"
+   "in": "localPut"
   },
   {
-   "fn": "lsGet",
-   "key": "'ml.settings'",
-   "file": "00-core.js",
-   "line": 286,
-   "in": "localDocs"
-  },
-  {
-   "fn": "lsGet",
+   "fn": "lsSet",
    "key": "'ml.kv'",
+   "file": "00-core.js",
+   "line": 284,
+   "in": "localPut"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.sessions'",
    "file": "00-core.js",
    "line": 287,
    "in": "localDocs"
   },
   {
    "fn": "lsGet",
+   "key": "'ml.settings'",
+   "file": "00-core.js",
+   "line": 289,
+   "in": "localDocs"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.kv'",
+   "file": "00-core.js",
+   "line": 290,
+   "in": "localDocs"
+  },
+  {
+   "fn": "lsGet",
    "key": "k",
    "file": "00-core.js",
-   "line": 382,
+   "line": 385,
    "in": "prefGet"
   },
   {
    "fn": "lsSet",
    "key": "k",
    "file": "00-core.js",
-   "line": 384,
+   "line": 387,
    "in": "prefSet"
   },
   {
    "fn": "lsSet",
    "key": "pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid",
    "file": "00-core.js",
-   "line": 408,
+   "line": 411,
    "in": "(anonymous)"
   },
   {
    "fn": "lsSet",
    "key": "'ml.ui'",
    "file": "00-core.js",
-   "line": 411,
+   "line": 414,
    "in": "persistDrafts"
   },
   {
    "fn": "lsGet",
    "key": "pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid",
    "file": "00-core.js",
-   "line": 434,
+   "line": 437,
    "in": "(anonymous)"
   },
   {
    "fn": "lsGet",
    "key": "'ml.ui'",
    "file": "00-core.js",
-   "line": 435,
+   "line": 438,
    "in": "connect"
   },
   {
@@ -5986,28 +6010,28 @@
    "kind": "setTimeout",
    "ms": "ms || 2200",
    "file": "00-core.js",
-   "line": 37,
+   "line": 40,
    "in": "toast"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "00-core.js",
-   "line": 387,
+   "line": 390,
    "in": "prefSet"
   },
   {
    "kind": "setTimeout",
    "ms": "1500",
    "file": "00-core.js",
-   "line": 410,
+   "line": 413,
    "in": "persistDrafts"
   },
   {
    "kind": "setTimeout",
    "ms": "10000",
    "file": "00-core.js",
-   "line": 437,
+   "line": 440,
    "in": "connect"
   },
   {
@@ -6196,7 +6220,7 @@
    "kind": "setTimeout",
    "ms": "CHAT_RETRY_MS",
    "file": "78-chat.js",
-   "line": 237,
+   "line": 238,
    "in": "(anonymous)"
   },
   {
@@ -6226,6 +6250,13 @@
    "file": "81-lock.js",
    "line": 116,
    "in": "lockTick"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "260",
+   "file": "83-swipe.js",
+   "line": 20,
+   "in": "swipeClose"
   },
   {
    "kind": "setTimeout",
@@ -6685,31 +6716,38 @@
    "in": "(top level)"
   },
   {
+   "target": "r",
+   "event": "'transitionend'",
+   "file": "83-swipe.js",
+   "line": 20,
+   "in": "swipeClose"
+  },
+  {
    "target": "document",
    "event": "'touchstart'",
    "file": "83-swipe.js",
-   "line": 20,
+   "line": 24,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchmove'",
    "file": "83-swipe.js",
-   "line": 27,
+   "line": 31,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchend'",
    "file": "83-swipe.js",
-   "line": 34,
+   "line": 38,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "83-swipe.js",
-   "line": 40,
+   "line": 44,
    "in": "(top level)"
   },
   {
@@ -6772,14 +6810,14 @@
    "target": "document",
    "event": "'input'",
    "file": "87-coachlog.js",
-   "line": 319,
+   "line": 474,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'change'",
    "file": "87-coachlog.js",
-   "line": 320,
+   "line": 475,
    "in": "(top level)"
   },
   {
@@ -7283,19 +7321,19 @@
   {
    "target": "db.collection(colPath)",
    "file": "00-core.js",
-   "line": 453,
+   "line": 456,
    "in": "subCol"
   },
   {
    "target": "db.doc(path)",
    "file": "00-core.js",
-   "line": 461,
+   "line": 464,
    "in": "subDoc"
   },
   {
    "target": "db.doc(path)",
    "file": "00-core.js",
-   "line": 470,
+   "line": 473,
    "in": "subOwn"
   }
  ],
@@ -7304,77 +7342,77 @@
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 302,
+   "line": 305,
    "in": "(anonymous)"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 308,
+   "line": 311,
    "in": "(anonymous)"
   },
   {
    "fn": "del",
    "path": "path",
    "file": "00-core.js",
-   "line": 313,
+   "line": 316,
    "in": "write"
   },
   {
    "fn": "put",
    "path": "path",
    "file": "00-core.js",
-   "line": 313,
+   "line": 316,
    "in": "write"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "00-core.js",
-   "line": 325,
+   "line": 328,
    "in": "saveProfile"
   },
   {
    "fn": "db.doc",
    "path": "acctPath",
    "file": "00-core.js",
-   "line": 393,
+   "line": 396,
    "in": "(anonymous)"
   },
   {
    "fn": "db.doc",
    "path": "acctDraftsPath",
    "file": "00-core.js",
-   "line": 401,
+   "line": 404,
    "in": "(anonymous)"
   },
   {
    "fn": "put",
    "path": "p",
    "file": "00-core.js",
-   "line": 427,
+   "line": 430,
    "in": "importLocal"
   },
   {
    "fn": "db.collection",
    "path": "colPath",
    "file": "00-core.js",
-   "line": 453,
+   "line": 456,
    "in": "subCol"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 461,
+   "line": 464,
    "in": "subDoc"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 470,
+   "line": 473,
    "in": "subOwn"
   },
   {
@@ -7724,21 +7762,21 @@
    "fn": "write",
    "path": "chatPath(who, id)",
    "file": "78-chat.js",
-   "line": 257,
+   "line": 258,
    "in": "chatAsk"
   },
   {
    "fn": "write",
    "path": "chatPath(who, uid())",
    "file": "78-chat.js",
-   "line": 269,
+   "line": 270,
    "in": "ACT['chat-send']"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "78-chat.js",
-   "line": 287,
+   "line": 288,
    "in": "ACT['chat-apply']"
   },
   {
@@ -7766,98 +7804,98 @@
    "fn": "del",
    "path": "'food'",
    "file": "87-coachlog.js",
-   "line": 208,
+   "line": 324,
    "in": "logLinesOf"
   },
   {
    "fn": "del",
    "path": "'activity'",
    "file": "87-coachlog.js",
-   "line": 209,
+   "line": 325,
    "in": "logLinesOf"
   },
   {
    "fn": "del",
    "path": "'water'",
    "file": "87-coachlog.js",
-   "line": 211,
+   "line": 327,
    "in": "logLinesOf"
   },
   {
    "fn": "del",
    "path": "'sleep'",
    "file": "87-coachlog.js",
-   "line": 212,
+   "line": 328,
    "in": "logLinesOf"
   },
   {
    "fn": "del",
    "path": "'weigh'",
    "file": "87-coachlog.js",
-   "line": 213,
+   "line": 329,
    "in": "logLinesOf"
   },
   {
    "fn": "del",
    "path": "'plan'",
    "file": "87-coachlog.js",
-   "line": 214,
+   "line": 330,
    "in": "logLinesOf"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "87-coachlog.js",
-   "line": 353,
+   "line": 512,
    "in": "logApply"
   },
   {
    "fn": "write",
    "path": "spath",
    "file": "87-coachlog.js",
-   "line": 370,
+   "line": 529,
    "in": "logApply"
   },
   {
    "fn": "write",
    "path": "p",
    "file": "87-coachlog.js",
-   "line": 376,
+   "line": 535,
    "in": "logApply"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "87-coachlog.js",
-   "line": 381,
+   "line": 540,
    "in": "logApply"
   },
   {
    "fn": "write",
    "path": "p",
    "file": "87-coachlog.js",
-   "line": 389,
+   "line": 549,
    "in": "logRevert"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "87-coachlog.js",
-   "line": 390,
+   "line": 550,
    "in": "logRevert"
   },
   {
    "fn": "write",
    "path": "x.path",
    "file": "87-coachlog.js",
-   "line": 407,
+   "line": 568,
    "in": "ACT['log-go']"
   },
   {
    "fn": "write",
    "path": "u.card.path",
    "file": "87-coachlog.js",
-   "line": 420,
+   "line": 581,
    "in": "ACT['log-undo']"
   },
   {
@@ -7871,35 +7909,35 @@
    "fn": "write",
    "path": "spath",
    "file": "89-auto.js",
-   "line": 130,
+   "line": 136,
    "in": "(anonymous)"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "89-auto.js",
-   "line": 358,
+   "line": 376,
    "in": "autoRevert"
   },
   {
    "fn": "write",
    "path": "it.path",
    "file": "89-auto.js",
-   "line": 376,
+   "line": 394,
    "in": "autoRevert"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "89-auto.js",
-   "line": 381,
+   "line": 399,
    "in": "autoRevert"
   },
   {
    "fn": "write",
    "path": "x.path",
    "file": "89-auto.js",
-   "line": 405,
+   "line": 423,
    "in": "autoUndo"
   },
   {
@@ -7907,6 +7945,20 @@
    "path": "path",
    "file": "89-auto.js",
    "line": 434,
+   "in": "ACT['auto-alt']"
+  },
+  {
+   "fn": "write",
+   "path": "x.path",
+   "file": "89-auto.js",
+   "line": 442,
+   "in": "ACT['auto-alt']"
+  },
+  {
+   "fn": "write",
+   "path": "path",
+   "file": "89-auto.js",
+   "line": 468,
    "in": "ACT['chat-apply']"
   },
   {
@@ -8087,18 +8139,18 @@
  ],
  "counts": {
   "modules": 52,
-  "lines": 14136,
-  "bytes": 1392305,
+  "lines": 14339,
+  "bytes": 1414970,
   "functionReassignments": 100,
   "chains": 65,
   "redeclaredFunctions": 0,
-  "actKeys": 382,
+  "actKeys": 385,
   "actOverrides": 15,
   "ovKeys": 46,
   "ovOverrides": 0,
   "sheetMethodWraps": 3,
-  "timers": 58,
-  "listeners": 124,
+  "timers": 59,
+  "listeners": 125,
   "observers": 3,
   "snapshots": 3
  }

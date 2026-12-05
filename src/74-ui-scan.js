@@ -161,8 +161,8 @@ const LABEL_PROMPT = 'The attached photo should show the Nutrition Facts label o
 function labelValues(d) { // what Claude read, checked: null for anything that is not a sane value
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
   const num = (x, max) => { const n = typeof x === 'string' && x.trim() !== '' ? Number(x) : x; return typeof n === 'number' && isFinite(n) && n >= 0 && n <= max ? Math.round(n * 10) / 10 : null; };
-  const str = x => typeof x === 'string' && x.trim() ? x.trim().replace(/\s+/g, ' ').slice(0, 60) : null;
-  const v = { name: str(d.name), serving: str(d.serving), kcal: num(d.calories, 10000), p: num(d.protein_g, 1000), c: num(d.carbs_g, 1000), f: num(d.fat_g, 1000), fiber: num(d.fiber_g, 1000), sugar: num(d.sugars_g, 1000), sat: num(d.sat_fat_g, 1000), na: num(d.sodium_mg, 100000) };
+  const str = (x, max) => typeof x === 'string' && x.trim() ? clipWords(x, max) : null; // version 41: kept whole, cut only at a word
+  const v = { name: str(d.name, NAME_MAX), serving: str(d.serving, SERV_MAX), kcal: num(d.calories, 10000), p: num(d.protein_g, 1000), c: num(d.carbs_g, 1000), f: num(d.fat_g, 1000), fiber: num(d.fiber_g, 1000), sugar: num(d.sugars_g, 1000), sat: num(d.sat_fat_g, 1000), na: num(d.sodium_mg, 100000) };
   return ['kcal', 'p', 'c', 'f', 'fiber', 'sugar', 'sat', 'na'].some(k => v[k] != null) ? v : null;
 }
 FILES.label = async file => {
@@ -247,8 +247,8 @@ function estimateItems(d, max) { // Claude's list, checked: at most 20 rows, eac
   const grams = x => { const n = num(x); return n == null || n > 1000 ? '' : String(Math.round(n * 10) / 10); };
   return arr.slice(0, max || 20).map(x => {
     if (!x || typeof x !== 'object') return null;
-    const name = typeof x.name === 'string' ? x.name.trim().replace(/\s+/g, ' ').slice(0, 60) : '', kcal = num(x.calories); if (!name || kcal == null || kcal > 5000) return null;
-    return { name, portion: typeof x.portion === 'string' ? x.portion.trim().replace(/\s+/g, ' ').slice(0, 40) : '', kcal: String(Math.round(kcal)), p: grams(x.protein_g), c: grams(x.carbs_g), f: grams(x.fat_g) };
+    const name = typeof x.name === 'string' ? clipWords(x.name, NAME_MAX) : '', kcal = num(x.calories); if (!name || kcal == null || kcal > 5000) return null;
+    return { name, portion: typeof x.portion === 'string' ? clipWords(x.portion, SERV_MAX) : '', kcal: String(Math.round(kcal)), p: grams(x.protein_g), c: grams(x.carbs_g), f: grams(x.fat_g) };
   }).filter(Boolean);
 }
 const estKcal = o => Math.round(sum(o.items || [], r => { const n = Number(r.kcal); return isFinite(n) && n > 0 ? n : 0; }));
@@ -314,12 +314,12 @@ ACT['describe-go'] = async () => {
 ACT['describe-log'] = async () => {
   const o = state.ov, rows = o.items || [], items = []; if (!rows.length) return;
   for (let i = 0; i < rows.length; i++) {
-    const r = rows[i], name = String(r.name || '').trim().slice(0, 60), kcal = numOrNull(r.kcal), p = numOrNull(r.p), c = numOrNull(r.c), f = numOrNull(r.f);
+    const r = rows[i], name = clipWords(r.name, NAME_MAX), kcal = numOrNull(r.kcal), p = numOrNull(r.p), c = numOrNull(r.c), f = numOrNull(r.f);
     if (!name) { toast('Give every item a name, or remove it.'); return; }
     if (kcal == null || Number.isNaN(kcal) || kcal > 10000) { toast('Enter the calories for ' + name + ', 0 to 10,000.', 3200); return; }
     if ([p, c, f].some(v => Number.isNaN(v))) { toast('Protein, carbs and fat must be numbers, or blank.', 3200); return; }
     const n = NKEYS.map(() => null); n[NI.kcal] = Math.round(kcal); n[NI.protein] = p; n[NI.fat] = f; n[NI.carbs] = c;
-    items.push({ id: uid() + i.toString(36), name, meal: o.meal, qty: 1, unit: String(r.portion || '').trim().slice(0, 40) || 'estimate', grams: null, src: 'Estimate', n });
+    items.push({ id: uid() + i.toString(36), name, meal: o.meal, qty: 1, unit: clipWords(r.portion, SERV_MAX) || 'estimate', grams: null, src: 'Estimate', n });
   }
   const before = scoreSnapshot();
   const ok = await addFoodItems(o.date, items); if (!ok) return; // one save for the whole meal

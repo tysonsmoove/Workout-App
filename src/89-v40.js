@@ -55,7 +55,7 @@ function prepMacros(s) { // { kcal, p, c, f } from one stretch of text; fields n
 const macrosAny = m => !!m && [m.kcal, m.p, m.c, m.f].some(isNum);
 const macrosMerge = (a, b) => ({ kcal: isNum(a.kcal) ? a.kcal : b.kcal, p: isNum(a.p) ? a.p : b.p, c: isNum(a.c) ? a.c : b.c, f: isNum(a.f) ? a.f : b.f });
 const PREP_NOT_NAME = /^(?:ingredients?|directions?|instructions?|method|macros?|nutrition|recipe|save|follow|comment|link|episode|part|servings?|makes|serves|yields?|per)\b/i;
-const prepNameOf = s => { const n = s.replace(/^[^A-Za-z0-9]+/, '').replace(/[^A-Za-z0-9)]+$/, '').slice(0, 60); return /[A-Za-z]{3}/.test(n) && !PREP_NOT_NAME.test(n) && !/^#/.test(n) ? n : ''; };
+const prepNameOf = s => { const n = clipWords(s.replace(/^[^A-Za-z0-9]+/, '').replace(/[^A-Za-z0-9)]+$/, ''), NAME_MAX); return /[A-Za-z]{3}/.test(n) && !PREP_NOT_NAME.test(n) && !/^#/.test(n) ? n : ''; };
 function prepParse(text) { // the caption as typed or pasted: { name, servings, per, batch, link, linkOnly }
   const raw = String(text || '').slice(0, 6000), urls = raw.match(PREP_URL) || [];
   let link = urls.length ? urls[0].replace(/[)\].,!?'"]+$/, '') : '';
@@ -101,7 +101,7 @@ function prepFromAi(d) { // the AI's answer, checked
   const g = (o, k, lo, hi) => { const v = num(o && o[k]); return v != null && v >= lo && v <= hi ? v : null; };
   const m = o => (o && typeof o === 'object' && g(o, 'calories', 1, 100000) != null ? { kcal: g(o, 'calories', 1, 100000), p: g(o, 'protein_g', 0, 20000), c: g(o, 'carbs_g', 0, 20000), f: g(o, 'fat_g', 0, 20000) } : null);
   const sv = g(d, 'servings', 0.5, 60);
-  return { name: typeof d.name === 'string' ? d.name.replace(/#\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 60) : '', servings: sv, per: m(d.per_serving), batch: m(d.batch), link: '', linkOnly: false };
+  return { name: typeof d.name === 'string' ? clipWords(d.name.replace(/#\S+/g, ''), NAME_MAX) : '', servings: sv, per: m(d.per_serving), batch: m(d.batch), link: '', linkOnly: false };
 }
 
 /* --- the confirm card --- */
@@ -113,7 +113,7 @@ function prepCard(rec, extra) { // the confirm card's state from a read (or blan
 }
 const optNum = (s, lo, hi) => { const t = String(s == null ? '' : s).trim(); if (!t) return null; const v = Number(t); return isFinite(v) && v >= lo && v <= hi ? v : NaN; };
 function prepCardValues(o) { // { doc fields } or { err }
-  const name = String(o.name || '').replace(/\s+/g, ' ').trim().slice(0, 60), sv = optNum(o.sv, 0.5, 60);
+  const name = clipWords(o.name, NAME_MAX), sv = optNum(o.sv, 0.5, 60);
   if (!name) return { err: 'Name the prep.' };
   if (!(sv > 0)) return { err: 'Servings: 1 to 60.' };
   let per;
@@ -433,7 +433,7 @@ async function prepCoachAdd(who, cards, i) {
   const g = (k, lo, hi) => { const v = num(i[k]); return v != null && v >= lo && v <= hi ? v : null; };
   if (g('calories', 1, 5000) != null) x.per = { kcal: g('calories', 1, 5000), p: g('protein', 0, 500), c: g('carbs', 0, 1000), f: g('fat', 0, 500) };
   if (g('batch_calories', 1, 100000) != null) x.batch = { kcal: g('batch_calories', 1, 100000), p: g('batch_protein', 0, 20000), c: g('batch_carbs', 0, 20000), f: g('batch_fat', 0, 20000) };
-  if (v31Name(i.name)) x.name = v31Name(i.name).slice(0, 60);
+  if (v31Name(i.name)) x.name = clipWords(v31Name(i.name), NAME_MAX);
   if (g('servings', 0.5, 60) != null) x.servings = g('servings', 0.5, 60);
   if (i.link) x.link = String(i.link).trim();
   if (!x.per && !x.batch) throw new Error('No calories found. Nothing saved. Ask for a screenshot of the caption (from_photo), the caption pasted (text), or the numbers. Never make up numbers.');

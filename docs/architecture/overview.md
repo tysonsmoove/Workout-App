@@ -90,6 +90,7 @@ banner (`#errBar`) and, in the live workout, "Close live workout" (`actFail`, `w
 | `teamchat/<id>` | One message of the Team chat | the Coach tab |
 | `comp/settings` | Competition start, stakes, the shared countdown | Compete |
 | `data/users/<uid>/prefs` | Private: profile choice and "already shown" marks per kind of device, badges celebrated | `prefSet` |
+| `profiles/<pid>/chat/<id>` coach cards | Before Version 41: a `log` card without `added`, its lines without `alt` or `late`; a `done` card without `days` or `alts`, its undo items without `gone` | missing means none: no day line on an old Done card, no Switch, and Undo restores only what the card recorded |
 | `data/users/<uid>/drafts` | Private: unsaved lifting drafts for both profiles, including a live workout in progress (`wm`) | `persistDrafts` |
 
 No path is ever renamed or deleted by the rebuild. `data/users/<uid>/` cannot be inspected from outside the

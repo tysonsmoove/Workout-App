@@ -1502,3 +1502,20 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 .prepopts .fooditem { text-align: left; }
 #prepMode { margin: 8px 0; }
 #prepShareNew.on, .preprow button.small.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* Version 41: the swipe layer shows only while a row moves or is open, clipped to the row's own corners */
+.swwrap .swacts { visibility: hidden; }
+.swwrap.swmoving .swacts, .swwrap.open .swacts { visibility: visible; }
+.swwrap:has(> .fooditem) { border-radius: 6px; isolation: isolate; }
+.swwrap .swacts { border-radius: inherit; overflow: hidden; }
+/* Version 41: a food's name and serving wrap to two lines, then a clean ellipsis; never cut mid-word */
+.fooditem .fn, .fooditem .fq { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; min-width: 0; }
+.fooditem .fq .fsub { display: inline; }
+/* Version 41: the day a coach card logs to, and Switch on a line */
+.lcday { margin: 2px 0 6px; }
+.lcdayline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
+.lcdaytext { font-size: 1.0625rem; font-weight: 700; }
+.lclate { margin: 2px 0 0; }
+.lcdays { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lcalt { flex-basis: 100%; margin-top: 4px; }
+.lcalt button { text-align: left; white-space: normal; }

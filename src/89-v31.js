@@ -34,8 +34,8 @@ async function v31LabelLines(pid, e) {
   const date = logDateOrThrow(e.date), meal = logMeal(e.meal, date);
   let v = v31Given(e); if (!v && (e.from_photo || e.photo)) v = await v31LabelPhoto();
   if (!v) throw new Error('Give the label numbers (at least calories per serving), or from_photo: true with a label photo.');
-  const name = v31Name(e.name || v.name).slice(0, 60); if (!name) throw new Error('Name the food (what they call it).');
-  return [{ t: 'food', calc: 'x', n0: v31N(v), q0: 1, g0: null, tpl: { label: true }, name, unit: v31Name(e.serving || v.serving || '1 serving').slice(0, 40), src: 'Label', qty: num(e.qty) > 0 ? num(e.qty) : 1, meal, date }];
+  const name = clipWords(v31Name(e.name || v.name), NAME_MAX); if (!name) throw new Error('Name the food (what they call it).');
+  return [{ t: 'food', calc: 'x', n0: v31N(v), q0: 1, g0: null, tpl: { label: true }, name, unit: clipWords(v31Name(e.serving || v.serving || '1 serving'), SERV_MAX), src: 'Label', qty: num(e.qty) > 0 ? num(e.qty) : 1, meal, date }];
 }
 async function v31PlateLines(e) { // "Describe it" with the photo of the plate: an estimate, tagged est.
   const C = v31Cur; if (!C || !C.photo) throw new Error('No photo came with this message.');
@@ -132,17 +132,17 @@ async function v31SaveFood(who, cards, i) {
     let v = v31Given(i); if (!v && (i.from_photo || i.photo)) v = await v31LabelPhoto();
     if (act === 'edit') {
       const id = v31FindFood(who, i.id || i.name); if (!id) throw new Error('None of their own foods matches.');
-      const cur = state.customFoods[id], name = v31Name(i.new_name || cur.name).slice(0, 60);
-      return push({ t: 'xsave', what: 'food', mode: 'edit', id, name, serving: v31Name(i.serving || cur.serving).slice(0, 40), n: v ? v31N(v) : null, text: 'Change My foods: ' + name + (v ? ' (' + v31NumText(v) + ')' : '') });
+      const cur = state.customFoods[id], name = clipWords(v31Name(i.new_name || cur.name), NAME_MAX);
+      return push({ t: 'xsave', what: 'food', mode: 'edit', id, name, serving: clipWords(v31Name(i.serving || cur.serving), SERV_MAX), n: v ? v31N(v) : null, text: 'Change My foods: ' + name + (v ? ' (' + v31NumText(v) + ')' : '') });
     }
     if (!v) throw new Error('Saving a food needs their numbers (calories at least, per serving), or from_photo: true with a label photo. Never make up label numbers; for a dish without numbers, ask for them.');
-    const name = v31Name(i.name || v.name).slice(0, 60); if (!name) throw new Error('Name the food.');
-    const same = v31FindFood(who, name); if (same && lower(state.customFoods[same].name) === lower(name)) return push({ t: 'xsave', what: 'food', mode: 'edit', id: same, name, serving: v31Name(i.serving || v.serving || state.customFoods[same].serving).slice(0, 40), n: v31N(v), text: 'Updated My foods: ' + name + ' (' + v31NumText(v) + ')' });
-    return push({ t: 'xsave', what: 'food', mode: 'add', id: uid(), name, serving: v31Name(i.serving || v.serving || '1 serving').slice(0, 40), n: v31N(v), fromLabel: !!(i.from_photo || i.photo), text: 'Saved to My foods: ' + name + ' (' + v31NumText(v) + ')' });
+    const name = clipWords(v31Name(i.name || v.name), NAME_MAX); if (!name) throw new Error('Name the food.');
+    const same = v31FindFood(who, name); if (same && lower(state.customFoods[same].name) === lower(name)) return push({ t: 'xsave', what: 'food', mode: 'edit', id: same, name, serving: clipWords(v31Name(i.serving || v.serving || state.customFoods[same].serving), SERV_MAX), n: v31N(v), text: 'Updated My foods: ' + name + ' (' + v31NumText(v) + ')' });
+    return push({ t: 'xsave', what: 'food', mode: 'add', id: uid(), name, serving: clipWords(v31Name(i.serving || v.serving || '1 serving'), SERV_MAX), n: v31N(v), fromLabel: !!(i.from_photo || i.photo), text: 'Saved to My foods: ' + name + ' (' + v31NumText(v) + ')' });
   }
   if (kind === 'meal') {
-    if (act === 'edit' && !i.meal) { const m = v31FindMeal(who, i.id || i.name, false); if (!m) throw new Error('No saved meal matches.'); const nn = v31Name(i.new_name).slice(0, 40); if (!nn) throw new Error('Give new_name, or meal to save it again from a logged meal.'); return push({ t: 'xsave', what: 'meal', mode: 'rename', id: m.id, name: nn, text: 'Renamed saved meal to ' + nn }); }
-    const name = v31Name(i.name).slice(0, 40); if (!name) throw new Error('Name the meal (for example Morning Prep).');
+    if (act === 'edit' && !i.meal) { const m = v31FindMeal(who, i.id || i.name, false); if (!m) throw new Error('No saved meal matches.'); const nn = clipWords(v31Name(i.new_name), NAME_MAX); if (!nn) throw new Error('Give new_name, or meal to save it again from a logged meal.'); return push({ t: 'xsave', what: 'meal', mode: 'rename', id: m.id, name: nn, text: 'Renamed saved meal to ' + nn }); }
+    const name = clipWords(v31Name(i.name), NAME_MAX); if (!name) throw new Error('Name the meal (for example Morning Prep).');
     const meal = MEAL_WORD[lower(i.meal)]; if (!meal) throw new Error('Which meal to save: breakfast, lunch, dinner or snack (from the day\'s log).');
     const has = mealItems(who, date, meal).length + ((cards.auto && cards.auto.lines) || []).filter(l => l.t === 'food' && l.date === date && l.meal === meal).length;
     if (!has) throw new Error('Nothing is logged in ' + MEAL_NAME[meal].toLowerCase() + ' on ' + date + ' to save. Log it first (log_it), then save it.');
@@ -150,12 +150,12 @@ async function v31SaveFood(who, cards, i) {
     return push({ t: 'xsave', what: 'meal', mode: 'add', id: old && lower(old.name) === lower(name) ? old.id : uid(), name, from: { date, meal }, text: 'Saved ' + MEAL_NAME[meal].toLowerCase() + (date !== todayIso() ? ' of ' + date : '') + ' as "' + name + '"' });
   }
   if (kind === 'usual') {
-    if (act === 'edit' && i.new_name) { const m = v31FindMeal(who, i.id || i.name, true); if (!m) throw new Error('No usual matches.'); const nn = v31Name(i.new_name).slice(0, 40); return push({ t: 'xsave', what: 'meal', mode: 'rename', id: m.id, name: nn, text: 'Renamed usual to ' + nn }); }
+    if (act === 'edit' && i.new_name) { const m = v31FindMeal(who, i.id || i.name, true); if (!m) throw new Error('No usual matches.'); const nn = clipWords(v31Name(i.new_name), NAME_MAX); return push({ t: 'xsave', what: 'meal', mode: 'rename', id: m.id, name: nn, text: 'Renamed usual to ' + nn }); }
     await loadRests();
     if (i.ref) { // one item, with its size and options: a usual of its own
       const ls = await logFoodLines(who, { ref: i.ref, size: i.size, mods: i.mods, milk: i.milk, qty: i.qty || 1, meal: 'l' }, date), l = ls[0]; if (!l || l.calc !== 'r') throw new Error('A usual needs a restaurant ref from find_food (m: or l:).');
       const it = logItem(l, 0); delete it.id; delete it.meal; delete it.by;
-      const nm = v31Name(i.name || ('My usual ' + (it.restName || '') + ' ' + it.name)).slice(0, 40);
+      const nm = clipWords(v31Name(i.name || ('My usual ' + (it.restName || '') + ' ' + it.name)), NAME_MAX);
       return push({ t: 'xsave', what: 'usual', mode: 'add', id: uid(), name: nm, rest: it.rest || String(i.ref).split(':')[1], item: it, text: 'Saved usual "' + nm + '": ' + it.name + ' (' + commas(Math.round(it.n[NI.kcal] || 0)) + ' cal)' });
     }
     const r = v31FindRest(i.restaurant); if (!r) throw new Error('Name the restaurant (from today\'s order), or give a ref from find_food with its size and options.');
@@ -169,9 +169,9 @@ async function v31SaveFood(who, cards, i) {
   const hit = v31FindRest(nm); if (hit && hit.chain) throw new Error(hit.name + ' is already in the app with official numbers. Use find_food.');
   const list = (Array.isArray(i.items) ? i.items : []).slice(0, 12), items = [];
   for (const x of list) {
-    const n = v31Name(x && (x.name || x.n)).slice(0, 60); if (!n) continue;
+    const n = clipWords(v31Name(x && (x.name || x.n)), NAME_MAX); if (!n) continue;
     const v = v31Given(x || {});
-    if (v) items.push({ n, serv: v31Name(x.serving).slice(0, 40), k: v.kcal, p: v.p || 0, c: v.c || 0, f: v.f || 0, na: v.na, checked: true });
+    if (v) items.push({ n, serv: clipWords(v31Name(x.serving), SERV_MAX), k: v.kcal, p: v.p || 0, c: v.c || 0, f: v.f || 0, na: v.na, checked: true });
     else { const r = await askJson(describePrompt(n + (nm ? ' from ' + nm : ''), false)); const rows = r.ok ? estimateItems(r.data, 1) : []; if (!rows.length) throw new Error('No numbers for ' + n + ' and no estimate right now. Ask for its numbers.'); const e = rows[0]; items.push({ n, serv: e.portion || '', k: Number(e.kcal), p: Number(e.p) || 0, c: Number(e.c) || 0, f: Number(e.f) || 0, checked: false }); }
   }
   const rid = hit ? hit.id : 'r' + uid(), est = items.filter(x => !x.checked).length;
@@ -567,7 +567,7 @@ chatTools = function (who, cards) {
   const old = {}; list.forEach(t => { old[t.name] = t; });
   list = list.filter(t => !V31_LOOKUPS.includes(t.name)).map(t => {
     if (t.name === 'get_day') return Object.assign({}, t, { description: t.description + ' Also totals (with what this message is about to save), targets and what is left: quote those exactly.', execute: async i => Object.assign(await t.execute(i), v31DayTotals(who, logDate(i.date) || todayIso(), cards)) });
-    if (t.name === 'log_it') return Object.assign({}, t, { description: t.description.replace('each follows LOG ENTRIES in the instructions.', 'each follows LOG ENTRIES. Numbers they give from a label are a label entry (exact, never est.).'), execute: async i => { const r = await t.execute(i); const d = (Array.isArray(i && i.entries) && i.entries[0] && i.entries[0].date) ? logDate(i.entries[0].date) : todayIso(); return Object.assign({}, r, { day_after: v31DayTotals(who, d || todayIso(), cards) }); } });
+    if (t.name === 'log_it') return Object.assign({}, t, { description: t.description.replace('each follows LOG ENTRIES in the instructions.', 'each follows LOG ENTRIES. Numbers they give from a label are a label entry (exact, never est.).'), execute: async i => { const r = await t.execute(i); const e0 = Array.isArray(i && i.entries) && i.entries[0] ? logDayFill(i.entries[0]).e : null, d = e0 && e0.date ? logDate(e0.type === 'move' ? e0.to || e0.date : e0.date) : todayIso(); return Object.assign({}, r, { day_after: v31DayTotals(who, d || todayIso(), cards) }); } });
     return t;
   });
   list.push(v31LookTool(who, cards, old), v31SaveTool(who, cards), v31CheckTool(who, cards), v31CheerTool(who, cards), v31SetTool(who, cards), v31ButtonTool(who, cards));

@@ -102,6 +102,16 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 | MP3 | A bad recipe link leaves Save disabled with no reason shown: the message "That link doesn't look right" exists but can never appear on the card. | The card says why Save is off. | 11-meal-preps, the bad-link step | found |
 | MP4 | The prep toast covers the prep chips, and the coach tip sits over the "Fuel" title (the same fault as L1). | A toast or tip never covers a title or the control just used. | 11-meal-preps step 39 | found |
 
+## Version 41 (Tyson, Dec 5: fixed in Version 41, so they differ from the Version 40 oracle on purpose)
+
+| # | Bug in Version 40 | Rule after the fix | Steps that differ | Status |
+|---|---|---|---|---|
+| V41-1 | At 12:27 am on Sat Dec 5, "I did not workout yesterday. Breakfast: ..." was logged to Saturday: an entry's day defaulted to today when the coach left the date out. | The day comes from his words against the phone's date and time (yesterday, today, this morning, last night, a weekday name, never a future day, an explicit date) and goes on every item and workout. 12:00 to 4:00 am with no day named: the day before, asked first, "Logging to Friday, since it's just after midnight." The card shows the day on its own line with Change Day; the coach names the day. | 12-coach-chat (the coach prompt has the day line; log cards and Done cards have the day line), 17-midnight-week if it talks to the coach | fixed |
+| V41-2 | "Move all of that to Friday" left 5 of 14 foods on Saturday: deletes were capped at 10 and held apart from the adds. | A move is one action: each food leaves its day and lands on the other exactly once, applied together, one Undo for both days, checked afterwards (both days go back if anything is off). No count splits it. | none recorded (new coach entry `move`) | fixed |
+| V41-3 | The same food twice on one card ("5 small pancakes" and "3 medium restaurant pancakes, estimate"). | One line per food, the closest to his words, with "Switch to: ..." on that line; Switch replaces, never adds. | none recorded | fixed |
+| V41-4 | After a food row is swiped open and back, red shows at its rounded corners. | The Delete layer is drawn only while the row moves or is open, clipped to the row's corners. | 09-fuel-basics swipe steps (screens) | fixed |
+| V41-5 | Food names and servings cut mid-word when saved (60 and 40 characters): "Olive Garden house salad (lettuce, tomatoes, onions, olives," and "about 2 tbsp (typical serving on the sal". | Kept whole (only runaway text over 160 or 120 characters is cut, at a word, with "..."); shown in full, two lines, then a clean ellipsis. | 09-fuel-basics, 10-fuel-snap-restaurants (screens with long names) | fixed |
+
 ## Taps that move the page (found by the tap auditor; clear bugs under the standing rule)
 
 The auditor taps every control the flows reach (1,315 taps in WebKit on Version 40) and checks that a tap which

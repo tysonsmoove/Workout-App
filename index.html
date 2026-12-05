@@ -1508,6 +1508,23 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 #prepMode { margin: 8px 0; }
 #prepShareNew.on, .preprow button.small.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
+/* Version 41: the swipe layer shows only while a row moves or is open, clipped to the row's own corners */
+.swwrap .swacts { visibility: hidden; }
+.swwrap.swmoving .swacts, .swwrap.open .swacts { visibility: visible; }
+.swwrap:has(> .fooditem) { border-radius: 6px; isolation: isolate; }
+.swwrap .swacts { border-radius: inherit; overflow: hidden; }
+/* Version 41: a food's name and serving wrap to two lines, then a clean ellipsis; never cut mid-word */
+.fooditem .fn, .fooditem .fq { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; min-width: 0; }
+.fooditem .fq .fsub { display: inline; }
+/* Version 41: the day a coach card logs to, and Switch on a line */
+.lcday { margin: 2px 0 6px; }
+.lcdayline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
+.lcdaytext { font-size: 1.0625rem; font-weight: 700; }
+.lclate { margin: 2px 0 0; }
+.lcdays { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lcalt { flex-basis: 100%; margin-top: 4px; }
+.lcalt button { text-align: left; white-space: normal; }
+
 </style>
 
 <div class="wrap">
@@ -1562,6 +1579,9 @@ const shortDate = s => { const d = new Date(toUTC(s)); return MON[d.getUTCMonth(
 
 /* ---------- Small helpers ---------- */
 const $ = sel => document.querySelector(sel);
+// Version 41: a food's name or serving is kept whole. Only runaway text past `max` characters is cut, at a word, with "…"
+const clipWords = (s, max) => { const t = String(s == null ? '' : s).trim().replace(/\s+/g, ' '); if (t.length <= max) return t; const cut = t.slice(0, max - 1), sp = cut.search(/[\s,;(][^\s,;(]*$/); return (sp > max * 0.5 ? cut.slice(0, sp) : cut).replace(/[\s,;:(]+$/, '') + '…'; };
+const NAME_MAX = 160, SERV_MAX = 120;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isNum = v => typeof v === 'number' && isFinite(v);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -8600,7 +8620,7 @@ OV.mealname = {
 };
 ACT['meal-saveas'] = el => { const meal = el.dataset.meal; openOv({ type: 'mealname', meal, date: state.selDate, name: 'Usual ' + MEAL_NAME[meal].toLowerCase() }); };
 ACT['meal-save'] = async () => {
-  const o = state.ov, pid = me(), name = String(o.name || '').trim().slice(0, 40), src = mealItems(pid, o.date, o.meal);
+  const o = state.ov, pid = me(), name = clipWords(o.name, NAME_MAX), src = mealItems(pid, o.date, o.meal);
   if (!name) { toast('Give the meal a name.'); return; }
   if (!src.length) { toast('That meal has nothing in it now.'); closeOv(); return; }
   // the meal keeps its own copy of each item, with the nutrition it was logged with: later edits to a day or a food do not reach it
@@ -8623,7 +8643,7 @@ OV.mealedit = {
 };
 ACT['meal-edit'] = el => { const o = state.ov, ml = state.data[me()].meals[el.dataset.id]; if (!ml) return; openOv({ type: 'mealedit', id: el.dataset.id, name: ml.name || '', back: { type: 'food', meal: o.meal, date: o.date, q: o.q, keepBlur: true } }); };
 ACT['meal-rename'] = async () => {
-  const o = state.ov, pid = me(), cur = state.data[pid].meals[o.id], name = String(o.name || '').trim().slice(0, 40); if (!cur) { ACT['food-back'](); return; }
+  const o = state.ov, pid = me(), cur = state.data[pid].meals[o.id], name = clipWords(o.name, NAME_MAX); if (!cur) { ACT['food-back'](); return; }
   if (!name) { toast('Give the meal a name.'); return; }
   const ok = await write(PATH.meal(pid, o.id), Object.assign({}, cur, { name, updatedAt: new Date().toISOString() })); if (!ok) return;
   ACT['food-back'](); toast('Renamed to "' + name + '".');
@@ -9192,8 +9212,8 @@ const LABEL_PROMPT = 'The attached photo should show the Nutrition Facts label o
 function labelValues(d) { // what Claude read, checked: null for anything that is not a sane value
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
   const num = (x, max) => { const n = typeof x === 'string' && x.trim() !== '' ? Number(x) : x; return typeof n === 'number' && isFinite(n) && n >= 0 && n <= max ? Math.round(n * 10) / 10 : null; };
-  const str = x => typeof x === 'string' && x.trim() ? x.trim().replace(/\s+/g, ' ').slice(0, 60) : null;
-  const v = { name: str(d.name), serving: str(d.serving), kcal: num(d.calories, 10000), p: num(d.protein_g, 1000), c: num(d.carbs_g, 1000), f: num(d.fat_g, 1000), fiber: num(d.fiber_g, 1000), sugar: num(d.sugars_g, 1000), sat: num(d.sat_fat_g, 1000), na: num(d.sodium_mg, 100000) };
+  const str = (x, max) => typeof x === 'string' && x.trim() ? clipWords(x, max) : null; // version 41: kept whole, cut only at a word
+  const v = { name: str(d.name, NAME_MAX), serving: str(d.serving, SERV_MAX), kcal: num(d.calories, 10000), p: num(d.protein_g, 1000), c: num(d.carbs_g, 1000), f: num(d.fat_g, 1000), fiber: num(d.fiber_g, 1000), sugar: num(d.sugars_g, 1000), sat: num(d.sat_fat_g, 1000), na: num(d.sodium_mg, 100000) };
   return ['kcal', 'p', 'c', 'f', 'fiber', 'sugar', 'sat', 'na'].some(k => v[k] != null) ? v : null;
 }
 FILES.label = async file => {
@@ -9278,8 +9298,8 @@ function estimateItems(d, max) { // Claude's list, checked: at most 20 rows, eac
   const grams = x => { const n = num(x); return n == null || n > 1000 ? '' : String(Math.round(n * 10) / 10); };
   return arr.slice(0, max || 20).map(x => {
     if (!x || typeof x !== 'object') return null;
-    const name = typeof x.name === 'string' ? x.name.trim().replace(/\s+/g, ' ').slice(0, 60) : '', kcal = num(x.calories); if (!name || kcal == null || kcal > 5000) return null;
-    return { name, portion: typeof x.portion === 'string' ? x.portion.trim().replace(/\s+/g, ' ').slice(0, 40) : '', kcal: String(Math.round(kcal)), p: grams(x.protein_g), c: grams(x.carbs_g), f: grams(x.fat_g) };
+    const name = typeof x.name === 'string' ? clipWords(x.name, NAME_MAX) : '', kcal = num(x.calories); if (!name || kcal == null || kcal > 5000) return null;
+    return { name, portion: typeof x.portion === 'string' ? clipWords(x.portion, SERV_MAX) : '', kcal: String(Math.round(kcal)), p: grams(x.protein_g), c: grams(x.carbs_g), f: grams(x.fat_g) };
   }).filter(Boolean);
 }
 const estKcal = o => Math.round(sum(o.items || [], r => { const n = Number(r.kcal); return isFinite(n) && n > 0 ? n : 0; }));
@@ -9345,12 +9365,12 @@ ACT['describe-go'] = async () => {
 ACT['describe-log'] = async () => {
   const o = state.ov, rows = o.items || [], items = []; if (!rows.length) return;
   for (let i = 0; i < rows.length; i++) {
-    const r = rows[i], name = String(r.name || '').trim().slice(0, 60), kcal = numOrNull(r.kcal), p = numOrNull(r.p), c = numOrNull(r.c), f = numOrNull(r.f);
+    const r = rows[i], name = clipWords(r.name, NAME_MAX), kcal = numOrNull(r.kcal), p = numOrNull(r.p), c = numOrNull(r.c), f = numOrNull(r.f);
     if (!name) { toast('Give every item a name, or remove it.'); return; }
     if (kcal == null || Number.isNaN(kcal) || kcal > 10000) { toast('Enter the calories for ' + name + ', 0 to 10,000.', 3200); return; }
     if ([p, c, f].some(v => Number.isNaN(v))) { toast('Protein, carbs and fat must be numbers, or blank.', 3200); return; }
     const n = NKEYS.map(() => null); n[NI.kcal] = Math.round(kcal); n[NI.protein] = p; n[NI.fat] = f; n[NI.carbs] = c;
-    items.push({ id: uid() + i.toString(36), name, meal: o.meal, qty: 1, unit: String(r.portion || '').trim().slice(0, 40) || 'estimate', grams: null, src: 'Estimate', n });
+    items.push({ id: uid() + i.toString(36), name, meal: o.meal, qty: 1, unit: clipWords(r.portion, SERV_MAX) || 'estimate', grams: null, src: 'Estimate', n });
   }
   const before = scoreSnapshot();
   const ok = await addFoodItems(o.date, items); if (!ok) return; // one save for the whole meal
@@ -9723,13 +9743,13 @@ function restEntry(o, r, q) { // the entry as it is logged: the numbers of this 
   if (r.c) {
     const mods = {}; (r.ing || []).forEach(g => { const lv = o.mods && o.mods[g.n]; if (lv && lv !== (g.on ? 'reg' : 'none') && ingLevels(g).includes(lv)) mods[g.n] = lv; });
     item.rc = { g: r.pick.g.name, n: r.pick.it.n, v: r.pick.it.v ? varLabel(r.pick.v) : '', mods }; if (r.milk) item.rc.milk = r.milk;
-    if (custNote(r)) item.sub = custNote(r).slice(0, 160); if (r.approx) item.est = true; if (r.part && r.part.length) item.partial = partWords(r.part).slice(0, 160);
+    if (custNote(r)) item.sub = clipWords(custNote(r), 160); if (r.approx) item.est = true; if (r.part && r.part.length) item.partial = clipWords(partWords(r.part), 160);
   }
   return item;
 }
-ACT['usual-ask'] = () => { const o = state.ov, r = restItemOf(o); if (!r) return; o.usualAsk = true; o.usualName = (r.pick.it.n + (custNote(r) ? ', my way' : '')).slice(0, 40); renderOv(); const f = $('#usualName'); if (f) { f.focus({ preventScroll: true }); f.select(); } };
+ACT['usual-ask'] = () => { const o = state.ov, r = restItemOf(o); if (!r) return; o.usualAsk = true; o.usualName = clipWords(r.pick.it.n + (custNote(r) ? ', my way' : ''), NAME_MAX); renderOv(); const f = $('#usualName'); if (f) { f.focus({ preventScroll: true }); f.select(); } };
 ACT['usual-one'] = async () => {
-  const o = state.ov, pid = me(), r = restItemOf(o), q = restQty(o), name = String(o.usualName || '').trim().slice(0, 40); if (!r || !r.c) return;
+  const o = state.ov, pid = me(), r = restItemOf(o), q = restQty(o), name = clipWords(o.usualName, NAME_MAX); if (!r || !r.c) return;
   if (!name) { toast('Give it a name.'); return; } if (!(q > 0)) { toast('Enter how many.'); return; }
   const it = restEntry(o, r, q); delete it.id; delete it.meal;
   if (!(await write(PATH.meal(pid, uid()), { v: 1, name, rest: o.rid, usual: true, custom: true, items: [it], createdAt: new Date().toISOString() }))) return;
@@ -9757,8 +9777,8 @@ ACT['rest-edit-save'] = async () => {
     if (!(await write(path, Object.assign({}, cur, { fixes, updatedAt: now })))) return;
     o.edit = false; renderOv(); toast('Saved our numbers for ' + r.name + '. The official ones are kept.', 3200); return;
   }
-  const name = String(o.en || '').trim().slice(0, 60); if (!name) { toast('Give the item a name.'); return; }
-  const path = 'restaurants/' + o.rid, items = localItems(r.d).map(x => x.id === o.lid ? Object.assign({}, x, v, { n: name, serv: String(o.es || '').trim().slice(0, 40), checked: !!o.echk, by: me(), at: now }) : x);
+  const name = clipWords(o.en, NAME_MAX); if (!name) { toast('Give the item a name.'); return; }
+  const path = 'restaurants/' + o.rid, items = localItems(r.d).map(x => x.id === o.lid ? Object.assign({}, x, v, { n: name, serv: clipWords(o.es, SERV_MAX), checked: !!o.echk, by: me(), at: now }) : x);
   if (isNum(v.na) === false) items.forEach(x => { if (x.id === o.lid) delete x.na; });
   if (!(await write(path, Object.assign({}, r.d, { items, updatedAt: now })))) return;
   o.edit = false; renderOv(); toast('Saved.');
@@ -9889,11 +9909,11 @@ ACT['restadd-save'] = async () => {
   const o = state.ov, now = new Date().toISOString(), add = [];
   for (let i = 0; i < o.items.length; i++) {
     if (!o.keep[i]) continue;
-    const r = o.items[i], name = String(r.name || '').trim().slice(0, 60), k = numOrNull(r.kcal), p = numOrNull(r.p), c = numOrNull(r.c), f = numOrNull(r.f);
+    const r = o.items[i], name = clipWords(r.name, NAME_MAX), k = numOrNull(r.kcal), p = numOrNull(r.p), c = numOrNull(r.c), f = numOrNull(r.f);
     if (!name) { toast('Give every kept item a name.'); return; }
     if (k == null || Number.isNaN(k) || k > 10000) { toast('Enter the calories for ' + name + ', 0 to 10,000.', 3200); return; }
     if ([p, c, f].some(v => Number.isNaN(v))) { toast('Protein, carbs and fat must be numbers, or blank.', 3200); return; }
-    add.push({ id: uid() + i.toString(36), n: name, serv: String(r.portion || '').trim().slice(0, 40), k: Math.round(k), p: p || 0, c: c || 0, f: f || 0, checked: false, by: me(), at: now });
+    add.push({ id: uid() + i.toString(36), n: name, serv: clipWords(r.portion, SERV_MAX), k: Math.round(k), p: p || 0, c: c || 0, f: f || 0, checked: false, by: me(), at: now });
   }
   if (!add.length) return;
   let id = o.rid || o.to, cur = id ? localRest(id) : null;
@@ -10424,6 +10444,7 @@ async function chatAsk(who) {
   if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
   chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
   const msgs = chatMsgs(who); let cards = [], text = '', retried = false, errs = [], dropped = [];
+  logDayNow = who === 'team' ? null : chatDayOf((msgs.filter(m => m.role === 'me').slice(-1)[0] || {}).text || ''); // version 41: the day this message is about
   const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
   for (;;) {
     cards = []; errs = []; if (photo) cards.photo = photo;
@@ -11252,11 +11273,15 @@ function swipeWrap(row) { // the row goes in a wrapper that also holds the two b
   return w;
 }
 function swipeSet(row, x, anim) { row.style.transition = anim && !reducedMotion() ? 'transform .2s ease-out' : ''; row.style.transform = x ? 'translateX(' + x + 'px)' : ''; }
+// Version 41: Edit and Delete are drawn only while the row is moving or open. Once a close has slid back, the layer is
+// hidden again, so nothing red shows at the row's rounded corners.
 function swipeClose() {
   const s = sw.open; sw.open = null; if (!s || !document.contains(s.row)) return;
-  swipeSet(s.row, 0, true); s.wrap.classList.remove('open'); const acts = s.wrap.querySelector('.swacts'); if (acts) acts.setAttribute('aria-hidden', 'true');
+  const moved = !!s.row.style.transform; swipeSet(s.row, 0, true); s.wrap.classList.remove('open'); const acts = s.wrap.querySelector('.swacts'); if (acts) acts.setAttribute('aria-hidden', 'true');
+  if (moved && !reducedMotion()) { const r = s.row, w = s.wrap; let fired = false; const end = () => { if (fired) return; fired = true; r.removeEventListener('transitionend', end); if (!w.classList.contains('open') && !(sw.cur && sw.cur.row === r)) w.classList.remove('swmoving'); }; r.addEventListener('transitionend', end); setTimeout(end, 260); }
+  else s.wrap.classList.remove('swmoving');
 }
-function swipeOpen(row, wrap) { swipeSet(row, -SWIPE_W, true); wrap.classList.add('open'); const acts = wrap.querySelector('.swacts'); if (acts) acts.removeAttribute('aria-hidden'); sw.open = { row, wrap }; }
+function swipeOpen(row, wrap) { swipeSet(row, -SWIPE_W, true); wrap.classList.add('open', 'swmoving'); const acts = wrap.querySelector('.swacts'); if (acts) acts.removeAttribute('aria-hidden'); sw.open = { row, wrap }; }
 document.addEventListener('touchstart', e => {
   sw.cur = null; if (e.touches.length !== 1 || state.ov || wmFull()) return;
   const row = e.target.closest && e.target.closest(SWIPE_ROWS);
@@ -11267,7 +11292,7 @@ document.addEventListener('touchstart', e => {
 document.addEventListener('touchmove', e => {
   const g = sw.cur; if (!g || !e.touches.length) return;
   const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-  if (g.kind === '?') { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dx) > Math.abs(dy) * 1.4 && (dx < 0 || g.base)) { g.kind = 'h'; g.wrap = swipeWrap(g.row); } else { sw.cur = null; return; } }
+  if (g.kind === '?') { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dx) > Math.abs(dy) * 1.4 && (dx < 0 || g.base)) { g.kind = 'h'; g.wrap = swipeWrap(g.row); g.wrap.classList.add('swmoving'); } else { sw.cur = null; return; } }
   if (e.cancelable) e.preventDefault();
   g.dx = dx; swipeSet(g.row, Math.max(-SWIPE_W - 40, Math.min(0, g.base + dx)));
 }, { passive: false });
@@ -11783,6 +11808,54 @@ function logDateOrThrow(s) {
   if (d < logEarliest()) throw new Error('That day is closed for late entries. The earliest day that can be logged is ' + logEarliest() + '.');
   return d;
 }
+/* --- Version 41: the day they mean, from their own words and the phone's clock --- */
+// "yesterday", "last night", a weekday name (the most recent one, never a future day), "Dec 4", "12/4/2026" or
+// YYYY-MM-DD. A message that names one day puts every entry with no day of its own on it. A message that names no day,
+// sent between midnight and 4 am, is about the day before, and the card says so and asks first.
+const LATE_HOURS = 4;
+let logDayNow = null; // the day the message being answered is about (set when the coach is asked)
+const dayFull = d => { const w = DOW_LONG[dow(d)]; return w.charAt(0).toUpperCase() + w.slice(1) + ', ' + MON[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8)); };
+const MON_RE = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const monOf = w => ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(w.slice(0, 3)) + 1;
+function pastIso(m, d, y) { // month and day: that day this year, or last year when this year's is still ahead
+  const t = todayIso(), two = n => String(n).padStart(2, '0'); if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+  if (y) { const s = (y < 100 ? 2000 + y : y) + '-' + two(m) + '-' + two(d); return validIso(s) ? s : null; }
+  let s = t.slice(0, 4) + '-' + two(m) + '-' + two(d); if (!validIso(s)) return null;
+  if (s > t) s = (Number(t.slice(0, 4)) - 1) + s.slice(4); return validIso(s) ? s : null;
+}
+function textDays(text) { // every day their words name, today or before: [{ date, word }]
+  const t = todayIso(), v = lower(text).replace(/[’‘]/g, '\''), out = [];
+  const add = (date, word) => { if (date && date <= t && !out.some(x => x.date === date)) out.push({ date, word }); };
+  let m;
+  if (/\b(the )?day before yesterday\b/.test(v)) add(addDays(t, -2), 'the day before yesterday');
+  const y = /\b(yesterday|last night)\b/.exec(v.replace(/\b(the )?day before yesterday\b/g, '')); if (y) add(addDays(t, -1), y[1]);
+  const td = /\b(today|tonight|this (?:morning|afternoon|evening))\b/.exec(v); if (td) add(t, td[1]);
+  const wre = /\b(last |this |on )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/g;
+  while ((m = wre.exec(v))) add(logDate((m[1] === 'last ' ? 'last ' : '') + m[2]), m[0].trim());
+  const ire = /\b(\d{4}-\d{2}-\d{2})\b/g; while ((m = ire.exec(v))) if (validIso(m[1])) add(m[1], m[1]);
+  const mre = new RegExp('\\b(' + MON_RE + ')\\.? (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (\\d{4}))?', 'g'); while ((m = mre.exec(v))) add(pastIso(monOf(m[1]), Number(m[2]), m[3] ? Number(m[3]) : 0), m[0]);
+  const dre = new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)? of (' + MON_RE + ')\\b', 'g'); while ((m = dre.exec(v))) add(pastIso(monOf(m[2]), Number(m[1]), 0), m[0]);
+  const nre = /\b(?:on |for )(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b|\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g; // 12/4 only after "on" or "for", so "1/2 cup" is never a date
+  while ((m = nre.exec(v))) add(m[1] ? pastIso(Number(m[1]), Number(m[2]), m[3] ? Number(m[3]) : 0) : pastIso(Number(m[4]), Number(m[5]), Number(m[6])), m[0].trim());
+  return out;
+}
+function chatDayOf(text) { // { date, src: word|late|now|mixed, word, text }
+  const t = todayIso(), days = textDays(text), h = Number(tzHour.format(new Date())) % 24, s = String(text || '');
+  if (days.length === 1) return { date: days[0].date, src: 'word', word: days[0].word, text: s };
+  if (days.length > 1) return { date: null, src: 'mixed', words: days.map(x => x.word), text: s };
+  if (h < LATE_HOURS) return { date: addDays(t, -1), src: 'late', text: s };
+  return { date: t, src: 'now', text: s };
+}
+const LOG_LATE_T = ['food', 'estimate', 'label', 'prep', 'water', 'activity', 'cardio', 'lift'];
+function logDayFill(e) { // an entry the coach gave no day of its own (or "today") takes the day their message is about
+  const D = logDayNow, ty = lower(e && e.type), v = lower(e && e.date), t = todayIso();
+  if (!e || !D || !D.date || D.date === t || ty === 'plan' || ty === 'move') return { e, late: false };
+  if (v && logDate(v) !== t) return { e, late: false }; // the coach named another day
+  if (D.src === 'late' && !LOG_LATE_T.includes(ty)) return { e, late: false };
+  return { e: Object.assign({}, e, { date: D.date }), late: D.src === 'late' };
+}
+async function logLinesFilled(pid, e, cache) { const f = logDayFill(e || {}), lines = await logLinesOf(pid, f.e || {}, cache); if (f.late) lines.forEach(l => { l.late = true; }); return lines; }
+const lateWhy = d => 'Logging to ' + DOW_LONG[dow(d)].replace(/^./, c => c.toUpperCase()) + ', since it\'s just after midnight.';
 const MEAL_WORD = { b: 'b', breakfast: 'b', l: 'l', lunch: 'l', d: 'd', dinner: 'd', supper: 'd', s: 's', snack: 's', snacks: 's' };
 const logMeal = (x, date) => MEAL_WORD[lower(x)] || (date === todayIso() ? mealByClock() : 's');
 const logExKey = x => (EX[x] ? x : Object.keys(EX).find(k => EX[k].name.toLowerCase() === lower(x)) || null);
@@ -11820,22 +11893,25 @@ function logLineText(l) {
   if (l.t === 'aedit') return 'Change ' + l.name + ' to ' + l.min + ' min' + (l.mi ? ' · ' + fmtQty(l.mi) + ' mi' : '');
   if (l.t === 'ledit') return 'Change ' + EX[l.ex].name + ' to ' + liftSetsText(l.ex, l.sets);
   if (l.t === 'del') return 'Delete ' + l.name;
+  if (l.t === 'fmove') return 'Move ' + l.name + ' · ' + fmtQty(l.qty) + ' × ' + l.unit + ' · ' + MEAL_NAME[l.meal] + ' · from ' + nice(l.from);
   return '';
 }
 function logLineNums(l) { // { kcal, p, min, sets } of one line
   const o = { kcal: 0, p: 0, min: 0, sets: 0 };
   if (l.t === 'food') { const n = logN(l); o.kcal = isNum(n[0]) ? n[0] : 0; o.p = isNum(n[1]) ? n[1] : 0; }
+  if (l.t === 'fmove') { o.kcal = isNum(l.kcal) ? l.kcal : 0; o.p = isNum(l.p) ? l.p : 0; }
   if (l.t === 'act') o.min = l.min; if (l.t === 'lift') o.sets = l.sets.length;
   return o;
 }
 function logTotals(lines) { const o = { kcal: 0, p: 0, min: 0, sets: 0 }; lines.forEach(l => { const x = logLineNums(l); o.kcal += x.kcal; o.p += x.p; o.min += x.min; o.sets += x.sets; }); return o; }
-const logTotalText = lines => { const t = logTotals(lines), a = []; if (lines.some(l => l.t === 'food')) a.push(commas(Math.round(t.kcal)) + ' cal', Math.round(t.p) + ' g protein'); if (t.min) a.push(t.min + ' min'); if (t.sets) a.push(t.sets + ' set' + (t.sets === 1 ? '' : 's')); return a.join(' · '); };
-const logNumText = l => { const x = logLineNums(l); return l.t === 'food' ? commas(Math.round(x.kcal)) + ' cal · ' + fmtQty(Math.round(x.p * 10) / 10) + ' g protein' : ''; };
+const logTotalText = lines => { const t = logTotals(lines), a = []; if (lines.some(l => l.t === 'food' || l.t === 'fmove')) a.push(commas(Math.round(t.kcal)) + ' cal', Math.round(t.p) + ' g protein'); if (t.min) a.push(t.min + ' min'); if (t.sets) a.push(t.sets + ' set' + (t.sets === 1 ? '' : 's')); return a.join(' · '); };
+const logNumText = l => { const x = logLineNums(l); return l.t === 'food' || l.t === 'fmove' ?commas(Math.round(x.kcal)) + ' cal · ' + fmtQty(Math.round(x.p * 10) / 10) + ' g protein' : ''; };
 
 /* --- checking a line (when proposed, and again when Log it is tapped, after edits) --- */
 function logCheck(l) { // an error message, or ''
-  const live = l.t === 'plan' ? planDateOk(l.date) : logDateOk(l.date);
+  const live = l.t === 'plan' ? planDateOk(l.date) : logDateOk(l.date) && (l.t !== 'fmove' || logDateOk(l.from));
   if (!live) return l.t === 'plan' ? 'Plans are for today and the next two weeks.' : 'That day is closed for late entries now.';
+  if (l.t === 'fmove' && l.from === l.date) return l.name + ' is already on ' + dayFull(l.date) + '.';
   if (l.t === 'food' || l.t === 'fedit') { if (!(l.qty > 0 && l.qty <= 50)) return l.name + ': enter how many, up to 50.'; if (!MEAL_NAME[l.meal]) return l.name + ': pick a meal.'; }
   if ((l.t === 'water' || l.t === 'wset') && !(l.oz >= (l.t === 'wset' ? 0 : 1) && l.oz <= 300)) return 'Water: 1 to 300 oz.';
   if ((l.t === 'act' || l.t === 'aedit') && !(Number.isInteger(l.min) && l.min >= 1 && l.min <= 300)) return l.name + ': minutes from 1 to 300.';
@@ -11927,8 +12003,73 @@ async function logEstimate(text, date, meal, cache) {
   return rows.map(x => { const n = NKEYS.map(() => null), g = v => (v === '' ? null : Number(v)); n[NI.kcal] = Math.round(Number(x.kcal)); n[NI.protein] = g(x.p); n[NI.carbs] = g(x.c); n[NI.fat] = g(x.f); return { t: 'food', calc: 'x', n0: n, q0: 1, g0: null, tpl: {}, name: x.name, unit: x.portion || 'estimate', src: 'Estimate', qty: 1, meal, date }; });
 }
 const logSets = (key, sets) => (Array.isArray(sets) ? sets : []).slice(0, MAX_SETS + 1).map(s => ({ w: EX[key].bw ? null : num(s && (s.weight != null ? s.weight : s.w)), r: num(s && (s.reps != null ? s.reps : s.r)) }));
+/* --- Version 41: a move is one step: off the day it is on, onto the day it was for --- */
+function logLastLogged(pid) { // the foods the coach logged last in this chat, still where it put them: [{ date, id }]
+  const chat = (state.data[pid] && state.data[pid].chat) || {}, ids = Object.keys(chat).filter(id => chat[id] && chat[id].role === 'coach' && Array.isArray(chat[id].cards)).sort((a, b) => (chat[a].at < chat[b].at ? 1 : chat[a].at > chat[b].at ? -1 : a < b ? 1 : -1));
+  for (const mid of ids) {
+    for (const c of chat[mid].cards.slice().reverse()) {
+      let got = [];
+      if (c && c.kind === 'done' && !c.undone && c.undo && Array.isArray(c.undo.items)) got = c.undo.items.filter(it => it.k === 'food' && !it.before && !it.gone).map(it => ({ date: it.date, id: it.id }));
+      if (c && c.kind === 'log' && c.applied && Array.isArray(c.added)) got = c.added.slice();
+      got = got.filter(x => (foodDay(pid, x.date).items || []).some(it => it.id === x.id));
+      if (got.length) return got;
+    }
+  }
+  return [];
+}
+function logMoveLines(pid, e) {
+  const what = lower(e.what || 'food'); if (what !== 'food') throw new Error('Only food can be moved to another day. For anything else, edit it.');
+  const to = logDateOrThrow(e.to || e.date); let list;
+  if (e.last || !(e.ids || e.id)) { list = logLastLogged(pid); if (!list.length) throw new Error('Nothing you logged in this chat is left to move. Call get_day for ids and give from and ids.'); }
+  else { const from = logDateOrThrow(e.from); list = [].concat(e.ids || e.id).map(id => ({ date: from, id: String(id) })); }
+  return list.map(x => {
+    const it = (foodDay(pid, x.date).items || []).find(y => y.id === x.id); if (!it) throw new Error('No food with id ' + x.id + ' on ' + x.date + '. Call get_day.');
+    return { t: 'fmove', what: 'food', id: it.id, name: it.name, unit: it.unit, qty: it.qty, meal: it.meal, from: x.date, date: to, kcal: it.n && isNum(it.n[0]) ? Math.round(it.n[0]) : null, p: it.n && isNum(it.n[1]) ? it.n[1] : null };
+  });
+}
+function logMoveCheck(pid, lines) { // after a move: gone from where it was, on the new day exactly once
+  const bad = [];
+  lines.filter(l => l.t === 'fmove').forEach(l => {
+    const src = (foodDay(pid, l.from).items || []).filter(it => it.id === l.id).length, dst = (foodDay(pid, l.date).items || []).filter(it => it.id === l.id).length;
+    if (src || dst !== 1) bad.push(l.name + (src ? ' is still on ' + dayFull(l.from) : dst ? ' is on ' + dayFull(l.date) + ' ' + dst + ' times' : ' did not reach ' + dayFull(l.date)));
+  });
+  return bad.length ? 'The move did not go through: ' + bad.join('; ') + '.' : '';
+}
+
+/* --- Version 41: one version of a food on a card; the other is a Switch on that line --- */
+const LOG_SAME_SKIP = new Set(['small', 'medium', 'large', 'restaurant', 'homemade', 'plain', 'typical', 'serving', 'servings', 'est', 'estimate', 'style', 'with', 'and', 'of', 'the', 'a', 'an', 'size', 'regular', 'piece', 'pieces', 'about', 'cooked', 'prepared']);
+const foodToks = s => lower(s).replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean).map(w => (w.length > 3 && /ies$/.test(w) ? w.slice(0, -3) + 'y' : w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w)).filter(w => !LOG_SAME_SKIP.has(w) && !/^\d+$/.test(w));
+function logSameFood(a, b) {
+  if (a.t !== 'food' || b.t !== 'food' || a.date !== b.date || a.meal !== b.meal || a === b) return false;
+  const A = new Set(foodToks(a.name)), B = new Set(foodToks(b.name)); if (!A.size || !B.size) return false;
+  let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / (A.size + B.size - n) >= 0.6;
+}
+function logFit(l, text) { // how close a line is to their words: the amount next to the food, then the words they used
+  const v = ' ' + lower(text).replace(/[^a-z0-9.\s]/g, ' ') + ' ', toks = lower(l.name + ' ' + l.unit).split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  let s = 0; toks.forEach(w => { const st = w.replace(/(es|s)$/, ''); if (st.length > 2 && v.indexOf(' ' + st) >= 0) s += 1; });
+  const q = fmtQty(l.qty).replace('.', '\\.'), head = foodToks(l.name).map(w => w.slice(0, 5));
+  if (head.some(h => new RegExp('\\s' + q + '\\s+(?:[a-z-]+\\s+){0,3}' + h).test(v))) s += 3;
+  if (l.src !== 'Estimate') s += 0.5;
+  return s;
+}
+const logLean = l => { const o = Object.assign({}, l); delete o.alt; delete o.sid; return o; };
+const altText = l => 'Switch to: ' + fmtQty(l.qty) + ' × ' + l.unit + ' ' + l.name + (logNumText(l) ? ' (' + commas(Math.round(logLineNums(l).kcal)) + ' cal' + (l.src === 'Estimate' ? ', estimate' : '') + ')' : '');
+function logDedupe(lines, prior, text) { // lines: this call's; prior: lines already on the card (changed in place). Returns { lines, notes }
+  const notes = [], keep = [];
+  lines.forEach(l => {
+    const same = prior.concat(keep).find(x => logSameFood(x, l));
+    if (!same) { keep.push(l); return; }
+    const win = logFit(l, text) > logFit(same, text) ? l : same, lose = win === l ? same : l;
+    const kept = Object.assign(win, { alt: logLean(lose) });
+    if (win === l) { const arr = prior.includes(same) ? prior : keep; arr[arr.indexOf(same)] = kept; }
+    notes.push('"' + fmtQty(win.qty) + ' × ' + win.unit + ' ' + win.name + '" and "' + fmtQty(lose.qty) + ' × ' + lose.unit + ' ' + lose.name + '" are the same food: the card keeps the first (closest to their words) with a Switch to the other on that line. Say so in one short sentence.');
+  });
+  return { lines: keep, notes };
+}
+
 async function logLinesOf(pid, e, cache) { // one entry from propose_log, as card lines
   const type = lower(e && e.type), plan = type === 'plan';
+  if (type === 'move') return logMoveLines(pid, e);
   const date = plan ? (vDate(e.date) || (lower(e.date) === 'tomorrow' ? addDays(todayIso(), 1) : logDate(e.date))) : logDateOrThrow(e.date);
   if (plan && !planDateOk(date)) throw new Error('Plans are for today and the next two weeks.');
   if (type === 'food') return logFoodLines(pid, e, date);
@@ -11968,7 +12109,7 @@ async function logLinesOf(pid, e, cache) { // one entry from propose_log, as car
     if (what === 'plan') { if (!planOn(pid, date)) throw new Error('No plan on ' + date + '.'); return del('plan', 'plan'); }
     throw new Error('what must be food, activity, lift, water, sleep, weigh or plan.');
   }
-  throw new Error('type must be food, estimate, water, activity, lift, sleep, weigh, plan, edit or delete.');
+  throw new Error('type must be food, estimate, water, activity, lift, sleep, weigh, plan, edit, delete or move.');
 }
 const logTitle = lines => 'Log: ' + lines.slice(0, 4).map(l => (l.t === 'food' ? l.name : l.t === 'act' ? l.name + ' ' + l.min + ' min' : l.t === 'lift' ? EX[l.ex].name : l.t === 'del' ? 'delete ' + l.name : logLineText(l).split(' · ')[0])).join(', ') + (lines.length > 4 ? ' and ' + (lines.length - 4) + ' more' : '');
 
@@ -11985,7 +12126,7 @@ function logTools(pid, cards) {
       inputSchema: { type: 'object', properties: { entries: { type: 'array', description: 'One object per entry, each with a type (food, estimate, water, activity, lift, sleep, weigh, plan, edit or delete) and the fields LOG ENTRIES lists.', items: { type: 'object' } } }, required: ['entries'] },
       execute: async i => {
         mine(); const list = Array.isArray(i.entries) ? i.entries.slice(0, 40) : []; if (!list.length) throw new Error('Give at least one entry.');
-        const lines = []; for (const e of list) (await logLinesOf(pid, e || {}, cache)).forEach(l => lines.push(l));
+        const lines = []; for (const e of list) (await logLinesFilled(pid, e || {}, cache)).forEach(l => lines.push(l));
         const bad = lines.map(logCheck).find(Boolean); if (bad) throw new Error(bad);
         let c = cards.find(x => x.kind === 'log');
         if (c) c.lines = c.lines.concat(lines); else { c = { id: uid(), kind: 'log', pid, lines }; cards.push(c); }
@@ -11995,6 +12136,18 @@ function logTools(pid, cards) {
       } }
   ];
 }
+function logDayPrompt(who, msgs) { // Version 41: the day this message is about, worked out on the phone
+  const last = (msgs || []).filter(m => m && m.role === 'me').slice(-1)[0], D = chatDayOf(last ? last.text : ''), t = todayIso();
+  const done = logLastLogged(who), on = Array.from(new Set(done.map(x => x.date)));
+  let h = '\nTHE DAY THIS MESSAGE IS ABOUT: ';
+  if (D.src === 'word') h += dayFull(D.date) + ' (they said "' + D.word + '"). Every entry and anything about workouts ("I did not work out yesterday") is for that day.';
+  else if (D.src === 'mixed') h += 'more than one day (' + D.words.join(', ') + '): give each entry its own date.';
+  else if (D.src === 'late') h += dayFull(D.date) + '. It is just after midnight and they named no day, so it goes on ' + dayFull(D.date) + ': say so, and that they can switch the day on the card.';
+  else h += 'today, ' + dayFull(t) + '.';
+  h += ' Name the day in your reply.';
+  if (done.length) h += '\nWHAT YOU LOGGED LAST: ' + done.length + ' food' + (done.length === 1 ? '' : 's') + ' on ' + on.map(dayFull).join(' and ') + '. If they say it was for another day, call log_it with one move entry {type: move, last: true, to}.';
+  return h;
+}
 const _chatToolsV25 = chatTools;
 chatTools = function (who, cards) { const t = _chatToolsV25(who, cards); if (who !== 'team' && who === me() && !lockShowing()) logTools(who, cards).forEach(x => t.push(x)); return t; };
 const _chatPromptV25 = chatPrompt;
@@ -12002,12 +12155,13 @@ chatPrompt = function (who, msgs) {
   const t = todayIso();
   return _chatPromptV25(who, msgs) + (who === 'team' ? '\nThis chat cannot log or change anyone\'s entries. If they ask, tell them to ask in their own chat on the Coach tab.'
     : '\nToday is ' + DOW_LONG[dow(t)] + ' ' + t + '. When they tell you what they ate, drank or did, log it for them: look each food up with find_food, call get_day when you need ids, then call propose_log ONCE with every entry. Use only numbers the tools give; when find_food has nothing, use an estimate entry with their words. Never make up nutrition numbers. Then say in a sentence what the card holds and that nothing is saved until they tap Log it. You cannot change passcodes, settings or sharing.' +
-      '\nLOG ENTRIES (for propose_log). Each entry has a type and a date (today by default; yesterday, a weekday name, or YYYY-MM-DD; this week and, on Monday and Tuesday, last week). Types: ' +
+      '\nLOG ENTRIES (for propose_log). Each entry has a type and a date (the day their message names; yesterday, a weekday name, or YYYY-MM-DD; this week and, on Monday and Tuesday, last week). Types: ' +
       'food {ref from find_food, qty (how many of the portion), portion (a label from find_food, USDA only), meal: breakfast|lunch|dinner|snack, size, mods {option: level}, milk (restaurants)}; ' +
       'estimate {text: the food in their words, meal} only when find_food has nothing, tagged est.; water {oz}; ' +
       'activity {activity: a key or name from this list, or their own word like "run", minutes, miles (optional)}: ' + LOG_ACT_LIST + '; ' +
       'lift {exercise, sets: [{weight (lb), reps}]}; sleep {bed, wake: HH:MM 24-hour; date is the morning they woke}; weigh {lb}; plan {plan, when: am|pm, date today or later}; ' +
-      'edit {what: food|activity|lift|water|sleep|weigh, id from get_day, then the new qty, meal, minutes, miles, sets, oz, bed/wake or lb}; delete {what: food|activity|lift|water|sleep|weigh|plan, id from get_day}. At most ' + LOG_MAX_DEL + ' deletes.');
+      'edit {what: food|activity|lift|water|sleep|weigh, id from get_day, then the new qty, meal, minutes, miles, sets, oz, bed/wake or lb}; delete {what: food|activity|lift|water|sleep|weigh|plan, id from get_day}. At most ' + LOG_MAX_DEL + ' deletes. ' +
+      'move {to: the day, last: true (the foods you logged last), or ids from get_day with from}: moves foods to another day in one step with one Undo, all of them; never delete and log again, never copy.' + logDayPrompt(who, msgs));
 };
 
 /* --- the card --- */
@@ -12024,6 +12178,20 @@ function logFieldsHTML(l, at) {
   if (l.t === 'weigh') return f('lb', 'Pounds', l.lb);
   return '';
 }
+// Version 41: the day a card logs to, as its own line, with Change Day before Log it
+const LOG_DAY_T = ['food', 'water', 'act', 'lift', 'sleep', 'weigh', 'fmove'];
+function logDayHTML(lines, st, at) {
+  const days = Array.from(new Set(lines.filter(l => LOG_DAY_T.includes(l.t)).map(l => l.date))).sort(); if (!days.length) return '';
+  const moving = lines.some(l => l.t === 'fmove'), late = lines.find(l => l.late);
+  let h = '<div class="lcday" data-days="' + esc(days.join(' ')) + '"><p class="lcdayline"><b class="lcdaytext">' + (moving ? 'Move to ' : '') + esc(days.map(dayFull).join(' and ')) + '</b>' +
+    (st ? '<button type="button" class="small" data-a="log-day" ' + at + ' aria-expanded="' + !!st.dayOpen + '">' + (st.dayOpen ? 'Cancel' : 'Change Day') + '</button>' : '') + '</p>' +
+    (late ? '<p class="tiny muted lclate">' + esc(lateWhy(late.date)) + '</p>' : '');
+  if (st && st.dayOpen) {
+    const out = [], t = todayIso(); for (let d = t; d >= logEarliest() && out.length < 9; d = addDays(d, -1)) out.push(d);
+    h += '<div class="lcdays row">' + out.map(d => '<button type="button" class="small' + (days.length === 1 && days[0] === d ? ' tint' : '') + '" data-a="log-day" data-d="' + d + '" ' + at + '>' + esc(rel(d)) + '</button>').join('') + '</div>';
+  }
+  return h + '</div>';
+}
 function logCardHTML(who, m, c, ci) {
   const path = chatPath(who, m.id), key = logKey(path, ci), st = !c.applied && state.logEd && state.logEd[key], lines = (st ? st.lines : c.lines) || [], t = todayIso();
   const at = 'data-m="' + esc(m.id) + '" data-c="' + ci + '"', dels = lines.filter(l => l.t === 'del');
@@ -12032,9 +12200,10 @@ function logCardHTML(who, m, c, ci) {
     return '<li class="lcline' + (l.t === 'del' ? ' del' : '') + '" data-l="' + li + '">' + '<span class="lctext">' + (l.date !== t ? '<span class="chip">' + esc(rel(l.date)) + '</span> ' : '') + esc(logLineText(l)) +
       (l.src === 'Estimate' || (l.tpl && l.tpl.est) ? ' <span class="chip est">est.</span>' : '') + (logNumText(l) ? ' <span class="lcnum num muted">' + esc(logNumText(l)) + '</span>' : '') + '</span>' +
       (c.applied ? '' : '<span class="lcbtns">' + (logFieldsHTML(l, '') ? '<button type="button" class="small" data-a="log-ed" ' + la + ' aria-expanded="' + !!editing + '">' + (editing ? 'Done' : 'Edit') + '</button>' : '') + '<button type="button" class="small" data-a="log-rm" ' + la + ' aria-label="Remove this line">Remove</button></span>') +
-      (editing ? '<div class="lcedit formgrid">' + logFieldsHTML(l, la) + '</div>' : '') + '</li>';
+      (editing ? '<div class="lcedit formgrid">' + logFieldsHTML(l, la) + '</div>' : '') +
+      (l.alt && !c.applied && l.t === 'food' ? '<div class="lcalt"><button type="button" class="small" data-a="log-alt" ' + la + '>' + esc(altText(l.alt)) + '</button></div>' : '') + '</li>';
   };
-  let h = '<div class="ccard logcard' + (c.applied ? ' done' : '') + '" data-kind="log" data-key="' + esc(key) + '"><div class="lchead"><b>' + 'Log for you' + '</b>' + (c.applied ? '<span class="chip good">Logged</span>' : '') + '</div>' +
+  let h = '<div class="ccard logcard' + (c.applied ? ' done' : '') + '" data-kind="log" data-key="' + esc(key) + '"><div class="lchead"><b>' + 'Log for you' + '</b>' + (c.applied ? '<span class="chip good">Logged</span>' : '') + '</div>' + logDayHTML(lines, c.applied ? null : st || {}, at) +
     '<ul class="lclist">' + lines.map((l, li) => (l.t === 'del' ? '' : row(l, li))).join('') + '</ul>' +
     (dels.length ? '<p class="tiny lcdelhead">' + (c.applied ? 'Deleted' : 'Delete') + '</p><ul class="lclist">' + lines.map((l, li) => (l.t === 'del' ? row(l, li) : '')).join('') + '</ul>' : '') +
     '<p class="tiny muted num lctotal">' + esc(logTotalText(lines.filter(l => l.t !== 'del'))) + '</p>';
@@ -12049,6 +12218,17 @@ function logCardHTML(who, m, c, ci) {
 const logCtx = el => { const cx = chatCtx(), who = cx && cx.who, mid = el.dataset.m, ci = Number(el.dataset.c), path = who ? chatPath(who, mid) : null, cur = path && getDoc(path), c = cur && cur.cards && cur.cards[ci]; return c && c.kind === 'log' ? { who, mid, ci, path, cur, c, key: logKey(path, ci) } : null; };
 ACT['log-ed'] = el => { const x = logCtx(el); if (!x || x.c.applied) return; const st = logSt(x.key, x.c), l = Number(el.dataset.l); st.edit = st.edit === l ? null : l; typing = false; chatRedraw(); };
 ACT['log-rm'] = el => { const x = logCtx(el); if (!x || x.c.applied) return; const st = logSt(x.key, x.c), l = Number(el.dataset.l); st.lines.splice(l, 1); st.edit = null; st.confirm = false; typing = false; chatRedraw(); };
+ACT['log-day'] = el => { // Version 41: the whole card moves to the day picked
+  const x = logCtx(el); if (!x || x.c.applied) return; const st = logSt(x.key, x.c), d = el.dataset.d;
+  if (!d) { st.dayOpen = !st.dayOpen; typing = false; chatRedraw(); return; }
+  if (!logDateOk(d)) return;
+  st.lines = st.lines.map(l => (LOG_DAY_T.includes(l.t) ? Object.assign({}, l, { date: d, late: false }, l.alt ? { alt: Object.assign({}, l.alt, { date: d, late: false }) } : {}) : l));
+  st.dayOpen = false; st.confirm = false; typing = false; chatRedraw();
+};
+ACT['log-alt'] = el => { // Version 41: the other version of a food takes its place (never added beside it)
+  const x = logCtx(el); if (!x || x.c.applied) return; const st = logSt(x.key, x.c), i = Number(el.dataset.l), l = st.lines[i]; if (!l || !l.alt) return;
+  st.lines[i] = Object.assign({}, l.alt, { date: l.date, meal: l.meal, alt: logLean(l) }); st.edit = null; st.confirm = false; typing = false; chatRedraw();
+};
 ACT['log-cancel'] = el => { const x = logCtx(el); if (!x) return; logSt(x.key, x.c).confirm = false; chatRedraw(); };
 function logParseSets(key, s) { // "135x8, 135x8, 130x6" (or "12, 12, 10" for bodyweight)
   return String(s || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(x => { if (EX[key].bw) return { w: null, r: num(x) }; const m = /^(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+)$/i.exec(x); return m ? { w: Number(m[1]), r: Number(m[2]) } : { w: null, r: null }; });
@@ -12090,16 +12270,20 @@ function liftInto(d, date, key, sets, replace) { // into a day's draft, after th
   return true;
 }
 async function logApply(pid, lines, snap) {
-  const touch = p => { if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); }, now = new Date().toISOString(), dates = Array.from(new Set(lines.map(l => l.date)));
+  const touch = p => { if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); }, now = new Date().toISOString(), dates = Array.from(new Set(lines.map(l => l.date).concat(lines.filter(l => l.t === 'fmove').map(l => l.from))));
+  // version 41: a move takes each food as it is now (same id, same numbers) off its day and puts it on the other
+  const moving = {}; lines.filter(l => l.t === 'fmove').forEach(l => { const it = (foodDay(pid, l.from).items || []).find(y => y.id === l.id); if (it) moving[l.from + '|' + l.id] = logClone(it); });
+  if (lines.some(l => l.t === 'fmove' && !moving[l.from + '|' + l.id])) { snap.msg = 'Something to move is no longer there.'; return false; }
   for (const date of dates) {
     const L = lines.filter(l => l.date === date), is = (t, w) => L.filter(l => l.t === t && (!w || l.what === w));
     // food and water: one write for the day
-    const F = L.filter(l => l.t === 'food' || l.t === 'water' || l.t === 'wset' || l.t === 'fedit' || (l.t === 'del' && (l.what === 'food' || l.what === 'water')));
-    if (F.length) {
+    const F = L.filter(l => l.t === 'food' || l.t === 'water' || l.t === 'wset' || l.t === 'fedit' || (l.t === 'del' && (l.what === 'food' || l.what === 'water'))), MV = lines.filter(l => l.t === 'fmove' && (l.from === date || l.date === date));
+    if (F.length || MV.length) {
       const path = PATH.food(pid, date); touch(path); const cur = getDoc(path) || { v: 1, date, items: [], water: 0 };
       let items = (cur.items || []).slice(), water = cur.water || 0;
+      MV.forEach(l => { if (l.from === date) items = items.filter(it => it.id !== l.id); else items = items.filter(it => it.id !== l.id).concat([Object.assign({}, moving[l.from + '|' + l.id])]); });
       F.forEach((l, k) => {
-        if (l.t === 'food') items.push(logItem(l, k));
+        if (l.t === 'food') { const it = logItem(l, k); l.sid = it.id; items.push(it); }
         else if (l.t === 'water') water += l.oz; else if (l.t === 'wset') water = l.oz;
         else if (l.t === 'fedit') items = items.map(it => { if (it.id !== l.id) return it; const f = l.qty / (it.qty || 1); return Object.assign({}, it, { qty: l.qty, meal: l.meal, grams: isNum(it.grams) ? Math.round(it.grams * f * 10) / 10 : it.grams, n: (it.n || []).map((v, i) => (isNum(v) ? roundN(v * f, i) : v)), by: 'coach' }); });
         else if (l.what === 'food') items = items.filter(it => it.id !== l.id); else water = 0;
@@ -12136,6 +12320,7 @@ async function logApply(pid, lines, snap) {
     }
     for (const l of L.filter(x => x.t === 'plan' || (x.t === 'del' && x.what === 'plan'))) { const p = PATH.plan(pid, date); touch(p); if (!(await savePlan(pid, date, l.t === 'del' ? null : Object.assign({ plan: l.plan, when: l.when, act: null, with: null, by: 'coach' }, Array.isArray(l.no) ? { no: l.no } : {})))) return false; }
   }
+  const mv = logMoveCheck(pid, lines); if (mv) { snap.msg = mv; return false; } // version 41: checked before it counts as done; the caller puts both days back
   return true;
 }
 async function logRevert(pid, snap, careful) { // put every doc back as it was; careful: skip one that changed since
@@ -12157,7 +12342,8 @@ ACT['log-go'] = async el => {
   const before = scoreSnapshot(), snap = { docs: {}, drafts: {}, live: false };
   let ok = false; try { ok = await logApply(pid, lines, snap); } catch (e) { ok = false; }
   if (!ok) { await logRevert(pid, snap, false); render(); chatRedraw(); toast((snap.msg ? snap.msg + ' ' : '') + 'Nothing was logged.', 3600); return; }
-  const cards = x.cur.cards.map((c, i) => (i === x.ci ? Object.assign({}, c, { lines, applied: true, appliedAt: new Date().toISOString(), appliedBy: pid }) : c));
+  const added = lines.filter(l => l.t === 'food' && l.sid).map(l => ({ date: l.date, id: l.sid })).concat(lines.filter(l => l.t === 'fmove').map(l => ({ date: l.date, id: l.id }))); // version 41: what "move that" moves
+  const cards = x.cur.cards.map((c, i) => (i === x.ci ? Object.assign({}, c, { lines: lines.map(logLean), applied: true, appliedAt: new Date().toISOString(), appliedBy: pid }, added.length ? { added } : {}) : c));
   await write(x.path, Object.assign({}, getDoc(x.path) || x.cur, { cards }));
   snap.after = {}; Object.keys(snap.docs).forEach(p => { snap.after[p] = canon(getDoc(p)); });
   delete state.logEd[x.key];
@@ -12332,7 +12518,7 @@ const AUTO_MAX = 10;
 const autoHash = s => { let x = 5381; s = String(s); for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
 const autoSig = v => autoHash(canon(v));
 const autoSt = cards => cards.auto || (cards.auto = { lines: [], held: [], over: false });
-const autoWhy = l => (l.t === 'del' ? 'it deletes something' : l.date < addDays(todayIso(), -1) ? 'it changes a day more than one day back' : '');
+const autoWhy = l => (l.t === 'del' ? 'it deletes something' : l.date < addDays(todayIso(), -1) || (l.t === 'fmove' && l.from < addDays(todayIso(), -1)) ? 'it changes a day more than one day back' : l.late ? 'it is just after midnight and they named no day, so it goes on ' + dayFull(l.date) + ' unless they switch the day' : '');
 const autoText = l => (l.t === 'move' ? 'Moved ' + l.word + ' to ' + dayLong30(l.date) + ': ' + l.keys.map(k => EX[k].name).join(', ') : l.t === 'rebuild' ? 'Today\'s workout: ' + rebuildTitle(l) : l.t === 'swap' ? EX[l.to].name + ' instead of ' + EX[l.from].name + (l.always ? ', from now on' : ', today') : l.t === 'plan' && l.workout ? 'Workout on ' + shortD(l.date) + ': ' + l.workout.map(x => EX[x.key].name).join(', ') : (l.date !== todayIso() ? l.date + ': ' : '') + logLineText(l)) + (logNumText(l) ? ' (' + logNumText(l) + ')' : '') + (l.src === 'Estimate' ? ' est.' : '');
 
 // The tools hand lines here. They are saved later, as part of the send; this only sorts them.
@@ -12350,10 +12536,16 @@ async function autoEntries(pid, cards, i, cache) {
   if (me() !== pid || lockShowing()) throw new Error('This profile is not open now. Nothing can be logged.');
   const list = Array.isArray(i.entries) ? i.entries.slice(0, 40) : []; if (!list.length) throw new Error('Give at least one entry.');
   for (const e of list) { const ty = lower(e && e.type); if (ty === 'food' && !(num(e.qty) > 0)) throw new Error('How much of "' + String(e.ref || 'that food') + '" is unclear. Log nothing yet: ask them one short question (how many or how much).'); }
-  const lines = []; for (const e of list) (await logLinesOf(pid, e || {}, cache)).forEach(l => lines.push(l));
+  let lines = []; for (const e of list) (await logLinesFilled(pid, e || {}, cache)).forEach(l => lines.push(l));
   const bad = lines.map(logCheck).find(Boolean); if (bad) throw new Error(bad + ' Ask them one short question instead of guessing.');
   if (lines.filter(l => l.t === 'del').length > LOG_MAX_DEL) throw new Error('At most ' + LOG_MAX_DEL + ' deletes at once.');
-  return autoPush(cards, lines);
+  // version 41: one version of a food on the card (the other is a Switch on its line), and the day said back
+  const A = autoSt(cards), said = (logDayNow && logDayNow.text) || '', d1 = logDedupe(lines, A.lines, said), d2 = logDedupe(d1.lines, A.held, said); lines = d2.lines;
+  const r = lines.length ? autoPush(cards, lines) : { ok: true, saved: [] }, notes = d1.notes.concat(d2.notes), days = Array.from(new Set(A.lines.concat(A.held).filter(l => LOG_DAY_T.includes(l.t)).map(l => l.date))).sort();
+  if (days.length) { r.day = days.map(dayFull).join(' and '); r.note = (r.note ? r.note + ' ' : '') + 'Name the day in your reply: ' + r.day + '.'; }
+  const late = A.lines.concat(A.held).find(l => l.late); if (late) r.note += ' It is just after midnight and they named no day, so the card puts it on ' + dayFull(late.date) + ': say so, and that they can switch the day on the card.';
+  if (notes.length) { r.same_food = notes; r.note = (r.note ? r.note + ' ' : '') + notes.join(' '); }
+  return r;
 }
 
 /* --- the tools: same lookups as before; the ones that changed things now do it --- */
@@ -12501,7 +12693,7 @@ function liveContext(pid) {
 
 // what Undo needs, item by item, read right after saving
 function autoUndoData(pid, lines, snap, beforeModels) {
-  const items = [], dates = Array.from(new Set(lines.map(l => l.date)));
+  const items = [], dates = Array.from(new Set(lines.map(l => l.date).concat(lines.filter(l => l.t === 'fmove').map(l => l.from))));
   dates.forEach(date => {
     const fp = PATH.food(pid, date);
     if (fp in snap.docs) {
@@ -12509,6 +12701,7 @@ function autoUndoData(pid, lines, snap, beforeModels) {
       (b.items || []).forEach(x => { bi[x.id] = x; });
       const fresh = !snap.docs[fp] || undefined; // the day had no food doc: Undo removes it again if it is left empty
       (a.items || []).forEach(x => { if (!bi[x.id]) items.push({ k: 'food', date, id: x.id, label: x.name, after: autoSig(x), fresh }); else if (canon(bi[x.id]) !== canon(x)) items.push({ k: 'food', date, id: x.id, label: x.name, before: bi[x.id], after: autoSig(x) }); });
+      const ai = {}; (a.items || []).forEach(x => { ai[x.id] = true; }); (b.items || []).forEach((x, idx) => { if (!ai[x.id]) items.push({ k: 'food', date, id: x.id, label: x.name, gone: x, idx }); }); // version 41: taken off this day (a move): Undo puts it back where it was
       const dw = Math.round(((a.water || 0) - (b.water || 0)) * 10) / 10; if (dw) items.push({ k: 'water', date, delta: dw, label: 'water', after: a.water || 0, fresh });
     }
     const sp = PATH.session(pid, date);
@@ -12533,7 +12726,7 @@ function autoUndoData(pid, lines, snap, beforeModels) {
 // the card's lines: food by meal ("Logged breakfast: 2 Egg, 1 Toast · 290 cal, 18 g protein"), everything else one each
 function autoRows(lines, undo) {
   const rows = [], t = todayIso(), foodIds = {}, actIds = {};
-  undo.items.forEach(it => { if (it.k === 'food' && !it.before) (foodIds[it.date] = foodIds[it.date] || []).push(it.id); if (it.k === 'act' && !it.before) (actIds[it.date] = actIds[it.date] || []).push(it.id); });
+  undo.items.forEach(it => { if (it.k === 'food' && !it.before && !it.gone) (foodIds[it.date] = foodIds[it.date] || []).push(it.id); if (it.k === 'act' && !it.before) (actIds[it.date] = actIds[it.date] || []).push(it.id); });
   const groups = {};
   lines.forEach(l => {
     const day = l.date !== t ? l.date : '';
@@ -12554,6 +12747,11 @@ function autoRows(lines, undo) {
     else if (l.t === 'fedit') { r.text = 'Changed ' + l.name + ' to ' + fmtQty(l.qty) + ' × ' + l.unit + ', ' + MEAL_NAME[l.meal].toLowerCase(); r.edit = 'food'; r.ids = [l.id]; }
     else if (l.t === 'plan') { r.text = 'Planned ' + rel(l.date) + ': ' + (l.workout ? (l.title || 'Workout') + ' (' + l.workout.map(x => EX[x.key].name + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') + ')' : (PLAN_WORD[l.plan] || l.plan) + (l.when ? ', ' + WHEN[l.when] : '')); r.edit = 'plan'; r.day = ''; }
     else if (l.t === 'move') { r.text = autoText(l); r.edit = 'plan'; r.day = ''; }
+    else if (l.t === 'fmove') { // version 41: one row per move, every food in it
+      const g = 'mv|' + l.from + '|' + l.date;
+      if (!groups[g]) { groups[g] = { day: '', date: l.date, move: true, text: 'Moved to ' + dayFull(l.date) + ' from ' + nice(l.from) + ': ', parts: [], lines: [], ids: [], est: false }; rows.push(groups[g]); }
+      groups[g].parts.push(fmtQty(l.qty) + ' ' + l.name); groups[g].lines.push(l); return;
+    }
     else if (l.t === 'swap') { r.text = 'Swapped ' + EX[l.from].name + ' for ' + EX[l.to].name + (l.always ? ', from now on' + (l.today ? ' (today too)' : '') : ', today'); r.edit = 'lift'; }
     else if (l.t === 'rebuild') { r.text = 'Changed today\'s workout: ' + rebuildTitle(l) + (l.why ? '. ' + l.why : ''); r.edit = 'lift';
       if (l.move) { rows.push(r); rows.push({ day: '', date: l.move.date, text: 'Moved ' + l.move.word + ' to ' + dayLong30(l.move.date) + ': ' + l.move.keys.map(k => EX[k].name).join(', '), edit: 'plan' }); return; } }
@@ -12563,6 +12761,7 @@ function autoRows(lines, undo) {
   return rows.map(r => {
     if (!r.parts) return { day: r.day, date: r.date, text: r.text, num: r.num || '', edit: r.edit || '', id: r.id || null, ids: r.ids || null };
     const tt = logTotals(r.lines);
+    if (r.move) return { day: '', date: r.date, text: r.text + r.parts.join(', '), num: commas(Math.round(tt.kcal)) + ' cal', edit: 'fuel', ids: null };
     return { day: r.day, date: r.date, text: r.text + r.parts.join(', '), num: commas(Math.round(tt.kcal)) + ' cal, ' + fmtQty(Math.round(tt.p * 10) / 10) + ' g protein', est: r.est, edit: 'food', ids: r.ids };
   });
 }
@@ -12624,6 +12823,8 @@ async function autoCommit(pid, cards) {
   if (snap.live && wm) { wmLoadEx(); if (wm.mini) wmPillDraw(); else wmDraw(); }
   const undo = autoUndoData(pid, A.lines, snap, beforeModels), now = new Date().toISOString();
   const card = { id: uid(), kind: 'done', pid, rows: autoRows(A.lines, undo), undo, appliedAt: now, title: 'Done: ' + A.lines.map(autoText).slice(0, 4).join('; ') + (A.lines.length > 4 ? ' and ' + (A.lines.length - 4) + ' more' : '') };
+  const days = Array.from(new Set(A.lines.filter(l => LOG_DAY_T.includes(l.t)).map(l => l.date))).sort(); if (days.length) card.days = days; // version 41: the day it went on, as its own line
+  const alts = A.lines.filter(l => l.t === 'food' && l.alt && l.sid).map(l => ({ date: l.date, id: l.sid, cur: logLean(l), alt: logLean(l.alt) })); if (alts.length) card.alts = alts;
   cards.push(card);
   render();
   const gained = celebrate('', { before });
@@ -12642,7 +12843,9 @@ function autoCardHTML(who, m, c, ci) {
   const at = 'data-m="' + esc(m.id) + '" data-c="' + ci + '"', ask = !c.undone && state.autoAsk && state.autoAsk.mid === m.id && state.autoAsk.ci === ci ? state.autoAsk : null, live = !c.undone;
   let h = '<div class="ccard logcard donecard' + (c.undone ? ' undone' : '') + '" data-kind="done" id="done-' + esc(m.id) + '-' + ci + '"><div class="lchead"><b>Done</b>' + (c.undone ? '<span class="chip">Undone</span>' : '<span class="chip good">Saved</span>') + '</div><ul class="lclist">' +
     (c.rows || []).map((r, ri) => '<li class="lcline" data-r="' + ri + '"><span class="lctext">' + (r.day ? '<span class="chip">' + esc(rel(r.day)) + '</span> ' : '') + esc(r.text) + (r.est ? ' <span class="chip est">est.</span>' : '') + (r.num ? ' <span class="lcnum num muted">· ' + esc(r.num) + '</span>' : '') + '</span>' +
-      (live && r.edit ? '<span class="lcbtns"><button type="button" class="small" data-a="auto-edit" ' + at + ' data-r="' + ri + '">Edit</button></span>' : '') + '</li>').join('') + '</ul>';
+      (live && r.edit ? '<span class="lcbtns"><button type="button" class="small" data-a="auto-edit" ' + at + ' data-r="' + ri + '">Edit</button></span>' : '') +
+      (live ? (c.alts || []).map((a, ai) => (r.ids && r.ids.includes(a.id) ? '<div class="lcalt"><button type="button" class="small" data-a="auto-alt" ' + at + ' data-i="' + ai + '">' + esc(altText(a.alt)) + '</button></div>' : '')).join('') : '') + '</li>').join('') + '</ul>';
+  if (c.days && c.days.length) h = h.replace('<ul class="lclist">', '<div class="lcday" data-days="' + esc(c.days.join(' ')) + '"><p class="lcdayline"><b class="lcdaytext">' + esc(c.days.map(dayFull).join(' and ')) + '</b></p></div><ul class="lclist">'); // version 41
   if (c.undone) return h + (c.kept && c.kept.length ? '<p class="tiny muted">Kept as you changed them: ' + esc(c.kept.join(', ')) + '.</p>' : '') + '</div>';
   if (ask) return h + '<p class="banner warn" id="autoAsk">Changed since: ' + esc(ask.labels.join(', ')) + '. Undo ' + (ask.labels.length === 1 ? 'it' : 'them') + ' too?</p><div class="row"><button type="button" class="small danger" data-a="auto-undo" data-yes="all" ' + at + '>Undo all</button><button type="button" class="small" data-a="auto-undo" data-yes="keep" ' + at + '>Keep ' + (ask.labels.length === 1 ? 'that one' : 'those') + '</button><button type="button" class="small" data-a="auto-cancel" ' + at + '>Cancel</button></div></div>';
   return h + (autoToday(c) ? '<div class="row"><button type="button" class="small" data-a="auto-undo" ' + at + '>Undo</button></div>' : '') + '</div>';
@@ -12652,6 +12855,7 @@ logCardHTML = function (who, m, c, ci) { return c && c.kind === 'done' ? autoCar
 const autoCtx = (mid, ci) => { const pid = me(), path = chatPath(pid, mid), cur = getDoc(path), c = cur && Array.isArray(cur.cards) ? cur.cards[ci] : null; return c && c.kind === 'done' && c.pid === pid ? { pid, path, cur, c } : null; };
 // is the entry still as the coach left it? (one that is gone has nothing to undo)
 function autoState(pid, it) {
+  if (it.k === 'food' && it.gone) return ((getDoc(PATH.food(pid, it.date)) || {}).items || []).some(y => y.id === it.id) ? 'changed' : 'same'; // version 41: taken off by a move, still off
   if (it.k === 'food') { const x = ((getDoc(PATH.food(pid, it.date)) || {}).items || []).find(y => y.id === it.id); return !x ? 'gone' : autoSig(x) === it.after ? 'same' : 'changed'; }
   if (it.k === 'water') { const w = (getDoc(PATH.food(pid, it.date)) || {}).water || 0; return w === it.after ? 'same' : 'changed'; }
   if (it.k === 'act') { const x = ((getDoc(PATH.session(pid, it.date)) || {}).acts || []).find(y => y && y.id === it.id); return !x ? 'gone' : autoSig(x) === it.after ? 'same' : 'changed'; }
@@ -12672,7 +12876,7 @@ async function autoRevert(pid, items) {
       const path = PATH.food(pid, date), cur = getDoc(path); // read now: what is there this moment
       if (cur) {
         let list = (cur.items || []).slice(), water = cur.water || 0;
-        F.forEach(it => { if (it.k === 'water') water = Math.max(0, Math.round((water - it.delta) * 10) / 10); else if (it.before) list = list.map(x => (x.id === it.id ? it.before : x)); else list = list.filter(x => x.id !== it.id); });
+        F.forEach(it => { if (it.k === 'water') water = Math.max(0, Math.round((water - it.delta) * 10) / 10); else if (it.gone) { if (!list.some(x => x.id === it.id)) list.splice(Math.min(isNum(it.idx) ? it.idx : list.length, list.length), 0, logClone(it.gone)); } else if (it.before) list = list.map(x => (x.id === it.id ? it.before : x)); else list = list.filter(x => x.id !== it.id); });
         const empty = !list.length && !water && F.every(it => it.fresh) && Object.keys(cur).every(k => ['v', 'date', 'items', 'water', 'updatedAt'].includes(k));
         if (!(await write(path, empty ? null : Object.assign({}, cur, { items: list, water, updatedAt: now })))) return false;
       }
@@ -12727,6 +12931,22 @@ async function autoUndo(mid, ci, how) {
 }
 ACT['auto-undo'] = el => autoUndo(el.dataset.m, Number(el.dataset.c), el.dataset.yes || '');
 ACT['auto-cancel'] = () => { state.autoAsk = null; chatRedraw(); };
+ACT['auto-alt'] = async el => { // Version 41: Switch to the other version of a food the coach logged: it takes the saved one's place
+  const mid = el.dataset.m, ci = Number(el.dataset.c), x = autoCtx(mid, ci), i = Number(el.dataset.i), a = x && x.c.alts && x.c.alts[i]; if (!a || x.c.undone || chatBusy[x.pid]) return;
+  const path = PATH.food(x.pid, a.date), cur = getDoc(path), items = cur && Array.isArray(cur.items) ? cur.items.slice() : [], k = items.findIndex(it => it.id === a.id);
+  if (k < 0) { toast('That food was changed or removed since, so there is nothing to switch.', 3200); return; }
+  const line = Object.assign({}, a.alt, { meal: items[k].meal, date: a.date }), it = logItem(line, k); items[k] = it;
+  if (!(await write(path, Object.assign({}, cur, { items, updatedAt: new Date().toISOString() })))) return;
+  const c = x.c, alts = c.alts.map((y, j) => (j === i ? { date: a.date, id: it.id, cur: logLean(line), alt: a.cur } : y));
+  const day = getDoc(path) || { items: [] }, rows = (c.rows || []).map(r => {
+    if (!r.ids || !r.ids.includes(a.id)) return r; const ids = r.ids.map(id => (id === a.id ? it.id : id)), its = ids.map(id => (day.items || []).find(y => y.id === id)).filter(Boolean);
+    const kc = its.reduce((n, y) => n + (y.n && isNum(y.n[0]) ? y.n[0] : 0), 0), pr = its.reduce((n, y) => n + (y.n && isNum(y.n[1]) ? y.n[1] : 0), 0);
+    return Object.assign({}, r, { ids, text: r.text.replace(/:.*$/, ': ') + its.map(y => fmtQty(y.qty) + ' ' + y.name).join(', '), num: commas(Math.round(kc)) + ' cal, ' + fmtQty(Math.round(pr * 10) / 10) + ' g protein', est: its.some(y => y.src === 'Estimate') });
+  });
+  const undo = Object.assign({}, c.undo, { items: (c.undo.items || []).map(u => (u.k === 'food' && u.id === a.id && u.date === a.date ? Object.assign({}, u, { id: it.id, label: it.name, after: autoSig(it) }) : u)) });
+  const doc = getDoc(x.path) || x.cur; await write(x.path, Object.assign({}, doc, { cards: doc.cards.map((y, j) => (j === ci ? Object.assign({}, y, { alts, rows, undo }) : y)) }));
+  settle(); render(); chatRedraw(); toast('Switched to ' + it.name + '.', 2600);
+};
 ACT['auto-undo-last'] = () => { const u = state.autoLast; if (!u || u.who !== me()) return; autoUndo(u.mid, u.ci, ''); if (state.autoAsk && !chatShowing(u.who)) { state.coachSeg = 'me'; location.hash = 'coach'; } };
 // Edit on a line opens the app's own editor for that entry, on its day
 ACT['auto-edit'] = el => {
@@ -13109,8 +13329,8 @@ async function v31LabelLines(pid, e) {
   const date = logDateOrThrow(e.date), meal = logMeal(e.meal, date);
   let v = v31Given(e); if (!v && (e.from_photo || e.photo)) v = await v31LabelPhoto();
   if (!v) throw new Error('Give the label numbers (at least calories per serving), or from_photo: true with a label photo.');
-  const name = v31Name(e.name || v.name).slice(0, 60); if (!name) throw new Error('Name the food (what they call it).');
-  return [{ t: 'food', calc: 'x', n0: v31N(v), q0: 1, g0: null, tpl: { label: true }, name, unit: v31Name(e.serving || v.serving || '1 serving').slice(0, 40), src: 'Label', qty: num(e.qty) > 0 ? num(e.qty) : 1, meal, date }];
+  const name = clipWords(v31Name(e.name || v.name), NAME_MAX); if (!name) throw new Error('Name the food (what they call it).');
+  return [{ t: 'food', calc: 'x', n0: v31N(v), q0: 1, g0: null, tpl: { label: true }, name, unit: clipWords(v31Name(e.serving || v.serving || '1 serving'), SERV_MAX), src: 'Label', qty: num(e.qty) > 0 ? num(e.qty) : 1, meal, date }];
 }
 async function v31PlateLines(e) { // "Describe it" with the photo of the plate: an estimate, tagged est.
   const C = v31Cur; if (!C || !C.photo) throw new Error('No photo came with this message.');
@@ -13207,17 +13427,17 @@ async function v31SaveFood(who, cards, i) {
     let v = v31Given(i); if (!v && (i.from_photo || i.photo)) v = await v31LabelPhoto();
     if (act === 'edit') {
       const id = v31FindFood(who, i.id || i.name); if (!id) throw new Error('None of their own foods matches.');
-      const cur = state.customFoods[id], name = v31Name(i.new_name || cur.name).slice(0, 60);
-      return push({ t: 'xsave', what: 'food', mode: 'edit', id, name, serving: v31Name(i.serving || cur.serving).slice(0, 40), n: v ? v31N(v) : null, text: 'Change My foods: ' + name + (v ? ' (' + v31NumText(v) + ')' : '') });
+      const cur = state.customFoods[id], name = clipWords(v31Name(i.new_name || cur.name), NAME_MAX);
+      return push({ t: 'xsave', what: 'food', mode: 'edit', id, name, serving: clipWords(v31Name(i.serving || cur.serving), SERV_MAX), n: v ? v31N(v) : null, text: 'Change My foods: ' + name + (v ? ' (' + v31NumText(v) + ')' : '') });
     }
     if (!v) throw new Error('Saving a food needs their numbers (calories at least, per serving), or from_photo: true with a label photo. Never make up label numbers; for a dish without numbers, ask for them.');
-    const name = v31Name(i.name || v.name).slice(0, 60); if (!name) throw new Error('Name the food.');
-    const same = v31FindFood(who, name); if (same && lower(state.customFoods[same].name) === lower(name)) return push({ t: 'xsave', what: 'food', mode: 'edit', id: same, name, serving: v31Name(i.serving || v.serving || state.customFoods[same].serving).slice(0, 40), n: v31N(v), text: 'Updated My foods: ' + name + ' (' + v31NumText(v) + ')' });
-    return push({ t: 'xsave', what: 'food', mode: 'add', id: uid(), name, serving: v31Name(i.serving || v.serving || '1 serving').slice(0, 40), n: v31N(v), fromLabel: !!(i.from_photo || i.photo), text: 'Saved to My foods: ' + name + ' (' + v31NumText(v) + ')' });
+    const name = clipWords(v31Name(i.name || v.name), NAME_MAX); if (!name) throw new Error('Name the food.');
+    const same = v31FindFood(who, name); if (same && lower(state.customFoods[same].name) === lower(name)) return push({ t: 'xsave', what: 'food', mode: 'edit', id: same, name, serving: clipWords(v31Name(i.serving || v.serving || state.customFoods[same].serving), SERV_MAX), n: v31N(v), text: 'Updated My foods: ' + name + ' (' + v31NumText(v) + ')' });
+    return push({ t: 'xsave', what: 'food', mode: 'add', id: uid(), name, serving: clipWords(v31Name(i.serving || v.serving || '1 serving'), SERV_MAX), n: v31N(v), fromLabel: !!(i.from_photo || i.photo), text: 'Saved to My foods: ' + name + ' (' + v31NumText(v) + ')' });
   }
   if (kind === 'meal') {
-    if (act === 'edit' && !i.meal) { const m = v31FindMeal(who, i.id || i.name, false); if (!m) throw new Error('No saved meal matches.'); const nn = v31Name(i.new_name).slice(0, 40); if (!nn) throw new Error('Give new_name, or meal to save it again from a logged meal.'); return push({ t: 'xsave', what: 'meal', mode: 'rename', id: m.id, name: nn, text: 'Renamed saved meal to ' + nn }); }
-    const name = v31Name(i.name).slice(0, 40); if (!name) throw new Error('Name the meal (for example Morning Prep).');
+    if (act === 'edit' && !i.meal) { const m = v31FindMeal(who, i.id || i.name, false); if (!m) throw new Error('No saved meal matches.'); const nn = clipWords(v31Name(i.new_name), NAME_MAX); if (!nn) throw new Error('Give new_name, or meal to save it again from a logged meal.'); return push({ t: 'xsave', what: 'meal', mode: 'rename', id: m.id, name: nn, text: 'Renamed saved meal to ' + nn }); }
+    const name = clipWords(v31Name(i.name), NAME_MAX); if (!name) throw new Error('Name the meal (for example Morning Prep).');
     const meal = MEAL_WORD[lower(i.meal)]; if (!meal) throw new Error('Which meal to save: breakfast, lunch, dinner or snack (from the day\'s log).');
     const has = mealItems(who, date, meal).length + ((cards.auto && cards.auto.lines) || []).filter(l => l.t === 'food' && l.date === date && l.meal === meal).length;
     if (!has) throw new Error('Nothing is logged in ' + MEAL_NAME[meal].toLowerCase() + ' on ' + date + ' to save. Log it first (log_it), then save it.');
@@ -13225,12 +13445,12 @@ async function v31SaveFood(who, cards, i) {
     return push({ t: 'xsave', what: 'meal', mode: 'add', id: old && lower(old.name) === lower(name) ? old.id : uid(), name, from: { date, meal }, text: 'Saved ' + MEAL_NAME[meal].toLowerCase() + (date !== todayIso() ? ' of ' + date : '') + ' as "' + name + '"' });
   }
   if (kind === 'usual') {
-    if (act === 'edit' && i.new_name) { const m = v31FindMeal(who, i.id || i.name, true); if (!m) throw new Error('No usual matches.'); const nn = v31Name(i.new_name).slice(0, 40); return push({ t: 'xsave', what: 'meal', mode: 'rename', id: m.id, name: nn, text: 'Renamed usual to ' + nn }); }
+    if (act === 'edit' && i.new_name) { const m = v31FindMeal(who, i.id || i.name, true); if (!m) throw new Error('No usual matches.'); const nn = clipWords(v31Name(i.new_name), NAME_MAX); return push({ t: 'xsave', what: 'meal', mode: 'rename', id: m.id, name: nn, text: 'Renamed usual to ' + nn }); }
     await loadRests();
     if (i.ref) { // one item, with its size and options: a usual of its own
       const ls = await logFoodLines(who, { ref: i.ref, size: i.size, mods: i.mods, milk: i.milk, qty: i.qty || 1, meal: 'l' }, date), l = ls[0]; if (!l || l.calc !== 'r') throw new Error('A usual needs a restaurant ref from find_food (m: or l:).');
       const it = logItem(l, 0); delete it.id; delete it.meal; delete it.by;
-      const nm = v31Name(i.name || ('My usual ' + (it.restName || '') + ' ' + it.name)).slice(0, 40);
+      const nm = clipWords(v31Name(i.name || ('My usual ' + (it.restName || '') + ' ' + it.name)), NAME_MAX);
       return push({ t: 'xsave', what: 'usual', mode: 'add', id: uid(), name: nm, rest: it.rest || String(i.ref).split(':')[1], item: it, text: 'Saved usual "' + nm + '": ' + it.name + ' (' + commas(Math.round(it.n[NI.kcal] || 0)) + ' cal)' });
     }
     const r = v31FindRest(i.restaurant); if (!r) throw new Error('Name the restaurant (from today\'s order), or give a ref from find_food with its size and options.');
@@ -13244,9 +13464,9 @@ async function v31SaveFood(who, cards, i) {
   const hit = v31FindRest(nm); if (hit && hit.chain) throw new Error(hit.name + ' is already in the app with official numbers. Use find_food.');
   const list = (Array.isArray(i.items) ? i.items : []).slice(0, 12), items = [];
   for (const x of list) {
-    const n = v31Name(x && (x.name || x.n)).slice(0, 60); if (!n) continue;
+    const n = clipWords(v31Name(x && (x.name || x.n)), NAME_MAX); if (!n) continue;
     const v = v31Given(x || {});
-    if (v) items.push({ n, serv: v31Name(x.serving).slice(0, 40), k: v.kcal, p: v.p || 0, c: v.c || 0, f: v.f || 0, na: v.na, checked: true });
+    if (v) items.push({ n, serv: clipWords(v31Name(x.serving), SERV_MAX), k: v.kcal, p: v.p || 0, c: v.c || 0, f: v.f || 0, na: v.na, checked: true });
     else { const r = await askJson(describePrompt(n + (nm ? ' from ' + nm : ''), false)); const rows = r.ok ? estimateItems(r.data, 1) : []; if (!rows.length) throw new Error('No numbers for ' + n + ' and no estimate right now. Ask for its numbers.'); const e = rows[0]; items.push({ n, serv: e.portion || '', k: Number(e.kcal), p: Number(e.p) || 0, c: Number(e.c) || 0, f: Number(e.f) || 0, checked: false }); }
   }
   const rid = hit ? hit.id : 'r' + uid(), est = items.filter(x => !x.checked).length;
@@ -13642,7 +13862,7 @@ chatTools = function (who, cards) {
   const old = {}; list.forEach(t => { old[t.name] = t; });
   list = list.filter(t => !V31_LOOKUPS.includes(t.name)).map(t => {
     if (t.name === 'get_day') return Object.assign({}, t, { description: t.description + ' Also totals (with what this message is about to save), targets and what is left: quote those exactly.', execute: async i => Object.assign(await t.execute(i), v31DayTotals(who, logDate(i.date) || todayIso(), cards)) });
-    if (t.name === 'log_it') return Object.assign({}, t, { description: t.description.replace('each follows LOG ENTRIES in the instructions.', 'each follows LOG ENTRIES. Numbers they give from a label are a label entry (exact, never est.).'), execute: async i => { const r = await t.execute(i); const d = (Array.isArray(i && i.entries) && i.entries[0] && i.entries[0].date) ? logDate(i.entries[0].date) : todayIso(); return Object.assign({}, r, { day_after: v31DayTotals(who, d || todayIso(), cards) }); } });
+    if (t.name === 'log_it') return Object.assign({}, t, { description: t.description.replace('each follows LOG ENTRIES in the instructions.', 'each follows LOG ENTRIES. Numbers they give from a label are a label entry (exact, never est.).'), execute: async i => { const r = await t.execute(i); const e0 = Array.isArray(i && i.entries) && i.entries[0] ? logDayFill(i.entries[0]).e : null, d = e0 && e0.date ? logDate(e0.type === 'move' ? e0.to || e0.date : e0.date) : todayIso(); return Object.assign({}, r, { day_after: v31DayTotals(who, d || todayIso(), cards) }); } });
     return t;
   });
   list.push(v31LookTool(who, cards, old), v31SaveTool(who, cards), v31CheckTool(who, cards), v31CheerTool(who, cards), v31SetTool(who, cards), v31ButtonTool(who, cards));
@@ -14984,7 +15204,7 @@ function prepMacros(s) { // { kcal, p, c, f } from one stretch of text; fields n
 const macrosAny = m => !!m && [m.kcal, m.p, m.c, m.f].some(isNum);
 const macrosMerge = (a, b) => ({ kcal: isNum(a.kcal) ? a.kcal : b.kcal, p: isNum(a.p) ? a.p : b.p, c: isNum(a.c) ? a.c : b.c, f: isNum(a.f) ? a.f : b.f });
 const PREP_NOT_NAME = /^(?:ingredients?|directions?|instructions?|method|macros?|nutrition|recipe|save|follow|comment|link|episode|part|servings?|makes|serves|yields?|per)\b/i;
-const prepNameOf = s => { const n = s.replace(/^[^A-Za-z0-9]+/, '').replace(/[^A-Za-z0-9)]+$/, '').slice(0, 60); return /[A-Za-z]{3}/.test(n) && !PREP_NOT_NAME.test(n) && !/^#/.test(n) ? n : ''; };
+const prepNameOf = s => { const n = clipWords(s.replace(/^[^A-Za-z0-9]+/, '').replace(/[^A-Za-z0-9)]+$/, ''), NAME_MAX); return /[A-Za-z]{3}/.test(n) && !PREP_NOT_NAME.test(n) && !/^#/.test(n) ? n : ''; };
 function prepParse(text) { // the caption as typed or pasted: { name, servings, per, batch, link, linkOnly }
   const raw = String(text || '').slice(0, 6000), urls = raw.match(PREP_URL) || [];
   let link = urls.length ? urls[0].replace(/[)\].,!?'"]+$/, '') : '';
@@ -15030,7 +15250,7 @@ function prepFromAi(d) { // the AI's answer, checked
   const g = (o, k, lo, hi) => { const v = num(o && o[k]); return v != null && v >= lo && v <= hi ? v : null; };
   const m = o => (o && typeof o === 'object' && g(o, 'calories', 1, 100000) != null ? { kcal: g(o, 'calories', 1, 100000), p: g(o, 'protein_g', 0, 20000), c: g(o, 'carbs_g', 0, 20000), f: g(o, 'fat_g', 0, 20000) } : null);
   const sv = g(d, 'servings', 0.5, 60);
-  return { name: typeof d.name === 'string' ? d.name.replace(/#\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 60) : '', servings: sv, per: m(d.per_serving), batch: m(d.batch), link: '', linkOnly: false };
+  return { name: typeof d.name === 'string' ? clipWords(d.name.replace(/#\S+/g, ''), NAME_MAX) : '', servings: sv, per: m(d.per_serving), batch: m(d.batch), link: '', linkOnly: false };
 }
 
 /* --- the confirm card --- */
@@ -15042,7 +15262,7 @@ function prepCard(rec, extra) { // the confirm card's state from a read (or blan
 }
 const optNum = (s, lo, hi) => { const t = String(s == null ? '' : s).trim(); if (!t) return null; const v = Number(t); return isFinite(v) && v >= lo && v <= hi ? v : NaN; };
 function prepCardValues(o) { // { doc fields } or { err }
-  const name = String(o.name || '').replace(/\s+/g, ' ').trim().slice(0, 60), sv = optNum(o.sv, 0.5, 60);
+  const name = clipWords(o.name, NAME_MAX), sv = optNum(o.sv, 0.5, 60);
   if (!name) return { err: 'Name the prep.' };
   if (!(sv > 0)) return { err: 'Servings: 1 to 60.' };
   let per;
@@ -15362,7 +15582,7 @@ async function prepCoachAdd(who, cards, i) {
   const g = (k, lo, hi) => { const v = num(i[k]); return v != null && v >= lo && v <= hi ? v : null; };
   if (g('calories', 1, 5000) != null) x.per = { kcal: g('calories', 1, 5000), p: g('protein', 0, 500), c: g('carbs', 0, 1000), f: g('fat', 0, 500) };
   if (g('batch_calories', 1, 100000) != null) x.batch = { kcal: g('batch_calories', 1, 100000), p: g('batch_protein', 0, 20000), c: g('batch_carbs', 0, 20000), f: g('batch_fat', 0, 20000) };
-  if (v31Name(i.name)) x.name = v31Name(i.name).slice(0, 60);
+  if (v31Name(i.name)) x.name = clipWords(v31Name(i.name), NAME_MAX);
   if (g('servings', 0.5, 60) != null) x.servings = g('servings', 0.5, 60);
   if (i.link) x.link = String(i.link).trim();
   if (!x.per && !x.batch) throw new Error('No calories found. Nothing saved. Ask for a screenshot of the caption (from_photo), the caption pasted (text), or the numbers. Never make up numbers.');
@@ -15707,7 +15927,7 @@ function route() {
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
   if (then === 'add' && tab === 'train' && !isFuture(state.selDate)) openOv({ type: 'add', date: state.selDate }); // version 34: History's Add a workout
 }
-window.MorningLaps = { v37, v38, v40, prepParse, prepReconcile, prepShelf, prepPast, prepLeft, prepMatch, deepWritable, draftsThaw, dbCopy, wmBail, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31DayTotals, v31Weeks, savedMeals, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, nutritionLines, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
+window.MorningLaps = { v37, v38, v40, chatDayOf, textDays, clipWords, prepParse, prepReconcile, prepShelf, prepPast, prepLeft, prepMatch, deepWritable, draftsThaw, dbCopy, wmBail, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31DayTotals, v31Weeks, savedMeals, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, nutritionLines, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,

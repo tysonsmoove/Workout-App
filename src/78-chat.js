@@ -221,6 +221,7 @@ async function chatAsk(who) {
   if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
   chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
   const msgs = chatMsgs(who); let cards = [], text = '', retried = false, errs = [], dropped = [];
+  logDayNow = who === 'team' ? null : chatDayOf((msgs.filter(m => m.role === 'me').slice(-1)[0] || {}).text || ''); // version 41: the day this message is about
   const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
   for (;;) {
     cards = []; errs = []; if (photo) cards.photo = photo;

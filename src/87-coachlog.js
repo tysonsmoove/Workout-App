@@ -29,6 +29,54 @@ function logDateOrThrow(s) {
   if (d < logEarliest()) throw new Error('That day is closed for late entries. The earliest day that can be logged is ' + logEarliest() + '.');
   return d;
 }
+/* --- Version 41: the day they mean, from their own words and the phone's clock --- */
+// "yesterday", "last night", a weekday name (the most recent one, never a future day), "Dec 4", "12/4/2026" or
+// YYYY-MM-DD. A message that names one day puts every entry with no day of its own on it. A message that names no day,
+// sent between midnight and 4 am, is about the day before, and the card says so and asks first.
+const LATE_HOURS = 4;
+let logDayNow = null; // the day the message being answered is about (set when the coach is asked)
+const dayFull = d => { const w = DOW_LONG[dow(d)]; return w.charAt(0).toUpperCase() + w.slice(1) + ', ' + MON[Number(d.slice(5, 7)) - 1] + ' ' + Number(d.slice(8)); };
+const MON_RE = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const monOf = w => ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(w.slice(0, 3)) + 1;
+function pastIso(m, d, y) { // month and day: that day this year, or last year when this year's is still ahead
+  const t = todayIso(), two = n => String(n).padStart(2, '0'); if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+  if (y) { const s = (y < 100 ? 2000 + y : y) + '-' + two(m) + '-' + two(d); return validIso(s) ? s : null; }
+  let s = t.slice(0, 4) + '-' + two(m) + '-' + two(d); if (!validIso(s)) return null;
+  if (s > t) s = (Number(t.slice(0, 4)) - 1) + s.slice(4); return validIso(s) ? s : null;
+}
+function textDays(text) { // every day their words name, today or before: [{ date, word }]
+  const t = todayIso(), v = lower(text).replace(/[’‘]/g, '\''), out = [];
+  const add = (date, word) => { if (date && date <= t && !out.some(x => x.date === date)) out.push({ date, word }); };
+  let m;
+  if (/\b(the )?day before yesterday\b/.test(v)) add(addDays(t, -2), 'the day before yesterday');
+  const y = /\b(yesterday|last night)\b/.exec(v.replace(/\b(the )?day before yesterday\b/g, '')); if (y) add(addDays(t, -1), y[1]);
+  const td = /\b(today|tonight|this (?:morning|afternoon|evening))\b/.exec(v); if (td) add(t, td[1]);
+  const wre = /\b(last |this |on )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/g;
+  while ((m = wre.exec(v))) add(logDate((m[1] === 'last ' ? 'last ' : '') + m[2]), m[0].trim());
+  const ire = /\b(\d{4}-\d{2}-\d{2})\b/g; while ((m = ire.exec(v))) if (validIso(m[1])) add(m[1], m[1]);
+  const mre = new RegExp('\\b(' + MON_RE + ')\\.? (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (\\d{4}))?', 'g'); while ((m = mre.exec(v))) add(pastIso(monOf(m[1]), Number(m[2]), m[3] ? Number(m[3]) : 0), m[0]);
+  const dre = new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)? of (' + MON_RE + ')\\b', 'g'); while ((m = dre.exec(v))) add(pastIso(monOf(m[2]), Number(m[1]), 0), m[0]);
+  const nre = /\b(?:on |for )(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b|\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g; // 12/4 only after "on" or "for", so "1/2 cup" is never a date
+  while ((m = nre.exec(v))) add(m[1] ? pastIso(Number(m[1]), Number(m[2]), m[3] ? Number(m[3]) : 0) : pastIso(Number(m[4]), Number(m[5]), Number(m[6])), m[0].trim());
+  return out;
+}
+function chatDayOf(text) { // { date, src: word|late|now|mixed, word, text }
+  const t = todayIso(), days = textDays(text), h = Number(tzHour.format(new Date())) % 24, s = String(text || '');
+  if (days.length === 1) return { date: days[0].date, src: 'word', word: days[0].word, text: s };
+  if (days.length > 1) return { date: null, src: 'mixed', words: days.map(x => x.word), text: s };
+  if (h < LATE_HOURS) return { date: addDays(t, -1), src: 'late', text: s };
+  return { date: t, src: 'now', text: s };
+}
+const LOG_LATE_T = ['food', 'estimate', 'label', 'prep', 'water', 'activity', 'cardio', 'lift'];
+function logDayFill(e) { // an entry the coach gave no day of its own (or "today") takes the day their message is about
+  const D = logDayNow, ty = lower(e && e.type), v = lower(e && e.date), t = todayIso();
+  if (!e || !D || !D.date || D.date === t || ty === 'plan' || ty === 'move') return { e, late: false };
+  if (v && logDate(v) !== t) return { e, late: false }; // the coach named another day
+  if (D.src === 'late' && !LOG_LATE_T.includes(ty)) return { e, late: false };
+  return { e: Object.assign({}, e, { date: D.date }), late: D.src === 'late' };
+}
+async function logLinesFilled(pid, e, cache) { const f = logDayFill(e || {}), lines = await logLinesOf(pid, f.e || {}, cache); if (f.late) lines.forEach(l => { l.late = true; }); return lines; }
+const lateWhy = d => 'Logging to ' + DOW_LONG[dow(d)].replace(/^./, c => c.toUpperCase()) + ', since it\'s just after midnight.';
 const MEAL_WORD = { b: 'b', breakfast: 'b', l: 'l', lunch: 'l', d: 'd', dinner: 'd', supper: 'd', s: 's', snack: 's', snacks: 's' };
 const logMeal = (x, date) => MEAL_WORD[lower(x)] || (date === todayIso() ? mealByClock() : 's');
 const logExKey = x => (EX[x] ? x : Object.keys(EX).find(k => EX[k].name.toLowerCase() === lower(x)) || null);
@@ -66,22 +114,25 @@ function logLineText(l) {
   if (l.t === 'aedit') return 'Change ' + l.name + ' to ' + l.min + ' min' + (l.mi ? ' · ' + fmtQty(l.mi) + ' mi' : '');
   if (l.t === 'ledit') return 'Change ' + EX[l.ex].name + ' to ' + liftSetsText(l.ex, l.sets);
   if (l.t === 'del') return 'Delete ' + l.name;
+  if (l.t === 'fmove') return 'Move ' + l.name + ' · ' + fmtQty(l.qty) + ' × ' + l.unit + ' · ' + MEAL_NAME[l.meal] + ' · from ' + nice(l.from);
   return '';
 }
 function logLineNums(l) { // { kcal, p, min, sets } of one line
   const o = { kcal: 0, p: 0, min: 0, sets: 0 };
   if (l.t === 'food') { const n = logN(l); o.kcal = isNum(n[0]) ? n[0] : 0; o.p = isNum(n[1]) ? n[1] : 0; }
+  if (l.t === 'fmove') { o.kcal = isNum(l.kcal) ? l.kcal : 0; o.p = isNum(l.p) ? l.p : 0; }
   if (l.t === 'act') o.min = l.min; if (l.t === 'lift') o.sets = l.sets.length;
   return o;
 }
 function logTotals(lines) { const o = { kcal: 0, p: 0, min: 0, sets: 0 }; lines.forEach(l => { const x = logLineNums(l); o.kcal += x.kcal; o.p += x.p; o.min += x.min; o.sets += x.sets; }); return o; }
-const logTotalText = lines => { const t = logTotals(lines), a = []; if (lines.some(l => l.t === 'food')) a.push(commas(Math.round(t.kcal)) + ' cal', Math.round(t.p) + ' g protein'); if (t.min) a.push(t.min + ' min'); if (t.sets) a.push(t.sets + ' set' + (t.sets === 1 ? '' : 's')); return a.join(' · '); };
-const logNumText = l => { const x = logLineNums(l); return l.t === 'food' ? commas(Math.round(x.kcal)) + ' cal · ' + fmtQty(Math.round(x.p * 10) / 10) + ' g protein' : ''; };
+const logTotalText = lines => { const t = logTotals(lines), a = []; if (lines.some(l => l.t === 'food' || l.t === 'fmove')) a.push(commas(Math.round(t.kcal)) + ' cal', Math.round(t.p) + ' g protein'); if (t.min) a.push(t.min + ' min'); if (t.sets) a.push(t.sets + ' set' + (t.sets === 1 ? '' : 's')); return a.join(' · '); };
+const logNumText = l => { const x = logLineNums(l); return l.t === 'food' || l.t === 'fmove' ?commas(Math.round(x.kcal)) + ' cal · ' + fmtQty(Math.round(x.p * 10) / 10) + ' g protein' : ''; };
 
 /* --- checking a line (when proposed, and again when Log it is tapped, after edits) --- */
 function logCheck(l) { // an error message, or ''
-  const live = l.t === 'plan' ? planDateOk(l.date) : logDateOk(l.date);
+  const live = l.t === 'plan' ? planDateOk(l.date) : logDateOk(l.date) && (l.t !== 'fmove' || logDateOk(l.from));
   if (!live) return l.t === 'plan' ? 'Plans are for today and the next two weeks.' : 'That day is closed for late entries now.';
+  if (l.t === 'fmove' && l.from === l.date) return l.name + ' is already on ' + dayFull(l.date) + '.';
   if (l.t === 'food' || l.t === 'fedit') { if (!(l.qty > 0 && l.qty <= 50)) return l.name + ': enter how many, up to 50.'; if (!MEAL_NAME[l.meal]) return l.name + ': pick a meal.'; }
   if ((l.t === 'water' || l.t === 'wset') && !(l.oz >= (l.t === 'wset' ? 0 : 1) && l.oz <= 300)) return 'Water: 1 to 300 oz.';
   if ((l.t === 'act' || l.t === 'aedit') && !(Number.isInteger(l.min) && l.min >= 1 && l.min <= 300)) return l.name + ': minutes from 1 to 300.';
@@ -173,8 +224,73 @@ async function logEstimate(text, date, meal, cache) {
   return rows.map(x => { const n = NKEYS.map(() => null), g = v => (v === '' ? null : Number(v)); n[NI.kcal] = Math.round(Number(x.kcal)); n[NI.protein] = g(x.p); n[NI.carbs] = g(x.c); n[NI.fat] = g(x.f); return { t: 'food', calc: 'x', n0: n, q0: 1, g0: null, tpl: {}, name: x.name, unit: x.portion || 'estimate', src: 'Estimate', qty: 1, meal, date }; });
 }
 const logSets = (key, sets) => (Array.isArray(sets) ? sets : []).slice(0, MAX_SETS + 1).map(s => ({ w: EX[key].bw ? null : num(s && (s.weight != null ? s.weight : s.w)), r: num(s && (s.reps != null ? s.reps : s.r)) }));
+/* --- Version 41: a move is one step: off the day it is on, onto the day it was for --- */
+function logLastLogged(pid) { // the foods the coach logged last in this chat, still where it put them: [{ date, id }]
+  const chat = (state.data[pid] && state.data[pid].chat) || {}, ids = Object.keys(chat).filter(id => chat[id] && chat[id].role === 'coach' && Array.isArray(chat[id].cards)).sort((a, b) => (chat[a].at < chat[b].at ? 1 : chat[a].at > chat[b].at ? -1 : a < b ? 1 : -1));
+  for (const mid of ids) {
+    for (const c of chat[mid].cards.slice().reverse()) {
+      let got = [];
+      if (c && c.kind === 'done' && !c.undone && c.undo && Array.isArray(c.undo.items)) got = c.undo.items.filter(it => it.k === 'food' && !it.before && !it.gone).map(it => ({ date: it.date, id: it.id }));
+      if (c && c.kind === 'log' && c.applied && Array.isArray(c.added)) got = c.added.slice();
+      got = got.filter(x => (foodDay(pid, x.date).items || []).some(it => it.id === x.id));
+      if (got.length) return got;
+    }
+  }
+  return [];
+}
+function logMoveLines(pid, e) {
+  const what = lower(e.what || 'food'); if (what !== 'food') throw new Error('Only food can be moved to another day. For anything else, edit it.');
+  const to = logDateOrThrow(e.to || e.date); let list;
+  if (e.last || !(e.ids || e.id)) { list = logLastLogged(pid); if (!list.length) throw new Error('Nothing you logged in this chat is left to move. Call get_day for ids and give from and ids.'); }
+  else { const from = logDateOrThrow(e.from); list = [].concat(e.ids || e.id).map(id => ({ date: from, id: String(id) })); }
+  return list.map(x => {
+    const it = (foodDay(pid, x.date).items || []).find(y => y.id === x.id); if (!it) throw new Error('No food with id ' + x.id + ' on ' + x.date + '. Call get_day.');
+    return { t: 'fmove', what: 'food', id: it.id, name: it.name, unit: it.unit, qty: it.qty, meal: it.meal, from: x.date, date: to, kcal: it.n && isNum(it.n[0]) ? Math.round(it.n[0]) : null, p: it.n && isNum(it.n[1]) ? it.n[1] : null };
+  });
+}
+function logMoveCheck(pid, lines) { // after a move: gone from where it was, on the new day exactly once
+  const bad = [];
+  lines.filter(l => l.t === 'fmove').forEach(l => {
+    const src = (foodDay(pid, l.from).items || []).filter(it => it.id === l.id).length, dst = (foodDay(pid, l.date).items || []).filter(it => it.id === l.id).length;
+    if (src || dst !== 1) bad.push(l.name + (src ? ' is still on ' + dayFull(l.from) : dst ? ' is on ' + dayFull(l.date) + ' ' + dst + ' times' : ' did not reach ' + dayFull(l.date)));
+  });
+  return bad.length ? 'The move did not go through: ' + bad.join('; ') + '.' : '';
+}
+
+/* --- Version 41: one version of a food on a card; the other is a Switch on that line --- */
+const LOG_SAME_SKIP = new Set(['small', 'medium', 'large', 'restaurant', 'homemade', 'plain', 'typical', 'serving', 'servings', 'est', 'estimate', 'style', 'with', 'and', 'of', 'the', 'a', 'an', 'size', 'regular', 'piece', 'pieces', 'about', 'cooked', 'prepared']);
+const foodToks = s => lower(s).replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean).map(w => (w.length > 3 && /ies$/.test(w) ? w.slice(0, -3) + 'y' : w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w)).filter(w => !LOG_SAME_SKIP.has(w) && !/^\d+$/.test(w));
+function logSameFood(a, b) {
+  if (a.t !== 'food' || b.t !== 'food' || a.date !== b.date || a.meal !== b.meal || a === b) return false;
+  const A = new Set(foodToks(a.name)), B = new Set(foodToks(b.name)); if (!A.size || !B.size) return false;
+  let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / (A.size + B.size - n) >= 0.6;
+}
+function logFit(l, text) { // how close a line is to their words: the amount next to the food, then the words they used
+  const v = ' ' + lower(text).replace(/[^a-z0-9.\s]/g, ' ') + ' ', toks = lower(l.name + ' ' + l.unit).split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  let s = 0; toks.forEach(w => { const st = w.replace(/(es|s)$/, ''); if (st.length > 2 && v.indexOf(' ' + st) >= 0) s += 1; });
+  const q = fmtQty(l.qty).replace('.', '\\.'), head = foodToks(l.name).map(w => w.slice(0, 5));
+  if (head.some(h => new RegExp('\\s' + q + '\\s+(?:[a-z-]+\\s+){0,3}' + h).test(v))) s += 3;
+  if (l.src !== 'Estimate') s += 0.5;
+  return s;
+}
+const logLean = l => { const o = Object.assign({}, l); delete o.alt; delete o.sid; return o; };
+const altText = l => 'Switch to: ' + fmtQty(l.qty) + ' × ' + l.unit + ' ' + l.name + (logNumText(l) ? ' (' + commas(Math.round(logLineNums(l).kcal)) + ' cal' + (l.src === 'Estimate' ? ', estimate' : '') + ')' : '');
+function logDedupe(lines, prior, text) { // lines: this call's; prior: lines already on the card (changed in place). Returns { lines, notes }
+  const notes = [], keep = [];
+  lines.forEach(l => {
+    const same = prior.concat(keep).find(x => logSameFood(x, l));
+    if (!same) { keep.push(l); return; }
+    const win = logFit(l, text) > logFit(same, text) ? l : same, lose = win === l ? same : l;
+    const kept = Object.assign(win, { alt: logLean(lose) });
+    if (win === l) { const arr = prior.includes(same) ? prior : keep; arr[arr.indexOf(same)] = kept; }
+    notes.push('"' + fmtQty(win.qty) + ' × ' + win.unit + ' ' + win.name + '" and "' + fmtQty(lose.qty) + ' × ' + lose.unit + ' ' + lose.name + '" are the same food: the card keeps the first (closest to their words) with a Switch to the other on that line. Say so in one short sentence.');
+  });
+  return { lines: keep, notes };
+}
+
 async function logLinesOf(pid, e, cache) { // one entry from propose_log, as card lines
   const type = lower(e && e.type), plan = type === 'plan';
+  if (type === 'move') return logMoveLines(pid, e);
   const date = plan ? (vDate(e.date) || (lower(e.date) === 'tomorrow' ? addDays(todayIso(), 1) : logDate(e.date))) : logDateOrThrow(e.date);
   if (plan && !planDateOk(date)) throw new Error('Plans are for today and the next two weeks.');
   if (type === 'food') return logFoodLines(pid, e, date);
@@ -214,7 +330,7 @@ async function logLinesOf(pid, e, cache) { // one entry from propose_log, as car
     if (what === 'plan') { if (!planOn(pid, date)) throw new Error('No plan on ' + date + '.'); return del('plan', 'plan'); }
     throw new Error('what must be food, activity, lift, water, sleep, weigh or plan.');
   }
-  throw new Error('type must be food, estimate, water, activity, lift, sleep, weigh, plan, edit or delete.');
+  throw new Error('type must be food, estimate, water, activity, lift, sleep, weigh, plan, edit, delete or move.');
 }
 const logTitle = lines => 'Log: ' + lines.slice(0, 4).map(l => (l.t === 'food' ? l.name : l.t === 'act' ? l.name + ' ' + l.min + ' min' : l.t === 'lift' ? EX[l.ex].name : l.t === 'del' ? 'delete ' + l.name : logLineText(l).split(' · ')[0])).join(', ') + (lines.length > 4 ? ' and ' + (lines.length - 4) + ' more' : '');
 
@@ -231,7 +347,7 @@ function logTools(pid, cards) {
       inputSchema: { type: 'object', properties: { entries: { type: 'array', description: 'One object per entry, each with a type (food, estimate, water, activity, lift, sleep, weigh, plan, edit or delete) and the fields LOG ENTRIES lists.', items: { type: 'object' } } }, required: ['entries'] },
       execute: async i => {
         mine(); const list = Array.isArray(i.entries) ? i.entries.slice(0, 40) : []; if (!list.length) throw new Error('Give at least one entry.');
-        const lines = []; for (const e of list) (await logLinesOf(pid, e || {}, cache)).forEach(l => lines.push(l));
+        const lines = []; for (const e of list) (await logLinesFilled(pid, e || {}, cache)).forEach(l => lines.push(l));
         const bad = lines.map(logCheck).find(Boolean); if (bad) throw new Error(bad);
         let c = cards.find(x => x.kind === 'log');
         if (c) c.lines = c.lines.concat(lines); else { c = { id: uid(), kind: 'log', pid, lines }; cards.push(c); }
@@ -241,6 +357,18 @@ function logTools(pid, cards) {
       } }
   ];
 }
+function logDayPrompt(who, msgs) { // Version 41: the day this message is about, worked out on the phone
+  const last = (msgs || []).filter(m => m && m.role === 'me').slice(-1)[0], D = chatDayOf(last ? last.text : ''), t = todayIso();
+  const done = logLastLogged(who), on = Array.from(new Set(done.map(x => x.date)));
+  let h = '\nTHE DAY THIS MESSAGE IS ABOUT: ';
+  if (D.src === 'word') h += dayFull(D.date) + ' (they said "' + D.word + '"). Every entry and anything about workouts ("I did not work out yesterday") is for that day.';
+  else if (D.src === 'mixed') h += 'more than one day (' + D.words.join(', ') + '): give each entry its own date.';
+  else if (D.src === 'late') h += dayFull(D.date) + '. It is just after midnight and they named no day, so it goes on ' + dayFull(D.date) + ': say so, and that they can switch the day on the card.';
+  else h += 'today, ' + dayFull(t) + '.';
+  h += ' Name the day in your reply.';
+  if (done.length) h += '\nWHAT YOU LOGGED LAST: ' + done.length + ' food' + (done.length === 1 ? '' : 's') + ' on ' + on.map(dayFull).join(' and ') + '. If they say it was for another day, call log_it with one move entry {type: move, last: true, to}.';
+  return h;
+}
 const _chatToolsV25 = chatTools;
 chatTools = function (who, cards) { const t = _chatToolsV25(who, cards); if (who !== 'team' && who === me() && !lockShowing()) logTools(who, cards).forEach(x => t.push(x)); return t; };
 const _chatPromptV25 = chatPrompt;
@@ -248,12 +376,13 @@ chatPrompt = function (who, msgs) {
   const t = todayIso();
   return _chatPromptV25(who, msgs) + (who === 'team' ? '\nThis chat cannot log or change anyone\'s entries. If they ask, tell them to ask in their own chat on the Coach tab.'
     : '\nToday is ' + DOW_LONG[dow(t)] + ' ' + t + '. When they tell you what they ate, drank or did, log it for them: look each food up with find_food, call get_day when you need ids, then call propose_log ONCE with every entry. Use only numbers the tools give; when find_food has nothing, use an estimate entry with their words. Never make up nutrition numbers. Then say in a sentence what the card holds and that nothing is saved until they tap Log it. You cannot change passcodes, settings or sharing.' +
-      '\nLOG ENTRIES (for propose_log). Each entry has a type and a date (today by default; yesterday, a weekday name, or YYYY-MM-DD; this week and, on Monday and Tuesday, last week). Types: ' +
+      '\nLOG ENTRIES (for propose_log). Each entry has a type and a date (the day their message names; yesterday, a weekday name, or YYYY-MM-DD; this week and, on Monday and Tuesday, last week). Types: ' +
       'food {ref from find_food, qty (how many of the portion), portion (a label from find_food, USDA only), meal: breakfast|lunch|dinner|snack, size, mods {option: level}, milk (restaurants)}; ' +
       'estimate {text: the food in their words, meal} only when find_food has nothing, tagged est.; water {oz}; ' +
       'activity {activity: a key or name from this list, or their own word like "run", minutes, miles (optional)}: ' + LOG_ACT_LIST + '; ' +
       'lift {exercise, sets: [{weight (lb), reps}]}; sleep {bed, wake: HH:MM 24-hour; date is the morning they woke}; weigh {lb}; plan {plan, when: am|pm, date today or later}; ' +
-      'edit {what: food|activity|lift|water|sleep|weigh, id from get_day, then the new qty, meal, minutes, miles, sets, oz, bed/wake or lb}; delete {what: food|activity|lift|water|sleep|weigh|plan, id from get_day}. At most ' + LOG_MAX_DEL + ' deletes.');
+      'edit {what: food|activity|lift|water|sleep|weigh, id from get_day, then the new qty, meal, minutes, miles, sets, oz, bed/wake or lb}; delete {what: food|activity|lift|water|sleep|weigh|plan, id from get_day}. At most ' + LOG_MAX_DEL + ' deletes. ' +
+      'move {to: the day, last: true (the foods you logged last), or ids from get_day with from}: moves foods to another day in one step with one Undo, all of them; never delete and log again, never copy.' + logDayPrompt(who, msgs));
 };
 
 /* --- the card --- */
@@ -270,6 +399,20 @@ function logFieldsHTML(l, at) {
   if (l.t === 'weigh') return f('lb', 'Pounds', l.lb);
   return '';
 }
+// Version 41: the day a card logs to, as its own line, with Change Day before Log it
+const LOG_DAY_T = ['food', 'water', 'act', 'lift', 'sleep', 'weigh', 'fmove'];
+function logDayHTML(lines, st, at) {
+  const days = Array.from(new Set(lines.filter(l => LOG_DAY_T.includes(l.t)).map(l => l.date))).sort(); if (!days.length) return '';
+  const moving = lines.some(l => l.t === 'fmove'), late = lines.find(l => l.late);
+  let h = '<div class="lcday" data-days="' + esc(days.join(' ')) + '"><p class="lcdayline"><b class="lcdaytext">' + (moving ? 'Move to ' : '') + esc(days.map(dayFull).join(' and ')) + '</b>' +
+    (st ? '<button type="button" class="small" data-a="log-day" ' + at + ' aria-expanded="' + !!st.dayOpen + '">' + (st.dayOpen ? 'Cancel' : 'Change Day') + '</button>' : '') + '</p>' +
+    (late ? '<p class="tiny muted lclate">' + esc(lateWhy(late.date)) + '</p>' : '');
+  if (st && st.dayOpen) {
+    const out = [], t = todayIso(); for (let d = t; d >= logEarliest() && out.length < 9; d = addDays(d, -1)) out.push(d);
+    h += '<div class="lcdays row">' + out.map(d => '<button type="button" class="small' + (days.length === 1 && days[0] === d ? ' tint' : '') + '" data-a="log-day" data-d="' + d + '" ' + at + '>' + esc(rel(d)) + '</button>').join('') + '</div>';
+  }
+  return h + '</div>';
+}
 function logCardHTML(who, m, c, ci) {
   const path = chatPath(who, m.id), key = logKey(path, ci), st = !c.applied && state.logEd && state.logEd[key], lines = (st ? st.lines : c.lines) || [], t = todayIso();
   const at = 'data-m="' + esc(m.id) + '" data-c="' + ci + '"', dels = lines.filter(l => l.t === 'del');
@@ -278,9 +421,10 @@ function logCardHTML(who, m, c, ci) {
     return '<li class="lcline' + (l.t === 'del' ? ' del' : '') + '" data-l="' + li + '">' + '<span class="lctext">' + (l.date !== t ? '<span class="chip">' + esc(rel(l.date)) + '</span> ' : '') + esc(logLineText(l)) +
       (l.src === 'Estimate' || (l.tpl && l.tpl.est) ? ' <span class="chip est">est.</span>' : '') + (logNumText(l) ? ' <span class="lcnum num muted">' + esc(logNumText(l)) + '</span>' : '') + '</span>' +
       (c.applied ? '' : '<span class="lcbtns">' + (logFieldsHTML(l, '') ? '<button type="button" class="small" data-a="log-ed" ' + la + ' aria-expanded="' + !!editing + '">' + (editing ? 'Done' : 'Edit') + '</button>' : '') + '<button type="button" class="small" data-a="log-rm" ' + la + ' aria-label="Remove this line">Remove</button></span>') +
-      (editing ? '<div class="lcedit formgrid">' + logFieldsHTML(l, la) + '</div>' : '') + '</li>';
+      (editing ? '<div class="lcedit formgrid">' + logFieldsHTML(l, la) + '</div>' : '') +
+      (l.alt && !c.applied && l.t === 'food' ? '<div class="lcalt"><button type="button" class="small" data-a="log-alt" ' + la + '>' + esc(altText(l.alt)) + '</button></div>' : '') + '</li>';
   };
-  let h = '<div class="ccard logcard' + (c.applied ? ' done' : '') + '" data-kind="log" data-key="' + esc(key) + '"><div class="lchead"><b>' + 'Log for you' + '</b>' + (c.applied ? '<span class="chip good">Logged</span>' : '') + '</div>' +
+  let h = '<div class="ccard logcard' + (c.applied ? ' done' : '') + '" data-kind="log" data-key="' + esc(key) + '"><div class="lchead"><b>' + 'Log for you' + '</b>' + (c.applied ? '<span class="chip good">Logged</span>' : '') + '</div>' + logDayHTML(lines, c.applied ? null : st || {}, at) +
     '<ul class="lclist">' + lines.map((l, li) => (l.t === 'del' ? '' : row(l, li))).join('') + '</ul>' +
     (dels.length ? '<p class="tiny lcdelhead">' + (c.applied ? 'Deleted' : 'Delete') + '</p><ul class="lclist">' + lines.map((l, li) => (l.t === 'del' ? row(l, li) : '')).join('') + '</ul>' : '') +
     '<p class="tiny muted num lctotal">' + esc(logTotalText(lines.filter(l => l.t !== 'del'))) + '</p>';
@@ -295,6 +439,17 @@ function logCardHTML(who, m, c, ci) {
 const logCtx = el => { const cx = chatCtx(), who = cx && cx.who, mid = el.dataset.m, ci = Number(el.dataset.c), path = who ? chatPath(who, mid) : null, cur = path && getDoc(path), c = cur && cur.cards && cur.cards[ci]; return c && c.kind === 'log' ? { who, mid, ci, path, cur, c, key: logKey(path, ci) } : null; };
 ACT['log-ed'] = el => { const x = logCtx(el); if (!x || x.c.applied) return; const st = logSt(x.key, x.c), l = Number(el.dataset.l); st.edit = st.edit === l ? null : l; typing = false; chatRedraw(); };
 ACT['log-rm'] = el => { const x = logCtx(el); if (!x || x.c.applied) return; const st = logSt(x.key, x.c), l = Number(el.dataset.l); st.lines.splice(l, 1); st.edit = null; st.confirm = false; typing = false; chatRedraw(); };
+ACT['log-day'] = el => { // Version 41: the whole card moves to the day picked
+  const x = logCtx(el); if (!x || x.c.applied) return; const st = logSt(x.key, x.c), d = el.dataset.d;
+  if (!d) { st.dayOpen = !st.dayOpen; typing = false; chatRedraw(); return; }
+  if (!logDateOk(d)) return;
+  st.lines = st.lines.map(l => (LOG_DAY_T.includes(l.t) ? Object.assign({}, l, { date: d, late: false }, l.alt ? { alt: Object.assign({}, l.alt, { date: d, late: false }) } : {}) : l));
+  st.dayOpen = false; st.confirm = false; typing = false; chatRedraw();
+};
+ACT['log-alt'] = el => { // Version 41: the other version of a food takes its place (never added beside it)
+  const x = logCtx(el); if (!x || x.c.applied) return; const st = logSt(x.key, x.c), i = Number(el.dataset.l), l = st.lines[i]; if (!l || !l.alt) return;
+  st.lines[i] = Object.assign({}, l.alt, { date: l.date, meal: l.meal, alt: logLean(l) }); st.edit = null; st.confirm = false; typing = false; chatRedraw();
+};
 ACT['log-cancel'] = el => { const x = logCtx(el); if (!x) return; logSt(x.key, x.c).confirm = false; chatRedraw(); };
 function logParseSets(key, s) { // "135x8, 135x8, 130x6" (or "12, 12, 10" for bodyweight)
   return String(s || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean).map(x => { if (EX[key].bw) return { w: null, r: num(x) }; const m = /^(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+)$/i.exec(x); return m ? { w: Number(m[1]), r: Number(m[2]) } : { w: null, r: null }; });
@@ -336,16 +491,20 @@ function liftInto(d, date, key, sets, replace) { // into a day's draft, after th
   return true;
 }
 async function logApply(pid, lines, snap) {
-  const touch = p => { if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); }, now = new Date().toISOString(), dates = Array.from(new Set(lines.map(l => l.date)));
+  const touch = p => { if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); }, now = new Date().toISOString(), dates = Array.from(new Set(lines.map(l => l.date).concat(lines.filter(l => l.t === 'fmove').map(l => l.from))));
+  // version 41: a move takes each food as it is now (same id, same numbers) off its day and puts it on the other
+  const moving = {}; lines.filter(l => l.t === 'fmove').forEach(l => { const it = (foodDay(pid, l.from).items || []).find(y => y.id === l.id); if (it) moving[l.from + '|' + l.id] = logClone(it); });
+  if (lines.some(l => l.t === 'fmove' && !moving[l.from + '|' + l.id])) { snap.msg = 'Something to move is no longer there.'; return false; }
   for (const date of dates) {
     const L = lines.filter(l => l.date === date), is = (t, w) => L.filter(l => l.t === t && (!w || l.what === w));
     // food and water: one write for the day
-    const F = L.filter(l => l.t === 'food' || l.t === 'water' || l.t === 'wset' || l.t === 'fedit' || (l.t === 'del' && (l.what === 'food' || l.what === 'water')));
-    if (F.length) {
+    const F = L.filter(l => l.t === 'food' || l.t === 'water' || l.t === 'wset' || l.t === 'fedit' || (l.t === 'del' && (l.what === 'food' || l.what === 'water'))), MV = lines.filter(l => l.t === 'fmove' && (l.from === date || l.date === date));
+    if (F.length || MV.length) {
       const path = PATH.food(pid, date); touch(path); const cur = getDoc(path) || { v: 1, date, items: [], water: 0 };
       let items = (cur.items || []).slice(), water = cur.water || 0;
+      MV.forEach(l => { if (l.from === date) items = items.filter(it => it.id !== l.id); else items = items.filter(it => it.id !== l.id).concat([Object.assign({}, moving[l.from + '|' + l.id])]); });
       F.forEach((l, k) => {
-        if (l.t === 'food') items.push(logItem(l, k));
+        if (l.t === 'food') { const it = logItem(l, k); l.sid = it.id; items.push(it); }
         else if (l.t === 'water') water += l.oz; else if (l.t === 'wset') water = l.oz;
         else if (l.t === 'fedit') items = items.map(it => { if (it.id !== l.id) return it; const f = l.qty / (it.qty || 1); return Object.assign({}, it, { qty: l.qty, meal: l.meal, grams: isNum(it.grams) ? Math.round(it.grams * f * 10) / 10 : it.grams, n: (it.n || []).map((v, i) => (isNum(v) ? roundN(v * f, i) : v)), by: 'coach' }); });
         else if (l.what === 'food') items = items.filter(it => it.id !== l.id); else water = 0;
@@ -382,6 +541,7 @@ async function logApply(pid, lines, snap) {
     }
     for (const l of L.filter(x => x.t === 'plan' || (x.t === 'del' && x.what === 'plan'))) { const p = PATH.plan(pid, date); touch(p); if (!(await savePlan(pid, date, l.t === 'del' ? null : Object.assign({ plan: l.plan, when: l.when, act: null, with: null, by: 'coach' }, Array.isArray(l.no) ? { no: l.no } : {})))) return false; }
   }
+  const mv = logMoveCheck(pid, lines); if (mv) { snap.msg = mv; return false; } // version 41: checked before it counts as done; the caller puts both days back
   return true;
 }
 async function logRevert(pid, snap, careful) { // put every doc back as it was; careful: skip one that changed since
@@ -403,7 +563,8 @@ ACT['log-go'] = async el => {
   const before = scoreSnapshot(), snap = { docs: {}, drafts: {}, live: false };
   let ok = false; try { ok = await logApply(pid, lines, snap); } catch (e) { ok = false; }
   if (!ok) { await logRevert(pid, snap, false); render(); chatRedraw(); toast((snap.msg ? snap.msg + ' ' : '') + 'Nothing was logged.', 3600); return; }
-  const cards = x.cur.cards.map((c, i) => (i === x.ci ? Object.assign({}, c, { lines, applied: true, appliedAt: new Date().toISOString(), appliedBy: pid }) : c));
+  const added = lines.filter(l => l.t === 'food' && l.sid).map(l => ({ date: l.date, id: l.sid })).concat(lines.filter(l => l.t === 'fmove').map(l => ({ date: l.date, id: l.id }))); // version 41: what "move that" moves
+  const cards = x.cur.cards.map((c, i) => (i === x.ci ? Object.assign({}, c, { lines: lines.map(logLean), applied: true, appliedAt: new Date().toISOString(), appliedBy: pid }, added.length ? { added } : {}) : c));
   await write(x.path, Object.assign({}, getDoc(x.path) || x.cur, { cards }));
   snap.after = {}; Object.keys(snap.docs).forEach(p => { snap.after[p] = canon(getDoc(p)); });
   delete state.logEd[x.key];
