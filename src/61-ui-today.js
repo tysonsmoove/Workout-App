@@ -80,7 +80,7 @@ function todayHTML() {
   let main = '';
   if (isToday && !going) { // version 41: the coach's cardio part first, a plan waiting on Switch or Keep, then the one Start
     h += preRowHTML41(pid, date) + choiceHTML41(pid, date);
-    if (!rows.length || (preDone41(pid, date) && !liftDone41(pid, date))) main = planRowHTML(pid, date) || dayRowHTML41(pid, date);
+    if (!rows.length || (prePlan41(pid, date) && preDone41(pid, date) && !liftDone41(pid, date))) main = planRowHTML(pid, date) || dayRowHTML41(pid, date);
     h += main;
   }
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
