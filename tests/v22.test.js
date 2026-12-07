@@ -286,7 +286,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('F2 Tomorrow follows the week plan: "Tue recovery" in the note shows Recovery, not the next lift', /^Tomorrow · Recovery/.test(t1[0]) && !/Full Body/.test(t1[0]) && t1[1] === 'from your coach note', JSON.stringify(t1));
     // 3: today's planned item is the first row
     const pr = await page.evaluate(() => { const r = document.getElementById('planRow'), body = document.querySelector('#today .daybody'); return { title: document.getElementById('planRowTitle').textContent, sub: document.getElementById('planRowSub').textContent, btns: Array.from(r.querySelectorAll('button:not(#planRowOpen)' /* version 35: the row itself opens the preview */)).map(b => b.textContent), open: !!r.querySelector('#planRowOpen[data-a="pv-open"]'), first: body.firstElementChild === r }; });
-    check('F3 today\'s plan is the first row of the Today card: "Planned · Express lift" with Start, Log it and Not today', pr.title === 'Planned · Express lift' && /^Express Full Body A · about 25 min/.test(pr.sub) && same(pr.btns, ['Start', 'Log It', 'Not today']) && pr.open && pr.first, JSON.stringify(pr));
+    check('F3 today\'s plan is the first row of the Today card: "Planned · Express lift" with Start Workout, "Already done? Log it" and Not today (version 41)', pr.title === 'Planned · Express lift' && /^Express Full Body A · about 25 min/.test(pr.sub) && same(pr.btns, ['Start Workout', 'Already done? Log it', 'Not today']) && pr.open && pr.first, JSON.stringify(pr));
     check('F3 showing it wrote nothing', (await writes(page)).length === 0);
     // 5: the name once
     await go(page, 'coach'); const nl = await page.$$eval('#noteLines li', a => a.map(l => l.textContent)); await go(page, 'train'); // version 26: the note is on the Coach tab
@@ -314,7 +314,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await open({ me: 'jacquie', time: M10, init: local(d4) });
     const jr = await page.evaluate(() => [document.getElementById('planRowTitle').textContent, Array.from(document.querySelectorAll('#planRow button')).map(b => b.textContent), (document.getElementById('planRestNote') || {}).textContent]);
     // version 34: a day with nothing logged is a rest day on its own, so there is nothing to log and nothing is written
-    check('F3 a planned rest day says there is nothing to log, with only "Not today", and writes nothing', same(jr, ['Planned · Rest day', ['Not today'], 'Nothing to log. A day with nothing logged is a rest day on its own.']) && !(await kv(page, 'profiles/jacquie/sessions/' + MON0)), JSON.stringify(jr));
+    check('F3 a planned rest day says there is nothing to log, with "Log activity" (version 41: its own main action) and "Not today", and writes nothing', same(jr, ['Planned · Rest day', ['Log activity', 'Not today'], 'Nothing to log. A day with nothing logged is a rest day on its own.']) && !(await kv(page, 'profiles/jacquie/sessions/' + MON0)), JSON.stringify(jr));
     await ctx.close();
     // 4: no dead button
     const d5 = base(); d5.kv['profiles/tyson/notes/' + MON0] = note({ [MON0]: 'express', [TUE0]: 'recovery' }); [0, 1, 2, 3, 4, 5, 6].forEach(i => { const d = plus(MON0, i); d5.kv['profiles/tyson/plans/' + d] = { v: 1, date: d, plan: 'rest', at: '2026-11-29T23:00:00Z' }; });

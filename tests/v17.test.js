@@ -89,11 +89,11 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   await section('L', async () => {
     await open({ me: 'tyson', init: local(seedDocs()) });
     const lay = async () => page.evaluate(() => { const r = id => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; };
-      return { vh: innerHeight, vw: innerWidth, y: scrollY, sw: r('modeSwitch'), ci: r('checkin'), coach: r('coach'), today: r('today'), rows: Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height), d.querySelector('summary').textContent]), cards: document.querySelectorAll('#checkin .cic').length, banners: document.querySelectorAll('#main > .banner').length }; });
+      return { vh: innerHeight, vw: innerWidth, y: scrollY, sw: r('planStart') || r('todayTitle') /* version 41: Start Workout in place of the switch (Jacquie has no plan row: the card's title) */, ci: r('checkin'), coach: r('coach'), today: r('today'), rows: Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height), d.querySelector('summary').textContent]), cards: document.querySelectorAll('#checkin .cic').length, banners: document.querySelectorAll('#main > .banner').length }; });
     const t = await lay();
-    check('L on a 390 × 844 screen the switch and the whole check-in show without scrolling (Tyson)', t.vw === 390 && t.vh === 844 && t.y === 0 && t.sw[0] >= 0 && t.ci[1] <= 844 && t.sw[1] <= t.ci[0] && t.cards === 5, JSON.stringify(t));
+    check('L on a 390 × 844 screen Start Workout and the whole check-in show without scrolling (Tyson; version 41: was the switch)', t.vw === 390 && t.vh === 844 && t.y === 0 && t.sw[0] >= 0 && t.ci[1] <= 844 && t.sw[1] <= t.ci[0] && t.cards === 5, JSON.stringify(t));
     // version 26: the Coach offers moved to the Coach tab. Train is the large title, the week line, the switch and the day.
-    check('L the switch and the check-in sit in the Today card (version 18: no log on the page)', t.today[0] <= t.sw[0] && t.ci[1] <= t.today[1] && !t.coach && (await page.evaluate(() => !document.getElementById('logHead') && !document.getElementById('logForm'))));
+    check('L Start Workout and the check-in sit in the Today card (version 18: no log on the page; version 41: was the switch)', t.today[0] <= t.sw[0] && t.ci[1] <= t.today[1] && !t.coach && (await page.evaluate(() => !document.getElementById('logHead') && !document.getElementById('logForm'))));
     check('L Train is the Today card, nothing else', !(await has(page, '#main > #deloadBanner')) && (await page.evaluate(() => { const m = document.getElementById('main'), kids = Array.from(m.children).filter(e => !e.classList.contains('banner') && !e.classList.contains('subnav')); return kids.map(k => k.id).join(','); })) === 'largeTitle,strip,today,otherToday');
     await go(page, 'coach'); t.rows = (await lay()).rows;
     /* Version 25: the coach's accessory rotation offer is a third closed line */ t.rows = t.rows.filter(r => !/rotate\?$/.test(r[3] || ''));
@@ -104,37 +104,43 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('L the deload can be taken from its line', (await txt(page, '#deloadBanner summary')).includes('Deload week is on'));
     await go(page, 'train'); await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));
     const j = await lay();
-    check('L the same for Jacquie: switch and whole check-in on the first screen', j.y === 0 && j.sw[0] >= 0 && j.ci[1] <= 844 && j.cards === 4, JSON.stringify(j));
+    check('L the same for Jacquie: the card\'s title and the whole check-in on the first screen (version 41: no switch)', j.y === 0 && j.sw[0] >= 0 && j.ci[1] <= 844 && j.cards === 4, JSON.stringify(j));
     await go(page, 'coach'); j.rows = (await lay()).rows;
     check('L her nudge is a Coach line on the Coach tab', j.rows.length === 1 && j.rows[0][0] === 'nudgeCard' && j.rows[0][1] === false && j.rows[0][2] <= 44, JSON.stringify(j.rows));
   });
 
   // ---------- 1: Log it or go live ----------
   await section('M', async () => {
+    // version 41: one way to start. Train has no Log It / Go Live switch; it is at the top of the Add sheet ("Log It" and
+    // "Start Live"), still saved per person, and the check-in leads with Start Workout, "Already done? Log it" under it
     await open({ me: 'tyson', init: local(seedDocs()) });
-    const sw = () => page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed')));
-    check('M the switch at the top of Train: "Log It" and "Go live"', same(await sw(), ['Log It:true', 'Go Live:false']));
+    const sw = async () => { await page.click('#addBtn'); await page.waitForSelector('#ov #modeSwitch'); const r = await page.$$eval('#ov #modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))); await page.click('#ov [data-a="ov-close"]'); await page.waitForFunction(() => !window.MorningLaps.state.ov); return r; };
+    check('M no switch on Train; the Add sheet has it: "Log It" and "Start Live"', !(await has(page, '#today #modeSwitch')) && same(await sw(), ['Log It:true', 'Start Live:false']));
     await pick('strong');
     const two = async () => page.evaluate(() => { const a = document.getElementById('ciLog'), b = document.getElementById('ciStart'), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { t: [a.textContent, b.textContent], cls: [a.className, b.className], w: [Math.round(ra.width), Math.round(rb.width)], h: [Math.round(ra.height), Math.round(rb.height)], focus: document.activeElement.id }; });
     const p1 = await two();
-    check('M the preview has two equal buttons, "Log It" and "Start Live"', same(p1.t, ['Log It', 'Start Live']) && Math.abs(p1.w[0] - p1.w[1]) <= 1 && p1.h[0] === p1.h[1] && p1.h[0] >= 44, JSON.stringify(p1));
-    check('M with "Log It" picked, "Log It" is the primary button', same(p1.cls, ['primary', 'second']) && p1.focus === 'ciLog');
-    await page.click('[data-a="mode-set"][data-v="live"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson'] || {}).trainMode === 'live');
-    const p2 = await two();
-    check('M with "Go live" picked, "Start Live" is the primary button, and the pick is saved on the profile', same(p2.cls, ['second', 'primary']) && same(await sw(), ['Log It:false', 'Go Live:true']));
-    await page.reload(); await page.waitForSelector('#modeSwitch'); await settled(page);
-    check('M the switch remembers the pick after a reload', same(await sw(), ['Log It:false', 'Go Live:true']));
+    check('M the preview has the main "Start Workout" and a smaller "Already done? Log it"', same(p1.t, ['Already done? Log it', 'Start Workout']) && p1.h[1] >= 44 && p1.h[0] > 0 && p1.h[0] < p1.h[1] && p1.w[0] > 0, JSON.stringify(p1));
+    check('M "Start Workout" is the primary button', same(p1.cls, ['quiet', 'primary']) && p1.focus === 'ciStart', JSON.stringify(p1));
+    await page.click('[data-a="ci-back"]'); await page.waitForSelector('#ciPreview', { state: 'detached' });
+    await page.click('#addBtn'); await page.waitForSelector('#ov #modeSwitch'); await page.click('#ov [data-a="mode-set"][data-v="live"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson'] || {}).trainMode === 'live');
+    await page.click('#ov [data-a="ov-close"]'); await page.waitForFunction(() => !window.MorningLaps.state.ov);
+    await pick('strong'); const p2 = await two();
+    check('M with "Start Live" picked in the Add sheet, the pick is saved on the profile, and Start Workout still leads', same(p2.cls, ['quiet', 'primary']) && same(await sw(), ['Log It:false', 'Start Live:true']));
+    await page.reload(); await page.waitForSelector('#today'); await settled(page);
+    check('M the switch remembers the pick after a reload', same(await sw(), ['Log It:false', 'Start Live:true']));
     await switchTo(page, 'jacquie');
-    check('M each person has their own pick: Jacquie is still on "Log It"', same(await sw(), ['Log It:true', 'Go Live:false']) && !(await kv(page, 'profiles/jacquie')).trainMode);
-    await page.click('[data-a="mode-set"][data-v="live"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie'] || {}).trainMode === 'live');
-    await page.click('[data-a="mode-set"][data-v="log"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie'] || {}).trainMode === 'log');
-    await page.reload(); await page.waitForSelector('#modeSwitch'); await settled(page);
-    check('M and hers is remembered too', same(await sw(), ['Log It:true', 'Go Live:false']) && (await kv(page, 'profiles/tyson')).trainMode === 'live');
+    check('M each person has their own pick: Jacquie is still on "Log It"', same(await sw(), ['Log It:true', 'Start Live:false']) && !(await kv(page, 'profiles/jacquie')).trainMode);
+    await page.click('#addBtn'); await page.waitForSelector('#ov #modeSwitch');
+    await page.click('#ov [data-a="mode-set"][data-v="live"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie'] || {}).trainMode === 'live');
+    await page.click('#ov [data-a="mode-set"][data-v="log"]'); await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie'] || {}).trainMode === 'log');
+    await page.click('#ov [data-a="ov-close"]'); await page.waitForFunction(() => !window.MorningLaps.state.ov);
+    await page.reload(); await page.waitForSelector('#today'); await settled(page);
+    check('M and hers is remembered too', same(await sw(), ['Log It:true', 'Start Live:false']) && (await kv(page, 'profiles/tyson')).trainMode === 'live');
   });
 
   await section('F', async () => { // a full lift, logged without going live
     await open({ me: 'tyson', init: local(seedDocs()) });
-    check('F the lift log\'s live button is just "Go live" (version 18: in the head of the lift sheet)', (await txt(page, '#wmStart')) === 'Go Live' && !(await txt(page, '#liftSheet')).includes('full screen, one lift at a time') && !(await txt(page, '#liftSheet')).includes('Start guided workout') && !(await txt(page, '#main')).includes('Start guided workout'));
+    check('F the lift log\'s live button is just "Start Workout" (version 18: in the head of the lift sheet; version 41: was "Go Live")', (await txt(page, '#wmStart')) === 'Start Workout' && !(await txt(page, '#liftSheet')).includes('full screen, one lift at a time') && !(await txt(page, '#liftSheet')).includes('Start guided workout') && !(await txt(page, '#main')).includes('Start guided workout'));
     await pick('strong'); await page.click('#ciLog'); await page.waitForSelector('#ciPreview', { state: 'detached' });
     const a = await page.evaluate(() => { const f = document.activeElement, r = f.getBoundingClientRect(), b = document.querySelector('.ls-body').getBoundingClientRect(); return { focus: f.id, inView: r.top >= b.top && r.bottom <= b.bottom, sheet: !!document.getElementById('liftSheet'), title: document.getElementById('liftTitle').textContent, jumps: window.MorningLaps.state.logJumps, kind: document.querySelector('#kindSeg .on').textContent, y: scrollY }; });
     check('F "Log It" on a lift choice opens the lift sheet for that day (version 18)', a.sheet && a.title === 'Full Body A' && a.kind === 'Full Body A', JSON.stringify(a));
@@ -149,7 +155,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('F once the day is logged it is one row on the Today card, and the check-in is gone (version 18)', (await txt(page, '[data-row="prog"]')).includes('Full Body A') && (await txt(page, '[data-row="prog"]')).includes('6 lifts · 15 sets · lift day') && !(await has(page, '#checkin')) && (await page.evaluate(() => !document.getElementById('liftSheet'))) && (await txt(page, '#addBtn')) === 'Add to Today');
     // a past day shows no check-in and no switch, so the log comes first
     await page.click('.datebar [data-date="' + TUE + '"]'); await page.waitForFunction(() => !document.getElementById('checkin'));
-    check('F a past day shows no check-in: its card is titled with the date and still has the switch and Add', (await has(page, '#modeSwitch')) && !(await has(page, '#checkin')) && (await txt(page, '#today .daytitle')) === 'YesterdayTue Dec 8' && (await txt(page, '#addBtn')) === 'Add to Tue Dec 8');
+    await page.click('#addBtn'); await page.waitForSelector('#ov .addsheet'); const pastSw = await has(page, '#ov #modeSwitch'); await page.click('#ov [data-a="ov-close"]'); await page.waitForFunction(() => !window.MorningLaps.state.ov);
+    check('F a past day shows no check-in: its card is titled with the date and still has Add, whose sheet has the switch (version 41: not on the card)', pastSw && !(await has(page, '#today #modeSwitch')) && !(await has(page, '#checkin')) && (await txt(page, '#today .daytitle')) === 'YesterdayTue Dec 8' && (await txt(page, '#addBtn')) === 'Add to Tue Dec 8');
     await ctx.close();
     // short on time: three lifts, the rest under "More lifts"
     await open({ me: 'tyson', init: local(seedDocs()) });

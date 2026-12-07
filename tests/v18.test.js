@@ -126,11 +126,13 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   await section('T', async () => {
     await open({ me: 'tyson', init: local(seedDocs()) });
     const lay = () => page.evaluate(() => { const r = id => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), Math.round(b.left), Math.round(b.right)]; }, m = document.getElementById('main'), T = document.getElementById('today');
-      return { vw: innerWidth, vh: innerHeight, y: scrollY, today: r('today'), chip: r('dayTitle'), sw: r('modeSwitch'), ci: r('checkin'), add: r('addBtn'), coach: r('coach'), kids: Array.from(m.children).filter(e => !e.classList.contains('banner')).map(e => e.id || e.className), inCard: ['dayTitle', 'dayStrip', 'modeSwitch', 'checkin', 'addBtn'].every(id => T.contains(document.getElementById(id))), title: document.getElementById('todayTitle').textContent, cards: document.querySelectorAll('#checkin .cic').length,
+      return { vw: innerWidth, vh: innerHeight, y: scrollY, today: r('today'), chip: r('dayTitle'), sw: r('modeSwitch'), ci: r('checkin'), add: r('addBtn'), coach: r('coach'), kids: Array.from(m.children).filter(e => !e.classList.contains('banner')).map(e => e.id || e.className), inCard: ['dayTitle', 'dayStrip', 'checkin', 'addBtn'] /* version 41: no switch on the card */.every(id => T.contains(document.getElementById(id))), title: document.getElementById('todayTitle').textContent, cards: document.querySelectorAll('#checkin .cic').length,
         gone: ['logForm', 'kindSeg', 'saveBtn', 'savebar', 'logHead', 'heatChip', 'morningPlan', 'extras', 'datePick'].filter(id => document.getElementById(id)), grid: m.querySelectorAll('.acts, .weekdots').length, weekCard: Array.from(m.querySelectorAll('h2, h3')).some(h => /^(This week|Pick your move|Log your workout)$/.test(h.textContent.trim())), text: m.textContent, coachRows: Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height)]), h: document.documentElement.scrollHeight }; });
     const t = await lay();
-    check('T on 390 × 844 a fresh Train shows the Today card with the check-in and the switch without scrolling (Tyson)', t.vw === 390 && t.vh === 844 && t.y === 0 && t.inCard && t.today[0] >= 0 && t.sw[0] >= t.today[0] && t.sw[1] <= 844 && t.ci[1] <= 844 && t.cards === 5 && t.title === 'Today', JSON.stringify(t));
-        check('T the header is the day\'s title with the Log it / Go live switch on its right, on one line', Math.abs((t.chip[0] + t.chip[1]) / 2 - (t.sw[0] + t.sw[1]) / 2) <= 4 && t.chip[3] <= t.sw[2] && t.sw[3] <= t.today[3] && same(await page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Log It:true', 'Go Live:false']), JSON.stringify([t.chip, t.sw]));
+    check('T on 390 × 844 a fresh Train shows the Today card with the check-in (where Start Workout is) without scrolling, and no switch on the card (Tyson; version 41)', t.vw === 390 && t.vh === 844 && t.y === 0 && t.inCard && t.today[0] >= 0 && !t.sw && t.ci[0] >= t.today[0] && t.ci[1] <= 844 && t.cards === 5 && t.title === 'Today', JSON.stringify(t));
+    // version 41: the Log it / Start live switch moved from the card's header to the top of the Add sheet
+    await page.click('#addBtn'); await page.waitForSelector('#ov #modeSwitch'); const tsw = await page.$$eval('#ov #modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))); await page.click('#ov [data-a="ov-close"]'); await page.waitForFunction(() => !window.MorningLaps.state.ov);
+        check('T the header is the day\'s title on one line, with no switch beside it; the Add sheet has the Log it / Start live switch', t.chip[1] - t.chip[0] <= 40 && t.chip[3] <= t.today[3] && !t.sw && same(tsw, ['Log It:true', 'Start Live:false']), JSON.stringify([t.chip, t.sw, tsw]));
     check('T "Add to today" is a full-width button under the check-in, also on the first screen', t.add[1] <= 844 && t.add[0] >= t.ci[1] && t.add[3] - t.add[2] >= (t.today[3] - t.today[2]) - 40 && (await txt(page, '#addBtn')) === 'Add to Today', JSON.stringify(t.add));
     /* Version 25: the coach's accessory rotation offer is a third closed line */ t.coachRows = t.coachRows.filter(r => !/^rotate-/.test(r[0]));
     // version 26: the Coach offers moved to the Coach tab; Train is the large title, the week line, the switch and the day
@@ -170,7 +172,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         inFoot: foot.contains(document.getElementById('savebar')) && foot.contains(document.getElementById('saveBtn')) && foot.contains(document.getElementById('rest')), live: head.querySelector('#wmStart').textContent, footPos: getComputedStyle(document.getElementById('savebar')).position, onPage: !!document.querySelector('#main #savebar, #main #logForm') }; });
     check('F "Log It" on a lift choice opens the lift log as a full-height sheet, on that day', t1 && a.title === 'Full Body A' && a.kind === 'Full Body A' && a.date.startsWith('Today') && a.full && a.y === 0, JSON.stringify(a));
     check('F the sheet holds the kind buttons, warm-up, exercises, notes and session options', a.inBody, JSON.stringify(a));
-    check('F the Save bar lives in the sheet only, in a foot that does not scroll, and "Go live" sits in the head', a.inFoot && !a.onPage && a.footPos === 'static' && a.live === 'Go Live', JSON.stringify([a.inFoot, a.onPage, a.footPos, a.live]));
+    check('F the Save bar lives in the sheet only, in a foot that does not scroll, and "Start Workout" sits in the head (version 41: was "Go Live")', a.inFoot && !a.onPage && a.footPos === 'static' && a.live === 'Start Workout', JSON.stringify([a.inFoot, a.onPage, a.footPos, a.live]));
     check('F the first weight field has the cursor and is in view', a.focus === 'w-squat' && a.inView);
     check('F nothing is saved by opening it: the choice is only on the draft', (await ses(page, WED)) === null && (await writes(page)).length === 0 && (await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'].checkin)) === 'strong');
     // the rest timer: in the foot, never on top of a button
@@ -256,7 +258,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('F the draft row opens the sheet with what was typed', await val(page, '#r-squat-0') === '9' && await val(page, '#w-squat') === '150' && (await txt(page, '#statusLine')).includes('Draft'));
     // Go live from the head; Resume while a live session is in progress
     await tap('#wmStart'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main');
-    check('F "Go live" in the head starts live mode on the same draft and closes the sheet', (await txt(page, '#wmName')) === 'Barbell back squat' && same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.textContent : '-')), ['9', '-', '-']) && (await page.evaluate(() => !document.getElementById('liftSheet') && window.MorningLaps.restT.end === 0)));
+    check('F "Start Workout" in the head starts live mode on the same draft and closes the sheet', (await txt(page, '#wmName')) === 'Barbell back squat' && same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.textContent : '-')), ['9', '-', '-']) && (await page.evaluate(() => !document.getElementById('liftSheet') && window.MorningLaps.restT.end === 0)));
     await page.click('#wmLog'); if (await wmv() === 'rest') { await page.click('#wmRestSkip'); await waitView('main'); }
     await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
     await tap('#addBtn'); await page.waitForSelector('#addGrid');
@@ -317,9 +319,9 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
 
     // Go live is selected: Lift, Cardio and Recovery start live mode instead of a sheet
     await open({ me: 'tyson', init: local(seedDocs({ tProfile: { trainMode: 'live' } })) });
-    check('A the switch shows Go live', same(await page.$$eval('#modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Log It:false', 'Go Live:true']));
     await tap('#addBtn'); await page.waitForSelector('#addGrid');
-    check('A the Add sheet says Go live is on', (await txt(page, '#ov .ov-head .tiny')).startsWith('Go live is on'));
+    check('A the switch (version 41: at the top of the Add sheet) shows Start Live', !(await has(page, '#today #modeSwitch')) && same(await page.$$eval('#ov #modeSwitch button', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Log It:false', 'Start Live:true']));
+    check('A the Add sheet says Start live is on', (await txt(page, '#ov .ov-head .tiny')).startsWith('Start live is on'));
     await tap('#addLift'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main');
     const l1 = await page.evaluate(() => ({ kind: window.MorningLaps.wmState().plan.kind, day: window.MorningLaps.wmState().plan.day, ov: !!window.MorningLaps.state.ov, sheet: !!document.getElementById('liftSheet') }));
     check('A with Go live on, Lift starts a live lift instead of the sheet', l1.kind === 'lift' && l1.day === 'fba' && !l1.ov && !l1.sheet, JSON.stringify(l1));
@@ -384,7 +386,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('D the month label opens the month view the app draws, with no browser date picker', ds.type === 'month' && ds.days === 31 && ds.sel === WED && ds.title === 'December 2026' && ds.pickers === 0, JSON.stringify(ds));
     await page.click('#monthGrid [data-date="' + FRI + '"]'); await noOv();
     const fr = await page.evaluate(() => ({ title: document.getElementById('todayTitle').textContent, add: document.getElementById('addBtn').textContent, ci: !!document.getElementById('checkin'), sw: !!document.getElementById('modeSwitch'), focus: document.activeElement.id }));
-    check('D picking a past day switches the card: its title is the date, and there is no check-in', fr.title === 'Fri Dec 4' && fr.add === 'Add to Fri Dec 4' && !fr.ci && fr.sw && fr.focus === 'monthBtn', JSON.stringify(fr));
+    await page.click('#addBtn'); await page.waitForSelector('#ov .addsheet'); fr.addSw = await has(page, '#ov #modeSwitch'); await page.click('#ov [data-a="ov-close"]'); await page.waitForFunction(() => !window.MorningLaps.state.ov);
+    check('D picking a past day switches the card: its title is the date, and there is no check-in (version 41: no switch on the card; its Add sheet has it)', fr.title === 'Fri Dec 4' && fr.add === 'Add to Fri Dec 4' && !fr.ci && !fr.sw && fr.addSw && fr.focus === 'monthBtn', JSON.stringify(fr));
     check('D the card shows that day\'s rows', same(await rows(), ['Legs | 3 lifts · 9 sets · lift day']), JSON.stringify(await rows()));
     check('D switching days wrote nothing', (await writes(page)).length === 0);
     const before = await ses(page, FRI), today0 = await ses(page, WED);

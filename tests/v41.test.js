@@ -327,8 +327,8 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
       for (const how of ['switch', 'keep']) {
         const P = B + ' Q ' + how + ': ';
         await open({ time: MON7 }); await train();
-        // two sets of squats typed in the lift sheet first
-        await tap('#planLogIt'); await page.waitForSelector('#liftSheet'); await page.waitForTimeout(300);
+        // two sets of squats typed in the lift sheet first (a plain day: the check-in's "Already done? Log it")
+        await tap('#checkin .cic.sug'); await page.waitForSelector('#ciPreview'); await tap('#ciLog'); await page.waitForSelector('#liftSheet'); await page.waitForTimeout(300);
         await page.fill('#w-squat', '135'); await page.fill('#r-squat-0', '8'); await page.fill('#r-squat-1', '8'); await page.waitForTimeout(200);
         await tap('#liftClose'); await page.waitForTimeout(300); await page.clock.fastForward(400);
         const before = await M(d => JSON.parse(JSON.stringify(window.MorningLaps.state.drafts[d].ex.squat)), MON);
@@ -363,9 +363,19 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
 
     await section('R', async () => {
       const P = B + ' R ';
+      // a plain day: no row of its own, so the check-in still fits the first screen; its preview leads with Start Workout
       await open({ time: MON7 }); await train();
-      const t0 = await M(() => ({ start: Array.from(document.querySelectorAll('#today [data-a="plan-start"]')).map(e => e.textContent), log: (document.getElementById('planLogIt') || {}).textContent, sw: !!document.querySelector('#today #modeSwitch'), title: (document.getElementById('planRowTitle') || {}).textContent, add: document.getElementById('addBtn').className }));
-      check(P + 'a plain lift day: one Start Workout, "Already done? Log it", no switch, Add is secondary', JSON.stringify(t0.start) === '["Start Workout"]' && t0.log === 'Already done? Log it' && !t0.sw && t0.title === 'Today · Full Body A' && /second/.test(t0.add), JSON.stringify(t0));
+      const c0 = await M(() => ({ row: !!document.getElementById('planRow'), sw: !!document.querySelector('#today #modeSwitch'), ci: !!document.getElementById('checkin'), add: document.getElementById('addBtn').className }));
+      await tap('#checkin .cic.sug'); await page.waitForSelector('#ciPreview');
+      const c1 = await M(() => ({ start: (document.getElementById('ciStart') || {}).textContent, log: (document.getElementById('ciLog') || {}).textContent, prim: document.querySelectorAll('#ciGo .primary').length }));
+      check(P + 'a plain lift day: no extra row, no switch, the check-in\'s preview has one Start Workout and "Already done? Log it", Add is secondary', !c0.row && !c0.sw && c0.ci && /second/.test(c0.add) && c1.start === 'Start Workout' && c1.log === 'Already done? Log it' && c1.prim === 1, JSON.stringify([c0, c1]));
+      await tap('#ciStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(1500);
+      check(P + 'the check-in\'s Start Workout starts the lift live', (await M(() => window.MorningLaps.wmState().plan.kind)) === 'lift', '');
+      await wmClose(); await ctx.close(); ctx = null;
+      // a planned lift day: the row leads with Start Workout
+      await open({ time: MON7, store: { ['profiles/tyson/plans/' + MON]: { date: MON, plan: 'lift', v: 1 } } }); await train();
+      const t0 = await M(() => ({ start: Array.from(document.querySelectorAll('#today [data-a="plan-start"]')).map(e => e.textContent), log: (document.querySelector('#planRow [data-a="plan-log"]') || {}).textContent, sw: !!document.querySelector('#today #modeSwitch'), title: (document.getElementById('planRowTitle') || document.querySelector('#planRow b') || {}).textContent, add: document.getElementById('addBtn').className }));
+      check(P + 'a planned lift day: one Start Workout, "Already done? Log it", no switch, Add is secondary', JSON.stringify(t0.start) === '["Start Workout"]' && t0.log === 'Already done? Log it' && !t0.sw && /Lift|Full Body A/.test(t0.title || '') && /second/.test(t0.add), JSON.stringify(t0));
       const pk = await pvKeys();
       await tap('#planStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(1500);
       check(P + 'Start Workout opens live mode with the preview\'s list', pk && pk.length > 3 && JSON.stringify(await wmKeys()) === JSON.stringify(pk), JSON.stringify([pk, await wmKeys()]));
@@ -374,7 +384,7 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
       await tap('#coachPinStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(1500);
       check(P + 'the Coach Today bar\'s Start does the same as Start Workout', JSON.stringify(await wmKeys()) === JSON.stringify(pk) && (await M(() => window.MorningLaps.wmState().plan.title)) === 'Full Body A', JSON.stringify(await wmKeys()));
       await wmClose(); await train();
-      await tap('#planLogIt'); await page.waitForSelector('#liftSheet');
+      await tap('#planRow [data-a="plan-log"]'); await page.waitForSelector('#liftSheet');
       check(P + '"Already done? Log it" opens the lift sheet', (await txt('#liftTitle')) === 'Full Body A', await txt('#liftTitle'));
       await tap('#liftClose'); await page.waitForTimeout(300);
       await tap('#addBtn'); await page.waitForSelector('#ov .addsheet'); await page.waitForTimeout(250);
@@ -410,7 +420,7 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
       };
       const resume = async () => { const s = await st(); if (s.closed) { await go(page, 'train'); await page.clock.fastForward(600); await page.waitForTimeout(250); await tap('#wmResume'); } else if (s.mini) await tap('#wmPill'); return st(); };
       const rowSel = (k, a, v) => '#wm .wm-raterow[data-k="' + k + '"] [data-a="' + a + '"][data-' + (a === 'wm-rate' ? 'f' : 't') + '="' + v + '"]';
-      await go(page, 'train'); await page.waitForSelector('#planRowOpen'); await page.tap('#planRowTitle'); await page.waitForSelector('#pvSheet'); await page.waitForTimeout(500);
+      await go(page, 'coach'); await page.waitForSelector('#coachPinOpen'); await page.tap('#coachPinOpen'); await page.waitForSelector('#pvSheet'); /* a plain day has no Train row: the Coach Today bar opens the preview */ await page.waitForTimeout(500);
       await tap('#pvStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(3000); await page.waitForTimeout(300);
       await tap('[data-a="wm-warm"][data-d="1"]'); const warm = (await st()).warm;
       await tap('#wmWarmLog'); const s0 = await st();

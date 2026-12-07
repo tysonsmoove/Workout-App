@@ -330,7 +330,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.evaluate(() => scrollTo(0, 0)); const vis = () => page.evaluate(() => getComputedStyle(document.getElementById('tabs')).visibility);
     await page.click('#addBtn'); await page.waitForSelector('#addGrid'); const v1 = await vis(); await closeSheet();
     await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#liftSheet'); await page.click('#liftSheet [data-a="guide-open"]'); await page.waitForSelector('#guideSheet'); const v2 = await vis(); await page.click('#guideClose'); await page.click('#liftClose'); await noOv();
-    await page.evaluate(() => { const b = Array.from(document.querySelectorAll('#today .modesw button')).find(x => /live/i.test(x.textContent)); b.click(); }); await page.click('#addBtn'); await page.click('#addRecovery'); await page.waitForFunction(() => !!window.MorningLaps.wmState());
+    /* version 41: the switch is in the Add sheet */ await page.click('#addBtn'); await page.click('#ov [data-a="mode-set"][data-v="live"]'); await page.waitForSelector('#ov #modeSwitch button[data-v="live"][aria-pressed="true"]'); await page.click('#addRecovery'); await page.waitForFunction(() => !!window.MorningLaps.wmState());
     const v3 = await vis();
     check('B the bar hides while a sheet, the guide or live mode is open', v1 === 'hidden' && v2 === 'hidden' && v3 === 'hidden', JSON.stringify([v1, v2, v3]));
     await ctx.close();
@@ -768,7 +768,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const w1 = await writes(page);
     // live mode: a session opened, looked at, and left without saving
     await switchTo(page, 'tyson'); await go(page, 'train'); const w2a = (await writes(page)).length;
-    await page.evaluate(() => { const b = Array.from(document.querySelectorAll('#today .modesw button')).find(x => /live/i.test(x.textContent)); b.click(); }); await page.waitForTimeout(200);
+    /* version 41: the switch is in the Add sheet */ await page.click('#addBtn'); await page.click('#ov [data-a="mode-set"][data-v="live"]'); await page.waitForSelector('#ov #modeSwitch button[data-v="live"][aria-pressed="true"]'); await page.click('#ov [data-a="ov-close"]'); await page.waitForTimeout(200);
     const live = [];
     for (const [name, btn] of [['recovery', '#addRecovery'], ['lift', '#addLift']]) { await page.click('#addBtn'); await page.click(btn); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await look('live ' + name, '#wm'); live.push(await page.evaluate(() => getComputedStyle(document.getElementById('tabs')).visibility));
       await page.evaluate(() => { const q = document.querySelector('#wm [data-a="wm-quit"], #wm [data-a="wm-close"], #wm .xbtn'); if (q) q.click(); }); await page.waitForTimeout(250); await page.evaluate(() => { const q = document.querySelector('#wmQuitDrop, #wmQuitKeep'); if (q) q.click(); }); await page.waitForFunction(() => !window.MorningLaps.wmState(), null, { timeout: 5000 }).catch(() => bad.push('live ' + name + ' did not close')); }

@@ -6101,7 +6101,7 @@ function todayHTML() {
   let main = '';
   if (isToday && !going) { // version 41: the coach's cardio part first, a plan waiting on Switch or Keep, then the one Start
     h += preRowHTML41(pid, date) + choiceHTML41(pid, date);
-    if (!rows.length || (prePlan41(pid, date) && preDone41(pid, date) && !liftDone41(pid, date))) main = planRowHTML(pid, date) || dayRowHTML41(pid, date);
+    if (!rows.length || (prePlan41(pid, date) && preDone41(pid, date) && !liftDone41(pid, date))) main = planRowHTML(pid, date); // a plain day has no row of its own: the check-in is the start, and its preview leads with Start Workout
     h += main;
   }
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
@@ -6150,13 +6150,6 @@ ACT['plan-keep'] = async el => {
   if (!(await savePlan(pid, date, { choice: 'keep' }))) return;
   render(); if (typeof chatRedraw === 'function') chatRedraw(); toast('Kept what you started. The coach\'s plan is not used today.', 3000);
 };
-// a lift day with nothing planned: the day's own workout as the row, with the same Start
-function dayRowHTML41(pid, date) {
-  if (P(pid).plan !== 'program' || planSkipped(pid, date) || !pvDayOk(pid, date)) return '';
-  const v = pvPlan(date); if (!v) return ''; const keys = v.slots.map(s => s.key).filter(k => EX[k]);
-  return '<div class="planrow stack" id="planRow"><button type="button" class="trow going pvtap" id="planRowOpen" data-a="pv-open" data-day="' + date + '" aria-label="See the workout"><span class="tr-i" aria-hidden="true">' + icon('lift') + '</span><span class="tr-t"><b id="planRowTitle">Today · ' + esc(pvTitle(date, v)) + '</b><span class="tiny muted" id="planRowSub">about ' + estMin30(keys, date) + ' min · ' + esc(keys.map(k => EX[k].name).join(', ')) + '</span></span><span class="chev" aria-hidden="true"></span></button>' +
-    planActs41(pid, date, 'planLogIt') + '</div>';
-}
 
 /* --- Version 34: rest days are automatic --- */
 // Nothing is ever logged for a rest day. A day with nothing logged is one on its own, and so is an old saved rest day.
