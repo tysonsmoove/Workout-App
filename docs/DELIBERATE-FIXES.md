@@ -148,20 +148,35 @@ options.
 | Q1 | There is no offline queue. `put` and `write` in `src/00-core.js` put the old value back and toast "Could not save. Check your connection and try again." on any failure, so food and quick logs made at the gym on a weak signal vanish. | A save that fails for a network reason stays on the phone, shows "Saved on this phone, will sync", and is sent again when the connection is back, in order, per document. Only a real refusal (`not_granted`, `revoked`, an invalid document) rolls the entry back. A queued save survives a reload and a kill. A change from the other phone that arrives while a save is queued is not lost to it without the tolerant merge the document already has. | 2 | New week-flow day: the network is down for a whole workout and a meal, then back; every set, the finished workout and the meal are on the other phone afterwards, nothing twice. Also: a refusal during the outage still rolls back. | planned |
 | Q2 | On load the app subscribes to every collection for both people (sessions, food, health, week goals, meals, plans, notes, sleep, chat, recaps and the shared ones) and every snapshot calls a full `render()`: one render per collection, twice with a cache. | The same data and the same subscriptions; one render when the first load has settled, then one render per change that arrives (changes in the same tick share a render). Nothing on screen differs. | 2 and 5 | Tripwire: no more than one full render between boot and ready; startup time before and after in the Phase 5 report. | planned |
 
-## Judgment calls for Tyson (next phase report)
+## Decided by Tyson (Dec 7)
 
-- Coach wording. The rule is that the coach's prompts and tool texts stay as they are, so these two typos are not
-  fixed without a yes: the change_setting tool result says "A card with a button button is shown"; the prompt says
-  "Coach style Jacquie picked (Me > Coach): Gentle" when she never picked one (it is the default).
-- Sunday's hello says "Today: Express Full Body A": to be checked against the program before calling it a bug.
+| # | In Version 40 | Rule after the change | Phase | Lab | Status |
+|---|---|---|---|---|---|
+| C5 | The `change_setting` tool result says "A card with a button button is shown". | "A card with a button is shown". Approved change to coach text. | Part A | coach flow: the tool result text in the recorded prompt | planned |
+| C6 | The coach prompt says "Coach style Jacquie picked (Me > Coach): Gentle" when she never picked one. | When the style is only the default the prompt says "Coach style: Gentle (default)"; a picked style reads as before. Approved change to coach text. | Part A | coach flows: recorded prompt for a profile with no picked style | planned |
+| C7 | Sunday's hello says "Today: Express Full Body A". | The hello names the same day and workout as Train, from the same source. Where they disagree in Version 40 it is a bug, and the hello is the one that changes. | Part A | a step on every weekday of the week flow: hello and Train agree | to check per weekday |
+| F6 | Changing a logged prep line from 1 serving to 2, or removing the line later, does not move the batch's "left" count. | The shelf follows the log: editing to 2 takes one more, Remove puts it back. | Part A | 11-meal-preps: edit and remove steps check "left" | planned |
 
-- Meal Preps shelf count. Changing a logged prep line from 1 serving to 2, or removing the line later, does not move
-  the batch's "left" count; only the toast's Undo (8 s) puts a serving back. Recommendation: the shelf follows the
-  log (edit to 2 takes one more, Remove puts it back), because the count is otherwise wrong for both of you.
-- Real privacy (Tyson, Dec 7: propose, do not build). Both phones download both people's coach chats and food;
-  "Your chat isn't shown to Jacquie" is only true on screen. Jacquie has her own Claude account now. The next report
-  proposes how each person's coach chat, and anything else private, lives in their own `data/users/<id>/` storage
-  while the competition still sees what it needs (totals, points), with the trade-offs.
+### Real privacy: Option A (its own small release after Part A is promoted, before Part B)
+
+- Coach chat, sleep, day recaps and the Sunday coach note move to each person's private storage
+  (`data/users/<id>/`). Food, sessions, health and week goals stay shared.
+- Part A: the Phase 2 store supports private paths, but privacy is not switched on. Part A still matches the reference.
+- The release has its own lab steps.
+- The new version reads both places during the switch.
+- Each phone copies only its own person's chats into that person's private storage, and checks the count matches
+  before anything is removed.
+- The shared copies are deleted only after both phones have run the new version for 7 days. This is the one approved
+  exception to "never delete a database path", and it covers only these copies.
+- The backup export includes the person's own private data when it is run on their phone, so a change of Claude
+  account does not lose it.
+
+### Data into staging
+
+- A backup from the real app is restored into staging, after M2 (the backup holds every shared document).
+- The app has no restore of its own and gets none in Part A: the backup file is loaded into the staging database from
+  outside the app.
+- Private per-person data stays out of staging. The two-minute checklist says so.
 
 ## Lab notes (not app bugs until seen on a real iPhone)
 
