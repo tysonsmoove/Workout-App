@@ -148,7 +148,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('T the morning plan moved to the Program tab', plan.includes('Morning plan') && plan.includes('At the Healthplex. Warm-up 5–10 min.') && plan.includes('Full Body A'), plan.slice(0, 120));
     await go(page, 'train'); await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));
     const j = await lay();
-    check('T the same for Jacquie: Today card, check-in and switch on the first screen', j.y === 0 && j.inCard && j.today[0] >= 0 && j.sw[1] <= 844 && j.ci[1] <= 844 && j.add[1] <= 844 && j.cards === 4 && j.title === 'Today', JSON.stringify(j));
+    check('T the same for Jacquie: Today card and check-in on the first screen, no switch on the card (version 41: it is in the Add sheet)', j.y === 0 && j.inCard && j.today[0] >= 0 && !j.sw && j.ci[1] <= 844 && j.add[1] <= 844 && j.cards === 4 && j.title === 'Today', JSON.stringify(j));
     check('T her always-open activity grid and the "This week" card are gone from Train', same(j.kids, ['largeTitle', 'strip', 'subnav', 'today', 'otherToday']) && j.grid === 0 && !j.weekCard && j.h <= 1300, JSON.stringify([j.kids, j.grid, j.h]));
     await go(page, 'program');
     check('T (her Plan tab is unchanged: she had no morning plan to move)', (await txt(page, '#main')).includes('Move 3 day') && !(await has(page, '#morningPlan')));
@@ -156,7 +156,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     // a pick-your-own profile whose gym is not the Healthplex: no check-in, the same card
     await open({ me: 'jacquie', init: local(seedDocs({ jGym: '' })) });
     const n = await lay();
-    check('T with another gym (or none) she has the same card and switch, no check-in, and "Add to today"', n.today && n.sw && !n.ci && n.add[1] <= 844 && (await txt(page, '#todayEmpty')).startsWith('Nothing logged yet today.') /* version 34: the quiet Rest day status */ && same(n.kids, ['largeTitle', 'strip', 'subnav', 'today', 'otherToday']), JSON.stringify(n.kids));
+    await page.click('#addBtn'); await page.waitForSelector('#ov .addsheet'); n.addSw = await has(page, '#ov #modeSwitch'); await page.click('#ov [data-a="ov-close"]'); await page.waitForFunction(() => !window.MorningLaps.state.ov);
+    check('T with another gym (or none) she has the same card, no check-in, and "Add to today", whose sheet has the switch (version 41: not on the card)', n.today && !n.sw && n.addSw && !n.ci && n.add[1] <= 844 && (await txt(page, '#todayEmpty')).startsWith('Nothing logged yet today.') /* version 34: the quiet Rest day status */ && same(n.kids, ['largeTitle', 'strip', 'subnav', 'today', 'otherToday']), JSON.stringify(n.kids));
     await go(page, 'me');
     check('T her one-tap Healthplex gym button on Me is still there', (await txt(page, '#gymHp')).includes('Healthplex'));
   });
