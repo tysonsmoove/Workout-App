@@ -346,8 +346,18 @@ function planRowHTML(pid, date) {
   const p = planFor(pid, date); if (!p || planSkipped(pid, date)) return '';
   const tx = planText(pid, p, date), f = ciFrom(pid, date), rest = f.choice === 'rest';
   return '<div class="planrow stack" id="planRow"><div class="trow going"><span class="tr-i" aria-hidden="true">' + icon('plan') + '</span><span class="tr-t"><b id="planRowTitle">Planned · ' + esc(PLAN_WORD[p.plan] || 'Plan') + '</b><span class="tiny muted" id="planRowSub">' + esc(tx.title + (tx.time ? ' · ' + tx.time : '')) + (p.unsaved ? ' · from your coach note' : '') + '</span></span></div>' +
-    '<div class="row planacts">' + (rest ? '<span class="tiny muted" id="planRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</span>' : '<button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLog" data-a="plan-log">Log It</button>') +
-    '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
+    (rest ? '<p class="tiny muted" id="planRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</p>' : '') + planActs41(pid, date, 'planLog', rest) + '</div>';
+}
+// Version 41: one way to start. The big button starts the day's session live (the same list the preview shows);
+// a small text button under it logs it after the fact; "Not today" waves the plan off. A rest day logs an activity.
+function planMain41(pid, date) {
+  const f = ciFrom(pid, date); if (f.choice === 'rest') return { label: 'Log activity', a: 'add-open' };
+  return { label: ciStartLabel41(ciPreview(pid, date, f.choice, f.opt)), a: 'plan-start' };
+}
+function planActs41(pid, date, logId, rest) {
+  const m = planMain41(pid, date), lg = !rest && m.a === 'plan-start';
+  return '<div class="stack planacts41"><button type="button" class="primary" id="planStart" data-a="' + m.a + '">' + esc(m.label) + '</button><div class="row planacts">' +
+    (lg ? '<button type="button" class="quiet" id="' + logId + '" data-a="plan-log">Already done? Log it</button>' : '') + '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
 }
 const planPick = () => { const pid = me(), date = todayIso(), f = ciFrom(pid, date); state.selDate = date; state.ci = { pid, date, choice: f.choice, opt: f.opt || null }; }; // the same choice the check-in would open on
 ACT['plan-start'] = el => { planPick(); ACT['ci-start'](el); };

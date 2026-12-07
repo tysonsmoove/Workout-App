@@ -56,7 +56,8 @@ function liftLogHTML(date) {
   if (n && n.ambiguous) h += '<div class="banner">Saved as a ' + (DAYS[rec.day] ? DAYS[rec.day].name : 'lift') + ' day by the earlier version but has no lifting sets. It counts as ' + (n.kind === 'cardio' ? 'treadmill only' : 'no activity') + '. Add sets or re-save to confirm.</div>';
   h += '</div>';
   const saved = lifted(rec) ? rec : null; // the save bar speaks for the lift, treadmill or rest part of the day only
-  const title = isLift ? DAYS[kind].name : kind === 'rest' ? 'Rest day' : 'Treadmill';
+  const cw = isLift ? dayWorkout(me(), date) : null, coachDay = !!(cw && cw.coach && cw.kind === kind); // version 41: the coach's planned workout keeps its name here too
+  const title = isLift ? (coachDay ? cw.title : DAYS[kind].name) : kind === 'rest' ? 'Rest day' : 'Treadmill';
 
   if (kind === 'rest') {
     h += '<section class="sheet"><div class="blk"><div class="bhead"><h3>Rest day</h3></div><p class="tiny muted">Doesn\'t count as activity and doesn\'t move the rotation.</p>' +
@@ -70,7 +71,7 @@ function liftLogHTML(date) {
 
   if (isLift) {
     const day = DAYS[kind]; const planned = plannedFor(date, kind, m);
-    h += '<div class="blk" style="gap:2px"><div class="bhead"><h3>' + day.name + ' day</h3><span class="tiny muted">' + day.sub + '</span></div></div>';
+    h += '<div class="blk" style="gap:2px"><div class="bhead"><h3 id="liftDayTitle">' + (coachDay ? esc(cw.title) : day.name + ' day') + '</h3><span class="tiny muted" id="liftDaySub">' + (coachDay ? 'The coach\'s plan for today' : day.sub) + '</span></div></div>';
     planned.forEach(p => { h += renderExercise(p, m, date); });
     // an express session shows its three lifts; the rest of the day waits under "More lifts", and a set typed there is saved like any other
     const more = m.checkin === 'short' ? plannedFor(date, kind, m, true).filter(p => !planned.some(q => q.base === p.base)) : [];
@@ -174,7 +175,8 @@ function renderExercise(p, m, date) {
     h += '<div class="collapsed-sum"><span data-sum="' + key + '">' + (sm.line ? '<b>' + esc(sm.line) + '</b> · ' + sm.loggedN + '/' + nSets + ' logged' : 'Nothing logged') + '</span><button type="button" class="quiet" data-expand="' + key + '">Expand</button></div></section>';
     return h;
   }
-  const rx = (sg.deload ? 2 : ex.sets) + ' sets · ' + ex.lo + '–' + ex.hi + ' reps' + (ex.bw ? ' · bodyweight' : ex.per ? ' · lb per hand' : '') + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '');
+  const rx = (sg.deload ? 2 : ex.sets) + ' sets · ' + (ex.lo === ex.hi ? ex.lo : ex.lo + '–' + ex.hi) + ' reps' + // version 41: a planned rep count reads "12 reps", not "12–12"
+ (ex.bw ? ' · bodyweight' : ex.per ? ' · lb per hand' : '') + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '');
   const useHidden = useWHidden(ex, e, sg);
   h += '<div class="exrx"><span>' + esc(rx) + '</span>' + (ex.bw ? '' : '<button type="button" class="small" data-usew="' + key + '" data-val="' + sg.w + '"' + (useHidden ? ' hidden' : '') + '>Use ' + sg.w + ' lb</button>') + '</div>';
   const qf = quickFills(key, e, nSets, sg);

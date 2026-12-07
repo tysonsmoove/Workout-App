@@ -57,7 +57,7 @@ function nextUpHTML(p, same) {
   if (same) return '<div class="wm-nextup big" id="wmNextUp"><div class="eyebrow">Next up</div><b>Set ' + (i + 1) + ' of ' + s.n + ' · ' + esc(ex.name) + '</b><span class="num">' + (w ? w + ' × ' : '') + reps + '</span></div>';
   const G = GUIDE[p.key], how = G && G.steps && G.steps[0] ? G.steps[0] : '';
   return '<div class="wm-nextup big" id="wmNextUp"><div class="eyebrow">Next ' + (eqOf(p.key) === 'machine' ? 'machine' : 'exercise') + '</div><b>' + esc(ex.name) + '</b><span class="tiny muted">' + esc(ex.equip) + '</span>' +
-    '<span class="num">' + (w ? w + ' × ' : '') + sp.lo + '–' + sp.hi + ' · ' + (sg.deload ? 2 : sp.sets) + ' sets</span>' + (how ? '<span class="tiny">' + esc(how) + '</span>' : '') +
+    '<span class="num">' + (w ? w + ' × ' : '') + repsOf41(sp) + ' · ' + (sg.deload ? 2 : sp.sets) + ' sets</span>' + (how ? '<span class="tiny">' + esc(how) + '</span>' : '') +
     '<button type="button" class="wm-btn sm" id="wmNextTaken" data-a="wm-taken" data-k="' + p.key + '">Taken?</button></div>';
 }
 function liveRestHTML() {

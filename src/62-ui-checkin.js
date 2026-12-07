@@ -161,7 +161,7 @@ function ciPreview(pid, date, choice, opt) {
   if (choice === 'strong' || choice === 'short') {
     const kind = liftKindFor(date), m = Object.assign({}, model(date), { kindSel: kind, checkin: choice }), slots = plannedFor(date, kind, m), main = slots.filter(p => !(slotOf(kind, p.base) || {}).optional);
     return { title: (choice === 'short' ? 'Express ' : '') + DAYS[kind].name, time: choice === 'short' ? 'about 25 min' : 'about 45 min', lift: { kind, express: choice === 'short' },
-      moves: slots.slice(0, 3).map(p => { const sp = specFor(p.key, date), sg = suggest(p.key, date); return EX[p.key].name + ' · ' + (choice === 'short' ? 3 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + (sg.w != null ? ' · ' + sg.w + ' lb' : ''); }), more: choice === 'short' ? '' : main.length > 3 ? '+ ' + (slots.length - 3) + ' more' : '' };
+      moves: slots.slice(0, 3).map(p => { const sp = specFor(p.key, date), sg = suggest(p.key, date); return EX[p.key].name + ' · ' + (choice === 'short' ? 3 : sp.sets) + ' × ' + repsOf41(sp) + (sg.w != null ? ' · ' + sg.w + ' lb' : ''); }), more: choice === 'short' ? '' : main.length > 3 ? '+ ' + (slots.length - 3) + ' more' : '' };
   }
   if (choice === 'tired') {
     const opts = cardioOptions(pid), k = opts.some(o => o[0] === opt) ? opt : opts[0][0], st = k === 'treadmill' ? { type: 'timer', act: 'treadmill', name: 'Treadmill (Fitness+)', min: 25 } : stageFor(k, 25);
@@ -174,10 +174,11 @@ function ciPreview(pid, date, choice, opt) {
 }
 
 /* --- Log it or go live: each person's last pick, kept on their profile --- */
+const ciStartLabel41 = pv => { if (pv.lift || !pv.plan) return 'Start Workout'; const st = (pv.plan.stages || []).filter(x => x && x.name); return 'Start ' + (st.length === 1 ? (st[0].act === 'treadmill' ? 'Treadmill run' : st[0].name.replace(/ \(Fitness\+\)$/, '')) : pv.title || 'Workout'); };
 const modeOf = pid => P(pid).trainMode === 'live' ? 'live' : 'log';
-const modeSwitchHTML = pid => '<div class="seg modesw" id="modeSwitch" role="group" aria-label="Log it, or go live">' + [['log', 'Log It'], ['live', 'Go Live']].map(x =>
+const modeSwitchHTML = pid => '<div class="seg modesw" id="modeSwitch" role="group" aria-label="Log it, or start live">' + [['log', 'Log It'], ['live', 'Start Live']].map(x =>
   '<button type="button" data-a="mode-set" data-v="' + x[0] + '" class="' + (modeOf(pid) === x[0] ? 'on' : '') + '" aria-pressed="' + (modeOf(pid) === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
-ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (await saveProfile(me(), { trainMode: v })) render('[data-a="mode-set"][data-v="' + v + '"]'); };
+ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (await saveProfile(me(), { trainMode: v })) { if (state.ov && state.ov.type === 'add') { renderOv(); const b = $('#ov [data-a="mode-set"][data-v="' + v + '"]'); if (b) b.focus({ preventScroll: true }); } else render('[data-a="mode-set"][data-v="' + v + '"]'); } };
 const ciList = pid => P(pid).plan === 'program' ? CI_PROGRAM : CI_CHOICE;
 const ciLabel = (pid, c) => { const r = ciList(pid).find(x => x[0] === c) || CI_PROGRAM.concat(CI_CHOICE).find(x => x[0] === c); return r ? r[2] : c === 'extra' ? 'Class or game' : ''; };
 function dayWhat(pid, date) { // one or two words for what a logged day is
@@ -201,7 +202,8 @@ function checkinHTML() {
       '<ol class="ci-moves" id="ciMoves">' + pv.moves.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' + (pv.more ? '<span class="tiny muted">' + pv.more + '</span>' : '') +
       (pv.warn ? '<p class="banner" id="ciWarn">' + esc(pv.warn) + ' You can still do it: keep it short and easy.</p>' : pv.note ? '<p class="tiny muted" id="ciNote">' + esc(pv.note) + '</p>' : '') +
       // two equal buttons: type it in, or do it live. The one this person used last leads.
-      (pv.rest ? '<p class="tiny muted" id="ciRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</p><div class="row two">' + btn('ciRestOk', 'ci-back', 'Got it', true) + '</div>' : '<div class="row two" id="ciGo">' + btn('ciLog', 'ci-log', 'Log It', mode === 'log') + btn('ciStart', 'ci-start', 'Start Live', mode === 'live') + '</div>') +
+      (pv.rest ? '<p class="tiny muted" id="ciRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</p><div class="row two">' + btn('ciRestOk', 'ci-back', 'Got it', true) + '</div>' : '<div class="stack" id="ciGo">' + btn('ciStart', 'ci-start', esc(ciStartLabel41(pv)), true) + '<button type="button" class="quiet" id="ciLog" data-a="ci-log">Already done? Log it</button></div>') + // version 41: one way to start, the same as Train's
+
       '<div class="row"><button type="button" class="quiet" data-a="ci-back">Back</button></div></div>';
   });
   if (atHealthplex(pid)) h += '<div class="row"><button type="button" class="quiet" id="ciExtra" data-a="hp-extra">Class or game (optional)</button></div>';

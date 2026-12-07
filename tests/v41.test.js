@@ -11,6 +11,15 @@
 //   F  the pancake case on a Done card: one line, Switch replaces it in the log, never adds
 //   G  swipe a food row open and back: no red pixels outside the row once settled (WebKit at 3x and 1x, and Chromium)
 //   H  a long name and serving are kept whole, and show in full or with a clean two-line ellipsis
+//   P  Part 1, Mon Dec 7: the coach plans "Wake my muscles up pump" (5 machines, 2 sets of 12 or 15, weights) with a
+//      30 min treadmill run first. Its name, exercises, sets, reps and weights show on the Train row, the lift sheet
+//      (and its day line), the preview, live mode and the Coach Today bar; the run is its own item above the lift,
+//      one tap to log; the Done card does not say "Done" when something did not apply (checked on a good save)
+//   Q  sets already logged when the coach plans today: nothing logged changes; Switch keeps them, Keep keeps the day
+//   O  a plan and rebuild saved before this version (no name, no sets on the rebuild): "The coach's workout", 2 sets
+//   R  Part 2: one "Start Workout" and "Already done? Log it", no Log It / Go Live switch on Train (it is in the Add
+//      sheet); Start, the preview's Start and the Coach Today bar's Start open the same list; cardio and rest days
+//      have their own main action
 //   K  the standing smoke test: preview, Log Warm-Up, hidden ten minutes, reload, resume, every button, finish, rate, save
 // Run: node tests/v41.test.js   (ML_ONLY=A,E; ML_BROWSER=webkit or chromium)
 const fs = require('fs');
@@ -251,6 +260,138 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
       const tools = await M(() => window.MorningLaps.chatTools('tyson', []).map(t => [t.name, new TextEncoder().encode(t.description).length, new TextEncoder().encode(JSON.stringify(t.inputSchema || {})).length]));
       const tj = await M(() => window.MorningLaps.chatTools('jacquie', []).length);
       check(P + 'every coach tool description is under 1 KB (schemas under 4 KB), at most 16 tools', tools.length <= 16 && tools.every(t => t[1] < 1024 && t[2] < 4096) && tj <= 16, JSON.stringify(tools.filter(t => t[1] > 900)));
+    });
+
+    // ---- Part 1 and Part 2 (Mon Dec 7, 7 am) ----
+    const MON = '2026-12-07', MON7 = T(MON + 'T12:00:00Z'), TITLE = 'Wake my muscles up pump';
+    const PUMP = [['Chest press machine', 'chestpress', 2, 12, 140], ['Lat pulldown machine', 'latpull', 2, 12, 100], ['Shoulder press machine', 'shoulderpress', 2, 12, 75], ['Leg curl machine', 'legcurl', 2, 15, 105], ['Standing calf raise', 'calf', 2, 15, 90]];
+    const PUMP_ARGS = (extra) => Object.assign({ date: MON, title: TITLE, exercises: PUMP.map(x => ({ exercise: x[0], sets: x[2], reps: x[3], weight: x[4] })) }, extra || {});
+    const keysOf = () => PUMP.map(x => x[1]);
+    const plan = () => M(d => { const x = window.__store['profiles/tyson/plans/' + d]; return x ? JSON.parse(JSON.stringify(x)) : null; }, MON);
+    const txt = sel => M(s => { const e = document.querySelector(s); return e ? e.textContent.trim().replace(/\s+/g, ' ') : null; }, sel);
+    const wmKeys = () => M(() => (window.MorningLaps.wmSlots() || []).map(p => p.key));
+    const pvKeys = () => M(d => { const v = window.MorningLaps.pvPlan(d); return v ? v.slots.map(p => p.key) : null; }, MON);
+    const wmClose = async () => { if (await M(() => !!(window.MorningLaps.wmState() || {}).mini)) await tap('#wmPill'); await tap('[data-a="wm-quit"]'); await tap('#wmQuitKeep'); await page.clock.fastForward(600); await page.waitForTimeout(150); }; // Leave, nothing logged
+    const train = async () => { await go(page, 'train'); await page.clock.fastForward(600); await page.waitForTimeout(150); };
+
+    await section('P', async () => {
+      const P = B + ' P ';
+      await open({ time: MON7 }); await coach();
+      const out = await send('I want to do a 30 minute Fitness+ treadmill run, then a small pump', [{ tool: 'plan_workout', args: PUMP_ARGS({ cardio: { name: 'Treadmill run', minutes: 30 } }) }]);
+      const pl = await plan();
+      check(P + 'the plan is saved with its name, the 5 exercises and their sets, reps and weights, and the run first',
+        pl && pl.title === TITLE && pl.by === 'coach' && JSON.stringify(pl.workout.map(x => [x.key, x.sets, x.reps, x.w])) === JSON.stringify(PUMP.map(x => [x[1], x[2], x[3], x[4]])) && pl.pre && pl.pre.min === 30 && pl.pre.name === 'Treadmill run', JSON.stringify([pl, out]));
+      const cd = await card();
+      check(P + 'the Done card names it and says Done', cd && cd.lines.some(l => l.includes(TITLE) && l.includes('Treadmill run · 30 min')) && (await txt('#coachChat .donecard:last-of-type .lchead b')) === 'Done' && !(await page.$('#lcMiss')), JSON.stringify(cd));
+      // Coach tab: the Today bar
+      check(P + 'Coach Today bar shows the name', (await txt('#coachPinOpen')) && (await txt('#coachPinOpen')).includes(TITLE), await txt('#coachPin'));
+      await tap('#coachPinBtn'); await page.clock.fastForward(400);
+      check(P + 'Coach Today: the name, the 5 exercises, Start Workout', (await txt('#coachTodayTitle')) === TITLE && JSON.stringify(await M(() => Array.from(document.querySelectorAll('#coachTodayList li')).map(e => e.textContent))) === JSON.stringify(PUMP.map(x => x[0])) && (await txt('#coachStart')) === 'Start Workout', await txt('#coachToday'));
+      // Train
+      await train();
+      const tr = await M(() => { const y = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : null; }; return { pre: (document.querySelector('#preTitle') || {}).textContent, preY: y('#preRow'), rowY: y('#planRow'), title: (document.querySelector('#planRowTitle') || {}).textContent, sub: (document.querySelector('#planRowSub') || {}).textContent, start: Array.from(document.querySelectorAll('#today [data-a="plan-start"]')).map(e => e.textContent), log: (document.querySelector('#planLogIt') || {}).textContent, sw: !!document.querySelector('#today #modeSwitch'), line: (document.querySelector('#dayLine') || {}).textContent }; });
+      check(P + 'Train: the run is its own item above the lift', tr.pre === 'Treadmill run · 30 min' && tr.preY != null && tr.rowY != null && tr.preY < tr.rowY, JSON.stringify(tr));
+      check(P + 'Train: the row has the coach\'s name and the 5 exercises', tr.title === 'Today · ' + TITLE && PUMP.every(x => tr.sub.includes(x[0])), JSON.stringify(tr));
+      check(P + 'Train: one Start Workout, "Already done? Log it", no Log It / Go Live switch', JSON.stringify(tr.start) === '["Start Workout"]' && tr.log === 'Already done? Log it' && !tr.sw, JSON.stringify(tr));
+      check(P + 'Train: the day line says it is the coach\'s plan, not "Full Body A"', /Wake my muscles up pump, the coach's plan/.test(tr.line) && !/^Next lift/.test(tr.line), tr.line);
+      // the lift sheet
+      await tap('#planLogIt'); await page.waitForSelector('#liftSheet'); await page.waitForTimeout(300); await page.clock.fastForward(300);
+      const ls = await M(ks => ({ title: document.getElementById('liftTitle').textContent, day: (document.getElementById('liftDayTitle') || {}).textContent, sub: (document.getElementById('liftDaySub') || {}).textContent,
+        rx: ks.map(k => { const e = document.querySelector('#liftSheet .ex[data-ex="' + k + '"] .exrx span'); return e ? e.textContent : null; }), w: ks.map(k => (document.getElementById('w-' + k) || {}).value),
+        sets: ks.map(k => document.querySelectorAll('#liftSheet [data-field="rep"][data-ex="' + k + '"]').length), old: /Squat, press, pull, core/.test(document.getElementById('liftSheet').textContent) }), keysOf());
+      check(P + 'lift sheet: the coach\'s name, and "The coach\'s plan for today" in place of the program day line', ls.title === TITLE && ls.day === TITLE && ls.sub === 'The coach\'s plan for today' && !ls.old, JSON.stringify(ls));
+      check(P + 'lift sheet: 2 sets, 12 or 15 reps, the planned weights filled in', JSON.stringify(ls.rx) === JSON.stringify(PUMP.map(x => '2 sets · ' + x[3] + ' reps')) && JSON.stringify(ls.w) === JSON.stringify(PUMP.map(x => String(x[4]))) && ls.sets.every(n => n === 2), JSON.stringify(ls));
+      await tap('#liftClose'); await page.waitForTimeout(300); await page.clock.fastForward(400);
+      // the preview
+      await tap('#planRowOpen'); await page.waitForSelector('#pvSheet'); await page.waitForTimeout(300); await page.clock.fastForward(400);
+      const pv = await M(() => ({ head: (document.querySelector('#pvSheet h2') || {}).textContent, rows: Array.from(document.querySelectorAll('#pvSheet .pvrow')).map(r => [r.dataset.key, r.querySelector('.pvrx').textContent]), start: (document.getElementById('pvStart') || {}).textContent, log: (document.getElementById('pvLogIt') || {}).textContent }));
+      check(P + 'preview: the name, the 5 exercises with 2 × reps @ weight', pv.head === TITLE && JSON.stringify(pv.rows) === JSON.stringify(PUMP.map(x => [x[1], '2 × ' + x[3] + ' @ ' + x[4] + ' lb'])), JSON.stringify(pv));
+      check(P + 'preview: Start Workout, and a small "Log it instead"', pv.start === 'Start Workout' && pv.log === 'Log it instead', JSON.stringify(pv));
+      const pk = await pvKeys();
+      await tap('#pvStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(2000); await page.waitForTimeout(300);
+      const w0 = await M(() => ({ title: window.MorningLaps.wmState().plan.title, eye: (document.querySelector('#wm .eyebrow') || {}).textContent }));
+      check(P + 'live mode: the coach\'s name, the same list as the preview', w0.title === TITLE && (w0.eye || '').includes(TITLE) && JSON.stringify(await wmKeys()) === JSON.stringify(pk) && JSON.stringify(pk) === JSON.stringify(keysOf()), JSON.stringify([w0, pk, await wmKeys()]));
+      await tap('#wm .wm-btn[data-a="wm-next"]'); await page.clock.fastForward(800); await page.waitForTimeout(200);
+      const w1 = await M(() => ({ name: (document.getElementById('wmName') || {}).textContent, target: (document.getElementById('wmTarget') || {}).textContent, eye: (document.querySelector('#wm .eyebrow') || {}).textContent }));
+      check(P + 'live mode: Chest press machine, 2 × 12 · 140 lb', w1.name === 'Chest press machine' && /^2 × 12 · 140 lb/.test(w1.target) && w1.eye.includes(TITLE), JSON.stringify(w1));
+      await wmClose();
+      // the run first: one tap to log it, and the lift stays to start
+      await train();
+      await tap('#preLog'); await page.waitForTimeout(400); await page.clock.fastForward(1500); await quiet();
+      const after = await M(d => { const k = Object.keys(window.__store).find(p => /sessions\//.test(p) && p.endsWith(d)), x = k && window.__store[k]; return { tm: x && x.treadmill, pre: !!document.getElementById('preRow'), start: (document.getElementById('planStart') || {}).textContent, title: (document.getElementById('planRowTitle') || {}).textContent }; }, MON);
+      check(P + 'Log it on the run: 30 min saved, the item goes, Start Workout stays for the lift', after.tm && after.tm.minutes === 30 && !after.pre && after.start === 'Start Workout' && after.title === 'Today · ' + TITLE, JSON.stringify(after));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
+    await section('Q', async () => {
+      for (const how of ['switch', 'keep']) {
+        const P = B + ' Q ' + how + ': ';
+        await open({ time: MON7 }); await train();
+        // two sets of squats typed in the lift sheet first
+        await tap('#planLogIt'); await page.waitForSelector('#liftSheet'); await page.waitForTimeout(300);
+        await page.fill('#w-squat', '135'); await page.fill('#r-squat-0', '8'); await page.fill('#r-squat-1', '8'); await page.waitForTimeout(200);
+        await tap('#liftClose'); await page.waitForTimeout(300); await page.clock.fastForward(400);
+        const before = await M(d => JSON.parse(JSON.stringify(window.MorningLaps.state.drafts[d].ex.squat)), MON);
+        await coach(); const out = await send('Give me a small pump', [{ tool: 'plan_workout', args: PUMP_ARGS() }]);
+        const pl = await plan(), cd = await card();
+        check(P + 'nothing logged changes: the plan waits for Switch or Keep, and the coach is told so', pl && pl.choice === 'ask' && pl.title === TITLE && /Switch to the coach's plan \(keeps your logged sets\)/.test(JSON.stringify(out)) &&
+          JSON.stringify(await M(d => window.MorningLaps.state.drafts[d].ex.squat, MON)) === JSON.stringify(before) && !(await M(d => window.MorningLaps.state.drafts[d].rebuild, MON)), JSON.stringify([pl, out]));
+        check(P + 'the card offers Switch and Keep', JSON.stringify(await M(() => Array.from(document.querySelectorAll('#coachChat .donecard:last-of-type .lcchoice button')).map(b => b.textContent))) === JSON.stringify(['Switch to the coach\'s plan (keeps your logged sets)', 'Keep what I started']), JSON.stringify(cd));
+        await train();
+        check(P + 'Train offers Switch and Keep', (await txt('#planSwitch')) === 'Switch to the coach\'s plan (keeps your logged sets)' && (await txt('#planKeep')) === 'Keep what I started', await txt('#today'));
+        await tap(how === 'switch' ? '#planSwitch' : '#planKeep'); await page.waitForTimeout(300); await page.clock.fastForward(800);
+        const d = await M(dd => { const x = window.MorningLaps.state.drafts[dd]; return { squat: x.ex.squat, rb: x.rebuild ? x.rebuild.keys : null, rx: x.rebuild && x.rebuild.rx ? x.rebuild.rx.length : 0, choice: !!document.getElementById('planChoice'), row: (document.querySelector('#todayRows .trow b') || {}).textContent }; }, MON);
+        const pl2 = await plan();
+        if (how === 'switch') check(P + 'Switch: the squat sets stay, the 5 exercises are today\'s with their sets, the row has the name', JSON.stringify(d.squat) === JSON.stringify(before) && JSON.stringify(d.rb) === JSON.stringify(keysOf()) && d.rx === 5 && pl2.choice === 'switch' && !d.choice && d.row === TITLE &&
+          (await M(() => window.MorningLaps.specFor('chestpress', window.MorningLaps.state.selDate).sets)) === 2, JSON.stringify([d, pl2]));
+        else check(P + 'Keep: the squat sets stay, nothing of the plan is used', JSON.stringify(d.squat) === JSON.stringify(before) && !d.rb && pl2.choice === 'keep' && !d.choice && !(await M(dd => window.MorningLaps.dayWorkout('tyson', dd), MON)), JSON.stringify([d, pl2]));
+        await coach();
+        check(P + 'the card says what was chosen', (await txt('#coachChat .donecard:last-of-type .lcchoice')) === (how === 'switch' ? 'Switched to the coach\'s plan. Your logged sets stayed.' : 'Kept what you started.'), await txt('#coachChat .donecard:last-of-type'));
+        await ctx.close(); ctx = null;
+      }
+    });
+
+    await section('O', async () => {
+      const P = B + ' O ';
+      await open({ time: MON7 }); await coach();
+      await send('small pump', [{ tool: 'plan_workout', args: PUMP_ARGS() }]);
+      // as Version 40 saved it: no name on the plan, no name and no sets on the rebuild
+      await M(d => { const ML = window.MorningLaps, x = ML.state.drafts[d]; delete x.rebuild.rx; delete x.rebuild.label; const p = JSON.parse(JSON.stringify(window.__store['profiles/tyson/plans/' + d])); delete p.title; ML._applyRemote('profiles/tyson/plans/' + d, p); }, MON);
+      const dw = await M(d => window.MorningLaps.dayWorkout('tyson', d), MON), sp = await M(d => ['chestpress', 'legcurl'].map(k => { const s = window.MorningLaps.specFor(k, d); return [s.sets, s.lo, s.hi]; }), MON);
+      check(P + 'an older save: "The coach\'s workout", 2 × 12 and 2 × 15 from the coach\'s plan', dw && dw.title === 'The coach\'s workout' && JSON.stringify(sp) === '[[2,12,12],[2,15,15]]', JSON.stringify([dw, sp]));
+    });
+
+    await section('R', async () => {
+      const P = B + ' R ';
+      await open({ time: MON7 }); await train();
+      const t0 = await M(() => ({ start: Array.from(document.querySelectorAll('#today [data-a="plan-start"]')).map(e => e.textContent), log: (document.getElementById('planLogIt') || {}).textContent, sw: !!document.querySelector('#today #modeSwitch'), title: (document.getElementById('planRowTitle') || {}).textContent, add: document.getElementById('addBtn').className }));
+      check(P + 'a plain lift day: one Start Workout, "Already done? Log it", no switch, Add is secondary', JSON.stringify(t0.start) === '["Start Workout"]' && t0.log === 'Already done? Log it' && !t0.sw && t0.title === 'Today · Full Body A' && /second/.test(t0.add), JSON.stringify(t0));
+      const pk = await pvKeys();
+      await tap('#planStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(1500);
+      check(P + 'Start Workout opens live mode with the preview\'s list', pk && pk.length > 3 && JSON.stringify(await wmKeys()) === JSON.stringify(pk), JSON.stringify([pk, await wmKeys()]));
+      await wmClose(); await coach(); await page.clock.fastForward(400);
+      check(P + 'the Coach Today bar has Start', !!(await page.$('#coachPinStart')), await txt('#coachPin'));
+      await tap('#coachPinStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(1500);
+      check(P + 'the Coach Today bar\'s Start does the same as Start Workout', JSON.stringify(await wmKeys()) === JSON.stringify(pk) && (await M(() => window.MorningLaps.wmState().plan.title)) === 'Full Body A', JSON.stringify(await wmKeys()));
+      await wmClose(); await train();
+      await tap('#planLogIt'); await page.waitForSelector('#liftSheet');
+      check(P + '"Already done? Log it" opens the lift sheet', (await txt('#liftTitle')) === 'Full Body A', await txt('#liftTitle'));
+      await tap('#liftClose'); await page.waitForTimeout(300);
+      await tap('#addBtn'); await page.waitForSelector('#ov .addsheet'); await page.waitForTimeout(250);
+      check(P + 'the Log it / Start live switch is in the Add sheet', JSON.stringify(await M(() => Array.from(document.querySelectorAll('#ov #modeSwitch button')).map(b => b.textContent))) === '["Log It","Start Live"]', await txt('#ov'));
+      await tap('#ov [data-a="mode-set"][data-v="live"]'); await page.waitForTimeout(300); await page.clock.fastForward(400);
+      await tap('#addCardio'); await page.waitForTimeout(250);
+      check(P + 'with Start live on, Cardio still starts live from the Add sheet', !!(await page.$('#addCardioList')), await txt('#ov'));
+      await ctx.close(); ctx = null;
+      for (const [pl, main] of [['cardio', 'Start Treadmill run'], ['rest', 'Log activity']]) {
+        await open({ time: MON7, store: { ['profiles/tyson/plans/' + MON]: { date: MON, plan: pl, v: 1 } } }); await train();
+        const m = await M(() => Array.from(document.querySelectorAll('#planRow .primary')).map(e => e.textContent));
+        check(P + 'a ' + pl + ' day\'s main action: ' + main, JSON.stringify(m) === JSON.stringify([main]), JSON.stringify(m));
+        if (pl === 'cardio') { await tap('#planStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); check(P + 'Start Treadmill run starts it live', (await M(() => window.MorningLaps.wmState().plan.kind)) !== 'lift', ''); await wmClose(); }
+        else { await tap('#planStart'); await page.waitForSelector('#ov .addsheet'); check(P + 'Log activity opens the Add sheet', true); }
+        await ctx.close(); ctx = null;
+      }
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
     await section('K', async () => {

@@ -248,13 +248,16 @@ function pvDayOk(pid, date) {
 function pvNextDays(pid, n) { const out = []; for (let i = 0; i <= 14 && out.length < n; i++) { const d = addDays(todayIso(), i); if (pvDayOk(pid, d)) out.push(d); } return out; }
 
 // what the day's plan says for one exercise (a preview edit or the coach's planned workout); a coach rebuild of today wins
+// version 41: a rebuild the coach made from a planned workout carries that workout's sets, reps and weights (rx), and
+// one saved before version 41 takes them from the coach's plan it was made from
 function pvEntry(date, key) {
   if (!date || !key || !state.data) return null; const pid = me(); if (!state.data[pid] || P(pid).plan !== 'program') return null;
-  const p = state.data[pid].plans[date]; if (!p || !Array.isArray(p.workout) || !LIFTP.includes(p.plan)) return null;
-  const e = p.workout.find(x => x && x.key === key); if (!e || !(isNum(e.sets) || isNum(e.reps) || isNum(e.w))) return null;
-  const d = state.drafts[date]; if (d && d.rebuild) return null;
+  const has = e => !!(e && (isNum(e.sets) || isNum(e.reps) || isNum(e.w)));
+  const p = state.data[pid].plans[date], d = state.drafts[date];
   const rec = state.sessions[date]; if (rec && !(d && d.wm) && normalize(rec).kind === 'strength') return null;
-  return e;
+  if (d && d.rebuild) { const rx = rbWorkout41(pid, date, d.rebuild), e = rx && rx.find(x => x && x.key === key); return has(e) ? e : null; }
+  if (!p || !Array.isArray(p.workout) || !LIFTP.includes(p.plan) || p.choice) return null; // a plan waiting on Switch or Keep (sets were logged first) is not today's list
+  const e = p.workout.find(x => x && x.key === key); return has(e) ? e : null;
 }
 const _specFor35 = specFor;
 specFor = function (key, date) {
@@ -305,8 +308,8 @@ OV.pv = {
           '</div>' : '') + '</li>';
     }).join('') + '</ol>';
     if (edit) h += '<p class="tiny muted" id="pvNote">Tap an exercise for how to do it. Changes save to ' + (today ? 'today\'s' : 'this day\'s') + ' plan right away, with Undo.</p>';
-    h += '</div><div class="row pvacts">' + (edit ? '<button type="button" class="second" id="pvAsk" data-a="pv-ask">Ask the coach</button>' : '') + '<button type="button" class="second" id="pvPlan" data-a="pv-plan">' + (today ? 'Change today\'s plan' : 'Plan for this day') + '</button>' +
-      (today && edit ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Start</button>' : today && v.locked === 'live' ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Back to the workout</button>' : '<button type="button" class="primary" data-a="ov-close">Done</button>') + '</div></div>';
+    h += (today && edit ? '<button type="button" class="quiet pvlogit" id="pvLogIt" data-a="pv-log">Log it instead</button>' : '') + '</div><div class="row pvacts">' + (edit ? '<button type="button" class="second" id="pvAsk" data-a="pv-ask">Ask the coach</button>' : '') + '<button type="button" class="second" id="pvPlan" data-a="pv-plan">' + (today ? 'Change today\'s plan' : 'Plan for this day') + '</button>' +
+      (today && edit ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Start Workout</button>' : today && v.locked === 'live' ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Back to the workout</button>' : '<button type="button" class="primary" data-a="ov-close">Done</button>') + '</div></div>';
     return h;
   },
   after: () => pvDragWire()
@@ -351,8 +354,10 @@ ACT['pv-start'] = el => {
   const v = pvCur; if (!v) return; state.pvFix = { date: o.date, order: v.order.slice(), addon: v.addon || null };
   const ck = (state.drafts[o.date] && state.drafts[o.date].checkin) || ciFrom(me(), o.date).choice, felt = v.express ? 'short' : ['strong', 'short'].includes(ck) ? ck : 'strong';
   state.selDate = o.date; closeOv();
-  wmOpen({ kind: 'lift', title: (v.express ? 'Express ' : '') + DAYS[v.kind].name, felt, day: v.kind, express: v.express }, el);
+  wmOpen({ kind: 'lift', title: pvTitle(o.date, v), felt, day: v.kind, express: v.express }, el); // version 41: the coach's name for it, like the preview
 };
+// version 41: "Log it instead": the lift sheet, the way Train's "Already done? Log it" opens it
+ACT['pv-log'] = () => { const o = state.ov; if (!o || o.type !== 'pv' || o.date !== todayIso()) return; closeOv(); state.selDate = o.date; ACT['plan-log'](); };
 // Ask the coach: the chat sheet over the preview, with this workout in the coach's context; closing it goes back to the preview
 ACT['pv-ask'] = () => { const o = state.ov; if (!o || o.type !== 'pv') return; state.pvCtx = o.date; state.ovQ.unshift({ type: 'pv', date: o.date }); openOv({ type: 'chat', who: me(), text: '' }); };
 const _chatPrompt35b = chatPrompt;

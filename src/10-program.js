@@ -222,6 +222,7 @@ function stallFor(key, date) {
   const seen = (state.settings.stallSeen || {})[key]; if (seen && seen >= ss[0].date) return null;
   return { w, first: ss[0].date, last: ss[2].date, to: easier(key, w) };
 }
+const repsOf41 = sp => (sp.lo === sp.hi ? String(sp.lo) : sp.lo + '–' + sp.hi); // version 41: "12" for a planned count, "8–12" for a range
 const fmtReps = reps => reps.map(r => r == null ? '–' : r).join(' / ');
 const fmtW = (key, w) => w == null ? '' : w + ' lb' + (EX[key].per ? ' each' : '');
 const stepDown = (ex, w) => Math.max(0, w - ex.inc);

@@ -102,8 +102,16 @@ function dayWorkout(pid, date) {
   if (pid !== me() || P(pid).plan !== 'program') return null;
   const rec = state.sessions[date], m = model(date), rb = m.rebuild || (rec && rec.rebuild) || null; if (!rb || !DAYS[rb.kind] || !Array.isArray(rb.keys)) return null;
   const mm = Object.assign({}, m, { kindSel: rb.kind }), keys = plannedFor(date, rb.kind, mm, true).map(p => p.key);
-  return { kind: rb.kind, title: rb.label || DAYS[rb.kind].name, keys, min: estMin30(keys, date), why: rb.why || '' };
+  const cp = rbPlan41(pid, date, rb); // version 41: a workout the coach planned keeps its own name, and says it is the coach's plan
+  return Object.assign({ kind: rb.kind, title: rb.label || (cp && String(cp.title || '').trim()) || (cp || rb.rx ? 'The coach\'s workout' : DAYS[rb.kind].name), keys, min: estMin30(keys, date), why: rb.why || (cp || rb.rx ? 'The coach\'s plan for today.' : '') }, cp || rb.rx ? { coach: true } : null);
 }
+// version 41: the coach's planned workout a rebuild of the day was made from (the plan_workout tool saves both), or null
+function rbPlan41(pid, date, rb) {
+  const p = state.data[pid] && state.data[pid].plans[date]; if (!rb || !p || p.by !== 'coach' || !Array.isArray(p.workout) || p.choice === 'ask' || p.choice === 'keep') return null;
+  const ks = p.workout.map(x => x && x.key); return Array.isArray(rb.keys) && rb.keys.length && rb.keys.every(k => ks.includes(k)) ? p : null;
+}
+// its sets, reps and weights: kept on the rebuild (version 41), or the plan's own for a rebuild saved before
+function rbWorkout41(pid, date, rb) { if (Array.isArray(rb.rx)) return rb.rx; const p = rbPlan41(pid, date, rb); return p ? p.workout : null; }
 // a later day that the coach moved something to ("Legs moved to Saturday")
 const movedTo = (pid, date) => { const p = planOn(pid, date); return p && Array.isArray(p.add) && p.add.some(k => EX[k]) ? p : null; };
 
@@ -123,7 +131,7 @@ ciFrom = function (pid, date) {
 const _ciPreviewV30 = ciPreview;
 ciPreview = function (pid, date, choice, opt) {
   const pv = _ciPreviewV30(pid, date, choice, opt), w = (choice === 'strong' || choice === 'short') ? dayWorkout(pid, date) : null; if (!w) return pv;
-  const moves = w.keys.slice(0, 3).map(k => { const sp = specFor(k, date), sg = suggest(k, date); return EX[k].name + ' · ' + sp.sets + ' × ' + sp.lo + '–' + sp.hi + (sg.w != null ? ' · ' + sg.w + ' lb' : ''); });
+  const moves = w.keys.slice(0, 3).map(k => { const sp = specFor(k, date), sg = suggest(k, date); return EX[k].name + ' · ' + sp.sets + ' × ' + repsOf41(sp) + (sg.w != null ? ' · ' + sg.w + ' lb' : ''); });
   return Object.assign({}, pv, { title: w.title, time: 'about ' + w.min + ' min', moves, more: w.keys.length > 3 ? '+ ' + (w.keys.length - 3) + ' more: ' + w.keys.slice(3).map(k => EX[k].name).join(', ') : '', why30: w.why });
 };
 // the Coach tab's Today panel lists the changed workout itself
@@ -132,16 +140,14 @@ coachTodayHTML = function (pid) {
   const t = todayIso(), w = dayWorkout(pid, t); if (!w || dayInfo(pid, t).logged) return _coachTodayHTMLV30(pid);
   return '<section class="card stack" id="coachToday"><div class="row between"><h3>Today</h3><span class="tiny muted">' + esc(nice(t)) + '</span></div>' +
     '<p class="tiny"><b id="coachTodayTitle">' + esc(w.title) + '</b> <span class="muted">· about ' + w.min + ' min</span></p><ul class="cnlines tiny" id="coachTodayList">' + w.keys.map(k => '<li>' + esc(EX[k].name) + '</li>').join('') + '</ul>' +
-    (w.why ? '<p class="tiny muted" id="coachTodayWhy">' + esc(w.why) + '</p>' : '') + '<button type="button" class="primary" id="coachStart" data-a="plan-start">Start</button></section>';
+    (w.why ? '<p class="tiny muted" id="coachTodayWhy">' + esc(w.why) + '</p>' : '') + '<button type="button" class="primary" id="coachStart" data-a="plan-start">Start Workout</button></section>';
 };
 // Train's Today card: a changed workout shows as today's plan even when no plan was saved
 const _planRowHTMLV30 = planRowHTML;
 planRowHTML = function (pid, date) {
   const w = dayWorkout(pid, date); if (!w || planSkipped(pid, date)) return _planRowHTMLV30(pid, date);
   return '<div class="planrow stack" id="planRow"><div class="trow going"><span class="tr-i" aria-hidden="true">' + icon('plan') + '</span><span class="tr-t"><b id="planRowTitle">Today · ' + esc(w.title) + '</b><span class="tiny muted" id="planRowSub">about ' + w.min + ' min · ' + esc(w.keys.map(k => EX[k].name).join(', ')) + '</span></span></div>' +
-    (w.why ? '<p class="tiny muted" id="planRowWhy">' + esc(w.why) + '</p>' : '') +
-    '<div class="row planacts"><button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLogIt" data-a="plan-log">Log it</button>' +
-    '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
+    (w.why ? '<p class="tiny muted" id="planRowWhy">' + esc(w.why) + '</p>' : '') + planActs41(pid, date, 'planLogIt') + '</div>';
 };
 // the Plan sheet: the changed workout, its exercises and why
 const _planOvV30 = OV.plan.html;

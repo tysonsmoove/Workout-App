@@ -2331,6 +2331,7 @@ function stallFor(key, date) {
   const seen = (state.settings.stallSeen || {})[key]; if (seen && seen >= ss[0].date) return null;
   return { w, first: ss[0].date, last: ss[2].date, to: easier(key, w) };
 }
+const repsOf41 = sp => (sp.lo === sp.hi ? String(sp.lo) : sp.lo + '–' + sp.hi); // version 41: "12" for a planned count, "8–12" for a range
 const fmtReps = reps => reps.map(r => r == null ? '–' : r).join(' / ');
 const fmtW = (key, w) => w == null ? '' : w + ' lb' + (EX[key].per ? ' each' : '');
 const stepDown = (ex, w) => Math.max(0, w - ex.inc);
@@ -5507,7 +5508,8 @@ function liftLogHTML(date) {
   if (n && n.ambiguous) h += '<div class="banner">Saved as a ' + (DAYS[rec.day] ? DAYS[rec.day].name : 'lift') + ' day by the earlier version but has no lifting sets. It counts as ' + (n.kind === 'cardio' ? 'treadmill only' : 'no activity') + '. Add sets or re-save to confirm.</div>';
   h += '</div>';
   const saved = lifted(rec) ? rec : null; // the save bar speaks for the lift, treadmill or rest part of the day only
-  const title = isLift ? DAYS[kind].name : kind === 'rest' ? 'Rest day' : 'Treadmill';
+  const cw = isLift ? dayWorkout(me(), date) : null, coachDay = !!(cw && cw.coach && cw.kind === kind); // version 41: the coach's planned workout keeps its name here too
+  const title = isLift ? (coachDay ? cw.title : DAYS[kind].name) : kind === 'rest' ? 'Rest day' : 'Treadmill';
 
   if (kind === 'rest') {
     h += '<section class="sheet"><div class="blk"><div class="bhead"><h3>Rest day</h3></div><p class="tiny muted">Doesn\'t count as activity and doesn\'t move the rotation.</p>' +
@@ -5521,7 +5523,7 @@ function liftLogHTML(date) {
 
   if (isLift) {
     const day = DAYS[kind]; const planned = plannedFor(date, kind, m);
-    h += '<div class="blk" style="gap:2px"><div class="bhead"><h3>' + day.name + ' day</h3><span class="tiny muted">' + day.sub + '</span></div></div>';
+    h += '<div class="blk" style="gap:2px"><div class="bhead"><h3 id="liftDayTitle">' + (coachDay ? esc(cw.title) : day.name + ' day') + '</h3><span class="tiny muted" id="liftDaySub">' + (coachDay ? 'The coach\'s plan for today' : day.sub) + '</span></div></div>';
     planned.forEach(p => { h += renderExercise(p, m, date); });
     // an express session shows its three lifts; the rest of the day waits under "More lifts", and a set typed there is saved like any other
     const more = m.checkin === 'short' ? plannedFor(date, kind, m, true).filter(p => !planned.some(q => q.base === p.base)) : [];
@@ -5625,7 +5627,8 @@ function renderExercise(p, m, date) {
     h += '<div class="collapsed-sum"><span data-sum="' + key + '">' + (sm.line ? '<b>' + esc(sm.line) + '</b> · ' + sm.loggedN + '/' + nSets + ' logged' : 'Nothing logged') + '</span><button type="button" class="quiet" data-expand="' + key + '">Expand</button></div></section>';
     return h;
   }
-  const rx = (sg.deload ? 2 : ex.sets) + ' sets · ' + ex.lo + '–' + ex.hi + ' reps' + (ex.bw ? ' · bodyweight' : ex.per ? ' · lb per hand' : '') + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '');
+  const rx = (sg.deload ? 2 : ex.sets) + ' sets · ' + (ex.lo === ex.hi ? ex.lo : ex.lo + '–' + ex.hi) + ' reps' + // version 41: a planned rep count reads "12 reps", not "12–12"
+ (ex.bw ? ' · bodyweight' : ex.per ? ' · lb per hand' : '') + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '');
   const useHidden = useWHidden(ex, e, sg);
   h += '<div class="exrx"><span>' + esc(rx) + '</span>' + (ex.bw ? '' : '<button type="button" class="small" data-usew="' + key + '" data-val="' + sg.w + '"' + (useHidden ? ' hidden' : '') + '>Use ' + sg.w + ' lb</button>') + '</div>';
   const qf = quickFills(key, e, nSets, sg);
@@ -6046,7 +6049,7 @@ function liftRowSum(n) {
   return n.keys.length + ' lift' + (n.keys.length === 1 ? '' : 's') + ' · ' + sets + ' set' + (sets === 1 ? '' : 's') + ' · ' + (n.liftLive ? n.liftMin + ' min · ' : '') + (n.qualifies ? 'lift day' : 'not a lift day yet');
 }
 function todayRows(pid, date) {
-  const rec = state.sessions[date], n = rec ? normalize(rec) : null, program = P(pid).plan === 'program', d = program ? state.drafts[date] : null, typed = draftTyped(d), rows = [];
+  const rec = state.sessions[date], n = rec ? normalize(rec) : null, program = P(pid).plan === 'program', d = program ? state.drafts[date] : null, typed = draftTyped(d) && !prefillOnly41(d), rows = [];
   // Version 34: a rest day is never a row. A day with nothing logged is a rest day on its own, and an old saved rest
   // day shows the same quiet status (todayHTML). A past day's leftover draft shows as its own note, never on the row.
   if (n && (n.program || n.ambiguous)) {
@@ -6059,8 +6062,8 @@ function todayRows(pid, date) {
     else if (n.kind === 'cardio') rows.push(todayRow(date, 'prog', open, icon('cardio'), 'Treadmill', n.tm.minutes + ' min' + (n.tm.title ? ' · ' + esc(n.tm.title) : '') + more));
     else rows.push(todayRow(date, 'prog', open, icon('lift'), esc(DAYS[rec.day] ? DAYS[rec.day].name : 'Lift'), 'No sets saved · tap to check' + more));
   } else if (typed && !(n && n.kind === 'rest' && d.kindSel === 'rest')) { // sets typed but not saved yet: one row, so they are not lost from sight
-    const k = kindFor(date, d);
-    rows.push(todayRow(date, 'draft', 'data-a="lift-open"', icon('edit'), esc(DAYS[k] ? DAYS[k].name : k === 'rest' ? 'Rest day' : 'Treadmill'), (d.recovered ? 'Recovered draft' : 'Draft') + ' · not saved yet'));
+    const k = kindFor(date, d), cw = DAYS[k] ? dayWorkout(pid, date) : null; // version 41: the coach's name for a planned workout
+    rows.push(todayRow(date, 'draft', 'data-a="lift-open"', icon('edit'), esc(cw && cw.coach && cw.kind === k ? cw.title : DAYS[k] ? DAYS[k].name : k === 'rest' ? 'Rest day' : 'Treadmill'), (d.recovered ? 'Recovered draft' : 'Draft') + ' · not saved yet'));
   }
   (n ? n.acts : []).forEach(a => rows.push(todayRow(date, a.id, 'data-a="' + (isHk(a) ? 'hk-info' : 'act-edit') + '" data-id="' + esc(a.id) + '"', actIcon(a), esc(actName(a)) + (a.hurt ? ' <span class="chip warn">pain noted</span>' : ''),
     a.min + ' min' + (actDist(a) ? ' · ' + actDist(a) : '') + (a.mv === false ? ' · recovery' : '') + (a.feel && FEELS[a.feel] ? ' · ' + FEELS[a.feel] : ''))));
@@ -6070,7 +6073,8 @@ function todayRows(pid, date) {
 function dayLineText(pid, date) {
   const rec = state.sessions[date], n = rec ? normalize(rec) : null, di = dayInfo(pid, date), mm = weekGoals(pid, weekStart(date)).minMin;
   if (P(pid).plan === 'program') {
-    const last = lastLift(date), nextK = nextDayKey(date);
+    const last = lastLift(date), nextK = nextDayKey(date), cw = date === todayIso() && !(n && n.qualifies) ? dayWorkout(pid, date) : null;
+    if (cw && cw.coach) return 'Today: ' + cw.title + ', the coach\'s plan. It counts as your ' + DAYS[cw.kind].name + ' day.'; // version 41
     if (n && n.qualifies && n.day) return 'Counted ' + DAYS[n.day].name + ' day. Next: ' + DAYS[nextAfter(n.day)].name + '.';
     if (n && n.kind === 'strength') return 'Partial lift, not counted. ' + DAYS[nextK].name + ' is still next.';
     if (n && n.kind === 'rest') return 'Rest day. ' + DAYS[nextK].name + ' is still next.';
@@ -6085,7 +6089,8 @@ function dayLineText(pid, date) {
 function todayHTML() {
   const pid = me(), date = state.selDate, t = todayIso(), isToday = date === t, future = date > t, rows = future ? [] : todayRows(pid, date), going = future ? null : wmResumable(pid, date);
   const title = isToday ? 'Today' : date === addDays(t, 1) ? 'Tomorrow' : rel(date);
-  let h = '<section class="card stack today" id="today" data-swipe><div class="today-head"><div class="daytitle" id="dayTitle"><h2 id="todayTitle">' + title + '</h2>' + (title !== nice(date) ? '<span class="muted" id="todaySub">' + nice(date) + '</span>' : '') + '</div>' + (future ? '' : modeSwitchHTML(pid)) + '</div>' +
+  let h = '<section class="card stack today" id="today" data-swipe><div class="today-head"><div class="daytitle" id="dayTitle"><h2 id="todayTitle">' + title + '</h2>' + (title !== nice(date) ? '<span class="muted" id="todaySub">' + nice(date) + '</span>' : '') + '</div></div>' + // version 41: no Log it / Go live switch here (it is in the Add sheet); Start Workout is the one way to start
+
     dayStripHTML('') + '<div class="daybody stack">';
   if (future) { // a day that has not come yet: only its plan
     const p = planOn(pid, date);
@@ -6093,15 +6098,65 @@ function todayHTML() {
       '<p class="tiny muted" id="futureNote">Logging opens on the day itself.</p></div></div></section>';
   }
   if (going) h += '<div class="trow going" id="wmGoing"><span class="tr-i" aria-hidden="true">' + icon('timer') + '</span><span class="tr-t"><b>Workout in progress</b><span class="tiny muted">' + esc(going.title) + '</span></span><button type="button" class="small on" id="wmResume" data-a="wm-resume">Resume Workout</button></div>';
-  if (isToday && !rows.length && !going) h += planRowHTML(pid, date);
+  let main = '';
+  if (isToday && !going) { // version 41: the coach's cardio part first, a plan waiting on Switch or Keep, then the one Start
+    h += preRowHTML41(pid, date) + choiceHTML41(pid, date);
+    if (!rows.length || (preDone41(pid, date) && !liftDone41(pid, date))) main = planRowHTML(pid, date) || dayRowHTML41(pid, date);
+    h += main;
+  }
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
   else if (!going) h += (isToday && ciShown(pid) ? checkinHTML() : restStatusHTML(pid, date));
   if (rows.length && !going) h += draftNoteHTML(pid, date);
-  h += '<button type="button" class="' + (rows.length || going || !(isToday && ciShown(pid)) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'Today' : nice(date)) + '</button>' +
+  h += '<button type="button" class="' + (!main && (rows.length || going || !(isToday && ciShown(pid))) ? 'primary' : 'second') + ' addbtn" id="addBtn" data-a="add-open">Add to ' + (isToday ? 'Today' : nice(date)) + '</button>' +
     '<p class="tiny muted" id="dayLine">' + esc(dayLineText(pid, date)) + '</p>' + hkLineHTML(date) + sleepCardHTML(pid, date) + sleepAddHTML(pid, date) + (isToday ? cheerLinesHTML(pid) + coachLineHTML(pid) + tomorrowHTML(pid) : '') + '</div></section>';
   return h + (isToday ? otherTodayHTML(pid, 'otherToday') : '');
 }
 
+
+/* --- Version 41: today's coach plan on the Today card --- */
+// weights the coach filled in for a planned workout, and nothing typed: not a draft of its own (the plan row shows it)
+const prefillOnly41 = d => !!(d && d.rebuild && (Array.isArray(d.rebuild.rx) || d.rebuild.by === 'coach') && !d.tm.minutes && !d.tm.title && !d.notes && !d.wm &&
+  Object.keys(d.ex).every(k => !d.ex[k].reps.some(r => r !== '' && r != null)));
+const liftDone41 = (pid, date) => { const rec = state.sessions[date], n = rec ? normalize(rec) : null, d = state.drafts[date]; return !!(n && n.kind === 'strength') || !!(d && Object.keys(d.ex).some(k => d.ex[k].reps.some(r => r !== '' && r != null))); };
+const prePlan41 = (pid, date) => { const p = P(pid).plan === 'program' ? planOn(pid, date) : null; return p && p.pre && p.pre.min > 0 && !planSkipped(pid, date) ? p.pre : null; };
+const preDone41 = (pid, date) => { const rec = state.sessions[date], n = rec ? normalize(rec) : null, d = state.drafts[date]; return !!((n && n.tm && Number(n.tm.minutes) > 0) || (d && Number(d.tm.minutes) > 0)); };
+// the cardio part the coach put first ("30 min treadmill first"): its own planned item above the lift, one tap to log
+function preRowHTML41(pid, date) {
+  const pre = prePlan41(pid, date); if (!pre || preDone41(pid, date)) return '';
+  return '<div class="trow going prerow" id="preRow"><span class="tr-i" aria-hidden="true">' + icon('cardio') + '</span><span class="tr-t"><b id="preTitle">' + esc(pre.name + ' · ' + pre.min + ' min') + '</b><span class="tiny muted">First, then ' + esc(lower1(planText(pid, planOn(pid, date), date).title)) + '</span></span>' +
+    '<button type="button" class="small" id="preLog" data-a="pre-log">Log it</button></div>';
+}
+ACT['pre-log'] = async () => {
+  const pid = me(), date = todayIso(), pre = prePlan41(pid, date); if (!pre || preDone41(pid, date)) return;
+  const d = draft(date); d.tm.minutes = String(pre.min); if (!d.tm.title) d.tm.title = pre.name; d.recovered = false; persistDrafts(); // the lift day's own treadmill part, kept with the day's lift
+  state.selDate = date; const ok = await save(); if (!ok) { render(); return; } toast(pre.name + ' logged: ' + pre.min + ' min.', 2600);
+};
+// a workout the coach planned after sets were logged: nothing logged changes until they choose
+function choiceHTML41(pid, date) {
+  const p = P(pid).plan === 'program' ? planOn(pid, date) : null; if (!p || p.choice !== 'ask' || !Array.isArray(p.workout)) return '';
+  return '<div class="banner choice41" id="planChoice"><span><b>' + esc(String(p.title || '').trim() || 'The coach\'s workout') + '</b> is planned, and you have sets logged already. They stay either way.</span>' +
+    '<div class="stack"><button type="button" class="small on" id="planSwitch" data-a="plan-switch" data-day="' + date + '">Switch to the coach\'s plan (keeps your logged sets)</button><button type="button" class="quiet" id="planKeep" data-a="plan-keep" data-day="' + date + '">Keep what I started</button></div></div>';
+}
+ACT['plan-switch'] = async el => {
+  const pid = me(), date = (el && el.dataset.day) || todayIso(), p = planOn(pid, date); if (date !== todayIso() || !p || p.choice !== 'ask' || !Array.isArray(p.workout)) return;
+  const live = liveOn(pid, date), k0 = live ? liveCurKey() : null, title = String(p.title || '').trim();
+  if (!(await savePlan(pid, date, { choice: 'switch' }))) return;
+  if (!dayRebuild(date, null, p.workout.map(x => x.key).filter(k => EX[k]), p.workout, { label: title || COACH_WK41 })) { await savePlan(pid, date, { choice: 'ask' }); toast('Today is not a lift day.'); return; }
+  if (live) liveRebuildFollow(k0);
+  render(); if (typeof chatRedraw === 'function') chatRedraw(); toast('Switched to ' + (title || 'the coach\'s workout') + '. Your logged sets stay.', 3000);
+};
+ACT['plan-keep'] = async el => {
+  const pid = me(), date = (el && el.dataset.day) || todayIso(), p = planOn(pid, date); if (!p || p.choice !== 'ask') return;
+  if (!(await savePlan(pid, date, { choice: 'keep' }))) return;
+  render(); if (typeof chatRedraw === 'function') chatRedraw(); toast('Kept what you started. The coach\'s plan is not used today.', 3000);
+};
+// a lift day with nothing planned: the day's own workout as the row, with the same Start
+function dayRowHTML41(pid, date) {
+  if (P(pid).plan !== 'program' || planSkipped(pid, date) || !pvDayOk(pid, date)) return '';
+  const v = pvPlan(date); if (!v) return ''; const keys = v.slots.map(s => s.key).filter(k => EX[k]);
+  return '<div class="planrow stack" id="planRow"><button type="button" class="trow going pvtap" id="planRowOpen" data-a="pv-open" data-day="' + date + '" aria-label="See the workout"><span class="tr-i" aria-hidden="true">' + icon('lift') + '</span><span class="tr-t"><b id="planRowTitle">Today · ' + esc(pvTitle(date, v)) + '</b><span class="tiny muted" id="planRowSub">about ' + estMin30(keys, date) + ' min · ' + esc(keys.map(k => EX[k].name).join(', ')) + '</span></span><span class="chev" aria-hidden="true"></span></button>' +
+    planActs41(pid, date, 'planLogIt') + '</div>';
+}
 
 /* --- Version 34: rest days are automatic --- */
 // Nothing is ever logged for a rest day. A day with nothing logged is one on its own, and so is an old saved rest day.
@@ -6151,7 +6206,7 @@ OV.add = {
     const pid = me(), date = o.date, program = P(pid).plan === 'program', live = modeOf(pid) === 'live', hp = atHealthplex(pid), isToday = date === todayIso();
     const rec = state.sessions[date], n = rec ? normalize(rec) : null, logged = !!(n && (n.program || n.kind === 'rest' || n.acts.length)) || (program && draftTyped(state.drafts[date])); // a typed draft counts: a rest day would discard it
     const big = (id, a, icon, title, sub) => '<button type="button" class="addc" id="' + id + '" data-a="' + a + '"><span class="ai" aria-hidden="true">' + icon + '</span><span class="tr-t"><b>' + title + '</b><span class="tiny muted">' + sub + '</span></span></button>';
-    let h = '<div class="ov addsheet" role="dialog" aria-modal="true" aria-label="Add to ' + (isToday ? 'Today' : nice(date)) + '">' + ovHead('Add to ' + (isToday ? 'Today' : nice(date)), live ? 'Go live is on: Lift, Cardio and Recovery start a live session' : 'Log it is on: each one opens a short sheet');
+    let h = '<div class="ov addsheet" role="dialog" aria-modal="true" aria-label="Add to ' + (isToday ? 'Today' : nice(date)) + '">' + ovHead('Add to ' + (isToday ? 'Today' : nice(date)), live ? 'Start live is on: Lift, Cardio and Recovery start a live session' : 'Log it is on: each one opens a short sheet') + (o.step === 'cardio' ? '' : modeSwitchHTML(pid)); // version 41: the switch lives here, not on Train
     if (o.step === 'cardio') // Go live: which cardio, then straight into the session
       return h + '<div class="eyebrow">Cardio · start live</div><div class="results" id="addCardioList">' + addCardioOptions(pid).map(x => '<button type="button" class="fooditem" data-a="add-cardio-live" data-k="' + x[0] + '"><span class="fn">' + x[1] + '</span><span class="fk">' + (partKind(x[0]) === 'laps' ? 'tap each lap' : partKind(x[0]) === 'lengths' ? 'tap each length' : 'a timer') + '</span></button>').join('') + '</div>' +
         '<div class="row"><button type="button" class="small" data-a="add-back">Back</button></div></div>';
@@ -6255,7 +6310,7 @@ ACT['rest-open'] = () => openOv({ type: 'restday', date: state.selDate });
 function liftSheetHTML() {
   const date = state.selDate, f = liftLogHTML(date);
   return '<div class="ov tall liftsheet" role="dialog" aria-modal="true" aria-label="Lift log" id="liftSheet"><div class="ls-head"><div class="ls-t"><h2 id="liftTitle">' + esc(f.title) + '</h2><div class="tiny muted" id="liftDate">' + rel(date) + (rel(date) !== nice(date) ? ' · ' + nice(date) : '') + '</div></div>' +
-    (f.isLift && date <= todayIso() ? '<button type="button" class="small" id="wmStart" data-a="wm-lift">' + (wmDraftOn(date) ? 'Resume Workout' : 'Go Live') + '</button>' : '') +
+    (f.isLift && date <= todayIso() ? '<button type="button" class="small" id="wmStart" data-a="wm-lift">' + (wmDraftOn(date) ? 'Resume Workout' : 'Start Workout') + '</button>' : '') +
     '<button type="button" class="xbtn" id="liftClose" data-a="ov-close" aria-label="Close">×</button></div>' +
     '<div class="ls-body" data-scroll>' + f.html + '</div>' +
     '<div class="ls-foot">' + restBarHTML() + renderSaveBar(date, f.m, f.saved) + '</div></div>';
@@ -6439,7 +6494,7 @@ function ciPreview(pid, date, choice, opt) {
   if (choice === 'strong' || choice === 'short') {
     const kind = liftKindFor(date), m = Object.assign({}, model(date), { kindSel: kind, checkin: choice }), slots = plannedFor(date, kind, m), main = slots.filter(p => !(slotOf(kind, p.base) || {}).optional);
     return { title: (choice === 'short' ? 'Express ' : '') + DAYS[kind].name, time: choice === 'short' ? 'about 25 min' : 'about 45 min', lift: { kind, express: choice === 'short' },
-      moves: slots.slice(0, 3).map(p => { const sp = specFor(p.key, date), sg = suggest(p.key, date); return EX[p.key].name + ' · ' + (choice === 'short' ? 3 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + (sg.w != null ? ' · ' + sg.w + ' lb' : ''); }), more: choice === 'short' ? '' : main.length > 3 ? '+ ' + (slots.length - 3) + ' more' : '' };
+      moves: slots.slice(0, 3).map(p => { const sp = specFor(p.key, date), sg = suggest(p.key, date); return EX[p.key].name + ' · ' + (choice === 'short' ? 3 : sp.sets) + ' × ' + repsOf41(sp) + (sg.w != null ? ' · ' + sg.w + ' lb' : ''); }), more: choice === 'short' ? '' : main.length > 3 ? '+ ' + (slots.length - 3) + ' more' : '' };
   }
   if (choice === 'tired') {
     const opts = cardioOptions(pid), k = opts.some(o => o[0] === opt) ? opt : opts[0][0], st = k === 'treadmill' ? { type: 'timer', act: 'treadmill', name: 'Treadmill (Fitness+)', min: 25 } : stageFor(k, 25);
@@ -6452,10 +6507,11 @@ function ciPreview(pid, date, choice, opt) {
 }
 
 /* --- Log it or go live: each person's last pick, kept on their profile --- */
+const ciStartLabel41 = pv => { if (pv.lift || !pv.plan) return 'Start Workout'; const st = (pv.plan.stages || []).filter(x => x && x.name); return 'Start ' + (st.length === 1 ? (st[0].act === 'treadmill' ? 'Treadmill run' : st[0].name.replace(/ \(Fitness\+\)$/, '')) : pv.title || 'Workout'); };
 const modeOf = pid => P(pid).trainMode === 'live' ? 'live' : 'log';
-const modeSwitchHTML = pid => '<div class="seg modesw" id="modeSwitch" role="group" aria-label="Log it, or go live">' + [['log', 'Log It'], ['live', 'Go Live']].map(x =>
+const modeSwitchHTML = pid => '<div class="seg modesw" id="modeSwitch" role="group" aria-label="Log it, or start live">' + [['log', 'Log It'], ['live', 'Start Live']].map(x =>
   '<button type="button" data-a="mode-set" data-v="' + x[0] + '" class="' + (modeOf(pid) === x[0] ? 'on' : '') + '" aria-pressed="' + (modeOf(pid) === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
-ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (await saveProfile(me(), { trainMode: v })) render('[data-a="mode-set"][data-v="' + v + '"]'); };
+ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (await saveProfile(me(), { trainMode: v })) { if (state.ov && state.ov.type === 'add') { renderOv(); const b = $('#ov [data-a="mode-set"][data-v="' + v + '"]'); if (b) b.focus({ preventScroll: true }); } else render('[data-a="mode-set"][data-v="' + v + '"]'); } };
 const ciList = pid => P(pid).plan === 'program' ? CI_PROGRAM : CI_CHOICE;
 const ciLabel = (pid, c) => { const r = ciList(pid).find(x => x[0] === c) || CI_PROGRAM.concat(CI_CHOICE).find(x => x[0] === c); return r ? r[2] : c === 'extra' ? 'Class or game' : ''; };
 function dayWhat(pid, date) { // one or two words for what a logged day is
@@ -6479,7 +6535,8 @@ function checkinHTML() {
       '<ol class="ci-moves" id="ciMoves">' + pv.moves.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' + (pv.more ? '<span class="tiny muted">' + pv.more + '</span>' : '') +
       (pv.warn ? '<p class="banner" id="ciWarn">' + esc(pv.warn) + ' You can still do it: keep it short and easy.</p>' : pv.note ? '<p class="tiny muted" id="ciNote">' + esc(pv.note) + '</p>' : '') +
       // two equal buttons: type it in, or do it live. The one this person used last leads.
-      (pv.rest ? '<p class="tiny muted" id="ciRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</p><div class="row two">' + btn('ciRestOk', 'ci-back', 'Got it', true) + '</div>' : '<div class="row two" id="ciGo">' + btn('ciLog', 'ci-log', 'Log It', mode === 'log') + btn('ciStart', 'ci-start', 'Start Live', mode === 'live') + '</div>') +
+      (pv.rest ? '<p class="tiny muted" id="ciRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</p><div class="row two">' + btn('ciRestOk', 'ci-back', 'Got it', true) + '</div>' : '<div class="stack" id="ciGo">' + btn('ciStart', 'ci-start', esc(ciStartLabel41(pv)), true) + '<button type="button" class="quiet" id="ciLog" data-a="ci-log">Already done? Log it</button></div>') + // version 41: one way to start, the same as Train's
+
       '<div class="row"><button type="button" class="quiet" data-a="ci-back">Back</button></div></div>';
   });
   if (atHealthplex(pid)) h += '<div class="row"><button type="button" class="quiet" id="ciExtra" data-a="hp-extra">Class or game (optional)</button></div>';
@@ -7198,7 +7255,7 @@ function wmLiftHTML() {
   const pk = wm.parkAsk ? parkedWaiting() : null;
   h += '<div class="wm-body">' + restChipHTML() + (pk ? parkAskHTML(pk) : '') + (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') + '<div class="wm-demo" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + '</div>' +
     '<div class="eyebrow">Lift ' + (wm.i + 1) + ' of ' + n + ' · ' + esc(dayName) + '</div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' + mySetLine(wm.pid, key) +
-    '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
+    '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + repsOf41(sp) + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
     (!ex.bw && !sg.last && (key !== p.base || p.split) && s.done === 0 ? '<p class="banner" id="wmPickW">Pick a starting weight: set it below before your first set.</p>' : '') + '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) : 'First time. ' + esc(sg.why)) + '</p>' +
     '<p class="tiny muted" id="wmEquip">' + esc(ex.equip) + (ex.per ? ' · weight is one dumbbell' : '') + '</p>' +
     '<p class="tiny wm-why" id="wmWhy">' + esc((p.addon && wmM().addonWhy ? [wmM().addonWhy] : []).concat(coachRx(wm.pid, key, wm.date, { base: p.base }).why).filter(w => sg.last || w !== sg.why).slice(0, 2).join(' ')) + '</p>' +
@@ -8055,8 +8112,18 @@ function planRowHTML(pid, date) {
   const p = planFor(pid, date); if (!p || planSkipped(pid, date)) return '';
   const tx = planText(pid, p, date), f = ciFrom(pid, date), rest = f.choice === 'rest';
   return '<div class="planrow stack" id="planRow"><div class="trow going"><span class="tr-i" aria-hidden="true">' + icon('plan') + '</span><span class="tr-t"><b id="planRowTitle">Planned · ' + esc(PLAN_WORD[p.plan] || 'Plan') + '</b><span class="tiny muted" id="planRowSub">' + esc(tx.title + (tx.time ? ' · ' + tx.time : '')) + (p.unsaved ? ' · from your coach note' : '') + '</span></span></div>' +
-    '<div class="row planacts">' + (rest ? '<span class="tiny muted" id="planRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</span>' : '<button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLog" data-a="plan-log">Log It</button>') +
-    '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
+    (rest ? '<p class="tiny muted" id="planRestNote">Nothing to log. A day with nothing logged is a rest day on its own.</p>' : '') + planActs41(pid, date, 'planLog', rest) + '</div>';
+}
+// Version 41: one way to start. The big button starts the day's session live (the same list the preview shows);
+// a small text button under it logs it after the fact; "Not today" waves the plan off. A rest day logs an activity.
+function planMain41(pid, date) {
+  const f = ciFrom(pid, date); if (f.choice === 'rest') return { label: 'Log activity', a: 'add-open' };
+  return { label: ciStartLabel41(ciPreview(pid, date, f.choice, f.opt)), a: 'plan-start' };
+}
+function planActs41(pid, date, logId, rest) {
+  const m = planMain41(pid, date), lg = !rest && m.a === 'plan-start';
+  return '<div class="stack planacts41"><button type="button" class="primary" id="planStart" data-a="' + m.a + '">' + esc(m.label) + '</button><div class="row planacts">' +
+    (lg ? '<button type="button" class="quiet" id="' + logId + '" data-a="plan-log">Already done? Log it</button>' : '') + '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
 }
 const planPick = () => { const pid = me(), date = todayIso(), f = ciFrom(pid, date); state.selDate = date; state.ci = { pid, date, choice: f.choice, opt: f.opt || null }; }; // the same choice the check-in would open on
 ACT['plan-start'] = el => { planPick(); ACT['ci-start'](el); };
@@ -8830,7 +8897,7 @@ function nextUpHTML(p, same) {
   if (same) return '<div class="wm-nextup big" id="wmNextUp"><div class="eyebrow">Next up</div><b>Set ' + (i + 1) + ' of ' + s.n + ' · ' + esc(ex.name) + '</b><span class="num">' + (w ? w + ' × ' : '') + reps + '</span></div>';
   const G = GUIDE[p.key], how = G && G.steps && G.steps[0] ? G.steps[0] : '';
   return '<div class="wm-nextup big" id="wmNextUp"><div class="eyebrow">Next ' + (eqOf(p.key) === 'machine' ? 'machine' : 'exercise') + '</div><b>' + esc(ex.name) + '</b><span class="tiny muted">' + esc(ex.equip) + '</span>' +
-    '<span class="num">' + (w ? w + ' × ' : '') + sp.lo + '–' + sp.hi + ' · ' + (sg.deload ? 2 : sp.sets) + ' sets</span>' + (how ? '<span class="tiny">' + esc(how) + '</span>' : '') +
+    '<span class="num">' + (w ? w + ' × ' : '') + repsOf41(sp) + ' · ' + (sg.deload ? 2 : sp.sets) + ' sets</span>' + (how ? '<span class="tiny">' + esc(how) + '</span>' : '') +
     '<button type="button" class="wm-btn sm" id="wmNextTaken" data-a="wm-taken" data-k="' + p.key + '">Taken?</button></div>';
 }
 function liveRestHTML() {
@@ -11440,7 +11507,7 @@ function tipBest(pid, key, date) { // the best before today: heaviest weight (li
 function tipFirstUp() {
   if (!wm || wm.view !== 'main' || wm.plan.kind !== 'lift' || wm.tipFirst || wm.i < 0) return; wm.tipFirst = 1; // version 29: not on the warm-up; on the first exercise's screen
   const p = wmSlots()[wm.i]; if (!p) return; const sp = specFor(p.key, wm.date), sg = suggest(p.key, wm.date);
-  tipPush({ live: true, lvl: 'some', text: 'First up: ' + EX[p.key].name + ', ' + (sg.deload ? 2 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + (EX[p.key].bw ? ' bodyweight' : ' at ' + sg.w + ' lb' + tipW(p.key)) + '.' });
+  tipPush({ live: true, lvl: 'some', text: 'First up: ' + EX[p.key].name + ', ' + (sg.deload ? 2 : sp.sets) + ' × ' + repsOf41(sp) + (EX[p.key].bw ? ' bodyweight' : ' at ' + sg.w + ' lb' + tipW(p.key)) + '.' });
 }
 const _wmGo = wmGo;
 wmGo = function () { const was = wm && wm.view; _wmGo(); if (was === 'start') tipFirstUp(); };
@@ -11460,7 +11527,7 @@ ACT['wm-log'] = el => {
   const prev = i > 0 ? after.reps[i - 1] : null;
   if (more && !ex.bw && r >= sp.hi) {
     const step = Math.abs(ex.inc) || 5, up = ex.inc < 0 ? -step : step;
-    if (tipPush({ live: true, lvl: 'more', ex: key, text: r + ' reps hit the top of ' + sp.lo + '–' + sp.hi + '. ' + (ex.inc < 0 ? step + ' lb less assistance' : '+' + step + ' lb') + ' next set?',
+    if (tipPush({ live: true, lvl: 'more', ex: key, text: r + ' reps hit the top of ' + repsOf41(sp) + '. ' + (ex.inc < 0 ? step + ' lb less assistance' : '+' + step + ' lb') + ' next set?',
       acts: [{ label: 'Apply', run: () => { if (!wm) return; const nw = Math.max(0, Math.round((w + up) * 100) / 100); wm.bump = { key, w: nw }; wm.w = nw; wmPatch('wmW', wm.w); toast('Next set: ' + nw + ' lb.'); } }, notNow] })) return;
   }
   if (more && prev != null && r <= prev - 3) {
@@ -11479,7 +11546,7 @@ wmRestEnd = function (timeUp) {
   _wmRestEnd(timeUp);
   if (!timeUp || !wm || wm.view !== 'main' || wm.plan.kind !== 'lift') return;
   const p = wmSlots()[wm.i]; if (!p) return; const s = wmSets(p); if (s.next < 0) return; const sp = specFor(p.key, wm.date);
-  tipPush({ live: true, lvl: 'more', ex: p.key, text: 'Rest done. Set ' + (s.next + 1) + ' of ' + EX[p.key].name + ': ' + (EX[p.key].bw ? '' : wm.w + ' lb × ') + sp.lo + '–' + sp.hi + '.' });
+  tipPush({ live: true, lvl: 'more', ex: p.key, text: 'Rest done. Set ' + (s.next + 1) + ' of ' + EX[p.key].name + ': ' + (EX[p.key].bw ? '' : wm.w + ' lb × ') + repsOf41(sp) + '.' });
 };
 const _wmTaken = ACT['wm-taken'];
 ACT['wm-taken'] = el => {
@@ -12568,11 +12635,13 @@ chatTools = function (who, cards) {
   return list.map(t => {
     if (t.name === 'propose_plan') return { name: 'plan_day', description: 'Set their plan for a day (today or later). Saved as part of their message, with Undo on the Done card. plan is one of: ' + planKeys(who).join(', ') + '. when: am or pm (optional).', inputSchema: t.inputSchema,
       execute: i => { mine(); const d = vDate(i.date); if (!d || d < todayIso()) throw new Error('Use today or a later date, YYYY-MM-DD.'); if (!planKeys(who).includes(i.plan)) throw new Error('plan must be one of ' + planKeys(who).join(', ')); return autoPush(cards, [{ t: 'plan', plan: i.plan, when: i.when === 'am' || i.when === 'pm' ? i.when : null, date: d }]); } };
-    if (t.name === 'propose_workout' && P(who).plan === 'program') return { name: 'plan_workout', description: 'Set a workout as their plan for a day (today or later): exercises with sets, reps and weight in lb (weight null for bodyweight). For today it replaces today\'s workout at once, a workout in progress too (sets already logged stay). Saved as part of their message, with Undo on the Done card.', inputSchema: t.inputSchema,
+    if (t.name === 'propose_workout' && P(who).plan === 'program') return { name: 'plan_workout', description: 'Set a workout as their plan for a day (today or later): title (what you call it), exercises with sets, reps and weight in lb (weight null for bodyweight), and cardio when a cardio part comes first (name, minutes). For today it replaces today\'s workout at once, a workout in progress too. If sets are already logged today they are never changed: the plan is saved and they pick Switch or Keep on the card and on Train; say so. Saved as part of their message, with Undo on the Done card.', inputSchema: wkSchema41(t.inputSchema),
       execute: i => { mine(); const d = vDate(i.date); if (!d || d < todayIso()) throw new Error('Use today or a later date.'); const w = (Array.isArray(i.exercises) ? i.exercises : []).slice(0, 10).map(x => ({ key: exKey(x.exercise), sets: clamp(Math.round(Number(x.sets) || 3), 1, 6), reps: clamp(Math.round(Number(x.reps) || 10), 1, 30), w: isNum(Number(x.weight)) && x.weight != null ? Math.max(0, Number(x.weight)) : null })).filter(x => x.key);
         if (!w.length) throw new Error('Name the exercises from the list.');
-        if (d === todayIso()) return autoPush(cards, [{ t: 'rebuild', date: d, day: null, keys: w.map(x => x.key), workout: w, title: String(i.title || '').slice(0, 40) || 'Workout' }]);
-        return autoPush(cards, [{ t: 'plan', plan: 'lift', workout: w, title: String(i.title || '').slice(0, 40), date: d }]); } };
+        const title = String(i.title || '').trim().slice(0, 40), pre = preOf41(i.cardio); // version 41: the title and a cardio part first are saved with the plan
+        if (d === todayIso() && loggedToday41(d)) { const r = autoPush(cards, [Object.assign({ t: 'plan', plan: 'lift', workout: w, title, date: d, ask: true }, pre ? { pre } : null)]); r.note = (r.note ? r.note + ' ' : '') + 'Sets are already logged today, so they stay as they are. The plan is saved: they choose "Switch to the coach\'s plan (keeps your logged sets)" or "Keep what I started" on the card or on Train. Tell them that.'; return r; }
+        if (d === todayIso()) return autoPush(cards, [Object.assign({ t: 'rebuild', date: d, day: null, keys: w.map(x => x.key), workout: w, title: title || 'Workout', label: title || COACH_WK41 }, pre ? { pre } : null)]);
+        return autoPush(cards, [Object.assign({ t: 'plan', plan: 'lift', workout: w, title, date: d }, pre ? { pre } : null)]); } };
     if (t.name === 'propose_workout') return { name: 'plan_workout', description: 'Set a workout as their plan for a day (today or later): exercises with sets, reps and weight in lb (weight null for bodyweight). Saved as part of their message, with Undo on the Done card.', inputSchema: t.inputSchema,
       execute: i => { mine(); const d = vDate(i.date); if (!d || d < todayIso()) throw new Error('Use today or a later date.'); const w = (Array.isArray(i.exercises) ? i.exercises : []).slice(0, 10).map(x => ({ key: exKey(x.exercise), sets: clamp(Math.round(Number(x.sets) || 3), 1, 6), reps: clamp(Math.round(Number(x.reps) || 10), 1, 30), w: isNum(Number(x.weight)) && x.weight != null ? Math.max(0, Number(x.weight)) : null })).filter(x => x.key);
         if (!w.length) throw new Error('Name the exercises from the list.'); return autoPush(cards, [{ t: 'plan', plan: 'lift', workout: w, title: String(i.title || '').slice(0, 40), date: d }]); } };
@@ -12652,6 +12721,25 @@ const rebuildSig = date => { const m = model(date), o = rebuildSnap(m); delete o
 const swapSig = date => { const o = swapSnap(model(date)); if (o.wlist) o.wlist = { kind: o.wlist.kind, list: o.wlist.list }; return autoSig(o); }; // version 33: the exercise on screen is not part of it
 const rebuildTitle = l => (l.label || (DAYS[l.day] ? DAYS[l.day].name : l.title || 'Workout')) + ' (' + l.keys.map(k => EX[k].name).join(', ') + ')';
 const setsLogged = (m, k) => !!(m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
+/* --- Version 41: the coach's planned workout keeps its name, its sets, reps and weights, and a cardio part first --- */
+const COACH_WK41 = 'The coach\'s workout'; // the name when the coach gave none
+const wkSchema41 = sc => { const o = JSON.parse(JSON.stringify(sc || { type: 'object', properties: {} })); o.properties = Object.assign({}, o.properties, { cardio: { type: 'object', properties: { name: { type: 'string' }, minutes: { type: 'number' } } } }); return o; };
+const preOf41 = c => { const m = c && Math.round(Number(c.minutes)); return m > 0 ? { name: clipWords(String(c.name || '').trim() || 'Treadmill run', 40), min: clamp(m, 1, 180) } : null; };
+const preText41 = pre => pre.name + ' · ' + pre.min + ' min';
+const loggedToday41 = date => { const m = model(date); return Object.keys(m.ex || {}).some(k => EX[k] && setsLogged(m, k)); };
+// what a coach plan line saves with the plan: its name, the cardio part and, when sets were logged first, the choice
+// after the save: does Train show the coach's workout for today (its name, every exercise, the sets planned)?
+function planCheck41(pid, lines) {
+  const out = [];
+  lines.filter(l => l.t === 'rebuild' && Array.isArray(l.workout) && l.date === todayIso()).forEach(l => {
+    const w = dayWorkout(pid, l.date); if (!w) { out.push('Train does not show this workout yet'); return; }
+    if (l.label && w.title !== l.label) out.push('Train shows it as ' + w.title);
+    const gone = l.workout.filter(x => !w.keys.includes(x.key)); if (gone.length) out.push(gone.map(x => EX[x.key].name).join(', ') + ' is not in today\'s list');
+    const off = l.workout.filter(x => w.keys.includes(x.key) && isNum(x.sets) && (specFor(x.key, l.date) || {}).sets !== x.sets); if (off.length) out.push(off.map(x => EX[x.key].name).join(', ') + ' does not show ' + off[0].sets + ' sets');
+  });
+  return out;
+}
+const planMeta41 = l => ({ title: (l.t === 'rebuild' ? (l.label !== COACH_WK41 ? l.label : '') : l.title) || null, pre: l.pre || null, choice: l.ask ? 'ask' : null });
 // Sets already logged stay; exercises not started are replaced by the new ones. Returns the draft as it was, or null.
 function dayRebuild(date, day, keys, workout, meta) {
   const m0 = model(date), k0 = kindFor(date, m0), kind = DAYS[day] ? day : k0; if (!DAYS[kind]) return null;
@@ -12659,7 +12747,8 @@ function dayRebuild(date, day, keys, workout, meta) {
   Object.keys(m0.ex || {}).forEach(k => { if (EX[k] && setsLogged(m0, k) && !keep.includes(k)) keep.push(k); });
   const list = (keys && keys.length ? keys : DAYS[kind].phases[phaseOf(date)]).filter((k, i, a) => EX[k] && !keep.includes(k) && a.indexOf(k) === i);
   const d = draft(date), before = rebuildSnap(d);
-  d.kindSel = kind; d.rebuild = Object.assign({ kind, keep, keys: list, at: new Date().toISOString(), by: 'coach' }, meta && meta.label ? { label: String(meta.label).slice(0, 60) } : null, meta && meta.why ? { why: String(meta.why).slice(0, 220) } : null); d.order = keep.concat(list); d.park = [];
+  d.kindSel = kind; d.rebuild = Object.assign({ kind, keep, keys: list, at: new Date().toISOString(), by: 'coach' }, meta && meta.label ? { label: String(meta.label).slice(0, 60) } : null, meta && meta.why ? { why: String(meta.why).slice(0, 220) } : null,
+    Array.isArray(workout) && workout.length ? { rx: workout.filter(x => x && EX[x.key]).map(x => ({ key: x.key, sets: isNum(x.sets) ? x.sets : null, reps: isNum(x.reps) ? x.reps : null, w: isNum(x.w) ? x.w : null })) } : null); d.order = keep.concat(list); d.park = []; // version 41: each exercise's sets, reps and weight (rx)
   // Version 33: a live lift's stored list becomes exactly this: what has sets, then the new exercises (on top of the
   // list as the last change left it). A swap made after sets were logged is part of what is kept, so it is not added again.
   const given = (keys || []).filter((k, i, a) => EX[k] && a.indexOf(k) === i), seq = keep.filter(k => !given.includes(k)).concat(given.filter(k => keep.includes(k) || list.includes(k))); // the order given, with anything logged it left out first
@@ -12746,7 +12835,7 @@ function autoRows(lines, undo) {
     else if (l.t === 'sleep') { r.text = 'Logged sleep: ' + hm12(l.bed) + ' to ' + hm12(l.wake); r.num = hmText(sleepSpan(l.bed, l.wake)); r.edit = 'sleep'; }
     else if (l.t === 'weigh') { r.text = 'Logged weigh-in: ' + fmtQty(l.lb) + ' lb'; r.edit = 'me'; }
     else if (l.t === 'fedit') { r.text = 'Changed ' + l.name + ' to ' + fmtQty(l.qty) + ' × ' + l.unit + ', ' + MEAL_NAME[l.meal].toLowerCase(); r.edit = 'food'; r.ids = [l.id]; }
-    else if (l.t === 'plan') { r.text = 'Planned ' + rel(l.date) + ': ' + (l.workout ? (l.title || 'Workout') + ' (' + l.workout.map(x => EX[x.key].name + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') + ')' : (PLAN_WORD[l.plan] || l.plan) + (l.when ? ', ' + WHEN[l.when] : '')); r.edit = 'plan'; r.day = ''; }
+    else if (l.t === 'plan') { r.text = 'Planned ' + rel(l.date) + ': ' + (l.pre ? preText41(l.pre) + ', then ' : '') + (l.workout ? (l.title || 'Workout') + ' (' + l.workout.map(x => EX[x.key].name + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') + ')' : (PLAN_WORD[l.plan] || l.plan) + (l.when ? ', ' + WHEN[l.when] : '')) + (l.ask ? '. Sets you logged today stay as they are: switch or keep below' : ''); r.edit = 'plan'; r.day = ''; }
     else if (l.t === 'move') { r.text = autoText(l); r.edit = 'plan'; r.day = ''; }
     else if (l.t === 'fmove') { // version 41: one row per move, every food in it
       const g = 'mv|' + l.from + '|' + l.date;
@@ -12754,7 +12843,7 @@ function autoRows(lines, undo) {
       groups[g].parts.push(fmtQty(l.qty) + ' ' + l.name); groups[g].lines.push(l); return;
     }
     else if (l.t === 'swap') { r.text = 'Swapped ' + EX[l.from].name + ' for ' + EX[l.to].name + (l.always ? ', from now on' + (l.today ? ' (today too)' : '') : ', today'); r.edit = 'lift'; }
-    else if (l.t === 'rebuild') { r.text = 'Changed today\'s workout: ' + rebuildTitle(l) + (l.why ? '. ' + l.why : ''); r.edit = 'lift';
+    else if (l.t === 'rebuild') { r.text = 'Changed today\'s workout: ' + (l.pre ? preText41(l.pre) + ', then ' : '') + rebuildTitle(l) + (l.why ? '. ' + l.why : ''); r.edit = 'lift';
       if (l.move) { rows.push(r); rows.push({ day: '', date: l.move.date, text: 'Moved ' + l.move.word + ' to ' + dayLong30(l.move.date) + ': ' + l.move.keys.map(k => EX[k].name).join(', '), edit: 'plan' }); return; } }
     else return;
     rows.push(r);
@@ -12787,7 +12876,7 @@ async function autoCommit(pid, cards) {
   let ok = true;
   try {
     if (L.length) ok = await logApply(pid, L, snap);
-    for (const l of W) { if (!ok) break; const p = PATH.plan(pid, l.date); if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); ok = await savePlan(pid, l.date, Object.assign({ plan: 'lift', workout: l.workout, when: null, act: null, with: null, by: 'coach' }, NO(l))); }
+    for (const l of W) { if (!ok) break; const p = PATH.plan(pid, l.date); if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); ok = await savePlan(pid, l.date, Object.assign({ plan: 'lift', workout: l.workout, when: null, act: null, with: null, by: 'coach' }, planMeta41(l), NO(l))); }
     for (const l of S) {
       if (!ok) break; if (!(l.date in snap.drafts)) snap.drafts[l.date] = logClone(state.drafts[l.date] || null);
       if (l.always) { // Version 33: the setting for every future workout, then today's list only if it is there and not started
@@ -12801,7 +12890,7 @@ async function autoCommit(pid, cards) {
     }
     for (const l of R) {
       if (!ok) break; if (!(l.date in snap.drafts)) snap.drafts[l.date] = logClone(state.drafts[l.date] || null);
-      if (l.workout) { const p = PATH.plan(pid, l.date); if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); ok = await savePlan(pid, l.date, Object.assign({ plan: 'lift', workout: l.workout, when: null, act: null, with: null, by: 'coach' }, NO(l))); if (!ok) break; }
+      if (l.workout) { const p = PATH.plan(pid, l.date); if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); ok = await savePlan(pid, l.date, Object.assign({ plan: 'lift', workout: l.workout, when: null, act: null, with: null, by: 'coach' }, planMeta41(l), NO(l))); if (!ok) break; }
       else if (Array.isArray(l.no) && l.no.length) { const p = PATH.plan(pid, l.date), c = planOn(pid, l.date); if (!(p in snap.docs)) snap.docs[p] = logClone(getDoc(p)); ok = await savePlan(pid, l.date, { plan: c && ['lift', 'express', 'long'].includes(c.plan) ? c.plan : 'lift', no: Array.from(new Set(((c && c.no) || []).concat(l.no))) }); if (!ok) break; } // version 35: "no legs today" is kept on the day
       const live = liveOn(pid, l.date), i0 = live ? wm.i : null, cur = live ? liveCurKey() : null, title0 = live ? wm.plan.title : null, day0 = live ? wm.plan.day : null;
       const b = dayRebuild(l.date, l.day, l.keys, l.workout, { label: l.label, why: l.why }); if (!b) { ok = false; snap.msg = 'Today is not a lift day, so name the session (day).'; break; }
@@ -12826,6 +12915,8 @@ async function autoCommit(pid, cards) {
   const card = { id: uid(), kind: 'done', pid, rows: autoRows(A.lines, undo), undo, appliedAt: now, title: 'Done: ' + A.lines.map(autoText).slice(0, 4).join('; ') + (A.lines.length > 4 ? ' and ' + (A.lines.length - 4) + ' more' : '') };
   const days = Array.from(new Set(A.lines.filter(l => LOG_DAY_T.includes(l.t)).map(l => l.date))).sort(); if (days.length) card.days = days; // version 41: the day it went on, as its own line
   const alts = A.lines.filter(l => l.t === 'food' && l.alt && l.sid).map(l => ({ date: l.date, id: l.sid, cur: logLean(l), alt: logLean(l.alt) })); if (alts.length) card.alts = alts;
+  const miss = planCheck41(pid, A.lines); if (miss.length) card.miss = miss; // version 41: what Train does not show, said on the card instead of "Done"
+  const ask = A.lines.find(l => l.t === 'plan' && l.ask && l.date === todayIso()); if (ask) card.choice = { date: ask.date };
   cards.push(card);
   render();
   const gained = celebrate('', { before });
@@ -12846,6 +12937,8 @@ function autoCardHTML(who, m, c, ci) {
     (c.rows || []).map((r, ri) => '<li class="lcline" data-r="' + ri + '"><span class="lctext">' + (r.day ? '<span class="chip">' + esc(rel(r.day)) + '</span> ' : '') + esc(r.text) + (r.est ? ' <span class="chip est">est.</span>' : '') + (r.num ? ' <span class="lcnum num muted">· ' + esc(r.num) + '</span>' : '') + '</span>' +
       (live && r.edit ? '<span class="lcbtns"><button type="button" class="small" data-a="auto-edit" ' + at + ' data-r="' + ri + '">Edit</button></span>' : '') +
       (live ? (c.alts || []).map((a, ai) => (r.ids && r.ids.includes(a.id) ? '<div class="lcalt"><button type="button" class="small" data-a="auto-alt" ' + at + ' data-i="' + ai + '">' + esc(altText(a.alt)) + '</button></div>' : '')).join('') : '') + '</li>').join('') + '</ul>';
+  if (c.miss && c.miss.length) h = h.replace('<b>Done</b>', '<b>Not all applied</b>').replace('<ul class="lclist">', '<p class="banner warn lcmiss" id="lcMiss">Didn\'t apply: ' + esc(c.miss.join('; ')) + '.</p><ul class="lclist">'); // version 41
+  if (live && c.choice) { const p = planOn(c.pid, c.choice.date), st = p && p.choice; h = h.replace(/<\/ul>$/, '</ul>' + (st === 'ask' && c.choice.date === todayIso() ? '<div class="stack lcchoice"><button type="button" class="small on" data-a="plan-switch" data-day="' + esc(c.choice.date) + '">Switch to the coach\'s plan (keeps your logged sets)</button><button type="button" class="quiet" data-a="plan-keep" data-day="' + esc(c.choice.date) + '">Keep what I started</button></div>' : st === 'switch' ? '<p class="tiny muted lcchoice">Switched to the coach\'s plan. Your logged sets stayed.</p>' : st === 'keep' ? '<p class="tiny muted lcchoice">Kept what you started.</p>' : '')); }
   if (c.days && c.days.length) h = h.replace('<ul class="lclist">', '<div class="lcday" data-days="' + esc(c.days.join(' ')) + '"><p class="lcdayline"><b class="lcdaytext">' + esc(c.days.map(dayFull).join(' and ')) + '</b></p></div><ul class="lclist">'); // version 41
   if (c.undone) return h + (c.kept && c.kept.length ? '<p class="tiny muted">Kept as you changed them: ' + esc(c.kept.join(', ')) + '.</p>' : '') + '</div>';
   if (ask) return h + '<p class="banner warn" id="autoAsk">Changed since: ' + esc(ask.labels.join(', ')) + '. Undo ' + (ask.labels.length === 1 ? 'it' : 'them') + ' too?</p><div class="row"><button type="button" class="small danger" data-a="auto-undo" data-yes="all" ' + at + '>Undo all</button><button type="button" class="small" data-a="auto-undo" data-yes="keep" ' + at + '>Keep ' + (ask.labels.length === 1 ? 'that one' : 'those') + '</button><button type="button" class="small" data-a="auto-cancel" ' + at + '>Cancel</button></div></div>';
@@ -13214,8 +13307,16 @@ function dayWorkout(pid, date) {
   if (pid !== me() || P(pid).plan !== 'program') return null;
   const rec = state.sessions[date], m = model(date), rb = m.rebuild || (rec && rec.rebuild) || null; if (!rb || !DAYS[rb.kind] || !Array.isArray(rb.keys)) return null;
   const mm = Object.assign({}, m, { kindSel: rb.kind }), keys = plannedFor(date, rb.kind, mm, true).map(p => p.key);
-  return { kind: rb.kind, title: rb.label || DAYS[rb.kind].name, keys, min: estMin30(keys, date), why: rb.why || '' };
+  const cp = rbPlan41(pid, date, rb); // version 41: a workout the coach planned keeps its own name, and says it is the coach's plan
+  return Object.assign({ kind: rb.kind, title: rb.label || (cp && String(cp.title || '').trim()) || (cp || rb.rx ? 'The coach\'s workout' : DAYS[rb.kind].name), keys, min: estMin30(keys, date), why: rb.why || (cp || rb.rx ? 'The coach\'s plan for today.' : '') }, cp || rb.rx ? { coach: true } : null);
 }
+// version 41: the coach's planned workout a rebuild of the day was made from (the plan_workout tool saves both), or null
+function rbPlan41(pid, date, rb) {
+  const p = state.data[pid] && state.data[pid].plans[date]; if (!rb || !p || p.by !== 'coach' || !Array.isArray(p.workout) || p.choice === 'ask' || p.choice === 'keep') return null;
+  const ks = p.workout.map(x => x && x.key); return Array.isArray(rb.keys) && rb.keys.length && rb.keys.every(k => ks.includes(k)) ? p : null;
+}
+// its sets, reps and weights: kept on the rebuild (version 41), or the plan's own for a rebuild saved before
+function rbWorkout41(pid, date, rb) { if (Array.isArray(rb.rx)) return rb.rx; const p = rbPlan41(pid, date, rb); return p ? p.workout : null; }
 // a later day that the coach moved something to ("Legs moved to Saturday")
 const movedTo = (pid, date) => { const p = planOn(pid, date); return p && Array.isArray(p.add) && p.add.some(k => EX[k]) ? p : null; };
 
@@ -13235,7 +13336,7 @@ ciFrom = function (pid, date) {
 const _ciPreviewV30 = ciPreview;
 ciPreview = function (pid, date, choice, opt) {
   const pv = _ciPreviewV30(pid, date, choice, opt), w = (choice === 'strong' || choice === 'short') ? dayWorkout(pid, date) : null; if (!w) return pv;
-  const moves = w.keys.slice(0, 3).map(k => { const sp = specFor(k, date), sg = suggest(k, date); return EX[k].name + ' · ' + sp.sets + ' × ' + sp.lo + '–' + sp.hi + (sg.w != null ? ' · ' + sg.w + ' lb' : ''); });
+  const moves = w.keys.slice(0, 3).map(k => { const sp = specFor(k, date), sg = suggest(k, date); return EX[k].name + ' · ' + sp.sets + ' × ' + repsOf41(sp) + (sg.w != null ? ' · ' + sg.w + ' lb' : ''); });
   return Object.assign({}, pv, { title: w.title, time: 'about ' + w.min + ' min', moves, more: w.keys.length > 3 ? '+ ' + (w.keys.length - 3) + ' more: ' + w.keys.slice(3).map(k => EX[k].name).join(', ') : '', why30: w.why });
 };
 // the Coach tab's Today panel lists the changed workout itself
@@ -13244,16 +13345,14 @@ coachTodayHTML = function (pid) {
   const t = todayIso(), w = dayWorkout(pid, t); if (!w || dayInfo(pid, t).logged) return _coachTodayHTMLV30(pid);
   return '<section class="card stack" id="coachToday"><div class="row between"><h3>Today</h3><span class="tiny muted">' + esc(nice(t)) + '</span></div>' +
     '<p class="tiny"><b id="coachTodayTitle">' + esc(w.title) + '</b> <span class="muted">· about ' + w.min + ' min</span></p><ul class="cnlines tiny" id="coachTodayList">' + w.keys.map(k => '<li>' + esc(EX[k].name) + '</li>').join('') + '</ul>' +
-    (w.why ? '<p class="tiny muted" id="coachTodayWhy">' + esc(w.why) + '</p>' : '') + '<button type="button" class="primary" id="coachStart" data-a="plan-start">Start</button></section>';
+    (w.why ? '<p class="tiny muted" id="coachTodayWhy">' + esc(w.why) + '</p>' : '') + '<button type="button" class="primary" id="coachStart" data-a="plan-start">Start Workout</button></section>';
 };
 // Train's Today card: a changed workout shows as today's plan even when no plan was saved
 const _planRowHTMLV30 = planRowHTML;
 planRowHTML = function (pid, date) {
   const w = dayWorkout(pid, date); if (!w || planSkipped(pid, date)) return _planRowHTMLV30(pid, date);
   return '<div class="planrow stack" id="planRow"><div class="trow going"><span class="tr-i" aria-hidden="true">' + icon('plan') + '</span><span class="tr-t"><b id="planRowTitle">Today · ' + esc(w.title) + '</b><span class="tiny muted" id="planRowSub">about ' + w.min + ' min · ' + esc(w.keys.map(k => EX[k].name).join(', ')) + '</span></span></div>' +
-    (w.why ? '<p class="tiny muted" id="planRowWhy">' + esc(w.why) + '</p>' : '') +
-    '<div class="row planacts"><button type="button" class="small on" id="planStart" data-a="plan-start">Start</button><button type="button" class="small" id="planLogIt" data-a="plan-log">Log it</button>' +
-    '<button type="button" class="quiet" id="planSkip" data-a="plan-skip">Not today</button></div></div>';
+    (w.why ? '<p class="tiny muted" id="planRowWhy">' + esc(w.why) + '</p>' : '') + planActs41(pid, date, 'planLogIt') + '</div>';
 };
 // the Plan sheet: the changed workout, its exercises and why
 const _planOvV30 = OV.plan.html;
@@ -14230,7 +14329,7 @@ function dayTpl(day, date) { if (!day || !DAYS[day] || !date) return []; const p
 function planWorkoutFor(pid, date, kind, m) {
   if (pid !== me() || P(pid).plan !== 'program' || !DAYS[kind] || (m && (m.rebuild || liveListOf(m)))) return null;
   const rec = state.sessions[date], n = rec ? normalize(rec) : null; if (n && n.kind === 'strength') return null;
-  const p = typeof planOn === 'function' ? planOn(pid, date) : null; if (!p || !['lift', 'express', 'long'].includes(p.plan) || !Array.isArray(p.workout)) return null;
+  const p = typeof planOn === 'function' ? planOn(pid, date) : null; if (!p || !['lift', 'express', 'long'].includes(p.plan) || !Array.isArray(p.workout) || p.choice === 'ask' || p.choice === 'keep') return null; // version 41: waiting on Switch or Keep
   const keys = p.workout.map(x => x && x.key).concat(Array.isArray(p.add) ? p.add : []).filter((k, i, a) => EX[k] && a.indexOf(k) === i); if (!keys.length || kind !== nextDayKey(date)) return null; // a body part moved here from another day (`add`, version 30) follows the list
   const grp = ks => groupWords(ks.map(primaryMus).filter(Boolean)), have = grp(keys), miss = grp(DAYS[kind].phases[phaseOf(date)] || []).filter(g => !have.includes(g) && g !== 'core');
   return { keys, title: String(p.title || '').trim() || DAYS[kind].name + (miss.length ? ' · no ' + listAnd(miss) : ''), why: 'The workout the coach planned for ' + dayLong30(date) + '.' };
@@ -14254,7 +14353,7 @@ dayWorkout = function (pid, date) {
   const w = _dayWorkout34(pid, date); if (w || pid !== me() || P(pid).plan !== 'program') return w;
   const m = model(date), kind = nextDayKey(date), pw = planWorkoutFor(pid, date, kind, m); if (!pw) return null;
   const keys = plannedFor(date, kind, Object.assign({}, m, { kindSel: kind }), true).map(p => p.key);
-  return { kind, title: pw.title, keys, min: estMin30(keys, date), why: pw.why };
+  return { kind, title: pw.title, keys, min: estMin30(keys, date), why: date === todayIso() && (planOn(pid, date) || {}).by === 'coach' ? 'The coach\'s plan for today.' : pw.why, coach: (planOn(pid, date) || {}).by === 'coach' }; // version 41: the coach's plan, said the same way everywhere
 };
 // every rebuilt list and planned workout the coach saves goes through fixKeys first, so the Done card shows the list
 // that is saved
@@ -14777,13 +14876,16 @@ function pvDayOk(pid, date) {
 function pvNextDays(pid, n) { const out = []; for (let i = 0; i <= 14 && out.length < n; i++) { const d = addDays(todayIso(), i); if (pvDayOk(pid, d)) out.push(d); } return out; }
 
 // what the day's plan says for one exercise (a preview edit or the coach's planned workout); a coach rebuild of today wins
+// version 41: a rebuild the coach made from a planned workout carries that workout's sets, reps and weights (rx), and
+// one saved before version 41 takes them from the coach's plan it was made from
 function pvEntry(date, key) {
   if (!date || !key || !state.data) return null; const pid = me(); if (!state.data[pid] || P(pid).plan !== 'program') return null;
-  const p = state.data[pid].plans[date]; if (!p || !Array.isArray(p.workout) || !LIFTP.includes(p.plan)) return null;
-  const e = p.workout.find(x => x && x.key === key); if (!e || !(isNum(e.sets) || isNum(e.reps) || isNum(e.w))) return null;
-  const d = state.drafts[date]; if (d && d.rebuild) return null;
+  const has = e => !!(e && (isNum(e.sets) || isNum(e.reps) || isNum(e.w)));
+  const p = state.data[pid].plans[date], d = state.drafts[date];
   const rec = state.sessions[date]; if (rec && !(d && d.wm) && normalize(rec).kind === 'strength') return null;
-  return e;
+  if (d && d.rebuild) { const rx = rbWorkout41(pid, date, d.rebuild), e = rx && rx.find(x => x && x.key === key); return has(e) ? e : null; }
+  if (!p || !Array.isArray(p.workout) || !LIFTP.includes(p.plan) || p.choice) return null; // a plan waiting on Switch or Keep (sets were logged first) is not today's list
+  const e = p.workout.find(x => x && x.key === key); return has(e) ? e : null;
 }
 const _specFor35 = specFor;
 specFor = function (key, date) {
@@ -14834,8 +14936,8 @@ OV.pv = {
           '</div>' : '') + '</li>';
     }).join('') + '</ol>';
     if (edit) h += '<p class="tiny muted" id="pvNote">Tap an exercise for how to do it. Changes save to ' + (today ? 'today\'s' : 'this day\'s') + ' plan right away, with Undo.</p>';
-    h += '</div><div class="row pvacts">' + (edit ? '<button type="button" class="second" id="pvAsk" data-a="pv-ask">Ask the coach</button>' : '') + '<button type="button" class="second" id="pvPlan" data-a="pv-plan">' + (today ? 'Change today\'s plan' : 'Plan for this day') + '</button>' +
-      (today && edit ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Start</button>' : today && v.locked === 'live' ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Back to the workout</button>' : '<button type="button" class="primary" data-a="ov-close">Done</button>') + '</div></div>';
+    h += (today && edit ? '<button type="button" class="quiet pvlogit" id="pvLogIt" data-a="pv-log">Log it instead</button>' : '') + '</div><div class="row pvacts">' + (edit ? '<button type="button" class="second" id="pvAsk" data-a="pv-ask">Ask the coach</button>' : '') + '<button type="button" class="second" id="pvPlan" data-a="pv-plan">' + (today ? 'Change today\'s plan' : 'Plan for this day') + '</button>' +
+      (today && edit ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Start Workout</button>' : today && v.locked === 'live' ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Back to the workout</button>' : '<button type="button" class="primary" data-a="ov-close">Done</button>') + '</div></div>';
     return h;
   },
   after: () => pvDragWire()
@@ -14880,8 +14982,10 @@ ACT['pv-start'] = el => {
   const v = pvCur; if (!v) return; state.pvFix = { date: o.date, order: v.order.slice(), addon: v.addon || null };
   const ck = (state.drafts[o.date] && state.drafts[o.date].checkin) || ciFrom(me(), o.date).choice, felt = v.express ? 'short' : ['strong', 'short'].includes(ck) ? ck : 'strong';
   state.selDate = o.date; closeOv();
-  wmOpen({ kind: 'lift', title: (v.express ? 'Express ' : '') + DAYS[v.kind].name, felt, day: v.kind, express: v.express }, el);
+  wmOpen({ kind: 'lift', title: pvTitle(o.date, v), felt, day: v.kind, express: v.express }, el); // version 41: the coach's name for it, like the preview
 };
+// version 41: "Log it instead": the lift sheet, the way Train's "Already done? Log it" opens it
+ACT['pv-log'] = () => { const o = state.ov; if (!o || o.type !== 'pv' || o.date !== todayIso()) return; closeOv(); state.selDate = o.date; ACT['plan-log'](); };
 // Ask the coach: the chat sheet over the preview, with this workout in the coach's context; closing it goes back to the preview
 ACT['pv-ask'] = () => { const o = state.ov; if (!o || o.type !== 'pv') return; state.pvCtx = o.date; state.ovQ.unshift({ type: 'pv', date: o.date }); openOv({ type: 'chat', who: me(), text: '' }); };
 const _chatPrompt35b = chatPrompt;

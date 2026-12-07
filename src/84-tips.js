@@ -121,7 +121,7 @@ function tipBest(pid, key, date) { // the best before today: heaviest weight (li
 function tipFirstUp() {
   if (!wm || wm.view !== 'main' || wm.plan.kind !== 'lift' || wm.tipFirst || wm.i < 0) return; wm.tipFirst = 1; // version 29: not on the warm-up; on the first exercise's screen
   const p = wmSlots()[wm.i]; if (!p) return; const sp = specFor(p.key, wm.date), sg = suggest(p.key, wm.date);
-  tipPush({ live: true, lvl: 'some', text: 'First up: ' + EX[p.key].name + ', ' + (sg.deload ? 2 : sp.sets) + ' × ' + sp.lo + '–' + sp.hi + (EX[p.key].bw ? ' bodyweight' : ' at ' + sg.w + ' lb' + tipW(p.key)) + '.' });
+  tipPush({ live: true, lvl: 'some', text: 'First up: ' + EX[p.key].name + ', ' + (sg.deload ? 2 : sp.sets) + ' × ' + repsOf41(sp) + (EX[p.key].bw ? ' bodyweight' : ' at ' + sg.w + ' lb' + tipW(p.key)) + '.' });
 }
 const _wmGo = wmGo;
 wmGo = function () { const was = wm && wm.view; _wmGo(); if (was === 'start') tipFirstUp(); };
@@ -141,7 +141,7 @@ ACT['wm-log'] = el => {
   const prev = i > 0 ? after.reps[i - 1] : null;
   if (more && !ex.bw && r >= sp.hi) {
     const step = Math.abs(ex.inc) || 5, up = ex.inc < 0 ? -step : step;
-    if (tipPush({ live: true, lvl: 'more', ex: key, text: r + ' reps hit the top of ' + sp.lo + '–' + sp.hi + '. ' + (ex.inc < 0 ? step + ' lb less assistance' : '+' + step + ' lb') + ' next set?',
+    if (tipPush({ live: true, lvl: 'more', ex: key, text: r + ' reps hit the top of ' + repsOf41(sp) + '. ' + (ex.inc < 0 ? step + ' lb less assistance' : '+' + step + ' lb') + ' next set?',
       acts: [{ label: 'Apply', run: () => { if (!wm) return; const nw = Math.max(0, Math.round((w + up) * 100) / 100); wm.bump = { key, w: nw }; wm.w = nw; wmPatch('wmW', wm.w); toast('Next set: ' + nw + ' lb.'); } }, notNow] })) return;
   }
   if (more && prev != null && r <= prev - 3) {
@@ -160,7 +160,7 @@ wmRestEnd = function (timeUp) {
   _wmRestEnd(timeUp);
   if (!timeUp || !wm || wm.view !== 'main' || wm.plan.kind !== 'lift') return;
   const p = wmSlots()[wm.i]; if (!p) return; const s = wmSets(p); if (s.next < 0) return; const sp = specFor(p.key, wm.date);
-  tipPush({ live: true, lvl: 'more', ex: p.key, text: 'Rest done. Set ' + (s.next + 1) + ' of ' + EX[p.key].name + ': ' + (EX[p.key].bw ? '' : wm.w + ' lb × ') + sp.lo + '–' + sp.hi + '.' });
+  tipPush({ live: true, lvl: 'more', ex: p.key, text: 'Rest done. Set ' + (s.next + 1) + ' of ' + EX[p.key].name + ': ' + (EX[p.key].bw ? '' : wm.w + ' lb × ') + repsOf41(sp) + '.' });
 };
 const _wmTaken = ACT['wm-taken'];
 ACT['wm-taken'] = el => {

@@ -156,7 +156,7 @@ function dayTpl(day, date) { if (!day || !DAYS[day] || !date) return []; const p
 function planWorkoutFor(pid, date, kind, m) {
   if (pid !== me() || P(pid).plan !== 'program' || !DAYS[kind] || (m && (m.rebuild || liveListOf(m)))) return null;
   const rec = state.sessions[date], n = rec ? normalize(rec) : null; if (n && n.kind === 'strength') return null;
-  const p = typeof planOn === 'function' ? planOn(pid, date) : null; if (!p || !['lift', 'express', 'long'].includes(p.plan) || !Array.isArray(p.workout)) return null;
+  const p = typeof planOn === 'function' ? planOn(pid, date) : null; if (!p || !['lift', 'express', 'long'].includes(p.plan) || !Array.isArray(p.workout) || p.choice === 'ask' || p.choice === 'keep') return null; // version 41: waiting on Switch or Keep
   const keys = p.workout.map(x => x && x.key).concat(Array.isArray(p.add) ? p.add : []).filter((k, i, a) => EX[k] && a.indexOf(k) === i); if (!keys.length || kind !== nextDayKey(date)) return null; // a body part moved here from another day (`add`, version 30) follows the list
   const grp = ks => groupWords(ks.map(primaryMus).filter(Boolean)), have = grp(keys), miss = grp(DAYS[kind].phases[phaseOf(date)] || []).filter(g => !have.includes(g) && g !== 'core');
   return { keys, title: String(p.title || '').trim() || DAYS[kind].name + (miss.length ? ' · no ' + listAnd(miss) : ''), why: 'The workout the coach planned for ' + dayLong30(date) + '.' };
@@ -180,7 +180,7 @@ dayWorkout = function (pid, date) {
   const w = _dayWorkout34(pid, date); if (w || pid !== me() || P(pid).plan !== 'program') return w;
   const m = model(date), kind = nextDayKey(date), pw = planWorkoutFor(pid, date, kind, m); if (!pw) return null;
   const keys = plannedFor(date, kind, Object.assign({}, m, { kindSel: kind }), true).map(p => p.key);
-  return { kind, title: pw.title, keys, min: estMin30(keys, date), why: pw.why };
+  return { kind, title: pw.title, keys, min: estMin30(keys, date), why: date === todayIso() && (planOn(pid, date) || {}).by === 'coach' ? 'The coach\'s plan for today.' : pw.why, coach: (planOn(pid, date) || {}).by === 'coach' }; // version 41: the coach's plan, said the same way everywhere
 };
 // every rebuilt list and planned workout the coach saves goes through fixKeys first, so the Done card shows the list
 // that is saved
