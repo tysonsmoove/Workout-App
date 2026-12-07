@@ -21,7 +21,7 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 | L6 | Leaving the page (`pagehide`) writes `wm.live: false` and `rest: null` into the draft; WebKit delivers that write on reload, Chromium drops it. | Leaving the page writes the same thing in WebKit and Chromium. | 08-live-interrupts reload steps (writes) | found |
 | L7 | Resume depends on the order of two events when the page goes away. `pagehide` writes `wm.live: false` into the draft (`wmKeep`), `visibilitychange` (hidden) writes `live: true` again (`restStore`). After a reload the workout returns as the pill only if the last one written was `live: true`; if the page was hidden first and unloaded later, the draft ends `live: false` and only a "Resume Workout" offer shows on Today. | After any reload or time away, a live workout always comes back the same way: as the pill, with Resume. Whether a workout is live does not depend on which event came last. | 18-live-resume `live-reloaded-after-away` (`EXPECT_PILL_ALWAYS`) | found |
 | L8 | A timed session (track walk, cardio, guided) left with "Keep it and leave" is stored only on the phone (`ml.wm`). When iOS reloads the page with the phone's storage gone, the session and its laps and time are lost: no Resume offer. A lift survives, because its draft is also kept in the account. | A timed session in progress is kept in the account's private drafts as well, and comes back after a reload with the phone's storage gone. The new field is additive; older versions ignore it. | 18-live-resume `wiped-no-resume-offered` | found |
-| L9 | Under load, a swap during a live lift did not finish in time once: `v26b` section W, "W ran to the end: Timeout 4000ms exceeded", with the live screen up. Not flaky by rule (live workout): a timing bug. | A swap in a live workout completes whatever else the phone is doing; `v26b` passes under load every time. | none (suite `v26b` W) | seen once, to reproduce in the rebuild |
+| L10 | Under load, a swap during a live lift did not finish in time once: `v26b` section W, "W ran to the end: Timeout 4000ms exceeded", with the live screen up. Not flaky by rule (live workout): a timing bug. | A swap in a live workout completes whatever else the phone is doing; `v26b` passes under load every time. | none (suite `v26b` W) | seen once, to reproduce in the rebuild |
 
 ## Elsewhere (found by the lab; Tyson: fix all six)
 
@@ -141,6 +141,13 @@ options.
 | D4 | A sideways swipe on a day with the finger moving left goes to the day before. | The iPhone convention: finger moves left = next day. The same direction everywhere the app swipes between days. | Part A | 03-train-nav, the day-swipe step (the flow's expected day changes) | found |
 | D5 | A first open on a phone with history shows four pop-ups in a row (two badges, two final weeks). | One welcome-back card that combines what those pop-ups say, most important first, each part dismissible. With a flow step. | Part B | every flow's boot steps on a seeded account | planned |
 
+## Added by Tyson's review (Dec 7)
+
+| # | In Version 40 | Rule after the change | Phase | Lab | Status |
+|---|---|---|---|---|---|
+| Q1 | There is no offline queue. `put` and `write` in `src/00-core.js` put the old value back and toast "Could not save. Check your connection and try again." on any failure, so food and quick logs made at the gym on a weak signal vanish. | A save that fails for a network reason stays on the phone, shows "Saved on this phone, will sync", and is sent again when the connection is back, in order, per document. Only a real refusal (`not_granted`, `revoked`, an invalid document) rolls the entry back. A queued save survives a reload and a kill. A change from the other phone that arrives while a save is queued is not lost to it without the tolerant merge the document already has. | 2 | New week-flow day: the network is down for a whole workout and a meal, then back; every set, the finished workout and the meal are on the other phone afterwards, nothing twice. Also: a refusal during the outage still rolls back. | planned |
+| Q2 | On load the app subscribes to every collection for both people (sessions, food, health, week goals, meals, plans, notes, sleep, chat, recaps and the shared ones) and every snapshot calls a full `render()`: one render per collection, twice with a cache. | The same data and the same subscriptions; one render when the first load has settled, then one render per change that arrives (changes in the same tick share a render). Nothing on screen differs. | 2 and 5 | Tripwire: no more than one full render between boot and ready; startup time before and after in the Phase 5 report. | planned |
+
 ## Judgment calls for Tyson (next phase report)
 
 - Coach wording. The rule is that the coach's prompts and tool texts stay as they are, so these two typos are not
@@ -151,6 +158,10 @@ options.
 - Meal Preps shelf count. Changing a logged prep line from 1 serving to 2, or removing the line later, does not move
   the batch's "left" count; only the toast's Undo (8 s) puts a serving back. Recommendation: the shelf follows the
   log (edit to 2 takes one more, Remove puts it back), because the count is otherwise wrong for both of you.
+- Real privacy (Tyson, Dec 7: propose, do not build). Both phones download both people's coach chats and food;
+  "Your chat isn't shown to Jacquie" is only true on screen. Jacquie has her own Claude account now. The next report
+  proposes how each person's coach chat, and anything else private, lives in their own `data/users/<id>/` storage
+  while the competition still sees what it needs (totals, points), with the trade-offs.
 
 ## Lab notes (not app bugs until seen on a real iPhone)
 
@@ -162,3 +173,19 @@ options.
 - v16 "resuming keeps the laps and the time", run alone on a quiet machine (load about 1): Version 40 passed 3 of 3
   and the folded build passed 3 of 3 (163 checks each). The one failure seen earlier was on a machine at load 11.
   The same case is a permanent check in both engines: flow 18-live-resume.
+
+## Later: Part C (after Part B ships; Tyson, Dec 7)
+
+Not part of this job's Part A or B; listed so the plan is in one place.
+
+- A Progress page: weight over time per machine, PRs, estimated strength, body weight, weekly calories and protein,
+  with real charts. Today the only trends are inside the coach check-in.
+- The weekly program review on Fable.
+- Healthplex machine memory: seat and pin settings per machine.
+
+## Version 41 (Tyson, Dec 7)
+
+Version 41 (coach plan title and prescription, Start Workout, food dates and a move entry, swipe and name fixes) comes
+from a separate builder session on `claude/morning-laps`. When Tyson says it is pushed: merge it into the rebuild
+branch, run `tools/rebuild/run.js` on it again, record every flow again from it, and make it the parity reference.
+Until then the fold and regroup stay off the branch.
