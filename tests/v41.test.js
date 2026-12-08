@@ -363,14 +363,24 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
 
     await section('R', async () => {
       const P = B + ' R ';
-      // a plain day: no row of its own, so the check-in still fits the first screen; its preview leads with Start Workout
-      await open({ time: MON7 }); await train();
-      const c0 = await M(() => ({ row: !!document.getElementById('planRow'), sw: !!document.querySelector('#today #modeSwitch'), ci: !!document.getElementById('checkin'), add: document.getElementById('addBtn').className }));
+      // a plain day: one compact row (the workout and Start Workout), so Start Workout is on the first screen without
+      // scrolling (WebKit: the iPhone 15 profile; Chromium: 390 x 844); its check-in preview still leads with Start Workout
+      await open({ time: MON7 }); await train(); await M(() => window.scrollTo(0, 0)); await page.clock.fastForward(300);
+      const c0 = await M(() => ({ row: !!document.getElementById('planRow'), sw: !!document.querySelector('#today #modeSwitch'), ci: !!document.getElementById('checkin'), add: document.getElementById('addBtn').className,
+        start: Array.from(document.querySelectorAll('#today [data-a="plan-start"]')).map(e => e.textContent), title: (document.getElementById('planRowTitle') || {}).textContent, quiet: document.querySelectorAll('#planRow .quiet').length }));
+      const fs0 = await M(() => { const b = document.getElementById('planStart'); if (!b) return null; const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, e = document.elementFromPoint(x, y);
+        return { y: scrollY, vh: innerHeight, vw: innerWidth, top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), hit: !!(e && e.closest('#planStart')) }; });
+      check(P + 'a plain lift day: Start Workout is on the first screen without scrolling (' + (bn === 'webkit' ? 'iPhone 15' : '390 x 844') + '), not under the tab bar, at least 44 px tall', !!fs0 && fs0.y === 0 && fs0.top >= 0 && fs0.bottom <= fs0.vh && fs0.h >= 44 && fs0.hit && (bn !== 'webkit' || (fs0.vw === 393 && fs0.vh === 659)), JSON.stringify(fs0));
+      check(P + 'a plain lift day: one compact row, the day\'s workout and one Start Workout ("Already done? Log it" and "Not today" are in the check-in preview)', c0.row && JSON.stringify(c0.start) === '["Start Workout"]' && /^Full Body A$/.test(c0.title || '') && c0.quiet === 0, JSON.stringify(c0));
       await tap('#checkin .cic.sug'); await page.waitForSelector('#ciPreview');
       const c1 = await M(() => ({ start: (document.getElementById('ciStart') || {}).textContent, log: (document.getElementById('ciLog') || {}).textContent, prim: document.querySelectorAll('#ciGo .primary').length }));
-      check(P + 'a plain lift day: no extra row, no switch, the check-in\'s preview has one Start Workout and "Already done? Log it", Add is secondary', !c0.row && !c0.sw && c0.ci && /second/.test(c0.add) && c1.start === 'Start Workout' && c1.log === 'Already done? Log it' && c1.prim === 1, JSON.stringify([c0, c1]));
+      check(P + 'a plain lift day: no switch, the check-in\'s preview has one Start Workout and "Already done? Log it", Add is secondary', !c0.sw && c0.ci && /second/.test(c0.add) && c1.start === 'Start Workout' && c1.log === 'Already done? Log it' && c1.prim === 1, JSON.stringify([c0, c1]));
       await tap('#ciStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(1500);
       check(P + 'the check-in\'s Start Workout starts the lift live', (await M(() => window.MorningLaps.wmState().plan.kind)) === 'lift', '');
+      await wmClose(); await train(); await M(() => window.scrollTo(0, 0));
+      const pk0 = await pvKeys();
+      await tap('#planStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(1500);
+      check(P + 'a plain lift day: the row\'s Start Workout opens live mode with the preview\'s list', pk0 && pk0.length > 3 && JSON.stringify(await wmKeys()) === JSON.stringify(pk0), JSON.stringify([pk0, await wmKeys()]));
       await wmClose(); await ctx.close(); ctx = null;
       // a planned lift day: the row leads with Start Workout
       await open({ time: MON7, store: { ['profiles/tyson/plans/' + MON]: { date: MON, plan: 'lift', v: 1 } } }); await train();

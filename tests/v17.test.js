@@ -89,7 +89,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   await section('L', async () => {
     await open({ me: 'tyson', init: local(seedDocs()) });
     const lay = async () => page.evaluate(() => { const r = id => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; };
-      return { vh: innerHeight, vw: innerWidth, y: scrollY, sw: r('planStart') || r('todayTitle') /* version 41: Start Workout in place of the switch (Jacquie has no plan row: the card's title) */, ci: r('checkin'), coach: r('coach'), today: r('today'), rows: Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height), d.querySelector('summary').textContent]), cards: document.querySelectorAll('#checkin .cic').length, banners: document.querySelectorAll('#main > .banner').length }; });
+      return { vh: innerHeight, vw: innerWidth, y: scrollY, sw: r('planStart') /* version 41: the Start Workout button in place of the switch */, title: r('todayTitle') /* Jacquie has no program, so no Start Workout row: the card's title */, ci: r('checkin'), coach: r('coach'), today: r('today'), rows: Array.from(document.querySelectorAll('#coach .coachrow')).map(d => [d.id, d.open, Math.round(d.getBoundingClientRect().height), d.querySelector('summary').textContent]), cards: document.querySelectorAll('#checkin .cic').length, banners: document.querySelectorAll('#main > .banner').length }; });
     const t = await lay();
     check('L on a 390 × 844 screen Start Workout and the whole check-in show without scrolling (Tyson; version 41: was the switch)', t.vw === 390 && t.vh === 844 && t.y === 0 && t.sw[0] >= 0 && t.ci[1] <= 844 && t.sw[1] <= t.ci[0] && t.cards === 5, JSON.stringify(t));
     // version 26: the Coach offers moved to the Coach tab. Train is the large title, the week line, the switch and the day.
@@ -104,7 +104,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('L the deload can be taken from its line', (await txt(page, '#deloadBanner summary')).includes('Deload week is on'));
     await go(page, 'train'); await switchTo(page, 'jacquie'); await page.evaluate(() => window.scrollTo(0, 0));
     const j = await lay();
-    check('L the same for Jacquie: the card\'s title and the whole check-in on the first screen (version 41: no switch)', j.y === 0 && j.sw[0] >= 0 && j.ci[1] <= 844 && j.cards === 4, JSON.stringify(j));
+    check('L the same for Jacquie: the card\'s title and the whole check-in on the first screen (version 41: no switch)', j.y === 0 && !j.sw && j.title[0] >= 0 && j.ci[1] <= 844 && j.cards === 4, JSON.stringify(j));
     await go(page, 'coach'); j.rows = (await lay()).rows;
     check('L her nudge is a Coach line on the Coach tab', j.rows.length === 1 && j.rows[0][0] === 'nudgeCard' && j.rows[0][1] === false && j.rows[0][2] <= 44, JSON.stringify(j.rows));
   });

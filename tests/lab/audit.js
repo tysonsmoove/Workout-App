@@ -12,11 +12,16 @@
 // Controls are audited once per kind of screen (layer + action + value), at most CAP times for rows of a list.
 //
 // Usage: node tests/lab/audit.js [--engine webkit|chromium|both] [-j N] [--out FILE.json] [--max-replays N] [flow ...]
+//
+// The baseline (tests/lab/audit-baseline.json): the findings of the reference version (Version 40), counted per control
+// (kind | screen | action | value | id). The audit fails only on findings that are new or more frequent than that
+// baseline; the ones Version 40 already has are listed as "in the baseline" and do not fail.
+// Make it from a full audit of the reference version: node tests/lab/audit.js --make-baseline OUT --from AUDIT.json --name N --ref REF
 const fs = require('fs'), path = require('path');
 const K = require('./kit');
 const CAP = 2;
 class Stop extends Error {}
-function args(argv) { const a = { engines: ['webkit'], jobs: 3, names: [], out: null, maxReplays: 250, url: null, quiet: false }; for (let i = 0; i < argv.length; i++) { const x = argv[i]; if (x === '--engine') { const e = argv[++i]; a.engines = e === 'both' ? ['webkit', 'chromium'] : [e]; } else if (x === '-j') a.jobs = Number(argv[++i]); else if (x === '--out') a.out = argv[++i]; else if (x === '--max-replays') a.maxReplays = Number(argv[++i]); else if (x === '--url') a.url = argv[++i]; else if (x === '--quiet') a.quiet = true; else a.names.push(x); } return a; }
+function args(argv) { const a = { engines: ['webkit'], jobs: 3, names: [], out: null, maxReplays: 250, url: null, quiet: false, makeBaseline: null, from: [], bname: '', bref: '', baseline: path.join(__dirname, 'audit-baseline.json') }; for (let i = 0; i < argv.length; i++) { const x = argv[i]; if (x === '--engine') { const e = argv[++i]; a.engines = e === 'both' ? ['webkit', 'chromium'] : [e]; } else if (x === '-j') a.jobs = Number(argv[++i]); else if (x === '--out') a.out = argv[++i]; else if (x === '--max-replays') a.maxReplays = Number(argv[++i]); else if (x === '--url') a.url = argv[++i]; else if (x === '--quiet') a.quiet = true; else if (x === '--make-baseline') a.makeBaseline = argv[++i]; else if (x === '--from') a.from.push(argv[++i]); else if (x === '--name') a.bname = argv[++i]; else if (x === '--ref') a.bref = argv[++i]; else if (x === '--baseline') a.baseline = argv[++i]; else a.names.push(x); } return a; }
 
 // ---- in the page ----
 // The layer a person can touch right now, its controls, and where everything is scrolled to.
@@ -149,6 +154,20 @@ async function auditFlow(file, engine, o, reg, findings) {
   if (replays >= o.maxReplays) findings.push({ kind: 'incomplete', detail: 'still finding controls after ' + o.maxReplays + ' replays: raise --max-replays', flow: name, step: '', screen: '', action: '', value: '', id: '', text: '' }); // never a silent stop
   return { flow: name, engine, replays, taps, error: lastError };
 }
+// one control, for the baseline: what kind of finding, on which screen, which action and value, which id
+const ctlKey = f => [f.kind, f.screen, f.action, f.value, f.id].join(' | ');
+const countKeys = findings => { const m = {}; findings.filter(f => !f.allowed).forEach(f => { const k = ctlKey(f); m[k] = (m[k] || 0) + 1; }); return m; };
+// findings over the baseline: a control with more findings of a kind than the reference version had
+function overBaseline(findings, base) {
+  const seen = {}, over = [];
+  findings.filter(f => !f.allowed).forEach(f => { const k = ctlKey(f); seen[k] = (seen[k] || 0) + 1; if (!base || seen[k] > (base[k] || 0)) over.push(f); });
+  return over;
+}
+function makeBaseline(a) {
+  const out = { name: a.bname, ref: a.bref, note: 'Findings of ' + a.bname + ' (' + a.bref + '), counted per control: kind | screen | action | value | id. The tap check fails only on findings that are new or more frequent than this.' };
+  a.from.forEach(file => { const j = JSON.parse(fs.readFileSync(file, 'utf8')); Object.keys(j).forEach(e => { const m = countKeys(j[e].findings); out[e] = Object.keys(m).sort().reduce((o, k) => { o[k] = m[k]; return o; }, {}); }); });
+  fs.writeFileSync(a.makeBaseline, JSON.stringify(out, null, 1) + '\n'); console.log('baseline written: ' + a.makeBaseline);
+}
 async function main(a) {
   const files = fs.readdirSync(path.join(__dirname, 'flows')).filter(f => /\.js$/.test(f)).sort().filter(f => !a.names.length || a.names.some(n => f.indexOf(n) === 0));
   const result = {};
@@ -156,12 +175,15 @@ async function main(a) {
     const reg = {}, findings = [], rows = [], q = files.slice();
     await Promise.all(Array.from({ length: a.jobs }, async () => { while (q.length) { const r = await auditFlow(q.shift(), engine, a, reg, findings); rows.push(r); if (!a.quiet) console.log((r.error ? 'note' : 'ok  ') + ' ' + engine.padEnd(8) + ' ' + r.flow.padEnd(28) + String(r.taps).padStart(5) + ' taps in ' + String(r.replays + 1).padStart(3) + ' replays' + (r.error ? '  (last replay ended: ' + r.error + ')' : '')); } }));
     const by = {}; findings.filter(f => !f.allowed).forEach(f => { by[f.kind] = (by[f.kind] || 0) + 1; });
-    result[engine] = { taps: rows.reduce((n, r) => n + r.taps, 0), controls: Object.keys(reg).length, findings, by, rows };
+    const baseFile = a.baseline && fs.existsSync(a.baseline) ? JSON.parse(fs.readFileSync(a.baseline, 'utf8')) : null, base = baseFile ? baseFile[engine] || {} : null;
+    const over = overBaseline(findings, base).map(f => Object.assign({ overBaseline: true }, f)), overBy = {}; over.forEach(f => { overBy[f.kind] = (overBy[f.kind] || 0) + 1; });
+    result[engine] = { taps: rows.reduce((n, r) => n + r.taps, 0), controls: Object.keys(reg).length, findings, by, over, overBy, baseline: baseFile ? baseFile.name : null, rows };
     console.log('\ntap audit (' + engine + '): ' + result[engine].taps + ' taps on ' + result[engine].controls + ' kinds of control; tripwire ' + (by.tripwire || 0) + ', dead ' + (by.dead || 0) + ', scroll ' + (by.scroll || 0) + ', midtap ' + (by.midtap || 0) + ', replaced ' + (by.replaced || 0) + ', covered ' + (by.covered || 0) + (by.incomplete ? ', NOT COMPLETE in ' + by.incomplete + ' flow(s)' : ''));
+    if (baseFile) { console.log('  over the ' + baseFile.name + ' baseline: ' + (over.length ? JSON.stringify(overBy) : 'none') + ' (the other ' + (findings.filter(f => !f.allowed).length - over.length) + ' are in the baseline)'); over.forEach(f => console.log('  NEW ' + f.kind + ' | ' + f.screen + ' | ' + f.action + ' | ' + f.value + ' | ' + f.id + ' | ' + f.text + ' @ ' + f.flow + ' ' + f.step + ' :: ' + f.detail)); }
   }
   await K.closeBrowsers();
   if (a.out) fs.writeFileSync(a.out, JSON.stringify(result, null, 1));
   return result;
 }
-module.exports = { main, args };
-if (require.main === module) main(args(process.argv.slice(2))).then(r => { const bad = Object.values(r).some(e => Object.keys(e.by).length); process.exit(bad ? 1 : 0); }).catch(e => { console.error(e); process.exit(2); });
+module.exports = { main, args, ctlKey, overBaseline };
+if (require.main === module) { const a = args(process.argv.slice(2)); if (a.makeBaseline) makeBaseline(a); else main(a).then(r => { const bad = Object.values(r).some(e => e.over.length || e.by.incomplete); process.exit(bad ? 1 : 0); }).catch(e => { console.error(e); process.exit(2); }); }

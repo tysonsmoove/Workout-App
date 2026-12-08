@@ -7,7 +7,12 @@
 //                A flow that fails, or any tripwire (window error, unhandled rejection, console.error, the safety
 //                banner), fails the run
 //   4. parity    the recording against the oracle: the same flows recorded on the reference version (tests/lab/oracle.json)
+//                Steps a later version changed on purpose are listed in oracle.json "rerecorded" (one list per version,
+//                committed with it); those steps (and writes) are compared with that version's own recording instead.
+//                Any other difference still fails
 //   5. audit     the tap auditor: every visible control on every screen the flows reach
+//                It fails only on findings that are new or more frequent than tests/lab/audit-baseline.json (Version 40's
+//                findings, per control)
 //
 // Usage: node tests/run-all.js [--engine webkit|chromium|both] [--only build,suites,flows,parity,audit] [--skip ...]
 //                              [--parity full|writes] [-j N] [--file index.html]
@@ -38,7 +43,7 @@ const head = t => console.log('\n==== ' + t + ' ====');
   let fail = [];
   // A run of some stages (--only, --skip, --engine) adds to the earlier parts for the same page and the same lab.
   // The page passes only when every stage has run in both engines and none failed: a part can never pass alone.
-  const labHash = sha(['run-all.js', 'serve.js', 'lab/kit.js', 'lab/record.js', 'lab/parity.js', 'lab/audit.js'].map(f => sha(fs.readFileSync(path.join(__dirname, f)))).join('|') + fs.readdirSync(path.join(__dirname, 'lab', 'flows')).sort().map(f => f + sha(fs.readFileSync(path.join(__dirname, 'lab', 'flows', f)))).join('|'));
+  const labHash = sha(['run-all.js', 'serve.js', 'lab/kit.js', 'lab/record.js', 'lab/parity.js', 'lab/audit.js', 'lab/oracle.json'].concat(fs.readdirSync(path.join(__dirname, 'lab')).filter(f => /^(rerecorded-.*|audit-baseline)\.json$/.test(f)).sort().map(f => 'lab/' + f)).map(f => sha(fs.readFileSync(path.join(__dirname, f)))).join('|') + fs.readdirSync(path.join(__dirname, 'lab', 'flows')).sort().map(f => f + sha(fs.readFileSync(path.join(__dirname, 'lab', 'flows', f)))).join('|'));
   result.lab = labHash;
   const lastFile = path.join(lab, 'last-run.json');
   const prev = fs.existsSync(lastFile) ? JSON.parse(fs.readFileSync(lastFile, 'utf8')) : null;
@@ -88,6 +93,23 @@ const head = t => console.log('\n==== ' + t + ' ====');
     // the oracle is a function of the reference commit and the flows: it is recorded when missing or out of date
     const flowsHash = sha(fs.readdirSync(path.join(__dirname, 'lab', 'flows')).sort().map(f => f + sha(fs.readFileSync(path.join(__dirname, 'lab', 'flows', f)))).join('|') + sha(fs.readFileSync(path.join(__dirname, 'lab', 'kit.js'))) + oracleCfg.ref);
     const odir = path.join(lab, 'oracle');
+    // the re-recorded versions: each is recorded from its own commit, like the oracle
+    const layerArgs = [];
+    for (const Lc of (oracleCfg.rerecorded || [])) {
+      const ldir = path.join(lab, 'rerecorded', Lc.ref), lhash = sha(flowsHash + Lc.ref);
+      for (const e of opt.engines) {
+        const lstamp = path.join(ldir, e, '.stamp');
+        if (!fs.existsSync(lstamp) || fs.readFileSync(lstamp, 'utf8') !== lhash) {
+          console.log('recording ' + Lc.name + ' (' + Lc.ref + ') in ' + e + ' for its re-recorded steps ...');
+          const ref = path.join(lab, 'rerecorded-' + Lc.ref + '.html'); fs.writeFileSync(ref, execFileSync('git', ['show', Lc.ref + ':index.html'], { cwd: root, maxBuffer: 64 << 20 }));
+          const p3 = await freePort(), s3 = await serve(p3, ref);
+          fs.rmSync(path.join(ldir, e), { recursive: true, force: true });
+          const r = await sh('node', ['tests/lab/record.js', '--out', ldir, '--engine', e, '-j', String(opt.jobs), '--url', 'http://127.0.0.1:' + p3 + '/index.html']);
+          s3.close(); if (r.code === 0) fs.writeFileSync(lstamp, lhash); else console.log(Lc.name + "'s recording had failures (they are listed above)");
+        }
+      }
+      layerArgs.push('--layer', ldir + '=' + path.join(__dirname, 'lab', Lc.list));
+    }
     for (const e of opt.engines) {
       const stamp = path.join(odir, e, '.stamp');
       if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8') !== flowsHash) {
@@ -100,7 +122,7 @@ const head = t => console.log('\n==== ' + t + ' ====');
       }
       const extra = parityMode === 'writes' ? ['--writes-only'] : [];
       const allow = path.join(__dirname, 'lab', 'parity-allow.json');
-      const r = await sh('node', ['tests/lab/parity.js', odir, now, '--engine', e].concat(extra, fs.existsSync(allow) ? ['--allow', allow] : []));
+      const r = await sh('node', ['tests/lab/parity.js', odir, now, '--engine', e].concat(extra, fs.existsSync(allow) ? ['--allow', allow] : [], layerArgs));
       result.perEngine[e].parity = r.code === 0 ? 'pass' : 'fail'; if (r.code !== 0) fail.push('parity:' + e);
     }
   }
@@ -112,7 +134,8 @@ const head = t => console.log('\n==== ' + t + ' ====');
       const r = await sh('node', ['tests/lab/audit.js', '--engine', e, '-j', String(opt.jobs), '--out', out, '--url', url, '--quiet']);
       let taps = 0; const by = {};
       if (fs.existsSync(out)) { const j = JSON.parse(fs.readFileSync(out, 'utf8')); Object.values(j).forEach(x => { taps += x.taps || 0; Object.keys(x.by || {}).forEach(k => { by[k] = (by[k] || 0) + x.by[k]; }); }); }
-      result.perEngine[e].audit = { taps, findings: by }; if (r.code !== 0) fail.push('audit:' + e);
+      let over = null; if (fs.existsSync(out)) { const j = JSON.parse(fs.readFileSync(out, 'utf8')); over = Object.values(j).reduce((m, x) => Object.assign(m, x.overBy || {}), {}); }
+      result.perEngine[e].audit = { taps, findings: by, overBaseline: over }; if (r.code !== 0) fail.push('audit:' + e);
     }
   }
 
@@ -126,7 +149,7 @@ const head = t => console.log('\n==== ' + t + ' ====');
   if (result.stages.build) console.log('build    ' + result.stages.build);
   if (result.stages.suites) console.log('suites   ' + result.stages.suites.pass + ' passed, ' + result.stages.suites.fail + ' failed');
   result.engines.forEach(e => { const p = result.perEngine[e];
-    console.log(e.padEnd(9) + (p.flows ? 'flows ' + p.flows.flows + ' (' + p.flows.steps + ' steps, ' + p.flows.errors + ' failed, ' + p.flows.tripwires + ' tripwires)' : '') + (p.parity ? ' | parity ' + p.parity : '') + (p.audit ? ' | audit ' + p.audit.taps + ' taps, findings ' + (Object.keys(p.audit.findings).length ? JSON.stringify(p.audit.findings) : 'none') : '')); });
+    console.log(e.padEnd(9) + (p.flows ? 'flows ' + p.flows.flows + ' (' + p.flows.steps + ' steps, ' + p.flows.errors + ' failed, ' + p.flows.tripwires + ' tripwires)' : '') + (p.parity ? ' | parity ' + p.parity : '') + (p.audit ? ' | audit ' + p.audit.taps + ' taps, findings ' + (Object.keys(p.audit.findings).length ? JSON.stringify(p.audit.findings) : 'none') + ', over the baseline ' + (p.audit.overBaseline && Object.keys(p.audit.overBaseline).length ? JSON.stringify(p.audit.overBaseline) : 'none') : '')); });
   console.log(result.pass ? '\nPASS: this page (' + result.page.slice(0, 12) + ') may be published.' : fail.length ? '\nFAIL (' + fail.join(', ') + '): do not publish.' : '\nNOT COMPLETE (still to run: ' + missing.join(', ') + '): do not publish.');
   process.exit(result.pass ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(2); });

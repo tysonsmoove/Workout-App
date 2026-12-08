@@ -1529,6 +1529,13 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
    targets, so a tap on the line between them cannot touch one and click the other (Chromium did, on a saved row). */
 button.trow > * { pointer-events: none; }
 
+/* Version 41: a plain day's compact row: the workout (tap for the preview) and Start Workout on one line */
+.planrow41 { padding: 6px 10px; }
+.planrow41 > .trow { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; min-height: 0; padding: 0; }
+.pvopen41 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.pvopen41 > * { pointer-events: none; }
+.planrow41 #planStart { min-height: 44px; padding: 0 12px; white-space: nowrap; }
+
 </style>
 
 <div class="wrap">
@@ -6104,7 +6111,7 @@ function todayHTML() {
   let main = '';
   if (isToday && !going) { // version 41: the coach's cardio part first, a plan waiting on Switch or Keep, then the one Start
     h += preRowHTML41(pid, date) + choiceHTML41(pid, date);
-    if (!rows.length || (prePlan41(pid, date) && preDone41(pid, date) && !liftDone41(pid, date))) main = planRowHTML(pid, date); // a plain day has no row of its own: the check-in is the start, and its preview leads with Start Workout
+    if (!rows.length || (prePlan41(pid, date) && preDone41(pid, date) && !liftDone41(pid, date))) main = planRowHTML(pid, date) || dayRowHTML41(pid, date); // a plain day: one compact row, the workout and Start Workout ("Already done? Log it" and "Not today" are in the check-in preview)
     h += main;
   }
   if (rows.length) h += '<div class="trows" id="todayRows">' + rows.join('') + '</div>';
@@ -6154,6 +6161,14 @@ ACT['plan-keep'] = async el => {
   render(); if (typeof chatRedraw === 'function') chatRedraw(); toast('Kept what you started. The coach\'s plan is not used today.', 3000);
 };
 
+// a lift day with nothing planned: one compact row, the day's own workout (its name and length: the card already says
+// Today) and Start Workout, so Start Workout and the whole check-in both fit on the first screen ("Already done? Log it" and "Not today" are in the check-in preview)
+function dayRowHTML41(pid, date) {
+  if (P(pid).plan !== 'program' || planSkipped(pid, date) || !pvDayOk(pid, date)) return '';
+  const v = pvPlan(date); if (!v) return ''; const keys = v.slots.map(s => s.key).filter(k => EX[k]), m = planMain41(pid, date);
+  return '<div class="planrow planrow41" id="planRow"><div class="trow going"><button type="button" class="pvopen41" id="planRowOpen" data-a="pv-open" data-day="' + date + '" aria-label="See the workout"><span class="tr-i" aria-hidden="true">' + icon('lift') + '</span><span class="tr-t"><b id="planRowTitle">' + esc(pvTitle(date, v)) + '</b><span class="tiny muted" id="planRowSub">about ' + estMin30(keys, date) + ' min</span></span></button>' +
+    '<button type="button" class="primary" id="planStart" data-a="' + m.a + '">' + esc(m.label) + '</button></div></div>';
+}
 /* --- Version 34: rest days are automatic --- */
 // Nothing is ever logged for a rest day. A day with nothing logged is one on its own, and so is an old saved rest day.
 // The status goes away as soon as anything is logged. It writes nothing.

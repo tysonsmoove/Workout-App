@@ -1523,3 +1523,10 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 /* Version 41: a row that is one button takes the whole touch itself. Its name and summary lines are not separate
    targets, so a tap on the line between them cannot touch one and click the other (Chromium did, on a saved row). */
 button.trow > * { pointer-events: none; }
+
+/* Version 41: a plain day's compact row: the workout (tap for the preview) and Start Workout on one line */
+.planrow41 { padding: 6px 10px; }
+.planrow41 > .trow { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; min-height: 0; padding: 0; }
+.pvopen41 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.pvopen41 > * { pointer-events: none; }
+.planrow41 #planStart { min-height: 44px; padding: 0 12px; white-space: nowrap; }

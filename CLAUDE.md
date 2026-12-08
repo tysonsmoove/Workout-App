@@ -10,9 +10,17 @@ A broken build costs them a set. These rules are standing orders from Tyson.
    auditor, and prints a summary for each engine.
 2. **A failure blocks the publish.** Do not publish a page unless `.lab/last-run.json` says `"pass": true` for the
    sha256 of that exact `index.html`. Do not skip, disable or loosen a check to get a pass; fix the app, or ask Tyson.
-3. Publish to the private staging artifact ("Morning Laps (staging)") first. The real artifact is only published
-   over when Tyson says "promote", in the evening, never right before his workout.
-4. The published page is `index.html` inside the runtime's wrapper. `tests/serve.js` holds the exact wrapper
+3. Normal versions (41, 42, ...): once the full lab passes in both engines under the rules below and the standing
+   smoke test passes in WebKit, publish straight to the real artifact, in the evening, never right before his workout.
+   The private staging artifact ("Morning Laps (staging)") and "promote" are for Fable's rebuild only: the rebuild goes
+   to staging first and over the real artifact only when Tyson says "promote", in the evening.
+4. Tap check baseline: Version 40's tap-check findings are the lab's baseline, counted per control
+   (`tests/lab/audit-baseline.json`). The tap check fails only on findings that are new or more frequent than that
+   baseline. Fable's rebuild fixes the baseline findings (Phase 3); a normal version does not fix them.
+5. Recordings that differ on purpose: re-record only the lab steps a version changed on purpose, list them in that
+   version's `tests/lab/rerecorded-vNN.json` (named in `tests/lab/oracle.json` "rerecorded", with the version's commit),
+   commit the list with the version, and list every re-recorded step in the report. Any other difference still blocks.
+6. The published page is `index.html` inside the runtime's wrapper. `tests/serve.js` holds the exact wrapper
    (`wrap()`); the lab always tests the wrapped page.
 
 ## Data
