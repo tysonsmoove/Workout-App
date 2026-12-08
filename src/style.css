@@ -1520,3 +1520,6 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 .lcdays { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .lcalt { flex-basis: 100%; margin-top: 4px; }
 .lcalt button { text-align: left; white-space: normal; }
+/* Version 41: a row that is one button takes the whole touch itself. Its name and summary lines are not separate
+   targets, so a tap on the line between them cannot touch one and click the other (Chromium did, on a saved row). */
+button.trow > * { pointer-events: none; }
