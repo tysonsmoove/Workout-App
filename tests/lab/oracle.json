@@ -1,5 +1,12 @@
 {
   "name": "Version 40",
   "ref": "8ec048a",
-  "parity": "full"
+  "parity": "full",
+  "rerecorded": [
+    {
+      "name": "Version 41",
+      "ref": "4b933bb",
+      "list": "rerecorded-v41.json"
+    }
+  ]
 }

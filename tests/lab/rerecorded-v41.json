@@ -1,0 +1,1212 @@
+{
+ "name": "Version 41",
+ "ref": "4b933bb",
+ "note": "Steps and writes Version 41 changed on purpose. Each listed step is compared with Version 41's own recording (made from ref); every other step still with the oracle (Version 40). Kinds: what changed, and on how many steps per engine.",
+ "kinds": [
+  {
+   "name": "Train header: the Log It / Go Live switch removed",
+   "webkit": 379,
+   "chromium": 379
+  },
+  {
+   "name": "Plain day: one compact row with the workout name, its length and Start Workout (Express Push)",
+   "webkit": 4,
+   "chromium": 4
+  },
+  {
+   "name": "Plain day: one compact row with the workout name, its length and Start Workout (Full Body A)",
+   "webkit": 89,
+   "chromium": 88
+  },
+  {
+   "name": "Lift sheet head: Go Live -> Start Workout",
+   "webkit": 35,
+   "chromium": 35
+  },
+  {
+   "name": "Check-in preview: Start Workout + Already done? Log it",
+   "webkit": 3,
+   "chromium": 3
+  },
+  {
+   "name": "Check-in preview: Start Track walk + Already done? Log it",
+   "webkit": 7,
+   "chromium": 6
+  },
+  {
+   "name": "Check-in preview: Start Lap swim, easy",
+   "webkit": 1,
+   "chromium": 1
+  },
+  {
+   "name": "Check-in preview: Start Recovery",
+   "webkit": 2,
+   "chromium": 2
+  },
+  {
+   "name": "Add sheet: the Log It / Start Live switch",
+   "webkit": 3,
+   "chromium": 3
+  },
+  {
+   "name": "Check-in preview: Start Easy cardio, then the machines",
+   "webkit": 2,
+   "chromium": 2
+  },
+  {
+   "name": "Plan row: Start, Log it -> Start Workout, Already done? Log it",
+   "webkit": 36,
+   "chromium": 36
+  },
+  {
+   "name": "Preview: Log it instead added",
+   "webkit": 36,
+   "chromium": 36
+  },
+  {
+   "name": "Preview: Start -> Start Workout",
+   "webkit": 37,
+   "chromium": 37
+  },
+  {
+   "name": "Planned row: Start, Log It -> Start Workout, Already done? Log it",
+   "webkit": 58,
+   "chromium": 58
+  },
+  {
+   "name": "Food line: details wrap to two lines, then an ellipsis (the Chipotle bowl is two lines shorter)",
+   "webkit": 2,
+   "chromium": 2
+  },
+  {
+   "name": "Coach Done card: the day line Wednesday, Dec 9",
+   "webkit": 32,
+   "chromium": 32
+  },
+  {
+   "name": "Coach request: the log tool logs to the day the message names",
+   "webkit": 17,
+   "chromium": 17
+  },
+  {
+   "name": "Coach request: a coach-planned day is called by its own title (Leg day)",
+   "webkit": 2,
+   "chromium": 2
+  },
+  {
+   "name": "Check-in preview: Start Therapy pool walk",
+   "webkit": 3,
+   "chromium": 3
+  },
+  {
+   "name": "Plain day: one compact row with the workout name, its length and Start Workout (Express Full Body A)",
+   "webkit": 8,
+   "chromium": 8
+  }
+ ],
+ "writes_note": "06-preview: the live workout started from the preview keeps the preview title (Full Body A · no legs). 12-coach-chat: a Done card records its days; a coach-planned day keeps its title (Leg day).",
+ "webkit": {
+  "steps": {
+   "01-first-launch": {
+    "1": [
+     "002-train-first",
+     "007-tab-train",
+     "008-switch-sheet",
+     "009-train-jacquie"
+    ]
+   },
+   "02-lock": {
+    "1": [
+     "050-reset-banner-on-train"
+    ],
+    "2": [
+     "001-second-phone-jacquie",
+     "005-second-phone-reset-done"
+    ]
+   },
+   "03-train-nav": {
+    "1": [
+     "001-boot-badge-checkered-flag",
+     "002-boot-badge-podium-regular",
+     "003-boot-weekwin-final-week-of-nov-23",
+     "004-boot-weekwin-final-week-of-nov-30",
+     "005-train-log",
+     "006-strip-mon-recap-today-pill",
+     "007-strip-tue-recap",
+     "009-today-pill-back",
+     "010-strip-dragged-to-last-week",
+     "011-strip-last-week-wed",
+     "012-day-swiped",
+     "013-today-pill-back-from-last-week",
+     "014-month-december",
+     "015-month-november",
+     "016-month-october",
+     "017-month-november-again",
+     "018-month-picked-nov-18",
+     "019-month-open-on-nov-18",
+     "020-month-today-button",
+     "021-tomorrow-open",
+     "022-plan-sheet-tomorrow",
+     "023-plan-tomorrow-lift",
+     "024-plan-tomorrow-morning",
+     "025-tomorrow-planned",
+     "054-history-edit-opens-the-log",
+     "055-recap",
+     "056-recap-edit",
+     "057-back-to-today"
+    ],
+    "2": [
+     "001-evening-train",
+     "002-tonight-first-tick",
+     "003-tonight-three-ticked",
+     "004-tonight-one-unticked",
+     "005-tonight-edit-list",
+     "006-evening-plan-sheet",
+     "007-evening-plan-sheet-done"
+    ]
+   },
+   "04-lift-log": {
+    "1": [
+     "001-train-morning",
+     "002-sleep-card-earlier-bed-and-feel",
+     "003-sleep-sheet",
+     "004-sleep-sheet-times-set",
+     "005-sleep-saved",
+     "006-checkin-feeling-strong",
+     "007-lift-sheet-open",
+     "008-warmup-minutes-and-title",
+     "009-squat-use-suggested-weight",
+     "010-squat-set-1-rest-timer-starts",
+     "011-squat-set-2-keyboard-up",
+     "012-rest-timer-30-seconds-on",
+     "013-rest-plus-15-tapped",
+     "014-squat-repeat-for-all-sets",
+     "015-squat-collapsed",
+     "016-menu-open",
+     "017-menu-swap-choices",
+     "018-swapped-for-today",
+     "019-chest-press-typed-counts-as-lift-day",
+     "020-lat-pulldown-same-as-last-time",
+     "021-menu-not-at-my-gym",
+     "022-not-at-my-gym-stand-in",
+     "023-stalled-lift-fix-open",
+     "024-stalled-lift-reset",
+     "025-shoulder-press-reset-weight-logged",
+     "026-stalled-lift-dismissed",
+     "027-cant-go-higher-holding-weight",
+     "028-add-a-set",
+     "029-leg-curl-same-as-last-time",
+     "030-exercise-details",
+     "031-every-lift-logged",
+     "032-rest-over",
+     "033-notes-and-session-options",
+     "034-draft-written-to-account",
+     "035-saved-toast-and-row",
+     "036-train-after-save",
+     "037-saved-day-reopened",
+     "038-one-set-edited-unsaved-changes",
+     "039-update-saved",
+     "040-draft-typed-not-saved",
+     "041-closed-without-saving-unsaved-changes",
+     "042-draft-reaches-the-account",
+     "043-reopened-draft-is-back",
+     "044-draft-saved",
+     "045-yesterday-recap",
+     "046-yesterday-edit-treadmill-row",
+     "047-yesterday-sheet-minutes-changed",
+     "048-past-day-draft-note",
+     "049-past-day-draft-discarded",
+     "050-remove-asks-again",
+     "051-removed-undo-offered",
+     "052-undo-put-back",
+     "053-train-at-the-end"
+    ]
+   },
+   "05-activities-rest": {
+    "1": [
+     "001-train-today",
+     "002-checkin-feeling-strong",
+     "003-checkin-short-on-time",
+     "004-checkin-tired-just-want-to-move",
+     "005-checkin-tired-lap-swim",
+     "006-checkin-sore-or-run-down",
+     "007-checkin-sore-therapy-pool",
+     "008-checkin-not-going-today",
+     "009-checkin-got-it-folded",
+     "010-class-or-game-sheet",
+     "011-cardio-log-sheet",
+     "012-cardio-log-track-walk-20-min-12-laps",
+     "013-cardio-log-button-tapped-once",
+     "014-cardio-logged-row-and-day-line",
+     "015-add-sheet",
+     "016-add-lift-opens-the-lift-sheet",
+     "017-add-cardio-sheet",
+     "018-add-recovery-sheet",
+     "019-recovery-stretch-and-steam-room",
+     "020-recovery-logged",
+     "021-something-else-sheet",
+     "022-something-else-search-yoga",
+     "023-menu-show-all",
+     "024-menu-filter-stretch",
+     "025-menu-filter-10-min-or-less",
+     "026-menu-filter-favorites-none-yet",
+     "027-menu-filter-healthplex",
+     "028-healthplex-card-flipped",
+     "029-activity-sheet",
+     "030-activity-minutes-feel-favorite-note",
+     "031-activity-logged",
+     "032-something-else-with-a-favorite",
+     "033-surprise-me",
+     "034-activity-edit-sheet",
+     "035-activity-updated",
+     "036-activity-removed-undo-offered",
+     "037-activity-put-back",
+     "038-month-sheet",
+     "039-empty-past-day-counts-as-rest",
+     "040-health-paste-box",
+     "041-health-paste-preview",
+     "042-health-imported",
+     "043-health-same-paste-again-preview",
+     "044-health-second-import-changes-nothing",
+     "045-tyson-train-before-jacquie",
+     "046-tyson-sees-jacquie-today"
+    ],
+    "2": [
+     "001-jacquie-train",
+     "002-jacquie-checkin-feeling-good",
+     "003-jacquie-checkin-not-today",
+     "004-jacquie-add-sheet",
+     "005-jacquie-activity-menu",
+     "006-jacquie-chair-yoga-sheet",
+     "007-jacquie-first-activity-lead",
+     "008-jacquie-first-activity-logged",
+     "009-jacquie-whole-menu-go-easy-flags",
+     "010-jacquie-brisk-walk-loads-a-protected-area",
+     "011-jacquie-something-hurt",
+     "012-jacquie-second-activity-pain-noted",
+     "013-jacquie-yesterday-recap",
+     "014-jacquie-rest-day-on-its-own"
+    ]
+   },
+   "06-preview": {
+    "1": [
+     "001-a-train-plan-row",
+     "002-a-preview-open",
+     "003-a-preview-bottom",
+     "004-a-how-to",
+     "005-a-how-to-closed",
+     "006-a-edit-open",
+     "007-a-swap-picked",
+     "008-a-swap-undone",
+     "009-a-sets-up",
+     "010-a-reps-up",
+     "011-a-reps-down",
+     "012-a-weight-up",
+     "013-a-weight-down",
+     "014-a-weight-undone",
+     "015-a-move-down",
+     "016-a-move-up",
+     "017-a-removed",
+     "018-a-remove-undone",
+     "019-a-drag-finger-down",
+     "020-a-drag-dropped",
+     "021-a-drag-undone",
+     "022-a-drag-up-dropped",
+     "023-a-ask-the-coach",
+     "024-a-ask-closed",
+     "025-a-plan-sheet",
+     "026-a-plan-sheet-closed",
+     "027-a-preview-again",
+     "028-a-closed-by-button",
+     "029-a-swipe-finger-down",
+     "030-a-closed-by-swipe",
+     "038-a-today-from-week-strip"
+    ],
+    "2": [
+     "001-b-train-nothing-planned",
+     "003-b-preview-from-program",
+     "004-b-preview-bottom",
+     "005-b-edit-open",
+     "006-b-removed-plan-made",
+     "007-b-remove-undone"
+    ],
+    "3": [
+     "001-c-train-no-legs",
+     "002-c-preview-no-legs",
+     "003-c-edit-open",
+     "004-c-move-down",
+     "005-c-plan-sheet",
+     "006-c-plan-sheet-closed",
+     "008-c-preview-from-coach-bar"
+    ]
+   },
+   "07-live-full": {
+    "1": [
+     "001-train-planned-lift",
+     "002-preview",
+     "003-warm-up",
+     "004-warm-up-7-minutes",
+     "005-lift-1-first-up",
+     "006-set-1-rest-next-up",
+     "007-rest-plus-15",
+     "008-rest-last-seconds",
+     "009-rest-over-go-set-2",
+     "010-set-2-heavier-fewer-reps",
+     "011-set-2-rest",
+     "012-rest-skipped-set-3",
+     "013-number-pad-weight",
+     "014-set-3-typed-152-5-x-9",
+     "015-lift-2-rest-chip",
+     "016-lift-1-all-sets-logged",
+     "017-set-2-opened-to-change",
+     "018-set-2-updated-9-reps",
+     "019-how-to-open",
+     "020-figure-paused",
+     "021-lift-2-lighter-10-reps",
+     "022-lift-2-set-1-rest",
+     "023-lift-2-set-3-after-full-rest",
+     "024-lift-3-lat-pulldown",
+     "025-taken-swap-or-come-back",
+     "026-come-back-to-it-next-lift",
+     "027-swap-list",
+     "028-swapped-undo-under-the-tip",
+     "029-swapped-with-undo",
+     "030-swap-undone",
+     "031-swapped-again",
+     "032-parked-machine-open-now",
+     "033-still-taken-skip-or-swap",
+     "034-taken-swapped-for-now",
+     "035-after-the-swapped-lift",
+     "036-lift-skipped-bodyweight-next",
+     "037-last-lift-the-extra-one",
+     "038-not-feeling-this",
+     "039-last-set-of-the-last-lift",
+     "040-finish-line",
+     "041-finish-volume-open",
+     "042-finish-minutes-changed",
+     "043-rate-row-1-right",
+     "044-rate-row-3-too-hard",
+     "045-rate-thumbs-and-row-2",
+     "046-rate-row-3-cleared-last-row-right",
+     "047-saved",
+     "048-train-saved-day",
+     "049-next-morning",
+     "050-yesterday-recap"
+    ],
+    "2": [
+     "001-start-from-the-plan-row",
+     "002-warm-up-skipped",
+     "003-end-early-nothing-logged",
+     "004-left-nothing-kept"
+    ]
+   },
+   "08-live-interrupts": {
+    "1": [
+     "001-warm-up-6-minutes",
+     "002-reloaded-on-the-warm-up",
+     "003-warm-up-back-after-reload",
+     "004-set-1-resting",
+     "005-minimized-pill-on-train",
+     "009-restored-from-the-pill",
+     "010-rest-over-back-on-the-lift",
+     "011-back-after-11-minutes",
+     "012-set-2-logged-after-away",
+     "013-swap-list-after-away",
+     "014-skipped-ahead-after-away",
+     "015-reloaded-mid-exercise",
+     "016-mid-exercise-back-after-reload",
+     "017-set-3-logged-after-reload",
+     "018-reloaded-storage-kept",
+     "019-back-after-plain-reload",
+     "020-end-early",
+     "021-back-to-the-workout",
+     "022-kept-and-left",
+     "023-resumed-later",
+     "024-ended-early-saved",
+     "025-train-after-ending-early"
+    ],
+    "2": [
+     "001-one-set-logged",
+     "002-discard-asks-again",
+     "003-discarded",
+     "004-train-after-discard"
+    ]
+   },
+   "10-fuel-snap-restaurants": {
+    "1": [
+     "064-bowl-opened-again",
+     "065-lunch-after-all-of-it"
+    ]
+   },
+   "11-meal-preps": {
+    "1": [
+     "001-greeting-1",
+     "002-greeting-2",
+     "003-greeting-3",
+     "004-greeting-4",
+     "005-train-at-start"
+    ],
+    "2": [
+     "001-jacquie-greeting-1"
+    ]
+   },
+   "12-coach-chat": {
+    "1": [
+     "003-today-preview-sheet",
+     "011-done-logged-food-water-walk",
+     "012-done-edit-food-sheet",
+     "013-logged-food-undone",
+     "014-done-saved-food",
+     "015-done-planned-day-and-workout",
+     "016-done-changed-today",
+     "017-today-card-changed-workout",
+     "018-changed-today-undone",
+     "019-done-changed-today-sore-asks",
+     "020-done-moved-body-part",
+     "021-done-swapped-exercise",
+     "022-open-card-start-workout",
+     "023-done-check-in-and-pain-note",
+     "024-memory-updated-sheet",
+     "025-open-cards-four-buttons",
+     "026-open-how-to-guide",
+     "028-apply-cards-settings",
+     "029-setting-applied",
+     "030-setting-undone",
+     "031-done-cheer-sent",
+     "032-reply-memory-updated",
+     "033-ask-card-delete",
+     "034-ask-card-confirm",
+     "035-ask-card-deleted",
+     "036-photo-added",
+     "037-photo-sent-reply",
+     "038-rate-limited",
+     "039-ask-again-reply",
+     "040-upstream-failed-trying-again",
+     "041-upstream-retry-reply",
+     "042-title-tap-top-jump-button",
+     "043-jumped-to-latest"
+    ]
+   },
+   "13-coach-memory-push": {
+    "1": [
+     "022-recap-wednesday",
+     "023-recap-coach-take"
+    ]
+   },
+   "14-compete": {
+    "1": [
+     "001-badge-checkered-flag",
+     "002-badge-podium-regular",
+     "003-final-result-week-of-nov-16",
+     "004-final-result-week-of-nov-23",
+     "030-gain-tip-opens-train"
+    ]
+   },
+   "15-me-backup": {
+    "3": [
+     "001-month-sheet",
+     "002-dec1-card",
+     "003-dec1-restored",
+     "004-dec1-done-banner"
+    ],
+    "4": [
+     "001-import-banner",
+     "002-import-not-now",
+     "003-import-banner-after-reload",
+     "004-import-done",
+     "005-import-ok"
+    ],
+    "5": [
+     "001-browser-only-train"
+    ]
+   },
+   "15-me-looks": {
+    "1": [
+     "039-look-a-train",
+     "044-look-b-train"
+    ],
+    "2": [
+     "001-dark-train"
+    ],
+    "3": [
+     "003-jacquie-train"
+    ]
+   },
+   "15-me": {
+    "1": [
+     "046-train-pick-your-own"
+    ]
+   },
+   "16-jacquie-day": {
+    "1": [
+     "001-greeting-1",
+     "002-greeting-2",
+     "003-train",
+     "004-checkin-feeling-good",
+     "005-checkin-low-energy",
+     "006-checkin-log-it-sheet",
+     "007-checkin-minutes-typed",
+     "008-checkin-card-1",
+     "009-checkin-logged",
+     "010-add-to-today-sheet",
+     "011-something-else-list",
+     "012-walk-sheet",
+     "013-walk-20-min-just-right",
+     "014-walk-logged",
+     "015-stretch-list",
+     "016-stretch-sheet-filled",
+     "017-stretch-logged",
+     "018-train-after-logging",
+     "019-jacquie-sees-the-cheer",
+     "020-jacquie-cheers-his-treadmill",
+     "021-tomorrow-opened",
+     "022-joined-tysons-track-walk",
+     "023-plan-sheet-tomorrow",
+     "024-plan-evening-no-longer-together",
+     "025-plan-morning-again",
+     "026-train-planned-together",
+     "027-sleep-sheet",
+     "028-sleep-times-and-rested",
+     "029-sleep-saved",
+     "047-train-at-the-end"
+    ],
+    "2": [
+     "001-tyson-train-jacquie-nothing-yet",
+     "002-tyson-sees-jacquie-today",
+     "003-tyson-cheers-her-walk",
+     "004-tyson-sees-her-cheer",
+     "005-tyson-sees-together",
+     "008-tyson-train-at-the-end"
+    ]
+   },
+   "17-midnight-week": {
+    "1": [
+     "001-a-boot-badge-checkered-flag",
+     "002-a-boot-badge-podium-regular",
+     "003-a-boot-weekwin-final-week-of-nov-23",
+     "004-a-boot-weekwin-final-week-of-nov-30",
+     "005-a-train-2358",
+     "010-a-train-after-midnight"
+    ],
+    "2": [
+     "001-b-boot-badge-checkered-flag",
+     "002-b-boot-badge-podium-regular",
+     "003-b-boot-weekwin-final-week-of-nov-23",
+     "004-b-boot-weekwin-final-week-of-nov-30",
+     "005-b-train-sunday",
+     "008-b-train-monday",
+     "009-b-train-monday-after-away",
+     "010-b-wednesday-badge-photo-finish",
+     "011-b-wednesday-weekwin-final-week-of-dec-7",
+     "012-b-train-wednesday"
+    ],
+    "3": [
+     "001-c-boot-badge-checkered-flag",
+     "002-c-boot-badge-podium-regular",
+     "003-c-boot-weekwin-final-week-of-nov-23",
+     "004-c-boot-weekwin-final-week-of-nov-30",
+     "005-c-train-monday-morning"
+    ]
+   },
+   "18-live-resume": {
+    "1": [
+     "001-check-in-tired",
+     "002-track-walk-start",
+     "003-16-laps-16-minutes",
+     "004-left-resume-offered",
+     "005-reloaded-resume-offered",
+     "006-resumed-after-reload",
+     "007-back-after-11-minutes",
+     "008-resumed-after-11-minutes",
+     "009-wiped-no-resume-offered"
+    ],
+    "2": [
+     "001-two-sets-logged",
+     "002-lift-left-resume-offered",
+     "003-lift-reloaded",
+     "004-lift-resumed-after-reload",
+     "005-lift-reloaded-wiped",
+     "006-lift-resumed-after-wipe",
+     "007-set-3-logged-after-resume"
+    ],
+    "3": [
+     "001-live-one-set-logged",
+     "002-live-reloaded",
+     "003-live-reloaded-opened",
+     "004-live-back-after-11-minutes",
+     "005-live-reloaded-after-away",
+     "006-live-reloaded-after-away-opened"
+    ]
+   }
+  },
+  "writes": {
+   "06-preview": {
+    "1": [
+     42,
+     43
+    ]
+   },
+   "12-coach-chat": {
+    "1": [
+     39,
+     42,
+     48,
+     49,
+     105
+    ]
+   }
+  }
+ },
+ "chromium": {
+  "steps": {
+   "01-first-launch": {
+    "1": [
+     "002-train-first",
+     "007-tab-train",
+     "008-switch-sheet",
+     "009-train-jacquie"
+    ]
+   },
+   "02-lock": {
+    "1": [
+     "050-reset-banner-on-train"
+    ],
+    "2": [
+     "001-second-phone-jacquie",
+     "005-second-phone-reset-done"
+    ]
+   },
+   "03-train-nav": {
+    "1": [
+     "001-boot-badge-checkered-flag",
+     "002-boot-badge-podium-regular",
+     "003-boot-weekwin-final-week-of-nov-23",
+     "004-boot-weekwin-final-week-of-nov-30",
+     "005-train-log",
+     "006-strip-mon-recap-today-pill",
+     "007-strip-tue-recap",
+     "009-today-pill-back",
+     "010-strip-dragged-to-last-week",
+     "011-strip-last-week-wed",
+     "012-day-swiped",
+     "013-today-pill-back-from-last-week",
+     "014-month-december",
+     "015-month-november",
+     "016-month-october",
+     "017-month-november-again",
+     "018-month-picked-nov-18",
+     "019-month-open-on-nov-18",
+     "020-month-today-button",
+     "021-tomorrow-open",
+     "022-plan-sheet-tomorrow",
+     "023-plan-tomorrow-lift",
+     "024-plan-tomorrow-morning",
+     "025-tomorrow-planned",
+     "054-history-edit-opens-the-log",
+     "055-recap",
+     "056-recap-edit",
+     "057-back-to-today"
+    ],
+    "2": [
+     "001-evening-train",
+     "002-tonight-first-tick",
+     "003-tonight-three-ticked",
+     "004-tonight-one-unticked",
+     "005-tonight-edit-list",
+     "006-evening-plan-sheet",
+     "007-evening-plan-sheet-done"
+    ]
+   },
+   "04-lift-log": {
+    "1": [
+     "001-train-morning",
+     "002-sleep-card-earlier-bed-and-feel",
+     "003-sleep-sheet",
+     "004-sleep-sheet-times-set",
+     "005-sleep-saved",
+     "006-checkin-feeling-strong",
+     "007-lift-sheet-open",
+     "008-warmup-minutes-and-title",
+     "009-squat-use-suggested-weight",
+     "010-squat-set-1-rest-timer-starts",
+     "011-squat-set-2-keyboard-up",
+     "012-rest-timer-30-seconds-on",
+     "013-rest-plus-15-tapped",
+     "014-squat-repeat-for-all-sets",
+     "015-squat-collapsed",
+     "016-menu-open",
+     "017-menu-swap-choices",
+     "018-swapped-for-today",
+     "019-chest-press-typed-counts-as-lift-day",
+     "020-lat-pulldown-same-as-last-time",
+     "021-menu-not-at-my-gym",
+     "022-not-at-my-gym-stand-in",
+     "023-stalled-lift-fix-open",
+     "024-stalled-lift-reset",
+     "025-shoulder-press-reset-weight-logged",
+     "026-stalled-lift-dismissed",
+     "027-cant-go-higher-holding-weight",
+     "028-add-a-set",
+     "029-leg-curl-same-as-last-time",
+     "030-exercise-details",
+     "031-every-lift-logged",
+     "032-rest-over",
+     "033-notes-and-session-options",
+     "034-draft-written-to-account",
+     "035-saved-toast-and-row",
+     "036-train-after-save",
+     "037-saved-day-reopened",
+     "038-one-set-edited-unsaved-changes",
+     "039-update-saved",
+     "040-draft-typed-not-saved",
+     "041-closed-without-saving-unsaved-changes",
+     "042-draft-reaches-the-account",
+     "043-reopened-draft-is-back",
+     "044-draft-saved",
+     "045-yesterday-recap",
+     "046-yesterday-edit-treadmill-row",
+     "047-yesterday-sheet-minutes-changed",
+     "048-past-day-draft-note",
+     "049-past-day-draft-discarded",
+     "050-remove-asks-again",
+     "051-removed-undo-offered",
+     "052-undo-put-back",
+     "053-train-at-the-end"
+    ]
+   },
+   "05-activities-rest": {
+    "1": [
+     "001-train-today",
+     "002-checkin-feeling-strong",
+     "003-checkin-short-on-time",
+     "004-checkin-tired-just-want-to-move",
+     "005-checkin-tired-lap-swim",
+     "006-checkin-sore-or-run-down",
+     "007-checkin-sore-therapy-pool",
+     "008-checkin-not-going-today",
+     "009-checkin-got-it-folded",
+     "010-class-or-game-sheet",
+     "011-cardio-log-sheet",
+     "012-cardio-log-track-walk-20-min-12-laps",
+     "013-cardio-log-button-tapped-once",
+     "014-cardio-logged-row-and-day-line",
+     "015-add-sheet",
+     "016-add-lift-opens-the-lift-sheet",
+     "017-add-cardio-sheet",
+     "018-add-recovery-sheet",
+     "019-recovery-stretch-and-steam-room",
+     "020-recovery-logged",
+     "021-something-else-sheet",
+     "022-something-else-search-yoga",
+     "023-menu-show-all",
+     "024-menu-filter-stretch",
+     "025-menu-filter-10-min-or-less",
+     "026-menu-filter-favorites-none-yet",
+     "027-menu-filter-healthplex",
+     "028-healthplex-card-flipped",
+     "029-activity-sheet",
+     "030-activity-minutes-feel-favorite-note",
+     "031-activity-logged",
+     "032-something-else-with-a-favorite",
+     "033-surprise-me",
+     "034-activity-edit-sheet",
+     "035-activity-updated",
+     "036-activity-removed-undo-offered",
+     "037-activity-put-back",
+     "038-month-sheet",
+     "039-empty-past-day-counts-as-rest",
+     "040-health-paste-box",
+     "041-health-paste-preview",
+     "042-health-imported",
+     "043-health-same-paste-again-preview",
+     "044-health-second-import-changes-nothing",
+     "045-tyson-train-before-jacquie",
+     "046-tyson-sees-jacquie-today"
+    ],
+    "2": [
+     "001-jacquie-train",
+     "002-jacquie-checkin-feeling-good",
+     "003-jacquie-checkin-not-today",
+     "004-jacquie-add-sheet",
+     "005-jacquie-activity-menu",
+     "006-jacquie-chair-yoga-sheet",
+     "007-jacquie-first-activity-lead",
+     "008-jacquie-first-activity-logged",
+     "009-jacquie-whole-menu-go-easy-flags",
+     "010-jacquie-brisk-walk-loads-a-protected-area",
+     "011-jacquie-something-hurt",
+     "012-jacquie-second-activity-pain-noted",
+     "013-jacquie-yesterday-recap",
+     "014-jacquie-rest-day-on-its-own"
+    ]
+   },
+   "06-preview": {
+    "1": [
+     "001-a-train-plan-row",
+     "002-a-preview-open",
+     "003-a-preview-bottom",
+     "004-a-how-to",
+     "005-a-how-to-closed",
+     "006-a-edit-open",
+     "007-a-swap-picked",
+     "008-a-swap-undone",
+     "009-a-sets-up",
+     "010-a-reps-up",
+     "011-a-reps-down",
+     "012-a-weight-up",
+     "013-a-weight-down",
+     "014-a-weight-undone",
+     "015-a-move-down",
+     "016-a-move-up",
+     "017-a-removed",
+     "018-a-remove-undone",
+     "019-a-drag-finger-down",
+     "020-a-drag-dropped",
+     "021-a-drag-undone",
+     "022-a-drag-up-dropped",
+     "023-a-ask-the-coach",
+     "024-a-ask-closed",
+     "025-a-plan-sheet",
+     "026-a-plan-sheet-closed",
+     "027-a-preview-again",
+     "028-a-closed-by-button",
+     "029-a-swipe-finger-down",
+     "030-a-closed-by-swipe",
+     "038-a-today-from-week-strip"
+    ],
+    "2": [
+     "001-b-train-nothing-planned",
+     "003-b-preview-from-program",
+     "004-b-preview-bottom",
+     "005-b-edit-open",
+     "006-b-removed-plan-made",
+     "007-b-remove-undone"
+    ],
+    "3": [
+     "001-c-train-no-legs",
+     "002-c-preview-no-legs",
+     "003-c-edit-open",
+     "004-c-move-down",
+     "005-c-plan-sheet",
+     "006-c-plan-sheet-closed",
+     "008-c-preview-from-coach-bar"
+    ]
+   },
+   "07-live-full": {
+    "1": [
+     "001-train-planned-lift",
+     "002-preview",
+     "003-warm-up",
+     "004-warm-up-7-minutes",
+     "005-lift-1-first-up",
+     "006-set-1-rest-next-up",
+     "007-rest-plus-15",
+     "008-rest-last-seconds",
+     "009-rest-over-go-set-2",
+     "010-set-2-heavier-fewer-reps",
+     "011-set-2-rest",
+     "012-rest-skipped-set-3",
+     "013-number-pad-weight",
+     "014-set-3-typed-152-5-x-9",
+     "015-lift-2-rest-chip",
+     "016-lift-1-all-sets-logged",
+     "017-set-2-opened-to-change",
+     "018-set-2-updated-9-reps",
+     "019-how-to-open",
+     "020-figure-paused",
+     "021-lift-2-lighter-10-reps",
+     "022-lift-2-set-1-rest",
+     "023-lift-2-set-3-after-full-rest",
+     "024-lift-3-lat-pulldown",
+     "025-taken-swap-or-come-back",
+     "026-come-back-to-it-next-lift",
+     "027-swap-list",
+     "028-swapped-undo-under-the-tip",
+     "029-swapped-with-undo",
+     "030-swap-undone",
+     "031-swapped-again",
+     "032-parked-machine-open-now",
+     "033-still-taken-skip-or-swap",
+     "034-taken-swapped-for-now",
+     "035-after-the-swapped-lift",
+     "036-lift-skipped-bodyweight-next",
+     "037-last-lift-the-extra-one",
+     "038-not-feeling-this",
+     "039-last-set-of-the-last-lift",
+     "040-finish-line",
+     "041-finish-volume-open",
+     "042-finish-minutes-changed",
+     "043-rate-row-1-right",
+     "044-rate-row-3-too-hard",
+     "045-rate-thumbs-and-row-2",
+     "046-rate-row-3-cleared-last-row-right",
+     "047-saved",
+     "048-train-saved-day",
+     "049-next-morning",
+     "050-yesterday-recap"
+    ],
+    "2": [
+     "001-start-from-the-plan-row",
+     "002-warm-up-skipped",
+     "003-end-early-nothing-logged",
+     "004-left-nothing-kept"
+    ]
+   },
+   "08-live-interrupts": {
+    "1": [
+     "001-warm-up-6-minutes",
+     "002-reloaded-on-the-warm-up",
+     "003-warm-up-back-after-reload",
+     "004-set-1-resting",
+     "005-minimized-pill-on-train",
+     "009-restored-from-the-pill",
+     "010-rest-over-back-on-the-lift",
+     "011-back-after-11-minutes",
+     "012-set-2-logged-after-away",
+     "013-swap-list-after-away",
+     "014-skipped-ahead-after-away",
+     "015-reloaded-mid-exercise",
+     "016-mid-exercise-back-after-reload",
+     "017-set-3-logged-after-reload",
+     "018-reloaded-storage-kept",
+     "019-back-after-plain-reload",
+     "020-end-early",
+     "021-back-to-the-workout",
+     "022-kept-and-left",
+     "023-resumed-later",
+     "024-ended-early-saved",
+     "025-train-after-ending-early"
+    ],
+    "2": [
+     "001-one-set-logged",
+     "002-discard-asks-again",
+     "003-discarded",
+     "004-train-after-discard"
+    ]
+   },
+   "10-fuel-snap-restaurants": {
+    "1": [
+     "064-bowl-opened-again",
+     "065-lunch-after-all-of-it"
+    ]
+   },
+   "11-meal-preps": {
+    "1": [
+     "001-greeting-1",
+     "002-greeting-2",
+     "003-greeting-3",
+     "004-greeting-4",
+     "005-train-at-start"
+    ],
+    "2": [
+     "001-jacquie-greeting-1"
+    ]
+   },
+   "12-coach-chat": {
+    "1": [
+     "003-today-preview-sheet",
+     "011-done-logged-food-water-walk",
+     "012-done-edit-food-sheet",
+     "013-logged-food-undone",
+     "014-done-saved-food",
+     "015-done-planned-day-and-workout",
+     "016-done-changed-today",
+     "017-today-card-changed-workout",
+     "018-changed-today-undone",
+     "019-done-changed-today-sore-asks",
+     "020-done-moved-body-part",
+     "021-done-swapped-exercise",
+     "022-open-card-start-workout",
+     "023-done-check-in-and-pain-note",
+     "024-memory-updated-sheet",
+     "025-open-cards-four-buttons",
+     "026-open-how-to-guide",
+     "028-apply-cards-settings",
+     "029-setting-applied",
+     "030-setting-undone",
+     "031-done-cheer-sent",
+     "032-reply-memory-updated",
+     "033-ask-card-delete",
+     "034-ask-card-confirm",
+     "035-ask-card-deleted",
+     "036-photo-added",
+     "037-photo-sent-reply",
+     "038-rate-limited",
+     "039-ask-again-reply",
+     "040-upstream-failed-trying-again",
+     "041-upstream-retry-reply",
+     "042-title-tap-top-jump-button",
+     "043-jumped-to-latest"
+    ]
+   },
+   "13-coach-memory-push": {
+    "1": [
+     "022-recap-wednesday",
+     "023-recap-coach-take"
+    ]
+   },
+   "14-compete": {
+    "1": [
+     "001-badge-checkered-flag",
+     "002-badge-podium-regular",
+     "003-final-result-week-of-nov-16",
+     "004-final-result-week-of-nov-23",
+     "030-gain-tip-opens-train"
+    ]
+   },
+   "15-me-backup": {
+    "3": [
+     "001-month-sheet",
+     "002-dec1-card",
+     "003-dec1-restored",
+     "004-dec1-done-banner"
+    ],
+    "4": [
+     "001-import-banner",
+     "002-import-not-now",
+     "003-import-banner-after-reload",
+     "004-import-done",
+     "005-import-ok"
+    ],
+    "5": [
+     "001-browser-only-train"
+    ]
+   },
+   "15-me-looks": {
+    "1": [
+     "039-look-a-train",
+     "044-look-b-train"
+    ],
+    "2": [
+     "001-dark-train"
+    ],
+    "3": [
+     "003-jacquie-train"
+    ]
+   },
+   "15-me": {
+    "1": [
+     "046-train-pick-your-own"
+    ]
+   },
+   "16-jacquie-day": {
+    "1": [
+     "001-greeting-1",
+     "002-greeting-2",
+     "003-train",
+     "004-checkin-feeling-good",
+     "005-checkin-low-energy",
+     "006-checkin-log-it-sheet",
+     "007-checkin-minutes-typed",
+     "008-checkin-card-1",
+     "009-checkin-logged",
+     "010-add-to-today-sheet",
+     "011-something-else-list",
+     "012-walk-sheet",
+     "013-walk-20-min-just-right",
+     "014-walk-logged",
+     "015-stretch-list",
+     "016-stretch-sheet-filled",
+     "017-stretch-logged",
+     "018-train-after-logging",
+     "019-jacquie-sees-the-cheer",
+     "020-jacquie-cheers-his-treadmill",
+     "021-tomorrow-opened",
+     "022-joined-tysons-track-walk",
+     "023-plan-sheet-tomorrow",
+     "024-plan-evening-no-longer-together",
+     "025-plan-morning-again",
+     "026-train-planned-together",
+     "027-sleep-sheet",
+     "028-sleep-times-and-rested",
+     "029-sleep-saved",
+     "047-train-at-the-end"
+    ],
+    "2": [
+     "001-tyson-train-jacquie-nothing-yet",
+     "002-tyson-sees-jacquie-today",
+     "003-tyson-cheers-her-walk",
+     "004-tyson-sees-her-cheer",
+     "005-tyson-sees-together",
+     "008-tyson-train-at-the-end"
+    ]
+   },
+   "17-midnight-week": {
+    "1": [
+     "001-a-boot-badge-checkered-flag",
+     "002-a-boot-badge-podium-regular",
+     "003-a-boot-weekwin-final-week-of-nov-23",
+     "004-a-boot-weekwin-final-week-of-nov-30",
+     "005-a-train-2358",
+     "010-a-train-after-midnight"
+    ],
+    "2": [
+     "001-b-boot-badge-checkered-flag",
+     "002-b-boot-badge-podium-regular",
+     "003-b-boot-weekwin-final-week-of-nov-23",
+     "004-b-boot-weekwin-final-week-of-nov-30",
+     "005-b-train-sunday",
+     "008-b-train-monday",
+     "009-b-train-monday-after-away",
+     "010-b-wednesday-badge-photo-finish",
+     "011-b-wednesday-weekwin-final-week-of-dec-7",
+     "012-b-train-wednesday"
+    ],
+    "3": [
+     "001-c-boot-badge-checkered-flag",
+     "002-c-boot-badge-podium-regular",
+     "003-c-boot-weekwin-final-week-of-nov-23",
+     "004-c-boot-weekwin-final-week-of-nov-30",
+     "005-c-train-monday-morning"
+    ]
+   },
+   "18-live-resume": {
+    "1": [
+     "001-check-in-tired",
+     "002-track-walk-start",
+     "003-16-laps-16-minutes",
+     "004-left-resume-offered",
+     "005-reloaded-resume-offered",
+     "006-resumed-after-reload",
+     "007-back-after-11-minutes",
+     "008-resumed-after-11-minutes",
+     "009-wiped-no-resume-offered"
+    ],
+    "2": [
+     "001-two-sets-logged",
+     "002-lift-left-resume-offered",
+     "003-lift-reloaded",
+     "004-lift-resumed-after-reload",
+     "005-lift-reloaded-wiped",
+     "006-lift-resumed-after-wipe",
+     "007-set-3-logged-after-resume"
+    ],
+    "3": [
+     "001-live-one-set-logged",
+     "002-live-reloaded",
+     "003-live-reloaded-opened",
+     "004-live-back-after-11-minutes",
+     "005-live-reloaded-after-away",
+     "006-live-reloaded-after-away-opened"
+    ]
+   }
+  },
+  "writes": {
+   "06-preview": {
+    "1": [
+     42,
+     43
+    ]
+   },
+   "12-coach-chat": {
+    "1": [
+     39,
+     42,
+     48,
+     49,
+     105
+    ]
+   }
+  }
+ }
+}
