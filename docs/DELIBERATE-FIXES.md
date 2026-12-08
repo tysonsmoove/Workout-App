@@ -204,3 +204,9 @@ Version 41 (coach plan title and prescription, Start Workout, food dates and a m
 from a separate builder session on `claude/morning-laps`. When Tyson says it is pushed: merge it into the rebuild
 branch, run `tools/rebuild/run.js` on it again, record every flow again from it, and make it the parity reference.
 Until then the fold and regroup stay off the branch.
+
+## Version 42 (Tyson, Dec 8)
+
+Version 42 will add the rest pill default and the machine photo beside the how-to in live mode. Both stay in Part B:
+the redesign keeps them, and its live-mode layouts are drawn with the photo beside the how-to and the rest pill in
+its default form.
