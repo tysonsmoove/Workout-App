@@ -85,6 +85,9 @@ module.exports = {
     await drag(S, '#recap', b.x + b.width * 0.8, b.y + 30, b.x + b.width * 0.2, b.y + 34, 160);
     await S.waitFn(() => window.MorningLaps.state.selDate !== '2026-12-02');
     await S.step('day-swiped');
+    // a finger needs a moment between a fast swipe and the next tap: in Chromium a tap straight after the swipe only
+    // stops the swipe's fling and sends no click, so the tap audit's replays ended here at random (Version 41 lab fix)
+    await S.wait(400);
     await S.tap('#todayPill'); await selIs(K.WED); await S.waitFor('#todayPill', { state: 'hidden' });
     await S.step('today-pill-back-from-last-week');
 
