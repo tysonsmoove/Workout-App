@@ -106,7 +106,7 @@ function gdPhotoWhy(e) {
   return c === 'too_large' ? 'That photo is too large to store.' : c === 'unsupported_type' ? 'That kind of file cannot be stored. Try a normal photo.' : c === 'quota_or_state' ? 'Photo storage is full or not available right now.' :
     c === 'rate_limited' ? 'Too many uploads just now. Try again in a minute.' : c === 'upstream_auth' ? 'Could not confirm who you are. Reload the page and try again.' : c === 'image' ? 'That photo could not be read. Try another one.' : 'The photo was not saved. Try again.';
 }
-async function gdPhotoPick(key, pid, file) {
+async function gdPhotoPick(key, pid, file, live) { // live: picked in the live workout (one plain message when it fails)
   const a = caps.assets, dk = pid + ':' + key; if (!a || gdBusy[dk] || !GUIDE[key]) return;
   gdBusy[dk] = true; gdRefresh(); let msg = '';
   try {
@@ -118,11 +118,32 @@ async function gdPhotoPick(key, pid, file) {
     const old = gearOf(pid, key).photo;
     if (await saveGear(pid, key, { photo: up.id })) { msg = gdPhotoOk(old) ? 'Photo replaced.' : 'Photo added.'; if (gdPhotoOk(old) && old !== up.id) { try { await a.delete(old); } catch (e) { /* the old file stays; nothing points at it */ } } }
     else { try { await a.delete(up.id); } catch (e) { /* not stored on the profile, so not shown */ } } // the save said why
-  } catch (e) { msg = gdPhotoWhy(e); }
+  } catch (e) { msg = gdPhotoWhy(e); if (live) msg = 'Couldn\'t save the photo. Try again later.'; }
   delete gdBusy[dk]; gdRefresh(); if (msg) toast(msg, 3200);
 }
 document.addEventListener('change', e => { const el = e.target; if (!el || el.type !== 'file' || !el.classList || !el.classList.contains('gphotoin')) return;
-  const f = el.files && el.files[0]; el.value = ''; if (f) gdPhotoPick(el.dataset.gk, el.dataset.pid || me(), f); });
+  const f = el.files && el.files[0]; el.value = ''; if (f) gdPhotoPick(el.dataset.gk, el.dataset.pid || me(), f, el.dataset.live === '1'); });
+/* --- Version 42: the same photo in the live workout, beside the how-to figure --- */
+// The right tile of two: this person's photo of the machine for this exercise (tap: full screen, with Replace), or
+// "Add photo", which opens the camera and stores the picture exactly as the guide does (the same place, so the guide
+// shows it too). Without the assets ability and with no photo, there is no tile: the figure alone, as before.
+// Delete stays in the guide. "My settings" goes under the photo as one short line.
+function livePhotoHTML(key, pid) {
+  const g = gearOf(pid, key), id = g.photo, has = gdPhotoOk(id), can = !!caps.assets, busy = !!gdBusy[pid + ':' + key];
+  if (!has && !can) return '';
+  const tile = busy ? '<div class="wm-phototile busy" id="wmPhotoTile" role="status"><span>Saving…</span></div>'
+    : has ? '<button type="button" class="wm-phototile" id="wmPhotoTile" data-a="wm-photo-open" data-k="' + key + '" aria-label="My photo of the ' + esc(gdName(key)) + ', tap to see it full screen"><img class="gphoto" src="/_blob/' + id + '" alt="" decoding="async"></button>'
+      : '<label class="wm-phototile add" id="wmPhotoAdd">' + icon('camera') + '<b>Add photo</b><span class="tiny">Snap this machine</span><input type="file" class="gphotoin" accept="image/*" capture="environment" data-gk="' + key + '" data-pid="' + pid + '" data-live="1" aria-label="Add photo: snap this machine"></label>';
+  return '<div class="wm-photocol">' + tile + (g.note ? '<p class="tiny muted wm-photonote" id="wmPhotoNote">' + esc(g.note) + '</p>' : '') + '</div>';
+}
+function livePhotoFullHTML(key, pid) {
+  const id = gearOf(pid, key).photo, busy = !!gdBusy[pid + ':' + key]; if (!gdPhotoOk(id)) return '';
+  return '<div class="wm-photofull" id="wmPhotoFull" role="dialog" aria-label="My photo of the ' + esc(gdName(key)) + '"><img class="gphoto" src="/_blob/' + id + '" alt="My photo of the ' + esc(gdName(key)) + '" decoding="async">' +
+    '<div class="wm-photobar">' + (busy ? '<span class="tiny" id="wmPhotoSaving" role="status">Saving…</span>' : caps.assets ? '<label class="filebtn small" id="wmPhotoReplace">Replace<input type="file" class="gphotoin" accept="image/*" capture="environment" data-gk="' + key + '" data-pid="' + pid + '" data-live="1" aria-label="Replace photo"></label>' : '') +
+    '<button type="button" class="wm-btn" id="wmPhotoX" data-a="wm-photo-x" aria-label="Close photo">×</button></div></div>';
+}
+ACT['wm-photo-open'] = el => { wm.photoOpen = el.dataset.k; wmDraw(); };
+ACT['wm-photo-x'] = () => { wm.photoOpen = null; wmDraw(); };
 // Delete: first the profile stops pointing at the photo, then the file itself is removed. Only this tap does it.
 ACT['guide-photo-del'] = async el => {
   const key = el.dataset.k, pid = el.dataset.pid || me(), dk = pid + ':' + key, a = caps.assets, id = gearOf(pid, key).photo; if (!a || !gdPhotoOk(id) || gdBusy[dk]) return;

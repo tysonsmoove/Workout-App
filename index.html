@@ -1540,6 +1540,30 @@ button.trow > * { pointer-events: none; }
 .today #planRow ~ .ci { gap: 4px; }
 .today #planRow ~ .ci .cic { min-height: 44px; padding-block: 3px; }
 
+/* Version 42: in the live workout, the how-to figure and this person's machine photo as two even tiles (figure left,
+   photo right), the cues and the player under both; the photo full screen with Replace and × */
+.wm-demo.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; align-items: start; }
+.wm-demo.two > .fig.compact { display: contents; }
+.wm-demo.two .figs { grid-column: 1; grid-row: 1; height: 132px; max-height: 132px; }
+.wm-demo.two > .wm-photocol { grid-column: 2; grid-row: 1; }
+.wm-demo.two > .wm-photocol:first-child { grid-column: 1; }
+.wm-demo.two .figinfo, .wm-demo.two .figbar { grid-column: 1 / -1; }
+.wm-photocol { display: grid; gap: 4px; min-width: 0; }
+.wm-phototile { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 100%; height: 132px; min-height: 0; padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; text-align: center; }
+.wm-phototile > * { pointer-events: none; }
+.wm-phototile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wm-phototile.add { cursor: pointer; border-style: dashed; }
+.wm-phototile.add .ic { width: 28px; height: 28px; color: var(--accent); }
+.wm-phototile.add input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; font-size: 0; cursor: pointer; pointer-events: auto; }
+.wm-phototile.add:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wm-phototile.busy { color: var(--muted); }
+.wm-photonote { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.wm-photofull { position: fixed; inset: 0; z-index: 5; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #000; color: #fff; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.wm-photofull img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.wm-photobar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 10px 16px; }
+.wm-photobar .filebtn { min-height: 44px; }
+.wm-photobar .wm-btn { min-width: 44px; min-height: 44px; font-size: 1.375rem; color: #fff; background: transparent; border-color: rgba(255, 255, 255, .4); }
+
 </style>
 
 <div class="wrap">
@@ -7184,7 +7208,7 @@ function wmLiftInit(resume) {
     if (pre) { d.order = pre.order; if (pre.addon) { d.addon = pre.addon.key; d.addonWhy = pre.addon.why; } else { delete d.addon; delete d.addonWhy; } }
     else if (DAYS[k0]) { const sl0 = plannedFor(wm.date, k0, d), ad = d.checkin === 'short' ? null : coachAddon(wm.pid, sl0); if (ad) { d.addon = ad.key; d.addonWhy = ad.why; } d.order = coachOrder(wm.pid, plannedFor(wm.date, k0, d), Number(tzHour.format(new Date())) % 24); } state.pvFix = null; persistDrafts(); }
   else { wm.ms = (d.wm && d.wm.ms) || 0; if (d.wm && d.wm.live && d.wm.at) wm.ms += clamp(Date.now() - d.wm.at, 0, 3 * 3600000); // still running while away
-    const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, toKey: r0.toKey || null, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip }; if (!r0.chip) wm.resumeRest = true; } }
+    const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, toKey: r0.toKey || null, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip || wkSet(wm.pid).restView !== 'full' }; if (!wm.rest.chip) wm.resumeRest = true; } } // version 42: back as the small pill unless the setting is Full screen
   liveFreeze(wm.date);
   const slots = wmSlots(), firstOpen = slots.findIndex(s => wmSets(s).next >= 0), touched = d.tm.minutes !== '' || wmLiftAny(), lv = liveListOf(d), back = lv && lv.cur ? slots.findIndex(s => s.key === lv.cur) : -1;
   wm.i = back >= 0 ? back : touched ? (firstOpen < 0 ? slots.length - 1 : firstOpen) : -1; // a fresh session opens on the warm-up; a reload comes back to the same exercise
@@ -7242,7 +7266,7 @@ function wmGoKey(key) { const i = wmSlots().findIndex(p => p.key === key); if (i
 function wmLoadEx() { // the steppers start from the suggestion and from last time
   wmSeat();
   const all = wmSlots(); if (wm.i >= all.length) wm.i = all.length - 1; // a lift past the first three leaves a short session when its only set is removed
-  const p = all[wm.i]; wm.edit = null; wm.swap = false; if (!p) return;
+  const p = all[wm.i]; wm.edit = null; wm.swap = false; wm.photoOpen = null; if (!p) return;
   const ex = EX[p.key], sg = suggest(p.key, wm.date), s = wmSets(p), i = s.next < 0 ? s.n - 1 : s.next, sp = specFor(p.key, wm.date);
   const rx = ex.bw ? null : coachRx(wm.pid, p.key, wm.date), rset = rx && (rx.sets[i] || rx.sets[rx.sets.length - 1]), wsI = (wmM().ex[p.key] || {}).ws;
   wm.w = ex.bw ? null : wsI && wsI[i] !== '' && wsI[i] != null && isFinite(Number(wsI[i])) ? Number(wsI[i]) : rx && rx.pattern !== 'straight' && rset ? rset.w : s.w !== '' && isFinite(Number(s.w)) ? Number(s.w) : (rset ? rset.w : sg.w != null ? sg.w : ex.start);
@@ -7268,9 +7292,9 @@ function wmLiftHTML() {
   }
   const p = slots[wm.i], key = p.key, ex = EX[key], sp = specFor(key, wm.date), sg = suggest(key, wm.date), s = wmSets(p);
   const editing = wm.edit != null, idx = editing ? wm.edit : s.next, done = s.next < 0 && !editing, stand = key === p.base ? defaultSwapOption(p.base) : null, opts = swapOptions(slots, p);
-  const pk = wm.parkAsk ? parkedWaiting() : null;
-  h += '<div class="wm-body">' + restChipHTML() + (pk ? parkAskHTML(pk) : '') + (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') + '<div class="wm-demo" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + '</div>' +
-    '<div class="eyebrow">Lift ' + (wm.i + 1) + ' of ' + n + ' · ' + esc(dayName) + '</div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' + mySetLine(wm.pid, key) +
+  const pk = wm.parkAsk ? parkedWaiting() : null, ph = GUIDE[key] ? livePhotoHTML(key, wm.pid) : ''; // the guide stores the photo, so a move it knows
+  h += '<div class="wm-body">' + restChipHTML() + (pk ? parkAskHTML(pk) : '') + (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') + '<div class="wm-demo' + (ph ? ' two' : '') + '" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + ph + '</div>' + // version 42: the figure and this person's machine photo, side by side
+    '<div class="eyebrow">Lift ' + (wm.i + 1) + ' of ' + n + ' · ' + esc(dayName) + '</div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' + (ph ? '' : mySetLine(wm.pid, key)) +
     '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + repsOf41(sp) + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
     (!ex.bw && !sg.last && (key !== p.base || p.split) && s.done === 0 ? '<p class="banner" id="wmPickW">Pick a starting weight: set it below before your first set.</p>' : '') + '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) : 'First time. ' + esc(sg.why)) + '</p>' +
     '<p class="tiny muted" id="wmEquip">' + esc(ex.equip) + (ex.per ? ' · weight is one dumbbell' : '') + '</p>' +
@@ -7289,6 +7313,7 @@ function wmLiftHTML() {
   h += wmHowHTML(key, wm.howKey === key);
   h += '</div><div class="wm-nav"><button type="button" class="wm-btn" data-a="wm-prev">‹ ' + (wm.i === 0 ? 'Warm-up' : 'Back') + '</button>' +
     (wm.i < n - 1 ? '<button type="button" class="wm-btn' + (done ? ' on' : '') + '" id="wmNext" data-a="wm-next">Next lift ›</button>' : '') + '<button type="button" class="wm-btn' + (wm.i === n - 1 || wmLiftAny() ? ' on' : '') + '" id="wmFinish" data-a="wm-finish">Finish</button></div>';
+  if (wm.photoOpen === key) h += livePhotoFullHTML(key, wm.pid); // version 42: the photo full screen, × to close
   return h;
 }
 const wmPatch = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -7317,7 +7342,8 @@ ACT['wm-log'] = el => {
   const w = wkSet(wm.pid), to = last ? slots.indexOf(nextSlot) : wm.i;
   if (last && parkedWaiting()) wm.parkAsk = true;
   if (!w.auto) { wm.rest = null; wm.restKey = p.key; if (last) { wm.i = to; wmLoadEx(); } wmDraw(); return; }
-  if (last && w.after !== 'rest') { restBegin(p.key, to, true); wm.i = to; wmLoadEx(); wmDraw(); return; }
+  // version 42: the small pill by default: stay on the exercise screen (or move to the next lift) with the next set ready
+  if (w.restView !== 'full' || (last && w.after !== 'rest')) { restBegin(p.key, to, true); wm.i = to; wmLoadEx(); wmDraw(); return; }
   restBegin(p.key, to, false); wm.view = 'rest'; wmDraw();
 };
 ACT['wm-del'] = () => { if (wm.edit == null) return; wmWrite(wm.edit, ''); wmLoadEx(); wmDraw(); };
@@ -7329,7 +7355,9 @@ ACT['wm-next'] = () => { const n = wmSlots().length; if (wm.i < n - 1) { wm.i++;
 // rest: a big ring, +15 s, Skip, and what comes next
 function wmRestHTML() { return liveRestHTML(); }
 function wmRestTick() {
-  const r = wm.rest; if (!r) { if (wm.restDone) wmPatch('wmChipTime', wmTime(Date.now() - wm.restDone)); return; }
+  const r = wm.rest; if (!r) { if (wm.restDone) { // version 42: the green Go turns into "Rest done … ago" after 5 s, and goes after 15 min, without a redraw
+    const c = $('#wmRestChip'), age = Date.now() - wm.restDone, want = age < 5000 ? 'go' : age < 15 * 60000 ? 'done' : '';
+    if (c && (want === '' || (want === 'done' && c.classList.contains('go')))) { if (want) c.outerHTML = restChipHTML(); else c.remove(); } else wmPatch('wmChipTime', wmTime(age)); } return; }
   const left = r.end - Date.now(), fg = $('#wmRingFg');
   wmPatch('wmRestTime', wmTime(left + 999)); wmPatch('wmChipTime', wmTime(left + 999)); if (fg) fg.setAttribute('stroke-dashoffset', (339.3 * clamp(1 - left / (r.total * 1000), 0, 1)).toFixed(1));
   if (restMarks(r)) wmRestEnd(true);
@@ -7644,7 +7672,7 @@ function gdPhotoWhy(e) {
   return c === 'too_large' ? 'That photo is too large to store.' : c === 'unsupported_type' ? 'That kind of file cannot be stored. Try a normal photo.' : c === 'quota_or_state' ? 'Photo storage is full or not available right now.' :
     c === 'rate_limited' ? 'Too many uploads just now. Try again in a minute.' : c === 'upstream_auth' ? 'Could not confirm who you are. Reload the page and try again.' : c === 'image' ? 'That photo could not be read. Try another one.' : 'The photo was not saved. Try again.';
 }
-async function gdPhotoPick(key, pid, file) {
+async function gdPhotoPick(key, pid, file, live) { // live: picked in the live workout (one plain message when it fails)
   const a = caps.assets, dk = pid + ':' + key; if (!a || gdBusy[dk] || !GUIDE[key]) return;
   gdBusy[dk] = true; gdRefresh(); let msg = '';
   try {
@@ -7656,11 +7684,32 @@ async function gdPhotoPick(key, pid, file) {
     const old = gearOf(pid, key).photo;
     if (await saveGear(pid, key, { photo: up.id })) { msg = gdPhotoOk(old) ? 'Photo replaced.' : 'Photo added.'; if (gdPhotoOk(old) && old !== up.id) { try { await a.delete(old); } catch (e) { /* the old file stays; nothing points at it */ } } }
     else { try { await a.delete(up.id); } catch (e) { /* not stored on the profile, so not shown */ } } // the save said why
-  } catch (e) { msg = gdPhotoWhy(e); }
+  } catch (e) { msg = gdPhotoWhy(e); if (live) msg = 'Couldn\'t save the photo. Try again later.'; }
   delete gdBusy[dk]; gdRefresh(); if (msg) toast(msg, 3200);
 }
 document.addEventListener('change', e => { const el = e.target; if (!el || el.type !== 'file' || !el.classList || !el.classList.contains('gphotoin')) return;
-  const f = el.files && el.files[0]; el.value = ''; if (f) gdPhotoPick(el.dataset.gk, el.dataset.pid || me(), f); });
+  const f = el.files && el.files[0]; el.value = ''; if (f) gdPhotoPick(el.dataset.gk, el.dataset.pid || me(), f, el.dataset.live === '1'); });
+/* --- Version 42: the same photo in the live workout, beside the how-to figure --- */
+// The right tile of two: this person's photo of the machine for this exercise (tap: full screen, with Replace), or
+// "Add photo", which opens the camera and stores the picture exactly as the guide does (the same place, so the guide
+// shows it too). Without the assets ability and with no photo, there is no tile: the figure alone, as before.
+// Delete stays in the guide. "My settings" goes under the photo as one short line.
+function livePhotoHTML(key, pid) {
+  const g = gearOf(pid, key), id = g.photo, has = gdPhotoOk(id), can = !!caps.assets, busy = !!gdBusy[pid + ':' + key];
+  if (!has && !can) return '';
+  const tile = busy ? '<div class="wm-phototile busy" id="wmPhotoTile" role="status"><span>Saving…</span></div>'
+    : has ? '<button type="button" class="wm-phototile" id="wmPhotoTile" data-a="wm-photo-open" data-k="' + key + '" aria-label="My photo of the ' + esc(gdName(key)) + ', tap to see it full screen"><img class="gphoto" src="/_blob/' + id + '" alt="" decoding="async"></button>'
+      : '<label class="wm-phototile add" id="wmPhotoAdd">' + icon('camera') + '<b>Add photo</b><span class="tiny">Snap this machine</span><input type="file" class="gphotoin" accept="image/*" capture="environment" data-gk="' + key + '" data-pid="' + pid + '" data-live="1" aria-label="Add photo: snap this machine"></label>';
+  return '<div class="wm-photocol">' + tile + (g.note ? '<p class="tiny muted wm-photonote" id="wmPhotoNote">' + esc(g.note) + '</p>' : '') + '</div>';
+}
+function livePhotoFullHTML(key, pid) {
+  const id = gearOf(pid, key).photo, busy = !!gdBusy[pid + ':' + key]; if (!gdPhotoOk(id)) return '';
+  return '<div class="wm-photofull" id="wmPhotoFull" role="dialog" aria-label="My photo of the ' + esc(gdName(key)) + '"><img class="gphoto" src="/_blob/' + id + '" alt="My photo of the ' + esc(gdName(key)) + '" decoding="async">' +
+    '<div class="wm-photobar">' + (busy ? '<span class="tiny" id="wmPhotoSaving" role="status">Saving…</span>' : caps.assets ? '<label class="filebtn small" id="wmPhotoReplace">Replace<input type="file" class="gphotoin" accept="image/*" capture="environment" data-gk="' + key + '" data-pid="' + pid + '" data-live="1" aria-label="Replace photo"></label>' : '') +
+    '<button type="button" class="wm-btn" id="wmPhotoX" data-a="wm-photo-x" aria-label="Close photo">×</button></div></div>';
+}
+ACT['wm-photo-open'] = el => { wm.photoOpen = el.dataset.k; wmDraw(); };
+ACT['wm-photo-x'] = () => { wm.photoOpen = null; wmDraw(); };
 // Delete: first the profile stops pointing at the photo, then the file itself is removed. Only this tap does it.
 ACT['guide-photo-del'] = async el => {
   const key = el.dataset.k, pid = el.dataset.pid || me(), dk = pid + ':' + key, a = caps.assets, id = gearOf(pid, key).photo; if (!a || !gdPhotoOk(id) || gdBusy[dk]) return;
@@ -8856,7 +8905,7 @@ ACT['custom-save'] = async () => {
 /* ---- 71-live.js ---- */
 /* ---------- Version 24: rest lengths, haptics, "Next up", minimize, the number pad, Taken, Not feeling this ---------- */
 // Workout settings live on each person's profile under `workout` (Me > Workout). Nothing here writes unless tapped.
-const WK_DEF = { haptics: true, auto: true, after: 'next', small: 60, core: 30 };
+const WK_DEF = { haptics: true, auto: true, after: 'next', small: 60, core: 30, restView: 'pill' }; // version 42: rest is the small pill on the exercise screen unless restView is 'full'
 const wkSet = pid => Object.assign({}, WK_DEF, P(pid || me()).workout || {});
 // big lifts: squat, bench, press, row, deadlift, pulldown (and the leg press, the machine squat)
 const BIG = ['squat', 'legpress', 'chestpress', 'dbbench', 'inclinedb', 'shoulderpress', 'dbshoulder', 'latpull', 'assistpull', 'seatedrow', 'dbrow', 'bbrdl', 'dbrdl'];
@@ -9032,14 +9081,16 @@ function workoutCardHTML(pid) {
   const row = c => { const v = c === 'big' ? (isNum(w.big) ? w.big : restSeconds()) : w[c];
     return '<div class="wkrow" data-cat="' + c + '"><span><b>' + REST_CAT[c] + '</b><span class="tiny muted">' + (c === 'big' ? 'squat, bench, press, row, deadlift, pulldown' : c === 'small' ? 'machines, cables, arms, shoulders' : 'crunches, leg raises, stretches') + '</span></span><div class="stepper sm"><button type="button" data-a="wk-rest" data-c="' + c + '" data-d="-15" aria-label="15 seconds less">−</button><b class="num" id="wkRest-' + c + '">' + restWord(v) + '</b><button type="button" data-a="wk-rest" data-c="' + c + '" data-d="15" aria-label="15 seconds more">+</button></div></div>'; };
   const own = Object.keys(w.restEx || {}).filter(k => EX[k]);
-  return '<section class="card stack" id="workoutCard"><h3>Workout</h3><div class="eyebrow">Rest timer</div>' + ['big', 'small', 'core'].map(row).join('') +
+  return '<section class="card stack" id="workoutCard"><h3>Workout</h3><div class="eyebrow">Rest timer</div>' +
+    '<div class="wkrow" id="wkRestView"><span><b>Rest timer</b><span class="tiny muted">' + (w.restView === 'full' ? 'The full rest screen after each set.' : 'A small pill on the exercise screen, with the next set ready.') + '</span></span>' + seg('restView', w.restView === 'full' ? 'full' : 'pill', [['pill', 'Small pill'], ['full', 'Full screen']]) + '</div>' + // version 42
+    ['big', 'small', 'core'].map(row).join('') +
     (own.length ? '<p class="tiny muted" id="wkOwn">Own rest: ' + own.map(k => esc(EX[k].name) + ' ' + restWord(w.restEx[k])).join(' · ') + ' <button type="button" class="quiet" data-a="wk-ownclear">Clear</button></p>' : '') +
     '<div class="wkrow"><span><b>Start rest automatically after a set</b></span>' + seg('auto', w.auto ? 1 : 0, [[1, 'On'], [0, 'Off']]) + '</div>' +
-    '<div class="wkrow"><span><b>After an exercise\'s last set</b></span>' + seg('after', w.after, [['next', 'Go to next exercise'], ['rest', 'Full rest screen']]) + '</div>' +
+    (w.restView === 'full' ? '<div class="wkrow"><span><b>After an exercise\'s last set</b></span>' + seg('after', w.after, [['next', 'Go to next exercise'], ['rest', 'Full rest screen']]) + '</div>' : '') + // version 42: with the small pill, the next exercise always comes up with the pill running
     '<div class="wkrow"><span><b>Haptics</b><span class="tiny muted">One short tap at 10 seconds left and at 0. iPhone browsers have no vibration.</span></span>' + seg('haptics', w.haptics ? 1 : 0, [[1, 'On'], [0, 'Off']]) + '</div></section>';
 }
 async function wkSave(patch) { const pid = me(), next = Object.assign({}, P(pid).workout || {}, patch); if (await saveProfile(pid, { workout: next })) render(); }
-ACT['wk-set'] = el => { const k = el.dataset.k, v = el.dataset.v; wkSave({ [k]: k === 'after' ? v : v === '1' }); };
+ACT['wk-set'] = el => { const k = el.dataset.k, v = el.dataset.v; wkSave({ [k]: k === 'after' || k === 'restView' ? v : v === '1' }); };
 ACT['wk-rest'] = el => { const c = el.dataset.c, w = wkSet(), cur = c === 'big' ? (isNum(w.big) ? w.big : restSeconds()) : w[c]; wkSave({ [c]: clamp(cur + Number(el.dataset.d), 30, 180) }); };
 ACT['wk-ownclear'] = () => wkSave({ restEx: {} });
 // after a reload: a live lift that was running today comes back minimized, clock and rest timer where they were

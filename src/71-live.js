@@ -1,6 +1,6 @@
 /* ---------- Version 24: rest lengths, haptics, "Next up", minimize, the number pad, Taken, Not feeling this ---------- */
 // Workout settings live on each person's profile under `workout` (Me > Workout). Nothing here writes unless tapped.
-const WK_DEF = { haptics: true, auto: true, after: 'next', small: 60, core: 30 };
+const WK_DEF = { haptics: true, auto: true, after: 'next', small: 60, core: 30, restView: 'pill' }; // version 42: rest is the small pill on the exercise screen unless restView is 'full'
 const wkSet = pid => Object.assign({}, WK_DEF, P(pid || me()).workout || {});
 // big lifts: squat, bench, press, row, deadlift, pulldown (and the leg press, the machine squat)
 const BIG = ['squat', 'legpress', 'chestpress', 'dbbench', 'inclinedb', 'shoulderpress', 'dbshoulder', 'latpull', 'assistpull', 'seatedrow', 'dbrow', 'bbrdl', 'dbrdl'];
@@ -176,14 +176,16 @@ function workoutCardHTML(pid) {
   const row = c => { const v = c === 'big' ? (isNum(w.big) ? w.big : restSeconds()) : w[c];
     return '<div class="wkrow" data-cat="' + c + '"><span><b>' + REST_CAT[c] + '</b><span class="tiny muted">' + (c === 'big' ? 'squat, bench, press, row, deadlift, pulldown' : c === 'small' ? 'machines, cables, arms, shoulders' : 'crunches, leg raises, stretches') + '</span></span><div class="stepper sm"><button type="button" data-a="wk-rest" data-c="' + c + '" data-d="-15" aria-label="15 seconds less">−</button><b class="num" id="wkRest-' + c + '">' + restWord(v) + '</b><button type="button" data-a="wk-rest" data-c="' + c + '" data-d="15" aria-label="15 seconds more">+</button></div></div>'; };
   const own = Object.keys(w.restEx || {}).filter(k => EX[k]);
-  return '<section class="card stack" id="workoutCard"><h3>Workout</h3><div class="eyebrow">Rest timer</div>' + ['big', 'small', 'core'].map(row).join('') +
+  return '<section class="card stack" id="workoutCard"><h3>Workout</h3><div class="eyebrow">Rest timer</div>' +
+    '<div class="wkrow" id="wkRestView"><span><b>Rest timer</b><span class="tiny muted">' + (w.restView === 'full' ? 'The full rest screen after each set.' : 'A small pill on the exercise screen, with the next set ready.') + '</span></span>' + seg('restView', w.restView === 'full' ? 'full' : 'pill', [['pill', 'Small pill'], ['full', 'Full screen']]) + '</div>' + // version 42
+    ['big', 'small', 'core'].map(row).join('') +
     (own.length ? '<p class="tiny muted" id="wkOwn">Own rest: ' + own.map(k => esc(EX[k].name) + ' ' + restWord(w.restEx[k])).join(' · ') + ' <button type="button" class="quiet" data-a="wk-ownclear">Clear</button></p>' : '') +
     '<div class="wkrow"><span><b>Start rest automatically after a set</b></span>' + seg('auto', w.auto ? 1 : 0, [[1, 'On'], [0, 'Off']]) + '</div>' +
-    '<div class="wkrow"><span><b>After an exercise\'s last set</b></span>' + seg('after', w.after, [['next', 'Go to next exercise'], ['rest', 'Full rest screen']]) + '</div>' +
+    (w.restView === 'full' ? '<div class="wkrow"><span><b>After an exercise\'s last set</b></span>' + seg('after', w.after, [['next', 'Go to next exercise'], ['rest', 'Full rest screen']]) + '</div>' : '') + // version 42: with the small pill, the next exercise always comes up with the pill running
     '<div class="wkrow"><span><b>Haptics</b><span class="tiny muted">One short tap at 10 seconds left and at 0. iPhone browsers have no vibration.</span></span>' + seg('haptics', w.haptics ? 1 : 0, [[1, 'On'], [0, 'Off']]) + '</div></section>';
 }
 async function wkSave(patch) { const pid = me(), next = Object.assign({}, P(pid).workout || {}, patch); if (await saveProfile(pid, { workout: next })) render(); }
-ACT['wk-set'] = el => { const k = el.dataset.k, v = el.dataset.v; wkSave({ [k]: k === 'after' ? v : v === '1' }); };
+ACT['wk-set'] = el => { const k = el.dataset.k, v = el.dataset.v; wkSave({ [k]: k === 'after' || k === 'restView' ? v : v === '1' }); };
 ACT['wk-rest'] = el => { const c = el.dataset.c, w = wkSet(), cur = c === 'big' ? (isNum(w.big) ? w.big : restSeconds()) : w[c]; wkSave({ [c]: clamp(cur + Number(el.dataset.d), 30, 180) }); };
 ACT['wk-ownclear'] = () => wkSave({ restEx: {} });
 // after a reload: a live lift that was running today comes back minimized, clock and rest timer where they were

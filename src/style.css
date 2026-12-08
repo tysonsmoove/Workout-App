@@ -1534,3 +1534,27 @@ button.trow > * { pointer-events: none; }
    stays on the first screen too; every choice is still there */
 .today #planRow ~ .ci { gap: 4px; }
 .today #planRow ~ .ci .cic { min-height: 44px; padding-block: 3px; }
+
+/* Version 42: in the live workout, the how-to figure and this person's machine photo as two even tiles (figure left,
+   photo right), the cues and the player under both; the photo full screen with Replace and × */
+.wm-demo.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; align-items: start; }
+.wm-demo.two > .fig.compact { display: contents; }
+.wm-demo.two .figs { grid-column: 1; grid-row: 1; height: 132px; max-height: 132px; }
+.wm-demo.two > .wm-photocol { grid-column: 2; grid-row: 1; }
+.wm-demo.two > .wm-photocol:first-child { grid-column: 1; }
+.wm-demo.two .figinfo, .wm-demo.two .figbar { grid-column: 1 / -1; }
+.wm-photocol { display: grid; gap: 4px; min-width: 0; }
+.wm-phototile { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 100%; height: 132px; min-height: 0; padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; text-align: center; }
+.wm-phototile > * { pointer-events: none; }
+.wm-phototile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wm-phototile.add { cursor: pointer; border-style: dashed; }
+.wm-phototile.add .ic { width: 28px; height: 28px; color: var(--accent); }
+.wm-phototile.add input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; font-size: 0; cursor: pointer; pointer-events: auto; }
+.wm-phototile.add:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wm-phototile.busy { color: var(--muted); }
+.wm-photonote { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.wm-photofull { position: fixed; inset: 0; z-index: 5; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #000; color: #fff; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.wm-photofull img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.wm-photobar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 10px 16px; }
+.wm-photobar .filebtn { min-height: 44px; }
+.wm-photobar .wm-btn { min-width: 44px; min-height: 44px; font-size: 1.375rem; color: #fff; background: transparent; border-color: rgba(255, 255, 255, .4); }
