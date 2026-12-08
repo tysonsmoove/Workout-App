@@ -79,14 +79,14 @@
    "chromium": 2
   },
   {
+   "name": "Coach request: the log tool logs to the day the message names",
+   "webkit": 26,
+   "chromium": 26
+  },
+  {
    "name": "Coach Done card: the day line Wednesday, Dec 9",
    "webkit": 32,
    "chromium": 32
-  },
-  {
-   "name": "Coach request: the log tool logs to the day the message names",
-   "webkit": 17,
-   "chromium": 17
   },
   {
    "name": "Coach request: a coach-planned day is called by its own title (Leg day)",
@@ -453,6 +453,9 @@
    "12-coach-chat": {
     "1": [
      "003-today-preview-sheet",
+     "006-coach-is-typing",
+     "008-chip-sore-check-in-done",
+     "010-reply-find-food-get-day",
      "011-done-logged-food-water-walk",
      "012-done-edit-food-sheet",
      "013-logged-food-undone",
@@ -484,13 +487,20 @@
      "040-upstream-failed-trying-again",
      "041-upstream-retry-reply",
      "042-title-tap-top-jump-button",
-     "043-jumped-to-latest"
+     "043-jumped-to-latest",
+     "048-declined-chat-off"
     ]
    },
    "13-coach-memory-push": {
     "1": [
+     "003-wed-reply-memory-caught-up",
+     "010-wed-reply-remembered",
+     "018-fri-sore-reply",
      "022-recap-wednesday",
      "023-recap-coach-take"
+    ],
+    "2": [
+     "002-jacquie-wed-reply"
     ]
    },
    "14-compete": {
@@ -568,6 +578,7 @@
      "027-sleep-sheet",
      "028-sleep-times-and-rested",
      "029-sleep-saved",
+     "043-coach-answered",
      "047-train-at-the-end"
     ],
     "2": [
@@ -1005,6 +1016,9 @@
    "12-coach-chat": {
     "1": [
      "003-today-preview-sheet",
+     "006-coach-is-typing",
+     "008-chip-sore-check-in-done",
+     "010-reply-find-food-get-day",
      "011-done-logged-food-water-walk",
      "012-done-edit-food-sheet",
      "013-logged-food-undone",
@@ -1036,13 +1050,20 @@
      "040-upstream-failed-trying-again",
      "041-upstream-retry-reply",
      "042-title-tap-top-jump-button",
-     "043-jumped-to-latest"
+     "043-jumped-to-latest",
+     "048-declined-chat-off"
     ]
    },
    "13-coach-memory-push": {
     "1": [
+     "003-wed-reply-memory-caught-up",
+     "010-wed-reply-remembered",
+     "018-fri-sore-reply",
      "022-recap-wednesday",
      "023-recap-coach-take"
+    ],
+    "2": [
+     "002-jacquie-wed-reply"
     ]
    },
    "14-compete": {
@@ -1120,6 +1141,7 @@
      "027-sleep-sheet",
      "028-sleep-times-and-rested",
      "029-sleep-saved",
+     "043-coach-answered",
      "047-train-at-the-end"
     ],
     "2": [
