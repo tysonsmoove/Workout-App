@@ -26,11 +26,8 @@ function seedDocs(opt) {
     kv['profiles/jacquie/sessions/' + d(0)] = day(d(0), [act(d(0), 'walkeasy', 'Easy walk', 20)]);
     kv['profiles/jacquie/sessions/' + d(2)] = day(d(2), [act(d(2), 'chairyoga', 'Chair yoga', 20)]);
   });
-  // Version 42 made the small rest pill the default. These checks are about the full rest screen after a set, so Tyson and
-  // Jacquie have chosen Full screen under Me > Workout (workout.restView). Versions before 42 do not read that setting;
-  // the pill is checked by v42.test.js and flow 18.
-  kv['profiles/jacquie'] = Object.assign({ name: 'Jacquie', workout: { restView: 'full' }, place: HP, placeSince: '2026-11-01', body: { sex: 'f', age: 30, heightIn: 64, weightLb: 150, activity: 'light', pace: 'maintain' } /* version 29: these suites predate the one-time memory catch-up */, coachMemCaught: '2026-12-01T00:00:00.000Z' }, opt.catchup ? { coachMemCaught: undefined } : null, opt.jProfile);
-  kv['profiles/tyson'] = Object.assign({ name: 'Tyson', workout: { restView: 'full' }, place: HP, placeSince: '2026-11-01', body: { sex: 'm', age: 34, heightIn: 70, weightLb: 190, activity: 'light', pace: 'maintain' } , coachMemCaught: '2026-12-01T00:00:00.000Z' }, opt.catchup ? { coachMemCaught: undefined } : null, opt.tProfile);
+  kv['profiles/jacquie'] = Object.assign({ name: 'Jacquie', place: HP, placeSince: '2026-11-01', body: { sex: 'f', age: 30, heightIn: 64, weightLb: 150, activity: 'light', pace: 'maintain' } /* version 29: these suites predate the one-time memory catch-up */, coachMemCaught: '2026-12-01T00:00:00.000Z' }, opt.catchup ? { coachMemCaught: undefined } : null, opt.jProfile);
+  kv['profiles/tyson'] = Object.assign({ name: 'Tyson', place: HP, placeSince: '2026-11-01', body: { sex: 'm', age: 34, heightIn: 70, weightLb: 190, activity: 'light', pace: 'maintain' } , coachMemCaught: '2026-12-01T00:00:00.000Z' }, opt.catchup ? { coachMemCaught: undefined } : null, opt.tProfile);
   kv['comp/settings'] = { start: '2026-10-26', stakes: '' };
   // food: Tyson's own recent high-protein item, and one of Jacquie's that must never show up in Tyson's tips
   kv['profiles/tyson/food/' + plus(WED, -1)] = { v: 1, date: plus(WED, -1), items: [{ id: 'f1', meal: 'l', name: 'Grilled chicken breast', qty: 1, unit: 'serving', n: [280, 52, 0, 6] }], water: 40 };
@@ -262,7 +259,9 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     check('D Subtle (the default) runs the small moments too', ['rollup', 'filled', 'cardin-r'].every(k => sub.log.includes(k)), JSON.stringify(sub.log));
     await ctx.close();
     // a new PR in Full: banner, car and flags; never in the way of a tap, and gone on the next touch
-    const docs = seedDocs({ tProfile: { motion: 'full', tips: 'off' } });
+    // Version 42 made the small rest pill the default; the ring checks below need the full rest screen, so Tyson has chosen
+    // Full screen under Me > Workout (workout.restView). Versions before 42 do not read it.
+    const docs = seedDocs({ tProfile: { motion: 'full', tips: 'off', workout: { restView: 'full' } } });
     await open({ me: 'tyson', init: local(docs) });
     await liveLift(); await startSeq(); await toLift();
     for (let i = 0; i < 6; i++) await page.click('[data-a="wm-w"][data-d="1"]'); // well past the best ever
