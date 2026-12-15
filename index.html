@@ -505,6 +505,9 @@ textarea.plaintext { font-family: var(--body); min-height: 88px; }
 }
 /* while workout mode is open, messages sit under its top strip, clear of the big buttons at the bottom */
 .wm:not([hidden]) ~ .toast { bottom: auto; top: calc(64px + env(safe-area-inset-top, 0px)); }
+/* Version 42: the rest pill is the first thing on the exercise screen after a set; a message ("Swapped to …  Undo") sits
+   under it, never on its −15, +15 and × (the 64px strip, the pill's 42px, 8px between) */
+.wm:not([hidden]):has(#wmRestChip) ~ .toast { top: calc(114px + env(safe-area-inset-top, 0px)); }
 
 /* ---------- Version 17: Log it or go live, the Coach card, calmer animations ---------- */
 .modesw { background: var(--card); }

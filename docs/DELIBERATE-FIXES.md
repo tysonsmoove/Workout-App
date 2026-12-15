@@ -120,6 +120,12 @@ the screen in place); the auditor is the check, in both engines.
 | S8 | Any of 646 taps | The tapped control is thrown away and drawn again (a whole-screen redraw). Nothing visible on its own, but it is what loses a scroll position, the keyboard and the pressed look. | every flow |
 | S9 | "Delete this food" right after saving a food | The "saved" toast sits on top of the button for a few seconds: the tap lands on the toast. | 10-fuel-snap-restaurants `snap-label-food-saved` |
 
+## Version 42 (found by the lab; clear bugs under the standing rule)
+
+| # | Tap | What Version 42 did before the fix | Fixed |
+|---|---|---|---|
+| V42-1 | −15, +15 or × on the rest pill right after a swap | In the live workout every message sits under the top strip, where the pill is. After a swap, "Swapped to …  Undo" stays for 10 seconds, so a set logged in that time put the pill under the message: the text overlapped and a tap on −15, +15 or × landed on the message and did nothing. | The message sits under the pill while the pill shows (`src/style.css`). `tests/v42.test.js` part T: a real swap, then Log Set, in both engines. Found by the tap auditor (06-preview `a-live-first-screen`). |
+
 ## The standing rule (Tyson, Dec 4)
 
 Anything that is clearly a bug goes straight on this list and gets fixed, without asking: a tap that does nothing,
