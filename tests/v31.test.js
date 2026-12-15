@@ -122,11 +122,13 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     await page.setInputFiles('#chatPhoto', await photo(1200, 1600)); await page.waitForSelector('#chatPhotoChip');
     const n0 = await M(() => (window.__chatAsked || []).length);
     check('P1 picking a photo sends nothing until Send is tapped', (await M(() => (window.__chatAsked || []).length)) === n0 && /Photo added/.test(await M(() => document.getElementById('chatPhotoChip').textContent)), '');
-    // Version 43: no label or food tools; the photo still goes with the message
-    await send('', []);
+    // Version 43: no label or food tools; the photo still goes with the message. The coach's old label entry (from the
+    // photo) is turned back with the one kind message, so no separate label read happens and nothing is logged
+    const food0 = JSON.stringify(await foodToday());
+    const o1 = await send('', [{ tool: 'log_it', args: { entries: [{ type: 'label', from_photo: true, name: 'Core Power', meal: 'snack' }] } }]);
     const ask = await lastAsked(), lab = await M(() => (window.__asked || []).filter(a => /Nutrition Facts/.test(a.input)));
     // Version 43: one image with the call, and no separate label read (labels are no longer read)
-    check('P2 the photo goes with that one call (one image), and the label is read the way Fuel reads one', ask.images.length === 1 && lab.length === 0, JSON.stringify([ask.images, lab.map(a => a.images)]));
+    check('P2 the photo goes with that one call (one image), and the label is read the way Fuel reads one', ask.images.length === 1 && lab.length === 0 && Array.isArray(o1) && !!o1[0] && /tracks workouts only/.test(o1[0].error || '') && JSON.stringify(await foodToday()) === food0, JSON.stringify([ask.images, lab.map(a => a.images), o1 && o1[0]]));
     retired('P3 a label photo logs it with the label\'s numbers exactly, "from your label"', 'Version 43: food labels can no longer be logged');
     retired('P3 and saves it to My foods when asked', 'Version 43: My foods is gone');
     const msg = await M(() => window.MorningLaps.chatToday('tyson').filter(m => m.role === 'me').slice(-1)[0]);

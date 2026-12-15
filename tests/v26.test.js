@@ -343,6 +343,10 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     // Version 43: food and water logging are gone, and their tips with them
     retired('E after logging food: protein left plus one idea from his own foods', 'Version 43: food logging and the food tips are gone');
     retired('E water at the goal', 'Version 43: water logging and the water tip are gone');
+    // Version 43: two other day tips come first in their place, so the short night's tip is still the third of the day
+    // and the three-a-day cap is tested at its edge
+    await go(page, 'train');
+    for (const x of ['Day tip one.', 'Day tip two.']) { await page.evaluate(t => window.MorningLaps.tipPush({ lvl: 'some', text: t }), x); await page.clock.fastForward(800); await page.waitForTimeout(30); await page.clock.fastForward(8500); }
     // a short night: "Make today lighter" with Apply / Not now
     await go(page, 'train');
     await page.evaluate(w => { const s = window.MorningLaps.state; s.sleepForm = { pid: 'tyson', date: w, bed: '01:00', wake: '06:00', feel: null }; }, WED);
@@ -351,7 +355,8 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     await page.waitForSelector('#sxSave'); await page.click('#sxSave'); await page.clock.fastForward(1000); await page.waitForTimeout(30);
     const st = await page.evaluate(() => window.MorningLaps.tip.shown.map(t => t.text)).then(a => a.filter(x => /Short night/.test(x)));
     check('E sleep under 6 hours: "Make today lighter" (or the third tip of the day was already used)', st.length === 1 || (await tipShown()).length >= 3, JSON.stringify(await tipShown()));
-    check('E never more than 3 tips a day outside workouts', (await tipShown()).length <= 3, JSON.stringify(await tipShown()));
+    // Version 43: three day tips were shown, so a fourth is refused (before, food, water and sleep were the three)
+    check('E never more than 3 tips a day outside workouts', (await tipShown()).length === 3 && (await page.evaluate(() => window.MorningLaps.tipPush({ lvl: 'some', text: 'Fourth' }))) === false, JSON.stringify(await tipShown()));
     const dayCount = await page.evaluate(() => JSON.parse(localStorage.getItem('ml.tipday') || '{}').tyson);
     check('E the daily count is kept on this phone only', !!dayCount && !(await page.evaluate(() => (localStorage.getItem('ml.kv') || '').includes('tipday'))));
     if (st.length === 1 && await has(page, '#tipb:not([hidden]) [data-a="tip-act"][data-i="0"]')) {

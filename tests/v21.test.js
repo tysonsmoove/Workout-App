@@ -396,7 +396,14 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await swipe(page, lb.x + lb.w / 2, lb.y + 60, lb.x + lb.w / 2, lb.y + 520, 240); await page.waitForTimeout(350);
     check('H never while its content is mid-scroll: the lift sheet stays open', (await ovType()) === 'lift');
     await page.click('#liftClose'); await noOv();
-    retired('H Add food: a swipe with the list scrolled down scrolls, and from the top it closes', 'Version 43: the Add food sheet is gone');
+    // Version 43: the Add food sheet is gone; Something else, with its whole list showing, is the same full-height sheet
+    // whose own body scrolls
+    await page.click('#addBtn'); await page.click('#addMore'); await page.waitForSelector('#moreList'); await page.click('#moreAll'); await page.waitForSelector('#moreAll', { state: 'detached' }); await blur(); await page.waitForTimeout(450);
+    await page.$eval('#ov .ov', e => { e.scrollTop = 160; }); const fb = await box('#ov .ov');
+    await swipe(page, fb.x + fb.w / 2, fb.y + 300, fb.x + fb.w / 2, fb.y + 760, 240); await page.waitForTimeout(350); const mid = await ovType();
+    await page.$eval('#ov .ov', e => { e.scrollTop = 0; }); await swipe(page, fb.x + fb.w / 2, fb.y + 300, fb.x + fb.w / 2, fb.y + 780, 240); await page.waitForTimeout(350);
+    check('H Add food: a swipe with the list scrolled down scrolls, and from the top it closes', mid === 'more' && (await ovType()) === '', mid);
+    if (await ovType()) await closeSheet();
     // Version 43: the Add food sheet is gone; Something else is the same full-height sheet
     await page.click('#addBtn'); await page.click('#addMore'); await page.waitForSelector('#moreList'); const ab = await box('#ov .ov');
     await swipe(page, ab.x + ab.w / 2, ab.y + 14, ab.x + ab.w / 2, ab.y + 70, 500); await page.waitForTimeout(350);
@@ -592,7 +599,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     retired('R either of us can rename an item, fix its numbers and mark it checked, which drops the "est." tag', why);
     retired('R logged after that, it carries no "est." tag', why);
     retired('R the food search finds our own places\' items too', why);
-    retired('R the backup holds the places we added and our fixes', why);
+    retired('R the backup holds the places we added and our fixes', 'Version 43: places can no longer be added or fixed in the app, but the old ones stay in the backup: tests/v43.test.js section O ("Download a backup: ... every old food day, saved meal, shared food, restaurant and meal prep, exactly", and "Copy backup holds every old food-family document too") checks an added place (restaurants/r-zz1) and a fix (restaurants/fix-chickfila)');
   });
 
   // ---------- S: smoke ----------

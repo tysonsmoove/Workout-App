@@ -111,15 +111,41 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     // Version 43: the run was the only change, so only the run comes off
     check('A3 Undo later in the day reverts exactly those changes', !a2.some(x => /^Run 20$/.test(x)), JSON.stringify(f2 && f2.items.map(x => x.name)) + ' ' + JSON.stringify(a2));
     check('A3 the card says Undone, with no Edit or Undo left', /Undone/.test(await lastCard()) && !(await lastCard('[data-a="auto-undo"], [data-a="auto-edit"]')));
-    check('A3 Undo wrote only those entries and the card', ch2.every(k => k === 'profiles/tyson/food/' + WED || k === 'session:' + WED || /^profiles\/tyson\/chat\//.test(k)), ch2.join(','));
-    // Version 43: food and water entries in log_it and get_day food are gone, so these checks are retired
-    retired('A4 Undo after an item was edited asks before reverting that item', 'Version 43: the edited item was a food logged by the coach; food entries in log_it are gone');
-    retired('A4 "Keep that one": the edited egg stays as changed; the water comes off', 'Version 43: food and water entries in log_it are gone');
-    retired('A4 the card says what was kept', 'Version 43: the kept item was a food logged by the coach; food entries in log_it are gone');
-    retired('A5 a delete asks first: nothing written, a card with Log it', 'Version 43: the delete was of a food found through get_day food; both are gone');
-    retired('A5 a day more than one day back asks first', 'Version 43: the entry was water; water entries in log_it are gone');
-    retired('A5 more than 10 changes from one message asks first', 'Version 43: the 11 changes were water entries; water entries in log_it are gone');
-    retired('A5 an unclear amount asks one short question, and nothing is logged', 'Version 43: the unclear amount was a food; food entries in log_it get the one kind reply now');
+    // Version 43: a food day is never written (the session and the chat are)
+    check('A3 Undo wrote only those entries and the card', ch2.every(k => k === 'session:' + WED || /^profiles\/tyson\/chat\//.test(k)), ch2.join(','));
+    // Undo after an edit asks first (Version 43: two activities logged by the coach, the walk changed on the other phone;
+    // before, an egg and water, the egg changed)
+    await send('A 15 minute easy walk and 10 minutes of chair yoga', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 15 }, { type: 'activity', activity: 'chairyoga', minutes: 10 }] } }], 'Logged.\nMEMORY: x');
+    await quiet();
+    const s3 = await M(d => JSON.parse(JSON.stringify(window.MorningLaps.state.data.tyson.sessions[d] || null)), WED), s3acts = (s3 && s3.acts) || [];
+    const walk = s3acts.find(x => x.a === 'walkeasy' && x.min === 15), yoga = s3acts.find(x => x.a === 'chairyoga' && x.min === 10);
+    // the walk is changed on the other phone (25 minutes instead of 15): it arrives through the live listener
+    await M(([p, d, id]) => { const X = window.MorningLaps, cur = JSON.parse(JSON.stringify(X.state.data.tyson.sessions[d])); cur.acts = cur.acts.map(x => (x.id === id ? Object.assign({}, x, { min: 25 }) : x)); X._applyRemote(p, cur); }, ['sessions/' + WED, WED, walk && walk.id]);
+    await mark();
+    await clickLast('[data-a="auto-undo"]');
+    const ask = await M(() => { const e = document.getElementById('autoAsk'); return e ? e.textContent : ''; });
+    check('A4 Undo after an item was edited asks before reverting that item', !!walk && !!yoga && ask.includes(walk.name) && !ask.includes(yoga.name) && /Undo it too\?/.test(ask) && !(await changed()).includes('session:' + WED), ask + ' ' + JSON.stringify(s3acts));
+    await clickLast('[data-a="auto-undo"][data-yes="keep"]'); await quiet();
+    const s4 = await M(d => JSON.parse(JSON.stringify(window.MorningLaps.state.data.tyson.sessions[d] || null)), WED), s4acts = (s4 && s4.acts) || [];
+    check('A4 "Keep that one": the edited egg stays as changed; the water comes off', s4acts.some(x => x.id === walk.id && x.min === 25) && !s4acts.some(x => x.id === yoga.id), JSON.stringify(s4acts));
+    check('A4 the card says what was kept', (await lastCard()).includes('Kept as you changed them: ' + walk.name), await lastCard());
+    // asks first: a delete, more than 10 changes, an unclear amount (Version 43: activities; before, food and water)
+    const gd = await send('What did I log today?', [{ tool: 'get_day', args: { date: 'today' } }], 'Here.\nMEMORY: x');
+    const someId = gd[0] && Array.isArray(gd[0].activities) && gd[0].activities[0] && gd[0].activities[0].id;
+    await mark();
+    const od = await send('Delete that', [{ tool: 'log_it', args: { entries: [{ type: 'delete', what: 'activity', id: someId }] } }], 'Tap Log it to delete it.\nMEMORY: x');
+    await quiet();
+    check('A5 a delete asks first: nothing written, a card with Log it', !!someId && !(await changed()).some(k => !/\/chat\//.test(k)) && !!(await page.$('#coachChat .logcard:not(.done):not(.donecard) [data-a="log-go"]')) && od[0].asking_first && od[0].asking_first.length === 1, JSON.stringify(od[0]).slice(0, 200));
+    retired('A5 a day more than one day back asks first', 'Version 43: the entry was water; water entries in log_it are gone. The same rule for an activity is checked by version 26b\'s "C6 Monday (more than one day back) is not saved yet: a card asks first"');
+    await mark();
+    const many = []; for (let i = 0; i < 11; i++) many.push({ type: 'activity', activity: 'walkeasy', minutes: i + 1 });
+    const om = await send('Log 11 short walks', [{ tool: 'log_it', args: { entries: many } }], 'That is a lot: tap Log it.\nMEMORY: x');
+    await quiet();
+    check('A5 more than 10 changes from one message asks first', !(await changed()).some(k => !/\/chat\//.test(k)) && om[0].asking_first && om[0].asking_first.length === 11 && !om[0].saved.length, JSON.stringify(om[0]).slice(0, 160));
+    await mark();
+    const ou = await send('I went for a walk', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy' }] } }], 'How many minutes?\nMEMORY: x');
+    await quiet();
+    check('A5 an unclear amount asks one short question, and nothing is logged', ou[0] && /[Aa]sk them one short question/.test(ou[0].error || '') && !(await changed()).some(k => !/\/chat\//.test(k)) && (await M(() => [...document.querySelectorAll('#coachChat .cmsg.coach')].pop().textContent)).includes('How many minutes?'), JSON.stringify(ou[0]));
     // a plan and an estimate are done at once, with Undo
     await mark();
     const pword = await M(() => /plan is one of: ([^.]*)\./.exec(window.MorningLaps.chatTools('tyson', []).find(t => t.name === 'plan_day').description)[1].split(', ').find(w => w !== 'rest'));
@@ -165,9 +191,19 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
   });
 
   /* --- S: the same items logged by hand count the same --- */
-  // Version 43: food logging is gone (by the coach and by hand on Fuel), and dayTotals and fuelParts with it
+  // Version 43: the brisk walk only (food logging by the coach and by hand on Fuel is gone, and dayTotals and fuelParts with it)
   await section('S', async () => {
-    retired('S1 scores match the same items logged by hand', 'Version 43: food logging by the coach and on the Fuel tab is gone');
+    const sig = () => M(d => { const X = window.MorningLaps, ws = X.weekStart(d); return JSON.stringify({ score: X.weekScore('tyson', ws), day: X.dayInfo('tyson', d) }); }, WED);
+    await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed() + STUB });
+    await go(page, 'coach');
+    await send('A 20 minute brisk walk', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkbrisk', minutes: 20 }] } }], 'Logged.\nMEMORY: x');
+    await quiet();
+    const byCoach = await sig(); await ctx.close();
+    await open({ me: 'tyson', init: tysonSeed() + STUB });
+    await M(d => window.MorningLaps.openOv({ type: 'act', k: 'walkbrisk', date: d, min: '20' }), WED); await page.waitForSelector('[data-a="act-log"]');
+    await page.click('[data-a="act-log"]'); await page.waitForTimeout(250);
+    const byHand = await sig();
+    check('S1 scores match the same items logged by hand', byCoach === byHand && /"minutes":/.test(byCoach), byCoach.slice(0, 200) + ' / ' + byHand.slice(0, 200));
   });
 
   /* --- H: the morning hello --- */

@@ -347,14 +347,15 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const undoToast = async () => { await page.waitForSelector('#toast:not([hidden]) [data-a="undo"]'); return (await txt(page, '#toast')).replace(/\s+/g, ' '); };
     const undo = async () => { await page.click('#toast [data-a="undo"]'); await toastWith(page, 'Put back'); };
     retired('U removing a food shows "Removed · Undo"', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
-    retired('U it is still there after 5 seconds', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
     retired('U Undo puts the food day back exactly, in one write', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
     retired('U and the day shows it again', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
-    retired('U after 6 seconds the offer is gone, and the removal stands', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
     // an activity (two on the day)
     const apath = 'profiles/jacquie/sessions/2026-12-07', a0 = await kv(page, apath);
     await go(page, 'train'); await pickDate(page, '2026-12-07'); await page.click('#todayRows [data-a="act-edit"] >> nth=0'); await page.waitForSelector('[data-a="act-del"]'); await page.click('[data-a="act-del"]'); await page.waitForSelector('#ov', { state: 'hidden' });
     check('U removing an activity shows "Removed · Undo"', (await undoToast()) === 'Removed · Undo' && (await kv(page, apath)).acts.length === 1);
+    // Version 43: the six-second offer is checked on this activity removal (it was checked on a removed food item before)
+    await page.clock.fastForward(5000);
+    check('U it is still there after 5 seconds', await has(page, '#toast:not([hidden]) [data-a="undo"]') && await ML(page, () => window.MorningLaps.state.undo !== null));
     await undo(); check('U Undo puts the activity day back exactly', same(await kv(page, apath), a0));
     // a day with a Watch top-up
     const wpath = 'profiles/jacquie/sessions/2026-12-08', w0 = await kv(page, wpath);
@@ -371,7 +372,16 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     retired('U Undo puts the saved meal back exactly, and it is listed again', 'Version 43: saved meals are gone with food logging');
     retired('U removing a custom food shows "Removed · Undo"', 'Version 43: custom foods are gone with food logging');
     retired('U Undo puts the custom food back exactly, barcode included', 'Version 43: custom foods are gone with food logging');
-    retired('U a later change of our own to that day withdraws the offer', 'Version 43: food and water logging are gone (this removed a food item, then logged water to the same day)');
+    // a change of our own to the same document withdraws the offer (Version 43: an activity day; before, a food day and a water tap)
+    // The change is saved through the app's own put, so no other toast can hide the offer and only the withdrawal is seen.
+    await pickDate(page, '2026-12-07'); await page.click('#todayRows [data-a="act-edit"] >> nth=0'); await page.waitForSelector('[data-a="act-del"]'); await page.click('[data-a="act-del"]'); await page.waitForSelector('#ov', { state: 'hidden' }); await undoToast();
+    const a1 = await kv(page, apath), a2 = Object.assign({}, a1, { acts: a1.acts.map(x => Object.assign({}, x, { min: 25 })), updatedAt: '2026-12-09T15:30:00.000Z' });
+    await page.evaluate(([p, d]) => window.MorningLaps.put(p, d), [apath, a2]); await page.waitForFunction(() => window.MorningLaps.state.undo === null);
+    check('U a later change of our own to that day withdraws the offer', !(await has(page, '#toast:not([hidden]) [data-a="undo"]')) && a1.acts.length === 1 && same(await kv(page, apath), a2), JSON.stringify(await kv(page, apath)));
+    // the offer ends after six seconds, and the removal stands (Version 43: the last activity of that day; before, a food item)
+    await page.click('#todayRows [data-a="act-edit"] >> nth=0'); await page.waitForSelector('[data-a="act-del"]'); await page.click('[data-a="act-del"]'); await page.waitForSelector('#ov', { state: 'hidden' }); await undoToast();
+    await page.clock.fastForward(6200); await page.waitForSelector('#toast', { state: 'hidden' });
+    check('U after 6 seconds the offer is gone, and the removal stands', await ML(page, () => window.MorningLaps.state.undo === null) && (await kv(page, apath)) === null, JSON.stringify(await kv(page, apath)));
     await ctx.close();
     // Tyson: a lift day, and a combined lift plus walk
     await open({ me: 'tyson', time: WED, init: local(seedDocs({ thisWeek: [lift('2026-12-07', 'push', 3, SETS('push', 6)), COMBINED] })) });
@@ -389,9 +399,25 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await undo(); check('U Undo puts the walk back on the combined day exactly', same(await ses(page, '2026-12-08'), c1));
   });
   await section('U2', async () => { // the other phone changed the day: the undo is refused
-    retired('U undo after the other phone changed the day is refused: "Can\'t undo, it changed on the other phone."', 'Version 43: food logging is gone; these undid a removed food item in the shared store');
-    retired('U and nothing is overwritten', 'Version 43: food logging is gone; these undid a removed food item in the shared store');
-    retired('U in the shared store an undo puts back the exact document', 'Version 43: food logging is gone; these undid a removed food item in the shared store');
+    // Version 43: checked on a removed activity (it was a removed food item before)
+    await open({ me: 'jacquie', time: WED, init: shared(seedDocs()), shared: true });
+    await page.waitForFunction(() => window.MorningLaps.state.ready && window.MorningLaps.state.storage === 'db' && !!window.__store['profiles/jacquie/weekgoals/2026-12-07']);
+    const apath = 'profiles/jacquie/sessions/2026-12-07', a0 = await page.evaluate(p => JSON.parse(JSON.stringify(window.__store[p])), apath);
+    await go(page, 'train'); await pickDate(page, '2026-12-07'); await page.click('#todayRows [data-a="act-edit"] >> nth=0'); await page.waitForSelector('[data-a="act-del"]'); await page.click('[data-a="act-del"]'); await page.waitForSelector('#toast:not([hidden]) [data-a="undo"]');
+    await page.waitForFunction(p => !!window.__store[p] && window.__store[p].acts.length === 1, apath);
+    const other = await page.evaluate(p => { const d = JSON.parse(JSON.stringify(window.__store[p])); d.acts[0].min = 30; d.updatedAt = '2026-12-09T17:00:30.000Z'; window.__remoteSet(p, d); return d; }, apath);
+    await page.waitForFunction(() => { const r = window.MorningLaps.state.sessions['2026-12-07']; return !!r && !!r.acts && r.acts.length === 1 && r.acts[0].min === 30; });
+    await page.click('#toast [data-a="undo"]');
+    const t = await toastWith(page, 'Can\'t undo');
+    check('U undo after the other phone changed the day is refused: "Can\'t undo, it changed on the other phone."', t === 'Can\'t undo, it changed on the other phone.', t);
+    check('U and nothing is overwritten', same(await page.evaluate(p => window.__store[p], apath), other) && other.acts.length === a0.acts.length - 1);
+    // with no change from the other phone, undo works in the shared store too (the day's last activity: the removal deletes the document)
+    await page.evaluate(() => { document.getElementById('toast').hidden = true; });
+    const a1 = await page.evaluate(p => JSON.parse(JSON.stringify(window.__store[p])), apath);
+    await page.click('#todayRows [data-a="act-edit"] >> nth=0'); await page.waitForSelector('[data-a="act-del"]'); await page.click('[data-a="act-del"]'); await page.waitForSelector('#toast:not([hidden]) [data-a="undo"]');
+    await page.waitForFunction(p => !(p in window.__store), apath);
+    await page.click('#toast [data-a="undo"]'); await page.waitForFunction(p => p in window.__store, apath);
+    check('U in the shared store an undo puts back the exact document', same(await page.evaluate(p => window.__store[p], apath), a1), JSON.stringify(await page.evaluate(p => window.__store[p], apath)));
   });
 
   // ---------- New 7: download a backup ----------

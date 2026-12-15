@@ -151,9 +151,16 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
       await page.evaluate(() => document.activeElement.blur()); await keyboard(false); await page.clock.fastForward(2100); await page.waitForTimeout(80);
       const g2 = await geo();
       check('K ' + model + ': after the keyboard closes the tab bar is back in place', !g2.kbd && g2.tabs.shown && g2.tabsDisplay !== 'none' && g2.tabs.bottom === g0.tabs.bottom && g2.tabs.bottom === H - 12, JSON.stringify({ g0: g0.tabs, g2: g2.tabs }));
-      // the food search (Version 43: gone with Fuel)
-      retired('K ' + model + ': with the food search focused the tab bar is gone and the sheet ends at the keyboard', 'Version 43: the food search is gone with the Fuel tab');
-      retired('K ' + model + ': after the search the tab bar comes back in place', 'Version 43: the food search is gone with the Fuel tab');
+      // a full-height sheet with a search field (Version 43: the food search is gone with Fuel, so Something else's
+      // activity search, the same kind of tall sheet with a search box on top, keeps the check)
+      await go(page, 'train'); await page.click('#addBtn'); await page.click('#addMore'); await page.waitForSelector('#moreQ');
+      await page.focus('#moreQ'); await keyboard(true);
+      const f1 = await geo();
+      check('K ' + model + ': with the food search focused the tab bar is gone and the sheet ends at the keyboard', f1.kbd && f1.tabsDisplay === 'none' && f1.ov && Math.abs(f1.ov.bottom - edge) <= 2, JSON.stringify({ kbd: f1.kbd, d: f1.tabsDisplay, ov: f1.ov, edge }));
+      await page.evaluate(() => document.activeElement.blur()); await keyboard(false); await page.clock.fastForward(2100);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300); await page.clock.fastForward(500);
+      const f2 = await geo();
+      check('K ' + model + ': after the search the tab bar comes back in place', !f2.kbd && f2.tabsDisplay !== 'none' && f2.tabs.shown && f2.tabs.bottom === H - 12, JSON.stringify(f2.tabs));
       if (model === 'frame') {
         // a picker brings no keyboard: the bar stays
         await page.evaluate(() => { const i = document.createElement('input'); i.type = 'date'; i.id = 'kbDate'; document.getElementById('main').prepend(i); i.focus(); }); await page.waitForTimeout(80);

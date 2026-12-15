@@ -170,22 +170,22 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     check('C0 his own chat has find_food, get_day and log_it', ['get_day', 'log_it'].every(n => tools.includes(n)) && !tools.includes('find_food') && !tools.includes('propose_log'), tools.join(','));
     retired('C1 find_food finds eggs and toast in the app\'s own food list, with numbers per portion', 'Version 43: find_food and the food list are gone');
     const before = await storeBut('chat/');
-    // Version 43: the run only (food can no longer be logged)
-    const o2 = await send('I ran 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'run', minutes: 20 }] } }]);
-    // Version 43: one line, the run
-    check('C1 log_it saves all three lines as part of the send (version 29: no Log it tap)', o2[0] && o2[0].ok && o2[0].saved.length === 1 && !o2[0].asking_first && (await page.$$('#coachChat .donecard')).length === 1 && !(await goBtn()), JSON.stringify(o2).slice(0, 300));
+    // Version 43: two workout lines, the run and a walk (food can no longer be logged)
+    const o2 = await send('I ran 20 minutes and walked 15', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'run', minutes: 20 }, { type: 'activity', activity: 'walkeasy', minutes: 15 }] } }]);
+    // Version 43: two lines, the run and the walk
+    check('C1 log_it saves all three lines as part of the send (version 29: no Log it tap)', o2[0] && o2[0].ok && o2[0].saved.length === 2 && !o2[0].asking_first && (await page.$$('#coachChat .donecard')).length === 1 && !(await goBtn()), JSON.stringify(o2).slice(0, 300));
     let t = await lastDone();
-    // Version 43: the run line with its minutes, and no food line or protein
-    check('C1 the Done card lists eggs ×2, toast and the run, with calories, protein and minutes', t.includes('Logged Run: 20 min') && !/g protein/.test(t), t);
+    // Version 43: the run and walk lines with their minutes, and no food line or protein
+    check('C1 the Done card lists eggs ×2, toast and the run, with calories, protein and minutes', t.includes('Logged Run: 20 min') && /Logged Easy walk: 15 min/.test(t) && !/g protein/.test(t), t);
     retired('C1 the calories shown are the two foods from the food list', 'Version 43: no food or calories on the Done card');
     let kv = await kvOf(), ss = await sessOf(), rec = ss[WED];
-    const run = rec && (rec.acts || []).find(a => a.name === 'Run');
-    // Version 43: the run, and no food document
-    check('C1 the send writes the food and the run', !!run && run.min === 20 && run.mv === true && !kv['profiles/tyson/food/' + WED], JSON.stringify({ food: kv['profiles/tyson/food/' + WED], acts: rec && rec.acts }).slice(0, 300));
-    // Version 43: the run is the only entry
-    check('C1 every entry is marked as logged by the coach', run.by === 'coach');
-    // Version 43: one line, so one Edit
-    check('C1 the Done card says Saved, with Undo and an Edit on each line', /Saved/.test(t) && !!(await page.$((await D('[data-a="auto-undo"]')))) && (await page.$$((await D('[data-a="auto-edit"]')))).length >= 1);
+    const run = rec && (rec.acts || []).find(a => a.name === 'Run'), walk = rec && (rec.acts || []).find(a => a.a === 'walkeasy' && a.min === 15 && a.by === 'coach');
+    // Version 43: the run and the walk, and no food document
+    check('C1 the send writes the food and the run', !!run && run.min === 20 && run.mv === true && !!walk && walk.mv === true && !kv['profiles/tyson/food/' + WED], JSON.stringify({ food: kv['profiles/tyson/food/' + WED], acts: rec && rec.acts }).slice(0, 300));
+    // Version 43: the run and the walk are the entries
+    check('C1 every entry is marked as logged by the coach', !!run && !!walk && run.by === 'coach' && walk.by === 'coach');
+    // Version 43: two lines, so two Edits
+    check('C1 the Done card says Saved, with Undo and an Edit on each line', /Saved/.test(t) && !!(await page.$((await D('[data-a="auto-undo"]')))) && (await page.$$((await D('[data-a="auto-edit"]')))).length >= 2);
     const afterLog = await storeBut('chat/');
     await go(page, 'compete'); await go(page, 'train'); await go(page, 'coach'); // Version 43: no Fuel tab, so Compete
     check('C4 browsing other tabs writes nothing more', (await storeBut('chat/')) === afterLog);
@@ -205,8 +205,8 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     check('C3 Undo puts the day back exactly as it was', (await storeBut('chat/')) === before, '');
     check('C3 the card then says Undone, with no Undo button', /Undone/.test(await lastDone()) && !(await page.$((await D('[data-a="auto-undo"]')))));
     // log it again for the rest of the section
-    await send('I ran 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'run', minutes: 20 }] } }]); // Version 43: the run only
-    { const r = (await sessOf())[WED]; check('C3 logged again, it stays', !!r && (r.acts || []).some(a => a.name === 'Run'), JSON.stringify(r).slice(0, 200)); } // Version 43: the run only
+    await send('I ran 20 minutes and walked 15', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'run', minutes: 20 }, { type: 'activity', activity: 'walkeasy', minutes: 15 }] } }]); // Version 43: the run and the walk
+    { const r = (await sessOf())[WED]; check('C3 logged again, it stays', !!r && (r.acts || []).some(a => a.name === 'Run') && (r.acts || []).some(a => a.a === 'walkeasy' && a.min === 15 && a.by === 'coach'), JSON.stringify(r).slice(0, 200)); } // Version 43: the run and the walk
 
     // an unknown food: the Describe it estimate, tagged est.
     retired('C5 find_food says when nothing matches', 'Version 43: find_food is gone');
@@ -339,8 +339,10 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(seedDocs({ tProfile: { tips: 'off' } })) + STUB });
     await go(page, 'coach'); await page.click('[data-a="coach-seg"][data-v="team"]'); await page.waitForTimeout(60);
     const s0 = await storeBut('chat/');
-    const o = await send('Log 16 oz of water for both of us', [{ tool: 'find_food', args: { query: 'egg' } }, { tool: 'log_it', args: { entries: [{ type: 'water', oz: 16 }] } }, { tool: 'get_day', args: { date: 'today' } }], 'Do that in your own chat.\nMEMORY: x');
-    check('P1 the Team chat has no logging tools at all', o.every(x => x && x.missing), JSON.stringify(o));
+    // Version 43: the logging tools are log_it and get_day (find_food is gone everywhere, so it would prove nothing about
+    // Team), and the entry is a workout one that his own chat would save
+    const o = await send('Log a 15 minute walk for both of us', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 15 }] } }, { tool: 'get_day', args: { date: 'today' } }], 'Do that in your own chat.\nMEMORY: x');
+    check('P1 the Team chat has no logging tools at all', o.length === 2 && o.every(x => x && x.missing), JSON.stringify(o));
     check('P1 nothing is written from the Team chat', (await storeBut('chat/')) === s0 && (await page.$$('#coachChat .logcard')).length === 0);
     await ctx.close();
     await open({ me: 'jacquie', init: 'window.__sampleMode="ok";' + local(seedDocs({ tProfile: { tips: 'off' }, jProfile: { tips: 'off' } })) + STUB });

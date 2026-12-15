@@ -192,14 +192,24 @@ const logAct = async (page, k, opts = {}) => {
   await shot(page, 'compete.png', true);
   await page.click('[data-a="stakes-edit"]'); await fill(page, '#stakesIn', 'Loser cooks Sunday'); await page.click('[data-a="stakes-save"]'); await page.waitForFunction(() => document.getElementById('main').textContent.includes('Loser cooks Sunday'));
   check('H stakes saved', (await kv(page, 'comp/settings')).stakes === 'Loser cooks Sunday');
-  // Version 43: Tyson took the lead here with water and food logged on the Fuel tab, which is gone, so the lead change
-  // and the checks that followed from it lose their premise and are retired by name
-  retired('H doing the water tip adds exactly its points', 'Version 43: water logging is gone');
-  retired('H food in range puts Tyson ahead', 'Version 43: food logging is gone');
-  retired('H lead change is celebrated', 'Version 43: the lead change came from water and food logged in the test');
-  retired('H Jacquie sees she trails and how to answer', 'Version 43: Tyson led only through water and food logged in the test');
-  retired('H a ten-minute walk retakes the lead', 'Version 43: there is no lead to retake without the water and food logged in the test');
-  retired('H celebration canvas is live', 'Version 43: the celebration was the lead change that came from water and food logged in the test');
+  // Version 43: Tyson took the lead here with water and food logged on the Fuel tab, which is gone. He takes it with the
+  // coach's top tip instead, his Pull lift day (treadmill and two lifts: 18 + 17 = 35, the "35 to 22" above); the lead
+  // change and the checks that follow from it are the same
+  retired('H doing the water tip adds exactly its points', 'Version 43: water logging is gone (the lift tip is checked instead)');
+  retired('H food in range puts Tyson ahead', 'Version 43: food logging is gone (the lift tip puts Tyson ahead instead)');
+  await go(page, 'train');
+  await fill(page, '#tmMin', 20); await fill(page, '#w-latpull', 80); await fill(page, '#r-latpull-0', 10); await fill(page, '#w-seatedrow', 70); await fill(page, '#r-seatedrow-0', 10); await page.click('h1'); await page.click('#saveBtn');
+  await savedWait(page);
+  await page.waitForFunction(() => window.__seen.some(x => x.includes('takes the lead')), null, { timeout: 4000 }).catch(() => {});
+  check('H doing the lift tip adds exactly its points', (await score(page, 'tyson')).total === 35, JSON.stringify(await score(page, 'tyson')));
+  check('H lead change is celebrated', (await seen(page)).includes('Tyson takes the lead'), JSON.stringify(await seen(page)));
+  await switchTo(page, 'jacquie'); await go(page, 'compete');
+  check('H Jacquie sees she trails and how to answer', (await txt(page, '#leadLine')).includes('Tyson leads by 13') && (await txt(page, '#planLine')).includes('To pass Tyson today: move for 10 minutes today'), await txt(page, '#leadLine') + ' / ' + await txt(page, '#planLine'));
+  await go(page, 'train'); await page.evaluate(() => { window.__keepOv = true; });
+  await page.click('.act[data-k="walkdinner"]'); await page.waitForSelector('#actLog'); await page.click('#actLog'); await page.waitForSelector('#ov.center');
+  check('H a ten-minute walk retakes the lead', (await txt(page, '#ov')).includes('Jacquie takes the lead') && (await score(page, 'jacquie')).total === 38, (await txt(page, '#ov')) + ' ' + (await score(page, 'jacquie')).total);
+  await shot(page, 'lead-change.png');
+  check('H celebration canvas is live', await page.evaluate(() => { const c = document.getElementById('fx'); return c.width > 0 && c.height > 0; }));
   await ctx.close();
   // the following Monday: last week's result is announced once, and the season tally shows it
   ({ ctx, page } = await newPage(browser, { me: 'jacquie', init: seedComp, time: T('2026-11-09T12:00:00Z') }));
@@ -244,9 +254,17 @@ const logAct = async (page, k, opts = {}) => {
   await fill(page, '#tmMin', 20); await page.click('#saveBtn'); await page.waitForFunction(() => !!window.__store['sessions/2026-11-03']);
   check('J Tyson\'s log stays at its original path', await page.evaluate(() => window.__store['sessions/2026-11-03'].kind === 'cardio' && !window.__store['profiles/tyson/sessions/2026-11-03']));
   await savedWait(page, 'synced');
-  // Version 43: the refused save and the retry used the water chips on the Fuel tab, which are gone
-  retired('J a refused save says so and puts the old value back', 'Version 43: the water chips it used are gone');
-  retired('J retry succeeds', 'Version 43: the water chips it used are gone');
+  // Version 43: the refused save and the retry used the water chips on the Fuel tab, which are gone. The same one-tap
+  // save (write() in the store: the old value back and "Could not save" when the store refuses) is the weigh-in on Me
+  await go(page, 'me'); await page.evaluate(() => { window.__failSet = true; });
+  await fill(page, '[data-form="weigh"][data-k="lb"]', 201); await page.click('[data-a="weigh-save"]'); const tfail = await toastWith(page, 'Could not save');
+  const wFail = await page.evaluate(() => { const d = window.__store['profiles/tyson']; return { app: window.MorningLaps.P('tyson').weighIns['2026-11-03'], store: d && d.weighIns ? d.weighIns['2026-11-03'] : undefined }; });
+  check('J a refused save says so and puts the old value back', tfail.includes('Could not save') && wFail.app === undefined && wFail.store === undefined, tfail + ' ' + JSON.stringify(wFail));
+  await page.evaluate(() => { window.__failSet = false; });
+  await fill(page, '[data-form="weigh"][data-k="lb"]', 201); await page.click('[data-a="weigh-save"]');
+  await page.waitForFunction(() => { const d = window.__store['profiles/tyson']; return !!(d && d.weighIns && d.weighIns['2026-11-03'] === 201); }, null, { timeout: 4000 }).catch(() => {});
+  const wOk = await page.evaluate(() => { const d = window.__store['profiles/tyson']; return { app: window.MorningLaps.P('tyson').weighIns['2026-11-03'], store: d && d.weighIns ? d.weighIns['2026-11-03'] : undefined }; });
+  check('J retry succeeds', wOk.store === 201 && wOk.app === 201, JSON.stringify(wOk));
   await ctx.close();
 
   // ---------- L: the other phone, and reduced motion ----------
@@ -346,7 +364,11 @@ const logAct = async (page, k, opts = {}) => {
       // Version 43: Fuel is gone
       for (const tab of ['train', 'program', 'history', 'compete', 'me']) { /* Version 43: Fuel is gone */ await go(page, tab); const o = await overflow(page); if (o > 0) bad.push(tab + ':' + o); if (name === '390' || name === '430') await shot(page, 'k-' + name + '-' + who + '-' + tab + '.png', tab === 'me'); }
       check('K ' + name + ' ' + who + ': no sideways scroll on any tab', !bad.length, bad.join(' '));
-      retired('K ' + name + ' ' + who + ': food sheet fits the screen', 'Version 43: the food sheet is gone');
+      retired('K ' + name + ' ' + who + ': food sheet fits the screen', 'Version 43: the food sheet is gone (the Add sheet is checked instead)');
+      // Version 43: a bottom sheet still has to fit at every size: the Add sheet on Train, with the same bounds
+      await go(page, 'train'); await page.click('#addBtn'); await page.waitForSelector('#addGrid');
+      const addSheet = await page.evaluate(() => { const r = document.querySelector('#ov .ov').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; });
+      check('K ' + name + ' ' + who + ': add sheet fits the screen', addSheet);
       await ctx.close();
     }
   }

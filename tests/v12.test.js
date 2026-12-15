@@ -27,6 +27,7 @@ const foodDay = (date, kcal, protein, water) => ({ v: 1, date, items: [{ id: 'f-
 const FINALS = { 'results/2026-11-02': { ws: '2026-11-02', tyson: 61, jacquie: 58, winner: 'tyson', played: true, final: true, closedAt: '2026-11-11T12:00:00.000Z' },
   'results/2026-11-09': { ws: '2026-11-09', tyson: 55, jacquie: 63, winner: 'jacquie', played: true, final: true, closedAt: '2026-11-18T12:00:00.000Z' } };
 // opt.tysonThisWeek: lift days this week (none by default). opt.tysonBody: give Tyson real targets. opt.swaps: his default swaps. opt.comp: extra shared settings.
+// opt.oldTargets (Version 43): Jacquie's week of Nov 16 locked as Version 42 locked it on opening, with the nutrition targets her body gave then.
 function seed(opt) {
   opt = opt || {};
   const sessions = {};
@@ -40,6 +41,7 @@ function seed(opt) {
   kv['profiles/jacquie/sessions/2026-11-16'] = walk('2026-11-16', 'walkeasy', 'Easy walk', 20);
   kv['profiles/jacquie/sessions/2026-11-18'] = walk('2026-11-18', 'chairyoga', 'Chair yoga', 20);
   kv['profiles/jacquie/food/2026-11-16'] = foodDay('2026-11-16', 1800, 100, 76);
+  if (opt.oldTargets) kv['profiles/jacquie/weekgoals/2026-11-16'] = { v: 1, ws: '2026-11-16', plan: 'choice', goal: 3, liftGoal: 3, minMin: 10, kcal: 1900, lo: 1520, hi: 2090, waterOz: 76, protein: 105, placeholder: false, scoring: 1, lockedAt: '2026-11-16T12:00:00.000Z' };
   if (opt.strongJ) { // a near-perfect week for Jacquie: four active days of three kinds, food and water on target six days running
     kv['profiles/jacquie/sessions/2026-11-20'] = walk('2026-11-20', 'recbike', 'Recumbent bike', 30); kv['profiles/jacquie/sessions/2026-11-21'] = walk('2026-11-21', 'walkpark', 'Park or trail walk', 30);
     ['2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21'].forEach(d => { kv['profiles/jacquie/food/' + d] = foodDay(d, 1800, 100, 76); });
@@ -128,7 +130,8 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     const before = await score(page, 'jacquie'), strip = await txt(page, '#actCount');
     const lock = await kv(page, 'profiles/jacquie/weekgoals/2026-11-16');
     // Version 43: no nutrition targets are locked any more (a new snapshot only carries them over from an earlier one, and there is none here)
-    check('B2 opening the app locks this week\'s targets for both of you', lock && lock.goal === 3 && lock.plan === 'choice' && lock.minMin === 10 && lock.liftGoal === 3 && lock.kcal === undefined && lock.waterOz === undefined && lock.protein === undefined && lock.scoring === 1 && !!(await kv(page, 'profiles/tyson/weekgoals/2026-11-16')), JSON.stringify(lock));
+    const tlock = await kv(page, 'profiles/tyson/weekgoals/2026-11-16'), noTargets = s => !!s && ['kcal', 'lo', 'hi', 'waterOz', 'protein'].every(k => s[k] === undefined);
+    check('B2 opening the app locks this week\'s targets for both of you', lock && lock.goal === 3 && lock.plan === 'choice' && lock.minMin === 10 && lock.liftGoal === 3 && noTargets(lock) && lock.scoring === 1 && noTargets(tlock), JSON.stringify([lock, tlock]));
     check('B2 start: Jacquie has 2 of 3 active days', strip === '2/3' && before.active === 2, strip + ' ' + before.total);
     await go(page, 'program'); await page.click('[data-a="move-goal"][data-v="2"]'); await page.waitForSelector('[data-lock="goal"]');
     const after = await score(page, 'jacquie');
@@ -418,26 +421,33 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
 
   // ---------- Feature C: protein in the Fuel score ----------
   await section('FC', async () => {
-    await open({ me: 'jacquie', time: SAT, init: seed({ tysonBody: true }) });
-    // Version 43: nutrition targets, the Fuel tab, food logging and the protein rule's text are gone; the scoring version
-    // and last week's score are still checked (fuelParts is no longer part of the page's API)
+    // Version 43: no live nutrition targets exist any more, so the week of Nov 16 is seeded locked as Version 42 locked it
+    // (opt.oldTargets). That week is scored 1 and still open, so its food (Mon: 1,800 kcal, inside 1,520-2,090) is read
+    // once and still counts under its own rule. The Fuel tab, food logging and the protein rule's text are gone
+    // (fuelParts is no longer part of the page's API; weekScore still carries the week's fuel points).
+    await open({ me: 'jacquie', time: SAT, init: seed({ tysonBody: true, oldTargets: true }) });
+    await page.waitForFunction(() => { const o = window.MorningLaps.state.oldFood; return !!(o && o.jacquie && o.jacquie['2026-11-16']); }, null, { timeout: 5000 }).catch(() => {});
     const sat = await ML(page, () => ({ f: window.MorningLaps.weekFacts('jacquie', '2026-11-16').scoring, s: window.MorningLaps.weekScore('jacquie', '2026-11-16') }));
-    retired('FC this week keeps the old rule: a day in the calorie range is a full Fuel day', 'Version 43: nutrition targets (the calorie range) are gone');
+    check('FC this week keeps the old rule: a day in the calorie range is a full Fuel day', sat.f === 1 && sat.s.fuel === 4, JSON.stringify({ scoring: sat.f, fuel: sat.s.fuel }));
     retired('FC "How scoring stays fair" explains the protein rule and when it starts', 'Version 43: the Fuel rules are gone from How scoring stays fair');
     retired('FC the Fuel tab shows protein as a progress line', 'Version 43: the Fuel tab is gone');
     const before = sat.s.total, next = await carry(page); await ctx.close();
     await open({ me: 'jacquie', time: MON, init: next });
     const lock = await kv(page, 'profiles/jacquie/weekgoals/2026-11-23'), tl = await kv(page, 'profiles/tyson/weekgoals/2026-11-23');
-    // Version 43: no protein target is locked any more
-    check('FC Monday\'s locked week carries scoring version 2 for both of you', lock.scoring === 2 && tl.scoring === 2, JSON.stringify([lock.scoring, tl.scoring, lock.protein, tl.protein]));
+    // Version 43: no new nutrition target is set; a new snapshot carries the latest earlier snapshot's unchanged, for older
+    // cached versions (Jacquie's seeded Nov 16 lock), and Tyson, whose Nov 16 lock had none, gets none
+    const carried = ['kcal', 'lo', 'hi', 'waterOz', 'protein'].map(k => lock[k]).join(), none = ['kcal', 'lo', 'hi', 'waterOz', 'protein'].every(k => tl[k] === undefined);
+    check('FC Monday\'s locked week carries scoring version 2 for both of you', lock.scoring === 2 && tl.scoring === 2 && lock.protein === 105 && carried === '1900,1520,2090,76,105' && none, JSON.stringify([lock.scoring, tl.scoring, lock.protein, tl.protein, carried]));
     check('FC last week is untouched: same rule, same score', (await ML(page, () => window.MorningLaps.weekScore('jacquie', '2026-11-16').total)) === before && (await ML(page, () => window.MorningLaps.weekFacts('jacquie', '2026-11-16').scoring)) === 1);
-    // Version 43: food logging, protein and the Fuel rules are gone
-    retired('FC in the calorie range with no protein entered: 0.7 of a day (a quick add counts as 0 g)', 'Version 43: food logging and Fuel points are gone');
+    // Version 43: food can no longer be logged, and the Fuel tab, the protein tip and the Fuel rules' text are gone. The
+    // 0.7 + 0.3 rule still scores a week scored 2 from the food already logged in it, each person against their own stored
+    // target: tests/v43.test.js section S checks it ("publish week: Tyson 31 ..., Jacquie 26 ...").
+    retired('FC in the calorie range with no protein entered: 0.7 of a day (a quick add counts as 0 g)', 'Version 43: food can no longer be logged; the 0.7 for the calorie range alone, in a week scored 2, is checked in tests/v43.test.js S (Jacquie: Fuel 2.8)');
     retired('FC the protein line reads "0 of 105 g protein"', 'Version 43: the Fuel tab and protein are gone');
     retired('FC the coach has a protein tip with its point value', 'Version 43: food is no longer a way to gain points');
-    retired('FC reaching 90% of the target makes it a full Fuel day', 'Version 43: food logging and Fuel points are gone');
+    retired('FC reaching 90% of the target makes it a full Fuel day', 'Version 43: food can no longer be logged; 90% of the stored protein target making a full day, in a week scored 2, is checked in tests/v43.test.js S (Tyson: Fuel 4)');
     retired('FC and the protein line reads "95 of 105 g protein"', 'Version 43: the Fuel tab and protein are gone');
-    retired('FC the same rule applies to Tyson, against his own target', 'Version 43: food logging and nutrition targets are gone');
+    retired('FC the same rule applies to Tyson, against his own target', 'Version 43: food can no longer be logged; each person scored against their own stored target is checked in tests/v43.test.js S');
     retired('FC from Monday the fair-scoring text states the rule as current', 'Version 43: the Fuel rules are gone from How scoring stays fair');
   });
 

@@ -22,8 +22,10 @@
 //      have their own main action
 //   K  the standing smoke test: preview, Log Warm-Up, hidden ten minutes, reload, resume, every button, finish, rate, save
 // Version 43: Morning Laps tracks workouts only. The coach no longer logs food (a food entry is turned back), so the
-// food cards, moves, Switch, the Fuel row swipe and the Fuel row text (A to H) are retired by name; the day the coach is
-// told about, textDays, clipWords, the tool sizes and Parts 1 and 2 stay.
+// food-only checks (the 14 food lines, the pancake Switch, the food moves in E and F, the Fuel row text in H) are retired
+// by name. What did not depend on food runs on workouts: the day said back, the card's day line, the just-after-midnight
+// hold, a day two back held, and Change Day (A to D) on walk and bike entries, and the swipe (G) on a Train activity row.
+// The day the coach is told about, textDays, clipWords, the tool sizes and Parts 1 and 2 stay.
 // Run: node tests/v41.test.js   (ML_ONLY=A,E; ML_BROWSER=webkit or chromium)
 const fs = require('fs');
 const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub, swipe } = require('./helpers');
@@ -99,6 +101,9 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
     };
     const food = d => M(x => JSON.parse(JSON.stringify((window.__store['profiles/tyson/food/' + x] || {}).items || [])), d);
     const doc = d => M(x => (window.__store['profiles/tyson/food/' + x] === undefined ? null : JSON.parse(JSON.stringify(window.__store['profiles/tyson/food/' + x]))), d);
+    // version 43: the activities on one of Tyson's days (his log keeps its original path), as "key:minutes"
+    const acts = d => M(x => { const s = window.__store['sessions/' + x]; return s && Array.isArray(s.acts) ? s.acts.map(a => a.a + ':' + a.min) : []; }, d);
+    const WALK = [{ type: 'activity', activity: 'walkeasy', minutes: 20 }];
     const prompt = () => M(() => (window.__chatAsked || []).slice(-1)[0].input);
     const card = () => M(() => { const c = Array.from(document.querySelectorAll('#coachChat .logcard')).pop(); if (!c) return null;
       return { done: c.classList.contains('done') || c.classList.contains('donecard'), day: (c.querySelector('.lcdaytext') || {}).textContent || '', late: (c.querySelector('.lclate') || {}).textContent || '', lines: Array.from(c.querySelectorAll('.lcline .lctext')).map(e => e.textContent.trim()), alts: Array.from(c.querySelectorAll('.lcalt button')).map(e => e.textContent.trim()), go: !!c.querySelector('[data-a="log-go"]') }; });
@@ -113,10 +118,13 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
       const entries = FOODS.slice(0, 3).concat([PANCAKE_EST], FOODS.slice(3));
       await send(MSG, [{ tool: 'log_it', args: { entries } }]); // Version 43: the food entries are turned back; the day the coach is told stays
       check(P + 'the coach is told the day: Friday, Dec 4 (they said "yesterday"), workouts included', /THE DAY THIS MESSAGE IS ABOUT: Friday, Dec 4 \(they said "yesterday"\)\. Every entry and anything about workouts/.test(await prompt()), '');
-      // Version 43: food entries in log_it are gone, so the food card and its checks are retired by name
-      retired(P + 'the tool result names the day for the reply', 'Version 43: the coach no longer logs food');
+      // Version 43: food entries in log_it are gone, so the food card's own checks are retired by name. The day said back
+      // and the card's day line are checked on a walk logged for "yesterday" (saved at once: one day back is not held)
+      const out = await send('I walked 20 minutes yesterday', [{ tool: 'log_it', args: { entries: WALK } }]);
+      const r = out[0] || {}, c = await card();
+      check(P + 'the tool result names the day for the reply', !r.error && r.day === 'Friday, Dec 4' && /Name the day in your reply: Friday, Dec 4/.test(r.note || ''), JSON.stringify(r).slice(0, 400));
+      check(P + 'the card says "Friday, Dec 4" as its own line', c && c.day === 'Friday, Dec 4', JSON.stringify(c) + ' ' + JSON.stringify(await acts(FRI)));
       retired(P + '14 lines (15 entries, the pancakes once), nothing saved before Log it', 'Version 43: the coach no longer logs food');
-      retired(P + 'the card says "Friday, Dec 4" as its own line', 'Version 43: the coach no longer logs food');
       retired(P + 'the pancake line is the one closest to his words (5 small), with "Switch to" the restaurant ones, said in one sentence', 'Version 43: the coach no longer logs food');
       retired(P + 'Switch replaces the line (still 14, one pancake line, now the restaurant ones), and offers the other back', 'Version 43: the coach no longer logs food');
       retired(P + 'Log it: all 14 on Friday Dec 4, none on Saturday, the pancakes once (5 small)', 'Version 43: the coach no longer logs food');
@@ -124,13 +132,21 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
 
     await section('B', async () => {
       const P = B + ' B ';
+      // Version 43: the coach no longer logs food, so the pizza is a walk: the just-after-midnight hold is the same for a
+      // workout entry (activity, cardio or lift)
       await open({ time: T(SAT + 'T05:30:00Z') }); await coach();
-      await send('I had pizza', [{ tool: 'log_it', args: { entries: [lab('Pizza slice', 285, 12, 'dinner', 2)] } }]); // Version 43: the food entry is turned back
-      retired(P + '12:30 am, no day named: the card puts it on Friday and says why, nothing saved yet', 'Version 43: the coach no longer logs food');
-      // Version 43: the prompt still says it is just after midnight; the tool result's note was for a food entry, which is turned back now
-      check(P + 'the coach is told it is just after midnight and to say so', /just after midnight and they named no day, so it goes on Friday, Dec 4/.test(await prompt()), '');
-      retired(P + 'Log it: the pizza is on Friday', 'Version 43: the coach no longer logs food');
-      retired(P + 'at 9 am the same message goes on today at once (Done card "Saturday, Dec 5")', 'Version 43: the coach no longer logs food');
+      const out = await send('I went for a walk', [{ tool: 'log_it', args: { entries: WALK } }]);
+      const c = await card(), r = out[0] || {};
+      check(P + '12:30 am, no day named: the card puts it on Friday and says why, nothing saved yet', c && !c.done && c.day === 'Friday, Dec 4' && c.late === 'Logging to Friday, since it\'s just after midnight.' && (await acts(FRI)).length === 0 && (await acts(SAT)).length === 0, JSON.stringify(c));
+      check(P + 'the coach is told it is just after midnight and to say so', /just after midnight and they named no day, so it goes on Friday, Dec 4/.test(await prompt()) && /just after midnight/.test(r.note || ''), JSON.stringify(r).slice(0, 300));
+      await logIt();
+      retired(P + 'Log it: the pizza is on Friday', 'Version 43: the coach no longer logs food (the walk is checked instead)');
+      check(P + 'Log it: the walk is on Friday', JSON.stringify(await acts(FRI)) === '["walkeasy:20"]' && (await acts(SAT)).length === 0, JSON.stringify([await acts(FRI), await acts(SAT)]));
+      await ctx.close(); ctx = null;
+      await open({ time: T(SAT + 'T14:00:00Z') }); await coach();
+      await send('I went for a walk', [{ tool: 'log_it', args: { entries: WALK } }]);
+      const c2 = await card();
+      check(P + 'at 9 am the same message goes on today at once (Done card "Saturday, Dec 5")', JSON.stringify(await acts(SAT)) === '["walkeasy:20"]' && (await acts(FRI)).length === 0 && c2 && c2.done && c2.day === 'Saturday, Dec 5', JSON.stringify(c2));
     });
 
     await section('C', async () => {
@@ -139,18 +155,30 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
       const days = await M(() => ['Friday I had a burrito', 'on saturday', 'sunday', 'last sunday', 'monday', 'tuesday night', 'Dec 4', 'on 12/4', 'the 4th of december', '1/2 cup of rice', 'yesterday', 'the day before yesterday', 'tonight'].map(t => [t, window.MorningLaps.textDays(t).map(x => x.date).join(',')]));
       const want = { 'Friday I had a burrito': FRI, 'on saturday': SAT, sunday: SUN, 'last sunday': '2026-11-29', monday: '2026-11-30', 'tuesday night': '2026-12-01', 'Dec 4': FRI, 'on 12/4': FRI, 'the 4th of december': FRI, '1/2 cup of rice': '', yesterday: SAT, 'the day before yesterday': FRI, tonight: SUN };
       check(P + 'on Sunday, "Friday" is Dec 4, Monday is Nov 30 (never a future day), dates and "1/2 cup" read right', days.every(([t, d]) => d === want[t]), JSON.stringify(days.filter(([t, d]) => d !== want[t])));
-      // Version 43: food entries in log_it are gone, so the burrito card is retired by name
-      retired(P + '"Friday" said on a Sunday: the card logs to Friday, Dec 4 (two days back, so it asks first)', 'Version 43: the coach no longer logs food');
-      retired(P + 'Log it: the burrito is on Friday Dec 4, nothing today or Saturday', 'Version 43: the coach no longer logs food');
+      // Version 43: the coach no longer logs food, so the burrito is a walk: a day two back is held the same for a workout
+      await send('Friday I walked 30 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 30 }] } }]);
+      const c = await card();
+      check(P + '"Friday" said on a Sunday: the card logs to Friday, Dec 4 (two days back, so it asks first)', c && !c.done && c.day === 'Friday, Dec 4' && (await acts(FRI)).length === 0, JSON.stringify(c));
+      await logIt();
+      retired(P + 'Log it: the burrito is on Friday Dec 4, nothing today or Saturday', 'Version 43: the coach no longer logs food (the walk is checked instead)');
+      check(P + 'Log it: the walk is on Friday Dec 4, nothing today or Saturday', JSON.stringify(await acts(FRI)) === '["walkeasy:30"]' && (await acts(SAT)).length === 0 && (await acts(SUN)).length === 0, JSON.stringify([await acts(FRI), await acts(SAT), await acts(SUN)]));
     });
 
     await section('D', async () => {
       const P = B + ' D ';
-      // Version 43: the coach no longer logs food, so this section's checks are retired by name
-      retired(P + 'the card starts on Friday (just after midnight)', 'Version 43: the coach no longer logs food (this was a food card)');
-      retired(P + 'Change Day lists today and the open days before it, never a future one', 'Version 43: the coach no longer logs food (this was a food card)');
-      retired(P + 'picking Today moves the whole card: the day line says Saturday, Dec 5, the midnight note is gone', 'Version 43: the coach no longer logs food (this was a food card)');
-      retired(P + 'Log it: both on Saturday, nothing on Friday', 'Version 43: the coach no longer logs food (this was a food card)');
+      // Version 43: the coach no longer logs food, so the eggs and toast are a walk and the recumbent bike: Change Day moves
+      // a held workout card the same way
+      await open({ time: T(SAT + 'T05:27:00Z') }); await coach();
+      await send('walk and bike', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 20 }, { type: 'cardio', activity: 'recbike', minutes: 15 }] } }]);
+      const c0 = await card();
+      check(P + 'the card starts on Friday (just after midnight)', c0 && c0.day === 'Friday, Dec 4' && !!c0.late, JSON.stringify(c0));
+      await tap('#coachChat .logcard [data-a="log-day"]:not([data-d])');
+      const picks = await M(() => Array.from(document.querySelectorAll('#coachChat .logcard .lcdays [data-d]')).map(b => b.dataset.d + ':' + b.textContent));
+      check(P + 'Change Day lists today and the open days before it, never a future one', picks[0] === SAT + ':Today' && picks[1] === FRI + ':Yesterday' && picks.every(p => p.slice(0, 10) <= SAT), JSON.stringify(picks));
+      await tap('#coachChat .logcard .lcdays [data-d="' + SAT + '"]'); const c1 = await card();
+      check(P + 'picking Today moves the whole card: the day line says Saturday, Dec 5, the midnight note is gone', c1.day === 'Saturday, Dec 5' && !c1.late && c1.lines.length === 2, JSON.stringify(c1));
+      await logIt();
+      check(P + 'Log it: both on Saturday, nothing on Friday', JSON.stringify(await acts(SAT)) === '["walkeasy:20","recbike:15"]' && (await acts(FRI)).length === 0, JSON.stringify([await acts(SAT), await acts(FRI)]));
     });
 
     await section('E', async () => {
@@ -187,9 +215,24 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
       for (let i = 0; i < img.data.length; i += 4) { const r = img.data[i], g = img.data[i + 1], bl = img.data[i + 2]; if (r > 170 && g < 110 && bl < 110 && r - g > 80) n++; }
       return n;
     };
-    const swipeCheck = async (P, scale) => { // Version 43: the Fuel tab and its food rows are gone, so the food row swipe is retired by name
-      void scale;
-      retired(P + 'swiped open shows Delete; swiped back: no red pixels outside the row once settled', 'Version 43: the Fuel tab and its food rows are gone');
+    // Version 43: the Fuel tab and its food rows are gone; the same swipe (SWIPE_ROWS, 83-swipe.js) runs on a Train
+    // activity row. This phone uses the Ocean look (Tyson's own Brickyard accent is red, and would be counted), and the
+    // activity is Tai chi (a green leaf), so the only red near the row is Delete behind it.
+    const swipeCheck = async (P, scale) => {
+      const extra = { ['sessions/' + SAT]: { v: 2, date: SAT, kind: 'activity', acts: [{ id: 'w1', a: 'taichi', name: 'Tai chi', min: 20, feel: null, hurt: false, note: '', mv: true, at: SAT + 'T13:00:00Z' }], savedAt: SAT + 'T13:00:00Z', updatedAt: SAT + 'T13:00:00Z' },
+        'profiles/tyson': Object.assign({}, base()['profiles/tyson'], { skin: { preset: 'ocean' } }) };
+      const store = base(extra);
+      const init = ';(' + fakeDb.toString() + ')();Object.assign(window.__store,' + JSON.stringify(store) + ');window.__uid=' + JSON.stringify(UID) + ';' + STUB;
+      if (scale) { ctx = await browser.newContext(Object.assign({}, devices['iPhone 15'], { deviceScaleFactor: scale })); page = await ctx.newPage(); await page.clock.install({ time: T(SAT + 'T14:00:00Z') }); await page.addInitScript(() => { localStorage.setItem('ml.me', JSON.stringify('tyson')); }); await page.addInitScript(init); watch(page); await page.goto(process.env.ML_URL || 'http://localhost:8765/'); await ready(); await quiet(); }
+      else await open({ time: T(SAT + 'T14:00:00Z'), store: extra });
+      await go(page, 'train'); await page.clock.fastForward(600); await page.waitForTimeout(150);
+      const row = '#main .trow[data-a="act-edit"][data-id="w1"]'; await page.waitForSelector(row); await page.locator(row).scrollIntoViewIfNeeded();
+      const red0 = await redAround(row), b = await page.locator(row).boundingBox(), y = b.y + b.height / 2;
+      await drag(row, b.x + b.width - 20, y, b.x + b.width - 200, y); await page.waitForTimeout(400);
+      const open1 = await M(() => !!document.querySelector('.swwrap.open')), red1 = await redAround(row);
+      await drag(row, b.x + b.width - 200, y, b.x + b.width - 10, y); await page.waitForTimeout(600); await page.clock.fastForward(400); await page.waitForTimeout(200);
+      const red2 = await redAround(row), st = await M(() => { const w = document.querySelector('.swwrap'); return w ? { cls: w.className, vis: getComputedStyle(w.querySelector('.swacts')).visibility, tf: w.querySelector('.trow').style.transform } : null; });
+      check(P + 'swiped open shows Delete; swiped back: no red pixels outside the row once settled', red0 === 0 && open1 && red1 > 0 && red2 === 0 && st && st.vis === 'hidden', JSON.stringify({ red0, open1, red1, red2, st }));
     };
     await section('G', async () => { await swipeCheck(B + ' G (' + (bn === 'webkit' ? '3x' : '2x') + ') ', 0); });
     if (bn === 'webkit') await section('G', async () => { await swipeCheck(B + ' G (1x) ', 1); });

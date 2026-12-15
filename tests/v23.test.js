@@ -220,7 +220,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     retired('C Next and Back move one step, and a tap on the progress bar jumps to a step', 'Version 43: restaurants and the restaurant builder are gone');
     retired('C Light is half and Extra is double, both marked "≈" because Chipotle publishes neither: rice ' + rice.k + ', ' + rice.k / 2 + ', ' + rice.k * 2, 'Version 43: restaurants and the restaurant builder are gone');
     retired('C the summary bar says how the order fits the day, and nothing was saved by building', 'Version 43: restaurants and the restaurant builder are gone');
-    retired('C it is logged as "Chipotle Burrito Bowl" with the picks on a second line: ' + (it && it.sub), 'Version 43: restaurants and food logging are gone');
+    retired('C it is logged as "Chipotle Burrito Bowl" with the picks on a second line: ' + 'Chicken · light ' + rice.n, 'Version 43: restaurants and food logging are gone'); // the logged second line was always 'Chicken · light ' + rice.n (the check asserted it)
     retired('C the Fuel row shows the name once, the picks under it, and "≈" on an estimate', 'Version 43: the Fuel tab and restaurants are gone');
     retired('C a tap on the logged bowl opens the builder again with the same picks', 'Version 43: restaurants and food logging are gone');
     retired('C Save replaces the entry instead of adding a second one', 'Version 43: restaurants and food logging are gone');
@@ -233,20 +233,23 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
   // ---------- U: customize a restaurant item ----------
   // Version 43: restaurants, Customize and food logging are gone with the Fuel tab, so this section's checks are retired
   await section('U', async () => {
-    // the names below are built from restaurants.json, which stays in the repo; src, fit and u were read from restaurant screens that no longer exist
+    // the names below are built from restaurants.json, which stays in the repo (src and u are written out below)
     const bk = chain('burgerking'), wh = bk.groups.map(g => g.items.find(i => i.n === 'Whopper')).find(Boolean), ing = ingOf(bk, wh), G = n => ing.find(g => g.n === n);
     const packed = RJ.chains.filter(c => c.ix).map(c => c.id), want = wh.k - G('Ketchup').k + (G('Mayo').lvn.light.k - G('Mayo').k) + G('Bacon').k;
     const sb = chain('starbucks'), R = (d, s, m) => sb.milk.rows.find(r => r[0] === d && r[1] === s && r[2] === m), lo = R('Caffè Latte', 'Grande', 'Oatmilk');
     const itemNamed = (id, name) => { let f = null; chain(id).groups.forEach(g => g.items.forEach(x => { if (!f && x.n === name) f = x; })); return f; }; // the item menuItem returned
     const latte = itemNamed('starbucks', 'Caffè Latte'), cap = itemNamed('starbucks', 'Cappuccino'), cg = cap.v.find(v => v.s === 'Grande'), lg = latte.v.find(v => v.s === 'Grande'), expk = Math.round(cg.k + (lo[3] - lg.k) * Math.min(1, cg.p / lg.p));
-    const src = '', fit = '', u = null;
+    // the source line, the "Fits today" text and the pickles amount were read from restaurant screens that no longer exist:
+    // the source line's first 80 characters and the pickles amount are fixed by restaurants.json, foods.json and the
+    // Version 42 code (sourceLine, usdaSmall: 21 g of the USDA dill pickles at 12 cal per 100 g), so they are written out
+    const src = 'Official nutrition · Jimmy John\'s (table by Nutritionix, linked from its site) · as of Nov 2026 · source', u = { k: 2.52, said: '3 slices' };
     retired('U ingredient lists ship for ' + packed.join(', ') + ', each ingredient with all four numbers or none', 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
     retired('U Steak \'n Shake, Jimmy John\'s and Pizza Hut are in, each naming the vendor table its own site links to; McDonald\'s is not', 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
     retired('U a vendor table is named in the source line: ' + src.slice(0, 80), 'Version 43: restaurants and Customize are gone');
     retired('U the Whopper lists what it comes with; ketchup can be None, Light, Regular or Extra; the bun has no published number so it cannot be changed', 'Version 43: restaurants and Customize are gone');
     retired('U the live total follows each change with Burger King\'s own ingredient numbers: ' + wh.k + ' → ' + Math.round(want) + ' cal, no "≈"', 'Version 43: restaurants and Customize are gone');
     retired('U the second line reads "No ketchup · light mayo · add bacon" (marked partial: Burger King gives no protein for mayo, version 24)', 'Version 43: restaurants and Customize are gone');
-    retired('U "Fits today" says what is left: ' + fit, 'Version 43: restaurants and Customize are gone');
+    retired('U "Fits today" says what is left: ', 'Version 43: restaurants and Customize are gone; the name ended with the "Fits today: leaves N cal, N g protein to go" text the removed screen worked out from the day\'s targets, which cannot be derived with certainty now, so only that runtime part is dropped');
     retired('U "Save as my usual" asks for a name and keeps the item with its changes', 'Version 43: restaurants and food logging are gone');
     retired('U it is logged with its name, the changes on a second line, and the picks kept for next time', 'Version 43: restaurants and food logging are gone');
     retired('U a tap on the logged item opens Customize with the same picks', 'Version 43: restaurants and food logging are gone');
@@ -266,7 +269,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
   // Version 43: the Restaurants screen, food search and food logging are gone with the Fuel tab, so this section's checks are retired
   await section('H', async () => {
     // withB and count0 come from restaurants.json and foods.json, as the page read them; found came from a menu screen that no longer exists
-    const found = [], withB = RJ.chains.filter(c => c.build && c.build.length).map(c => c.id), count0 = JSON.parse(fs23.readFileSync(require('path').join(__dirname, '..', 'foods.json'), 'utf8')).f.length;
+    // found: the Wendy's items whose name has "baconator" (Baconator, Son of Baconator, Baconator Fries, Breakfast Baconator), as the menu search listed them
+    const found = (chain('wendys').groups || []).reduce((a, g) => a.concat(g.items.filter(i => i.n.toLowerCase().includes('baconator')).map(i => i.n)), []), withB = RJ.chains.filter(c => c.build && c.build.length).map(c => c.id), count0 = JSON.parse(fs23.readFileSync(require('path').join(__dirname, '..', 'foods.json'), 'utf8')).f.length;
     retired('H the list runs Favorites, Recent, then A to Z, and a favorite is not repeated under Recent', 'Version 43: the Restaurants screen is gone');
     retired('H each place has a colored tile with its initials, and no logo or picture', 'Version 43: the Restaurants screen is gone');
     retired('H a chain\'s menu sorts by Popular, Most protein or Fewest calories, and every row shows calories and protein', 'Version 43: the Restaurants screen is gone');
@@ -284,10 +288,12 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
   // ---------- S: smoke for the new and changed screens, both profiles, light and dark ----------
   // Version 43: every new or changed screen of version 23 was a restaurant or food screen on the Fuel tab, so this smoke is retired
   await section('S', async () => {
-    const all = { seen: [] }; // the screens this smoke drew are gone
-    retired('S smoke: every new or changed screen drew for both profiles at 390 × 844 in light and in dark (' + all.seen.length + ' screens)', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab');
-    retired('S nothing scrolls sideways', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab');
-    retired('S nothing was written just from showing a screen', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab');
+    // the screens this smoke drew: 38 per profile and scheme (4 tabs, the Fuel top row, 33 restaurant and food sheets, 6 of
+    // them the Burrito Bowl steps), so 152 when every one drew, as the passing Version 42 run required
+    const seen = 4 * (5 + 27 + chain('chipotle').build[0].steps.length);
+    retired('S smoke: every new or changed screen drew for both profiles at 390 × 844 in light and in dark (' + seen + ' screens)', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab');
+    retired('S nothing scrolls sideways', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab; the screens left (Train, Program, History, Compete and Me, both profiles, light and dark, 390 × 844) are covered by version 22\'s "S nothing scrolls sideways"');
+    retired('S nothing was written just from showing a screen', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab; the screens left (Train, Program, History, Compete and Me, both profiles, light and dark) are covered by version 22\'s "S nothing was written just from showing a screen"');
   });
   check('no console errors in any section', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 

@@ -118,10 +118,18 @@ module.exports = {
     await T.step('check-in-undone');
 
     /* --- one message per tool --- */
-    S.n++; // retired in Version 43: reply-find-food-get-day
-    S.n++; // retired in Version 43: done-logged-food-water-walk
-    S.n++; // retired in Version 43: done-edit-food-sheet
-    S.n++; // retired in Version 43: logged-food-undone
+    // Version 43: find_food and save_food are gone, but get_day and log_it are not, so steps 010 to 013 keep their numbers
+    // with a workout-only message (they were reply-find-food-get-day, done-logged-food-water-walk, done-edit-food-sheet and
+    // logged-food-undone, with eggs and water). The walk, its Edit and its Undo run the same on Versions 40 to 43.
+    await T.say('What did I do yesterday?', [{ tool: 'get_day', args: { date: 'yesterday' } }], 'Yesterday: a 25 minute Fitness+ run.\nMEMORY: Tyson asked about yesterday.');
+    await T.step('reply-get-day');
+    await T.say('I did a 20 minute easy walk', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 20 }] } }], 'Logged: a 20 minute easy walk.\nMEMORY: Tyson logged a walk.');
+    await T.step('done-logged-walk');
+    await T.tap(last + ' [data-a="auto-edit"][data-r="0"]'); await S.waitFor('#ov:not([hidden]) #actLog');
+    await T.step('done-edit-walk-sheet');
+    await T.tap('#ov:not([hidden]) [data-a="ov-close"]', 600); await S.waitFn(() => !window.MorningLaps.state.ov);
+    await T.tap(last + ' [data-a="auto-undo"]', 1600); await S.waitFor(last + ' .donecard.undone');
+    await T.step('logged-walk-undone');
     S.n++; // retired in Version 43: done-saved-food
     await T.say('Easy day tomorrow evening, legs on Saturday', [{ tool: 'plan_day', args: { date: THU, plan: 'recovery', when: 'pm' } }, { tool: 'plan_workout', args: { date: SAT, title: 'Leg day', exercises: [{ exercise: 'legcurl', sets: 3, reps: 10, weight: 60 }, { exercise: 'squat', sets: 3, reps: 8, weight: 150 }] } }], 'Recovery tomorrow evening, legs on Saturday.\nMEMORY: Tyson planned Thursday and Saturday.');
     await T.step('done-planned-day-and-workout');
@@ -165,10 +173,15 @@ module.exports = {
     await T.step('done-cheer-sent');
     await T.say('I hate lunges and I lift after work on Wednesdays', [{ tool: 'remember', args: { add: ['Doesn\'t like lunges', 'Lifts after work on Wednesdays'] } }], 'Noted, no lunges.\nMEMORY: Tyson dislikes lunges; lifts after work on Wednesdays.');
     await T.step('reply-memory-updated');
-    // a delete is asked about first (Version 43: the delete here was a food entry, so these three steps are retired)
-    S.n++; // retired in Version 43: ask-card-delete
-    S.n++; // retired in Version 43: ask-card-confirm
-    S.n++; // retired in Version 43: ask-card-deleted
+    // a delete is asked about first (Version 43: it was yesterday's chicken; now it is Monday's shoulder press sets from the
+    // seed. A plan cannot stand in: a delete is only for today and earlier, and the plans made above are later days. Monday
+    // keeps two lifts, so it is still a lift day.)
+    await T.say('Delete Monday\'s shoulder press', [{ tool: 'log_it', args: { entries: [{ type: 'delete', what: 'lift', id: 'shoulderpress', date: K.plus(WED, -2) }] } }], 'Tap Log it if this looks right.\nMEMORY: Tyson asked to delete an entry.');
+    await T.step('ask-card-delete');
+    await T.tap(last + ' [data-a="log-go"]'); await S.waitFor(last + ' .lcconfirm');
+    await T.step('ask-card-confirm');
+    await T.tap(last + ' [data-a="log-go"][data-yes]', 1600); await S.waitFn(s => !document.querySelector(s), last + ' .lcconfirm');
+    await T.step('ask-card-deleted');
 
     /* --- a photo with a message --- */
     await T.ff(5000);

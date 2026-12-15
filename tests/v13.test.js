@@ -34,6 +34,7 @@ const FINALS = {};
   .forEach(([ws, t, j, w, st]) => { FINALS['results/' + ws] = Object.assign({ ws, tyson: t, jacquie: j, winner: w, played: true, final: true, teamWeek: true, closedAt: plus(ws, 9) + 'T12:00:00.000Z' }, st ? { stakes: st } : {}); });
 // opt.settings: extra lifting settings. opt.jFull: which of the last three weeks Jacquie filled (default all). opt.jProfile / opt.tSettings / opt.sixDay / opt.sevenDay: goal variants.
 // opt.thisWeek: Tyson's lift records for the current week. opt.jHistoryFrom: drop Jacquie's history before this Monday.
+// opt.kv: extra shared documents (Version 43: a stored weekly targets snapshot).
 function seed(opt) {
   opt = opt || {};
   const sessions = {}, kv = Object.assign({}, FINALS), jFull = opt.jFull || {};
@@ -56,6 +57,7 @@ function seed(opt) {
   kv['profiles/jacquie/food/2026-12-08'] = { v: 1, date: '2026-12-08', items: [item('y1', 'Oatmeal with milk', 'b', 300, 10), item('y2', 'Banana', 'b', 105, 1), item('y3', 'Chicken and rice', 'd', 650, 45)], water: 32 };
   kv['profiles/jacquie'] = Object.assign({ name: 'Jacquie', body: { sex: 'f', age: 30, heightIn: 64, weightLb: 150, activity: 'light', pace: 'maintain' }, weighIns: { '2026-10-26': 150 }, badges: { green: '2026-10-26', water1: '2026-11-30', fuel1: '2026-11-30' } }, opt.jProfile);
   kv['comp/settings'] = { start: '2026-10-26', stakes: '', stakesBy: { '2026-11-30': 'buys coffee' } };
+  Object.assign(kv, opt.kv);
   return 'if(!localStorage.getItem("seeded")){localStorage.setItem("seeded","1");localStorage.setItem("ml.sessions",' + JSON.stringify(JSON.stringify(sessions)) + ');localStorage.setItem("ml.settings",' +
     JSON.stringify(JSON.stringify(Object.assign({ startDate: '2026-10-26', goal: 5, maxed: {}, swaps: {} }, opt.settings))) + ');localStorage.setItem("ml.kv",' + JSON.stringify(JSON.stringify(kv)) + ');}' + (opt.pre || '');
 }
@@ -224,8 +226,9 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     check('W1 the "Last week" card is at the top of Compete', await page.evaluate(() => document.querySelector('#main > section') === document.getElementById('recapCard')) && (await txt(page, '#recapCard')).includes('Last week · Nov 30 to Dec 6'));
     // expected straight from the seed: Tyson 3 lifts (20 + 9 sets x 3 min) and 2 treadmill days of 25; Jacquie 4 activities of 20 over 3 days
     check('W1 active days and minutes are the seed\'s', g['active:tyson'] === '5' && g['minutes:tyson'] === String(3 * (20 + 27) + 2 * 25) && g['active:jacquie'] === '3' && g['minutes:jacquie'] === '80', JSON.stringify(g));
-    // Version 43: no calorie-range or water-goal row, and the water and food badges Jacquie earned that week are no longer shown
-    check('W1 best weight increase, days in calorie range, days the water goal was met, badges earned that week', g['best:tyson'].includes('+10 lb') && g['best:tyson'].includes('Leg press machine') && g['best:jacquie'] === '–' && !g['badges:jacquie'].includes('💧') && !g['badges:jacquie'].includes('🍎') && g['badges:tyson'] === '–', JSON.stringify(g));
+    // Version 43: no calorie-range or water-goal row, and the water and food badges Jacquie earned that week (water1, fuel1,
+    // her only ones) are no longer shown, so her cell is the empty dash
+    check('W1 best weight increase, days in calorie range, days the water goal was met, badges earned that week', g['best:tyson'].includes('+10 lb') && g['best:tyson'].includes('Leg press machine') && g['best:jacquie'] === '–' && g['badges:jacquie'] === '–' && g['badges:tyson'] === '–' && !(await has(page, '#recapCard [data-r^="cal:"], #recapCard [data-r^="water:"]')), JSON.stringify(g));
     check('W2 Monday: it says Provisional, with no winner', await txt(page, '#recapState') === 'Provisional' && (await txt(page, '#recapHead')).includes('leads') && (await txt(page, '#provLine')).includes('Provisional:') && !(await kv(page, 'results/2026-11-30')));
     // the same week in History, for each of you
     const hist = async () => page.$$eval('details.hi', els => els.filter(e => !e.classList.contains('autorest') && e.dataset.hdate >= '2026-11-30' && e.dataset.hdate <= '2026-12-06').map(e => ({ d: e.dataset.hdate, t: e.querySelector('summary').textContent }))); // version 34: days with nothing logged are listed as rest days, and left out here
@@ -338,12 +341,18 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
 
   // ---------- nothing here changes how points are scored ----------
   await section('X', async () => {
-    await open({ me: 'tyson', time: WED, init: seed() });
-    const sc = await page.evaluate(weeks => { const M = window.MorningLaps; return weeks.map(ws => ['tyson', 'jacquie'].map(p => { const x = M.weekScore(p, ws); return [x.total, Math.round(x.move * 100) / 100, Math.round(x.fuel * 100) / 100, Math.round(x.water * 100) / 100, x.bonus, x.active, x.minutes]; })); }, WEEKS.concat(['2026-12-07']));
+    // Version 43: a final week shows its stored result (weekScore), so the rules are read from scoreFacts(weekFacts()). The week of
+    // Nov 30 is still open on Monday Dec 7 (it closes Wednesday), so the Fuel and Water it logged under the earlier rules still
+    // count, against the targets its own snapshot locked: the snapshot Version 42 locked for Jacquie (1,900 cal, range 1,520 to
+    // 2,090, 105 g protein, 76 oz water, from her profile), stored here because nutrition targets are no longer worked out.
+    const J1130 = { v: 1, ws: '2026-11-30', plan: 'choice', goal: 3, liftGoal: 3, minMin: 10, kcal: 1900, lo: 1520, hi: 2090, waterOz: 76, protein: 105, placeholder: false, scoring: 2, lockedAt: '2026-11-30T13:00:00.000Z' };
+    await open({ me: 'tyson', time: MON, init: seed({ kv: { 'profiles/jacquie/weekgoals/2026-11-30': J1130 } }) });
+    await page.waitForFunction(() => { const o = window.MorningLaps.state.oldFood; return !!o && !!o.jacquie && '2026-11-30' in o.jacquie && '2026-12-01' in o.jacquie; });
+    const sc = await page.evaluate(weeks => { const M = window.MorningLaps; return weeks.map(ws => ['tyson', 'jacquie'].map(p => { const x = M.scoreFacts(M.weekFacts(p, ws)); return [x.total, Math.round(x.move * 100) / 100, Math.round(x.fuel * 100) / 100, Math.round(x.water * 100) / 100, x.bonus, x.active, x.minutes]; })); }, WEEKS.concat(['2026-12-07']));
     // Tyson: 5 activity days and 3 lifts fill Move (50) and three kinds earn variety (5): 55, from 191 minutes. Jacquie two weeks back: Move 50, variety 5.
     check('X scores for seeded weeks are what the version 12 rules give', JSON.stringify(sc[3][0]) === JSON.stringify([55, 50, 0, 0, 5, 5, 191]) && sc[3][1][0] === 55 && sc[3][1][1] === 50 && sc[5][1][2] === 8 && sc[5][1][3] === Math.round((15 * (1 + 40 / 76) / 5) * 100) / 100, JSON.stringify([sc[3], sc[5]]));
     const lock = await kv(page, 'profiles/tyson/weekgoals/2026-12-07');
-    // Version 43: no nutrition targets are set any more; a snapshot carries them only from an earlier snapshot, and this seed has none
+    // Version 43: no nutrition targets are set any more; a snapshot carries them only from an earlier snapshot of the same person, and Tyson has none
     check('X locked weekly targets keep their shape and scoring version', lock.scoring === 2 && lock.goal === 5 && lock.liftGoal === 3 && Object.keys(lock).sort().join() === 'goal,liftGoal,lockedAt,minMin,plan,scoring,v,ws');
   });
 

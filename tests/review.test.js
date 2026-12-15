@@ -93,7 +93,10 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
     check('R4 a double tap on Log makes one entry', await page.evaluate(() => window.__store['profiles/jacquie/sessions/2026-11-03'].acts.length === 1));
     retired('R4 a double tap on Add makes one food entry', 'Version 43: food logging is gone with the Fuel tab');
     retired('R4 two taps on a glass of water count as two glasses', 'Version 43: water logging is gone');
-    retired('R4 the next save still goes through', 'Version 43: the next save was a food entry on Fuel');
+    // Version 43: the next save after the double tap is a second activity (it was a food entry on Fuel)
+    await page.click('.act[data-k="walkbrisk"]'); await page.waitForSelector('#actLog'); await page.click('#actLog');
+    await page.waitForFunction(() => window.__store['profiles/jacquie/sessions/2026-11-03'].acts.length === 2, null, { timeout: 4000 }).catch(() => {});
+    check('R4 the next save still goes through', await page.evaluate(() => { const a = window.__store['profiles/jacquie/sessions/2026-11-03'].acts; return a.length === 2 && a.some(x => x.a === 'walkbrisk'); }), JSON.stringify(await page.evaluate(() => window.__store['profiles/jacquie/sessions/2026-11-03'].acts.map(x => x.a))));
     await ctx.close();
   });
 

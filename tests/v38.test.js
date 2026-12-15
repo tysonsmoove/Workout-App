@@ -214,8 +214,11 @@ const PLANS = {
     /* ---------- C: nothing from the database kept by reference ---------- */
     await section('C', async () => {
       await open('B'); await preview(); await start(); await page.clock.fastForward(2500); await iosReload();
+      // Version 43: the food the app still holds is the old food read once, by document, for a week scored with the earlier
+      // rules (state.oldFood): the week of Dec 7 is one, and the seed has Tyson's Dec 8 food in it
+      await page.waitForFunction(() => { const o = window.MorningLaps.state.oldFood; return !!(o && o.tyson && Object.values(o.tyson).some(x => x && typeof x === 'object')); }, null, { timeout: 5000 }).catch(() => {});
       const r = await M(() => { const ML = window.MorningLaps, s = ML.state, w = ML.deepWritable, d = s.data.tyson;
-        return { profile: w(d.profile), settings: w(d.settings), plans: w(d.plans), sessions: w(d.sessions), food: w(d.food), drafts: w(s.draftsBy), acct: w(s.acct), results: w(s.results) }; });
+        return { profile: w(d.profile), settings: w(d.settings), plans: w(d.plans), sessions: w(d.sessions), food: w(d.food) && w(s.oldFood) && Object.values((s.oldFood || {}).tyson || {}).some(x => x && typeof x === 'object'), drafts: w(s.draftsBy), acct: w(s.acct), results: w(s.results) }; });
       check(B + ' C every document the app holds is writable (profile, settings, plans, sessions, food, drafts, account, results)', Object.keys(r).every(k => r[k]), JSON.stringify(r));
       const fz = await M(() => new Promise(res => window.claude.use('db').then(db => db.doc('profiles/tyson').onSnapshot(s => res(Object.isFrozen(s.data()))))));
       check(B + ' C fakeDb hands back frozen data, as the real runtime does', fz === true, String(fz));

@@ -341,9 +341,15 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.click('#wmMin'); await page.waitForFunction(() => !document.getElementById('wmPill').hidden);
     const pill = await page.evaluate(() => { const p = document.getElementById('wmPill'), r = p.getBoundingClientRect(), t = document.getElementById('tabs').getBoundingClientRect(); return { t: p.textContent, above: r.bottom <= t.top + 1, w: r.width }; });
     check('N Minimize: a pill above the tab bar with the exercise, the set and the rest countdown', pill.above && /Set \d+ of \d+/.test(pill.t) && /rest \d+:\d\d/.test(pill.t), JSON.stringify(pill));
-    // Version 43: water logging is gone with the Fuel tab, so only the Compete half of this check is left
+    // Version 43: water logging is gone with the Fuel tab, so the save made under the pill is a Me setting (Animations),
+    // put back as it was right after
+    const m0 = ((await kv(page, 'profiles/tyson')) || {}).motion, m1 = m0 === 'off' ? 'full' : 'off';
+    await go(page, 'me'); await page.click('[data-a="motion-set"][data-v="' + m1 + '"]');
+    await page.waitForFunction(v => ((JSON.parse(localStorage.getItem('ml.kv') || '{}'))['profiles/tyson'] || {}).motion === v, m1, { timeout: 3000 }).catch(() => {});
+    const saved = ((await kv(page, 'profiles/tyson')) || {}).motion;
+    await page.click('[data-a="motion-set"][data-v="' + (['subtle', 'full', 'off'].includes(m0) ? m0 : 'subtle') + '"]'); await page.waitForTimeout(150);
     await go(page, 'compete'); const comp = await page.evaluate(() => !!document.querySelector('#main .vs'));
-    check('N the rest of the app works underneath: water logs, Compete opens', comp, JSON.stringify([comp]));
+    check('N the rest of the app works underneath: water logs, Compete opens', saved === m1 && comp, JSON.stringify([saved, comp]));
     const endBefore = (await wmS()).rest.end;
     await page.reload(); await settled(page); await page.waitForFunction(() => !!window.MorningLaps.wmState());
     const back = await wmS();

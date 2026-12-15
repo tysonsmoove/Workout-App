@@ -344,10 +344,18 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('A Subtle never ran a flip, zoom, bounce, pop or start-light animation', !names.some(n => ['pop', 'bump', 'hpFlip', 'wmZoom', 'ciGrow', 'ciLift', 'wmLight', 'wmGreen', 'wmWave', 'flash'].includes(n)), JSON.stringify(names));
     await ctx.close();
     // a badge alone
-    await open({ me: 'tyson', init: local(seedDocs()) });
-    // version 34: a rest day is no longer logged (an empty day is one), so the badge here is First Bite: one food
-    // Version 43: food logging and the food badges are gone, so the First Bite badge can no longer be earned here
-    retired('A a badge fires exactly one milestone effect, and no particles', 'Version 43: the badge here was First Bite, earned by logging food on Fuel');
+    // version 34: a rest day is no longer logged (an empty day is one), so the badge here was First Bite: one food
+    // Version 43: food logging and the food badges are gone, so the badge here is Team Day: Jacquie's only active day is
+    // today, and Tyson logs a 15 minute walk (no weight increase, and no lead change: she stays ahead this week)
+    const bd = seedDocs(); Object.keys(bd.kv).filter(k => k.indexOf('profiles/jacquie/sessions/') === 0).forEach(k => { delete bd.kv[k]; });
+    bd.kv['profiles/jacquie/sessions/' + WED] = day(WED, [act(WED, 'walkeasy', 'Easy walk', 20)]);
+    await open({ me: 'tyson', init: local(bd) });
+    const had = Object.assign({}, ((await kv(page, 'profiles/tyson')) || {}).badges);
+    await ML(page, d => window.MorningLaps.openOv({ type: 'act', k: 'walkeasy', date: d, min: '15' }), WED); await page.waitForSelector('[data-a="act-log"]');
+    await page.click('[data-a="act-log"]');
+    await page.waitForFunction(() => window.MorningLaps.state.fxn.milestone > 0, null, { timeout: 4000 }).catch(() => {});
+    const b = await fxn();
+    check('A a badge fires exactly one milestone effect, and no particles', !had.teamday && b.milestone === 1 && b.burst === 0 && ((await kv(page, 'profiles/tyson')).badges || {}).teamday === WED, JSON.stringify([b, had]));
     const pop = await page.evaluate(() => { const st = document.createElement('div'); st.className = 'pop'; document.body.appendChild(st); const cs = getComputedStyle(st), out = [cs.animationName, parseFloat(cs.animationDuration)]; st.remove(); return out; });
     check('A Subtle: the badge medal fades in instead of the bouncy, rotating pop', pop[0] === 'mlFade' && pop[1] === 0.2, JSON.stringify(pop));
     retired('A water, food and plain saves fire nothing', 'Version 43: water and food logging are gone');

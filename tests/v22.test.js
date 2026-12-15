@@ -244,15 +244,19 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
         steps.load = await where();
         await fr.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p2.waitForTimeout(900); steps.bottom = await where();
         steps.clear = await fr.evaluate(() => document.getElementById('main').getBoundingClientRect().bottom <= document.getElementById('tabs').getBoundingClientRect().top);
-        // Version 43: the food search (on Fuel) is gone, so its step (steps.sheet, steps.after) is no longer taken
-        await fr.evaluate(() => { scrollTo(0, 0); });
+        // Version 43: the food search (on Fuel) is gone, so the sheet with a focused search field is Something else
+        // (the same kind of tall sheet, its activity search on top)
+        await fr.evaluate(() => { scrollTo(0, 0); location.hash = 'train'; }); await fr.waitForSelector('#addBtn'); await fr.evaluate(() => document.getElementById('addBtn').click()); await fr.waitForSelector('#addMore'); await fr.evaluate(() => document.getElementById('addMore').click()); await fr.waitForSelector('#moreQ'); await fr.focus('#moreQ'); await p2.waitForTimeout(450); /* version 26: the sheet slides up in about a quarter second */
+        steps.sheet = await fr.evaluate(v => { const s = document.querySelector('#ov .ov').getBoundingClientRect(); return s.bottom <= v + 1 && getComputedStyle(document.getElementById('tabs')).visibility === 'hidden'; }, vis);
+        await fr.evaluate(() => document.activeElement.blur()); await p2.waitForTimeout(300); await fr.evaluate(() => { document.querySelector('#ov [data-a="ov-close"]').click(); }); await fr.waitForFunction(() => !window.MorningLaps.state.ov); await p2.waitForTimeout(2300);
+        steps.after = await where();
         await fr.click('#tabs a[data-tab="compete"]'); await fr.waitForFunction(() => window.MorningLaps.state.tab === 'compete'); steps.tapped = true;
         await fr.evaluate(() => { location.hash = 'train'; }); await fr.waitForSelector('#addBtn'); await fr.evaluate(() => document.getElementById('addBtn').click()); await fr.waitForSelector('#addGrid'); await fr.evaluate(() => { document.querySelector('#ov [data-a="ov-close"]').click(); }); await fr.waitForFunction(() => !window.MorningLaps.state.ov); await p2.waitForTimeout(500);
         steps.afterSheet = await where();
-        // Version 43: four tabs, and no food search step
-        const ok = ['load', 'bottom', 'afterSheet'].every(k => steps[k].ih === 844 && steps[k].lift === cut && steps[k].tabs.length === 4 && steps[k].tabs.every(Boolean) && steps[k].bar[1] === vis - 12 && steps[k].shown === 'visible');
+        // Version 43: four tabs
+        const ok = ['load', 'bottom', 'after', 'afterSheet'].every(k => steps[k].ih === 844 && steps[k].lift === cut && steps[k].tabs.length === 4 && steps[k].tabs.every(Boolean) && steps[k].bar[1] === vis - 12 && steps[k].shown === 'visible');
         check(cut ? 'K in a cross-origin frame with its bottom 90 px cut off, every tab button is fully in view on load, at the bottom of the page, after the food search was focused and blurred, and after a sheet (' + who + ')'
-          : 'K the same frame with nothing cut off: the bar is 12 px from the bottom throughout (' + who + ')', ok && steps.clear && steps.tapped && errs.length === 0, JSON.stringify([steps, errs.slice(0, 2)]));
+          : 'K the same frame with nothing cut off: the bar is 12 px from the bottom throughout (' + who + ')', ok && steps.clear && steps.sheet && steps.tapped && errs.length === 0, JSON.stringify([steps, errs.slice(0, 2)]));
         if (cut && who === 'tyson') { await p2.setViewportSize({ width: 390, height: 844 }); await p2.evaluate(() => { document.getElementById('box').style.height = '844px'; }); await p2.waitForTimeout(600); const grown = await where();
           await p2.evaluate(() => { document.getElementById('box').style.height = '700px'; }); await p2.waitForTimeout(600); const cut2 = await fr.evaluate(() => { const n = document.getElementById('tabs').getBoundingClientRect(); return [window.MorningLaps.dock.lift, Math.round(n.bottom)]; });
           check('K when the visible part changes the bar follows: back down when all 844 px show, up again when 144 px are cut', grown.lift === 0 && grown.bar[1] === 832 && same(cut2, [144, 688]), JSON.stringify([grown, cut2])); }

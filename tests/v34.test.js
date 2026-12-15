@@ -7,8 +7,8 @@
 // Run: node tests/v34.test.js   (ML_ONLY=L runs just that section)
 const fs = require('fs');
 const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub, pickDay, txt, has } = require('./helpers');
-// Version 43: Morning Laps tracks workouts only. The missed-meal nudge (G1, G2) is retired by name (retired()), and the
-// recap's stats row has only Move and Sleep.
+// Version 43: Morning Laps tracks workouts only. The missed-meal nudge (G1, and G2's once per meal) is retired by name
+// (retired()); G2's "stays on this phone" is checked on the morning hello's ask. The recap's stats row has only Move and Sleep.
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -232,13 +232,14 @@ const r3 = (w, n) => ({ w, reps: [n, n, n] });
     // Version 43: the food log is gone, and with it the missed-meal nudge after a log (and the water taps that set it off)
     retired('G1 after a log, a usual meal missing by the next meal\'s time gets one ask', 'Version 43: food logging and the missed-meal nudge are gone');
     retired('G2 only once per meal per day', 'Version 43: food logging and the missed-meal nudge are gone');
-    retired('G2 what was asked stays on this phone (nothing written to the log for it)', 'Version 43: the missed-meal nudge is gone (the morning hello is checked in G3)');
     // the morning hello asks about yesterday, once
     await open({ me: 'tyson', time: at(THU), init: seed() + STUB });
     const h = await M(() => [window.MorningLaps.helloText('tyson'), window.MorningLaps.helloText('tyson')]);
     check('G3 the morning hello asks about a yesterday with nothing logged, and never twice', /Nothing was logged yesterday: a rest day, or did some of it not make it in\?/.test(h[0]) && !/yesterday/i.test(h[1].replace(h[0].split(' Nothing was logged')[0], '')) && h[0].split(/(?<=[.?!]) /).length <= 6, JSON.stringify(h));
     const y = await M(() => { const X = window.MorningLaps, t = X.state.selDate; return X.yesterdayGaps('tyson'); });
     check('G3 nothing to ask a second time', y === null, JSON.stringify(y));
+    // Version 43: the missed-meal nudge is gone, but the morning hello above still keeps what it asked on this phone only
+    check('G2 what was asked stays on this phone (nothing written to the log for it)', !(await kvAt('profiles/tyson/gaps')) && !!(await M(() => localStorage.getItem('ml.gaps'))));
   });
 
   /* --- S: coach style, per person --- */

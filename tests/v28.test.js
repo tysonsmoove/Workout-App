@@ -100,6 +100,8 @@ const withChat = (o, pid) => Object.assign({ tProfile: { tips: 'off' }, jProfile
     const mon = plus(WED, -2), SETS = { squat: { w: 135, reps: [10, 10, 10] }, dbrdl: { w: 40, reps: [12, 12, 12] }, legcurl: { w: 60, reps: [12, 12, 12] } };
     docs.sessions[mon] = { v: 2, date: mon, kind: 'strength', day: 'legs', phase: 3, planned: Object.keys(SETS), plannedBase: Object.keys(SETS), swaps: {}, ex: SETS, qualifies: true, complete: true, treadmill: { minutes: 20, title: '' }, savedAt: mon + 'T12:00:00Z', updatedAt: mon + 'T12:00:00Z' };
     docs.kv['profiles/tyson/food/' + WED] = { v: 1, date: WED, items: [{ id: 'f9', meal: 'b', name: 'Greek yogurt', qty: 1, unit: 'cup', n: [150, 20, 8, 3] }], water: 24 };
+    // Version 43: today's logged items are workouts only, so today has a 20 minute walk (the old food day stays, and is never in the context)
+    docs.sessions[WED] = { v: 2, date: WED, kind: 'activity', acts: [{ id: 'a-walkeasy-' + WED, a: 'walkeasy', name: 'Easy walk', min: 20, feel: 'good', hurt: false, note: '', mv: true, at: WED + 'T12:00:00Z' }], savedAt: WED + 'T12:00:00Z', updatedAt: WED + 'T12:00:00Z' };
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + acct(docs) + STUB });
     const app = await page.evaluate(() => { const M = window.MorningLaps, s = M.weekScore('tyson'), ws = M.weekStart(M.state.selDate); return { lifts: s.lifts, active: s.active, total: s.total, goal: M.planFor ? null : null }; });
     await go(page, 'coach');
@@ -108,7 +110,8 @@ const withChat = (o, pid) => Object.assign({ tProfile: { tips: 'off' }, jProfile
     const line = (inp.match(/Tyson lift days this week:[^\n]*/) || [''])[0];
     check('N with 1 of 2 lifts logged, "How\'s my week?" gets the context number "Tyson lift days this week: 1 of 2"', /Tyson lift days this week: 1 of 2\./.test(inp) && app.lifts === 1, line + ' / app ' + JSON.stringify(app));
     check('N the context has active days done and goal, and each person\'s score as the app has it', new RegExp('Tyson active days this week: ' + app.active + ' of \\d+\\.').test(inp) && new RegExp('Tyson score this week: ' + app.total + ' points\\.').test(inp) && /Jacquie score this week: \d+ points\./.test(inp), (inp.match(/THE APP'S NUMBERS[\s\S]{0,600}/) || [''])[0]);
-    retired('N the context has today\'s logged items (food and water in their own chat)', 'Version 43: food and water are no longer in the coach\'s context');
+    // Version 43: today's logged items are the walk; the food and water logged that day are not in the context
+    check('N the context has today\'s logged items (food and water in their own chat)', /Tyson logged today: [^\n]*Easy walk 20 min/.test(inp) && !/Greek yogurt|Water 24 oz/.test(inp), (inp.match(/Tyson logged today:[^\n]*/) || [''])[0]);
     check('N the instructions say to use the numbers as written, never "syncing", never a made-up reason', /Use THE APP'S NUMBERS exactly as written/.test(inp) && /Never say anything is syncing or updating, and never make up a reason for a difference/.test(inp));
     const jn = await page.evaluate(() => window.MorningLaps.exactBlock('tyson'));
     check('N Tyson\'s context has only Jacquie\'s score, not her days or her food', !/Jacquie (lift|active) days/.test(jn) && !/Jacquie logged today/.test(jn) && !/JacquieOnly/.test(inp));

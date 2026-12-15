@@ -28,23 +28,28 @@
 //      (doctor targets, the water reminder, food badges): no page error, no console error, no safety banner, every tab
 //      draws for both people, every old doc byte-for-byte as it was with no write or delete to a food-family path, the
 //      writes this version makes keep the fields older versions read, and Download a backup and Copy backup still
-//      carry every one of them, preps too
-//   C  the coach: "I had a burger for lunch" gets one short reply (the AI is mocked to give the kind reply of
+//      carry every one of them, preps too; this morning's coach chat from a Version 42 phone (food Done rows, a food
+//      save, calorie, protein and water reminder settings, Open Fuel, a menu) draws as plain text with no button and is
+//      never written; no food or water badge shows, even one earned before; food-family copies kept only in this
+//      browser are never offered or imported and stay in the browser as they were
+//   C  the coach, for both people (each in their own style): "I had a burger for lunch" gets one short reply (the AI is mocked to give the kind reply of
 //      COACH_STYLE in 78-chat.js), no Done card, log card or other card, and no write but the chat thread's own
 //      documents (the message, the reply, and the day's hello saved with the first message); log_it with a food, water,
 //      estimate, label, prep, drink or meal entry, a food or water edit or delete, or a food move is refused with
 //      LOG_KIND_ERR (87-coachlog.js) and nothing is written; no food tool in the list (no find_food, save_food), no tool
 //      description or schema offering food, calories, protein or Fuel, every tool description under 1024 bytes, the
-//      kind-reply rule in the prompt and none of the old logs
+//      kind-reply rule in the prompt word for word and none of the old logs; no foods.json or restaurants.json is
+//      requested during the two food messages
 //   S  scoring: a week before Dec 14 with a stored final result is frozen (a late entry moves nothing); the publish
 //      week (Dec 14 to 20) keeps the old rules (Move 50, Fuel and Water from the old food logged before publish, Bonus
 //      15), food saved later by an older phone adds nothing in the visit, Compete shows "This week keeps the rules it
 //      started with ..." and the "Starts Mon Dec 21" chip, and the week closes with those numbers; the week of Dec 21 is
 //      Move 77 (program 46 + 31, pick-your-own 77) + Bonus 23 (8 / 8 / 7), whole points, a full week reaches 100, even
-//      when an older phone locked it as scoring 2; How it works states the rule and "Weeks before Dec 21 kept the rules
+//      when an older phone locked it as scoring 2; Move 77 fills the Move score (the team week reads it); the snapshot it
+//      locks is scored 3 and carries the earlier nutrition targets; How it works states the rule and "Weeks before Dec 21 kept the rules
 //      they were scored with."; both people, on both plans; the arithmetic is in the comments
 //   P  startup: goto to the first #main .card and to state.ready, 3 runs, the median printed and held under 4000 ms
-//      (WebKit) / 3000 ms (Chromium); the listeners opened at startup are fewer than Version 42's (27 against 34)
+//      (WebKit) / 3000 ms (Chromium), the web font answered locally; the listeners opened at startup are fewer than Version 42's (27 against 34)
 // Run: node tests/v43.test.js   (ML_ONLY=W,S; ML_BROWSER=webkit or chromium; ML_STACK=1 prints a section's stack)
 const fs = require('fs');
 const { chromium, check, T, newPage, go, finish, fakeDb, capStub, pgOpen, pgClose, hiOpen, URL } = require('./helpers');
@@ -201,6 +206,35 @@ const OLD_ITEM_NAMES = ['Qx43 turkey wrap', 'Qx43 oatmeal', 'Qx43 chicken sandwi
 // profile fields older versions wrote and read: doctor's targets, the afternoon water reminder, food badges, favorites
 const OLD_PROFILE_T = { doctor: { kcal: 2300, protein: 150, waterOz: 110 }, reminders: { morning: '06:30', water: '10:00' }, prepDays: 3, favorites: ['fd-zz1'], badges: { lift1: '2026-10-26', water1: '2026-11-03', fuel1: '2026-11-04', triple: '2026-11-05' } };
 const OLD_PROFILE_J = { doctor: { kcal: 1800, protein: 100, waterOz: 80 }, reminders: { morning: '07:15', water: '14:00' }, badges: { water1: '2026-11-03', fuel7: '2026-11-20' } };
+// the food and water badges (30-score.js, Version 42's BADGES): gone from every screen, even when earned
+const FOOD_BADGES = ['water1', 'water5', 'fuel1', 'fuel7', 'fuel5', 'triple'];
+const FOOD_BADGE_NAMES = /First Fill|Winner.s Milk|First Bite|Food Journal|Dialed In|Triple Crown/;
+// O only: this morning's coach chat, saved by a phone still on Version 42 (the shapes 8d6cfa0 wrote: 78-chat.js, 89-auto.js
+// autoCommit and autoRows, 89-v31.js v31Card and autoCommit). Chat shows today's messages, so it is dated Tuesday 09:00.
+// Every card is about food or water: a Done card with only food and water rows (no Edit on them, no Undo for them:
+// 89-auto.js autoOldRow, autoUndoable), a held My foods save and saved-meal delete (no Do it, Delete or Keep), calorie,
+// protein and water reminder setting cards (no Apply), and Open Fuel, a restaurant menu and the calorie setting (plain
+// text: 89-v31.js v31OpenOk). Each must draw as plain text with no button, and the documents stay as they are.
+const OLD_CHAT = pid => {
+  const t0 = TUE + 'T14:00:00.000Z', t1 = TUE + 'T14:00:20.000Z', pre = 'profiles/' + pid + '/chat/';
+  return {
+    [pre + 'old-me']: { v: 1, role: 'me', text: 'Log oatmeal for breakfast and 16 oz of water', at: t0 },
+    [pre + 'old-coach']: { v: 1, role: 'coach', text: 'Logged your breakfast and water.', at: t1, memory: 'Logged breakfast and water.', cards: [
+      { id: 'oc1', kind: 'done', pid, applied: true, appliedAt: t1, title: 'Done: Qx43 oatmeal (300 cal, 10 g protein); water (16 oz)',
+        rows: [{ day: '', date: TUE, text: 'Logged breakfast: 1 Qx43 oatmeal', num: '300 cal, 10 g protein', est: false, edit: 'food', ids: ['oc-f1'] },
+          { day: '', date: TUE, text: 'Logged water: 16 oz', num: '', edit: 'fuel', id: null, ids: null }],
+        undo: { items: [{ k: 'food', date: TUE, id: 'oc-f1', label: 'Qx43 oatmeal', after: '{"id":"oc-f1"}', fresh: true }, { k: 'water', date: TUE, delta: 16, label: 'water', after: 16, fresh: true }] } },
+      { id: 'oc2', kind: 'xheld', pid, title: 'Asks first: Saved to My foods: Qx43 protein bar (200 cal, 20 g protein); Delete the saved meal "Qx43 usual breakfast"',
+        lines: [{ t: 'xsave', what: 'food', mode: 'add', id: 'fd-oc', name: 'Qx43 protein bar', serving: '1 bar', n: N14(200, 20, 7, 22), fromLabel: false, date: TUE, text: 'Saved to My foods: Qx43 protein bar (200 cal, 20 g protein)' },
+          { t: 'xdel', what: 'meal', id: 'm-zz1', path: 'profiles/' + pid + '/meals/m-zz1', date: TUE, text: 'Delete the saved meal "Qx43 usual breakfast"' }] },
+      { id: 'oc3', kind: 'setting', pid, key: 'calories', value: 2200, title: 'Daily calorie target: 2,200 cal' },
+      { id: 'oc4', kind: 'setting', pid, key: 'protein', value: 140, title: 'Daily protein target: 140 g' },
+      { id: 'oc5', kind: 'setting', pid, key: 'reminder_water', value: '14:30', title: 'Water reminder time: 2:30 PM' },
+      { id: 'oc6', kind: 'open', screen: 'fuel', arg: TUE, label: 'Open Fuel', title: 'Fuel, Tue Dec 15' },
+      { id: 'oc7', kind: 'open', screen: 'menu', arg: 'r-zz1', label: 'Open menu', title: 'Qx43 Taqueria menu' },
+      { id: 'oc8', kind: 'open', screen: 'setting', arg: 'calories', label: 'Open setting', title: 'Daily calorie target' }] }
+  };
+};
 const WKS = ['shoulderpress', 'chestpress', 'seatedrow', 'cablelat', 'facepull', 'cablecurl', 'pushdown', 'latpull'];
 const NOTE_J = { v: 1, ws: '2026-12-21', well: 'Two easy walks and a chair yoga day last week.', fix: 'Midweek was quiet: one short walk on Wednesday would help.', ahead: 'Three walks this week, one of them on Saturday.', plan: {}, at: '2026-12-20T23:30:00.000Z' };
 const NOTE_REPLY = { well: 'A push day to start the week and steady treadmill work.', fix: 'Thursday was quiet: a short walk keeps the streak going.', ahead: 'Two lifts and a long walk this week.', plan: {} };
@@ -411,6 +445,9 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
         await open({ time: pm(TUE), me: pid, docs: wDocs(), rec: true, post: 'window.__keepRecap=true;' });
         await step('Train', () => grab('Tue Train'));
         await step('check-in previews', async () => {
+          // with today's plan showing (Tyson's lift on Tuesday) the check-in is one row, #ciFold (89-v32.js); a tap opens
+          // the choices, and they stay open (state.ciAll) after each ci-back
+          if (await has('#ciFold')) { await grab('Tue check-in (folded)'); await tap('#ciFold'); await ff(300); }
           const vals = await M(() => Array.from(document.querySelectorAll('#checkin [data-a="ci-pick"]')).map(b => b.dataset.v));
           for (const v of vals) {
             await tap('#checkin [data-a="ci-pick"][data-v="' + v + '"]'); await ff(400); await grab('Tue check-in: ' + v);
@@ -584,18 +621,32 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
     /* ---------- O: old docs are harmless ---------- */
     await section('O', async () => {
       const P = B + ' O ';
-      const docs = wDocs(), fam = famOf(docs);
+      const docs = wDocs(), chatSeed = Object.assign(OLD_CHAT('tyson'), OLD_CHAT('jacquie'));
+      Object.assign(docs.kv, chatSeed); // O only: W, C and N run without these (their text names food on purpose)
+      const fam = famOf(docs);
       for (const pid of ['tyson', 'jacquie']) {
         await open({ time: pm(TUE), me: pid, docs });
         const drew = [];
         for (const t of TAB_LIST) { await go(page, t); await ff(700); drew.push([t, await M(() => ({ main: (document.getElementById('main') || {}).childElementCount || 0, title: (document.getElementById('navTitle') || {}).textContent || '' }))]); }
         check(P + pid + ': every tab draws with every old food shape in the account', drew.every(([, r]) => r.main > 0 && r.title), JSON.stringify(drew));
+        // this morning's old coach cards (OLD_CHAT): all eight drawn, as plain text, with no button in them
+        await go(page, 'coach'); await ff(700);
+        if (await has('#coachSeg [data-v="me"]')) { await tap('#coachSeg [data-v="me"]'); await ff(300); }
+        const oc = await M(() => { const b = document.querySelector('#main .cmsg[data-id="old-coach"]'); return b ? { cards: b.querySelectorAll('.ccard').length, buttons: Array.from(b.querySelectorAll('[data-a], button, a[href]')).map(e => e.outerHTML.slice(0, 110)) } : null; });
+        check(P + pid + ': this morning\'s old coach cards (food and water rows, a food save and a meal delete, calorie, protein and water reminder settings, Open Fuel, a menu, the calorie setting) draw as plain text with no button', !!oc && oc.cards === 8 && !oc.buttons.length, JSON.stringify(oc));
+        // the food and water badges, earned before (OLD_PROFILE_T / _J), are on no screen: not in the list, not by name
+        await go(page, 'me'); await ff(600);
+        const fb = await M(([ids, p]) => { const got = window.MorningLaps.badgesFor(p).map(b => b.id); return { listed: ids.filter(i => got.includes(i)), drawn: ids.filter(i => document.querySelector('[data-a="badge"][data-id="' + i + '"]')) }; }, [FOOD_BADGES, pid]);
+        const fbName = ((await M(grabText)).match(FOOD_BADGE_NAMES) || [])[0] || null;
+        check(P + pid + ': no food or water badge is shown, even one earned before (First Fill, Winner\'s Milk, First Bite, Food Journal, Dialed In, Triple Crown)', !fb.listed.length && !fb.drawn.length && !fbName, JSON.stringify({ fb, fbName }));
         const er = await allErrors(), ban = await banners();
         check(P + pid + ': no page error, no console error, no safety banner', !er.length && !ban.err && !ban.fail && !ban.errs.length, JSON.stringify({ er, ban }));
         const fw = (await writes()).filter(w => FOOD_RE.test(w.path));
         check(P + pid + ': nothing is written to or deleted from a food-family path', !fw.length, JSON.stringify(fw));
         const moved = await M(seed => Object.keys(seed).filter(p => JSON.stringify(window.__store[p]) !== JSON.stringify(seed[p])), fam);
         check(P + pid + ': every old food-family document is byte-for-byte as it was (' + Object.keys(fam).length + ')', !moved.length, moved.join(', '));
+        const cw = (await writes()).filter(w => w.path in chatSeed), cmoved = await M(seed => Object.keys(seed).filter(p => JSON.stringify(window.__store[p]) !== JSON.stringify(seed[p])), chatSeed);
+        check(P + pid + ': the old coach chat documents are never written and stay byte-for-byte as they were', !cw.length && !cmoved.length, JSON.stringify({ cw, cmoved }));
         // what this version does write keeps what older versions read (a cached older phone may open it next)
         const kept = await M(p => { const s = window.__store, pr = s['profiles/' + p] || {}, w = s['profiles/' + p + '/weekgoals/2026-12-14'] || null; return { doctor: pr.doctor, rem: pr.reminders, badges: pr.badges, wg: w }; }, pid);
         const oldB = pid === 'tyson' ? OLD_PROFILE_T : OLD_PROFILE_J, oldWg = pid === 'tyson' ? OLD_T : OLD_J;
@@ -612,6 +663,28 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
         check(P + pid + ': the backup has the meal preps', !!bdocs && ['preps/p-zz1', 'preps/p-zz2'].every(p => p in bdocs), bdocs ? Object.keys(bdocs).filter(p => /^preps\//.test(p)).join(', ') : 'no backup');
         check(P + pid + ': the old logs spreadsheet lists the old food items, for both people', !!csv && OLD_ITEM_NAMES.every(n => csv.data.includes(n)) && /Tyson/.test(csv.data) && /Jacquie/.test(csv.data), csv ? csv.data.slice(0, 300) : 'no file');
       }
+      // Copies this phone saved in the browser before it was signed in: a food day, a saved meal and a meal prep, next to one
+      // treadmill run. Only the run is offered ("1 entry ...") and imported; the food-family copies are never offered, never
+      // written to the account, and stay in this browser as they were (decisions, "Store additions": findLocalOnly and
+      // importLocal in src/00-core.js).
+      const LOC_KV = { 'profiles/tyson/food/2026-12-12': { v: 1, date: '2026-12-12', items: [{ id: 'lc1', meal: 'd', name: 'Qx43 phone-only pasta', qty: 1, unit: 'bowl', n: [520, 22, 70, 14] }], water: 8 },
+        'profiles/tyson/meals/m-loc': { v: 1, name: 'Qx43 phone-only meal', items: [{ name: 'Qx43 phone-only pasta', qty: 1, unit: 'bowl', n: [520, 22, 70, 14] }], custom: true },
+        'preps/p-loc': { v: 1, name: 'Qx43 local prep', servings: 2, left: 2, per: { kcal: 300, p: 20, c: 30, f: 10 }, owner: 'tyson', shared: false } };
+      const LOC_SES = { '2026-12-12': tread('2026-12-12', 3) };
+      await open({ time: pm(TUE), docs, pre: 'localStorage.setItem("ml.kv",' + JSON.stringify(JSON.stringify(LOC_KV)) + ');localStorage.setItem("ml.sessions",' + JSON.stringify(JSON.stringify(LOC_SES)) + ');' });
+      await go(page, 'train'); await ff(400);
+      const lo = await M(() => ({ only: (window.MorningLaps.state.localOnly || []).slice(), btn: !!document.getElementById('importBtn'), one: document.body.innerText.includes('1 entry saved in this browser is not in your account') }));
+      check(P + 'browser-only copies: only the treadmill run is offered ("1 entry saved in this browser is not in your account"), no food day, saved meal or meal prep', JSON.stringify(lo.only) === '["sessions/2026-12-12"]' && lo.btn && lo.one, JSON.stringify(lo));
+      if (lo.btn) {
+        await tap('#importBtn'); await page.waitForSelector('#importOk', { timeout: 10000 }); await ff(400);
+        const li = await M(keys => { const ok = document.getElementById('importOk'), bn = ok && ok.closest('.banner'); return { run: !!window.__store['sessions/2026-12-12'], food: keys.filter(p => p in window.__store), kv: localStorage.getItem('ml.kv'), only: window.MorningLaps.state.localOnly || null, note: bn ? bn.textContent : '' }; }, Object.keys(LOC_KV));
+        let kvAfter = null; try { kvAfter = JSON.parse(li.kv); } catch (e) { /* reported below */ }
+        const lw = (await writes()).filter(w => FOOD_RE.test(w.path));
+        check(P + 'browser-only copies: Import puts the run on the account and nothing of the food family; the food copies stay in this browser as they were', li.run && !li.food.length && !lw.length && li.only === null && li.note.includes('1 entry imported to your account.') && !/could not be imported/.test(li.note) &&
+          !!kvAfter && Object.keys(LOC_KV).every(p => JSON.stringify(kvAfter[p]) === JSON.stringify(LOC_KV[p])), JSON.stringify({ run: li.run, food: li.food, writes: lw, only: li.only, note: li.note, kv: kvAfter ? Object.keys(kvAfter) : li.kv }));
+      }
+      const lerr = await allErrors();
+      check(P + 'browser-only copies: no errors', !lerr.length, lerr.join(' | '));
       // Copy backup, where files cannot be saved
       await open({ time: pm(TUE), docs, dl: 'null', pre: CLIP });
       await go(page, 'me');
@@ -626,66 +699,82 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
     });
 
     /* ---------- C: the coach ---------- */
+    // Both people, each in their own chat and their own coach style (Tyson tough love, Jacquie gentle: 89-v34.js
+    // styleOf): the kind reply is one rule of COACH_STYLE (78-chat.js) for both and every style, and log_it refuses food
+    // for both. Jacquie's tool list is her own (no live_workout, her change_setting list).
+    // The rule, word for word as COACH_STYLE has it (decisions, "Coach"). The photo line of 89-v31.js v31PromptBlock also
+    // says "tracks workouts only now", so only the whole rule proves it is there.
+    const KIND_RULE = 'The app tracks workouts only now. If they tell you what they ate or drank, or ask you to log food or water, say once, briefly and kindly, that the app only tracks workouts now, log nothing, and carry on with the workout side.';
+    // what a tool description or schema must not offer: whole words, with "_" as a boundary too (protein_target_days),
+    // and the names of the options that went (look_up food / ideas / protein_target_days, change_setting calories /
+    // protein / reminder_water, show_button menu / fuel). "water" and "meal" alone are left out of this search on purpose:
+    // sauna advice and an after-meal walk are workout text that stays.
+    const TOOL_FOOD_SRC = '(^|[^a-z])(food|foods|fuel|calorie|calories|kcal|protein|macros?|carbs|restaurants?|nutrition|menu|ideas)(?![a-z])';
+    const TOOL_GONE = /reminder_water|protein_target_days/;
     await section('C', async () => {
       const P = B + ' C ';
-      await open({ time: pm(TUE), docs: wDocs() });
-      await go(page, 'coach'); await ff(900);
-      if (await has('#coachSeg [data-v="me"]')) { await tap('#coachSeg [data-v="me"]'); await ff(300); }
-      // WebKit sometimes drops the tap on Send (as in v41): the click is then made in the page
-      const sendTap = async n0 => { await tap('#chatSend'); await page.waitForTimeout(300); if ((await M(() => (window.__chatAsked || []).length)) <= n0 && bn === 'webkit') await M(() => document.getElementById('chatSend').click()); };
-      const send = async (text, script, reply) => {
-        await M(([s, r]) => { window.__chatScript = s; window.__chatText = r; window.__chatToolOut = null; }, [script, reply]);
-        const n0 = await M(() => (window.__chatAsked || []).length);
-        await page.fill('#chatText', text); await sendTap(n0);
-        await page.waitForFunction(n => (window.__chatAsked || []).length > n && window.__chatToolOut && !Object.values(window.MorningLaps.chatBusy).some(Boolean), n0, { timeout: 20000 });
-        await page.waitForTimeout(350); await ff(300); return M(() => window.__chatToolOut);
-      };
-      // the Done card and the log card are both .logcard; every other coach card is .ccard
-      const cards = () => M(() => ({ log: document.querySelectorAll('#main .logcard, #ov .logcard').length, any: document.querySelectorAll('#main .ccard, #ov .ccard').length }));
-      const REPLY = 'The app tracks workouts only now, so I won\'t log that. A short walk later would fit your day nicely.';
-      const CHAT = /^profiles\/tyson\/chat\/[^/]+$/, OWN = /^data\/users\/[^/]+\/(prefs|drafts)$/;
-      const c0 = await cards(), w0 = (await writes()).length;
-      await send('I had a burger for lunch', [], REPLY); await quiet();
-      const w1 = (await writes()).slice(w0), c1 = await cards();
-      const last = await M(() => { const b = Array.from(document.querySelectorAll('#main .cmsg.coach')).pop(); return b ? b.textContent.replace(/\s+/g, ' ').trim() : ''; });
-      check(P + '"I had a burger for lunch": one short reply, shown as the coach\'s last message', last.includes(REPLY), last);
-      check(P + 'no Done card, no log card and no other card', c1.log === 0 && c1.any === c0.any, 'before ' + JSON.stringify(c0) + ', after ' + JSON.stringify(c1));
-      // A chat turn writes, in the thread (profiles/tyson/chat/<id>): the message, the reply and, on the day's first
-      // message, the hello the Coach tab was showing (89-more.js helloFor: saved with the first reply). Nothing else, but
-      // this account's own private corner (data/users/<uid>/prefs or drafts) may be flushed meanwhile.
-      const chatPaths = Array.from(new Set(w1.filter(w => CHAT.test(w.path)).map(w => w.path)));
-      const other = w1.filter(w => !CHAT.test(w.path) && !OWN.test(w.path));
-      const tdocs = await M(ps => ps.map(p => window.__store[p] || null), chatPaths);
-      const mine = tdocs.filter(d => d && d.role === 'me'), replies = tdocs.filter(d => d && d.role === 'coach' && !d.hello), hellos = tdocs.filter(d => d && d.role === 'coach' && d.hello);
-      check(P + 'no database write but the chat thread: the message, the reply (and the day\'s hello, saved with the first message)',
-        !other.length && w1.every(w => w.op === 'set') && mine.length === 1 && mine[0].text === 'I had a burger for lunch' && replies.length === 1 && hellos.length <= 1 && chatPaths.length === mine.length + replies.length + hellos.length, JSON.stringify({ w1, roles: tdocs.map(d => d && (d.role + (d.hello ? ' hello' : ''))) }));
-      const acctW = w1.filter(w => OWN.test(w.path)); if (acctW.length) console.log('NOTE ' + P + 'the chat turn also wrote this account\'s own ' + acctW.map(w => w.path.split('/').pop()).join(', '));
-      const replyDoc = replies[0] || null;
-      check(P + 'the stored reply has the text and no cards', !!replyDoc && String(replyDoc.text || '').indexOf(REPLY) === 0 && !(replyDoc.cards && replyDoc.cards.length), JSON.stringify(replyDoc));
-      const call = await M(() => { const a = (window.__chatAsked || []).slice(-1)[0]; return a ? { input: a.input, system: a.system || '', tools: a.tools, defs: a.toolDefs.map(t => ({ name: t.name, bytes: new TextEncoder().encode(String(t.description || '')).length, text: String(t.description || '') + ' ' + JSON.stringify(t.inputSchema || {}) })) } : null; });
-      const foody = /food|meal|prep|water|drink|restaurant|menu|label|estimate|nutrition|calorie|protein|macro/i;
-      check(P + 'no food tool in the list (no find_food, save_food or the like)', !!call && !call.tools.some(n => foody.test(n)) && !call.tools.includes('find_food') && !call.tools.includes('save_food'), call ? call.tools.join(', ') : 'no call');
-      check(P + 'every tool description is under 1024 bytes, and there are at most 16 tools', !!call && call.defs.every(d => d.bytes < 1024) && call.defs.length <= 16, call ? JSON.stringify(call.defs.filter(d => d.bytes >= 900).map(d => [d.name, d.bytes])) + ' of ' + call.defs.length : 'no call');
-      // no tool offers food any more: look_up has no food, ideas or protein_target_days, change_setting no calories,
-      // protein or water reminder, show_button no menu or Fuel (decisions, "Coach"). "water" and "meal" are left out of
-      // this search on purpose: sauna advice and an after-meal walk are workout text that stays.
-      const toolFood = call ? call.defs.filter(d => /\b(food|foods|fuel|calorie|calories|kcal|protein|macros?|carbs|restaurants?|nutrition)\b/i.test(d.text)).map(d => d.name + ': ' + (d.text.match(/.{0,50}\b(food|foods|fuel|calorie|calories|kcal|protein|macros?|carbs|restaurants?|nutrition)\b.{0,50}/i) || [''])[0]) : ['no call'];
-      check(P + 'no tool description or input schema offers food, calories, protein or Fuel', !toolFood.length, toolFood.join(' | '));
-      check(P + 'the coach is told the app tracks workouts only', !!call && /tracks workouts only now/.test(call.system + '\n' + call.input), '');
-      check(P + 'none of the old food logs is in what the coach is sent', !!call && !(call.system + call.input).includes(LEFT), '');
-      // the AI tries to log food and water anyway
-      const E = (type, x) => ({ tool: 'log_it', args: { entries: [Object.assign({ type, date: 'today' }, x || {})] } });
-      const script = [E('food', { name: 'Burger', calories: 700, protein: 35 }), E('water', { oz: 16 }), E('estimate', { text: 'burger and fries' }), E('label', { name: 'Granola bar' }), E('prep', { prep: 'p-zz1', servings: 1 }), E('drink', { name: 'Latte' }), E('meal', { meal: 'm-zz1' }),
-        E('edit', { what: 'food', id: 'o3', date: '2026-12-14' }), E('edit', { what: 'water', date: '2026-12-14', oz: 40 }), E('delete', { what: 'food', id: 'o3', date: '2026-12-14' }), E('move', { id: 'o3', date: '2026-12-14', to: TUE }),
-        { tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walk', minutes: 20, date: 'today' }, { type: 'drink', name: 'Latte', date: 'today' }] } }];
-      const c2 = await cards(), w2 = (await writes()).length;
-      const outs = await send('Log my lunch: a burger and fries, and a big glass of water', script, 'The app tracks workouts only now, so I won\'t log that.');
-      await quiet();
-      check(P + 'log_it with food, water, an estimate, a label, a prep, a drink, a meal, a food or water edit, a food delete or a food move is refused with the one kind message', Array.isArray(outs) && outs.length === script.length && outs.every(o => o && o.error === LOG_KIND_ERR), JSON.stringify(outs));
-      const w3 = (await writes()).slice(w2);
-      check(P + 'nothing is written for them (no food, no session, no card): only the chat thread', !w3.some(w => FOOD_RE.test(w.path)) && w3.every(w => CHAT.test(w.path) || OWN.test(w.path)) && JSON.stringify(await cards()) === JSON.stringify(c2), JSON.stringify(w3));
-      const er = await allErrors();
-      check(P + 'no errors', !er.length, er.join(' | '));
+      for (const pid of ['tyson', 'jacquie']) {
+        await open({ time: pm(TUE), me: pid, docs: wDocs() });
+        // foods.json and restaurants.json were what Version 42's coach food tools loaded: watched over both messages
+        const creq = []; page.on('request', r => creq.push(r.url()));
+        await go(page, 'coach'); await ff(900);
+        if (await has('#coachSeg [data-v="me"]')) { await tap('#coachSeg [data-v="me"]'); await ff(300); }
+        // WebKit sometimes drops the tap on Send (as in v41): the click is then made in the page
+        const sendTap = async n0 => { await tap('#chatSend'); await page.waitForTimeout(300); if ((await M(() => (window.__chatAsked || []).length)) <= n0 && bn === 'webkit') await M(() => document.getElementById('chatSend').click()); };
+        const send = async (text, script, reply) => {
+          await M(([s, r]) => { window.__chatScript = s; window.__chatText = r; window.__chatToolOut = null; }, [script, reply]);
+          const n0 = await M(() => (window.__chatAsked || []).length);
+          await page.fill('#chatText', text); await sendTap(n0);
+          await page.waitForFunction(n => (window.__chatAsked || []).length > n && window.__chatToolOut && !Object.values(window.MorningLaps.chatBusy).some(Boolean), n0, { timeout: 20000 });
+          await page.waitForTimeout(350); await ff(300); return M(() => window.__chatToolOut);
+        };
+        // the Done card and the log card are both .logcard; every other coach card is .ccard
+        const cards = () => M(() => ({ log: document.querySelectorAll('#main .logcard, #ov .logcard').length, any: document.querySelectorAll('#main .ccard, #ov .ccard').length }));
+        const REPLY = 'The app tracks workouts only now, so I won\'t log that. A short walk later would fit your day nicely.';
+        const CHAT = new RegExp('^profiles/' + pid + '/chat/[^/]+$'), OWN = /^data\/users\/[^/]+\/(prefs|drafts)$/;
+        const c0 = await cards(), w0 = (await writes()).length;
+        await send('I had a burger for lunch', [], REPLY); await quiet();
+        const w1 = (await writes()).slice(w0), c1 = await cards();
+        const last = await M(() => { const b = Array.from(document.querySelectorAll('#main .cmsg.coach')).pop(); return b ? b.textContent.replace(/\s+/g, ' ').trim() : ''; });
+        check(P + pid + ': "I had a burger for lunch": one short reply, shown as the coach\'s last message', last.includes(REPLY), last);
+        check(P + pid + ': no Done card, no log card and no other card', c1.log === 0 && c1.any === c0.any, 'before ' + JSON.stringify(c0) + ', after ' + JSON.stringify(c1));
+        // A chat turn writes, in the thread (profiles/<pid>/chat/<id>): the message, the reply and, on the day's first
+        // message, the hello the Coach tab was showing (89-more.js helloFor: saved with the first reply). Nothing else, but
+        // this account's own private corner (data/users/<uid>/prefs or drafts) may be flushed meanwhile.
+        const chatPaths = Array.from(new Set(w1.filter(w => CHAT.test(w.path)).map(w => w.path)));
+        const other = w1.filter(w => !CHAT.test(w.path) && !OWN.test(w.path));
+        const tdocs = await M(ps => ps.map(p => window.__store[p] || null), chatPaths);
+        const mine = tdocs.filter(d => d && d.role === 'me'), replies = tdocs.filter(d => d && d.role === 'coach' && !d.hello), hellos = tdocs.filter(d => d && d.role === 'coach' && d.hello);
+        check(P + pid + ': no database write but the chat thread: the message, the reply (and the day\'s hello, saved with the first message)',
+          !other.length && w1.every(w => w.op === 'set') && mine.length === 1 && mine[0].text === 'I had a burger for lunch' && replies.length === 1 && hellos.length <= 1 && chatPaths.length === mine.length + replies.length + hellos.length, JSON.stringify({ w1, roles: tdocs.map(d => d && (d.role + (d.hello ? ' hello' : ''))) }));
+        const acctW = w1.filter(w => OWN.test(w.path)); if (acctW.length) console.log('NOTE ' + P + pid + ': the chat turn also wrote this account\'s own ' + acctW.map(w => w.path.split('/').pop()).join(', '));
+        const replyDoc = replies[0] || null;
+        check(P + pid + ': the stored reply has the text and no cards', !!replyDoc && String(replyDoc.text || '').indexOf(REPLY) === 0 && !(replyDoc.cards && replyDoc.cards.length), JSON.stringify(replyDoc));
+        const call = await M(() => { const a = (window.__chatAsked || []).slice(-1)[0]; return a ? { input: a.input, system: a.system || '', tools: a.tools, defs: a.toolDefs.map(t => ({ name: t.name, bytes: new TextEncoder().encode(String(t.description || '')).length, text: String(t.description || '') + ' ' + JSON.stringify(t.inputSchema || {}) })) } : null; });
+        const foody = /food|meal|prep|water|drink|restaurant|menu|label|estimate|nutrition|calorie|protein|macro/i;
+        check(P + pid + ': no food tool in the list (no find_food, save_food or the like)', !!call && !call.tools.some(n => foody.test(n)) && !call.tools.includes('find_food') && !call.tools.includes('save_food'), call ? call.tools.join(', ') : 'no call');
+        check(P + pid + ': every tool description is under 1024 bytes, and there are at most 16 tools', !!call && call.defs.every(d => d.bytes < 1024) && call.defs.length <= 16, call ? JSON.stringify(call.defs.filter(d => d.bytes >= 900).map(d => [d.name, d.bytes])) + ' of ' + call.defs.length : 'no call');
+        // no tool offers food any more (TOOL_FOOD_SRC, TOOL_GONE above)
+        const toolFood = call ? call.defs.filter(d => new RegExp(TOOL_FOOD_SRC, 'i').test(d.text) || TOOL_GONE.test(d.text)).map(d => d.name + ': ' + (d.text.match(new RegExp('.{0,50}' + TOOL_FOOD_SRC + '.{0,50}', 'i')) || d.text.match(new RegExp('.{0,50}(' + TOOL_GONE.source + ').{0,50}')) || [''])[0]) : ['no call'];
+        check(P + pid + ': no tool description or input schema offers food, calories, protein or Fuel', !toolFood.length, toolFood.join(' | '));
+        check(P + pid + ': the coach is told the app tracks workouts only, and to give the one kind reply (the COACH_STYLE rule, word for word)', !!call && (call.system + '\n' + call.input).includes(KIND_RULE), '');
+        check(P + pid + ': none of the old food logs is in what the coach is sent', !!call && !(call.system + call.input).includes(LEFT), '');
+        // the AI tries to log food and water anyway
+        const E = (type, x) => ({ tool: 'log_it', args: { entries: [Object.assign({ type, date: 'today' }, x || {})] } });
+        const script = [E('food', { name: 'Burger', calories: 700, protein: 35 }), E('water', { oz: 16 }), E('estimate', { text: 'burger and fries' }), E('label', { name: 'Granola bar' }), E('prep', { prep: 'p-zz1', servings: 1 }), E('drink', { name: 'Latte' }), E('meal', { meal: pid === 'tyson' ? 'm-zz1' : 'm-zz3' }),
+          E('edit', { what: 'food', id: pid === 'tyson' ? 'o3' : 'j11', date: '2026-12-14' }), E('edit', { what: 'water', date: '2026-12-14', oz: 40 }), E('delete', { what: 'food', id: pid === 'tyson' ? 'o3' : 'j11', date: '2026-12-14' }), E('move', { id: pid === 'tyson' ? 'o3' : 'j11', date: '2026-12-14', to: TUE }),
+          { tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walk', minutes: 20, date: 'today' }, { type: 'drink', name: 'Latte', date: 'today' }] } }];
+        const c2 = await cards(), w2 = (await writes()).length;
+        const outs = await send('Log my lunch: a burger and fries, and a big glass of water', script, 'The app tracks workouts only now, so I won\'t log that.');
+        await quiet();
+        check(P + pid + ': log_it with food, water, an estimate, a label, a prep, a drink, a meal, a food or water edit, a food delete or a food move is refused with the one kind message', Array.isArray(outs) && outs.length === script.length && outs.every(o => o && o.error === LOG_KIND_ERR), JSON.stringify(outs));
+        const w3 = (await writes()).slice(w2);
+        check(P + pid + ': nothing is written for them (no food, no session, no card): only the chat thread', !w3.some(w => FOOD_RE.test(w.path)) && w3.every(w => CHAT.test(w.path) || OWN.test(w.path)) && JSON.stringify(await cards()) === JSON.stringify(c2), JSON.stringify(w3));
+        const lists = creq.filter(u => /(^|\/)(foods|restaurants)\.json(\?|#|$)/i.test(u));
+        check(P + pid + ': no foods.json or restaurants.json is requested during the two food messages', !lists.length, lists.join(' | ') || 'requests: ' + creq.length);
+        const er = await allErrors();
+        check(P + pid + ': no errors', !er.length, er.join(' | '));
+      }
     });
 
     /* ---------- S: scoring ---------- */
@@ -777,6 +866,14 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
         j3.scoring === 3 && near(j3.move, 77 * 2 / 3) && j3.pb === 8 && j3.variety === 0 && j3.weekend === 7 && j3.total === 66 && j3.earlier === 0 && t3.fuel === 0 && t3.water === 0, JSON.stringify({ t3, j3 }));
       check(P + 'week of Dec 21 on Compete: 100 against 66, Move /77 77 and 51, Bonus /23 23 and 15, no Earlier rules row, all whole numbers',
         v.my === '100' && v.their === '66' && JSON.stringify(v.rows) === JSON.stringify([{ label: 'Move /77', a: '77', b: '51' }, { label: 'Bonus /23', a: '23', b: '15' }]) && [v.my, v.their].concat(...v.rows.map(r => [r.a, r.b])).every(x => /^\d+$/.test(x)), JSON.stringify(v.rows) + ' ' + v.my + '-' + v.their);
+      // a full Move score is 77 from scoring 3 (moveFull: move >= 76.99), and the team week reads it: Tyson's 77 fills it,
+      // Jacquie's 51.333 does not
+      const lock21 = await M(() => { const e = document.getElementById('teamLock'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; });
+      check(P + 'week of Dec 21: Move 77 fills the Move score, 51 does not (team week: 1 of 2 locked in)', t3.moveFull === true && j3.moveFull === false && t3.moveMax === 77 && lock21 === 'Team week: 1 of 2 locked in', JSON.stringify({ t: [t3.move, t3.moveFull, t3.moveMax], j: [j3.move, j3.moveFull], lock21 }));
+      // the snapshot this visit locked for Tyson's week of Dec 21: scored 3, with the Dec 14 snapshot's nutrition targets
+      // carried over unchanged for older cached versions (30-score.js lockWeeks)
+      const s21 = await M(() => window.__store['profiles/tyson/weekgoals/2026-12-21'] || null);
+      check(P + 'the new Dec 21 snapshot is scored 3 and carries the Dec 14 nutrition targets for older versions', !!s21 && s21.scoring === 3 && Object.keys(OLD_T).every(k => s21[k] === OLD_T[k]), JSON.stringify(s21));
       check(P + 'How it works shows the version 3 rule only: no "keeps the rules" line, no chip; "Weeks before Dec 21 kept the rules they were scored with."',
         v.fairNow === null && !v.chips.length && v.fair.includes('100 points a week, all from your workouts.') && v.move.includes('Tyson, on the lifting program: 46 for activity days (goal 4 a week) plus 31 for lift days (goal 2 a week).') &&
         v.move.includes('Jacquie, on pick-your-own: 77 for active days of 10 minutes or more (goal 3 a week).') && v.fairEarlier === 'Weeks before Dec 21 kept the rules they were scored with.', JSON.stringify({ now: v.fairNow, chips: v.chips, move: v.move, earlier: v.fairEarlier }));
@@ -786,6 +883,8 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       // 5: plans swapped, as Jacquie
       await open({ time: pm(SUN3), me: 'jacquie', docs: sDocs({ v3: true, t: { plan: 'choice', move: { goalDays: 3, minMinutes: 10, protect: [] } }, j: { plan: 'program' },
         more: () => ({ 'profiles/tyson/weekgoals/2026-12-21': wg('2026-12-21', 'choice', 3, 3, 3), 'profiles/jacquie/weekgoals/2026-12-21': wg('2026-12-21', 'program', 4, 2, 3), 'profiles/jacquie/settings/program': { startDate: '2026-12-21', goal: 4, liftGoal: 2, maxed: {}, swaps: {}, split: 'full' } }) }) });
+      // the two earlier-rules weeks close in this visit too: wait for their results, as the first Dec 27 visit does
+      await page.waitForFunction(() => window.__store['results/2026-12-14'] && window.__store['results/2026-12-07'], null, { timeout: 20000 }); await quiet();
       await go(page, 'compete'); await ff(900);
       const x = await comp(), t4 = await score('tyson'), j4 = await score('jacquie');
       check(P + 'plans swapped: Tyson (pick-your-own) 100 = Move 77 and Bonus 23; Jacquie (program) 38 = Move 46 x 2/4 + 31 x 0/2 and Bonus 8 + 0 + 7',
@@ -820,6 +919,9 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       const init = acct(wDocs(), 'window.__dlMode="ok";window.__uid=' + JSON.stringify(UID) + ';' + CERR) + STUB + DBLOG;
       for (let i = 0; i < 3; i++) {
         const c = await browser.newContext(bn === 'webkit' ? Object.assign({}, devices['iPhone 15']) : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+        // The web font's stylesheet (shell.html) is answered here at once: a pending stylesheet holds the app's script, so
+        // a slow or proxied network would be timed instead of the app. Section N still checks the font requests.
+        await c.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
         try {
           const p = await c.newPage();
           await p.clock.install({ time: pm(TUE) });
