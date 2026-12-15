@@ -48,8 +48,11 @@ function seedDocs(opt) {
     kv['profiles/jacquie/sessions/' + d(4)] = day(d(4), [act(d(4), 'walkeasy', 'Easy walk', 20)]);
   });
   (opt.thisWeek || []).forEach(r => { sessions[r.date] = r; });
-  kv['profiles/jacquie'] = Object.assign({ name: 'Jacquie', motion: 'full', body: { sex: 'f', age: 30, heightIn: 64, weightLb: 150, activity: 'light', pace: 'maintain' } }, opt.jGym ? { place: opt.jGym, placeSince: '2026-11-01' } : null, opt.jProfile);
-  kv['profiles/tyson'] = Object.assign({ name: 'Tyson', motion: 'full' }, opt.tGym ? { place: opt.tGym, placeSince: opt.tSince || '2026-11-01' } : null);
+  // Version 42 made the small rest pill the default. These checks are about the full rest screen after a set, so Tyson and
+  // Jacquie have chosen Full screen under Me > Workout (workout.restView). Versions before 42 do not read that setting;
+  // the pill is checked by v42.test.js and flow 18.
+  kv['profiles/jacquie'] = Object.assign({ name: 'Jacquie', workout: { restView: 'full' }, motion: 'full', body: { sex: 'f', age: 30, heightIn: 64, weightLb: 150, activity: 'light', pace: 'maintain' } }, opt.jGym ? { place: opt.jGym, placeSince: '2026-11-01' } : null, opt.jProfile);
+  kv['profiles/tyson'] = Object.assign({ name: 'Tyson', workout: { restView: 'full' }, motion: 'full' }, opt.tGym ? { place: opt.tGym, placeSince: opt.tSince || '2026-11-01' } : null);
   kv['comp/settings'] = { start: '2026-10-26', stakes: '' };
   Object.assign(kv, opt.kv);
   return { sessions, settings: Object.assign({ startDate: '2026-10-26', goal: 5, maxed: {}, swaps: {} }, opt.settings), kv };
