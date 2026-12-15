@@ -1535,6 +1535,10 @@ button.trow > * { pointer-events: none; }
 .pvopen41 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .pvopen41 > * { pointer-events: none; }
 .planrow41 #planStart { min-height: 44px; padding: 0 12px; white-space: nowrap; }
+/* Version 41: with a Start Workout row above it, the check-in tightens (44 px choices, 4 px apart) so Add to Today
+   stays on the first screen too; every choice is still there */
+.today #planRow ~ .ci { gap: 4px; }
+.today #planRow ~ .ci .cic { min-height: 44px; padding-block: 3px; }
 
 </style>
 
@@ -6212,12 +6216,13 @@ function addLive(plan, el) {
   if (r && r.kind === 'stages') { ACT['wm-resume'](el); toast('Back in the workout already in progress. Finish or leave it first.', 3600); return; }
   wmOpen(plan, el);
 }
+const addModeLine41 = live => live ? 'Start live is on: Lift, Cardio and Recovery start a live session' : 'Log it is on: each one opens a short sheet'; // the Add sheet's line under its title
 OV.add = {
   html: o => {
     const pid = me(), date = o.date, program = P(pid).plan === 'program', live = modeOf(pid) === 'live', hp = atHealthplex(pid), isToday = date === todayIso();
     const rec = state.sessions[date], n = rec ? normalize(rec) : null, logged = !!(n && (n.program || n.kind === 'rest' || n.acts.length)) || (program && draftTyped(state.drafts[date])); // a typed draft counts: a rest day would discard it
     const big = (id, a, icon, title, sub) => '<button type="button" class="addc" id="' + id + '" data-a="' + a + '"><span class="ai" aria-hidden="true">' + icon + '</span><span class="tr-t"><b>' + title + '</b><span class="tiny muted">' + sub + '</span></span></button>';
-    let h = '<div class="ov addsheet" role="dialog" aria-modal="true" aria-label="Add to ' + (isToday ? 'Today' : nice(date)) + '">' + ovHead('Add to ' + (isToday ? 'Today' : nice(date)), live ? 'Start live is on: Lift, Cardio and Recovery start a live session' : 'Log it is on: each one opens a short sheet') + (o.step === 'cardio' ? '' : modeSwitchHTML(pid)); // version 41: the switch lives here, not on Train
+    let h = '<div class="ov addsheet" role="dialog" aria-modal="true" aria-label="Add to ' + (isToday ? 'Today' : nice(date)) + '">' + ovHead('Add to ' + (isToday ? 'Today' : nice(date)), addModeLine41(live)) + (o.step === 'cardio' ? '' : modeSwitchHTML(pid)); // version 41: the switch lives here, not on Train
     if (o.step === 'cardio') // Go live: which cardio, then straight into the session
       return h + '<div class="eyebrow">Cardio · start live</div><div class="results" id="addCardioList">' + addCardioOptions(pid).map(x => '<button type="button" class="fooditem" data-a="add-cardio-live" data-k="' + x[0] + '"><span class="fn">' + x[1] + '</span><span class="fk">' + (partKind(x[0]) === 'laps' ? 'tap each lap' : partKind(x[0]) === 'lengths' ? 'tap each length' : 'a timer') + '</span></button>').join('') + '</div>' +
         '<div class="row"><button type="button" class="small" data-a="add-back">Back</button></div></div>';
@@ -6522,7 +6527,7 @@ const ciStartLabel41 = pv => { if (pv.lift || !pv.plan) return 'Start Workout'; 
 const modeOf = pid => P(pid).trainMode === 'live' ? 'live' : 'log';
 const modeSwitchHTML = pid => '<div class="seg modesw" id="modeSwitch" role="group" aria-label="Log it, or start live">' + [['log', 'Log It'], ['live', 'Start Live']].map(x =>
   '<button type="button" data-a="mode-set" data-v="' + x[0] + '" class="' + (modeOf(pid) === x[0] ? 'on' : '') + '" aria-pressed="' + (modeOf(pid) === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
-ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (await saveProfile(me(), { trainMode: v })) { if (state.ov && state.ov.type === 'add') { renderOv(); const b = $('#ov [data-a="mode-set"][data-v="' + v + '"]'); if (b) b.focus({ preventScroll: true }); } else render('[data-a="mode-set"][data-v="' + v + '"]'); } };
+ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (await saveProfile(me(), { trainMode: v })) { if (state.ov && state.ov.type === 'add') { const sw = $('#ov #modeSwitch'), sub = $('#ov .ov-head .tiny, #ov .pushsub'); if (!sw || !sub) renderOv(); else { /* version 41: the switch and its line change in place, so the tapped button stays the one on the page */ sw.querySelectorAll('[data-a="mode-set"]').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); sub.textContent = addModeLine41(v === 'live'); } const b = $('#ov [data-a="mode-set"][data-v="' + v + '"]'); if (b) b.focus({ preventScroll: true }); } else render('[data-a="mode-set"][data-v="' + v + '"]'); } };
 const ciList = pid => P(pid).plan === 'program' ? CI_PROGRAM : CI_CHOICE;
 const ciLabel = (pid, c) => { const r = ciList(pid).find(x => x[0] === c) || CI_PROGRAM.concat(CI_CHOICE).find(x => x[0] === c); return r ? r[2] : c === 'extra' ? 'Class or game' : ''; };
 function dayWhat(pid, date) { // one or two words for what a logged day is

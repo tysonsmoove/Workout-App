@@ -1530,3 +1530,7 @@ button.trow > * { pointer-events: none; }
 .pvopen41 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .pvopen41 > * { pointer-events: none; }
 .planrow41 #planStart { min-height: 44px; padding: 0 12px; white-space: nowrap; }
+/* Version 41: with a Start Workout row above it, the check-in tightens (44 px choices, 4 px apart) so Add to Today
+   stays on the first screen too; every choice is still there */
+.today #planRow ~ .ci { gap: 4px; }
+.today #planRow ~ .ci .cic { min-height: 44px; padding-block: 3px; }
