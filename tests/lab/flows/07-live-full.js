@@ -54,13 +54,16 @@ function tools(S, W) {
   return T;
 }
 
+// Version 42 made the small rest pill the default. This flow tests the full rest screen (the ring, +15 s, Skip, Start
+// now, the countdown), so Tyson has chosen Full screen under Me > Workout (workout.restView). Versions before 42 do not
+// read that setting, so every version runs this flow the same way; the pill is covered by 18-live-resume and v42.test.js.
 module.exports = {
   name: '07-live-full',
   timeout: 300,
   async run(L) {
     const K = L.K, T0 = K.at(K.WED, '19:30').getTime();
     // Wednesday, a lift planned for today (the plan sheet's "Lift"), the program's Full Body A
-    const W = L.world(K.seed({ docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } }));
+    const W = L.world(K.seed({ tProfile: { workout: { restView: 'full' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } }));
     const S = await L.open(W, { who: 'tyson', time: K.at(K.WED, '19:30') });
     const T = tools(S, W);
     await T.quiet(); await T.greetings(); await T.quiet();
@@ -208,7 +211,7 @@ module.exports = {
     await T.step('yesterday-recap');
 
     /* --- a second, short run: the warm-up skipped, then out again with nothing logged --- */
-    const W2 = L.world(K.seed({ docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } }));
+    const W2 = L.world(K.seed({ tProfile: { workout: { restView: 'full' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } }));
     const S2 = await L.open(W2, { who: 'tyson', time: K.at(K.WED, '19:30') });
     const T2 = tools(S2, W2);
     await T2.quiet(); await T2.greetings(); await T2.quiet();

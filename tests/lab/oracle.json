@@ -7,6 +7,11 @@
       "name": "Version 41",
       "ref": "63b9ac4",
       "list": "rerecorded-v41.json"
+    },
+    {
+      "name": "Version 42",
+      "ref": "2850159",
+      "list": "rerecorded-v42.json"
     }
   ]
 }
