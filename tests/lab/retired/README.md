@@ -19,3 +19,8 @@ sets).
 The steps Version 43 changed on purpose (on Version 43's page they differ from the Version 40 oracle) are listed in
 `tests/lab/rerecorded-v43.json`, named in `tests/lab/oracle.json` "rerecorded" with the version's commit (CLAUDE.md,
 "Before every publish", rule 5).
+
+The tap check's baseline (`tests/lab/audit-baseline.json`, Version 40's findings per control) no longer counts the
+controls Version 43 removed: the Fuel tab and its sheets (food, restaurants, meal preps, snap, describe a meal) and the
+nutrition targets form on Me. The 114 entries dropped from each engine are listed in `baseline-v43.txt`. Every other
+entry is unchanged.
