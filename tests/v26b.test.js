@@ -247,7 +247,7 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     check('C7 a delete asks again before anything is deleted', !!(await page.$((await L('.lcconfirm')))) && (await storeBut('chat/')) === d0);
     await page.click((await L('[data-a="log-go"][data-yes="1"]'))); await page.waitForTimeout(200);
     kv = await kvOf();
-    { const m = (await sessOf())[plus(WED, -2)] || kv['sessions/' + plus(WED, -2)]; check('C7 after the confirm the entry is deleted', !m || !(m.acts || []).some(a => a.id === f1.id), JSON.stringify(m).slice(0, 200)); } // Version 43: Monday's walk
+    { const m = (await sessOf())[plus(WED, -2)] || kv['sessions/' + plus(WED, -2)]; check('C7 after the confirm the entry is deleted', !m || !(m.acts || []).some(a => a.id === f1.id), String(JSON.stringify(m)).slice(0, 200)); } // Version 43: Monday's walk (the walk was the day's only entry, so the day's log goes with it)
     await (await logUndo()).click(); await page.waitForTimeout(200);
     check('C7 Undo brings it back', (await storeBut('chat/')) === d0);
     const many = Array.from({ length: 11 }, () => ({ type: 'delete', what: 'activity', id: f1.id, date: 'Monday' })); // Version 43: the walk

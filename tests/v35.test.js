@@ -48,7 +48,11 @@ const MOCK = ';Object.defineProperty(window, "__chatText", { configurable: true,
   /* --- T: tough love only when it's earned --- */
   await section('T', async () => {
     // T1: idle Dec 7 and 8 (Dec 6 active): two days in a row with nothing. The hello carries the day's one push.
-    await open({ me: 'tyson', init: seed((kv, s) => { s[plus(WED, -3)] = act(plus(WED, -3), 'walkeasy', 30); return {}; }) + STUB + MOCK });
+    // Version 43: yesterday (Dec 8) was "logged" through the version 26 seed's food, which kept the hello's "nothing was
+    // logged yesterday" question out (that question takes 2 of the hello's 6 sentences, and the push waits for the chat
+    // then). The app no longer reads food, so a 5-minute walk stands in: logged, but under Tyson's 10-minute day, so the
+    // day is still idle.
+    await open({ me: 'tyson', init: seed((kv, s) => { s[plus(WED, -3)] = act(plus(WED, -3), 'walkeasy', 30); s[plus(WED, -1)] = act(plus(WED, -1), 'walkeasy', 5); return {}; }) + STUB + MOCK });
     check('T0 Tough love is Tyson\'s default style', await M(() => window.MorningLaps.styleOf('tyson')) === 'tough');
     check('T0 two days in a row with nothing is a trigger', await M(() => window.MorningLaps.idleDays('tyson')) === 2 && (await M(() => window.MorningLaps.pushVerdict('tyson', 'morning coach'))).push === 'idle');
     await go(page, 'coach'); await page.waitForSelector('#chatHello');
