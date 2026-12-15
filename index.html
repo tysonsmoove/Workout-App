@@ -3328,6 +3328,8 @@ const ACT = {};   // data-a="name" on any element routes its click here
 const OV = {};    // overlay type -> { html(o), center, locked, after(o) }
 function renderOv() {
   const root = $('#ov'), o = state.ov, act = document.activeElement, was = root.dataset.type || '';
+  // Version 41: the page waited under the Add sheet after its switch changed (render): draw it now that the sheet is going
+  if (pendingRender && was === 'add' && !(o && o.type === 'add' && o.hold41)) setTimeout(() => { if (pendingRender && !typing) render(); }, 0);
   // remember which control had focus so a redraw of the same overlay hands it back
   const keep = act && root.contains(act) ? (act.id ? '#' + act.id : ['data-a', 'data-d', 'data-v', 'data-ovf'].map(k => act.getAttribute(k) != null ? '[' + k + '="' + act.getAttribute(k) + '"]' : '').join('')) : '';
   if (!o || !OV[o.type]) { state.ov = null; root.hidden = true; root.innerHTML = ''; delete root.dataset.type; if (!state.guide) document.body.style.overflow = ''; if (was === 'lift') liftClosed(); return; }
@@ -6295,7 +6297,7 @@ const ciStartLabel41 = pv => { if (pv.lift || !pv.plan) return 'Start Workout'; 
 const modeOf = pid => P(pid).trainMode === 'live' ? 'live' : 'log';
 const modeSwitchHTML = pid => '<div class="seg modesw" id="modeSwitch" role="group" aria-label="Log it, or start live">' + [['log', 'Log It'], ['live', 'Start Live']].map(x =>
   '<button type="button" data-a="mode-set" data-v="' + x[0] + '" class="' + (modeOf(pid) === x[0] ? 'on' : '') + '" aria-pressed="' + (modeOf(pid) === x[0]) + '">' + x[1] + '</button>').join('') + '</div>';
-ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (await saveProfile(me(), { trainMode: v })) { if (state.ov && state.ov.type === 'add') { const sw = $('#ov #modeSwitch'), sub = $('#ov .ov-head .tiny, #ov .pushsub'); if (!sw || !sub) renderOv(); else { /* version 41: the switch and its line change in place, so the tapped button stays the one on the page */ sw.querySelectorAll('[data-a="mode-set"]').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); sub.textContent = addModeLine41(v === 'live'); } const b = $('#ov [data-a="mode-set"][data-v="' + v + '"]'); if (b) b.focus({ preventScroll: true }); } else render('[data-a="mode-set"][data-v="' + v + '"]'); } };
+ACT['mode-set'] = async el => { const v = el.dataset.v === 'live' ? 'live' : 'log'; if (v === modeOf(me())) return; if (state.ov && state.ov.type === 'add') state.ov.hold41 = true; if (await saveProfile(me(), { trainMode: v })) { if (state.ov && state.ov.type === 'add') { const sw = $('#ov #modeSwitch'), sub = $('#ov .ov-head .tiny, #ov .pushsub'); if (!sw || !sub) renderOv(); else { /* version 41: the switch and its line change in place, so the tapped button stays the one on the page */ sw.querySelectorAll('[data-a="mode-set"]').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); sub.textContent = addModeLine41(v === 'live'); } const b = $('#ov [data-a="mode-set"][data-v="' + v + '"]'); if (b) b.focus({ preventScroll: true }); } else render('[data-a="mode-set"][data-v="' + v + '"]'); } };
 const ciList = pid => P(pid).plan === 'program' ? CI_PROGRAM : CI_CHOICE;
 const ciLabel = (pid, c) => { const r = ciList(pid).find(x => x[0] === c) || CI_PROGRAM.concat(CI_CHOICE).find(x => x[0] === c); return r ? r[2] : c === 'extra' ? 'Class or game' : ''; };
 function dayWhat(pid, date) { // one or two words for what a logged day is
@@ -13130,6 +13132,9 @@ function newDay() { if (state.ready) openWeek(false); } // a new day can start a
 function render(focusSel) {
   if (wmFull()) { wm.stale = true; return; } // workout mode covers the page (minimized, the app works as usual): nothing behind it is redrawn until it closes
   if (typing) { pendingRender = true; return; }
+  // Version 41: the Add sheet's switch (Log it / Start live) saves the profile, and that save would redraw the whole page
+  // under the open sheet, the week strip with it. The page under it waits until the sheet closes (renderOv draws it then).
+  if (state.ov && state.ov.type === 'add' && state.ov.hold41) { pendingRender = true; return; }
   pendingRender = false;
   document.documentElement.classList.toggle('nopid', !state.pid); // nothing is drawn for a profile nobody has chosen yet
   if (rollDay()) setTimeout(newDay, 0);

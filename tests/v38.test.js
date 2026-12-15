@@ -50,7 +50,7 @@ const PLANS = {
       return { wm: !!x.wm, live: !!(x.wm && x.wm.live), minutes: x.tm && x.tm.minutes, keys: x.wlist ? x.wlist.list.map(p => p.key) : [], reps, writable: window.MorningLaps.deepWritable ? window.MorningLaps.deepWritable(x) : null }; }, WED);
     const banners = () => M(() => { const e = document.getElementById('errBar'), f = document.getElementById('wmFail'); return { err: e && !e.hidden ? e.textContent : null, fail: f ? f.textContent : null, errs: window.MorningLaps.v37.errs.map(x => x.a + ': ' + x.msg) }; });
     // a real tap; checks the button is what is under the finger
-    const tap = async (sel, tries = 3) => {
+    const tap = async (sel, tries = 6) => { // six: the suites' clock runs, live mode redraws every second, and under the lab's parallel load three finds could all land on a redraw
       try {
         const loc = page.locator(sel).first(); await loc.waitFor({ state: 'visible', timeout: 5000 }); await loc.scrollIntoViewIfNeeded(); const b = await loc.boundingBox();
         const top = b ? await M(([x, y, s]) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest(s)); }, [b.x + b.width / 2, b.y + b.height / 2, sel]) : false;

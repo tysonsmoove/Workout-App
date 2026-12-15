@@ -41,7 +41,7 @@ const docs = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jProfi
     const st = () => M(() => { const w = window.MorningLaps.wmState(), el = document.getElementById('wm'); return w ? { view: w.view, i: w.i, warm: w.warm, mini: !!w.mini, hidden: el.hidden, name: (el.querySelector('#wmName') || {}).textContent || '' } : { closed: true, hidden: el.hidden }; });
     const banners = () => M(() => { const e = document.getElementById('errBar'), f = document.getElementById('wmFail'); return { err: e && !e.hidden ? e.textContent : null, fail: f ? f.textContent : null, errs: window.MorningLaps.v37.errs.map(x => x.a + ': ' + x.msg) }; });
     // a real tap; scroll: false taps where the button is, without scrolling it into view first (the review is set up so it is on screen)
-    const tap = async (sel, opts, tries = 3) => {
+    const tap = async (sel, opts, tries = 6) => { // six, as in v38: the suites' clock runs, live mode redraws every second, and under the lab's parallel load three finds could all land on a redraw
       try {
         const loc = page.locator(sel).first(); await loc.waitFor({ state: 'visible', timeout: 5000 });
         if (!(opts && opts.noScroll)) await loc.scrollIntoViewIfNeeded();

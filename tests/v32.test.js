@@ -155,7 +155,9 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
     await ctx.close();
     await open({ me: 'tyson', init: local(seed()) });
     await go(page, 'train');
-    const c5 = await M(() => ({ plan: !!document.getElementById('planRow'), fold: !!document.getElementById('ciFold'), h3: !!document.querySelector('#checkin h3'), picks: document.querySelectorAll('#checkin [data-a="ci-pick"]').length }));
+    // Version 41: a plain day has one compact row (the day's workout and Start Workout, #planRow.planrow41). It is
+    // not a plan, so it is not counted as one here; the check-in list must still show in full under it.
+    const c5 = await M(() => ({ plan: !!document.querySelector('#planRow:not(.planrow41)'), plain: !!document.querySelector('#planRow.planrow41'), fold: !!document.getElementById('ciFold'), h3: !!document.querySelector('#checkin h3'), picks: document.querySelectorAll('#checkin [data-a="ci-pick"]').length }));
     check('C5 without a plan, the list shows as before', !c5.plan && !c5.fold && c5.h3 && c5.picks >= 4, JSON.stringify(c5));
   });
 

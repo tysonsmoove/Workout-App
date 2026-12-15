@@ -3,6 +3,8 @@ const ACT = {};   // data-a="name" on any element routes its click here
 const OV = {};    // overlay type -> { html(o), center, locked, after(o) }
 function renderOv() {
   const root = $('#ov'), o = state.ov, act = document.activeElement, was = root.dataset.type || '';
+  // Version 41: the page waited under the Add sheet after its switch changed (render): draw it now that the sheet is going
+  if (pendingRender && was === 'add' && !(o && o.type === 'add' && o.hold41)) setTimeout(() => { if (pendingRender && !typing) render(); }, 0);
   // remember which control had focus so a redraw of the same overlay hands it back
   const keep = act && root.contains(act) ? (act.id ? '#' + act.id : ['data-a', 'data-d', 'data-v', 'data-ovf'].map(k => act.getAttribute(k) != null ? '[' + k + '="' + act.getAttribute(k) + '"]' : '').join('')) : '';
   if (!o || !OV[o.type]) { state.ov = null; root.hidden = true; root.innerHTML = ''; delete root.dataset.type; if (!state.guide) document.body.style.overflow = ''; if (was === 'lift') liftClosed(); return; }

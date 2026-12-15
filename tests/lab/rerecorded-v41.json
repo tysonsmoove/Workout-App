@@ -1,7 +1,7 @@
 {
  "name": "Version 41",
- "ref": "4b933bb",
- "note": "Steps and writes Version 41 changed on purpose. Each listed step is compared with Version 41's own recording (made from ref); every other step still with the oracle (Version 40). Kinds: what changed, and on how many steps per engine.",
+ "ref": "63b9ac4",
+ "note": "Steps and writes Version 41 changed on purpose. Each listed step is compared with Version 41's own recording (made from ref); every other step still with the oracle (Version 40). Kinds: what changed, and on how many steps per engine. Recorded from 63b9ac4, which adds the tighter check-in under a Start Workout row; the Add sheet switch now changes in place, which changes no recorded step.",
  "kinds": [
   {
    "name": "Train header: the Log It / Go Live switch removed",
@@ -102,6 +102,11 @@
    "name": "Plain day: one compact row with the workout name, its length and Start Workout (Express Full Body A)",
    "webkit": 8,
    "chromium": 8
+  },
+  {
+   "name": "Check-in under a Start Workout row: its choices are 44 px tall and 4 px apart, so Add to Today stays on the first screen (every step here is also listed under a plain-day or planned-row kind above)",
+   "webkit": 195,
+   "chromium": 194
   }
  ],
  "writes_note": "06-preview: the live workout started from the preview keeps the preview title (Full Body A · no legs). 12-coach-chat: a Done card records its days; a coach-planned day keeps its title (Leg day).",
