@@ -120,6 +120,11 @@ the screen in place); the auditor is the check, in both engines.
 | S8 | Any of 646 taps | The tapped control is thrown away and drawn again (a whole-screen redraw). Nothing visible on its own, but it is what loses a scroll position, the keyboard and the pressed look. | every flow |
 | S9 | "Delete this food" right after saving a food | The "saved" toast sits on top of the button for a few seconds: the tap lands on the toast. | 10-fuel-snap-restaurants `snap-label-food-saved` |
 
+## Version 42 (found by the lab; clear bugs under the standing rule)
+
+| # | Tap | What Version 42 did before the fix | Fixed |
+|---|---|---|---|
+| V42-1 | −15, +15 or × on the rest pill right after a swap | In the live workout every message sits under the top strip, where the pill is. After a swap, "Swapped to …  Undo" stays for 10 seconds, so a set logged in that time put the pill under the message: the text overlapped and a tap on −15, +15 or × landed on the message and did nothing. | The message sits under the pill while the pill shows (`src/style.css`). `tests/v42.test.js` part T: a real swap, then Log Set, in both engines. Found by the tap auditor (06-preview `a-live-first-screen`). |
 ## Version 43: workout only (asked for by Tyson, Dec 15)
 
 The Fuel tab, food logging, water, nutrition targets and the coach's food side are gone. That retires F1-F5, MP1-MP4
@@ -135,6 +140,7 @@ week's scoring.
 | V43-3 | Copy backup while the old logs could not all be read. | Copy, the backup sheet and the size line all say the backup is partial, the same as the file download. | none recorded | fixed |
 | V43-4 | Compete in the week Version 43 is published. | That week keeps the rules it started with (Move 50, Bonus 15, the rest under "Earlier rules"), and its Move line uses those numbers, not the new 77. The new rule shows as "Starts Mon Dec 21". | 14-compete fair rules | fixed |
 | V43-5 | Closing the publish week. | The week becomes final only from food days the account itself answered on or after the close day, never from this phone's cache. | none recorded | fixed |
+
 
 ## The standing rule (Tyson, Dec 4)
 

@@ -9,6 +9,8 @@
 //      pill, the end buzz (haptics), then "Rest done … ago"; the last set of a lift moves to the next lift with the pill
 //      running; a reload mid-rest brings the pill back with the right time; the pill never overlaps Log Set, the set
 //      circles or the weight and reps controls
+//   T  a swap, then Log Set while "Swapped to …  Undo" still shows: the message sits under the pill, never on its
+//      −15, +15 or ×, and both can be tapped (found by the tap auditor)
 //   F  Full screen (picked in Me > Workout): Log Set opens today's full rest screen (Next up, the ring, −15 / +15 /
 //      Skip, Start Now), and a reload mid-rest brings that screen back
 //   P  a stored photo: the figure and the photo as two even tiles side by side, My settings under the photo, tap for
@@ -147,6 +149,27 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       await ff(5000); const end = (await st()).rest.end;
       await iosReload(); const s9 = await resume();
       check(P + 'a reload mid-rest brings the pill back with the right time, never the full screen', s9 && s9.view === 'main' && !s9.full && s9.i === 1 && s9.rest && s9.rest.chip && Math.abs(s9.rest.end - end) <= 1000 && /^Rest /.test(s9.chip && s9.chip.text), JSON.stringify([end, s9]));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
+    await section('T', async () => {
+      const P = B + ' T ';
+      await open({}); await startLive();
+      await tap('[data-a="wm-swap"]'); await ff(300);
+      const to = await M(() => { const b = Array.from(document.querySelectorAll('#wmSwaps [data-a="wm-swapto"]')).find(e => e.dataset.to !== e.dataset.base); return b ? b.dataset.to : null; });
+      await tap('#wmSwaps [data-a="wm-swapto"][data-to="' + to + '"]');
+      const msg = await M(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.replace(/\s+/g, ' ').trim() : null; });
+      await tap('#wmLog'); await page.waitForTimeout(150);
+      const lay = await M(() => {
+        const t = document.getElementById('toast'), c = document.getElementById('wmRestChip'); if (!t || t.hidden || !c) return { toast: !!(t && !t.hidden), pill: !!c };
+        const a = t.getBoundingClientRect(), b = c.getBoundingClientRect(), hit = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const under = Array.from(c.querySelectorAll('button')).map(e => { const r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e.textContent + ':' + !!(x && (x === e || e.contains(x))); });
+        return { toast: true, pill: true, hit, under, gap: Math.round(a.top - b.bottom) };
+      });
+      check(P + 'a swap, then Log Set: "Swapped to …" still shows, and the pill is up', /^Swapped to .+Undo$/.test(msg || '') && lay.toast && lay.pill, JSON.stringify([msg, lay]));
+      check(P + 'the message sits under the pill, never on it: −15, +15 and × are what a finger touches', lay.hit === false && JSON.stringify(lay.under) === '["−15:true","+15:true","×:true"]', JSON.stringify(lay));
+      const left0 = (await st()).rest.left, top = await tap('#wmRestChip [data-a="wm-restadd"]'), left1 = (await st()).rest.left;
+      check(P + '+15 on the pill works with the message showing', top === true && Math.abs(left1 - left0 - 15) <= 2, JSON.stringify([top, left0, left1]));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
