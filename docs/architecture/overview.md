@@ -13,8 +13,9 @@ The app's features are documented in `README.md`; this file is about how the cod
   `[hidden]:not([hidden=until-found i]) { display: none !important }`. **The app relies on that rule**: the overlay
   roots (`#ov`, `#gd`) are `display: flex` in `style.css` and are hidden only by the `hidden` attribute.
   `tests/serve.js` serves the page in the same wrapper (byte-identical to the live page, checked by sha256).
-- Beside the page: `foods.json` (USDA foods, fetched on first search) and `restaurants.json` (chains and menus,
-  fetched when Restaurants opens). No other network requests, except Google Fonts for the chosen font.
+- Since Version 43 (workout only) the page fetches nothing beside itself, except Google Fonts for the chosen font.
+  `foods.json` and `restaurants.json` are no longer fetched and are no longer published with the artifact; the repo keeps
+  them because `tests/serve.js` serves them to the older versions the lab records (the Version 40 oracle and later layers).
 - Capabilities, all through `claude.use(name)`, all optional at run time:
   `db` (the account database), `user` (`can('data.write')`, `id()`), `sample` (ask Claude: `sample.json` for
   estimates, `sample(input, { tools })` for the coach), `downloads` (backup and CSV files), `assets` (a stored photo
@@ -27,7 +28,8 @@ The app's features are documented in `README.md`; this file is about how the cod
    `loadCaps()` asks for `sample`, `downloads`, `assets` (nothing waits on them); `connect()` opens the database.
 2. **connect()**: restores drafts from this phone; asks for `db` and `user`. Without `db` (or without write access)
    the app runs in browser-only mode on `localStorage` (`ml.sessions`, `ml.settings`, `ml.kv`). With `db` it
-   subscribes to every collection and document it uses (table below), plus the signed-in person's private
+   subscribes to every collection and document it uses (table below) except the old food family (`FOOD_PATH`:
+   `profiles/<pid>/food`, `profiles/<pid>/meals`, `foods`, `restaurants`, `preps`), plus the signed-in person's private
    `data/users/<uid>/prefs` and `data/users/<uid>/drafts`. When every listener has delivered a server snapshot the
    app is **ready** (`state.ready`, `onReady()`); nothing is written before that. After 10 s without that, the page
    says the log is still loading.
@@ -36,6 +38,11 @@ The app's features are documented in `README.md`; this file is about how the cod
    restores a live workout that was in progress, and draws.
 4. **Every snapshot** replaces that collection or document in `state` with a deep copy (`dbCopy`) and calls
    `render()`.
+5. **Old food, read once** (Version 43): a week still scored under the earlier rules (`scoringFor(ws) < 3`, open weeks
+   only) reads its days' `profiles/<pid>/food/<date>` documents once each (`readOldFood`, `snapOnce`: one snapshot,
+   then let go) into `state.oldFood`; `src/31-old-weeks.js` scores them exactly as Version 42 did. A week is never made
+   final from a cache-only answer (`state.oldFoodAt`). The backup reads the whole food family once, while a backup is
+   made (`loadArchive`); nothing else reads it.
 
 ## Drawing
 
@@ -54,8 +61,9 @@ banner (`#errBar`) and, in the live workout, "Close live workout" (`actFail`, `w
 
 ## The data layer
 
-- `state.data[pid]` holds one person's documents by kind; shared collections sit on `state` (`customFoods`,
-  `results`, `iou`, `cheers`, `teamchat`, `rests`, `preps`, `comp`).
+- `state.data[pid]` holds one person's documents by kind; shared collections sit on `state` (`results`, `iou`,
+  `cheers`, `teamchat`, `rests`, `comp`; `customFoods` and `preps` remain as slots but nothing fills them since
+  Version 43).
 - `slot(path)` maps a database path to its place in `state`; `getDoc`, `applyDoc`, `replaceCol` read and replace.
 - `put(path, doc)` / `del(path)`: apply to `state` first, then write (`db.doc(path).set(copy)`), one write at a time
   per path (`queueWrite`). `write(path, doc)` wraps them for one-tap saves: on failure it puts the old value back
@@ -72,18 +80,18 @@ banner (`#errBar`) and, in the live workout, "Close live workout" (`actFail`, `w
 | `profiles/<pid>/sessions/<date>` | Jacquie's workout for a day | same |
 | `settings/program`, `profiles/<pid>/settings/program` | Lifting settings: `startDate`, `goal`, `maxed`, `swaps`, `split`, lift goal, rest timer, deloads | Program tab, exercise menus |
 | `profiles/<pid>` | The profile: `name`, `avatar`, `skin`, `plan`, `body`, `doctor`, `weighIns`, `badges`, `reminders`, `gear`, `place`, `trainMode`, coach memory, passcode (`lock`), and more | Me, and many one-tap settings (`saveProfile` merges) |
-| `profiles/<pid>/food/<date>` | `items[]` and `water` for a day | Fuel, Snap a Meal, restaurants, meal preps, the coach |
+| `profiles/<pid>/food/<date>` | `items[]` and `water` for a day | Nothing since Version 43 (kept; read once for weeks still scored under the earlier rules, and for the backup) |
 | `profiles/<pid>/health/<date>` | Apple Health import for a day | the paste box |
-| `profiles/<pid>/weekgoals/<monday>` | One snapshot of a person's targets for a week | `openWeek` on load and on a new week; written once |
-| `profiles/<pid>/meals/<id>` | A saved meal | Fuel |
+| `profiles/<pid>/weekgoals/<monday>` | One snapshot of a person's targets for a week, with `scoring` (3 from 2026-12-21); since Version 43 the old nutrition fields (`kcal`, `lo`, `hi`, `waterOz`, `protein`, `placeholder`) are carried over from the latest earlier snapshot for older cached versions | `openWeek` on load and on a new week; written once |
+| `profiles/<pid>/meals/<id>` | A saved meal | Nothing since Version 43 (kept; in the backup) |
 | `profiles/<pid>/plans/<date>` | What a person means to do on a day; since Version 35 also the planned workout list (`workout[]`, `no[]`) | planning, the check-in, the preview, the coach |
 | `profiles/<pid>/notes/<monday>` | The Sunday coach note | the coach note card |
 | `profiles/<pid>/sleep/<date>` | One night | the sleep sheet |
 | `profiles/<pid>/chat/<id>` | One message of a person's chat with the coach | the Coach tab |
 | `profiles/<pid>/recaps/<date>` | The coach's take on a past day | the recap |
-| `foods/<id>` | A custom food, shared | Fuel |
-| `restaurants/<id>`, `restaurants/fix-<chain>` | A place we added; our corrected numbers for a chain | Restaurants |
-| `preps/<id>` | A meal prep batch | Meal Preps |
+| `foods/<id>` | A custom food, shared | Nothing since Version 43 (kept; in the backup) |
+| `restaurants/<id>`, `restaurants/fix-<chain>` | A place we added; our corrected numbers for a chain | Nothing since Version 43 (kept; in the backup) |
+| `preps/<id>` | A meal prep batch | Nothing since Version 43 (kept; in the backup since Version 43) |
 | `results/<monday>` | Final result of a week; written once, never changed | `openWeek` |
 | `iou/<monday>` | Whether that week's stake was paid | Compete |
 | `cheers/<id>` | A cheer | Train, Compete |
@@ -104,7 +112,11 @@ signed-in person's own session, so every shape the code has ever written there s
 | `profiles/<pid>` | No `skin`, or a `skin` with only some of `preset`, `custom`, `font`, `shape`, `backdrop`, `fx` | `P(pid)` fills defaults per person; `applySkin` falls back to `brick`, `sporty`, `soft`, `plain` for unknown values |
 | `profiles/<pid>` | Missing `plan`, `move`, `body`, `doctor`, `weighIns`, `badges`, `reminders`, `gear` | defaults in `P(pid)`; `saveProfile` merges those sub-objects rather than replacing them |
 | `profiles/<pid>/plans/<date>` | Before Version 35: no `workout[]`, no `no[]`; `v: 1` | the workout is built from the program for that day |
-| `profiles/<pid>/food/<date>` | Items without `meal`, with `n` as `[cal, protein, carbs, fat]` | `n` is read by position; a missing meal is "other" |
+| `profiles/<pid>/food/<date>` | Every shape Version 1 to 42 wrote: items without `meal`, `n` as `[cal, protein, carbs, fat]`, `items` missing or null, water-only days, items without numbers, `rest`/`src`/`prep`/`rc` items | Read only by `src/31-old-weeks.js` (an earlier-rules week's score, by position, a missing meal is "other") and copied as they are into the backup |
+| `profiles/<pid>/meals`, `foods`, `restaurants`, `preps` | Every shape earlier versions wrote | Never read except by the backup, which copies them as they are |
+| `profiles/<pid>/weekgoals/<monday>` | No `scoring` (read as 1 or 2 by date), placeholder targets | `scoringFor`; old targets for an earlier-rules week come from that snapshot or a later one (`oldTargets`) |
+| `profiles/<pid>` | `body`, `doctor`, `reminders.water`, `prepDays`, food badges (`water1`, `water5`, `fuel1`, `fuel5`, `fuel7`, `triple`) | Kept as they are and never shown; `saveProfile` merges, so they survive every write |
+| `profiles/<pid>/chat/<id>` | Coach cards that name food or water (Done lines `food`, `water`, `wset`, `fedit`, `fmove`; held `xsave`, `xdel`, `xprep`; food settings and the Fuel button) | Drawn as plain text with no buttons; never acted on |
 | `comp/settings` | Only `start` and `stakes`; later `stakesBy`, `countdown` | defaults for the missing fields |
 | `data/users/<uid>/prefs` | `me_<device>`, `seenWeek_<device>`, `seenFinalWeek_<device>`, `badgesTyson`, `badgesJacquie`, `v`, `updatedAt` | `prefGet` reads this phone first, then the account |
 | `data/users/<uid>/drafts` | `{ v, updatedAt, tyson: { <date>: draft }, jacquie: { ... } }`; a draft may carry `wm` (the live workout), `tm`, `ex`, `swaps`, `extra`, `closed`, `notes`, `kindSel`, `countAs`, frozen `list`; drafts written before Version 38 were restored shallow and can arrive read-only | `adoptAccount` copies deeply; `draftsThaw` repairs a read-only draft; a draft older than the day's saved record is ignored |

@@ -120,6 +120,22 @@ the screen in place); the auditor is the check, in both engines.
 | S8 | Any of 646 taps | The tapped control is thrown away and drawn again (a whole-screen redraw). Nothing visible on its own, but it is what loses a scroll position, the keyboard and the pressed look. | every flow |
 | S9 | "Delete this food" right after saving a food | The "saved" toast sits on top of the button for a few seconds: the tap lands on the toast. | 10-fuel-snap-restaurants `snap-label-food-saved` |
 
+## Version 43: workout only (asked for by Tyson, Dec 15)
+
+The Fuel tab, food logging, water, nutrition targets and the coach's food side are gone. That retires F1-F5, MP1-MP4
+and S9 with the screens they were on (flows 09, 10 and 11 are retired: `tests/lab/retired/`). The old food documents
+stay in the database untouched; Version 43 reads them only for the backup and, until the publish week is final, that
+week's scoring.
+
+| # | What Version 43 does | Rule | Steps that differ | Status |
+|---|---|---|---|---|
+| M2 | The backup now includes `preps` (Meal Preps were never in a backup). Old food, saved meals, shared foods and restaurants are read once, when Me > Backup asks for them. | Everything the app ever kept in the shared account is in the backup. Chat, recaps and the Team chat are still left out (the rebuild's fix). | 15-me-backup (the JSON's `docs`) | partly fixed in Version 43 |
+| V43-1 | Coach Done cards from before Version 43 that logged food, a prep serving or a food document. | Those items say "Stays as logged" and have no Undo, because Version 43 never writes a food path. A card with only those items shows no Undo; on a mixed card the toast says "Undone, except what stays as logged." | 12-coach-chat (old cards) | fixed |
+| V43-2 | A held meal-prep card from before Version 43 (`xprep`). | Plain text, no "Do it": the action no longer exists. | none recorded | fixed |
+| V43-3 | Copy backup while the old logs could not all be read. | Copy, the backup sheet and the size line all say the backup is partial, the same as the file download. | none recorded | fixed |
+| V43-4 | Compete in the week Version 43 is published. | That week keeps the rules it started with (Move 50, Bonus 15, the rest under "Earlier rules"), and its Move line uses those numbers, not the new 77. The new rule shows as "Starts Mon Dec 21". | 14-compete fair rules | fixed |
+| V43-5 | Closing the publish week. | The week becomes final only from food days the account itself answered on or after the close day, never from this phone's cache. | none recorded | fixed |
+
 ## The standing rule (Tyson, Dec 4)
 
 Anything that is clearly a bug goes straight on this list and gets fixed, without asking: a tap that does nothing,

@@ -2,50 +2,50 @@
  "modules": [
   {
    "file": "00-core.js",
-   "lines": 479,
-   "bytes": 34999,
+   "lines": 546,
+   "bytes": 41299,
    "head": "Dates (calendar math in UTC, \"today\" in Indianapolis)"
   },
   {
    "file": "05-icons.js",
-   "lines": 63,
-   "bytes": 6509,
+   "lines": 61,
+   "bytes": 6303,
    "head": "Version 26: one set of line icons, drawn here, in the tab bar's style"
   },
   {
    "file": "10-program.js",
-   "lines": 551,
-   "bytes": 49108,
+   "lines": 552,
+   "bytes": 49252,
    "head": "Lifting program (Push / Pull / Legs)"
   },
   {
    "file": "20-activities.js",
    "lines": 168,
-   "bytes": 20547,
+   "bytes": 20529,
    "head": "Pick-your-own activities: a gentle menu, logged by minutes"
   },
   {
    "file": "30-score.js",
-   "lines": 335,
-   "bytes": 29365,
+   "lines": 332,
+   "bytes": 28997,
    "head": "Weekly targets, locked per week"
   },
   {
-   "file": "40-nutrition.js",
-   "lines": 214,
-   "bytes": 15595,
-   "head": "Nutrition: daily targets, food log, food database"
+   "file": "31-old-weeks.js",
+   "lines": 59,
+   "bytes": 5054,
+   "head": "Weeks scored under the earlier rules (scoring 1 and 2): their Fuel and Water"
   },
   {
    "file": "45-health.js",
-   "lines": 154,
-   "bytes": 11781,
+   "lines": 146,
+   "bytes": 11069,
    "head": "Apple Health import: text copied by a Shortcut, pasted into the app"
   },
   {
    "file": "50-fx.js",
-   "lines": 214,
-   "bytes": 17243,
+   "lines": 216,
+   "bytes": 17455,
    "head": "Overlays, celebrations, and the action registry"
   },
   {
@@ -80,26 +80,26 @@
   },
   {
    "file": "60-ui-train.js",
-   "lines": 566,
-   "bytes": 69463,
+   "lines": 567,
+   "bytes": 69686,
    "head": "Train: shared pieces"
   },
   {
    "file": "61-ui-today.js",
-   "lines": 259,
-   "bytes": 24856,
+   "lines": 313,
+   "bytes": 31261,
    "head": "Train: the Today card, the date sheet, the Add sheet, the lift sheet"
   },
   {
    "file": "62-ui-checkin.js",
-   "lines": 313,
-   "bytes": 34794,
+   "lines": 310,
+   "bytes": 35480,
    "head": "The daily check-in, the Healthplex, and the settings that go with them"
   },
   {
    "file": "63-nav.js",
-   "lines": 238,
-   "bytes": 20499,
+   "lines": 236,
+   "bytes": 20261,
    "head": "Version 21: the week strip, the month view, day swipes, the tab bar, sheet gestures"
   },
   {
@@ -110,20 +110,20 @@
   },
   {
    "file": "65-workout.js",
-   "lines": 503,
-   "bytes": 57169,
+   "lines": 506,
+   "bytes": 57845,
    "head": "Workout mode: a full-screen, guided session"
   },
   {
    "file": "66-guide.js",
-   "lines": 243,
-   "bytes": 24706,
+   "lines": 264,
+   "bytes": 27445,
    "head": "66-guide.js: the guide for every move"
   },
   {
    "file": "67-plan.js",
-   "lines": 357,
-   "bytes": 43010,
+   "lines": 365,
+   "bytes": 43273,
    "head": "67-plan.js: tomorrow, the week, shared plans, cheers, patterns, the Sunday note"
   },
   {
@@ -139,64 +139,46 @@
    "head": "Version 24: a coach that knows each of us, from what is already logged"
   },
   {
-   "file": "70-ui-fuel.js",
-   "lines": 260,
-   "bytes": 32907,
-   "head": "Fuel: calories, water, food log"
-  },
-  {
    "file": "71-live.js",
-   "lines": 194,
-   "bytes": 24700,
+   "lines": 196,
+   "bytes": 25322,
    "head": "Version 24: rest lengths, haptics, \"Next up\", minimize, the number pad, Taken, Not feeling this"
   },
   {
    "file": "72-ui-health.js",
-   "lines": 83,
-   "bytes": 8523,
+   "lines": 82,
+   "bytes": 8449,
    "head": "Apple Health import: the paste box and the shortcut recipe"
   },
   {
    "file": "74-ui-scan.js",
-   "lines": 329,
-   "bytes": 29057,
-   "head": "Scan a barcode, read a label, describe a meal"
+   "lines": 42,
+   "bytes": 3124,
+   "head": "Photos: the machine photo and the chat photo"
   },
   {
    "file": "75-ui-compete.js",
-   "lines": 129,
-   "bytes": 17002,
+   "lines": 131,
+   "bytes": 17159,
    "head": "Compete: the weekly race, and the team week you win together"
   },
   {
-   "file": "76-eat.js",
-   "lines": 491,
-   "bytes": 57127,
-   "head": "Version 21: Snap a meal, and restaurants"
-  },
-  {
-   "file": "77-order.js",
-   "lines": 219,
-   "bytes": 23426,
-   "head": "Version 23: customize a restaurant item, builder rules, the Restaurants hub"
-  },
-  {
    "file": "78-chat.js",
-   "lines": 313,
-   "bytes": 37090,
+   "lines": 308,
+   "bytes": 36607,
    "head": "Version 25: talk to the coach (text only)"
   },
   {
    "file": "79-coachtab.js",
-   "lines": 146,
-   "bytes": 15387,
+   "lines": 147,
+   "bytes": 15464,
    "head": "Version 26: the Coach tab"
   },
   {
    "file": "80-ui-me.js",
-   "lines": 189,
-   "bytes": 26322,
-   "head": "Me: profile, badges, look, daily targets"
+   "lines": 128,
+   "bytes": 17737,
+   "head": "Me: profile, badges, look, weigh-ins"
   },
   {
    "file": "81-lock.js",
@@ -206,26 +188,26 @@
   },
   {
    "file": "82-backup.js",
-   "lines": 107,
-   "bytes": 8483,
+   "lines": 124,
+   "bytes": 10783,
    "head": "Backup: everything the app holds, as files you keep"
   },
   {
    "file": "83-swipe.js",
-   "lines": 52,
-   "bytes": 4417,
+   "lines": 56,
+   "bytes": 4950,
    "head": "Version 26: swipe a logged row left for Edit and Delete"
   },
   {
    "file": "84-tips.js",
-   "lines": 239,
-   "bytes": 18984,
+   "lines": 213,
+   "bytes": 17005,
    "head": "Version 26: coach tips that pop up while you train and log"
   },
   {
    "file": "85-motion.js",
-   "lines": 135,
-   "bytes": 9769,
+   "lines": 117,
+   "bytes": 8168,
    "head": "Version 26: fun animations"
   },
   {
@@ -236,56 +218,56 @@
   },
   {
    "file": "87-coachlog.js",
-   "lines": 433,
-   "bytes": 46524,
+   "lines": 408,
+   "bytes": 41004,
    "head": "Version 26: the coach logs and edits for you"
   },
   {
    "file": "88-memory.js",
    "lines": 130,
-   "bytes": 14105,
+   "bytes": 14104,
    "head": "Version 28: the coach's memory"
   },
   {
    "file": "89-auto.js",
-   "lines": 438,
-   "bytes": 49484,
+   "lines": 441,
+   "bytes": 52798,
    "head": "Version 29: the coach does it for you, with Undo"
   },
   {
    "file": "89-more.js",
-   "lines": 132,
-   "bytes": 11749,
-   "head": "Version 29: morning hello, nutrition for the coach, memory catch-up, rest-end sound"
+   "lines": 104,
+   "bytes": 8789,
+   "head": "Version 29: morning hello, memory catch-up, rest-end sound (version 43: no nutrition block for the coach)"
   },
   {
    "file": "89-one.js",
-   "lines": 183,
-   "bytes": 17502,
+   "lines": 189,
+   "bytes": 18289,
    "head": "Version 30: one workout everywhere, and smart replacements from the week"
   },
   {
    "file": "89-v31.js",
-   "lines": 606,
-   "bytes": 73434,
+   "lines": 421,
+   "bytes": 47968,
    "head": "Version 31: the coach can do what the app can do"
   },
   {
    "file": "89-v32.js",
-   "lines": 170,
-   "bytes": 18254,
+   "lines": 46,
+   "bytes": 4096,
    "head": "Version 32"
   },
   {
    "file": "89-v34.js",
-   "lines": 454,
-   "bytes": 42462,
+   "lines": 410,
+   "bytes": 38208,
    "head": "Version 34: saved workouts stay saved, the Dec 1 restore"
   },
   {
    "file": "89-v35.js",
-   "lines": 448,
-   "bytes": 45825,
+   "lines": 450,
+   "bytes": 46198,
    "head": "Version 35: tough love only when it's earned"
   },
   {
@@ -301,15 +283,9 @@
    "head": "Version 38: drafts restored from read-only database data"
   },
   {
-   "file": "89-v40.js",
-   "lines": 472,
-   "bytes": 47096,
-   "head": "Version 40: Meal Preps in Fuel"
-  },
-  {
    "file": "90-main.js",
-   "lines": 329,
-   "bytes": 35289,
+   "lines": 325,
+   "bytes": 33945,
    "head": "Page chrome and the render loop"
   }
  ],
@@ -349,7 +325,7 @@
     {
      "name": "wmOpen",
      "file": "89-more.js",
-     "line": 125,
+     "line": 97,
      "saved": "_wmOpenV28",
      "note": "(section) the rest-end sound (Me > Workout), off unless turned on"
     },
@@ -397,7 +373,7 @@
    "name": "wmRestEnd",
    "base": {
     "file": "65-workout.js",
-    "line": 303,
+    "line": 307,
     "kind": "function"
    },
    "steps": [
@@ -418,57 +394,6 @@
    ]
   },
   {
-   "name": "addFoodItem",
-   "base": {
-    "file": "40-nutrition.js",
-    "line": 74,
-    "kind": "async function"
-   },
-   "steps": [
-    {
-     "name": "addFoodItem",
-     "file": "84-tips.js",
-     "line": 195,
-     "saved": "_addFoodItem",
-     "note": "(section) logging tips ---"
-    }
-   ]
-  },
-  {
-   "name": "addFoodItems",
-   "base": {
-    "file": "40-nutrition.js",
-    "line": 79,
-    "kind": "async function"
-   },
-   "steps": [
-    {
-     "name": "addFoodItems",
-     "file": "84-tips.js",
-     "line": 197,
-     "saved": "_addFoodItems",
-     "note": "(section) logging tips ---"
-    }
-   ]
-  },
-  {
-   "name": "addWater",
-   "base": {
-    "file": "40-nutrition.js",
-    "line": 95,
-    "kind": "async function"
-   },
-   "steps": [
-    {
-     "name": "addWater",
-     "file": "84-tips.js",
-     "line": 199,
-     "saved": "_addWater",
-     "note": "(section) logging tips ---"
-    }
-   ]
-  },
-  {
    "name": "logActivity",
    "base": {
     "file": "20-activities.js",
@@ -479,9 +404,9 @@
     {
      "name": "logActivity",
      "file": "84-tips.js",
-     "line": 208,
+     "line": 182,
      "saved": "_logActivity",
-     "note": "(section) logging tips ---"
+     "note": "--- logging tips ---"
     }
    ]
   },
@@ -496,7 +421,7 @@
     {
      "name": "wmDraw",
      "file": "84-tips.js",
-     "line": 238,
+     "line": 212,
      "saved": "_wmDrawV29",
      "note": "Version 29: the start tip waits for the first exercise's screen (after the warm-up is logged or skipped)"
     },
@@ -513,7 +438,7 @@
    "name": "wmRestTick",
    "base": {
     "file": "65-workout.js",
-    "line": 297,
+    "line": 299,
     "kind": "function"
    },
    "steps": [
@@ -547,14 +472,14 @@
    "name": "chatTools",
    "base": {
     "file": "78-chat.js",
-    "line": 124,
+    "line": 120,
     "kind": "function"
    },
    "steps": [
     {
      "name": "chatTools",
      "file": "87-coachlog.js",
-     "line": 245,
+     "line": 219,
      "saved": "_chatToolsV25",
      "note": "(section) the tools, only in your own chat, on the profile that is open and unlocked ---"
     },
@@ -568,21 +493,21 @@
     {
      "name": "chatTools",
      "file": "89-auto.js",
-     "line": 52,
+     "line": 55,
      "saved": "_chatToolsV28",
      "note": "(section) the tools: same lookups as before; the ones that changed things now do it ---"
     },
     {
      "name": "chatTools",
      "file": "89-more.js",
-     "line": 95,
+     "line": 67,
      "saved": "_chatToolsV29a",
      "note": "(section) memory catch-up: once per person, on their first private message after this version"
     },
     {
      "name": "chatTools",
      "file": "89-v31.js",
-     "line": 562,
+     "line": 385,
      "saved": "_chatToolsV31",
      "note": "--- the tool list: grouped, the most used first, every one checked for the 1 KB limit ---"
     },
@@ -596,16 +521,9 @@
     {
      "name": "chatTools",
      "file": "89-v35.js",
-     "line": 142,
+     "line": 139,
      "saved": "_chatTools35",
      "note": "(section) the move the coach offered in its last reply before their latest message"
-    },
-    {
-     "name": "chatTools",
-     "file": "89-v40.js",
-     "line": 451,
-     "saved": "_chatToolsV40",
-     "note": "(section) a prep the coach adds: saved as part of the message, with Undo (the prep is removed again)"
     }
    ]
   },
@@ -613,42 +531,42 @@
    "name": "chatPrompt",
    "base": {
     "file": "78-chat.js",
-    "line": 107,
+    "line": 103,
     "kind": "function"
    },
    "steps": [
     {
      "name": "chatPrompt",
      "file": "87-coachlog.js",
-     "line": 247,
+     "line": 221,
      "saved": "_chatPromptV25",
      "note": "(section) the tools, only in your own chat, on the profile that is open and unlocked ---"
     },
     {
      "name": "chatPrompt",
      "file": "89-auto.js",
-     "line": 114,
+     "line": 119,
      "saved": "_chatPromptV28",
      "note": "(section) Version 30: rebuilt from the week, not just cut down"
     },
     {
      "name": "chatPrompt",
      "file": "89-more.js",
-     "line": 97,
+     "line": 69,
      "saved": "_chatPromptV29a",
      "note": "(section) memory catch-up: once per person, on their first private message after this version"
     },
     {
      "name": "chatPrompt",
      "file": "89-one.js",
-     "line": 178,
+     "line": 184,
      "saved": "_chatPromptV30",
      "note": "(section) what the coach knows each screen shows, read from the same functions the screens use ---"
     },
     {
      "name": "chatPrompt",
      "file": "89-v31.js",
-     "line": 598,
+     "line": 414,
      "saved": "_chatPromptV31p",
      "note": "(section) what the coach is told it can do ---"
     },
@@ -662,30 +580,23 @@
     {
      "name": "chatPrompt",
      "file": "89-v34.js",
-     "line": 358,
+     "line": 328,
      "saved": "_chatPromptStyle34",
      "note": "(section) Version 34: coach style, per person ----------"
     },
     {
      "name": "chatPrompt",
      "file": "89-v35.js",
-     "line": 59,
+     "line": 57,
      "saved": "_chatPrompt35",
      "note": "(section) the verdict for one message (text) or for the hello (text null): { push: trigger or null, mode, why }"
     },
     {
      "name": "chatPrompt",
      "file": "89-v35.js",
-     "line": 359,
+     "line": 361,
      "saved": "_chatPrompt35b",
      "note": "(section) Ask the coach: the chat sheet over the preview, with this workout in the coach's context; closing it goes back to the preview"
-    },
-    {
-     "name": "chatPrompt",
-     "file": "89-v40.js",
-     "line": 465,
-     "saved": "_chatPromptV40",
-     "note": ""
     }
    ]
   },
@@ -693,14 +604,14 @@
    "name": "logTools",
    "base": {
     "file": "87-coachlog.js",
-    "line": 223,
+    "line": 188,
     "kind": "function"
    },
    "steps": [
     {
      "name": "logTools",
      "file": "89-auto.js",
-     "line": 42,
+     "line": 45,
      "saved": "_logToolsV26",
      "note": "--- the tools: same lookups as before; the ones that changed things now do it ---"
     }
@@ -710,16 +621,16 @@
    "name": "logCardHTML",
    "base": {
     "file": "87-coachlog.js",
-    "line": 273,
+    "line": 256,
     "kind": "function"
    },
    "steps": [
     {
      "name": "logCardHTML",
      "file": "89-auto.js",
-     "line": 332,
+     "line": 346,
      "saved": "_logCardHTMLV26",
-     "note": "(section) the Done card ---"
+     "note": "(section) restaurant or meal prep document (k 'doc' on a food path). A card with only these shows no Undo."
     }
    ]
   },
@@ -727,7 +638,7 @@
    "name": "chatListInner",
    "base": {
     "file": "79-coachtab.js",
-    "line": 38,
+    "line": 39,
     "kind": "function"
    },
    "steps": [
@@ -765,7 +676,7 @@
     {
      "name": "bubbleHTML",
      "file": "89-v31.js",
-     "line": 540,
+     "line": 363,
      "saved": "_bubbleHTMLV31",
      "note": "(section) the cards in a bubble ---"
     }
@@ -782,7 +693,7 @@
     {
      "name": "buzz",
      "file": "89-more.js",
-     "line": 123,
+     "line": 95,
      "saved": "_buzzV24",
      "note": "(section) the rest-end sound (Me > Workout), off unless turned on"
     }
@@ -799,7 +710,7 @@
     {
      "name": "workoutCardHTML",
      "file": "89-more.js",
-     "line": 128,
+     "line": 100,
      "saved": "_workoutCardHTMLV24",
      "note": "(section) the rest-end sound (Me > Workout), off unless turned on"
     }
@@ -816,14 +727,14 @@
     {
      "name": "planText",
      "file": "89-one.js",
-     "line": 111,
+     "line": 119,
      "saved": "_planTextV30",
      "note": "(section) a later day that the coach moved something to (\"Legs moved to Saturday\")"
     },
     {
      "name": "planText",
      "file": "89-v35.js",
-     "line": 120,
+     "line": 117,
      "saved": "_planText35",
      "note": "(section) the lists for a day (card, preview, live start, coach context) leave out what the day excludes; sets already logged stay"
     }
@@ -840,14 +751,14 @@
     {
      "name": "ciFrom",
      "file": "89-one.js",
-     "line": 119,
+     "line": 127,
      "saved": "_ciFromV30",
      "note": "the check-in and the Coach Today bar start from the changed workout"
     },
     {
      "name": "ciFrom",
      "file": "89-v31.js",
-     "line": 198,
+     "line": 67,
      "saved": "_ciFromV31",
      "note": "the check-in they gave the coach is today's suggestion (until they pick another on the card)"
     }
@@ -857,14 +768,14 @@
    "name": "ciPreview",
    "base": {
     "file": "62-ui-checkin.js",
-    "line": 151,
+    "line": 146,
     "kind": "function"
    },
    "steps": [
     {
      "name": "ciPreview",
      "file": "89-one.js",
-     "line": 124,
+     "line": 132,
      "saved": "_ciPreviewV30",
      "note": "(section) the check-in and the Coach Today bar start from the changed workout"
     }
@@ -874,14 +785,14 @@
    "name": "coachTodayHTML",
    "base": {
     "file": "79-coachtab.js",
-    "line": 53,
+    "line": 54,
     "kind": "function"
    },
    "steps": [
     {
      "name": "coachTodayHTML",
      "file": "89-one.js",
-     "line": 131,
+     "line": 139,
      "saved": "_coachTodayHTMLV30",
      "note": "the Coach tab's Today panel lists the changed workout itself"
     }
@@ -891,21 +802,21 @@
    "name": "planRowHTML",
    "base": {
     "file": "67-plan.js",
-    "line": 345,
+    "line": 343,
     "kind": "function"
    },
    "steps": [
     {
      "name": "planRowHTML",
      "file": "89-one.js",
-     "line": 139,
+     "line": 147,
      "saved": "_planRowHTMLV30",
      "note": "Train's Today card: a changed workout shows as today's plan even when no plan was saved"
     },
     {
      "name": "planRowHTML",
      "file": "89-v35.js",
-     "line": 400,
+     "line": 402,
      "saved": "_planRowHTML35",
      "note": "where the preview opens: the Train \"Today\" card, the Coach tab's Today bar, the week strip and the Program tab's Next up"
     }
@@ -922,7 +833,7 @@
     {
      "name": "weekStripHTML",
      "file": "89-one.js",
-     "line": 153,
+     "line": 159,
      "saved": "_weekStripHTMLV30",
      "note": "the This week strip (Train and the Program tab): today's cell names the changed workout"
     }
@@ -932,40 +843,16 @@
    "name": "liveRebuildFollow",
    "base": {
     "file": "89-auto.js",
-    "line": 161,
+    "line": 186,
     "kind": "function"
    },
    "steps": [
     {
      "name": "liveRebuildFollow",
      "file": "89-one.js",
-     "line": 160,
+     "line": 166,
      "saved": "_liveRebuildFollowV30",
      "note": "the live workout's name follows the change too (a workout started before the change keeps its sets)"
-    }
-   ]
-  },
-  {
-   "name": "logLinesOf",
-   "base": {
-    "file": "87-coachlog.js",
-    "line": 176,
-    "kind": "async function"
-   },
-   "steps": [
-    {
-     "name": "logLinesOf",
-     "file": "89-v31.js",
-     "line": 48,
-     "saved": "_logLinesOfV31",
-     "note": "(section) A1: numbers from a label are exact ---"
-    },
-    {
-     "name": "logLinesOf",
-     "file": "89-v40.js",
-     "line": 369,
-     "saved": "_logLinesOfV40",
-     "note": "(section) the coach: log a serving from the shelf, add a prep ---"
     }
    ]
   },
@@ -973,16 +860,16 @@
    "name": "logLineText",
    "base": {
     "file": "87-coachlog.js",
-    "line": 56,
+    "line": 96,
     "kind": "function"
    },
    "steps": [
     {
      "name": "logLineText",
      "file": "89-v31.js",
-     "line": 55,
+     "line": 19,
      "saved": "_logLineTextV31",
-     "note": "(section) A1: numbers from a label are exact ---"
+     "note": "the new kinds of change are lines that carry their own text (version 43: the \"from your label\" food line is gone)"
     }
    ]
   },
@@ -997,7 +884,7 @@
     {
      "name": "painNotes",
      "file": "89-v31.js",
-     "line": 204,
+     "line": 73,
      "saved": "_painNotesV31",
      "note": "(section) the check-in they gave the coach is today's suggestion (until they pick another on the card)"
     }
@@ -1007,23 +894,16 @@
    "name": "autoState",
    "base": {
     "file": "89-auto.js",
-    "line": 335,
+    "line": 349,
     "kind": "function"
    },
    "steps": [
     {
      "name": "autoState",
      "file": "89-v31.js",
-     "line": 456,
+     "line": 291,
      "saved": "_autoStateV31",
      "note": "Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds"
-    },
-    {
-     "name": "autoState",
-     "file": "89-v40.js",
-     "line": 406,
-     "saved": "_autoStateV40",
-     "note": "(section) Undo on the Done card puts the servings back on the shelf (added back, so a serving the other person logged since stays logged)"
     }
    ]
   },
@@ -1031,23 +911,16 @@
    "name": "autoRevert",
    "base": {
     "file": "89-auto.js",
-    "line": 347,
+    "line": 359,
     "kind": "async function"
    },
    "steps": [
     {
      "name": "autoRevert",
      "file": "89-v31.js",
-     "line": 462,
+     "line": 298,
      "saved": "_autoRevertV31",
      "note": "(section) Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds"
-    },
-    {
-     "name": "autoRevert",
-     "file": "89-v40.js",
-     "line": 408,
-     "saved": "_autoRevertV40",
-     "note": "(section) Undo on the Done card puts the servings back on the shelf (added back, so a serving the other person logged since stays logged)"
     }
    ]
   },
@@ -1055,14 +928,14 @@
    "name": "autoCommit",
    "base": {
     "file": "89-auto.js",
-    "line": 259,
+    "line": 261,
     "kind": "async function"
    },
    "steps": [
     {
      "name": "autoCommit",
      "file": "89-v31.js",
-     "line": 469,
+     "line": 305,
      "saved": "_autoCommitV31",
      "note": "(section) Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds"
     }
@@ -1072,33 +945,16 @@
    "name": "autoToast",
    "base": {
     "file": "89-auto.js",
-    "line": 314,
+    "line": 319,
     "kind": "function"
    },
    "steps": [
     {
      "name": "autoToast",
      "file": "89-v31.js",
-     "line": 489,
+     "line": 324,
      "saved": "_autoToastV31",
      "note": "(section) Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds"
-    }
-   ]
-  },
-  {
-   "name": "autoCardHTML",
-   "base": {
-    "file": "89-auto.js",
-    "line": 322,
-    "kind": "function"
-   },
-   "steps": [
-    {
-     "name": "autoCardHTML",
-     "file": "89-v31.js",
-     "line": 496,
-     "saved": "_autoCardHTMLV31",
-     "note": "the Done card: \"from your label\" on label rows, and the day's totals after the change"
     }
    ]
   },
@@ -1106,7 +962,7 @@
    "name": "checkinHTML",
    "base": {
     "file": "62-ui-checkin.js",
-    "line": 188,
+    "line": 184,
     "kind": "function"
    },
    "steps": [
@@ -1137,44 +993,10 @@
    ]
   },
   {
-   "name": "logFindFood",
-   "base": {
-    "file": "87-coachlog.js",
-    "line": 99,
-    "kind": "function"
-   },
-   "steps": [
-    {
-     "name": "logFindFood",
-     "file": "89-v32.js",
-     "line": 162,
-     "saved": "_logFindFoodV31",
-     "note": ""
-    }
-   ]
-  },
-  {
-   "name": "logFoodLines",
-   "base": {
-    "file": "87-coachlog.js",
-    "line": 138,
-    "kind": "async function"
-   },
-   "steps": [
-    {
-     "name": "logFoodLines",
-     "file": "89-v32.js",
-     "line": 164,
-     "saved": "_logFoodLinesV31",
-     "note": ""
-    }
-   ]
-  },
-  {
    "name": "parseDraft",
    "base": {
     "file": "10-program.js",
-    "line": 409,
+    "line": 410,
     "kind": "function"
    },
    "steps": [
@@ -1191,7 +1013,7 @@
    "name": "todayHTML",
    "base": {
     "file": "61-ui-today.js",
-    "line": 67,
+    "line": 68,
     "kind": "function"
    },
    "steps": [
@@ -1205,9 +1027,9 @@
     {
      "name": "todayHTML",
      "file": "89-v34.js",
-     "line": 435,
+     "line": 391,
      "saved": "_todayHTMLRecap34",
-     "note": ""
+     "note": "(section) coach only on a tap and keeps the answer with the day. Edit opens the editor as before."
     }
    ]
   },
@@ -1215,7 +1037,7 @@
    "name": "plannedFor",
    "base": {
     "file": "10-program.js",
-    "line": 347,
+    "line": 348,
     "kind": "function"
    },
    "steps": [
@@ -1229,7 +1051,7 @@
     {
      "name": "plannedFor",
      "file": "89-v35.js",
-     "line": 109,
+     "line": 106,
      "saved": "_plannedFor35",
      "note": "the lists for a day (card, preview, live start, coach context) leave out what the day excludes; sets already logged stay"
     }
@@ -1253,7 +1075,7 @@
     {
      "name": "dayWorkout",
      "file": "89-v35.js",
-     "line": 196,
+     "line": 193,
      "saved": "_dayWorkout35",
      "note": "a lift day that leaves a body part out has its own list (the program's day without it), on every screen"
     }
@@ -1280,7 +1102,7 @@
    "name": "dayRebuild",
    "base": {
     "file": "89-auto.js",
-    "line": 144,
+    "line": 168,
     "kind": "function"
    },
    "steps": [
@@ -1297,7 +1119,7 @@
    "name": "liveContext",
    "base": {
     "file": "89-auto.js",
-    "line": 172,
+    "line": 197,
     "kind": "function"
    },
    "steps": [
@@ -1328,67 +1150,26 @@
    ]
   },
   {
-   "name": "put",
-   "base": {
-    "file": "00-core.js",
-    "line": 298,
-    "kind": "async function"
-   },
-   "steps": [
-    {
-     "name": "put",
-     "file": "89-v34.js",
-     "line": 329,
-     "saved": "_put34",
-     "note": "(section) a meal is usual when it was logged on at least 2 of the 14 days before"
-    }
-   ]
-  },
-  {
    "name": "chatContext",
    "base": {
     "file": "78-chat.js",
-    "line": 85,
+    "line": 81,
     "kind": "function"
    },
    "steps": [
     {
      "name": "chatContext",
      "file": "89-v34.js",
-     "line": 363,
+     "line": 333,
      "saved": "_chatContext34",
      "note": "(section) Version 34: coach style, per person ----------"
     },
     {
      "name": "chatContext",
      "file": "89-v35.js",
-     "line": 125,
+     "line": 122,
      "saved": "_chatContext35",
      "note": "(section) the lists for a day (card, preview, live start, coach context) leave out what the day excludes; sets already logged stay"
-    }
-   ]
-  },
-  {
-   "name": "helloText",
-   "base": {
-    "file": "89-more.js",
-    "line": 18,
-    "kind": "function"
-   },
-   "steps": [
-    {
-     "name": "helloText",
-     "file": "89-v34.js",
-     "line": 367,
-     "saved": "_helloText34",
-     "note": "(section) days in a row with nothing active before today (for the tough-love nudge)"
-    },
-    {
-     "name": "helloText",
-     "file": "89-v35.js",
-     "line": 67,
-     "saved": null,
-     "note": "the hello: the push line only on a trigger, once a day, never on a sore day or after a bad night"
     }
    ]
   },
@@ -1403,9 +1184,26 @@
     {
      "name": "coachTipsHTML",
      "file": "89-v34.js",
-     "line": 378,
+     "line": 339,
      "saved": "_coachTipsHTML34",
      "note": "Me > Coach: the style, one tap. Saved on the profile only when picked."
+    }
+   ]
+  },
+  {
+   "name": "helloText",
+   "base": {
+    "file": "89-more.js",
+    "line": 18,
+    "kind": "function"
+   },
+   "steps": [
+    {
+     "name": "helloText",
+     "file": "89-v35.js",
+     "line": 65,
+     "saved": null,
+     "note": "the hello: the push line only on a trigger, once a day, never on a sore day or after a bad night"
     }
    ]
   },
@@ -1420,7 +1218,7 @@
     {
      "name": "helloFor",
      "file": "89-v35.js",
-     "line": 84,
+     "line": 81,
      "saved": "_helloFor35",
      "note": "(section) the hello: the push line only on a trigger, once a day, never on a sore day or after a bad night"
     }
@@ -1437,7 +1235,7 @@
     {
      "name": "savePlan",
      "file": "89-v35.js",
-     "line": 99,
+     "line": 96,
      "saved": "_savePlan35",
      "note": "(section) leaves those muscles out, a move never lands there, and a save strips them from anything moved there (`add`)."
     }
@@ -1454,7 +1252,7 @@
     {
      "name": "planWorkoutFor",
      "file": "89-v35.js",
-     "line": 115,
+     "line": 112,
      "saved": "_planWorkoutFor35",
      "note": "(section) the lists for a day (card, preview, live start, coach context) leave out what the day excludes; sets already logged stay"
     }
@@ -1464,7 +1262,7 @@
    "name": "specFor",
    "base": {
     "file": "10-program.js",
-    "line": 234,
+    "line": 235,
     "kind": "function"
    },
    "steps": [
@@ -1473,7 +1271,7 @@
      "file": "89-v35.js",
      "line": 260,
      "saved": "_specFor35",
-     "note": "(section) what the day's plan says for one exercise (a preview edit or the coach's planned workout); a coach rebuild of today wins"
+     "note": "(section) one saved before version 41 takes them from the coach's plan it was made from"
     }
    ]
   },
@@ -1481,7 +1279,7 @@
    "name": "suggest",
    "base": {
     "file": "10-program.js",
-    "line": 240,
+    "line": 241,
     "kind": "function"
    },
    "steps": [
@@ -1490,7 +1288,7 @@
      "file": "89-v35.js",
      "line": 265,
      "saved": "_suggest35",
-     "note": "(section) what the day's plan says for one exercise (a preview edit or the coach's planned workout); a coach rebuild of today wins"
+     "note": "(section) one saved before version 41 takes them from the coach's plan it was made from"
     }
    ]
   },
@@ -1507,7 +1305,7 @@
      "file": "89-v35.js",
      "line": 270,
      "saved": "_coachRx35",
-     "note": "(section) what the day's plan says for one exercise (a preview edit or the coach's planned workout); a coach rebuild of today wins"
+     "note": "(section) one saved before version 41 takes them from the coach's plan it was made from"
     }
    ]
   },
@@ -1515,14 +1313,14 @@
    "name": "coachPinHTML",
    "base": {
     "file": "79-coachtab.js",
-    "line": 92,
+    "line": 93,
     "kind": "function"
    },
    "steps": [
     {
      "name": "coachPinHTML",
      "file": "89-v35.js",
-     "line": 405,
+     "line": 407,
      "saved": "_coachPinHTML35",
      "note": "(section) where the preview opens: the Train \"Today\" card, the Coach tab's Today bar, the week strip and the Program tab's Next up"
     }
@@ -1544,7 +1342,7 @@
    "name": "adoptAccount",
    "base": {
     "file": "10-program.js",
-    "line": 500,
+    "line": 501,
     "kind": "function"
    },
    "steps": [
@@ -1554,91 +1352,6 @@
      "line": 34,
      "saved": "_v38adopt",
      "note": "after the account's drafts are adopted (load), before a live workout comes back"
-    }
-   ]
-  },
-  {
-   "name": "renderFuel",
-   "base": {
-    "file": "70-ui-fuel.js",
-    "line": 9,
-    "kind": "function"
-   },
-   "steps": [
-    {
-     "name": "renderFuel",
-     "file": "89-v40.js",
-     "line": 342,
-     "saved": "_renderFuelV40",
-     "note": "--- where the chips show: the Fuel screen and the top of every Add sheet ---"
-    }
-   ]
-  },
-  {
-   "name": "logItem",
-   "base": {
-    "file": "87-coachlog.js",
-    "line": 51,
-    "kind": "function"
-   },
-   "steps": [
-    {
-     "name": "logItem",
-     "file": "89-v40.js",
-     "line": 384,
-     "saved": "_logItemV40",
-     "note": "(section) the coach: log a serving from the shelf, add a prep ---"
-    }
-   ]
-  },
-  {
-   "name": "logApply",
-   "base": {
-    "file": "87-coachlog.js",
-    "line": 338,
-    "kind": "async function"
-   },
-   "steps": [
-    {
-     "name": "logApply",
-     "file": "89-v40.js",
-     "line": 387,
-     "saved": "_logApplyV40",
-     "note": "saving: the servings come off the batch, after the food is in (a failed save puts both back: logRevert)"
-    }
-   ]
-  },
-  {
-   "name": "autoUndoData",
-   "base": {
-    "file": "89-auto.js",
-    "line": 184,
-    "kind": "function"
-   },
-   "steps": [
-    {
-     "name": "autoUndoData",
-     "file": "89-v40.js",
-     "line": 399,
-     "saved": "_autoUndoDataV40",
-     "note": "Undo on the Done card puts the servings back on the shelf (added back, so a serving the other person logged since stays logged)"
-    }
-   ]
-  },
-  {
-   "name": "v31Do",
-   "base": {
-    "file": "89-v31.js",
-    "line": 373,
-    "kind": "async function"
-   },
-   "steps": [
-    {
-     "name": "v31Do",
-     "file": "89-v40.js",
-     "line": 416,
-     "saved": "_v31DoV40",
-     "note": "a prep the coach adds: saved as part of the message, with Undo (the prep is removed again)"
     }
    ]
   },
@@ -1653,7 +1366,7 @@
     {
      "name": "render",
      "file": "89-v35.js",
-     "line": 441,
+     "line": 443,
      "saved": "_render35",
      "note": "a screen open over the page shows what the page shows: it is redrawn with it (the search box keeps its text and focus)"
     }
@@ -1666,7 +1379,7 @@
    {
     "key": "ov-close",
     "file": "50-fx.js",
-    "line": 32,
+    "line": 34,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1674,7 +1387,7 @@
    {
     "key": "ov-back",
     "file": "50-fx.js",
-    "line": 33,
+    "line": 35,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1682,7 +1395,7 @@
    {
     "key": "undo",
     "file": "50-fx.js",
-    "line": 89,
+    "line": 91,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1810,7 +1523,7 @@
    {
     "key": "go-history",
     "file": "60-ui-train.js",
-    "line": 277,
+    "line": 278,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1818,7 +1531,7 @@
    {
     "key": "hist-back",
     "file": "60-ui-train.js",
-    "line": 279,
+    "line": 280,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1826,7 +1539,7 @@
    {
     "key": "act",
     "file": "60-ui-train.js",
-    "line": 300,
+    "line": 301,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1834,7 +1547,7 @@
    {
     "key": "act-edit",
     "file": "60-ui-train.js",
-    "line": 301,
+    "line": 302,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1842,7 +1555,7 @@
    {
     "key": "act-min",
     "file": "60-ui-train.js",
-    "line": 306,
+    "line": 307,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1850,7 +1563,7 @@
    {
     "key": "act-feel",
     "file": "60-ui-train.js",
-    "line": 307,
+    "line": 308,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1858,7 +1571,7 @@
    {
     "key": "act-hurt",
     "file": "60-ui-train.js",
-    "line": 308,
+    "line": 309,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1866,7 +1579,7 @@
    {
     "key": "act-fav",
     "file": "60-ui-train.js",
-    "line": 309,
+    "line": 310,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1874,7 +1587,7 @@
    {
     "key": "act-log",
     "file": "60-ui-train.js",
-    "line": 313,
+    "line": 314,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1882,7 +1595,7 @@
    {
     "key": "act-del",
     "file": "60-ui-train.js",
-    "line": 326,
+    "line": 327,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1890,7 +1603,7 @@
    {
     "key": "surprise",
     "file": "60-ui-train.js",
-    "line": 327,
+    "line": 328,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1898,7 +1611,7 @@
    {
     "key": "filter",
     "file": "60-ui-train.js",
-    "line": 328,
+    "line": 329,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1906,7 +1619,7 @@
    {
     "key": "filter-quick",
     "file": "60-ui-train.js",
-    "line": 329,
+    "line": 330,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1914,7 +1627,7 @@
    {
     "key": "filter-fav",
     "file": "60-ui-train.js",
-    "line": 330,
+    "line": 331,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1922,7 +1635,7 @@
    {
     "key": "rest",
     "file": "60-ui-train.js",
-    "line": 331,
+    "line": 332,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1930,7 +1643,7 @@
    {
     "key": "rest-undo",
     "file": "60-ui-train.js",
-    "line": 332,
+    "line": 333,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1938,7 +1651,7 @@
    {
     "key": "move-goal",
     "file": "60-ui-train.js",
-    "line": 452,
+    "line": 453,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1946,7 +1659,7 @@
    {
     "key": "move-min",
     "file": "60-ui-train.js",
-    "line": 453,
+    "line": 454,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1954,7 +1667,7 @@
    {
     "key": "rest-len",
     "file": "60-ui-train.js",
-    "line": 454,
+    "line": 455,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1962,7 +1675,7 @@
    {
     "key": "protect",
     "file": "60-ui-train.js",
-    "line": 455,
+    "line": 456,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1970,7 +1683,31 @@
    {
     "key": "hist-add",
     "file": "60-ui-train.js",
-    "line": 495,
+    "line": 496,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "pre-log",
+    "file": "61-ui-today.js",
+    "line": 108,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "plan-switch",
+    "file": "61-ui-today.js",
+    "line": 119,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "plan-keep",
+    "file": "61-ui-today.js",
+    "line": 127,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1978,7 +1715,7 @@
    {
     "key": "draft-discard",
     "file": "61-ui-today.js",
-    "line": 105,
+    "line": 158,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1986,7 +1723,7 @@
    {
     "key": "add-open",
     "file": "61-ui-today.js",
-    "line": 150,
+    "line": 204,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1994,7 +1731,7 @@
    {
     "key": "add-back",
     "file": "61-ui-today.js",
-    "line": 151,
+    "line": 205,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2002,7 +1739,7 @@
    {
     "key": "cilog-back",
     "file": "61-ui-today.js",
-    "line": 152,
+    "line": 206,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2010,7 +1747,7 @@
    {
     "key": "add-lift",
     "file": "61-ui-today.js",
-    "line": 158,
+    "line": 212,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2018,7 +1755,7 @@
    {
     "key": "add-cardio",
     "file": "61-ui-today.js",
-    "line": 171,
+    "line": 225,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2026,7 +1763,7 @@
    {
     "key": "add-cardio-live",
     "file": "61-ui-today.js",
-    "line": 176,
+    "line": 230,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2034,7 +1771,7 @@
    {
     "key": "add-recovery",
     "file": "61-ui-today.js",
-    "line": 177,
+    "line": 231,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2042,7 +1779,7 @@
    {
     "key": "add-rest",
     "file": "61-ui-today.js",
-    "line": 182,
+    "line": 236,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2050,7 +1787,7 @@
    {
     "key": "add-more",
     "file": "61-ui-today.js",
-    "line": 222,
+    "line": 276,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2058,7 +1795,7 @@
    {
     "key": "more-all",
     "file": "61-ui-today.js",
-    "line": 223,
+    "line": 277,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2066,7 +1803,7 @@
    {
     "key": "rest-open",
     "file": "61-ui-today.js",
-    "line": 231,
+    "line": 285,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2074,7 +1811,7 @@
    {
     "key": "lift-open",
     "file": "61-ui-today.js",
-    "line": 256,
+    "line": 310,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2098,21 +1835,13 @@
    {
     "key": "heat-open",
     "file": "62-ui-checkin.js",
-    "line": 71,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "heat-pick",
-    "file": "62-ui-checkin.js",
     "line": 72,
     "how": "assign",
     "saved": null,
     "note": ""
    },
    {
-    "key": "water-bottle",
+    "key": "heat-pick",
     "file": "62-ui-checkin.js",
     "line": 73,
     "how": "assign",
@@ -2122,7 +1851,7 @@
    {
     "key": "hp-flip",
     "file": "62-ui-checkin.js",
-    "line": 91,
+    "line": 86,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2130,7 +1859,7 @@
    {
     "key": "hp-start",
     "file": "62-ui-checkin.js",
-    "line": 92,
+    "line": 87,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2138,7 +1867,7 @@
    {
     "key": "hp-extra",
     "file": "62-ui-checkin.js",
-    "line": 100,
+    "line": 95,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2146,7 +1875,7 @@
    {
     "key": "hpextra-pick",
     "file": "62-ui-checkin.js",
-    "line": 101,
+    "line": 96,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2154,7 +1883,7 @@
    {
     "key": "mode-set",
     "file": "62-ui-checkin.js",
-    "line": 180,
+    "line": 176,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2162,7 +1891,7 @@
    {
     "key": "ci-pick",
     "file": "62-ui-checkin.js",
-    "line": 210,
+    "line": 207,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2170,7 +1899,7 @@
    {
     "key": "ci-opt",
     "file": "62-ui-checkin.js",
-    "line": 217,
+    "line": 214,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2178,7 +1907,7 @@
    {
     "key": "ci-back",
     "file": "62-ui-checkin.js",
-    "line": 218,
+    "line": 215,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2186,7 +1915,7 @@
    {
     "key": "ci-start",
     "file": "62-ui-checkin.js",
-    "line": 219,
+    "line": 216,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2194,7 +1923,7 @@
    {
     "key": "ci-rest",
     "file": "62-ui-checkin.js",
-    "line": 225,
+    "line": 222,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2202,7 +1931,7 @@
    {
     "key": "ci-log",
     "file": "62-ui-checkin.js",
-    "line": 235,
+    "line": 232,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2210,7 +1939,7 @@
    {
     "key": "cilog-opt",
     "file": "62-ui-checkin.js",
-    "line": 274,
+    "line": 271,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2218,7 +1947,7 @@
    {
     "key": "cilog-room",
     "file": "62-ui-checkin.js",
-    "line": 275,
+    "line": 272,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2226,7 +1955,7 @@
    {
     "key": "cilog-save",
     "file": "62-ui-checkin.js",
-    "line": 284,
+    "line": 281,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2234,7 +1963,7 @@
    {
     "key": "day-today",
     "file": "63-nav.js",
-    "line": 81,
+    "line": 79,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2242,7 +1971,7 @@
    {
     "key": "month-open",
     "file": "63-nav.js",
-    "line": 104,
+    "line": 102,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2250,7 +1979,7 @@
    {
     "key": "month-nav",
     "file": "63-nav.js",
-    "line": 110,
+    "line": 108,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2330,7 +2059,7 @@
    {
     "key": "wm-warm",
     "file": "65-workout.js",
-    "line": 261,
+    "line": 262,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2338,7 +2067,7 @@
    {
     "key": "wm-warmlog",
     "file": "65-workout.js",
-    "line": 262,
+    "line": 263,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2346,7 +2075,7 @@
    {
     "key": "wm-w",
     "file": "65-workout.js",
-    "line": 263,
+    "line": 264,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2354,7 +2083,7 @@
    {
     "key": "wm-r",
     "file": "65-workout.js",
-    "line": 264,
+    "line": 265,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2362,7 +2091,7 @@
    {
     "key": "wm-pip",
     "file": "65-workout.js",
-    "line": 265,
+    "line": 266,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2370,7 +2099,7 @@
    {
     "key": "wm-editx",
     "file": "65-workout.js",
-    "line": 266,
+    "line": 267,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2378,7 +2107,7 @@
    {
     "key": "wm-log",
     "file": "65-workout.js",
-    "line": 275,
+    "line": 276,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2386,7 +2115,7 @@
    {
     "key": "wm-del",
     "file": "65-workout.js",
-    "line": 289,
+    "line": 291,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2394,7 +2123,7 @@
    {
     "key": "wm-swap",
     "file": "65-workout.js",
-    "line": 290,
+    "line": 292,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2402,7 +2131,7 @@
    {
     "key": "wm-swapto",
     "file": "65-workout.js",
-    "line": 291,
+    "line": 293,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2410,7 +2139,7 @@
    {
     "key": "wm-notgym",
     "file": "65-workout.js",
-    "line": 292,
+    "line": 294,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2418,7 +2147,7 @@
    {
     "key": "wm-prev",
     "file": "65-workout.js",
-    "line": 293,
+    "line": 295,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2426,7 +2155,7 @@
    {
     "key": "wm-next",
     "file": "65-workout.js",
-    "line": 294,
+    "line": 296,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2434,7 +2163,7 @@
    {
     "key": "wm-restadd",
     "file": "65-workout.js",
-    "line": 309,
+    "line": 313,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2442,7 +2171,7 @@
    {
     "key": "wm-restskip",
     "file": "65-workout.js",
-    "line": 310,
+    "line": 314,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2450,7 +2179,7 @@
    {
     "key": "wm-vol",
     "file": "65-workout.js",
-    "line": 339,
+    "line": 343,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2458,7 +2187,7 @@
    {
     "key": "wm-fmin",
     "file": "65-workout.js",
-    "line": 346,
+    "line": 350,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2466,7 +2195,7 @@
    {
     "key": "wm-finish",
     "file": "65-workout.js",
-    "line": 347,
+    "line": 351,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2474,7 +2203,7 @@
    {
     "key": "wm-unfinish",
     "file": "65-workout.js",
-    "line": 348,
+    "line": 352,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2482,7 +2211,7 @@
    {
     "key": "wm-save",
     "file": "65-workout.js",
-    "line": 349,
+    "line": 353,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2490,7 +2219,7 @@
    {
     "key": "wm-done",
     "file": "65-workout.js",
-    "line": 359,
+    "line": 363,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2498,7 +2227,7 @@
    {
     "key": "wm-heat",
     "file": "65-workout.js",
-    "line": 360,
+    "line": 364,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2506,7 +2235,7 @@
    {
     "key": "wm-toggle",
     "file": "65-workout.js",
-    "line": 431,
+    "line": 435,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2514,7 +2243,7 @@
    {
     "key": "wm-lap",
     "file": "65-workout.js",
-    "line": 432,
+    "line": 436,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2522,7 +2251,7 @@
    {
     "key": "wm-lapundo",
     "file": "65-workout.js",
-    "line": 433,
+    "line": 437,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2530,7 +2259,7 @@
    {
     "key": "wm-station",
     "file": "65-workout.js",
-    "line": 434,
+    "line": 438,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2538,7 +2267,7 @@
    {
     "key": "wm-sthow",
     "file": "65-workout.js",
-    "line": 435,
+    "line": 439,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2546,7 +2275,7 @@
    {
     "key": "wm-iv",
     "file": "65-workout.js",
-    "line": 437,
+    "line": 441,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2554,7 +2283,7 @@
    {
     "key": "wm-stretchnext",
     "file": "65-workout.js",
-    "line": 438,
+    "line": 442,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2562,7 +2291,7 @@
    {
     "key": "wm-room",
     "file": "65-workout.js",
-    "line": 439,
+    "line": 443,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2570,15 +2299,7 @@
    {
     "key": "wm-heatmin",
     "file": "65-workout.js",
-    "line": 440,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "wm-water",
-    "file": "65-workout.js",
-    "line": 441,
+    "line": 444,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2586,7 +2307,7 @@
    {
     "key": "wm-sprev",
     "file": "65-workout.js",
-    "line": 442,
+    "line": 445,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2594,7 +2315,7 @@
    {
     "key": "wm-snext",
     "file": "65-workout.js",
-    "line": 443,
+    "line": 446,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2602,7 +2323,7 @@
    {
     "key": "wm-sfinish",
     "file": "65-workout.js",
-    "line": 473,
+    "line": 476,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2610,7 +2331,7 @@
    {
     "key": "wm-stagelog",
     "file": "65-workout.js",
-    "line": 486,
+    "line": 489,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2624,9 +2345,25 @@
     "note": ""
    },
    {
+    "key": "wm-photo-open",
+    "file": "66-guide.js",
+    "line": 145,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "wm-photo-x",
+    "file": "66-guide.js",
+    "line": 146,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
     "key": "guide-photo-del",
     "file": "66-guide.js",
-    "line": 127,
+    "line": 148,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2634,7 +2371,7 @@
    {
     "key": "guide-open",
     "file": "66-guide.js",
-    "line": 197,
+    "line": 218,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2642,7 +2379,7 @@
    {
     "key": "guide-close",
     "file": "66-guide.js",
-    "line": 200,
+    "line": 221,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2650,7 +2387,7 @@
    {
     "key": "guide-swap",
     "file": "66-guide.js",
-    "line": 204,
+    "line": 225,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2738,7 +2475,7 @@
    {
     "key": "note-write",
     "file": "67-plan.js",
-    "line": 320,
+    "line": 318,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2746,7 +2483,7 @@
    {
     "key": "note-use",
     "file": "67-plan.js",
-    "line": 332,
+    "line": 330,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2754,7 +2491,7 @@
    {
     "key": "plan-start",
     "file": "67-plan.js",
-    "line": 353,
+    "line": 361,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2762,7 +2499,7 @@
    {
     "key": "plan-log",
     "file": "67-plan.js",
-    "line": 354,
+    "line": 362,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2770,7 +2507,7 @@
    {
     "key": "plan-rest",
     "file": "67-plan.js",
-    "line": 355,
+    "line": 363,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2778,7 +2515,7 @@
    {
     "key": "plan-skip",
     "file": "67-plan.js",
-    "line": 356,
+    "line": 364,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2867,190 +2604,6 @@
     "key": "ck-busy",
     "file": "69-coach.js",
     "line": 308,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "go-body",
-    "file": "70-ui-fuel.js",
-    "line": 41,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "water",
-    "file": "70-ui-fuel.js",
-    "line": 42,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-add",
-    "file": "70-ui-fuel.js",
-    "line": 49,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-item",
-    "file": "70-ui-fuel.js",
-    "line": 50,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "ov-meal",
-    "file": "70-ui-fuel.js",
-    "line": 85,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "meal-copy",
-    "file": "70-ui-fuel.js",
-    "line": 96,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "meal-saveas",
-    "file": "70-ui-fuel.js",
-    "line": 110,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "meal-save",
-    "file": "70-ui-fuel.js",
-    "line": 111,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "meal-add",
-    "file": "70-ui-fuel.js",
-    "line": 120,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "meal-edit",
-    "file": "70-ui-fuel.js",
-    "line": 133,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "meal-rename",
-    "file": "70-ui-fuel.js",
-    "line": 134,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "meal-del",
-    "file": "70-ui-fuel.js",
-    "line": 140,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-pick",
-    "file": "70-ui-fuel.js",
-    "line": 146,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-again",
-    "file": "70-ui-fuel.js",
-    "line": 150,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-back",
-    "file": "70-ui-fuel.js",
-    "line": 184,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-save",
-    "file": "70-ui-fuel.js",
-    "line": 185,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-del",
-    "file": "70-ui-fuel.js",
-    "line": 197,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-quick",
-    "file": "70-ui-fuel.js",
-    "line": 206,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "quick-save",
-    "file": "70-ui-fuel.js",
-    "line": 207,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "custom-edit",
-    "file": "70-ui-fuel.js",
-    "line": 227,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "custom-del",
-    "file": "70-ui-fuel.js",
-    "line": 232,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-custom",
-    "file": "70-ui-fuel.js",
-    "line": 240,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "custom-save",
-    "file": "70-ui-fuel.js",
-    "line": 241,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3234,7 +2787,7 @@
    {
     "key": "wk-set",
     "file": "71-live.js",
-    "line": 186,
+    "line": 188,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3242,7 +2795,7 @@
    {
     "key": "wk-rest",
     "file": "71-live.js",
-    "line": 187,
+    "line": 189,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3250,7 +2803,7 @@
    {
     "key": "wk-ownclear",
     "file": "71-live.js",
-    "line": 188,
+    "line": 190,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3258,7 +2811,7 @@
    {
     "key": "health",
     "file": "72-ui-health.js",
-    "line": 54,
+    "line": 53,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3266,7 +2819,7 @@
    {
     "key": "hk-toggle",
     "file": "72-ui-health.js",
-    "line": 55,
+    "line": 54,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3274,7 +2827,7 @@
    {
     "key": "hk-import",
     "file": "72-ui-health.js",
-    "line": 56,
+    "line": 55,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3282,7 +2835,7 @@
    {
     "key": "hk-info",
     "file": "72-ui-health.js",
-    "line": 76,
+    "line": 75,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3290,95 +2843,7 @@
    {
     "key": "hk-off",
     "file": "72-ui-health.js",
-    "line": 77,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "scan-digits",
-    "file": "74-ui-scan.js",
-    "line": 210,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "scan-blank",
-    "file": "74-ui-scan.js",
-    "line": 215,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "scan-link",
-    "file": "74-ui-scan.js",
-    "line": 216,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "scan-prev",
-    "file": "74-ui-scan.js",
-    "line": 221,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "scan-link-pick",
-    "file": "74-ui-scan.js",
-    "line": 222,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "describe-open",
-    "file": "74-ui-scan.js",
-    "line": 285,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "describe-nophoto",
-    "file": "74-ui-scan.js",
-    "line": 292,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "describe-again",
-    "file": "74-ui-scan.js",
-    "line": 293,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "describe-rm",
-    "file": "74-ui-scan.js",
-    "line": 294,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "describe-go",
-    "file": "74-ui-scan.js",
-    "line": 295,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "describe-log",
-    "file": "74-ui-scan.js",
-    "line": 314,
+    "line": 76,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3386,7 +2851,7 @@
    {
     "key": "iou-toggle",
     "file": "75-ui-compete.js",
-    "line": 101,
+    "line": 103,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3394,7 +2859,7 @@
    {
     "key": "stakes-edit",
     "file": "75-ui-compete.js",
-    "line": 102,
+    "line": 104,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3402,7 +2867,7 @@
    {
     "key": "stakes-save",
     "file": "75-ui-compete.js",
-    "line": 103,
+    "line": 105,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3410,7 +2875,7 @@
    {
     "key": "cd-edit",
     "file": "75-ui-compete.js",
-    "line": 113,
+    "line": 115,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3418,7 +2883,7 @@
    {
     "key": "cd-cancel",
     "file": "75-ui-compete.js",
-    "line": 114,
+    "line": 116,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3426,7 +2891,7 @@
    {
     "key": "cd-save",
     "file": "75-ui-compete.js",
-    "line": 115,
+    "line": 117,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3434,359 +2899,7 @@
    {
     "key": "cd-clear",
     "file": "75-ui-compete.js",
-    "line": 124,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-hit",
-    "file": "76-eat.js",
-    "line": 73,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rests-open",
-    "file": "76-eat.js",
-    "line": 106,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-fav",
-    "file": "76-eat.js",
-    "line": 107,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "place-open",
-    "file": "76-eat.js",
-    "line": 111,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-item",
-    "file": "76-eat.js",
-    "line": 141,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-litem",
-    "file": "76-eat.js",
-    "line": 142,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-build",
-    "file": "76-eat.js",
-    "line": 143,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "usual-save",
-    "file": "76-eat.js",
-    "line": 144,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "ing-lv",
-    "file": "76-eat.js",
-    "line": 177,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-qty",
-    "file": "76-eat.js",
-    "line": 223,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-add",
-    "file": "76-eat.js",
-    "line": 224,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "usual-ask",
-    "file": "76-eat.js",
-    "line": 239,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "usual-one",
-    "file": "76-eat.js",
-    "line": 240,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-edit",
-    "file": "76-eat.js",
-    "line": 247,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-edit-off",
-    "file": "76-eat.js",
-    "line": 251,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-chk",
-    "file": "76-eat.js",
-    "line": 252,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-edit-save",
-    "file": "76-eat.js",
-    "line": 260,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-fix-clear",
-    "file": "76-eat.js",
-    "line": 275,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-litem-del",
-    "file": "76-eat.js",
-    "line": 281,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rb-pick",
-    "file": "76-eat.js",
-    "line": 306,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rb-add",
-    "file": "76-eat.js",
-    "line": 315,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-new",
-    "file": "76-eat.js",
-    "line": 330,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-rename",
-    "file": "76-eat.js",
-    "line": 331,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-new-save",
-    "file": "76-eat.js",
-    "line": 332,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-describe",
-    "file": "76-eat.js",
-    "line": 372,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest-hand",
-    "file": "76-eat.js",
-    "line": 373,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "restadd-go",
-    "file": "76-eat.js",
-    "line": 374,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "restadd-tick",
-    "file": "76-eat.js",
-    "line": 375,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "restadd-all",
-    "file": "76-eat.js",
-    "line": 376,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "restadd-save",
-    "file": "76-eat.js",
-    "line": 397,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "snap-search",
-    "file": "76-eat.js",
-    "line": 441,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "est-mult",
-    "file": "76-eat.js",
-    "line": 484,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rb-next",
-    "file": "77-order.js",
-    "line": 146,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rb-prev",
-    "file": "77-order.js",
-    "line": 147,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rb-step",
-    "file": "77-order.js",
-    "line": 148,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rb-lv",
-    "file": "77-order.js",
-    "line": 150,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rb-dbl",
-    "file": "77-order.js",
-    "line": 151,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rb-none",
-    "file": "77-order.js",
-    "line": 152,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "order-del",
-    "file": "77-order.js",
-    "line": 172,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "usual-log",
-    "file": "77-order.js",
-    "line": 174,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "menu-sort",
-    "file": "77-order.js",
-    "line": 203,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "fuel-rests",
-    "file": "77-order.js",
-    "line": 204,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "chain-open",
-    "file": "77-order.js",
-    "line": 213,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "food-again-open",
-    "file": "77-order.js",
-    "line": 214,
+    "line": 126,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3794,7 +2907,7 @@
    {
     "key": "chat-photo-x",
     "file": "78-chat.js",
-    "line": 169,
+    "line": 163,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3802,7 +2915,7 @@
    {
     "key": "chat-send",
     "file": "78-chat.js",
-    "line": 263,
+    "line": 258,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3810,7 +2923,7 @@
    {
     "key": "chat-again",
     "file": "78-chat.js",
-    "line": 272,
+    "line": 267,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3818,7 +2931,7 @@
    {
     "key": "chat-apply",
     "file": "78-chat.js",
-    "line": 274,
+    "line": 269,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3826,7 +2939,7 @@
    {
     "key": "chat-open",
     "file": "78-chat.js",
-    "line": 308,
+    "line": 303,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3834,7 +2947,7 @@
    {
     "key": "coach-pin",
     "file": "79-coachtab.js",
-    "line": 97,
+    "line": 98,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3842,7 +2955,7 @@
    {
     "key": "chat-jump",
     "file": "79-coachtab.js",
-    "line": 105,
+    "line": 106,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3850,7 +2963,7 @@
    {
     "key": "coach-seg",
     "file": "79-coachtab.js",
-    "line": 131,
+    "line": 132,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3858,7 +2971,7 @@
    {
     "key": "badge",
     "file": "80-ui-me.js",
-    "line": 94,
+    "line": 57,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3866,7 +2979,7 @@
    {
     "key": "skin-preset",
     "file": "80-ui-me.js",
-    "line": 95,
+    "line": 58,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3874,7 +2987,7 @@
    {
     "key": "skin-set",
     "file": "80-ui-me.js",
-    "line": 96,
+    "line": 59,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3882,7 +2995,7 @@
    {
     "key": "fx-preview",
     "file": "80-ui-me.js",
-    "line": 97,
+    "line": 60,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3890,7 +3003,7 @@
    {
     "key": "motion-set",
     "file": "80-ui-me.js",
-    "line": 98,
+    "line": 61,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3898,7 +3011,7 @@
    {
     "key": "avatar-set",
     "file": "80-ui-me.js",
-    "line": 99,
+    "line": 62,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3906,7 +3019,7 @@
    {
     "key": "name-save",
     "file": "80-ui-me.js",
-    "line": 100,
+    "line": 63,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3914,7 +3027,7 @@
    {
     "key": "rem-save",
     "file": "80-ui-me.js",
-    "line": 122,
+    "line": 84,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3922,7 +3035,7 @@
    {
     "key": "gym-hp",
     "file": "80-ui-me.js",
-    "line": 128,
+    "line": 90,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3930,15 +3043,7 @@
    {
     "key": "gym-save",
     "file": "80-ui-me.js",
-    "line": 132,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "form-set",
-    "file": "80-ui-me.js",
-    "line": 139,
+    "line": 94,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3946,15 +3051,7 @@
    {
     "key": "plan-set",
     "file": "80-ui-me.js",
-    "line": 140,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "body-save",
-    "file": "80-ui-me.js",
-    "line": 141,
+    "line": 101,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3962,7 +3059,7 @@
    {
     "key": "weigh-save",
     "file": "80-ui-me.js",
-    "line": 163,
+    "line": 102,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3970,7 +3067,7 @@
    {
     "key": "who",
     "file": "80-ui-me.js",
-    "line": 178,
+    "line": 117,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3978,7 +3075,7 @@
    {
     "key": "who-pick",
     "file": "80-ui-me.js",
-    "line": 179,
+    "line": 118,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4138,7 +3235,7 @@
    {
     "key": "backup-all",
     "file": "82-backup.js",
-    "line": 80,
+    "line": 92,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4146,7 +3243,7 @@
    {
     "key": "backup-workouts",
     "file": "82-backup.js",
-    "line": 81,
+    "line": 93,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4154,7 +3251,7 @@
    {
     "key": "backup-food",
     "file": "82-backup.js",
-    "line": 82,
+    "line": 94,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4162,7 +3259,7 @@
    {
     "key": "backup-copy",
     "file": "82-backup.js",
-    "line": 84,
+    "line": 97,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4170,7 +3267,7 @@
    {
     "key": "sw-edit",
     "file": "83-swipe.js",
-    "line": 44,
+    "line": 48,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4178,7 +3275,7 @@
    {
     "key": "sw-del",
     "file": "83-swipe.js",
-    "line": 45,
+    "line": 49,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4242,7 +3339,7 @@
    {
     "key": "sleep-save",
     "file": "84-tips.js",
-    "line": 217,
+    "line": 191,
     "how": "assign",
     "saved": "_sleepSave",
     "note": "(section) logging tips ---"
@@ -4306,7 +3403,7 @@
    {
     "key": "log-ed",
     "file": "87-coachlog.js",
-    "line": 296,
+    "line": 278,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4314,7 +3411,15 @@
    {
     "key": "log-rm",
     "file": "87-coachlog.js",
-    "line": 297,
+    "line": 279,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
+    "key": "log-day",
+    "file": "87-coachlog.js",
+    "line": 280,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4322,7 +3427,7 @@
    {
     "key": "log-cancel",
     "file": "87-coachlog.js",
-    "line": 298,
+    "line": 287,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4330,7 +3435,7 @@
    {
     "key": "log-go",
     "file": "87-coachlog.js",
-    "line": 396,
+    "line": 372,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4338,7 +3443,7 @@
    {
     "key": "log-undo",
     "file": "87-coachlog.js",
-    "line": 416,
+    "line": 392,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4418,7 +3523,7 @@
    {
     "key": "auto-undo",
     "file": "89-auto.js",
-    "line": 409,
+    "line": 413,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4426,7 +3531,7 @@
    {
     "key": "auto-cancel",
     "file": "89-auto.js",
-    "line": 410,
+    "line": 414,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4434,7 +3539,7 @@
    {
     "key": "auto-undo-last",
     "file": "89-auto.js",
-    "line": 411,
+    "line": 415,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4442,7 +3547,7 @@
    {
     "key": "auto-edit",
     "file": "89-auto.js",
-    "line": 413,
+    "line": 417,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4450,7 +3555,7 @@
    {
     "key": "chat-apply",
     "file": "89-auto.js",
-    "line": 428,
+    "line": 431,
     "how": "assign",
     "saved": "_chatApplyV29",
     "note": "Apply on a card for today's workout (one held back, more than 10 changes): today's workout and a workout in progress follow at once"
@@ -4466,7 +3571,7 @@
    {
     "key": "v31-open",
     "file": "89-v31.js",
-    "line": 347,
+    "line": 212,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4474,7 +3579,7 @@
    {
     "key": "v31-set",
     "file": "89-v31.js",
-    "line": 351,
+    "line": 216,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4482,7 +3587,7 @@
    {
     "key": "v31-set-undo",
     "file": "89-v31.js",
-    "line": 363,
+    "line": 228,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4490,7 +3595,7 @@
    {
     "key": "v31-held",
     "file": "89-v31.js",
-    "line": 511,
+    "line": 335,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4498,7 +3603,7 @@
    {
     "key": "chat-apply",
     "file": "89-v31.js",
-    "line": 549,
+    "line": 372,
     "how": "assign",
     "saved": "_chatApplyV31",
     "note": "Team chat: a partner day is applied by each of them, for their own plan only"
@@ -4536,17 +3641,9 @@
     "note": ""
    },
    {
-    "key": "gap-tell",
-    "file": "89-v34.js",
-    "line": 334,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
     "key": "coach-style",
     "file": "89-v34.js",
-    "line": 384,
+    "line": 345,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4554,7 +3651,7 @@
    {
     "key": "recap-edit",
     "file": "89-v34.js",
-    "line": 440,
+    "line": 396,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4562,7 +3659,7 @@
    {
     "key": "recap-take",
     "file": "89-v34.js",
-    "line": 441,
+    "line": 397,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4640,7 +3737,7 @@
     "note": ""
    },
    {
-    "key": "pv-ask",
+    "key": "pv-log",
     "file": "89-v35.js",
     "line": 357,
     "how": "assign",
@@ -4648,9 +3745,17 @@
     "note": ""
    },
    {
+    "key": "pv-ask",
+    "file": "89-v35.js",
+    "line": 359,
+    "how": "assign",
+    "saved": null,
+    "note": ""
+   },
+   {
     "key": "dayplan-open",
     "file": "89-v35.js",
-    "line": 411,
+    "line": 413,
     "how": "assign",
     "saved": "_dayplanOpen35",
     "note": "(section) where the preview opens: the Train \"Today\" card, the Coach tab's Today bar, the week strip and the Program tab's Next up"
@@ -4658,7 +3763,7 @@
    {
     "key": "pg-open",
     "file": "89-v35.js",
-    "line": 431,
+    "line": 433,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4666,7 +3771,7 @@
    {
     "key": "pg-split",
     "file": "89-v35.js",
-    "line": 432,
+    "line": 434,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4718,133 +3823,13 @@
     "how": "assign",
     "saved": "_v38max",
     "note": "(section) before live mode opens (Start, Resume, the reload's own come-back) and before the pill brings it back"
-   },
-   {
-    "key": "prep-mode",
-    "file": "89-v40.js",
-    "line": 174,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-pick",
-    "file": "89-v40.js",
-    "line": 175,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-share-new",
-    "file": "89-v40.js",
-    "line": 179,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-back",
-    "file": "89-v40.js",
-    "line": 180,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-save",
-    "file": "89-v40.js",
-    "line": 181,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "preps-open",
-    "file": "89-v40.js",
-    "line": 233,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-type",
-    "file": "89-v40.js",
-    "line": 234,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-read",
-    "file": "89-v40.js",
-    "line": 241,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-share",
-    "file": "89-v40.js",
-    "line": 265,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-again",
-    "file": "89-v40.js",
-    "line": 270,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-log",
-    "file": "89-v40.js",
-    "line": 301,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-undo",
-    "file": "89-v40.js",
-    "line": 302,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-menu",
-    "file": "89-v40.js",
-    "line": 321,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-amt",
-    "file": "89-v40.js",
-    "line": 322,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prep-menu-x",
-    "file": "89-v40.js",
-    "line": 323,
-    "how": "assign",
-    "saved": null,
-    "note": ""
    }
   ],
   "OV": [
    {
     "key": "badge",
     "file": "50-fx.js",
-    "line": 191,
+    "line": 193,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4852,7 +3837,7 @@
    {
     "key": "badgeinfo",
     "file": "50-fx.js",
-    "line": 196,
+    "line": 198,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4860,7 +3845,7 @@
    {
     "key": "lead",
     "file": "50-fx.js",
-    "line": 200,
+    "line": 202,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4868,7 +3853,7 @@
    {
     "key": "weekwin",
     "file": "50-fx.js",
-    "line": 205,
+    "line": 207,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4876,7 +3861,7 @@
    {
     "key": "act",
     "file": "60-ui-train.js",
-    "line": 282,
+    "line": 283,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4884,7 +3869,7 @@
    {
     "key": "add",
     "file": "61-ui-today.js",
-    "line": 131,
+    "line": 185,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4892,7 +3877,7 @@
    {
     "key": "more",
     "file": "61-ui-today.js",
-    "line": 217,
+    "line": 271,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4900,7 +3885,7 @@
    {
     "key": "restday",
     "file": "61-ui-today.js",
-    "line": 227,
+    "line": 281,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4908,7 +3893,7 @@
    {
     "key": "lift",
     "file": "61-ui-today.js",
-    "line": 245,
+    "line": 299,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4916,7 +3901,7 @@
    {
     "key": "heat",
     "file": "62-ui-checkin.js",
-    "line": 66,
+    "line": 67,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4924,7 +3909,7 @@
    {
     "key": "hpextra",
     "file": "62-ui-checkin.js",
-    "line": 94,
+    "line": 89,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4932,7 +3917,7 @@
    {
     "key": "cilog",
     "file": "62-ui-checkin.js",
-    "line": 258,
+    "line": 255,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4940,7 +3925,7 @@
    {
     "key": "month",
     "file": "63-nav.js",
-    "line": 87,
+    "line": 85,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4978,57 +3963,9 @@
     "note": ""
    },
    {
-    "key": "food",
-    "file": "70-ui-fuel.js",
-    "line": 86,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "mealname",
-    "file": "70-ui-fuel.js",
-    "line": 103,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "mealedit",
-    "file": "70-ui-fuel.js",
-    "line": 126,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "fooditem",
-    "file": "70-ui-fuel.js",
-    "line": 169,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "quick",
-    "file": "70-ui-fuel.js",
-    "line": 201,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "custom",
-    "file": "70-ui-fuel.js",
-    "line": 216,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
     "key": "health",
     "file": "72-ui-health.js",
-    "line": 43,
+    "line": 42,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -5036,79 +3973,7 @@
    {
     "key": "hkinfo",
     "file": "72-ui-health.js",
-    "line": 66,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "scan",
-    "file": "74-ui-scan.js",
-    "line": 185,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "describe",
-    "file": "74-ui-scan.js",
-    "line": 262,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rests",
-    "file": "76-eat.js",
-    "line": 98,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "rest",
-    "file": "76-eat.js",
-    "line": 116,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "restitem",
-    "file": "76-eat.js",
-    "line": 191,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "restbuild",
-    "file": "76-eat.js",
-    "line": 292,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "restnew",
-    "file": "76-eat.js",
-    "line": 324,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "restadd",
-    "file": "76-eat.js",
-    "line": 377,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "snap",
-    "file": "76-eat.js",
-    "line": 433,
+    "line": 65,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -5116,7 +3981,7 @@
    {
     "key": "chat",
     "file": "78-chat.js",
-    "line": 295,
+    "line": 290,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -5124,7 +3989,7 @@
    {
     "key": "who",
     "file": "80-ui-me.js",
-    "line": 173,
+    "line": 112,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -5140,7 +4005,7 @@
    {
     "key": "backuptext",
     "file": "82-backup.js",
-    "line": 89,
+    "line": 102,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -5172,7 +4037,7 @@
    {
     "key": "pg",
     "file": "89-v35.js",
-    "line": 425,
+    "line": 427,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -5180,31 +4045,7 @@
    {
     "key": "pgsplit",
     "file": "89-v35.js",
-    "line": 430,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prepnew",
-    "file": "89-v40.js",
-    "line": 141,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "preps",
-    "file": "89-v40.js",
-    "line": 207,
-    "how": "assign",
-    "saved": null,
-    "note": ""
-   },
-   {
-    "key": "prepmenu",
-    "file": "89-v40.js",
-    "line": 311,
+    "line": 432,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -5220,7 +4061,7 @@
      {
       "key": "wm-log",
       "file": "65-workout.js",
-      "line": 275,
+      "line": 276,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5249,7 +4090,7 @@
      {
       "key": "wm-swapto",
       "file": "65-workout.js",
-      "line": 291,
+      "line": 293,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5270,7 +4111,7 @@
      {
       "key": "wm-finish",
       "file": "65-workout.js",
-      "line": 347,
+      "line": 351,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5299,7 +4140,7 @@
      {
       "key": "dayplan-open",
       "file": "89-v35.js",
-      "line": 411,
+      "line": 413,
       "how": "assign",
       "saved": "_dayplanOpen35",
       "note": "(section) where the preview opens: the Train \"Today\" card, the Coach tab's Today bar, the week strip and the Program tab's Next up"
@@ -5320,7 +4161,7 @@
      {
       "key": "sleep-save",
       "file": "84-tips.js",
-      "line": 217,
+      "line": 191,
       "how": "assign",
       "saved": "_sleepSave",
       "note": "(section) logging tips ---"
@@ -5425,7 +4266,7 @@
      {
       "key": "chat-send",
       "file": "78-chat.js",
-      "line": 263,
+      "line": 258,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5446,7 +4287,7 @@
      {
       "key": "chat-apply",
       "file": "78-chat.js",
-      "line": 274,
+      "line": 269,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5462,7 +4303,7 @@
      {
       "key": "chat-apply",
       "file": "89-auto.js",
-      "line": 428,
+      "line": 431,
       "how": "assign",
       "saved": "_chatApplyV29",
       "note": "Apply on a card for today's workout (one held back, more than 10 changes): today's workout and a workout in progress follow at once"
@@ -5470,7 +4311,7 @@
      {
       "key": "chat-apply",
       "file": "89-v31.js",
-      "line": 549,
+      "line": 372,
       "how": "assign",
       "saved": "_chatApplyV31",
       "note": "Team chat: a partner day is applied by each of them, for their own plan only"
@@ -5491,16 +4332,9 @@
   {
    "name": "OV.plan.html",
    "file": "89-one.js",
-   "line": 148,
+   "line": 154,
    "saved": "_planOvV30",
    "note": "the Plan sheet: the changed workout, its exercises and why"
-  },
-  {
-   "name": "OV.food.html",
-   "file": "89-v40.js",
-   "line": 348,
-   "saved": "_foodOvV40",
-   "note": "(section) where the chips show: the Fuel screen and the top of every Add sheet ---"
   }
  ],
  "lsKeys": [
@@ -5508,140 +4342,133 @@
    "fn": "localStorage.getItem",
    "key": "k",
    "file": "00-core.js",
-   "line": 27,
+   "line": 31,
    "in": "lsGet"
   },
   {
    "fn": "localStorage.setItem",
    "key": "k",
    "file": "00-core.js",
-   "line": 28,
+   "line": 32,
    "in": "lsSet"
   },
   {
    "fn": "lsGet",
    "key": "'ml.sessions'",
    "file": "00-core.js",
-   "line": 279,
+   "line": 285,
    "in": "localPut"
   },
   {
    "fn": "lsSet",
    "key": "'ml.sessions'",
    "file": "00-core.js",
-   "line": 279,
+   "line": 285,
    "in": "localPut"
   },
   {
    "fn": "lsSet",
-   "key": "'ml.settings'",
-   "file": "00-core.js",
-   "line": 280,
-   "in": "localPut"
-  },
-  {
-   "fn": "lsGet",
-   "key": "'ml.kv'",
-   "file": "00-core.js",
-   "line": 281,
-   "in": "localPut"
-  },
-  {
-   "fn": "lsSet",
-   "key": "'ml.kv'",
-   "file": "00-core.js",
-   "line": 281,
-   "in": "localPut"
-  },
-  {
-   "fn": "lsGet",
-   "key": "'ml.sessions'",
-   "file": "00-core.js",
-   "line": 284,
-   "in": "localDocs"
-  },
-  {
-   "fn": "lsGet",
    "key": "'ml.settings'",
    "file": "00-core.js",
    "line": 286,
-   "in": "localDocs"
+   "in": "localPut"
   },
   {
    "fn": "lsGet",
    "key": "'ml.kv'",
    "file": "00-core.js",
    "line": 287,
+   "in": "localPut"
+  },
+  {
+   "fn": "lsSet",
+   "key": "'ml.kv'",
+   "file": "00-core.js",
+   "line": 287,
+   "in": "localPut"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.sessions'",
+   "file": "00-core.js",
+   "line": 290,
+   "in": "localDocs"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.settings'",
+   "file": "00-core.js",
+   "line": 292,
+   "in": "localDocs"
+  },
+  {
+   "fn": "lsGet",
+   "key": "'ml.kv'",
+   "file": "00-core.js",
+   "line": 293,
    "in": "localDocs"
   },
   {
    "fn": "lsGet",
    "key": "k",
    "file": "00-core.js",
-   "line": 382,
+   "line": 392,
    "in": "prefGet"
   },
   {
    "fn": "lsSet",
    "key": "k",
    "file": "00-core.js",
-   "line": 384,
+   "line": 394,
    "in": "prefSet"
   },
   {
    "fn": "lsSet",
    "key": "pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid",
    "file": "00-core.js",
-   "line": 408,
+   "line": 418,
    "in": "(anonymous)"
   },
   {
    "fn": "lsSet",
    "key": "'ml.ui'",
    "file": "00-core.js",
-   "line": 411,
+   "line": 421,
    "in": "persistDrafts"
   },
   {
    "fn": "lsGet",
    "key": "pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid",
    "file": "00-core.js",
-   "line": 434,
+   "line": 500,
    "in": "(anonymous)"
   },
   {
    "fn": "lsGet",
    "key": "'ml.ui'",
    "file": "00-core.js",
-   "line": 435,
+   "line": 501,
    "in": "connect"
   },
   {
    "fn": "prefGet",
    "key": "'ml.me'",
    "file": "10-program.js",
-   "line": 501,
+   "line": 502,
    "in": "adoptAccount"
   },
   {
    "fn": "lsSet",
    "key": "'ml.me'",
    "file": "10-program.js",
-   "line": 502,
+   "line": 503,
    "in": "adoptAccount"
   },
   {
    "fn": "prefGet",
    "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 109,
-   "in": "checkBadges"
-  },
-  {
-   "fn": "prefSet",
-   "key": "'ml.badges.' + pid",
-   "file": "50-fx.js",
-   "line": 110,
+   "line": 111,
    "in": "checkBadges"
   },
   {
@@ -5652,52 +4479,59 @@
    "in": "checkBadges"
   },
   {
-   "fn": "prefGet",
-   "key": "'ml.seenFinalWeek'",
+   "fn": "prefSet",
+   "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 149,
-   "in": "announce"
+   "line": 114,
+   "in": "checkBadges"
   },
   {
    "fn": "prefGet",
-   "key": "'ml.seenWeek'",
+   "key": "'ml.seenFinalWeek'",
    "file": "50-fx.js",
    "line": 151,
    "in": "announce"
   },
   {
-   "fn": "prefSet",
-   "key": "'ml.seenFinalWeek'",
+   "fn": "prefGet",
+   "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 156,
+   "line": 153,
    "in": "announce"
   },
   {
    "fn": "prefSet",
    "key": "'ml.seenFinalWeek'",
    "file": "50-fx.js",
-   "line": 159,
+   "line": 158,
+   "in": "announce"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.seenFinalWeek'",
+   "file": "50-fx.js",
+   "line": 161,
    "in": "announce"
   },
   {
    "fn": "prefGet",
    "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 161,
+   "line": 163,
    "in": "announce"
   },
   {
    "fn": "prefSet",
    "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 161,
+   "line": 163,
    "in": "announce"
   },
   {
    "fn": "prefGet",
    "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 180,
+   "line": 182,
    "in": "(anonymous)"
   },
   {
@@ -5746,21 +4580,21 @@
    "fn": "lsGet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 364,
+   "line": 368,
    "in": "wmStagesInit"
   },
   {
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 368,
+   "line": 372,
    "in": "wmStore"
   },
   {
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 501,
+   "line": 504,
    "in": "ACT['wm-stagelog']"
   },
   {
@@ -5809,28 +4643,28 @@
    "fn": "lsGet",
    "key": "'ml.planskip'",
    "file": "67-plan.js",
-   "line": 344,
+   "line": 342,
    "in": "planSkipped"
   },
   {
    "fn": "lsGet",
    "key": "'ml.planskip'",
    "file": "67-plan.js",
-   "line": 356,
+   "line": 364,
    "in": "ACT['plan-skip']"
   },
   {
    "fn": "lsSet",
    "key": "'ml.planskip'",
    "file": "67-plan.js",
-   "line": 356,
+   "line": 364,
    "in": "ACT['plan-skip']"
   },
   {
    "fn": "prefSet",
    "key": "'ml.me'",
    "file": "80-ui-me.js",
-   "line": 184,
+   "line": 123,
    "in": "switchProfile"
   },
   {
@@ -5942,42 +4776,42 @@
    "fn": "lsSet",
    "key": "W.l",
    "file": "89-v31.js",
-   "line": 305,
+   "line": 171,
    "in": "v31SetApply"
   },
   {
    "fn": "lsSet",
    "key": "k",
    "file": "89-v31.js",
-   "line": 312,
+   "line": 178,
    "in": "(anonymous)"
   },
   {
    "fn": "lsGet",
    "key": "GAP_KEY",
    "file": "89-v34.js",
-   "line": 308,
+   "line": 306,
    "in": "gapAsked"
   },
   {
    "fn": "lsGet",
    "key": "GAP_KEY",
    "file": "89-v34.js",
-   "line": 310,
+   "line": 308,
    "in": "gapMark"
   },
   {
    "fn": "lsSet",
    "key": "GAP_KEY",
    "file": "89-v34.js",
-   "line": 312,
+   "line": 310,
    "in": "gapMark"
   },
   {
    "fn": "lsGet",
    "key": "'ml.me'",
    "file": "90-main.js",
-   "line": 314,
+   "line": 310,
    "in": "boot"
   }
  ],
@@ -5986,63 +4820,84 @@
    "kind": "setTimeout",
    "ms": "ms || 2200",
    "file": "00-core.js",
-   "line": 37,
+   "line": 41,
    "in": "toast"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "00-core.js",
-   "line": 387,
+   "line": 397,
    "in": "prefSet"
   },
   {
    "kind": "setTimeout",
    "ms": "1500",
    "file": "00-core.js",
-   "line": 410,
+   "line": 420,
    "in": "persistDrafts"
   },
   {
    "kind": "setTimeout",
    "ms": "10000",
    "file": "00-core.js",
-   "line": 437,
+   "line": 453,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "10000",
+   "file": "00-core.js",
+   "line": 503,
    "in": "connect"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "15000",
+   "file": "31-old-weeks.js",
+   "line": 56,
+   "in": "(anonymous)"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "0",
+   "file": "50-fx.js",
+   "line": 7,
+   "in": "renderOv"
   },
   {
    "kind": "requestAnimationFrame",
    "ms": "",
    "file": "50-fx.js",
-   "line": 54,
+   "line": 56,
    "in": "burst"
   },
   {
    "kind": "requestAnimationFrame",
    "ms": "",
    "file": "50-fx.js",
-   "line": 67,
+   "line": 69,
    "in": "fxTick"
   },
   {
    "kind": "setTimeout",
    "ms": "6000",
    "file": "50-fx.js",
-   "line": 81,
+   "line": 83,
    "in": "offerUndo"
   },
   {
    "kind": "setTimeout",
    "ms": "ms || 6000",
    "file": "50-fx.js",
-   "line": 87,
+   "line": 89,
    "in": "toastAction"
   },
   {
    "kind": "setTimeout",
    "ms": "900",
    "file": "50-fx.js",
-   "line": 126,
+   "line": 128,
    "in": "milestone"
   },
   {
@@ -6084,14 +4939,14 @@
    "kind": "setTimeout",
    "ms": "90",
    "file": "63-nav.js",
-   "line": 61,
+   "line": 59,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "200",
    "file": "63-nav.js",
-   "line": 184,
+   "line": 182,
    "in": "sheetBack"
   },
   {
@@ -6175,49 +5030,35 @@
    "kind": "setInterval",
    "ms": "60000",
    "file": "67-plan.js",
-   "line": 340,
+   "line": 338,
    "in": "(top level)"
-  },
-  {
-   "kind": "setTimeout",
-   "ms": "15000",
-   "file": "74-ui-scan.js",
-   "line": 49,
-   "in": "(anonymous)"
-  },
-  {
-   "kind": "setTimeout",
-   "ms": "0",
-   "file": "74-ui-scan.js",
-   "line": 117,
-   "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "CHAT_RETRY_MS",
    "file": "78-chat.js",
-   "line": 237,
+   "line": 232,
    "in": "(anonymous)"
   },
   {
    "kind": "requestAnimationFrame",
    "ms": "",
    "file": "79-coachtab.js",
-   "line": 97,
+   "line": 98,
    "in": "(anonymous)"
   },
   {
    "kind": "requestAnimationFrame",
    "ms": "",
    "file": "79-coachtab.js",
-   "line": 97,
+   "line": 98,
    "in": "ACT['coach-pin']"
   },
   {
    "kind": "setInterval",
    "ms": "30000",
    "file": "79-coachtab.js",
-   "line": 118,
+   "line": 119,
    "in": "(top level)"
   },
   {
@@ -6226,6 +5067,13 @@
    "file": "81-lock.js",
    "line": 116,
    "in": "lockTick"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "260",
+   "file": "83-swipe.js",
+   "line": 20,
+   "in": "swipeClose"
   },
   {
    "kind": "setTimeout",
@@ -6259,7 +5107,7 @@
    "kind": "setTimeout",
    "ms": "250",
    "file": "84-tips.js",
-   "line": 238,
+   "line": 212,
    "in": "wmDraw"
   },
   {
@@ -6280,56 +5128,42 @@
    "kind": "setTimeout",
    "ms": "1600",
    "file": "89-v31.js",
-   "line": 337,
+   "line": 204,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "260",
    "file": "89-v31.js",
-   "line": 337,
+   "line": 204,
    "in": "toCard"
   },
   {
    "kind": "setTimeout",
    "ms": "260",
    "file": "89-v31.js",
-   "line": 341,
+   "line": 206,
    "in": "v31Open"
-  },
-  {
-   "kind": "setTimeout",
-   "ms": "2500",
-   "file": "89-v34.js",
-   "line": 331,
-   "in": "put"
-  },
-  {
-   "kind": "setTimeout",
-   "ms": "120",
-   "file": "89-v34.js",
-   "line": 336,
-   "in": "ACT['gap-tell']"
-  },
-  {
-   "kind": "requestAnimationFrame",
-   "ms": "",
-   "file": "89-v35.js",
-   "line": 386,
-   "in": "tick"
   },
   {
    "kind": "requestAnimationFrame",
    "ms": "",
    "file": "89-v35.js",
    "line": 388,
+   "in": "tick"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "89-v35.js",
+   "line": 390,
    "in": "g.onpointerdown"
   },
   {
    "kind": "setTimeout",
    "ms": "160",
    "file": "89-v35.js",
-   "line": 393,
+   "line": 395,
    "in": "g.onpointercancel"
   },
   {
@@ -6341,52 +5175,38 @@
   },
   {
    "kind": "setTimeout",
-   "ms": "500",
-   "file": "89-v40.js",
-   "line": 331,
-   "in": "(anonymous)"
-  },
-  {
-   "kind": "setTimeout",
    "ms": "0",
    "file": "90-main.js",
-   "line": 54,
+   "line": 57,
    "in": "render"
   },
   {
    "kind": "setTimeout",
    "ms": "Math.max(50, skelUntil - Date.now())",
    "file": "90-main.js",
-   "line": 59,
+   "line": 62,
    "in": "render"
   },
   {
    "kind": "setTimeout",
    "ms": "260",
    "file": "90-main.js",
-   "line": 118,
+   "line": 121,
    "in": "onLogChange"
   },
   {
    "kind": "setTimeout",
    "ms": "260",
    "file": "90-main.js",
-   "line": 119,
+   "line": 122,
    "in": "onLogChange"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "90-main.js",
-   "line": 146,
+   "line": 149,
    "in": "(anonymous)"
-  },
-  {
-   "kind": "setTimeout",
-   "ms": "90",
-   "file": "90-main.js",
-   "line": 177,
-   "in": "onOvInput"
   }
  ],
  "listeners": [
@@ -6415,56 +5235,56 @@
    "target": "el",
    "event": "ev",
    "file": "63-nav.js",
-   "line": 58,
+   "line": 56,
    "in": "(anonymous)"
   },
   {
    "target": "el",
    "event": "'scroll'",
    "file": "63-nav.js",
-   "line": 59,
+   "line": 57,
    "in": "stripPlace"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "63-nav.js",
-   "line": 150,
+   "line": 148,
    "in": "(top level)"
   },
   {
    "target": "window",
    "event": "'scroll'",
    "file": "63-nav.js",
-   "line": 165,
+   "line": 163,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchstart'",
    "file": "63-nav.js",
-   "line": 185,
+   "line": 183,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchmove'",
    "file": "63-nav.js",
-   "line": 203,
+   "line": 201,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchend'",
    "file": "63-nav.js",
-   "line": 224,
+   "line": 222,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchcancel'",
    "file": "63-nav.js",
-   "line": 237,
+   "line": 235,
    "in": "(top level)"
   },
   {
@@ -6548,7 +5368,7 @@
    "target": "wmEl",
    "event": "'input'",
    "file": "65-workout.js",
-   "line": 479,
+   "line": 482,
    "in": "(top level)"
   },
   {
@@ -6576,28 +5396,28 @@
    "target": "document",
    "event": "'error'",
    "file": "66-guide.js",
-   "line": 135,
+   "line": 156,
    "in": "(top level)"
   },
   {
    "target": "gdEl",
    "event": "'click'",
    "file": "66-guide.js",
-   "line": 201,
+   "line": 222,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'keydown'",
    "file": "66-guide.js",
-   "line": 202,
+   "line": 223,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'input'",
    "file": "66-guide.js",
-   "line": 242,
+   "line": 263,
    "in": "(top level)"
   },
   {
@@ -6615,29 +5435,8 @@
    "in": "(top level)"
   },
   {
-   "target": "document",
-   "event": "'click'",
-   "file": "74-ui-scan.js",
-   "line": 58,
-   "in": "(top level)"
-  },
-  {
    "target": "window",
    "event": "'scroll'",
-   "file": "79-coachtab.js",
-   "line": 113,
-   "in": "(top level)"
-  },
-  {
-   "target": "nb",
-   "event": "'click'",
-   "file": "79-coachtab.js",
-   "line": 114,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "document",
-   "event": "'DOMContentLoaded'",
    "file": "79-coachtab.js",
    "line": 114,
    "in": "(top level)"
@@ -6647,20 +5446,34 @@
    "event": "'click'",
    "file": "79-coachtab.js",
    "line": 115,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "document",
+   "event": "'DOMContentLoaded'",
+   "file": "79-coachtab.js",
+   "line": 115,
+   "in": "(top level)"
+  },
+  {
+   "target": "nb",
+   "event": "'click'",
+   "file": "79-coachtab.js",
+   "line": 116,
    "in": "(top level)"
   },
   {
    "target": "t",
    "event": "'input'",
    "file": "79-coachtab.js",
-   "line": 129,
+   "line": 130,
    "in": "coachAfter"
   },
   {
    "target": "document",
    "event": "'pointerdown'",
    "file": "79-coachtab.js",
-   "line": 133,
+   "line": 134,
    "in": "(top level)"
   },
   {
@@ -6685,31 +5498,38 @@
    "in": "(top level)"
   },
   {
+   "target": "r",
+   "event": "'transitionend'",
+   "file": "83-swipe.js",
+   "line": 20,
+   "in": "swipeClose"
+  },
+  {
    "target": "document",
    "event": "'touchstart'",
    "file": "83-swipe.js",
-   "line": 20,
+   "line": 24,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchmove'",
    "file": "83-swipe.js",
-   "line": 27,
+   "line": 31,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchend'",
    "file": "83-swipe.js",
-   "line": 34,
+   "line": 38,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "83-swipe.js",
-   "line": 40,
+   "line": 44,
    "in": "(top level)"
   },
   {
@@ -6772,21 +5592,21 @@
    "target": "document",
    "event": "'input'",
    "file": "87-coachlog.js",
-   "line": 319,
+   "line": 307,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'change'",
    "file": "87-coachlog.js",
-   "line": 320,
+   "line": 308,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'pointerdown'",
    "file": "89-more.js",
-   "line": 126,
+   "line": 98,
    "in": "(top level)"
   },
   {
@@ -6800,21 +5620,21 @@
    "target": "g",
    "event": "'touchmove'",
    "file": "89-v35.js",
-   "line": 368,
+   "line": 370,
    "in": "(anonymous)"
   },
   {
    "target": "goal",
    "event": "'change'",
    "file": "89-v35.js",
-   "line": 436,
+   "line": 438,
    "in": "pgWire"
   },
   {
    "target": "b",
    "event": "'click'",
    "file": "89-v35.js",
-   "line": 437,
+   "line": 439,
    "in": "(anonymous)"
   },
   {
@@ -6881,69 +5701,6 @@
    "in": "(top level)"
   },
   {
-   "target": "document",
-   "event": "'input'",
-   "file": "89-v40.js",
-   "line": 172,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'change'",
-   "file": "89-v40.js",
-   "line": 173,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'change'",
-   "file": "89-v40.js",
-   "line": 227,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'pointerdown'",
-   "file": "89-v40.js",
-   "line": 326,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'pointerup'",
-   "file": "89-v40.js",
-   "line": 334,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'pointercancel'",
-   "file": "89-v40.js",
-   "line": 335,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'pointermove'",
-   "file": "89-v40.js",
-   "line": 336,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'contextmenu'",
-   "file": "89-v40.js",
-   "line": 337,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'click'",
-   "file": "89-v40.js",
-   "line": 338,
-   "in": "(top level)"
-  },
-  {
    "target": "window",
    "event": "'scroll'",
    "file": "90-main.js",
@@ -6954,113 +5711,148 @@
    "target": "cb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 89,
+   "line": 92,
    "in": "(anonymous)"
   },
   {
    "target": "rb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 89,
+   "line": 92,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 121,
+   "line": 124,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 121,
+   "line": 124,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 137,
+   "line": 140,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 138,
+   "line": 141,
    "in": "(top level)"
   },
   {
    "target": "r",
    "event": "'focusin'",
    "file": "90-main.js",
-   "line": 141,
+   "line": 144,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'focusout'",
    "file": "90-main.js",
-   "line": 142,
+   "line": 145,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 154,
+   "line": 157,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 190,
+   "line": 185,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 191,
+   "line": 186,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 192,
+   "line": 187,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 193,
+   "line": 188,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 194,
+   "line": 189,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 201,
+   "line": 196,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'keydown'",
    "file": "90-main.js",
-   "line": 202,
+   "line": 197,
    "in": "(top level)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 228,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 229,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 230,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 231,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 232,
+   "in": "(anonymous)"
   },
   {
    "target": "b",
@@ -7101,13 +5893,6 @@
    "target": "b",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 238,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
    "line": 239,
    "in": "(anonymous)"
   },
@@ -7119,143 +5904,115 @@
    "in": "(anonymous)"
   },
   {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 241,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 242,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 244,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 245,
-   "in": "(anonymous)"
-  },
-  {
    "target": "goal",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 248,
+   "line": 243,
    "in": "bind"
   },
   {
    "target": "form",
    "event": "'submit'",
    "file": "90-main.js",
-   "line": 249,
+   "line": 244,
    "in": "bind"
   },
   {
    "target": "ca",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 250,
+   "line": 245,
    "in": "bind"
   },
   {
    "target": "dd",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 251,
+   "line": 246,
    "in": "bind"
   },
   {
    "target": "eh",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 252,
+   "line": 247,
    "in": "bind"
   },
   {
    "target": "ib",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 253,
+   "line": 248,
    "in": "bind"
   },
   {
    "target": "idm",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 254,
+   "line": 249,
    "in": "bind"
   },
   {
    "target": "iok",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 255,
+   "line": 250,
    "in": "bind"
   },
   {
    "target": "sb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 258,
+   "line": 253,
    "in": "bindSaveBar"
   },
   {
    "target": "del",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 259,
+   "line": 254,
    "in": "bindSaveBar"
   },
   {
    "target": "mq",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 317,
+   "line": 313,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'hashchange'",
    "file": "90-main.js",
-   "line": 318,
+   "line": 314,
    "in": "boot"
   },
   {
    "target": "document",
    "event": "'visibilitychange'",
    "file": "90-main.js",
-   "line": 321,
+   "line": 317,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'pagehide'",
    "file": "90-main.js",
-   "line": 322,
+   "line": 318,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'pageshow'",
    "file": "90-main.js",
-   "line": 323,
+   "line": 319,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'focus'",
    "file": "90-main.js",
-   "line": 324,
+   "line": 320,
    "in": "boot"
   }
  ],
@@ -7281,21 +6038,27 @@
  ],
  "snaps": [
   {
+   "target": "ref",
+   "file": "00-core.js",
+   "line": 454,
+   "in": "(anonymous)"
+  },
+  {
    "target": "db.collection(colPath)",
    "file": "00-core.js",
-   "line": 453,
+   "line": 519,
    "in": "subCol"
   },
   {
    "target": "db.doc(path)",
    "file": "00-core.js",
-   "line": 461,
+   "line": 527,
    "in": "subDoc"
   },
   {
    "target": "db.doc(path)",
    "file": "00-core.js",
-   "line": 470,
+   "line": 536,
    "in": "subOwn"
   }
  ],
@@ -7304,105 +6067,119 @@
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 302,
+   "line": 312,
    "in": "(anonymous)"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 308,
+   "line": 318,
    "in": "(anonymous)"
   },
   {
    "fn": "del",
    "path": "path",
    "file": "00-core.js",
-   "line": 313,
+   "line": 323,
    "in": "write"
   },
   {
    "fn": "put",
    "path": "path",
    "file": "00-core.js",
-   "line": 313,
+   "line": 323,
    "in": "write"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "00-core.js",
-   "line": 325,
+   "line": 335,
    "in": "saveProfile"
   },
   {
    "fn": "db.doc",
    "path": "acctPath",
    "file": "00-core.js",
-   "line": 393,
+   "line": 403,
    "in": "(anonymous)"
   },
   {
    "fn": "db.doc",
    "path": "acctDraftsPath",
    "file": "00-core.js",
-   "line": 401,
+   "line": 411,
    "in": "(anonymous)"
   },
   {
    "fn": "put",
    "path": "p",
    "file": "00-core.js",
-   "line": 427,
+   "line": 438,
    "in": "importLocal"
+  },
+  {
+   "fn": "db.doc",
+   "path": "PATH.food(pid, d)",
+   "file": "00-core.js",
+   "line": 470,
+   "in": "(anonymous)"
+  },
+  {
+   "fn": "db.collection",
+   "path": "c[0]",
+   "file": "00-core.js",
+   "line": 495,
+   "in": "(anonymous)"
   },
   {
    "fn": "db.collection",
    "path": "colPath",
    "file": "00-core.js",
-   "line": 453,
+   "line": 519,
    "in": "subCol"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 461,
+   "line": 527,
    "in": "subDoc"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 470,
+   "line": 536,
    "in": "subOwn"
   },
   {
    "fn": "put",
    "path": "path",
    "file": "10-program.js",
-   "line": 483,
+   "line": 484,
    "in": "saveRecord"
   },
   {
    "fn": "put",
    "path": "path",
    "file": "10-program.js",
-   "line": 541,
+   "line": 542,
    "in": "removeRecord"
   },
   {
    "fn": "del",
    "path": "path",
    "file": "10-program.js",
-   "line": 541,
+   "line": 542,
    "in": "removeRecord"
   },
   {
    "fn": "put",
    "path": "path",
    "file": "10-program.js",
-   "line": 549,
+   "line": 550,
    "in": "saveSettings"
   },
   {
@@ -7437,91 +6214,49 @@
    "fn": "put",
    "path": "path",
    "file": "30-score.js",
-   "line": 45,
-   "in": "lockWeeks"
-  },
-  {
-   "fn": "put",
-   "path": "path",
-   "file": "30-score.js",
-   "line": 46,
+   "line": 50,
    "in": "lockWeeks"
   },
   {
    "fn": "put",
    "path": "'results/' + w.ws",
    "file": "30-score.js",
-   "line": 179,
+   "line": 187,
    "in": "closeWeeks"
   },
   {
    "fn": "write",
    "path": "path",
-   "file": "40-nutrition.js",
-   "line": 76,
-   "in": "addFoodItem"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "40-nutrition.js",
-   "line": 81,
-   "in": "addFoodItems"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "40-nutrition.js",
-   "line": 93,
-   "in": "changeFoodItem"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "40-nutrition.js",
-   "line": 97,
-   "in": "addWater"
-  },
-  {
-   "fn": "write",
-   "path": "path",
    "file": "45-health.js",
-   "line": 134,
-   "in": "applyHealthImport"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "45-health.js",
-   "line": 142,
+   "line": 129,
    "in": "applyHealthImport"
   },
   {
    "fn": "write",
    "path": "PATH.sleep(pid, date)",
    "file": "45-health.js",
-   "line": 148,
+   "line": 140,
    "in": "applyHealthImport"
   },
   {
    "fn": "write",
    "path": "u.path",
    "file": "50-fx.js",
-   "line": 93,
+   "line": 95,
    "in": "ACT.undo"
   },
   {
    "fn": "put",
    "path": "PATH.profile(pid)",
    "file": "50-fx.js",
-   "line": 104,
+   "line": 106,
    "in": "keepBadges"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "60-ui-train.js",
-   "line": 332,
+   "line": 333,
    "in": "ACT['rest-undo']"
   },
   {
@@ -7563,14 +6298,14 @@
    "fn": "write",
    "path": "PATH.note(pid, mon)",
    "file": "67-plan.js",
-   "line": 324,
+   "line": 322,
    "in": "ACT['note-write']"
   },
   {
    "fn": "write",
    "path": "PATH.note(pid, mon)",
    "file": "67-plan.js",
-   "line": 330,
+   "line": 328,
    "in": "ACT['note-write']"
   },
   {
@@ -7589,156 +6324,58 @@
   },
   {
    "fn": "write",
-   "path": "PATH.meal(pid, uid())",
-   "file": "70-ui-fuel.js",
-   "line": 117,
-   "in": "ACT['meal-save']"
-  },
-  {
-   "fn": "write",
-   "path": "PATH.meal(pid, o.id)",
-   "file": "70-ui-fuel.js",
-   "line": 137,
-   "in": "ACT['meal-rename']"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "70-ui-fuel.js",
-   "line": 143,
-   "in": "ACT['meal-del']"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "70-ui-fuel.js",
-   "line": 236,
-   "in": "ACT['custom-del']"
-  },
-  {
-   "fn": "write",
-   "path": "'foods/' + id",
-   "file": "70-ui-fuel.js",
-   "line": 256,
-   "in": "ACT['custom-save']"
-  },
-  {
-   "fn": "write",
    "path": "path",
    "file": "72-ui-health.js",
-   "line": 79,
+   "line": 78,
    "in": "ACT['hk-off']"
-  },
-  {
-   "fn": "write",
-   "path": "'foods/' + id",
-   "file": "74-ui-scan.js",
-   "line": 224,
-   "in": "ACT['scan-link-pick']"
   },
   {
    "fn": "write",
    "path": "'iou/' + ws",
    "file": "75-ui-compete.js",
-   "line": 101,
+   "line": 103,
    "in": "ACT['iou-toggle']"
   },
   {
    "fn": "write",
    "path": "'comp/settings'",
    "file": "75-ui-compete.js",
-   "line": 109,
+   "line": 111,
    "in": "ACT['stakes-save']"
   },
   {
    "fn": "write",
    "path": "'comp/settings'",
    "file": "75-ui-compete.js",
-   "line": 120,
+   "line": 122,
    "in": "ACT['cd-save']"
   },
   {
    "fn": "write",
    "path": "'comp/settings'",
    "file": "75-ui-compete.js",
-   "line": 126,
+   "line": 128,
    "in": "ACT['cd-clear']"
-  },
-  {
-   "fn": "write",
-   "path": "PATH.meal(pid, id)",
-   "file": "76-eat.js",
-   "line": 148,
-   "in": "ACT['usual-save']"
-  },
-  {
-   "fn": "write",
-   "path": "PATH.meal(pid, uid())",
-   "file": "76-eat.js",
-   "line": 244,
-   "in": "ACT['usual-one']"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "76-eat.js",
-   "line": 266,
-   "in": "ACT['rest-edit-save']"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "76-eat.js",
-   "line": 272,
-   "in": "ACT['rest-edit-save']"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "76-eat.js",
-   "line": 278,
-   "in": "ACT['rest-fix-clear']"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "76-eat.js",
-   "line": 285,
-   "in": "ACT['rest-litem-del']"
-  },
-  {
-   "fn": "write",
-   "path": "'restaurants/' + id",
-   "file": "76-eat.js",
-   "line": 335,
-   "in": "ACT['rest-new-save']"
-  },
-  {
-   "fn": "write",
-   "path": "'restaurants/' + id",
-   "file": "76-eat.js",
-   "line": 410,
-   "in": "ACT['restadd-save']"
   },
   {
    "fn": "write",
    "path": "chatPath(who, id)",
    "file": "78-chat.js",
-   "line": 257,
+   "line": 252,
    "in": "chatAsk"
   },
   {
    "fn": "write",
    "path": "chatPath(who, uid())",
    "file": "78-chat.js",
-   "line": 269,
+   "line": 264,
    "in": "ACT['chat-send']"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "78-chat.js",
-   "line": 287,
+   "line": 282,
    "in": "ACT['chat-apply']"
   },
   {
@@ -7764,100 +6401,79 @@
   },
   {
    "fn": "del",
-   "path": "'food'",
-   "file": "87-coachlog.js",
-   "line": 208,
-   "in": "logLinesOf"
-  },
-  {
-   "fn": "del",
    "path": "'activity'",
    "file": "87-coachlog.js",
-   "line": 209,
-   "in": "logLinesOf"
-  },
-  {
-   "fn": "del",
-   "path": "'water'",
-   "file": "87-coachlog.js",
-   "line": 211,
+   "line": 175,
    "in": "logLinesOf"
   },
   {
    "fn": "del",
    "path": "'sleep'",
    "file": "87-coachlog.js",
-   "line": 212,
+   "line": 177,
    "in": "logLinesOf"
   },
   {
    "fn": "del",
    "path": "'weigh'",
    "file": "87-coachlog.js",
-   "line": 213,
+   "line": 178,
    "in": "logLinesOf"
   },
   {
    "fn": "del",
    "path": "'plan'",
    "file": "87-coachlog.js",
-   "line": 214,
+   "line": 179,
    "in": "logLinesOf"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "87-coachlog.js",
-   "line": 353,
-   "in": "logApply"
   },
   {
    "fn": "write",
    "path": "spath",
    "file": "87-coachlog.js",
-   "line": 370,
+   "line": 346,
    "in": "logApply"
   },
   {
    "fn": "write",
    "path": "p",
    "file": "87-coachlog.js",
-   "line": 376,
+   "line": 352,
    "in": "logApply"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "87-coachlog.js",
-   "line": 381,
+   "line": 357,
    "in": "logApply"
   },
   {
    "fn": "write",
    "path": "p",
    "file": "87-coachlog.js",
-   "line": 389,
+   "line": 365,
    "in": "logRevert"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "87-coachlog.js",
-   "line": 390,
+   "line": 366,
    "in": "logRevert"
   },
   {
    "fn": "write",
    "path": "x.path",
    "file": "87-coachlog.js",
-   "line": 407,
+   "line": 383,
    "in": "ACT['log-go']"
   },
   {
    "fn": "write",
    "path": "u.card.path",
    "file": "87-coachlog.js",
-   "line": 420,
+   "line": 396,
    "in": "ACT['log-undo']"
   },
   {
@@ -7871,42 +6487,35 @@
    "fn": "write",
    "path": "spath",
    "file": "89-auto.js",
-   "line": 130,
+   "line": 135,
    "in": "(anonymous)"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-auto.js",
-   "line": 358,
-   "in": "autoRevert"
   },
   {
    "fn": "write",
    "path": "it.path",
    "file": "89-auto.js",
-   "line": 376,
+   "line": 379,
    "in": "autoRevert"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "89-auto.js",
-   "line": 381,
+   "line": 384,
    "in": "autoRevert"
   },
   {
    "fn": "write",
    "path": "x.path",
    "file": "89-auto.js",
-   "line": 405,
+   "line": 409,
    "in": "autoUndo"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "89-auto.js",
-   "line": 434,
+   "line": 437,
    "in": "ACT['chat-apply']"
   },
   {
@@ -7920,105 +6529,56 @@
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "89-v31.js",
-   "line": 314,
+   "line": 180,
    "in": "v31SetRevert"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "89-v31.js",
-   "line": 358,
+   "line": 223,
    "in": "ACT['v31-set']"
   },
   {
    "fn": "write",
    "path": "u.path",
    "file": "89-v31.js",
-   "line": 367,
+   "line": 232,
    "in": "ACT['v31-set-undo']"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "89-v31.js",
-   "line": 380,
-   "in": "v31Do"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-v31.js",
-   "line": 384,
-   "in": "v31Do"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-v31.js",
-   "line": 387,
-   "in": "v31Do"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-v31.js",
-   "line": 394,
-   "in": "v31Do"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-v31.js",
-   "line": 397,
-   "in": "v31Do"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-v31.js",
-   "line": 403,
-   "in": "v31Do"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-v31.js",
-   "line": 414,
+   "line": 249,
    "in": "v31Do"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "89-v31.js",
-   "line": 464,
+   "line": 300,
    "in": "autoRevert"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "89-v31.js",
-   "line": 514,
+   "line": 338,
    "in": "mark"
-  },
-  {
-   "fn": "write",
-   "path": "l.path",
-   "file": "89-v31.js",
-   "line": 520,
-   "in": "ACT['v31-held']"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "89-v31.js",
-   "line": 556,
+   "line": 379,
    "in": "ACT['chat-apply']"
   },
   {
    "fn": "write",
    "path": "PATH.recap(pid, date)",
    "file": "89-v34.js",
-   "line": 452,
+   "line": 408,
    "in": "ACT['recap-take']"
   },
   {
@@ -8027,79 +6587,23 @@
    "file": "89-v35.js",
    "line": 331,
    "in": "ACT['pv-undo']"
-  },
-  {
-   "fn": "write",
-   "path": "prepPath(id)",
-   "file": "89-v40.js",
-   "line": 187,
-   "in": "ACT['prep-save']"
-  },
-  {
-   "fn": "write",
-   "path": "prepPath(id)",
-   "file": "89-v40.js",
-   "line": 267,
-   "in": "ACT['prep-share']"
-  },
-  {
-   "fn": "write",
-   "path": "prepPath(id)",
-   "file": "89-v40.js",
-   "line": 274,
-   "in": "ACT['prep-again']"
-  },
-  {
-   "fn": "write",
-   "path": "prepPath(id)",
-   "file": "89-v40.js",
-   "line": 293,
-   "in": "prepLog"
-  },
-  {
-   "fn": "write",
-   "path": "prepPath(u.id)",
-   "file": "89-v40.js",
-   "line": 307,
-   "in": "ACT['prep-undo']"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-v40.js",
-   "line": 393,
-   "in": "logApply"
-  },
-  {
-   "fn": "write",
-   "path": "prepPath(it.id)",
-   "file": "89-v40.js",
-   "line": 411,
-   "in": "autoRevert"
-  },
-  {
-   "fn": "write",
-   "path": "path",
-   "file": "89-v40.js",
-   "line": 419,
-   "in": "v31Do"
   }
  ],
  "counts": {
-  "modules": 52,
-  "lines": 14136,
-  "bytes": 1392305,
-  "functionReassignments": 100,
-  "chains": 65,
+  "modules": 48,
+  "lines": 11907,
+  "bytes": 1153119,
+  "functionReassignments": 81,
+  "chains": 52,
   "redeclaredFunctions": 0,
-  "actKeys": 382,
+  "actKeys": 291,
   "actOverrides": 15,
-  "ovKeys": 46,
+  "ovKeys": 28,
   "ovOverrides": 0,
-  "sheetMethodWraps": 3,
-  "timers": 58,
-  "listeners": 124,
+  "sheetMethodWraps": 2,
+  "timers": 56,
+  "listeners": 115,
   "observers": 3,
-  "snapshots": 3
+  "snapshots": 4
  }
 }
