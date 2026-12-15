@@ -155,7 +155,12 @@ module.exports = {
     const C = await boot(K.seed({ docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } })), S3 = C.S, T3 = C.T;
     await S3.tap('#planStart'); await S3.waitFn(() => !!window.MorningLaps.wmState() && !document.getElementById('wm').hidden); await T3.ff(1600);
     await S3.tap('#wmWarmLog'); await S3.waitFn(() => window.MorningLaps.wmState().i === 0); await T3.ff(1600);
-    await T3.log(); await T3.skipRest(); await T3.ff(1600);
+    // Version 42: the rest after a set is the small pill on the exercise screen by default. This part is about the
+    // workout coming back after a reload, not the rest, so the rest is ended the same way on every version: Skip on the
+    // rest screen (before Version 42), or the pill's × (Version 42).
+    await T3.log(); await T3.skipRest();
+    if (await S3.has('#wmRestChip [data-a="wm-restskip"]')) { await S3.tap('#wmRestChip [data-a="wm-restskip"]'); await S3.waitFn(() => !document.querySelector('#wmRestChip [data-a="wm-restskip"]')); }
+    await T3.ff(1600);
     const live = await liftScreen(S3);
     await T3.step('live-one-set-logged');
     const comeBack = async (what, label, assertPill) => {

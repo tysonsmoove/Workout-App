@@ -29,8 +29,10 @@ module.exports = {
   timeout: 240,
   async run(L) {
     const K = L.K;
-    // two earlier weigh-ins, so the Weigh-ins card has a trend line from the start
-    const W = L.world(K.seed({ tProfile: { weighIns: { '2026-11-18': 192.5, '2026-12-02': 190 } } }));
+    // two earlier weigh-ins, so the Weigh-ins card has a trend line from the start. Rest timer: Full screen (Version 42
+    // made the small pill the default and shows "After an exercise's last set" only with Full screen; this flow sets it
+    // to the full rest screen below). Versions before 42 do not read workout.restView.
+    const W = L.world(K.seed({ tProfile: { weighIns: { '2026-11-18': 192.5, '2026-12-02': 190 }, workout: { restView: 'full' } } }));
     const S = await L.open(W, { who: 'tyson', time: K.at(K.WED) });
     await opening(S, 4);
     await S.tab('me'); await S.ff(600);

@@ -64,12 +64,15 @@ function reloader(S, T, clock) {
   };
 }
 
+// Version 42 made the small rest pill the default. This flow tests the full rest screen (the ring, +15 s, Skip, Start
+// now, the countdown), so Tyson has chosen Full screen under Me > Workout (workout.restView). Versions before 42 do not
+// read that setting, so every version runs this flow the same way; the pill is covered by 18-live-resume and v42.test.js.
 module.exports = {
   name: '08-live-interrupts',
   timeout: 300,
   async run(L) {
     const K = L.K, T0 = K.at(K.WED, '19:30').getTime();
-    const seed = () => K.seed({ docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } });
+    const seed = () => K.seed({ tProfile: { workout: { restView: 'full' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } });
     const W = L.world(seed());
     const S = await L.open(W, { who: 'tyson', time: K.at(K.WED, '19:30') });
     const T = tools(S, W), clock = { now: T0 + 180000 };

@@ -1,0 +1,484 @@
+{
+ "name": "Version 42",
+ "ref": "2850159",
+ "note": "Steps and writes Version 42 changed on purpose. Each listed step is compared with Version 42's own recording (made from ref); every other step with the layers before it (Version 41, then the Version 40 oracle). Kinds: what changed, and on how many steps per engine. Flows 07-live-full, 08-live-interrupts and 15-me test the full rest screen, so they choose Full screen under Me > Workout (workout.restView, which versions before 42 do not read); 18-live-resume part 3 ends the rest with the pill's x where earlier versions tap Skip. The machine photo in the live workout needs the assets ability, which the lab world does not have, so no step shows it: tests/v42.test.js covers it in both engines.",
+ "kinds": [
+  {
+   "name": "Me > Workout: the Rest timer row (Small pill, the default); \"After an exercise's last set\" shows only with Full screen",
+   "webkit": 117,
+   "chromium": 117
+  },
+  {
+   "name": "Me > Workout: the Rest timer row, with Full screen chosen (the flows that test the full rest screen)",
+   "webkit": 48,
+   "chromium": 48
+  },
+  {
+   "name": "Live workout: after a set, the rest runs as the small pill on the exercise screen (Rest 1:29, -15, +15, x)",
+   "webkit": 1,
+   "chromium": 1
+  },
+  {
+   "name": "Live workout: the rest pill's x redraws the exercise screen, so the set's check mark (faded out at 1.2 s) is no longer in the markup",
+   "webkit": 1,
+   "chromium": 1
+  }
+ ],
+ "writes_note": "18-live-resume part 2: the draft written after two sets keeps the running rest pill (wm.rest with chip: true) instead of no rest, because the rest pill is not skipped there.",
+ "webkit": {
+  "steps": {
+   "01-first-launch": {
+    "1": [
+     "006-tab-me"
+    ]
+   },
+   "02-lock": {
+    "1": [
+     "001-me-passcode-off",
+     "002-new-4-digit",
+     "003-enter-it-again",
+     "004-did-not-match",
+     "005-hint-empty",
+     "006-hint-gives-it-away",
+     "007-recovery-code",
+     "008-passcode-on-toast",
+     "009-passcode-card-4-digit",
+     "010-switched-to-jacquie",
+     "011-switch-sheet",
+     "012-maker-phone-not-asked",
+     "013-forget-this-phone",
+     "018-cancel-back-to-jacquie",
+     "019-unlocked",
+     "021-unlocked-and-remembered",
+     "022-remembered-not-asked",
+     "023-passcode-card-remembered",
+     "024-ask-again-on-all-phones",
+     "029-recovery-code-accepted-new-passcode",
+     "030-recovery-code-second",
+     "031-change-enter-current",
+     "032-change-old-code-refused",
+     "033-change-use-recovery-code",
+     "034-change-new-code",
+     "035-recovery-code-after-change",
+     "036-new-custom",
+     "037-custom-too-short",
+     "038-custom-enter-again",
+     "039-recovery-code-custom",
+     "040-passcode-card-custom",
+     "043-custom-unlocked",
+     "044-turn-off-enter-current",
+     "045-passcode-off",
+     "046-new-6-digit",
+     "047-recovery-code-6-digit",
+     "048-passcode-card-6-digit",
+     "049-reset-banner-on-me",
+     "051-reset-banner-tapped"
+    ]
+   },
+   "09-fuel-basics": {
+    "2": [
+     "002-me-daily-targets"
+    ]
+   },
+   "13-coach-memory-push": {
+    "1": [
+     "013-me-coach-style-tough",
+     "014-me-coach-style-gentle",
+     "015-me-coach-style-tough-again"
+    ],
+    "2": [
+     "004-jacquie-me-coach-style"
+    ]
+   },
+   "15-me-backup": {
+    "1": [
+     "001-backup-card",
+     "002-backup-three-files-saved",
+     "003-workouts-spreadsheet-saved",
+     "004-food-spreadsheet-saved",
+     "005-backup-declined",
+     "006-backup-busy",
+     "007-backup-saving-gone",
+     "008-backup-copied"
+    ],
+    "2": [
+     "001-no-downloads-backup-card",
+     "002-copy-backup-sheet",
+     "003-copy-backup-sheet-closed"
+    ],
+    "5": [
+     "002-browser-only-me",
+     "003-browser-only-weigh-in",
+     "004-browser-only-two-phones-card",
+     "005-browser-only-after-reload",
+     "006-browser-only-backup-saved"
+    ]
+   },
+   "15-me-looks": {
+    "1": [
+     "001-look-card",
+     "002-preset-peony",
+     "003-preset-rose",
+     "004-preset-lilac",
+     "005-preset-grape",
+     "006-preset-ocean",
+     "007-preset-lagoon",
+     "008-preset-forest",
+     "009-preset-sunset",
+     "010-preset-honey",
+     "011-preset-brick",
+     "012-custom-green",
+     "013-custom-yellow",
+     "014-custom-navy",
+     "015-preset-after-custom",
+     "016-font-soft",
+     "017-font-classic",
+     "018-font-sporty",
+     "019-shape-sharp",
+     "020-shape-round",
+     "021-shape-soft",
+     "022-backdrop-dots",
+     "023-backdrop-stripes",
+     "024-backdrop-checkers",
+     "025-backdrop-plain",
+     "026-celebration-hearts",
+     "027-celebration-stars",
+     "028-celebration-flags",
+     "029-celebration-confetti",
+     "030-celebration-preview-subtle",
+     "031-animations-full",
+     "032-celebration-hearts-full",
+     "033-celebration-preview-full-over",
+     "034-animations-off",
+     "035-animations-subtle",
+     "036-avatar-flag",
+     "037-name-saved",
+     "038-look-a-ocean-classic-round-stripes",
+     "043-look-b-honey-soft-sharp-checkers",
+     "048-tyson-keeps-his-look",
+     "049-switch-sheet-both-looks"
+    ],
+    "2": [
+     "002-dark-look-card",
+     "003-dark-preset-brick",
+     "004-dark-preset-peony",
+     "005-dark-preset-lagoon",
+     "006-dark-preset-honey",
+     "007-dark-backdrop-dots",
+     "008-dark-backdrop-stripes",
+     "009-dark-backdrop-plain",
+     "010-dark-backdrop-checkers"
+    ],
+    "3": [
+     "001-jacquie-me",
+     "002-jacquie-peony-classic-dots"
+    ]
+   },
+   "15-me": {
+    "1": [
+     "001-me-top",
+     "002-switch-sheet",
+     "003-badge-earned",
+     "004-badge-locked",
+     "005-badges-rest",
+     "006-gym-card",
+     "007-gym-saved",
+     "008-gym-healthplex",
+     "009-workout-card",
+     "010-rest-big-longer",
+     "011-rest-small-shorter-core-longer",
+     "012-auto-rest-off",
+     "013-after-last-set-full-rest",
+     "014-haptics-off-sound-on",
+     "015-sleep-goal-up",
+     "016-sleep-goal-down",
+     "017-coach-style-balanced",
+     "018-coach-style-gentle",
+     "019-coach-tips-more",
+     "020-coach-tips-off",
+     "021-passcode-sheet",
+     "022-tab-bar-top",
+     "023-tab-bar-bottom",
+     "024-targets-card",
+     "025-targets-sex-female-unsaved",
+     "026-targets-age-refused",
+     "027-targets-edited",
+     "028-targets-saved",
+     "029-targets-next-monday",
+     "030-doctor-calories-refused",
+     "031-doctor-saved",
+     "032-targets-from-doctor",
+     "033-doctor-cleared",
+     "034-weigh-ins-card",
+     "035-weigh-in-refused",
+     "036-weigh-in-logged",
+     "037-health-shortcut-steps",
+     "038-health-shortcut-steps-end",
+     "039-health-import-sheet",
+     "040-reminders-card",
+     "041-reminders-saved",
+     "042-reminder-steps",
+     "043-reminder-steps-end",
+     "044-workout-style",
+     "045-pick-your-own",
+     "047-me-top-pick-your-own",
+     "048-lifting-program-again",
+     "049-two-phones-one-log"
+    ]
+   },
+   "16-jacquie-day": {
+    "1": [
+     "044-me-peony",
+     "045-look-lilac",
+     "046-look-soft-headings-dots"
+    ],
+    "2": [
+     "007-tyson-me-his-own-look"
+    ]
+   },
+   "18-live-resume": {
+    "2": [
+     "001-two-sets-logged"
+    ],
+    "3": [
+     "001-live-one-set-logged"
+    ]
+   }
+  },
+  "writes": {
+   "18-live-resume": {
+    "2": [
+     27
+    ]
+   }
+  }
+ },
+ "chromium": {
+  "steps": {
+   "01-first-launch": {
+    "1": [
+     "006-tab-me"
+    ]
+   },
+   "02-lock": {
+    "1": [
+     "001-me-passcode-off",
+     "002-new-4-digit",
+     "003-enter-it-again",
+     "004-did-not-match",
+     "005-hint-empty",
+     "006-hint-gives-it-away",
+     "007-recovery-code",
+     "008-passcode-on-toast",
+     "009-passcode-card-4-digit",
+     "010-switched-to-jacquie",
+     "011-switch-sheet",
+     "012-maker-phone-not-asked",
+     "013-forget-this-phone",
+     "018-cancel-back-to-jacquie",
+     "019-unlocked",
+     "021-unlocked-and-remembered",
+     "022-remembered-not-asked",
+     "023-passcode-card-remembered",
+     "024-ask-again-on-all-phones",
+     "029-recovery-code-accepted-new-passcode",
+     "030-recovery-code-second",
+     "031-change-enter-current",
+     "032-change-old-code-refused",
+     "033-change-use-recovery-code",
+     "034-change-new-code",
+     "035-recovery-code-after-change",
+     "036-new-custom",
+     "037-custom-too-short",
+     "038-custom-enter-again",
+     "039-recovery-code-custom",
+     "040-passcode-card-custom",
+     "043-custom-unlocked",
+     "044-turn-off-enter-current",
+     "045-passcode-off",
+     "046-new-6-digit",
+     "047-recovery-code-6-digit",
+     "048-passcode-card-6-digit",
+     "049-reset-banner-on-me",
+     "051-reset-banner-tapped"
+    ]
+   },
+   "09-fuel-basics": {
+    "2": [
+     "002-me-daily-targets"
+    ]
+   },
+   "13-coach-memory-push": {
+    "1": [
+     "013-me-coach-style-tough",
+     "014-me-coach-style-gentle",
+     "015-me-coach-style-tough-again"
+    ],
+    "2": [
+     "004-jacquie-me-coach-style"
+    ]
+   },
+   "15-me-backup": {
+    "1": [
+     "001-backup-card",
+     "002-backup-three-files-saved",
+     "003-workouts-spreadsheet-saved",
+     "004-food-spreadsheet-saved",
+     "005-backup-declined",
+     "006-backup-busy",
+     "007-backup-saving-gone",
+     "008-backup-copied"
+    ],
+    "2": [
+     "001-no-downloads-backup-card",
+     "002-copy-backup-sheet",
+     "003-copy-backup-sheet-closed"
+    ],
+    "5": [
+     "002-browser-only-me",
+     "003-browser-only-weigh-in",
+     "004-browser-only-two-phones-card",
+     "005-browser-only-after-reload",
+     "006-browser-only-backup-saved"
+    ]
+   },
+   "15-me-looks": {
+    "1": [
+     "001-look-card",
+     "002-preset-peony",
+     "003-preset-rose",
+     "004-preset-lilac",
+     "005-preset-grape",
+     "006-preset-ocean",
+     "007-preset-lagoon",
+     "008-preset-forest",
+     "009-preset-sunset",
+     "010-preset-honey",
+     "011-preset-brick",
+     "012-custom-green",
+     "013-custom-yellow",
+     "014-custom-navy",
+     "015-preset-after-custom",
+     "016-font-soft",
+     "017-font-classic",
+     "018-font-sporty",
+     "019-shape-sharp",
+     "020-shape-round",
+     "021-shape-soft",
+     "022-backdrop-dots",
+     "023-backdrop-stripes",
+     "024-backdrop-checkers",
+     "025-backdrop-plain",
+     "026-celebration-hearts",
+     "027-celebration-stars",
+     "028-celebration-flags",
+     "029-celebration-confetti",
+     "030-celebration-preview-subtle",
+     "031-animations-full",
+     "032-celebration-hearts-full",
+     "033-celebration-preview-full-over",
+     "034-animations-off",
+     "035-animations-subtle",
+     "036-avatar-flag",
+     "037-name-saved",
+     "038-look-a-ocean-classic-round-stripes",
+     "043-look-b-honey-soft-sharp-checkers",
+     "048-tyson-keeps-his-look",
+     "049-switch-sheet-both-looks"
+    ],
+    "2": [
+     "002-dark-look-card",
+     "003-dark-preset-brick",
+     "004-dark-preset-peony",
+     "005-dark-preset-lagoon",
+     "006-dark-preset-honey",
+     "007-dark-backdrop-dots",
+     "008-dark-backdrop-stripes",
+     "009-dark-backdrop-plain",
+     "010-dark-backdrop-checkers"
+    ],
+    "3": [
+     "001-jacquie-me",
+     "002-jacquie-peony-classic-dots"
+    ]
+   },
+   "15-me": {
+    "1": [
+     "001-me-top",
+     "002-switch-sheet",
+     "003-badge-earned",
+     "004-badge-locked",
+     "005-badges-rest",
+     "006-gym-card",
+     "007-gym-saved",
+     "008-gym-healthplex",
+     "009-workout-card",
+     "010-rest-big-longer",
+     "011-rest-small-shorter-core-longer",
+     "012-auto-rest-off",
+     "013-after-last-set-full-rest",
+     "014-haptics-off-sound-on",
+     "015-sleep-goal-up",
+     "016-sleep-goal-down",
+     "017-coach-style-balanced",
+     "018-coach-style-gentle",
+     "019-coach-tips-more",
+     "020-coach-tips-off",
+     "021-passcode-sheet",
+     "022-tab-bar-top",
+     "023-tab-bar-bottom",
+     "024-targets-card",
+     "025-targets-sex-female-unsaved",
+     "026-targets-age-refused",
+     "027-targets-edited",
+     "028-targets-saved",
+     "029-targets-next-monday",
+     "030-doctor-calories-refused",
+     "031-doctor-saved",
+     "032-targets-from-doctor",
+     "033-doctor-cleared",
+     "034-weigh-ins-card",
+     "035-weigh-in-refused",
+     "036-weigh-in-logged",
+     "037-health-shortcut-steps",
+     "038-health-shortcut-steps-end",
+     "039-health-import-sheet",
+     "040-reminders-card",
+     "041-reminders-saved",
+     "042-reminder-steps",
+     "043-reminder-steps-end",
+     "044-workout-style",
+     "045-pick-your-own",
+     "047-me-top-pick-your-own",
+     "048-lifting-program-again",
+     "049-two-phones-one-log"
+    ]
+   },
+   "16-jacquie-day": {
+    "1": [
+     "044-me-peony",
+     "045-look-lilac",
+     "046-look-soft-headings-dots"
+    ],
+    "2": [
+     "007-tyson-me-his-own-look"
+    ]
+   },
+   "18-live-resume": {
+    "2": [
+     "001-two-sets-logged"
+    ],
+    "3": [
+     "001-live-one-set-logged"
+    ]
+   }
+  },
+  "writes": {
+   "18-live-resume": {
+    "2": [
+     27
+    ]
+   }
+  }
+ }
+}
