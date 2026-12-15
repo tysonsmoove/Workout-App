@@ -1,6 +1,6 @@
 {
  "name": "Version 42",
- "ref": "2850159",
+ "ref": "e81ec5a",
  "note": "Steps and writes Version 42 changed on purpose. Each listed step is compared with Version 42's own recording (made from ref); every other step with the layers before it (Version 41, then the Version 40 oracle). Kinds: what changed, and on how many steps per engine. Flows 07-live-full, 08-live-interrupts and 15-me test the full rest screen, so they choose Full screen under Me > Workout (workout.restView, which versions before 42 do not read); 18-live-resume part 3 ends the rest with the pill's x where earlier versions tap Skip. The machine photo in the live workout needs the assets ability, which the lab world does not have, so no step shows it: tests/v42.test.js covers it in both engines.",
  "kinds": [
   {
