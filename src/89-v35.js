@@ -27,8 +27,6 @@ function missedPlan(pid) {
   for (let i = 1; i <= 2; i++) { const d = addDays(todayIso(), -i); if (d < startDate(pid) || d < weekStart(todayIso()) && i > 1) break; const p = planFor(pid, d); if (p && GO_PLANS.includes(p.plan) && !isActive(pid, d)) return d; }
   return null;
 }
-// days this week before today with food logged and protein under goal
-const proteinMisses = pid => { const ws = weekStart(todayIso()); let n = 0; for (let d = ws; d < todayIso(); d = addDays(d, 1)) if (dayTotals(pid, d).count > 0 && fuelParts(pid, d).prot !== 1) n++; return n; };
 const goDay = pid => { const p = planFor(pid, todayIso()); return !!(p ? GO_PLANS.includes(p.plan) : P(pid).plan === 'program' && DAYS[nextDayKey(todayIso())]); };
 // a push already used today: a saved reply that was allowed one, or the hello shown with one
 const pushedToday = pid => chatToday(pid).some(m => m.role === 'coach' && m.push) || !!(state.hello && state.hello[pid] && state.hello[pid].day === todayIso() && state.hello[pid].push);
@@ -42,10 +40,10 @@ function pushVerdict(pid, text) {
   const question = text != null && PUSH_QUESTION.test(t), log = text != null && PUSH_LOG.test(t), excuse = text != null && PUSH_EXCUSE.test(t);
   if (!ask && question) return { push: null, mode: 'normal', why: 'a question' };
   if (!ask && log && !excuse) return { push: null, mode: 'normal', why: 'routine logging' };
-  const trig = ask ? 'asked' : excuse && goDay(pid) ? 'excuse' : missedPlan(pid) ? 'missed' : idleDays(pid) >= 2 ? 'idle' : proteinMisses(pid) >= 3 ? 'protein' : null;
+  const trig = ask ? 'asked' : excuse && goDay(pid) ? 'excuse' : missedPlan(pid) ? 'missed' : idleDays(pid) >= 2 ? 'idle' : null; // version 43: no protein trigger (the app tracks workouts only)
   if (!trig) return { push: null, mode: 'normal', why: 'nothing calls for it' };
   if (pushedToday(pid)) return { push: null, mode: 'normal', why: 'already pushed once today', trig };
-  return { push: trig, mode: 'push', why: { asked: 'they asked to be pushed', excuse: 'an excuse on a day the plan says go', missed: 'a planned workout was missed', idle: idleDays(pid) + ' days in a row with no activity', protein: 'protein missed ' + proteinMisses(pid) + ' days this week' }[trig] };
+  return { push: trig, mode: 'push', why: { asked: 'they asked to be pushed', excuse: 'an excuse on a day the plan says go', missed: 'a planned workout was missed', idle: idleDays(pid) + ' days in a row with no activity' }[trig] };
 }
 STYLE_RULES.tough = 'COACH STYLE: Tough love, earned. Default voice: a direct, friendly coach: short, confident, a little funny. Set the plan instead of only offering it: use plan_day or plan_workout (saved with Undo) and tell them; they can always say no. The push (a roast-style line) comes out ONLY when the TOUGH LOVE NOW line says yes, at most one such line, and the rest of the reply stays normal. Never tough on routine logging, questions, soreness, pain, a bad night\'s sleep, or a day they did the work (then celebrate).';
 const PUSH_SAY = {
@@ -74,7 +72,6 @@ helloText = function (pid) {
     if (v.mode === 'celebrate') line = 'Today counted already. That\'s how it\'s done.';
     else if (v.push === 'missed') line = 'Yesterday\'s workout didn\'t happen. Today it does.';
     else if (v.push === 'idle') line = 'You\'ve been on your butt ' + (idle >= 7 ? 'a week' : idle + ' days') + ': today you move, no excuses.';
-    else if (v.push === 'protein') line = 'Protein\'s been short ' + proteinMisses(pid) + ' days this week. Let\'s fix that today.';
     if (line && v.push && fits(line)) helloPush = v.push;
   } else if (st === 'gentle' && dayInfo(pid, addDays(todayIso(), -1)).active) line = 'Yesterday counted: that\'s a win.';
   if (line && fits(line)) h += ' ' + line;

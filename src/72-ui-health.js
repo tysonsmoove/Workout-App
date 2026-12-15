@@ -10,10 +10,9 @@ function shortcutStepsHTML() {
     find('Exercise Minutes', 'exercise', total) +
     find('Steps', 'steps', total) +
     find('Active Calories', 'active', total + ' Some iOS versions call it Active Energy.') +
-    find('Water', 'water', total + ' Set <b>Unit</b> to fl oz.') +
     find('Weight', 'weight', 'Leave Group by alone. Set <b>Sort by</b> to <b>Start Date</b>, <b>Order</b> to <b>Latest First</b>, turn <b>Limit</b> on and get <b>1</b> item. Set <b>Unit</b> to lb.') +
     '<li>Add <b>Format Date</b>. Date: <b>Current Date</b>. Date Format: <b>Custom</b>. Format String: <code>yyyy-MM-dd</code></li>' +
-    '<li>Add <b>Text</b> and type these six lines. After each colon insert the matching variable from the bar above the keyboard: Formatted Date first, then your five named variables.<pre class="code">date:\nexercise:\nsteps:\nactive:\nwater:\nweight:</pre>Tap each of the five health variables once it is in place and choose <b>Value</b>, so only the number is copied.</li>' +
+    '<li>Add <b>Text</b> and type these five lines. After each colon insert the matching variable from the bar above the keyboard: Formatted Date first, then your four named variables.<pre class="code">date:\nexercise:\nsteps:\nactive:\nweight:</pre>Tap each of the four health variables once it is in place and choose <b>Value</b>, so only the number is copied.</li>' +
     '<li>Add <b>Copy to Clipboard</b>. It should read "Copy Text to clipboard".</li>' +
     '<li>Optional: add <b>Open URLs</b> with the link to this page, so the shortcut finishes by opening Morning Laps.</li>' +
     '<li>Tap <b>Done</b>, then run it once. iOS asks whether Shortcuts may read each kind of Health data. Choose <b>Allow</b> each time.</li>' +

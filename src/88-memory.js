@@ -1,8 +1,8 @@
 /* ---------- Version 28: the coach's memory ---------- */
 // After a person sends a message in their own chat, the coach can save, change or remove short notes about them on its
 // own (no card, no question), the way Claude's memory works: lasting things they said themselves (likes and dislikes,
-// aches, schedule, equipment, goals, foods they avoid). The notes live on that person's profile (coachMem), are shown
-// only to them (behind their passcode), go into every call in their own chat, and never into the other person's chat,
+// aches, schedule, equipment, goals; version 43: no food examples). The notes live on that person's profile (coachMem),
+// are shown only to them (behind their passcode), go into every call in their own chat, and never into the other person's chat,
 // the Team chat or the tips. Changes made during a reply are saved with it, as part of the send; the reply then shows
 // "Memory updated", and a tap there shows what changed with Undo. "What the coach knows" lists every note to edit.
 const MEM_MAX = 60, MEM_LEN = 160, MEM_MERGED = 220;
@@ -20,7 +20,7 @@ const memDay = () => todayIso();
 function memNotesBlock(pid) {
   const nm = P(pid).name, o = P(otherPid(pid)).name, list = memNewest(memNotes(pid));
   return '\n\n--- MEMORY NOTES (what ' + nm + ' told you; these win over anything learned from the log) ---\n' + (list.length ? list.map(n => '[' + n.id + '] ' + n.text).join('\n') : '(none yet)') +
-    '\nUse the remember tool on your own, with no card and no question, when ' + nm + ' tells you something lasting about themselves: likes and dislikes, injuries and aches, schedule and work hours, equipment preferences, goals, foods they avoid. One short line per note, in their words, e.g. "Doesn\'t like lunges", "Left knee sore since Dec 2", "Lifts after work on Wednesdays". ' +
+    '\nUse the remember tool on your own, with no card and no question, when ' + nm + ' tells you something lasting about themselves: likes and dislikes, injuries and aches, schedule and work hours, equipment preferences, goals. One short line per note, in their words, e.g. "Doesn\'t like lunges", "Left knee sore since Dec 2", "Lifts after work on Wednesdays". ' +
     'Never save one-off chatter, your own guesses or conclusions, anything about ' + o + ', or anything from the Team chat. When something changes ("knee\'s fine now"), update or remove the old note by its id instead of adding a new one; never add a duplicate. At most ' + MEM_MAX + ' notes: when full, merge similar ones. Do not mention saving unless they ask.';
 }
 // the one tool: every change goes into this call's working copy, and is saved with the reply
@@ -102,7 +102,7 @@ chatTools = function (who, cards) { const t = _chatToolsV26(who, cards); if (who
 function memSectionHTML(o) {
   const pid = me(), list = memNewest(memNotes(pid));
   let h = '<div class="eyebrow">Memory</div><p class="tiny muted">Things you told the coach. They win over what it learned from your log. Only you see them.</p><div class="stack" id="memList">';
-  if (!list.length) h += '<p class="tiny muted" id="memEmpty">Nothing yet. When you tell the coach something lasting, like a sore knee or a food you skip, it is saved here.</p>';
+  if (!list.length) h += '<p class="tiny muted" id="memEmpty">Nothing yet. When you tell the coach something lasting, like a sore knee or an exercise you skip, it is saved here.</p>';
   list.forEach(n => {
     if (o.memEdit === n.id) { h += '<div class="ckrow memrow" data-id="' + esc(n.id) + '"><input type="text" id="memEd" data-ovf="memText" maxlength="' + MEM_LEN + '" value="' + esc(o.memText != null ? o.memText : n.text) + '" aria-label="Note"><div class="row"><button type="button" class="small tint" data-a="mem-save">Save</button><button type="button" class="small" data-a="mem-cancel">Cancel</button></div></div>'; return; }
     h += '<div class="ckrow memrow" data-id="' + esc(n.id) + '"><span><b class="memtext">' + esc(n.text) + '</b><span class="tiny muted">' + esc(n.up ? nice(tzFmt.format(new Date(n.up))) : '') + '</span></span><div class="row"><button type="button" class="small" data-a="mem-edit" data-id="' + esc(n.id) + '">Edit</button><button type="button" class="small" data-a="mem-del" data-id="' + esc(n.id) + '">Delete</button></div></div>';

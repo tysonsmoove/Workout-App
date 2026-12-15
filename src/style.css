@@ -16,8 +16,6 @@
   --good: #1E8E5A; --good-soft: #DCF2E6;
   --warn: #9A6410; --warn-soft: #F6ECD4;
   --bad: #B3261E; --bad-soft: #F8DAD7;
-  --water: #1C7BB8; --water-soft: #DCEEF9;
-  --gold: #B8860B;
   --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
   --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --caps: uppercase; --track: .02em;
@@ -31,7 +29,6 @@
     --line: hsl(var(--nh) var(--nsd) 21%); --soft: hsl(var(--nh) var(--nsd) 16%);
     --accent: hsl(var(--ah) var(--as) var(--ald)); --accent-soft: hsl(var(--ah) 35% 17%); --accent-ink: var(--aink, #FFFFFF);
     --good: #3DBB7E; --good-soft: #15352A; --warn: #E0A33A; --warn-soft: #3A2E14; --bad: #F2655C; --bad-soft: #42201D;
-    --water: #58B4F0; --water-soft: #12303F; --gold: #E3B341;
     color-scheme: dark;
   }
 }
@@ -41,7 +38,6 @@
   --line: hsl(var(--nh) var(--nsd) 21%); --soft: hsl(var(--nh) var(--nsd) 16%);
   --accent: hsl(var(--ah) var(--as) var(--ald)); --accent-soft: hsl(var(--ah) 35% 17%); --accent-ink: var(--aink, #FFFFFF);
   --good: #3DBB7E; --good-soft: #15352A; --warn: #E0A33A; --warn-soft: #3A2E14; --bad: #F2655C; --bad-soft: #42201D;
-  --water: #58B4F0; --water-soft: #12303F; --gold: #E3B341;
   color-scheme: dark;
 }
 :root[data-font="soft"] { --display: "Quicksand", "Trebuchet MS", Verdana, sans-serif; --body: "Nunito", "Trebuchet MS", Verdana, sans-serif; --caps: none; --track: 0; }
@@ -212,36 +208,7 @@ details.sessopts { padding: 10px 0 2px; border-top: 1px solid var(--line); }
 .weekdots .rest i { background: var(--line); }
 .weekdots .today { color: var(--fg); font-weight: 600; }
 
-/* fuel */
-.rings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.ringbox { position: relative; display: grid; justify-items: center; gap: 4px; }
-.ring { width: 100%; max-width: 150px; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 11; stroke-linecap: round; }
-.ring .rbg { stroke: var(--soft); }
-.ring .rfg { stroke: var(--accent); transition: stroke-dashoffset .6s ease; }
-.ring.water .rfg { stroke: var(--water); }
-.ring.over .rfg { stroke: var(--warn); }
-.ringtxt { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1; max-width: 150px; margin: 0 auto; display: grid; place-content: center; text-align: center; line-height: 1.1; }
-.ringtxt b { font-family: var(--display); font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ringtxt span { font-size: .75rem; color: var(--muted); }
-.macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.macro { display: grid; gap: 3px; font-size: .8125rem; }
-.macro .bar, .mini .bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
-.macro .bar i, .mini .bar i { display: block; height: 100%; background: var(--fg); border-radius: 3px; }
-.macro b { font-variant-numeric: tabular-nums; }
-.macros.two { grid-template-columns: repeat(2, 1fr); }
-.protline { display: grid; gap: 4px; }
-.protline .bar { position: relative; height: 10px; border-radius: 5px; background: var(--soft); overflow: hidden; }
-.protline .bar i { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
-.protline .bar em { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--fg); opacity: .55; }
-.meal { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
-.meal:first-child { border-top: 0; }
-.mealtools { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; }
-.mealtools button { min-height: 30px; padding: 2px 0; }
-.mealrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; border-top: 1px solid var(--line); }
-.mealrow:first-child { border-top: 0; }
-.results .mealrow .fooditem { border-top: 0; }
-.meal .mh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* pick lists: a .results list of .fooditem rows (the Add sheet's cardio, heat picks, Healthplex extras); version 43: the Fuel rules are gone */
 .fooditem { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; border: 0; background: transparent; border-radius: 6px; padding: 6px 0; min-height: 40px; width: 100%; }
 .fooditem .fn { font-weight: 500; line-height: 1.2; }
 .fooditem .fq { font-size: .8125rem; color: var(--muted); grid-column: 1; }
@@ -249,19 +216,6 @@ details.sessopts { padding: 10px 0 2px; border-top: 1px solid var(--line); }
 .results { display: grid; }
 .results .fooditem { border-top: 1px solid var(--line); border-radius: 0; padding: 9px 0; }
 .results .fooditem:first-child { border-top: 0; }
-.facts { border: 2px solid var(--fg); padding: 6px 10px 8px; font-family: Helvetica, Arial, sans-serif; background: var(--card); color: var(--fg); border-radius: 4px; text-align: left; font-size: .875rem; }
-.facts .ft { font-weight: 900; font-size: 1.7rem; line-height: 1.05; letter-spacing: -.01em; }
-.facts .srv { font-size: .8125rem; border-bottom: 8px solid var(--fg); padding-bottom: 4px; }
-.facts .cal { display: flex; justify-content: space-between; align-items: flex-end; font-weight: 900; border-bottom: 4px solid var(--fg); padding: 2px 0; }
-.facts .cal b { font-size: 1.9rem; line-height: 1; }
-.facts .dvh { text-align: right; font-size: .75rem; font-weight: 700; padding: 2px 0; }
-.facts .fr { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--muted); padding: 2px 0; }
-.facts .fr.sub { padding-left: 14px; }
-.facts .fr.thick { border-top: 8px solid var(--fg); }
-.facts .fr b { font-weight: 700; }
-.facts .fnote { border-top: 4px solid var(--fg); font-size: .6875rem; padding-top: 4px; color: var(--muted); }
-.waterbtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.waterbtns button { min-height: 36px; padding: 4px 10px; font-size: .875rem; border-radius: 999px; }
 
 /* compete */
 .vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
@@ -274,6 +228,8 @@ details.sessopts { padding: 10px 0 2px; border-top: 1px solid var(--line); }
 .lane::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 12px; border-radius: 0 20px 20px 0; background: conic-gradient(var(--fg) 25%, var(--card) 0 50%, var(--fg) 0 75%, var(--card) 0) 0 0 / 8px 8px; opacity: .55; }
 .lane .fill { position: absolute; inset: 0 auto 0 0; width: calc(40px + (100% - 40px) * var(--p)); border-radius: 20px; background: hsl(var(--ph) var(--ps) calc(var(--pl) * (1 - var(--dk)) + var(--pld) * var(--dk)) / .28); }
 .lane .car { position: absolute; top: 3px; left: calc(3px + (100% - 40px) * var(--p)); z-index: 1; }
+.mini .bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
+.mini .bar i { display: block; height: 100%; background: var(--fg); border-radius: 3px; }
 .mini { display: grid; grid-template-columns: 72px 1fr 1fr; gap: 4px 10px; align-items: center; font-size: .8125rem; }
 .mini .bar i { background: hsl(var(--ph, 3) var(--ps, 65%) calc(var(--pl, 47%) * (1 - var(--dk)) + var(--pld, 57%) * var(--dk))); }
 .mini .cell { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
@@ -375,7 +331,7 @@ pre.code { padding: 8px 10px; margin: 6px 0; overflow-x: auto; line-height: 1.5;
 @keyframes bump { 50% { transform: scale(1.12); } }
 @keyframes flash { 50% { opacity: .35; } }
 
-/* ---------- Version 15: undo, stuck-lift line, scan, describe, backup ---------- */
+/* ---------- Version 15: undo, stuck-lift line, photo buttons, backup ---------- */
 .toast.act { display: flex; align-items: center; gap: 2px; padding: 4px 6px 4px 16px; text-align: left; }
 .toast .undo { background: transparent; border: 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 40px; padding: 4px 12px; white-space: nowrap; }
 .stallline { display: flex; align-items: center; flex-wrap: wrap; font-size: .8125rem; color: var(--warn); font-weight: 500; min-height: 32px; }
@@ -386,18 +342,9 @@ pre.code { padding: 8px 10px; margin: 6px 0; overflow-x: auto; line-height: 1.5;
 .filebtn input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chip.est { font-size: .6875rem; font-weight: 600; padding: 0 5px; vertical-align: 1px; }
-input.unread { border-color: var(--warn); background: var(--warn-soft); }
 .ov .formgrid { align-items: end; }
 label.f .chip { text-transform: none; letter-spacing: 0; }
 textarea.plaintext { font-family: var(--body); min-height: 88px; }
-.estrow { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
-.estrow:first-child { border-top: 0; }
-.esthead { display: flex; gap: 8px; align-items: center; }
-.esthead input { flex: 1; min-width: 0; font-weight: 600; }
-.esthead button { flex: none; min-height: 44px; }
-.estnums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.estnums input { padding: 8px 4px; }
-.estnums label.f { letter-spacing: .04em; }
 
 /* ---------- Version 16: check-in, Healthplex cards, workout mode ---------- */
 .ci .cic { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: calc(var(--r) * .8); }
@@ -793,7 +740,6 @@ details.tmr > summary { min-height: 32px; }
 .dot.plan { border: 1.5px solid var(--accent); }
 .dpill.sel .dot.on { background: var(--bg); }
 .dpill.sel .dot.plan { border-color: var(--bg); }
-.daywrap { display: grid; gap: 12px; min-width: 0; }
 [data-swipe] { touch-action: pan-y; }
 @keyframes dayL { from { opacity: .25; transform: translateX(28px); } }
 @keyframes dayR { from { opacity: .25; transform: translateX(-28px); } }
@@ -831,26 +777,12 @@ button:active:not(:disabled), a.act:active, .tabbar a:active, .subnav a:active {
 .sleepline .tr-c { margin-left: auto; color: var(--muted); font-size: 1.125rem; }
 #sleepCard .stepper { width: 150px; flex: none; }
 
-/* ---------- Version 21: Snap a meal and restaurants ---------- */
-.filebtn.snapbtn { width: 100%; min-height: 46px; font-family: var(--display); font-size: 1.0625rem; font-weight: 700; text-transform: var(--caps); letter-spacing: .05em; }
-.chip.rest { font-size: .6875rem; font-weight: 600; padding: 0 5px; vertical-align: 1px; background: var(--accent-soft); color: var(--fg); }
-.portx { overflow: visible; gap: 6px; }
-.portx button { min-height: 34px; min-width: 52px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
-.restgroup > summary { font-weight: 600; min-height: 40px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.restgroup { border-top: 1px solid var(--line); padding-top: 2px; }
-.mealrow .star { flex: none; width: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 1.125rem; border-color: transparent; background: transparent; color: var(--muted); }
-.mealrow .star.on { color: var(--gold); background: transparent; }
-.usualbtn { width: 100%; min-height: 46px; text-transform: none; letter-spacing: 0; font-family: var(--body); font-size: .9375rem; font-weight: 600; }
-.bstep button { min-height: 36px; }
-.bstep button .num { opacity: .7; }
-.buildfoot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); background: var(--card); padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px)); margin-bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); display: grid; gap: 8px; }
-.estrow.kept { background: var(--accent-soft); border-radius: 10px; padding: 10px 8px; }
-.esthead .tick { flex: none; min-height: 40px; width: 40px; }
+/* ---------- Version 21: sleep steppers and the sliding day (version 43: the Snap a Meal and restaurant rules are gone) ---------- */
 button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; border-radius: 8px; color: inherit; }
 .stepper input[type=time] { width: 100%; min-width: 0; min-height: 34px; padding: 2px 4px; text-align: center; font-size: 1rem; }
 .ov .steppers { grid-template-columns: minmax(0, 1fr); }
 .ov .stepper .stv { grid-template-columns: 44px minmax(0, 1fr); align-items: center; justify-items: stretch; gap: 8px; }
-.today, #fuelDay { overflow-x: clip; } /* the sliding day never pokes out of its card */
+.today { overflow-x: clip; } /* the sliding day never pokes out of its card */
 
 /* ---------- Version 22: docked to what can be seen ---------- */
 /* --lift is how far the frame's bottom is below the visible screen (64-dock.js). Everything at the bottom rises by it. */
@@ -867,40 +799,6 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .planrow .trow { min-height: 0; padding: 0; }
 .planacts { gap: 8px; }
 .planacts .small { min-height: 36px; padding: 6px 14px; }
-
-/* ---------- Version 23: customize, the step builder, the Restaurants hub ---------- */
-.snaprow { flex-wrap: nowrap; align-items: stretch; }
-.snaprow .filebtn.snapbtn { flex: 1 1 auto; width: auto; min-width: 0; }
-.snaprow #fuelRests { flex: 1 1 0; min-height: 46px; }
-.snaprow .filebtn + #fuelRests { flex: 0 0 auto; }
-.fooditem .fsub { display: block; line-height: 1.3; }
-.fooditem.placerow { grid-template-columns: 40px 1fr; align-items: center; column-gap: 10px; }
-.fooditem.placerow .fn, .fooditem.placerow .fq { grid-column: 2; }
-.fooditem.placerow .mono { grid-column: 1; grid-row: 1 / span 2; }
-.mono { grid-row: span 2; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-family: var(--display); font-weight: 700; font-size: 1rem; letter-spacing: .02em; }
-.mealrow .openit { width: 40px; min-height: 40px; padding: 0; font-size: 1.25rem; line-height: 1; }
-.ings { display: grid; }
-.ingrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); min-height: 44px; }
-.ingrow:first-child { border-top: 0; }
-.ingrow .in { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.2; }
-.lvseg { flex: none; }
-.lvseg button { min-height: 32px; padding: 3px 8px; font-size: .8125rem; white-space: nowrap; }
-.bprog { display: flex; gap: 4px; min-width: 0; min-height: 40px; overflow: hidden; }
-.bprog button { flex: 1 1 0; min-width: 0; border: 0; background: transparent; padding: 6px 0 2px; min-height: 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; color: var(--muted); font-size: .6875rem; }
-.bprog button i { display: block; height: 5px; border-radius: 3px; background: var(--line); }
-.bprog button.done i { background: var(--muted); }
-.bprog button.on i { background: var(--accent); }
-.bprog button.on { color: var(--fg); font-weight: 600; }
-.bprog button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bopt { border-top: 1px solid var(--line); padding-bottom: 2px; }
-.bopt:first-child { border-top: 0; }
-.results .bopt .fooditem { border-top: 0; }
-.bopt .tick { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border: 1.5px solid var(--line); border-radius: 50%; font-size: .75rem; vertical-align: -3px; }
-.bopt.on .tick { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.bopt .lvseg { margin: 0 0 8px 28px; display: inline-flex; }
-.stepbuild #rbTotal { font-family: var(--display); font-size: 1.25rem; font-weight: 700; margin: 0; }
-.buildfoot #rbFit { margin: 2px 0 6px; }
-#restFit { margin-top: -4px; }
 
 /* ---------- Version 24: live workout flow, rest settings, the coach ---------- */
 .wm-min { font-size: 1.25rem; }
@@ -966,7 +864,6 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .cknext { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
 .cknext ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: .875rem; }
 .cknext li span { display: block; }
-.chip.part { background: var(--warn-soft); color: var(--warn); font-size: .6875rem; padding: 0 5px; vertical-align: 1px; }
 .wmpill:not([hidden]) ~ .toast { bottom: calc(var(--bar-h) + var(--lift, 0px) + 82px + env(safe-area-inset-bottom, 0px)); } /* a message sits above the live pill, never on it */
 .wm-sum > .wm-vol { display: grid; gap: 4px; justify-content: stretch; align-items: stretch; }
 .wm-sum > .wm-vol > p { margin: 0; }
@@ -1010,7 +907,6 @@ h2 { font-family: var(--body); font-size: 1.25rem; font-weight: 700; text-transf
 h3 { font-size: 1.0625rem; font-weight: 600; }
 .eyebrow { font-family: var(--body); font-size: .75rem; letter-spacing: .04em; }
 button.primary { font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; min-height: 50px; }
-.filebtn.snapbtn { font-family: var(--body); text-transform: none; letter-spacing: 0; font-weight: 600; }
 /* plain controls: tinted fills, no outlines */
 button, .filebtn { border-color: transparent; background: var(--soft); border-radius: 10px; }
 button.tint, .filebtn.tint { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
@@ -1065,9 +961,9 @@ main { padding-top: 0; }
 .ltitle + .strip { margin-top: -8px; } /* the week line sits with the title it belongs to */
 :root[data-font="soft"] .ltitle h1, :root[data-font="classic"] .ltitle h1 { font-size: 2.125rem; }
 
-/* the tab bar: five tabs */
-.tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 5px; }
-.tb-bub { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); }
+/* the tab bar: four tabs (version 43: Fuel is gone) */
+.tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; }
+.tb-bub { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); }
 .tabbar a span { font-size: .6875rem; white-space: nowrap; }
 .tb-dot { position: absolute; top: 7px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--glass-hi); }
 .tb-dot[hidden] { display: none; }
@@ -1165,7 +1061,7 @@ button.quiet { background: var(--accent-soft); color: var(--accent); padding: 6p
 .chatsheet .ccard { background: var(--card); }
 /* swipe a logged row left: Edit and Delete behind it */
 .swwrap { position: relative; overflow: hidden; }
-.swwrap > .trow, .swwrap > .fooditem { position: relative; z-index: 1; background: var(--card); }
+.swwrap > .trow { position: relative; z-index: 1; background: var(--card); }
 .swacts { position: absolute; inset: 0 0 0 auto; width: 148px; display: grid; grid-template-columns: 1fr 1fr; }
 .swacts button { border-radius: 0; min-height: 100%; display: grid; place-items: center; align-content: center; gap: 2px; font-size: .75rem; font-weight: 600; color: #fff; padding: 0; }
 .swacts .swedit { background: hsl(var(--nh) 10% 50%); }
@@ -1297,15 +1193,6 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 :root[data-motion="subtle"] .wm-cross { animation: carCross .7s ease-out both; }
 .wm-center { position: relative; overflow-x: hidden; }
 @keyframes carCross { from { transform: translateX(-50px); } to { transform: translateX(calc(100vw + 20px)); } }
-.fooditem.drop, .swwrap.drop { animation: foodDrop .34s cubic-bezier(.2, .9, .3, 1.25) both; }
-:root[data-motion="subtle"] .fooditem.drop, :root[data-motion="subtle"] .swwrap.drop { animation: mlRise .2s ease-out both; }
-@keyframes foodDrop { from { transform: translateY(-22px); opacity: 0; } }
-.ringbox { position: relative; }
-.ringbox.wave::after { content: ""; position: absolute; left: 50%; top: 0; width: min(150px, 100%); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--water); transform: translateX(-50%); pointer-events: none; animation: waveOut .7s ease-out both; }
-@keyframes waveOut { from { opacity: .6; transform: translateX(-50%) scale(.85); } to { opacity: 0; transform: translateX(-50%) scale(1.15); } }
-.protline .bar i { transform-origin: left center; }
-.protline .bar.shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .75) 50%, transparent 80%); transform: translateX(-100%); animation: shine .9s ease-out .2s both; pointer-events: none; }
-@keyframes shine { to { transform: translateX(100%); } }
 .lane .car, .lane .fill { animation: none !important; }
 .lane .car.leadhop { animation: leadHop .45s cubic-bezier(.2, .9, .3, 1.4) .7s both !important; }
 :root[data-motion="subtle"] .lane .car.leadhop { animation: mlFade .2s ease .7s both !important; }
@@ -1379,7 +1266,6 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .memrow .memtext { font-weight: 500; }
 
 /* ---------- Version 31 ---------- */
-.chip.lbl { font-size: .6875rem; font-weight: 600; padding: 0 5px; vertical-align: 1px; background: var(--soft); color: var(--fg); }
 .chatin .filebtn.camb { flex: none; width: 36px; height: 36px; min-height: 36px; padding: 0; margin: 2px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); }
 .chatin .filebtn.camb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .chatphoto { gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
@@ -1389,11 +1275,8 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .v31flash { outline: 2px solid var(--accent); outline-offset: 2px; transition: outline-color .6s; }
 @media (prefers-reduced-motion: reduce) { .v31flash { transition: none; } }
 /* Version 32: no button is in all caps. The outlined second button reads like the filled one, in title case; small
-   eyebrow labels above sections keep their caps. On Fuel, Snap a Meal is the one filled button and Restaurants is
-   tinted beside it, at the same height. */
+   eyebrow labels above sections keep their caps. */
 button.second { font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; min-height: 50px; }
-.snaprow #fuelRests { min-height: 50px; border-color: transparent; font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; }
-.snaprow .filebtn.snapbtn { min-height: 50px; border-radius: 12px; }
 /* Version 32: the check-in folded to one row under today's plan */
 .ci .cic.cifold { grid-template-columns: auto 1fr auto; }
 /* Version 32: the coach's suggestions inside the morning hello, and folded into one row without it */
@@ -1408,9 +1291,6 @@ button.second { font-family: var(--body); font-size: 1.0625rem; font-weight: 600
 details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary::before { content: none; }
 .coachsumbody .coachrow > summary .eyebrow { display: none; }
 .coachsumbody { padding-top: 4px; }
-/* Version 32: Add a restaurant is the first row of the Restaurants list */
-.mono.addtile { background: var(--accent-soft); color: var(--accent); font-size: 1.5rem; font-weight: 600; }
-#restNewBtn .fn { color: var(--accent); }
 
 /* Version 34: the quiet rest-day status, a past day's leftover draft, the Dec 1 restore, the past-day recap */
 .reststat { display: flex; align-items: center; gap: 10px; padding: 8px 2px; color: var(--muted); }
@@ -1483,43 +1363,18 @@ details.plain.coachsum > summary::before, details.plain.coachsum[open] > summary
 .wmfail .row { display: flex; gap: 8px; flex-wrap: nowrap; }
 .wmfail .row > * { flex: 1; }
 
-/* Version 40: Meal Preps */
-.preprowbtn { margin-top: 8px; }
-.preprowbtn #fuelPreps { flex: 1 1 auto; width: 100%; min-height: 50px; border-color: transparent; font-family: var(--body); font-size: 1.0625rem; font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 12px; }
-.prepchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
-.prepchip { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid var(--accent); border-radius: 999px; overflow: hidden; background: var(--accent-soft, var(--card)); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.prepchip button { border: 0; border-radius: 0; background: transparent; color: var(--fg); min-height: 36px; font-size: .8125rem; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
-.prepchip .pc-log { padding: 4px 6px 4px 12px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.prepchip .pc-more { padding: 4px 12px 4px 8px; border-left: 1px solid var(--line); font-weight: 700; }
-.prepeyebrow { margin-top: 4px; }
-.preprow { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
-.preprow .prepbtns { gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-.preprow .preplefts { white-space: nowrap; }
-.preplink { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--accent); text-decoration: none; font-size: .8125rem; }
-#prepAdd textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; }
-.prepamts { gap: 8px; }
-.prepamts button { flex: 1 1 0; min-height: 48px; font-size: 1.125rem; }
-.prepopts .fooditem { text-align: left; }
-#prepMode { margin: 8px 0; }
-#prepShareNew.on, .preprow button.small.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-
 /* Version 41: the swipe layer shows only while a row moves or is open, clipped to the row's own corners */
 .swwrap .swacts { visibility: hidden; }
 .swwrap.swmoving .swacts, .swwrap.open .swacts { visibility: visible; }
-.swwrap:has(> .fooditem) { border-radius: 6px; isolation: isolate; }
 .swwrap .swacts { border-radius: inherit; overflow: hidden; }
-/* Version 41: a food's name and serving wrap to two lines, then a clean ellipsis; never cut mid-word */
+/* Version 41: a pick row's name and detail wrap to two lines, then a clean ellipsis; never cut mid-word */
 .fooditem .fn, .fooditem .fq { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; min-width: 0; }
-.fooditem .fq .fsub { display: inline; }
-.fooditem .fq:has(> .fsub) { line-height: 1.3; }
-/* Version 41: the day a coach card logs to, and Switch on a line */
+/* Version 41: the day a coach card logs to (version 43: the food Switch line is gone) */
 .lcday { margin: 2px 0 6px; }
 .lcdayline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
 .lcdaytext { font-size: 1.0625rem; font-weight: 700; }
 .lclate { margin: 2px 0 0; }
 .lcdays { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.lcalt { flex-basis: 100%; margin-top: 4px; }
-.lcalt button { text-align: left; white-space: normal; }
 /* Version 41: a row that is one button takes the whole touch itself. Its name and summary lines are not separate
    targets, so a tap on the line between them cannot touch one and click the other (Chromium did, on a saved row). */
 button.trow > * { pointer-events: none; }

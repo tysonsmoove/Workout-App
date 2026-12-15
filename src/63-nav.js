@@ -16,10 +16,8 @@ function stripWeeks() {
   for (let i = 0; i <= STRIP_BACK + STRIP_FWD; i++) out.push(addDays(first, 7 * i));
   return out;
 }
-// One dot per day. Train: filled for a day with something logged, a ring for a day that is planned, nothing for an open day.
-// Fuel: filled for a day with food or water logged.
+// One dot per day: filled for a day with something logged, a ring for a day that is planned, nothing for an open day.
 function dayDot(pid, date, mode) {
-  if (mode === 'fuel') { const c = dotClass(date, 'fuel'); return c ? 'on ' + c : ''; }
   const c = dotClass(date, mode).trim(), rec = state.sessions[date];
   if (c) return 'on ' + c;
   if (rec || date < todayIso() && date >= startDate(pid) && !(state.drafts[date] && draftHasContent(state.drafts[date]))) return 'on rest'; // version 34: a past day with nothing logged is a rest day (from the start date on)
@@ -96,12 +94,12 @@ OV.month = {
       '<button type="button" class="xbtn" id="monthNext" data-a="month-nav" data-d="1" aria-label="The month after"' + (o.ym >= ymMax() ? ' disabled' : '') + '>›</button></div>' +
       '<div class="mgrid mhead" aria-hidden="true">' + [1, 2, 3, 4, 5, 6, 0].map(i => '<span>' + DAY_LETTER[i] + '</span>').join('') + '</div>' +
       '<div class="mgrid datebar" id="monthGrid" data-mode="' + (o.mode || '') + '">' + cells + '</div>' +
-      '<div class="row between"><span class="tiny muted" id="monthKey"><span class="dot on cardio"></span> logged' + (o.mode === 'fuel' ? '' : ' · <span class="dot plan"></span> planned') + '</span>' +
+      '<div class="row between"><span class="tiny muted" id="monthKey"><span class="dot on cardio"></span> logged · <span class="dot plan"></span> planned</span>' +
       (state.selDate !== t || o.ym !== ymOf(t) ? '<button type="button" class="small" id="monthToday" data-a="day-today">Today</button>' : '') + '<button type="button" class="small" data-a="ov-close">Close</button></div></div>';
   },
   after: () => bind(ovRoot)
 };
-ACT['month-open'] = () => openOv({ type: 'month', ym: ymOf(weekMonth(stripShown(stripWeeks()))), mode: state.tab === 'fuel' ? 'fuel' : '' });
+ACT['month-open'] = () => openOv({ type: 'month', ym: ymOf(weekMonth(stripShown(stripWeeks()))), mode: '' });
 function monthNav(d) {
   const o = state.ov; if (!o || o.type !== 'month') return;
   const to = ymAdd(o.ym, d); if (to < ymMin() || to > ymMax()) return;
@@ -135,13 +133,13 @@ function tabInk() {
 // where the blur is not there to carry it, the bar is a solid card
 const glassOk = () => !!(window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)'))) && !(window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches);
 function glassCheck() { document.documentElement.classList.toggle('noglass', !glassOk()); }
-const TOP_TABS = ['train', 'fuel', 'coach', 'compete', 'me'];
+const TOP_TABS = ['train', 'coach', 'compete', 'me']; // version 43: four tabs, Fuel is gone
 const topTab = tab => (['train', 'program', 'history'].includes(tab) ? 'train' : tab);
 function tabbarChrome() {
   const nav = $('#tabs'), top = topTab(state.tab), t = todayIso(), pill = $('#todayPill');
   nav.style.setProperty('--i', Math.max(0, TOP_TABS.indexOf(top)));
   nav.querySelectorAll('a').forEach(a => { const on = a.dataset.tab === top; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  if (pill) pill.hidden = !((state.tab === 'train' || state.tab === 'fuel') && (state.selDate !== t || (state.stripWs && state.stripFor === state.selDate && state.stripWs !== weekStart(t)))); // also while another week is showing
+  if (pill) pill.hidden = !(state.tab === 'train' && (state.selDate !== t || (state.stripWs && state.stripFor === state.selDate && state.stripWs !== weekStart(t)))); // also while another week is showing
   const dot = $('#coachDot'); if (dot) dot.hidden = !(state.coachDot && top !== 'coach'); // only for a reply to something asked
   if (TOP_TABS.includes(state.tab)) state.lastSub = state.lastSub || {};
   if (top === 'train') state.lastTrain = state.tab; // Train comes back to the section it was on
@@ -193,7 +191,7 @@ document.addEventListener('touchstart', e => {
   } else {
     const hb = el.closest && el.closest('details.hi[open] > .hbody');
     if (hb && t.clientX <= 28 && !state.ov) { g.kind = 'edge?'; g.sheet = hb; g.w = hb.offsetWidth; g.hist = hb.parentNode; gest.cur = g; return; }
-    if (state.ov || state.guide || wmFull() || (state.tab !== 'train' && state.tab !== 'fuel')) return; // never while a sheet or live mode is open
+    if (state.ov || state.guide || wmFull() || state.tab !== 'train') return; // never while a sheet or live mode is open
     if (!el.closest || !el.closest('[data-swipe]') || el.closest('.wstrip, input, textarea, select, [data-noswipe], .swwrap, ' + SWIPE_ROWS)) return; // a logged row swipes for Edit and Delete instead
     const a = document.activeElement; if (a && a.matches && a.matches('input, textarea, select')) return; // nor while a field has the cursor
     g.kind = 'day?';

@@ -26,6 +26,7 @@ const isNum = v => typeof v === 'number' && isFinite(v);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const sum = (arr, f) => arr.reduce((s, x) => s + (f ? f(x) : x), 0);
 const commas = n => Math.round(n).toLocaleString('en-US');
+const fmtQty = q => (Math.round(q * 100) / 100).toString(); // version 43: moved here from the Fuel tab; the coach's log lines still use it
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const lsGet = (k, dflt) => { try { const v = localStorage.getItem(k); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } };
@@ -88,6 +89,8 @@ const state = {
   cheers: {},         // id -> { from, to, date, item }: a cheer on something the other person logged. Never part of a score
   teamchat: {},       // id -> one message of the Team chat with the coach (shared stats only; version 25)
   preps: {},          // id -> a meal prep batch (version 40): its owner, servings left, per-serving numbers; shared with the partner only when they eat it too
+  oldFood: { tyson: {}, jacquie: {} }, // version 43: date -> a food day read once for a week still scored with the old rules (null: none logged); see readOldFood
+  oldFoodAt: { tyson: {}, jacquie: {} }, // version 43: date -> the day the account itself answered for it (a day known only from this phone's cache has none, so it never closes a week)
   results: {},        // week start -> final result, once a finished week is closed
   have: {},           // path -> the stored document, for the one-per-person documents (settings, profile, shared settings); null when there is none
   undo: null,         // the last removal, while its "Undo" is still on offer
@@ -290,7 +293,11 @@ function localDocs() {
   const kv = lsGet('ml.kv', {}); Object.keys(kv).forEach(p => { out[p] = kv[p]; });
   return out;
 }
-function localLoad() { const docs = localDocs(); Object.keys(docs).forEach(p => applyDoc(p, docs[p])); }
+// version 43: the food family (a day's food and water, saved meals, shared foods, restaurants, meal preps) is never loaded,
+// imported or written again. Old documents stay where they are; backup reads them through loadArchive.
+const FOOD_PATH = /^(foods|restaurants|preps)\/[^/]+$|^profiles\/[a-z]+\/(food|meals)\/[^/]+$/;
+const isFoodPath = p => FOOD_PATH.test(p);
+function localLoad() { const docs = localDocs(); Object.keys(docs).forEach(p => { if (!isFoodPath(p)) applyDoc(p, docs[p]); }); }
 function noteWriteError(e) { const c = e && e.code; if (c === 'not_granted' || c === 'revoked' || (c === 'invalid_argument' && !state.canWriteKnown)) state.cantWrite = true; }
 // put / del update what you see first, then store. They reject when the store refuses.
 // Nothing is written until the log has loaded: a save built on a not-yet-loaded day would overwrite what is already there.
@@ -334,7 +341,7 @@ async function saveProfile(pid, patch) {
 // declined, or rate limited.
 const caps = { sample: null, images: null, downloads: null, assets: null, known: false }; // images: this view's photo limits, or null; known: the viewer has answered about saving files
 function useCap(name) { try { return window.claude && window.claude.use ? Promise.resolve(window.claude.use(name)).catch(() => null) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } }
-function capsChanged() { render(); if (state.ov && state.ov.type === 'food') renderOv(); if (state.guide) renderGuide(); }
+function capsChanged() { render(); if (state.guide) renderGuide(); }
 function loadCaps() {
   useCap('sample').then(async s => {
     if (!s || typeof s.json !== 'function') return;
@@ -420,18 +427,74 @@ function rollDay() {
   state.today = t; return true;
 }
 function findLocalOnly() {
-  const docs = localDocs(); const only = Object.keys(docs).filter(p => (/\/\d{4}-\d{2}-\d{2}$/.test(p) || /^profiles\/[a-z]+$/.test(p) || /^foods\/[A-Za-z0-9]+$/.test(p) || /^restaurants\/[A-Za-z0-9-]+$/.test(p) || /^profiles\/[a-z]+\/meals\/[A-Za-z0-9]+$/.test(p)) && p.indexOf('results/') !== 0 && p.indexOf('/weekgoals/') < 0 && p.indexOf('/plans/') < 0 && p.indexOf('/notes/') < 0 && slot(p) && !getDoc(p)); // results and week locks are made fresh, never imported
+  // version 43: food-family copies in this browser are left alone: food is no longer loaded, so an import would land on top of the account's
+  const docs = localDocs(); const only = Object.keys(docs).filter(p => (/\/\d{4}-\d{2}-\d{2}$/.test(p) || /^profiles\/[a-z]+$/.test(p)) && !isFoodPath(p) && p.indexOf('results/') !== 0 && p.indexOf('/weekgoals/') < 0 && p.indexOf('/plans/') < 0 && p.indexOf('/notes/') < 0 && slot(p) && !getDoc(p)); // results and week locks are made fresh, never imported
   state.localOnly = only.length ? only : null;
 }
 async function importLocal() {
   const docs = localDocs(); const paths = (state.localOnly || []).slice().sort(); let n = 0;
   for (const p of paths) {
-    if (getDoc(p)) continue;
+    if (getDoc(p) || isFoodPath(p)) continue; // version 43: never a food-family document (see findLocalOnly)
     try { await put(p, docs[p]); localPut(p, null); n++; } catch (e) { toast('Import stopped. Try again later.'); break; }
   }
   findLocalOnly();
   state.importNote = n + ' entr' + (n === 1 ? 'y' : 'ies') + ' imported to your account.' + (state.localOnly ? ' ' + state.localOnly.length + ' could not be imported.' : '');
   render();
+}
+/* ---------- Version 43: old food, read only ---------- */
+// The app tracks workouts only now. Food is never subscribed to and never written. Two loaders read old documents once,
+// on demand, and keep deep copies: nothing they read is ever saved back.
+// One snapshot of a document or collection, then the listener goes. A snapshot from this phone's cache is taken only when
+// nothing fresher comes within 10 s (it can be missing what the account has); resolves null when the store refuses.
+function snapOnce(ref) {
+  return new Promise(res => {
+    let un = null, done = false, cachedSnap = null, t = 0;
+    const fin = v => { if (done) return; done = true; clearTimeout(t); res(v); if (un) un(); };
+    t = setTimeout(() => fin(cachedSnap), 10000);
+    try { un = ref.onSnapshot(snap => { if (snap.metadata && snap.metadata.fromCache) cachedSnap = snap; else fin(snap); }, () => fin(null)); } catch (e) { fin(null); }
+    if (done && un) un(); // the answer came before onSnapshot returned
+  });
+}
+// A week still scored with the old rules (open, not yet final) counts the food and water logged on its own days. Those days
+// are read here, by document: state.oldFood[pid][date] becomes the day's food (a deep copy) or null when none was logged.
+// state.oldFoodAt[pid][date] is the day the account itself answered (this browser's own copy in local mode): an answer
+// from this phone's cache is shown but never closes a week (it can lack what another phone logged). since (a date): a day
+// the account has not answered for on or after it is read again (version 43: a week about to close reads its days fresh).
+// Resolves true when something new arrived (the page is redrawn then). Never reads a collection, never writes.
+const oldFoodReads = {}; // pid/date -> the read in flight (a refused or cache-only answer is tried again by the next openWeek)
+function readOldFood(pid, dates, since) {
+  const have = state.oldFood[pid], at = state.oldFoodAt[pid]; if (!have || (!db && state.storage !== 'local')) return Promise.resolve(false); // not known yet whether this is the account or this browser
+  const local = db ? null : localDocs();
+  const reads = (dates || []).filter(validIso).map(d => {
+    const k = pid + '/' + d; if (d in have && (!since || (at[d] || '') >= since)) return null;
+    return oldFoodReads[k] = oldFoodReads[k] || (local ? Promise.resolve({ exists: PATH.food(pid, d) in local, data: () => local[PATH.food(pid, d)] }) : snapOnce(db.doc(PATH.food(pid, d))))
+      .then(snap => {
+        delete oldFoodReads[k]; const sure = !!snap && !(snap.metadata && snap.metadata.fromCache);
+        if (!snap || (!sure && d in have)) return false; // a cached answer never replaces one already here
+        const v = snap.exists ? dbCopy(snap.data()) || null : null, changed = !(d in have) || JSON.stringify(v) !== JSON.stringify(have[d]);
+        have[d] = v; if (sure) at[d] = todayIso(); return changed;
+      });
+  }).filter(Boolean);
+  if (!reads.length) return Promise.resolve(false);
+  return Promise.all(reads).then(got => { const any = got.some(Boolean); if (any) { bump(); render(); } return any; });
+}
+// Every old food-family document, for the backup only (Me > Backup): { food: { pid: { date: doc } }, meals: { pid: { id: doc } },
+// foods, restaurants, preps: { id: doc } }. Read once per visit, collection by collection, then the listeners go. Never part of
+// what the page waits for at the start, never written. archiveGot holds the answer once it is in.
+let archiveP = null, archiveGot = null;
+function loadArchive() {
+  if (archiveP) return archiveP;
+  const out = { food: {}, meals: {}, foods: {}, restaurants: {}, preps: {} }, cols = [];
+  PIDS.forEach(pid => { out.food[pid] = {}; out.meals[pid] = {}; cols.push([PATH.foodCol(pid), out.food[pid]], [PATH.mealsCol(pid), out.meals[pid]]); });
+  cols.push(['foods', out.foods], ['restaurants', out.restaurants], ['preps', out.preps]);
+  if (!db) { // this browser's own copies
+    if (state.storage !== 'local') return Promise.resolve(out); // not known yet whether this is the account or this browser
+    const docs = localDocs(); Object.keys(docs).forEach(p => { const c = cols.find(x => p.indexOf(x[0] + '/') === 0 && p.slice(x[0].length + 1).indexOf('/') < 0); if (c) c[1][p.slice(c[0].length + 1)] = dbCopy(docs[p]); });
+    archiveGot = out; return (archiveP = Promise.resolve(out));
+  }
+  archiveP = Promise.all(cols.map(c => snapOnce(db.collection(c[0])).then(snap => { if (!snap) { out.partial = true; return; } if (snap.metadata && snap.metadata.fromCache) out.partial = true; snap.docs.filter(d => d.exists).forEach(d => { c[1][d.id] = dbCopy(d.data()); }); })))
+    .then(() => { archiveGot = out; if (out.partial) archiveP = null; return out; }); // a refused read, or one only this phone's cache answered (version 43), is tried again on the next backup
+  return archiveP;
 }
 async function connect() {
   PIDS.forEach(pid => { const d = lsGet(pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid, {}); Object.values(d).forEach(x => { x.recovered = true; }); state.draftsBy[pid] = d; });
@@ -476,6 +539,7 @@ async function connect() {
     subOwn(acctPath, d => { state.acct = Object.assign({}, d, acctLocal); });
     subOwn(acctDraftsPath, d => { if (!resolved) state.acctDrafts = d; });
   }
-  PIDS.forEach(pid => { subCol(PATH.sessions(pid)); subCol(PATH.foodCol(pid)); subCol(PATH.healthCol(pid)); subCol(PATH.weekgoalsCol(pid)); subCol(PATH.mealsCol(pid)); subCol(PATH.plansCol(pid)); subCol(PATH.notesCol(pid)); subCol(PATH.sleepCol(pid)); subCol(PATH.chatCol(pid)); subCol(PATH.recapCol(pid)); subDoc(PATH.settings(pid)); subDoc(PATH.profile(pid)); });
-  subCol('foods'); subCol('results'); subCol('iou'); subCol('cheers'); subCol('teamchat'); subCol('restaurants'); subCol('preps'); subDoc('comp/settings');
+  // version 43: food, saved meals, shared foods, restaurants and meal preps are no longer loaded (readOldFood and loadArchive read them on demand)
+  PIDS.forEach(pid => { subCol(PATH.sessions(pid)); subCol(PATH.healthCol(pid)); subCol(PATH.weekgoalsCol(pid)); subCol(PATH.plansCol(pid)); subCol(PATH.notesCol(pid)); subCol(PATH.sleepCol(pid)); subCol(PATH.chatCol(pid)); subCol(PATH.recapCol(pid)); subDoc(PATH.settings(pid)); subDoc(PATH.profile(pid)); });
+  subCol('results'); subCol('iou'); subCol('cheers'); subCol('teamchat'); subDoc('comp/settings');
 }

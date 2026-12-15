@@ -4,8 +4,8 @@
 //   exercise: 42
 //   steps: 8421
 //   active: 512
-//   water: 64
 //   weight: 198.4
+// Version 43: a "water:" line from an older shortcut is read and ignored.
 // Any subset, in any order, with or without units. Apple's built-in actions expose daily totals
 // (Exercise Minutes, Steps, ...) but not the list of workouts, so movement comes from Exercise Minutes.
 const HK_KEYS = {
@@ -17,7 +17,7 @@ const HK_KEYS = {
   water: 'water', weight: 'weight', bodymass: 'weight', bodyweight: 'weight',
   sleep: 'sleep', asleep: 'sleep', timeasleep: 'sleep', sleepanalysis: 'sleep', slept: 'sleep'
 };
-const HK_RANGE = { exercise: [0, 1440], steps: [0, 200000], active: [0, 20000], distance: [0, 200], water: [0, 700], weight: [60, 700], sleep: [1, 960] };
+const HK_RANGE = { exercise: [0, 1440], steps: [0, 200000], active: [0, 20000], distance: [0, 200], weight: [60, 700], sleep: [1, 960] };
 // Sleep in minutes from "7.2" (hours), "7h 12m", "7:12", "7 hr 12 min" or "432 min". A bare number over 24 is minutes.
 function hkSleep(s) {
   const t = String(s).toLowerCase().trim(); let m;
@@ -33,9 +33,8 @@ function hkNumber(s) { // the first number on the line, tolerant of thousands se
   if (/^-?\d+,\d{1,2}$/.test(t)) t = t.replace(',', '.'); else t = t.replace(/,/g, '');
   const n = Number(t); return isFinite(n) ? n : null;
 }
-function hkConvert(key, n, unitText) { // to the app's units: minutes, kcal, miles, fl oz, lb
+function hkConvert(key, n, unitText) { // to the app's units: minutes, kcal, miles, lb
   const u = ' ' + unitText.toLowerCase() + ' ';
-  if (key === 'water') { if (/\bml\b|millilit/.test(u)) return n / 29.5735; if (/\bl\b|\blit/.test(u)) return n * 33.814; if (/cup/.test(u)) return n * 8; return n; }
   if (key === 'weight') { if (/\bkg\b|kilog/.test(u)) return n * 2.20462; if (/\bst\b|stone/.test(u)) return n * 14; return n; }
   if (key === 'distance') { if (/\bkm\b|kilom/.test(u)) return n * 0.621371; if (/\bm\b|\bmeters?\b|\bmetres?\b/.test(u)) return n / 1609.344; return n; }
   if (key === 'active') { if (/\bkj\b|kilojoule/.test(u)) return n / 4.184; return n; }
@@ -65,6 +64,7 @@ function parseHealthPaste(text) {
       else { cur = null; if (!/^morning laps/i.test(line)) out.unknown.push(line.slice(0, 60)); return; }
     }
     if (key === 'date') { out.dateRaw = rest; out.date = hkDate(rest); if (rest && !out.date) out.unknown.push(line.slice(0, 60)); return; }
+    if (key === 'water') return; // version 43: the app tracks workouts only; an older shortcut's water line is accepted and left out
     if (!rest) return; // an empty value: Health had nothing for that type today
     const n = key === 'sleep' ? hkSleep(rest) : hkNumber(rest); if (n == null) { out.unknown.push(line.slice(0, 60)); return; }
     const v = key === 'sleep' ? n : hkConvert(key, n, rest.replace(HK_NUM, ' '));
@@ -103,11 +103,6 @@ function healthPlan(pid, parsed, fallbackDate) {
       else rows.push({ k: 'move', can: false, title, sub: extra > 0 ? 'Already imported.' : manual ? 'Already covered by the ' + manual + ' min you logged by hand.' : 'No exercise minutes yet today.' });
     }
   }
-  if (v.water != null) {
-    const cur = dayTotals(pid, date).water || 0, title = 'Water: ' + v.water + ' oz';
-    rows.push(v.water > cur ? { k: 'water', can: true, title, sub: cur ? 'The app has ' + Math.round(cur) + ' oz. Raises the day to ' + v.water + '.' : 'Sets the day to ' + v.water + ' oz.' }
-      : { k: 'water', can: false, title, sub: v.water ? 'The app already has ' + Math.round(cur) + ' oz.' : 'No water logged in Health today.' });
-  }
   if (v.weight != null) {
     const cur = p.weighIns[date], title = 'Weight: ' + v.weight + ' lb';
     rows.push(cur !== v.weight ? { k: 'weight', can: true, title, sub: 'Logs a weigh-in for ' + nice(date) + (cur ? ', replacing ' + cur + ' lb.' : '.') } : { k: 'weight', can: false, title, sub: 'Already logged.' });
@@ -137,10 +132,7 @@ async function applyHealthImport(pid, plan, parsed, use) {
   if (wantMove) { const r = await syncWatch(date); if (r === 'added') did.push(move.extra + ' min of movement'); else if (r === 'removed') did.push('movement updated'); }
   for (const row of plan.rows) {
     if (!hkOn(use, row)) continue;
-    if (row.k === 'water') {
-      const path = PATH.food(pid, date), cur = getDoc(path) || { v: 1, date, items: [], water: 0 };
-      if (await write(path, Object.assign({}, cur, { water: v.water, updatedAt: now }))) did.push(v.water + ' oz of water');
-    } else if (row.k === 'weight') {
+    if (row.k === 'weight') {
       const patch = { weighIns: {} }; patch.weighIns[date] = v.weight;
       if (await saveProfile(pid, patch)) did.push('weight ' + v.weight + ' lb');
     } else if (row.k === 'sleep') {

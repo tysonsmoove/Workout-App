@@ -409,7 +409,7 @@ function wmStageHTML() {
     const left = s.min * 60000 - ms, over = left <= 0 && ms > 0;
     h += '<div class="seg" id="wmRooms" aria-label="Which room">' + HEAT_KEYS.map(k => '<button type="button" data-a="wm-room" data-k="' + k + '" class="' + (s.room === k ? 'on' : '') + '" aria-pressed="' + (s.room === k) + '">' + ACTS[k].name + '</button>').join('') + '</div>' +
       '<div class="wm-bigtime num" id="wmStageTime">' + wmTime(Math.max(0, left) + (over ? 0 : 999)) + '</div>' +
-      (over ? '<p class="wm-done" id="wmHeatOver">Time. Step out, cool down and drink water.</p><button type="button" class="primary wm-tap" id="wmWater" data-a="wm-water"' + (s.water ? ' disabled' : '') + '>' + (s.water ? 'Water Logged' : '+' + BOTTLE_OZ + ' oz water') + '</button>'
+      (over ? '<p class="wm-done" id="wmHeatOver">Time. Step out, cool down and drink water.</p>' // version 43: the water button is gone, the advice stays
         : '<div class="row" style="justify-content:center"><button type="button" class="wm-btn" data-a="wm-heatmin" data-d="-5"' + (s.min <= 5 ? ' disabled' : '') + '>−5 min</button>' + toggle + '<button type="button" class="wm-btn" data-a="wm-heatmin" data-d="5"' + (s.min >= 20 ? ' disabled' : '') + '>+5 min</button></div>') +
       '<p class="tiny muted" id="wmHeatNote">' + HEAT_NOTE + '</p>';
   } else {
@@ -442,7 +442,6 @@ ACT['wm-iv'] = () => { const s = wm.st[wm.si]; s.iv = !s.iv; wmStore(); wmDraw()
 ACT['wm-stretchnext'] = () => { const g = wm.plan.stages[wm.si], s = wm.st[wm.si], at = stretchAt(g, wmStageMs(wm.si)); if (!at.x) return; s.ms = at.start + at.len; if (s.on) s.at = Date.now(); wmStore(); wmDraw(); };
 ACT['wm-room'] = el => { wm.st[wm.si].room = el.dataset.k; wmStore(); wmDraw(); };
 ACT['wm-heatmin'] = el => { const s = wm.st[wm.si]; s.min = clamp(s.min + Number(el.dataset.d), 5, 20); wmStore(); wmDraw(); };
-ACT['wm-water'] = async () => { const s = wm.st[wm.si]; if (s.water) return; state.waterDate = wm.date; s.water = true; wmStore(); await ACT['water-bottle'](); };
 ACT['wm-sprev'] = () => { if (wm.si > 0) { wmRun(false); wm.si--; wmStore(); wmDraw(); } };
 ACT['wm-snext'] = () => { if (wm.si < wm.plan.stages.length - 1) { wmRun(false); wm.si++; wmStore(); wmDraw(); } };
 // What the session logs: every moving part as ONE activity (minutes, with laps, miles or station sets in its note),

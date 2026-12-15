@@ -67,7 +67,7 @@ const CLASS_TAG = 'Optional · may cost extra, check your membership.', FEE_TAG 
 const classTag = a => a.fee ? FEE_TAG : a.cls ? CLASS_TAG : '';
 const HEAT_NOTE = 'Keep it to 10–15 minutes, drink water after, and get out if you feel dizzy or unwell. Skip it after drinking alcohol.';
 const HEAT_KEYS = ['hpsauna', 'hpsteam', 'hpwhirl'];
-const TRACK_LAPS = 8, POOL_YARDS = 25, BOTTLE_OZ = 16.9; // 8 laps of the indoor track make a mile; one pool length is 25 yards
+const TRACK_LAPS = 8, POOL_YARDS = 25; // 8 laps of the indoor track make a mile; one pool length is 25 yards
 const lapMiles = laps => Math.round(laps / TRACK_LAPS * 100) / 100;
 const milesText = laps => (laps / TRACK_LAPS).toFixed(laps % 4 === 0 ? 1 : 2) + ' mi';
 const atHealthplex = pid => /healthplex/i.test(P(pid).place || '');

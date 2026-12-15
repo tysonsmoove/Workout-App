@@ -35,7 +35,9 @@ function dayLine(pid, r) {
   return shortD(r.date) + ' — ' + bits.join(' · ');
 }
 const chatPlanText = (pid, d) => { const p = planFor(pid, d); return p ? (PLAN_WORD[p.plan] || p.plan) + (p.when ? ' (' + p.when + ')' : '') + (p.workout ? ': ' + p.workout.map(x => (EX[x.key] ? EX[x.key].name : x.key) + ' ' + x.sets + '×' + x.reps + (x.w != null ? ' @ ' + x.w : '')).join(', ') : '') + (p.unsaved ? ' (from the coach note, not saved)' : '') : 'nothing planned'; };
-function scoreLine(pid) { const ws = weekStart(todayIso()), s = weekScore(pid, ws), g = weekGoals(pid, ws); return P(pid).name + ': ' + s.total + ' points this week (Move ' + Math.round(s.move) + '/50, Fuel ' + Math.round(s.fuel) + '/20, Water ' + Math.round(s.water) + '/15, Bonus ' + Math.round(s.bonus) + '/15); ' + s.active + ' of ' + g.goal + ' active days' + (P(pid).plan === 'program' ? ', ' + s.lifts + ' of ' + g.liftGoal + ' lift days' : '') + '.'; }
+// version 43: Move and Bonus out of the week's own maximums (77 and 23 from scoring 3); a week scored before that names
+// the rest of its points "earlier rules", as the screens do
+function scoreLine(pid) { const ws = weekStart(todayIso()), s = weekScore(pid, ws), g = weekGoals(pid, ws); return P(pid).name + ': ' + s.total + ' points this week (Move ' + Math.round(s.move) + '/' + s.moveMax + ', Bonus ' + Math.round(s.bonus) + '/' + s.bonusMax + (s.earlier ? ', earlier rules ' + s.earlier : '') + '); ' + s.active + ' of ' + g.goal + ' active days' + (P(pid).plan === 'program' ? ', ' + s.lifts + ' of ' + g.liftGoal + ' lift days' : '') + '.'; }
 // Version 28: the week as the app shows it, word for word. The coach is told to use these exactly as they are.
 function weekNumLines(pid) {
   const ws = weekStart(todayIso()), s = weekScore(pid, ws), g = weekGoals(pid, ws), nm = P(pid).name;
@@ -43,22 +45,16 @@ function weekNumLines(pid) {
     nm + ' active days this week: ' + s.active + ' of ' + g.goal + '.',
     nm + ' score this week: ' + s.total + ' points.'];
 }
-// today's log, as the app has it: workouts, and (in their own chat only) food and water
-function todayItemLines(pid, food) {
+// today's log, as the app has it: workouts (version 43: the app tracks workouts only)
+function todayItemLines(pid) {
   const t = todayIso(), out = [], r = recordsOf(pid).find(x => x.date === t);
   if (r && (r.n.program || r.n.acts.length || r.n.kind === 'rest')) out.push(dayLine(pid, r).replace(/^[^—]*— /, ''));
-  if (food) {
-    const day = foodDay(pid, t), tot = dayTotals(pid, t);
-    (day.items || []).slice(0, 30).forEach(x => out.push((x.name || 'Food') + (x.n && isNum(x.n[0]) ? ' ' + Math.round(x.n[0]) + ' cal' : '')));
-    if (tot.water > 0) out.push('Water ' + Math.round(tot.water) + ' oz');
-    if ((day.items || []).length) out.push('Food total ' + tot.kcal + ' cal, ' + Math.round(tot.n[1]) + ' g protein');
-  }
   return out.length ? out : ['nothing logged yet'];
 }
 function exactBlock(who) {
   const pids = who === 'team' ? PIDS : [who, otherPid(who)], lines = ['THE APP\'S NUMBERS (exactly what the app shows right now):'];
   pids.forEach(p => { if (who !== 'team' && p !== who) { lines.push(P(p).name + ' score this week: ' + weekScore(p, weekStart(todayIso())).total + ' points.'); return; } weekNumLines(p).forEach(l => lines.push(l)); });
-  pids.forEach(p => { if (who !== 'team' && p !== who) return; lines.push(P(p).name + ' logged today: ' + todayItemLines(p, who !== 'team').join('; ') + '.'); });
+  pids.forEach(p => { if (who !== 'team' && p !== who) return; lines.push(P(p).name + ' logged today: ' + todayItemLines(p).join('; ') + '.'); });
   return lines.join('\n');
 }
 // what the coach has learned about a person, as short lines
@@ -90,7 +86,7 @@ function chatContext(who) {
   } else {
     const o = otherPid(who), ws = weekStart(t), g = weekGoals(who, ws), prog = P(who).plan === 'program';
     lines.push('You are talking with ' + P(who).name + (prog ? ', who follows a lifting program (' + (splitOf(who) === 'full' ? 'Full Body A/B' : 'Push/Pull/Legs') + '; ' + DAYS[nextDayKey(t, who)].name + ' is next)' : ', who picks her own activities: suggest options and let her choose') + (atHealthplex(who) ? '. Gym: the Healthplex' : '') + '.');
-    lines.push('Goals this week: ' + g.goal + ' active days of ' + g.minMin + '+ minutes' + (prog ? ', ' + g.liftGoal + ' lift days' : '') + '; ' + commas(g.kcal) + ' calories (in range ' + commas(g.lo) + ' to ' + commas(g.hi) + '), ' + g.protein + ' g protein, ' + g.waterOz + ' oz water.');
+    lines.push('Goals this week: ' + g.goal + ' active days of ' + g.minMin + '+ minutes' + (prog ? ', ' + g.liftGoal + ' lift days' : '') + '.'); // version 43: workout goals only
     lines.push(scoreLine(who)); lines.push(P(o).name + ' (the other person, shared score only): ' + weekScore(o, ws).total + ' points this week.');
     lines.push('Today: ' + chatPlanText(who, t) + '. Tomorrow: ' + chatPlanText(who, tm) + '.');
     if (prog) { const nx = coachNext(who, t); nx.forEach(w => lines.push('Coach\'s next ' + w.name + ': ' + w.list.map(x => x.name + ' ' + x.sets.map(s => (s.w != null ? s.w + '×' : '') + s.r).join('/')).join('; ') + '.')); }
@@ -103,7 +99,7 @@ function chatContext(who) {
   return lines.join('\n');
 }
 const COACH_STYLE = 'Your name is Coach: you are the Morning Laps coach, in a fitness app for Tyson and Jacquie. Do not bring up Claude or Anthropic, and do not bring up being an AI unless they ask. If someone sincerely asks whether you are a person, say you are the app\'s AI coach. Never claim to be human. ' +
-  'Use THE APP\'S NUMBERS exactly as written: they are what the app shows. Never say anything is syncing or updating, and never make up a reason for a difference; if they think a number is wrong, say what the app shows and point them to their log. Write like a real coach texting: short, specific, warm, and use their actual numbers. Ask at most one question at a time. Respect Jacquie\'s pick-your-own style: offer options, never orders. For pain or an injury, never diagnose: suggest easing off or skipping what hurts, and seeing a doctor or physical therapist if it keeps up. Classes are always optional and some cost extra. Never invent numbers: use the facts below or the lookup tools. To change anything (a plan, a swap, a workout), use a proposal tool: the person sees a card and taps Apply; you never write anything yourself. Do not repeat a proposal\'s details at length in the text. Plain text, no markdown headings, at most about 120 words. After the reply, on its own last line, write "MEMORY: " and one or two sentences summing up this whole conversation so far for your future self.';
+  'Use THE APP\'S NUMBERS exactly as written: they are what the app shows. Never say anything is syncing or updating, and never make up a reason for a difference; if they think a number is wrong, say what the app shows and point them to their log. Write like a real coach texting: short, specific, warm, and use their actual numbers. Ask at most one question at a time. Respect Jacquie\'s pick-your-own style: offer options, never orders. For pain or an injury, never diagnose: suggest easing off or skipping what hurts, and seeing a doctor or physical therapist if it keeps up. Classes are always optional and some cost extra. The app tracks workouts only now. If they tell you what they ate or drank, or ask you to log food or water, say once, briefly and kindly, that the app only tracks workouts now, log nothing, and carry on with the workout side. Never invent numbers: use the facts below or the lookup tools. To change anything (a plan, a swap, a workout), use a proposal tool: the person sees a card and taps Apply; you never write anything yourself. Do not repeat a proposal\'s details at length in the text. Plain text, no markdown headings, at most about 120 words. After the reply, on its own last line, write "MEMORY: " and one or two sentences summing up this whole conversation so far for your future self.';
 function chatPrompt(who, msgs) {
   const t = todayIso(), today = msgs.filter(m => msgDay(m) === t), tail = today.slice(-30), skipped = today.length - tail.length;
   const before = msgs.filter(m => msgDay(m) && msgDay(m) < t), lastDay = before.length ? msgDay(before[before.length - 1]) : null, prev = lastDay ? before.filter(m => msgDay(m) === lastDay).slice(-10) : [];
@@ -130,8 +126,6 @@ function chatTools(who, cards) {
       execute: i => { const a = vDate(i.from), b = vDate(i.to); if (!a || !b || b < a) throw new Error('Use two dates, YYYY-MM-DD, from before to.'); const recs = recordsOf(me0).filter(r => r.date >= a && r.date <= b && r.date >= addDays(b, -31)); return { days: recs.map(r => dayLine(me0, r)) }; } });
     tools.push({ name: 'get_exercise', description: 'This person\'s history of one exercise: date, weight and reps of each session. Give its key or name.', inputSchema: { type: 'object', properties: { exercise: { type: 'string' } }, required: ['exercise'] },
       execute: i => { const k = exKey(i.exercise); if (!k) return { error: 'Unknown exercise. Known: ' + Object.keys(EX).map(x => EX[x].name).join(', ') }; return { exercise: EX[k].name, sessions: recordsOf(me0).filter(r => r.n.ex[k]).slice(-12).map(r => ({ date: r.date, w: r.n.ex[k].w, reps: r.n.ex[k].reps.filter(x => x != null), ws: r.n.ex[k].ws || undefined })) }; } });
-    tools.push({ name: 'get_food', description: 'This person\'s own food log for one day: totals and item names.', inputSchema: { type: 'object', properties: { date: { type: 'string' } }, required: ['date'] },
-      execute: i => { const d = vDate(i.date); if (!d) throw new Error('Use a date, YYYY-MM-DD.'); const t = dayTotals(me0, d), day = foodDay(me0, d); return { calories: t.kcal, protein_g: Math.round(t.n[1]), water_oz: Math.round(t.water), items: (day.items || []).map(x => x.name).slice(0, 30) }; } });
     tools.push({ name: 'get_plan', description: 'This person\'s plan for one day.', inputSchema: { type: 'object', properties: { date: { type: 'string' } }, required: ['date'] },
       execute: i => { const d = vDate(i.date); if (!d) throw new Error('Use a date, YYYY-MM-DD.'); return { date: d, plan: chatPlanText(me0, d) }; } });
     tools.push({ name: 'propose_plan', description: 'Propose this person\'s plan for a day. plan is one of: ' + planKeys(me0).join(', ') + '. when: am or pm (optional).', inputSchema: { type: 'object', properties: { date: { type: 'string' }, plan: { type: 'string' }, when: { type: 'string' } }, required: ['date', 'plan'] },
@@ -154,7 +148,7 @@ function chatTools(who, cards) {
   return tools;
 }
 /* --- sending --- */
-// Version 31: one photo can go with a message in your own chat (a label, a plate, a menu, a machine). It is held on this
+// Version 31: one photo can go with a message in your own chat (version 43: a machine, never a meal). It is held on this
 // phone only until Send, goes with that one call, and is never saved.
 let chatPhoto = null; // { who, blob }
 const chatPhotoOk = who => who !== 'team' && who === me() && !!caps.sample && !!caps.images;
@@ -200,7 +194,7 @@ function toolsCheck(list, max) {
   if (max > 0 && ok.length > max) ok.splice(max).forEach(t => dropped.push({ name: t.name, why: 'over the limit of ' + max + ' tools' }));
   return { ok, dropped };
 }
-// A tool that breaks (a bug, not a "no such food" answer, which is thrown as a plain Error on purpose) is noted, so it
+// A tool that breaks (a bug, not a "no such exercise" answer, which is thrown as a plain Error on purpose) is noted, so it
 // shows under the reply instead of going by silently. Claude still gets the error and carries on.
 function toolsWatch(list, errs) {
   return list.map(t => Object.assign({}, t, { execute: async (i, ctx) => {

@@ -69,7 +69,7 @@ function fxTick() {
 }
 
 /* ---------- Undo for removals ---------- */
-// Removing a food, an activity, a rest day, a lift day, a saved meal or a custom food leaves "… · Undo" in the toast
+// Removing an activity, a rest day or a lift day leaves "… · Undo" in the toast
 // for six seconds. Undo puts back the exact document that was there, in one write. If the document is no longer
 // what the removal left (the other phone changed it), nothing is overwritten.
 const canon = v => JSON.stringify(v == null ? null : v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x);
@@ -80,7 +80,7 @@ function offerUndo(label, path, before) { // call once the removal has been save
   state.undo = { path, before: JSON.parse(JSON.stringify(before)), after: canon(getDoc(path)) };
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; t.classList.remove('act'); state.undo = null; }, 6000);
 }
-// A message with one button, for a follow-up offered right where the eyes already are ("+16.9 oz water").
+// A message with one button, for a follow-up offered right where the eyes already are.
 function toastAction(label, btn, action, ms) {
   const t = $('#toast');
   t.innerHTML = '<span>' + esc(label) + ' · </span><button type="button" class="undo" data-a="' + action + '">' + esc(btn) + '</button>'; t.classList.add('act'); t.hidden = false; state.undo = null;

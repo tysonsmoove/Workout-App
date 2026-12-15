@@ -243,9 +243,7 @@ function patternsFor(pid) {
       const a = s[0].n.ex[k].w, b = s[s.length - 1].n.ex[k].w, unit = ' lb' + (EX[k].per ? ' per hand' : '');
       out.push({ id: 'lift', text: EX[k].name + ': ' + (a === b ? 'steady at ' + b + unit : a + ' → ' + b + unit) + ' since ' + shortDate(s[0].date) + '.', k, from: a, to: b, since: s[0].date }); break;
     }
-    const last4 = weeks.slice(-4); let logged = 0, inRange = 0;
-    last4.forEach(ws => weekFacts(pid, ws).days.forEach(d => { if ((foodDay(pid, d.date).items || []).length) logged++; if (d.prot >= 1) inRange++; }));
-    if (logged >= 4) out.push({ id: 'protein', text: 'Protein in range ' + (Math.round(inRange / 4 * 10) / 10) + ' days a week on average, over the last 4 weeks.', avg: Math.round(inRange / 4 * 10) / 10, days: inRange });
+    // version 43: workouts only; the protein pattern is gone
     return out.slice(0, 4);
   });
 }
@@ -262,7 +260,7 @@ function noteFacts(pid, mon) {
   const prev = addDays(mon, -7), f = weekFacts(pid, prev), sc = scoreFacts(f), program = P(pid).plan === 'program', g = mon > weekStart(todayIso()) ? liveGoals(pid) : weekGoals(pid, mon), picks = {};
   recordsOf(pid).filter(r => r.date >= prev && r.date < mon && CHECKIN_WORDS[r.rec.checkin]).forEach(r => { const l = ciLabel(pid, r.rec.checkin); picks[l] = (picks[l] || 0) + 1; });
   const days = DAY_KEYS.map((k, i) => { const d = addDays(mon, i), p = planOn(pid, d); return { key: k, date: d, plan: p ? p.plan : null, logged: dayInfo(pid, d).logged }; });
-  return { name: P(pid).name, program, hp: atHealthplex(pid), prev, mon, last: { active: sc.active, goal: f.goal, lifts: sc.lifts, liftGoal: f.liftGoal, minutes: sc.minutes, protein: f.days.filter(d => d.prot >= 1).length, picks },
+  return { name: P(pid).name, program, hp: atHealthplex(pid), prev, mon, last: { active: sc.active, goal: f.goal, lifts: sc.lifts, liftGoal: f.liftGoal, minutes: sc.minutes, picks }, // version 43: no protein
     next: { goal: g.goal, liftGoal: program ? g.liftGoal : 0, minMin: g.minMin, days }, chips: planChips(pid).map(c => c[0]) };
 }
 function notePrompt(pid, mon) {
@@ -270,7 +268,7 @@ function notePrompt(pid, mon) {
   const planned = x.next.days.filter(d => d.plan).map(d => d.key + ': ' + d.plan), open = x.next.days.filter(d => !d.plan && !d.logged).map(d => d.key);
   return 'Write a short coach note for one person\'s fitness log. Reply with JSON only.\n' +
     'Person: ' + x.name + '. Plan: ' + (x.program ? 'a lifting program, Full Body A and B, with a treadmill warm-up' : 'pick-your-own gentle activities') + '.' + (x.hp ? ' Gym: the Indianapolis Healthplex, which opens at 5:15 a.m. on weekdays and 7 a.m. on weekends.' : '') + (x.program ? ' Work starts at 9 a.m.' : '') + '\n' +
-    'Last week (' + nice(x.prev) + ' to ' + nice(addDays(x.prev, 6)) + '): ' + n(x.last.active, 'active day') + ' against a goal of ' + x.last.goal + (x.program ? '; ' + n(x.last.lifts, 'lift day') + ' against a goal of ' + x.last.liftGoal : '') + '; ' + x.last.minutes + ' active minutes; protein in range on ' + n(x.last.protein, 'day') + '.' + (picks ? ' Check-in picks: ' + picks + '.' : ' No check-in picks.') + '\n' +
+    'Last week (' + nice(x.prev) + ' to ' + nice(addDays(x.prev, 6)) + '): ' + n(x.last.active, 'active day') + ' against a goal of ' + x.last.goal + (x.program ? '; ' + n(x.last.lifts, 'lift day') + ' against a goal of ' + x.last.liftGoal : '') + '; ' + x.last.minutes + ' active minutes.' + (picks ? ' Check-in picks: ' + picks + '.' : ' No check-in picks.') + '\n' +
     'The week ahead (starts ' + nice(x.mon) + '): the goal is ' + n(x.next.goal, 'active day') + (x.program ? ' with ' + n(x.next.liftGoal, 'lift day') : '') + '. A day counts at ' + x.next.minMin + ' minutes.\n' +
     'Days already planned: ' + (planned.join(', ') || 'none') + '. Open days: ' + (open.join(', ') || 'none') + '.' + (x.next.days.some(d => d.plan === 'long') ? ' "long" marks a long work day.' : '') + '\n' +
     'Return exactly this shape: {"well": "", "fix": "", "ahead": "", "plan": {"mon": "", "tue": "", "wed": "", "thu": "", "fri": "", "sat": "", "sun": ""}}\n' +

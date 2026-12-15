@@ -1,17 +1,18 @@
 /* ---------- Weekly targets, locked per week ---------- */
 // Each person's targets are frozen for a week the first time the app is opened in it (profiles/<pid>/weekgoals/<monday>).
-// Everything that scores a week reads that snapshot, so changing a goal, a workout style or body numbers mid-week
-// cannot move this week's race: the change starts next Monday. The earliest snapshot wins and is never rewritten,
-// with one exception: a week locked on placeholder calorie targets takes the person's first real ones right away.
+// Everything that scores a week reads that snapshot, so changing a goal or a workout style mid-week cannot move this
+// week's race: the change starts next Monday. The earliest snapshot wins and is never rewritten.
+// Version 43: the app tracks workouts only. Weeks scored before version 3 keep the targets they locked (31-old-weeks.js).
 const RULES_V2_FROM = '2026-11-23';     // the first Monday scored with protein in Fuel (scoring version 2)
+const RULES_V3_FROM = '2026-12-21';     // version 43: the first Monday after Version 43 is published (checked and set at publish time), scored on workouts only
 const LEGACY_STAKES_WS = '2026-11-16';  // stakes saved before they were kept per week belong to this week
-const scoringFor = ws => ws >= RULES_V2_FROM ? 2 : 1;
+const scoringFor = ws => ws >= RULES_V3_FROM ? 3 : ws >= RULES_V2_FROM ? 2 : 1;
 const planOf = pid => P(pid).plan === 'program' ? 'program' : 'choice';
 function liveGoals(pid) { // what the settings say right now: the numbers next week will lock
   return cached('lg:' + pid, () => {
-    const p = P(pid), g = goalsFor(pid), plan = planOf(pid);
+    const p = P(pid), plan = planOf(pid);
     return { plan, goal: plan === 'program' ? clamp(state.data[pid].settings.goal || GOAL, 3, 7) : clamp(p.move.goalDays || 3, 1, 7), liftGoal: plan === 'program' && state.data[pid].settings.liftGoal === 2 ? 2 : LIFT_GOAL, // lift days that fill the lift share: 2 or 3 on the lifting program
-      minMin: plan === 'program' ? 10 : clamp(p.move.minMinutes || 10, 5, 60), kcal: g.kcal, lo: g.lo, hi: g.hi, waterOz: g.waterOz, protein: g.protein, placeholder: !g.ready };
+      minMin: plan === 'program' ? 10 : clamp(p.move.minMinutes || 10, 5, 60) };
   });
 }
 function weekGoals(pid, ws) { // the targets a week is scored against
@@ -22,10 +23,8 @@ function weekGoals(pid, ws) { // the targets a week is scored against
     if (!s && ws < cur) { const later = Object.keys(all).filter(k => validIso(k) && k > ws).sort()[0]; if (later) s = all[later]; }
     const num = (k, lo, hi) => s && isNum(s[k]) ? clamp(s[k], lo, hi) : live[k];
     const g = { ws, locked: exact, plan: s && (s.plan === 'program' || s.plan === 'choice') ? s.plan : live.plan, goal: num('goal', 1, 7), liftGoal: num('liftGoal', 1, 7), minMin: num('minMin', 5, 60) };
-    const nut = s && !(s.placeholder && !live.placeholder) ? s : null; // locked on placeholders: the first real targets apply right away
-    ['kcal', 'lo', 'hi', 'waterOz', 'protein'].forEach(k => { g[k] = nut && isNum(nut[k]) && nut[k] > 0 ? nut[k] : live[k]; });
-    g.placeholder = nut ? !!nut.placeholder : live.placeholder;
     g.scoring = exact && isNum(s.scoring) ? s.scoring : scoringFor(ws);
+    if (ws >= RULES_V3_FROM) g.scoring = Math.max(3, g.scoring); // version 43: a cached Version 42 phone may have locked this week as 2
     return g;
   });
 }
@@ -34,23 +33,29 @@ const minMin = pid => thisWeek(pid).minMin;   // minutes that make a day count, 
 const moveGoal = pid => thisWeek(pid).goal;   // active days that fill Move, this week
 const nextMonday = () => addDays(weekStart(todayIso()), 7);
 const startsNote = () => 'Starts ' + nice(nextMonday());
-const macroGuide = (kcal, protein) => { const fat = Math.round(kcal * 0.3 / 9); return { fat, carbs: Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4)) }; };
+const OLD_TARGET_KEYS = ['kcal', 'lo', 'hi', 'waterOz', 'protein', 'placeholder']; // version 43: kept on new snapshots for older cached versions
 // Creates missing snapshots: this week, plus any finished week whose result is not final yet. Never called from render.
+// Version 43: first reads the food still counted by weeks scored before version 3 (31-old-weeks.js), so the
+// announcement that follows sees their points.
 async function lockWeeks() {
+  if (state.ready) await readOldWeeks();
   if (!state.ready || state.cantWrite) return;
   const cur = weekStart(todayIso()), weeks = [cur].concat(compWeeks().filter(w => !w.final).map(w => w.ws)).filter((w, i, a) => a.indexOf(w) === i);
   for (const pid of PIDS) for (const ws of weeks) {
     const path = PATH.weekgoal(pid, ws), have = getDoc(path), l = liveGoals(pid), now = new Date().toISOString();
+    // version 43: no nutrition targets are set any more; the latest earlier snapshot's are carried over unchanged, for older cached versions
+    const all = state.data[pid].weekgoals || {}, prevWs = Object.keys(all).filter(k => validIso(k) && k < ws).sort().pop(), prev = prevWs ? all[prevWs] : null, carry = {};
+    if (prev) OLD_TARGET_KEYS.forEach(k => { if (k in prev) carry[k] = prev[k]; });
     try {
-      if (!have) await put(path, { v: 1, ws, plan: l.plan, goal: l.goal, liftGoal: l.liftGoal, minMin: l.minMin, kcal: l.kcal, lo: l.lo, hi: l.hi, waterOz: l.waterOz, protein: l.protein, placeholder: l.placeholder, scoring: scoringFor(ws), lockedAt: now });
-      else if (have.placeholder && !l.placeholder) await put(path, Object.assign({}, have, { kcal: l.kcal, lo: l.lo, hi: l.hi, waterOz: l.waterOz, protein: l.protein, placeholder: false, targetsAt: now }));
+      if (!have) await put(path, Object.assign({ v: 1, ws, plan: l.plan, goal: l.goal, liftGoal: l.liftGoal, minMin: l.minMin }, carry, { scoring: scoringFor(ws), lockedAt: now }));
     } catch (e) { return; }
   }
 }
 
 /* ---------- Weekly score: each person is measured against their own goals ---------- */
-// Move 50 + Fuel 20 + Water 15 + Bonus 15 = 100. A 10-minute walk that completes Jacquie's day is worth
-// exactly what a lift day is worth to Tyson, because both are a share of a personal weekly goal.
+// Version 43, scoring 3: Move 77 + Bonus 23 = 100, workouts only (the old 50:15 rescaled). Weeks scored 1 or 2 keep
+// Move 50 + Fuel 20 + Water 15 + Bonus 15. A 10-minute walk that completes Jacquie's day is worth exactly what a lift
+// day is worth to Tyson, because both are a share of a personal weekly goal.
 const blankInfo = () => ({ active: false, lift: false, minutes: 0, kinds: [], rest: false, logged: false, hk: false });
 const actKind = a => a.a === 'other' ? 'other:' + String(a.name || '').toLowerCase() : a.a;
 function dayInfo(pid, date) {
@@ -69,29 +74,31 @@ function dayInfo(pid, date) {
 }
 function weekFacts(pid, ws) {
   return cached('wf:' + pid + ':' + ws, () => {
-    const t = todayIso(), days = [], g = weekGoals(pid, ws);
+    const t = todayIso(), days = [], g = weekGoals(pid, ws), old = g.scoring < 3 && !finalResult(ws); // version 43: only an earlier-rules week that is not final still counts its food
     for (let i = 0; i < 7; i++) {
-      const d = addDays(ws, i), future = d > t, di = future ? blankInfo() : dayInfo(pid, d), fp = future ? { cal: 0, prot: 0 } : fuelParts(pid, d);
+      const d = addDays(ws, i), future = d > t, di = future ? blankInfo() : dayInfo(pid, d), od = old && !future ? oldDay(pid, d) : NO_OLD_DAY;
       // weeks scored under the first rules keep counting an imported Watch entry as its own kind, as they did then
-      days.push({ date: d, future, active: di.active, lift: di.lift, minutes: di.minutes, kinds: di.kinds.concat(g.scoring < 2 && di.hk ? ['other:apple watch exercise'] : []), rest: di.rest, cal: fp.cal, prot: fp.prot, water: future ? 0 : waterFrac(pid, d) });
+      days.push({ date: d, future, active: di.active, lift: di.lift, minutes: di.minutes, kinds: di.kinds.concat(g.scoring < 2 && di.hk ? ['other:apple watch exercise'] : []), rest: di.rest, cal: od.cal, prot: od.prot, water: od.water });
     }
     let lastMin = 0; for (let i = 1; i <= 7; i++) lastMin += dayInfo(pid, addDays(ws, -i)).minutes;
     return { pid, ws, plan: g.plan, goal: g.goal, liftGoal: g.liftGoal, scoring: g.scoring, days, lastMin };
   });
 }
-// Fuel for one day. Scoring 1: the calorie range is the whole day. Scoring 2: 0.7 for the calorie range, 0.3 for protein.
-const fuelDay = (f, d) => f.scoring >= 2 ? 0.7 * d.cal + 0.3 * d.prot : d.cal;
+// earlier: the points the old Fuel and Water rules added (total - move - bonus), 0 under scoring 3. fuel and water stay
+// as fields for any older reader; screens show Move, Bonus and, for an earlier-rules week, "Earlier rules".
 function scoreFacts(f) {
   const active = f.days.filter(d => d.active).length, lifts = f.days.filter(d => d.lift).length, minutes = sum(f.days, d => d.minutes), liftGoal = f.liftGoal || LIFT_GOAL;
   const kinds = new Set(); f.days.forEach(d => d.kinds.forEach(k => kinds.add(k)));
-  const move = f.plan === 'program' ? 30 * Math.min(1, active / f.goal) + 20 * Math.min(1, lifts / liftGoal) : 50 * Math.min(1, active / f.goal);
-  const fuel = 20 * Math.min(1, Math.round(sum(f.days, d => fuelDay(f, d)) * 100) / 100 / 5);
-  const water = 15 * Math.min(1, sum(f.days, d => d.water) / 5);
-  const pb = minutes > 0 && minutes > f.lastMin ? 5 : 0, variety = kinds.size >= 3 ? 5 : 0, weekend = (f.days[5].active || f.days[6].active) ? 5 : 0;
-  const raw = move + fuel + water + pb + variety + weekend;
-  return { move, fuel, water, bonus: pb + variety + weekend, pb, variety, weekend, raw, total: Math.round(raw), active, lifts, minutes, kinds: kinds.size, moveFull: move >= 49.99 };
+  const v3 = f.scoring >= 3, moveMax = v3 ? 77 : 50; // version 43: scoring 3 is Move 77 (46 activity days + 31 lift days on the lifting program) + Bonus 23 (8 + 8 + 7)
+  const move = f.plan === 'program' ? (v3 ? 46 : 30) * Math.min(1, active / f.goal) + (v3 ? 31 : 20) * Math.min(1, lifts / liftGoal) : moveMax * Math.min(1, active / f.goal);
+  const old = v3 ? { fuel: 0, water: 0 } : oldPoints(f);
+  const pb = minutes > 0 && minutes > f.lastMin ? (v3 ? 8 : 5) : 0, variety = kinds.size >= 3 ? (v3 ? 8 : 5) : 0, weekend = (f.days[5].active || f.days[6].active) ? (v3 ? 7 : 5) : 0;
+  const bonus = pb + variety + weekend, raw = move + old.fuel + old.water + bonus, total = Math.round(raw);
+  return { move, fuel: old.fuel, water: old.water, earlier: v3 ? 0 : Math.max(0, total - Math.round(move) - bonus), bonus, pb, variety, weekend, raw, total, active, lifts, minutes, kinds: kinds.size,
+    moveFull: move >= (v3 ? 76.99 : 49.99), moveMax, bonusMax: v3 ? 23 : 15, scoring: f.scoring };
 }
-const weekScore = (pid, ws) => scoreFacts(weekFacts(pid, ws || weekStart(todayIso())));
+// version 43: a final week's stored result is its number, wherever it is shown; nothing recalculates a past week
+const weekScore = (pid, ws) => { ws = ws || weekStart(todayIso()); const sc = scoreFacts(weekFacts(pid, ws)), r = finalResult(ws); return r ? Object.assign({}, sc, { total: r[pid], earlier: sc.scoring >= 3 ? 0 : Math.max(0, r[pid] - Math.round(sc.move) - sc.bonus) }) : sc; };
 const cloneFacts = f => Object.assign({}, f, { days: f.days.map(d => Object.assign({}, d, { kinds: d.kinds.slice() })) });
 // what is left to fill a person's Move score this week, in words ('' when it is full)
 function moveNeed(pid, ws) {
@@ -103,7 +110,7 @@ function moveNeed(pid, ws) {
 
 /* ---------- Coach: what would add points, and by how much ---------- */
 function coach(pid) {
-  const t = todayIso(), ws = weekStart(t), f = weekFacts(pid, ws), base = scoreFacts(f), i = (dow(t) + 6) % 7, d = f.days[i], g = weekGoals(pid, ws), tot = dayTotals(pid, t), tips = [];
+  const t = todayIso(), ws = weekStart(t), f = weekFacts(pid, ws), base = scoreFacts(f), i = (dow(t) + 6) % 7, d = f.days[i], g = weekGoals(pid, ws), tips = [];
   const add = (group, text, sub, tab, mut) => { const c = cloneFacts(f); mut(c); const gain = scoreFacts(c).total - base.total; if (gain > 0) tips.push({ group, text, sub, tab, gain, mut }); };
   if (!d.active) {
     if (f.plan === 'program') {
@@ -118,14 +125,10 @@ function coach(pid) {
   }
   if (f.plan !== 'program' && !base.variety && base.kinds === 2) add('variety', 'Try something you have not done this week', 'A third kind of activity earns the variety bonus', 'train', c => { c.days[i].kinds.push('__new'); });
   if (!base.pb && f.lastMin > 0) { const need = f.lastMin - base.minutes + 1; add('pb', need + ' more active minutes this week', 'Beats last week\'s ' + f.lastMin + ' minutes', 'train', c => { c.days[i].minutes += need; }); }
-  if (d.water < 1) { const need = Math.max(1, Math.ceil(g.waterOz - tot.water)); add('water', 'Drink ' + need + ' more oz of water', 'Reaches today\'s ' + g.waterOz + ' oz', 'fuel', c => { c.days[i].water = 1; }); }
-  const overToday = tot.kcal > g.hi; // already past the range: nothing eaten later can bring today back into it
-  if (d.cal < 1 && !overToday) add('fuel', 'Log today\'s food and land in range', commas(g.lo) + ' to ' + commas(g.hi) + ' calories', 'fuel', c => { c.days[i].cal = 1; });
-  if (f.scoring >= 2 && d.prot < 1) { const need = Math.max(1, Math.ceil(g.protein - tot.n[1])); add('protein', 'Eat ' + need + ' g more protein today', 'Reaches your ' + g.protein + ' g target', 'fuel', c => { c.days[i].prot = 1; }); }
   tips.sort((a, b) => b.gain - a.gain);
-  // best case from here: every remaining day goes perfectly
+  // best case from here: every remaining day goes perfectly (version 43: workouts only; food and water add nothing new)
   const best = cloneFacts(f);
-  best.days.forEach((x, j) => { if (j >= i) { x.active = true; if (f.plan === 'program') x.lift = true; x.minutes += 30; if (!(j === i && overToday)) x.cal = 1; x.prot = 1; x.water = 1; x.kinds.push('__k' + j); } });
+  best.days.forEach((x, j) => { if (j >= i) { x.active = true; if (f.plan === 'program') x.lift = true; x.minutes += 30; x.kinds.push('__k' + j); } });
   const bestMin = sum(best.days, x => x.minutes); if (bestMin <= f.lastMin) best.days[i].minutes += f.lastMin - bestMin + 1; // a perfect finish also beats last week's minutes
   const max = scoreFacts(best).total;
   // shortest list of today's actions that passes the other profile
@@ -144,8 +147,11 @@ function coach(pid) {
 /* ---------- Competition history ---------- */
 function compStart() {
   if (state.comp.start && validIso(state.comp.start)) return weekStart(state.comp.start);
-  // no start on record: the race begins the first week in which both of you logged something, so solo weeks before it never count
-  const weeksOf = pid => new Set(Object.keys(state.data[pid].sessions).concat(Object.keys(state.data[pid].food)).filter(validIso).map(weekStart));
+  // version 43: no start on record: the earliest stored result (every week from the start is stored once it closes), so food no longer decides it
+  const stored = Object.keys(state.results).filter(k => validIso(k) && finalResult(k)).sort();
+  if (stored.length) return weekStart(stored[0]);
+  // no result yet: the race begins the first week in which both of you logged a workout, so solo weeks before it never count
+  const weeksOf = pid => new Set(Object.keys(state.data[pid].sessions).filter(validIso).map(weekStart));
   const a = weeksOf('tyson'), b = weeksOf('jacquie'), both = Array.from(a).filter(w => b.has(w)).sort();
   return both.length ? both[0] : weekStart(todayIso());
 }
@@ -172,8 +178,10 @@ function compWeeks() { // finished weeks, oldest first: the stored final result 
 // team week, so nothing later can rewrite it. A stored result is never touched again. Returns how many it stored.
 async function closeWeeks() {
   const t = todayIso(); let n = 0;
+  await readOldWeeks(true); // version 43: an earlier-rules week closes with its food counted, read from the account on its close day or later
   for (const w of compWeeks()) {
     if (w.final || t < addDays(w.ws, 7 + GRACE_DAYS)) continue;
+    if (!oldWeekRead(w.ws)) continue; // its food could not be read from the account yet: it stays provisional until a later visit or day
     const doc = { ws: w.ws, tyson: w.tyson, jacquie: w.jacquie, winner: w.winner, played: w.played, final: true, teamWeek: teamWeekLive(w.ws), closedAt: new Date().toISOString() };
     if (w.stakes) doc.stakes = w.stakes;
     try { await put('results/' + w.ws, doc); n++; } catch (e) { return n; }
@@ -226,27 +234,21 @@ function autoRestDates(pid) {
 const autoRestCount = pid => autoRestDates(pid).length;
 function statsFor(pid) {
   return cached('stats:' + pid, () => {
-    const recs = recordsOf(pid), t = todayIso(), other = otherPid(pid), food = state.data[pid].food;
+    const recs = recordsOf(pid), t = todayIso(), other = otherPid(pid);
     const activeDates = recs.filter(r => dayInfo(pid, r.date).active).map(r => r.date);
     const s = { activeDays: activeDates.length, minutes: sum(recs, r => dayInfo(pid, r.date).minutes), liftDays: recs.filter(r => r.n.qualifies).length, restDays: recs.filter(r => r.n.kind === 'rest').length + autoRestCount(pid),
-      rested: restedWeek(pid), three: false, goalWeeks: 0, goalRun: 0, bestScore: 0, water5: false, fuel5: false, triple: false, teamDay: false, teamWeek: false };
+      rested: restedWeek(pid), three: false, goalWeeks: 0, goalRun: 0, bestScore: 0, teamDay: false, teamWeek: false };
     let run = 0, prev = null; s.streak = 0; s.comeback = false;
     activeDates.forEach(d => { run = prev && addDays(prev, 1) === d ? run + 1 : 1; if (prev && toUTC(d) - toUTC(prev) >= 8 * 86400000) s.comeback = true; s.streak = Math.max(s.streak, run); prev = d; });
     const kinds = new Set(); recs.forEach(r => dayInfo(pid, r.date).kinds.forEach(k => kinds.add(k))); s.kinds = kinds.size;
     s.rotation = ROTATION.filter(k => recs.some(r => r.n.qualifies && r.n.day === k)).length;
-    const fdates = Object.keys(food).filter(validIso).sort();
-    s.foodDays = fdates.filter(d => (food[d].items || []).length).length;
-    s.waterDays = fdates.filter(d => waterFrac(pid, d) >= 1).length;
-    const firstDate = [recs.length ? recs[0].date : t, fdates.length ? fdates[0] : t].sort()[0];
+    const firstDate = recs.length ? recs[0].date : t; // version 43: food no longer counts here
     let ws = weekStart(firstDate), grun = 0, guard = 0; const cur = weekStart(t);
     while (ws <= cur && guard++ < 156) {
       const f = weekFacts(pid, ws), sc = scoreFacts(f), of = weekFacts(other, ws);
       if (sc.active >= 3) s.three = true;
       if (sc.moveFull) { s.goalWeeks++; grun++; s.goalRun = Math.max(s.goalRun, grun); } else if (ws < cur) grun = 0;
-      s.bestScore = Math.max(s.bestScore, sc.total);
-      if (f.days.filter(d => d.water >= 1).length >= 5) s.water5 = true;
-      if (f.days.filter(d => d.cal >= 1).length >= 5) s.fuel5 = true;
-      if (f.days.some(d => d.active && d.cal >= 1 && d.water >= 1)) s.triple = true;
+      s.bestScore = Math.max(s.bestScore, finalResult(ws) ? finalResult(ws)[pid] : sc.total); // version 43: a final week's stored result is its score
       if (f.days.some((d, j) => d.active && of.days[j].active)) s.teamDay = true;
       if (sc.moveFull && scoreFacts(of).moveFull) s.teamWeek = true;
       ws = addDays(ws, 7);
@@ -277,12 +279,7 @@ const BADGES = [
   { id: 'rotation', plan: 'program', icon: '🔄', name: 'Full Rotation', desc: 'Complete a Push, a Pull and a Legs day.', has: s => s.rotation >= 3, prog: s => s.rotation + '/3' },
   { id: 'pr', plan: 'program', icon: '📈', name: 'Moved Up', desc: 'Raise the weight on any lift.', has: s => s.pr },
   { id: 'phase2', plan: 'program', icon: '🔓', name: 'Phase 2', desc: 'Complete a three-lift week and unlock Phase 2.', has: s => s.phase >= 2 },
-  { id: 'water1', icon: '💧', name: 'First Fill', desc: 'Reach your water goal for a day.', has: s => s.waterDays >= 1 },
-  { id: 'water5', icon: '🥛', name: 'Winner\'s Milk', desc: 'Reach your water goal five days in one week.', has: s => s.water5 },
-  { id: 'fuel1', icon: '🍎', name: 'First Bite', desc: 'Log a food.', has: s => s.foodDays >= 1 },
-  { id: 'fuel7', icon: '📓', name: 'Food Journal', desc: 'Log food on seven different days.', has: s => s.foodDays >= 7, prog: s => Math.min(s.foodDays, 7) + '/7' },
-  { id: 'fuel5', icon: '🎚️', name: 'Dialed In', desc: 'Land in your calorie range five days in one week.', has: s => s.fuel5 },
-  { id: 'triple', icon: '👑', name: 'Triple Crown', desc: 'Move, calorie range and water goal on the same day.', has: s => s.triple },
+  // version 43: the food and water badges (water1, water5, fuel1, fuel7, fuel5, triple) are no longer shown; profile.badges keeps them
   { id: 'score90', icon: '⭐', name: 'Near-Perfect Lap', desc: 'Score 90 or more in a week.', has: s => s.bestScore >= 90, prog: s => 'best ' + s.bestScore },
   { id: 'win1', icon: '🥇', name: 'Checkered Flag', desc: 'Win a weekly competition.', has: s => s.wins >= 1 },
   { id: 'win3', icon: '🍾', name: 'Podium Regular', desc: 'Win three weekly competitions.', has: s => s.wins >= 3, prog: s => s.wins + '/3' },
@@ -301,7 +298,7 @@ function badgesFor(pid) { // earned = true now, or recorded on the profile earli
 // One person's highlights for a week, read from the same day facts the score and History use.
 function weekRecap(pid, ws) {
   return cached('recap:' + pid + ':' + ws, () => {
-    const f = weekFacts(pid, ws), sc = scoreFacts(f), we = addDays(ws, 6), kept = P(pid).badges, recs = recordsOf(pid);
+    const f = weekFacts(pid, ws), sc = weekScore(pid, ws), we = addDays(ws, 6), kept = P(pid).badges, recs = recordsOf(pid); // a final week shows its stored result
     let best = null; // the biggest step up on any lift, against the last normal session of that exercise before it
     recs.forEach((r, idx) => { if (r.date < ws || r.date > we || r.rec.deload) return; Object.keys(r.n.ex).forEach(k => {
       const e = r.n.ex[k], ex = EX[k]; if (!ex || ex.bw || e.w == null) return;
@@ -309,7 +306,7 @@ function weekRecap(pid, ws) {
       if (prev == null) return; const up = ex.inc < 0 ? prev - e.w : e.w - prev;
       if (up > 0 && (!best || up > best.up)) best = { k, up, w: e.w, name: ex.name }; }); });
     const badges = BADGES.filter(b => !b.mine && typeof kept[b.id] === 'string' && kept[b.id] >= ws && kept[b.id] <= we).map(b => ({ id: b.id, icon: b.icon, name: b.name }));
-    return { ws, active: sc.active, lifts: sc.lifts, minutes: sc.minutes, best, calDays: f.days.filter(d => d.cal >= 1).length, waterDays: f.days.filter(d => d.water >= 1).length, badges, total: sc.total, plan: f.plan };
+    return { ws, active: sc.active, lifts: sc.lifts, minutes: sc.minutes, best, badges, total: sc.total, plan: f.plan };
   });
 }
 // the week the recap is about: the one that ended last Sunday, while it is part of the race

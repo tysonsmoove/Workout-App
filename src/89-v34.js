@@ -299,50 +299,20 @@ coachNext = function (pid, date) {
 };
 
 /* ---------- Version 34: the coach notices gaps ---------- */
-// After any log, the day is checked: a usual meal with nothing logged by the next meal's time gets one question, once
-// per meal per day. The morning hello asks about yesterday's gaps the same way. What was asked is kept on this phone
-// only (localStorage), so nothing is written to the log for it.
-const GAP_MEALS = [['b', 'breakfast', 11 * 60 + 30], ['l', 'lunch', 17 * 60 + 30], ['d', 'dinner', 21 * 60]];
+// The morning hello asks once about a yesterday with nothing logged. What was asked is kept on this phone only
+// (localStorage), so nothing is written to the log for it. Version 43: the meal and water gaps and the missed-meal
+// nudge after a log are gone with the food log.
 const GAP_KEY = 'ml.gaps';
-const gapNow = () => { const p = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(new Date()), g = t => Number((p.find(x => x.type === t) || {}).value || 0); return (g('hour') % 24) * 60 + g('minute'); };
 const gapAsked = (pid, date, k) => !!(((lsGet(GAP_KEY, {})[pid] || {})[date] || {})[k]);
 function gapMark(pid, date, ks) {
   const all = lsGet(GAP_KEY, {}), mine = all[pid] = all[pid] || {}, cut = addDays(todayIso(), -14);
   Object.keys(mine).forEach(d => { if (d < cut) delete mine[d]; });
   const day = mine[date] = mine[date] || {}; ks.forEach(k => { day[k] = 1; }); lsSet(GAP_KEY, all);
 }
-// a meal is usual when it was logged on at least 2 of the 14 days before
-const mealUsual = (pid, meal, date) => { let n = 0; for (let i = 1; i <= 14; i++) if (mealItems(pid, addDays(date, -i), meal).length) n++; return n >= 2; };
-const waterUsual = (pid, date) => { let n = 0; for (let i = 1; i <= 14; i++) if ((dayTotals(pid, addDays(date, -i)).water || 0) > 0) n++; return n >= 2; };
-function gapMissing(pid, date, upTo) { // the usual meals with nothing logged whose time has passed
-  return GAP_MEALS.filter(x => upTo >= x[2] && !mealItems(pid, date, x[0]).length && mealUsual(pid, x[0], date));
-}
-function gapCheck() {
-  const pid = me(); if (!pid || !state.ready || lockShowing() || wm || state.ov) return;
-  const t = todayIso(), miss = gapMissing(pid, t, gapNow()).filter(x => !gapAsked(pid, t, x[0]));
-  if (!miss.length) return;
-  const x = miss[0], word = x[1]; gapMark(pid, t, [x[0]]); state.gapMeal = x;
-  toastAction('No ' + word + ' logged. Did you eat? Tell me what and I\'ll add it.', 'Tell Coach', 'gap-tell', 9000);
-}
-let gapT = 0;
-const _put34 = put;
-put = async function (path, doc) {
-  const r = await _put34(path, doc), pid = me();
-  if (pid && (path === PATH.food(pid, todayIso()) || path === PATH.session(pid, todayIso()) || path === PATH.health(pid, todayIso()))) { clearTimeout(gapT); gapT = setTimeout(gapCheck, 2500); }
-  return r;
-};
-ACT['gap-tell'] = () => {
-  const x = state.gapMeal; state.gapMeal = null; location.hash = 'coach'; if (state.tab === 'coach') route();
-  setTimeout(() => { const el = $('#chatText'); if (el && x && !el.value) { el.value = 'For ' + x[1] + ' I had '; el.focus(); } }, 120);
-};
-// yesterday's gaps, for the morning hello: asked about once, never assumed
+// yesterday with nothing logged, for the morning hello: asked about once, never assumed (version 43: workouts only)
 function yesterdayGaps(pid) {
-  const y = addDays(todayIso(), -1), tot = dayTotals(pid, y), rec = state.data[pid].sessions[y], any = tot.count > 0 || (tot.water || 0) > 0 || dayInfo(pid, y).logged || !!(rec && normalize(rec).kind !== 'empty');
-  if (!any) return gapAsked(pid, y, 'all') ? null : { y, keys: ['all'], text: 'Nothing was logged yesterday: a rest day, or did some of it not make it in? Tell me and I\'ll add it.' };
-  const meals = tot.count ? gapMissing(pid, y, 24 * 60).filter(x => !gapAsked(pid, y, x[0])) : [];
-  const water = !(tot.water > 0) && waterUsual(pid, y) && !gapAsked(pid, y, 'w');
-  const parts = meals.map(x => x[1]).concat(water ? ['water'] : []); if (!parts.length) return null;
-  return { y, keys: meals.map(x => x[0]).concat(water ? ['w'] : []), text: 'I don\'t see ' + listAnd(parts) + ' logged yesterday: did you have ' + (parts.length > 1 ? 'them' : 'it') + '? Tell me and I\'ll add ' + (parts.length > 1 ? 'them' : 'it') + '.' };
+  const y = addDays(todayIso(), -1), rec = state.data[pid].sessions[y], any = dayInfo(pid, y).logged || !!(rec && normalize(rec).kind !== 'empty');
+  return any || gapAsked(pid, y, 'all') ? null : { y, keys: ['all'], text: 'Nothing was logged yesterday: a rest day, or did some of it not make it in? Tell me and I\'ll add it.' };
 }
 
 /* ---------- Version 34: coach style, per person ---------- */
@@ -361,18 +331,9 @@ chatPrompt = function (who, msgs) {
 };
 const _chatContext34 = chatContext;
 chatContext = function (who) { const c = _chatContext34(who); return who === 'team' ? c : c + '\nCoach style ' + P(who).name + ' picked (Me > Coach): ' + COACH_STYLES[styleOf(who)] + '.'; };
-// days in a row with nothing active before today (for the tough-love nudge)
-const idleRun = pid => { let n = 0; for (let i = 1; i <= 7; i++) { if (dayInfo(pid, addDays(todayIso(), -i)).active) break; n++; } return n; };
+// the hello as 89-more.js writes it; 89-v35.js adds the style lines to it (version 43: Version 34's own copy of those lines,
+// never called since Version 35, is gone)
 const _helloText34 = helloText;
-helloText = function (pid) {
-  let h = _helloText34(pid); const st = styleOf(pid), idle = idleRun(pid), back = recordsOf(pid).length > 0;
-  const n = x => x.split(/(?<=[.?!]) /).length, fits = x => n(h + ' ' + x) <= 6; // the hello stays short: six sentences at most
-  const g = yesterdayGaps(pid); if (g && fits(g.text)) { gapMark(pid, g.y, g.keys); h += ' ' + g.text; } // asked once; never again for the same gap
-  const line = st === 'tough' && idle >= 3 && back && !dayInfo(pid, todayIso()).active ? 'You\'ve been on your butt ' + (idle >= 7 ? 'a week' : idle + ' days') + ': today you move, no excuses.'
-    : st === 'gentle' && dayInfo(pid, addDays(todayIso(), -1)).active ? 'Yesterday counted: that\'s a win.' : '';
-  if (line && fits(line)) h += ' ' + line;
-  return h;
-};
 // Me > Coach: the style, one tap. Saved on the profile only when picked.
 const _coachTipsHTML34 = coachTipsHTML;
 coachTipsHTML = function (pid) {
@@ -387,31 +348,28 @@ ACT['coach-style'] = async el => { const v = el.dataset.v; if (!COACH_STYLES[v] 
 // Big numbers, one row of stats, and a coach bubble. The comment is rule-based and instant; "Coach's take" asks the
 // coach only on a tap and keeps the answer with the day. Edit opens the editor as before.
 state.recapEdit = state.recapEdit || {};
-function dayPoints(pid, date) {
-  const D = state.data[pid], ws = weekStart(date), all = weekScore(pid, ws), s = D.sessions[date], f = D.food[date];
-  delete D.sessions[date]; delete D.food[date]; bump(); const wo = weekScore(pid, ws);
-  if (s) D.sessions[date] = s; if (f) D.food[date] = f; bump();
-  const r = x => Math.round(x * 10) / 10;
-  return { move: r(all.move - wo.move), fuel: r(all.fuel - wo.fuel), water: r(all.water - wo.water) };
+function dayPoints(pid, date) { // version 43: the day's Move points only
+  const D = state.data[pid], ws = weekStart(date), all = weekScore(pid, ws), s = D.sessions[date];
+  delete D.sessions[date]; bump(); const wo = weekScore(pid, ws);
+  if (s) D.sessions[date] = s; bump();
+  return { move: Math.round((all.move - wo.move) * 10) / 10 };
 }
 function dayPRs(pid, date, n) {
   const before = recordsOf(pid).filter(r => r.date < date);
   return n.keys.filter(k => EX[k] && !EX[k].bw && isNum(n.ex[k].w)).map(k => { const prev = before.filter(r => r.n.ex[k] && isNum(r.n.ex[k].w)).map(r => r.n.ex[k].w); if (!prev.length) return null; const best = EX[k].inc < 0 ? Math.min.apply(null, prev) : Math.max.apply(null, prev); return (EX[k].inc < 0 ? n.ex[k].w < best : n.ex[k].w > best) ? { k, w: n.ex[k].w, was: best } : null; }).filter(Boolean);
 }
 function recapFacts(pid, date) {
-  const rec = state.data[pid].sessions[date], n = rec ? normalize(rec) : null, di = dayInfo(pid, date), tot = dayTotals(pid, date), g = weekGoals(pid, weekStart(date));
+  const rec = state.data[pid].sessions[date], n = rec ? normalize(rec) : null, di = dayInfo(pid, date);
   const sets = n ? savedSets(n) : 0, vol = n && n.kind === 'strength' ? volumeOf(rec.ex).total : 0, prs = n && n.kind === 'strength' ? dayPRs(pid, date, n) : [];
-  const title = !n ? 'Food and water' : n.kind === 'strength' ? (n.day ? DAYS[n.day].name : 'Lift') : n.kind === 'cardio' ? 'Treadmill' : n.acts.length ? n.acts.map(actName).slice(0, 2).join(' + ') : n.kind === 'rest' ? 'Rest day' : 'Logged';
-  return { rec, n, di, tot, g, sets, vol, prs, title, min: di.minutes, sleep: sleepOn(pid, date), pts: dayPoints(pid, date), fuel: fuelParts(pid, date) };
+  const title = !n ? 'Rest day' : n.kind === 'strength' ? (n.day ? DAYS[n.day].name : 'Lift') : n.kind === 'cardio' ? 'Treadmill' : n.acts.length ? n.acts.map(actName).slice(0, 2).join(' + ') : n.kind === 'rest' ? 'Rest day' : 'Logged';
+  return { rec, n, di, sets, vol, prs, title, min: di.minutes, sleep: sleepOn(pid, date), pts: dayPoints(pid, date) }; // version 43: no food, water or Fuel
 }
 function recapComment(pid, f) {
   const st = styleOf(pid), pr = f.prs[0], lift = f.n && f.n.kind === 'strength';
-  const kcalOk = f.tot.count && f.tot.kcal >= f.g.lo && f.tot.kcal <= f.g.hi, protOk = f.g.protein > 0 && f.tot.n[1] >= f.g.protein * 0.9;
   if (pr) return st === 'tough' ? 'New best on ' + EX[pr.k].name + ': ' + pr.w + ' lb. Good. Now beat it.' : st === 'gentle' ? 'A new best on ' + EX[pr.k].name + ' (' + pr.w + ' lb). That\'s real progress.' : 'New best on ' + EX[pr.k].name + ' at ' + pr.w + ' lb.';
   if (lift && f.n.qualifies) return st === 'tough' ? 'Lift counted: ' + f.sets + ' sets in ' + f.min + ' min. That\'s the standard. Keep it.' : st === 'gentle' ? 'You showed up and lifted: ' + f.sets + ' sets. Nice work.' : 'A counted lift day: ' + f.sets + ' sets in ' + f.min + ' min.';
   if (lift) return st === 'tough' ? 'Partial lift. Finish the list next time.' : st === 'gentle' ? 'Some lifting is better than none. It all adds up.' : 'A partial lift: not counted yet.';
   if (f.di.active) return st === 'tough' ? f.min + ' min of moving. Fine. Make the next one a lift.' : st === 'gentle' ? f.min + ' minutes of moving. Every bit counts.' : 'An active day: ' + f.min + ' min.';
-  if (f.tot.count) return kcalOk && protOk ? (st === 'tough' ? 'Food on target. No workout, though.' : 'Food right on target. Well done.') : st === 'tough' ? 'Food logged, but off target. Tighten it up.' : 'Food logged. That\'s the habit that matters.';
   return 'A quiet day.';
 }
 function recapHTML(pid, date) {
@@ -419,18 +377,16 @@ function recapHTML(pid, date) {
   const big = (id, v, l) => '<div class="rbig" id="' + id + '"><b class="num">' + v + '</b><span class="tiny muted">' + l + '</span></div>';
   const lift = f.n && f.n.kind === 'strength';
   let h = '<div class="recaphead"><div class="eyebrow">Recap</div><h3 id="recapTitle">' + esc(f.title) + '</h3></div>';
-  h += '<div class="rbigs" id="recapBig">' + (lift ? big('recapSets', f.sets, 'sets') : '') + big('recapMin', f.min, 'min') + (lift ? big('recapVol', commas(f.vol), 'lb volume') : big('recapKcal', commas(Math.round(f.tot.kcal || 0)), 'calories')) + '</div>';
+  h += '<div class="rbigs" id="recapBig">' + (lift ? big('recapSets', f.sets, 'sets') : '') + big('recapMin', f.min, 'min') + (lift ? big('recapVol', commas(f.vol), 'lb volume') : '') + '</div>'; // version 43: no calories tile
   if (f.prs.length) h += '<p class="tiny" id="recapPRs"><b>PR</b> ' + f.prs.map(x => esc(EX[x.k].name) + ' ' + x.w + ' lb (was ' + x.was + ')').join(' · ') + '</p>';
   const stat = (id, l, v) => '<span class="rstat" id="' + id + '"><span class="tiny muted">' + l + '</span><b>' + v + '</b></span>';
-  h += '<div class="rstats" id="recapStats">' + stat('recapMove', 'Move', '+' + f.pts.move) + stat('recapFuel', 'Fuel', '+' + f.pts.fuel) +
-    stat('recapFood', 'Food', f.tot.count ? commas(Math.round(f.tot.kcal)) + ' / ' + commas(f.g.kcal) : '—') + stat('recapProt', 'Protein', f.tot.count ? Math.round(f.tot.n[1] || 0) + ' / ' + f.g.protein + ' g' : '—') +
-    stat('recapWater', 'Water', (f.tot.water || 0) + ' / ' + f.g.waterOz + ' oz') + stat('recapSleep', 'Sleep', f.sleep ? hmText(f.sleep.mins) : '—') + '</div>';
+  h += '<div class="rstats" id="recapStats">' + stat('recapMove', 'Move', '+' + f.pts.move) + stat('recapSleep', 'Sleep', f.sleep ? hmText(f.sleep.mins) : '—') + '</div>'; // version 43: Move and Sleep
   h += '<div class="cmsg coach recapmsg" id="recapComment"><span class="tiny muted">Coach</span><p>' + esc(recapComment(pid, f)) + '</p>' + (take && take.text ? '<p id="recapTake">' + esc(take.text) + '</p>' : '') + '</div>';
   h += dec1CardHTML(pid, date) + draftNoteHTML(pid, date);
   h += '<div class="row"><button type="button" class="primary" id="recapEdit" data-a="recap-edit">Edit</button>' + (take && take.text ? '' : '<button type="button" class="second" id="recapTakeBtn" data-a="recap-take"' + (wait ? ' disabled' : '') + '>' + (wait ? 'Asking…' : 'Coach\'s take') + '</button>') + '</div>';
   return h;
 }
-const recapOn = (pid, date) => { if (date >= todayIso() || state.recapEdit[date]) return false; const rec = state.data[pid].sessions[date], n = rec ? normalize(rec) : null; return !!(n && (n.program || n.acts.length)) || dayTotals(pid, date).count > 0; };
+const recapOn = (pid, date) => { if (date >= todayIso() || state.recapEdit[date]) return false; const rec = state.data[pid].sessions[date], n = rec ? normalize(rec) : null; return !!(n && (n.program || n.acts.length)); }; // version 43: a workout day only
 const _todayHTMLRecap34 = todayHTML;
 todayHTML = function () {
   const h = _todayHTMLRecap34(), pid = me(), date = state.selDate; if (!recapOn(pid, date)) return h;
@@ -443,7 +399,7 @@ ACT['recap-take'] = async () => {
   if (!caps.sample) { toast('The coach isn\'t available right now.', 3000); return; }
   const f = recapFacts(pid, date);
   const facts = { day: nice(date), title: f.title, minutes: f.min, sets: f.sets, volume_lb: f.vol, prs: f.prs.map(x => EX[x.k].name + ' ' + x.w + ' lb'), lifts: f.n ? f.n.keys.map(k => EX[k].name + ' ' + (f.n.ex[k].w != null ? f.n.ex[k].w + ' lb × ' : '') + f.n.ex[k].reps.filter(r => r != null).join('/')) : [],
-    activities: f.n ? f.n.acts.map(a => actName(a) + ' ' + a.min + ' min') : [], calories: Math.round(f.tot.kcal || 0), calorie_target: f.g.kcal, protein_g: Math.round(f.tot.n[1] || 0), protein_target: f.g.protein, water_oz: f.tot.water || 0, water_target: f.g.waterOz, sleep: f.sleep ? hmText(f.sleep.mins) : null, move_points: f.pts.move, fuel_points: f.pts.fuel };
+    activities: f.n ? f.n.acts.map(a => actName(a) + ' ' + a.min + ' min') : [], sleep: f.sleep ? hmText(f.sleep.mins) : null, move_points: f.pts.move }; // version 43: workout facts only
   const prompt = 'You are Coach in the Morning Laps fitness app. Write a short take (2 or 3 sentences, under 60 words) on this past day for ' + P(pid).name + '. ' + STYLE_RULES[styleOf(pid)] + ' ' + STYLE_ALWAYS + ' Use only these facts: ' + JSON.stringify(facts) + '. Reply as JSON: {"take": "..."}';
   state.recapAsk = date; render();
   const r = await askJson(prompt); state.recapAsk = null;

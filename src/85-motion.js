@@ -93,29 +93,11 @@ wmCountUp = function () {
   wm.counted = true; wmEl.querySelectorAll('[data-count]').forEach(el => { const v = Number(el.dataset.count) || 0; if (v < 100000) fxCount(el, 0, v); });
 };
 
-/* --- the page: food drops in, rings fill, protein shines, water waves, scores count, cars overtake --- */
+/* --- the page: scores count, cars overtake (version 43: the Fuel tab's effects went with it) --- */
 const fxMem = {};
 function motionAfter(tab) {
   const pid = me(); if (!pid) return;
-  if (tab === 'fuel') fxFuel(pid); else fxMem.fuel = null;
   if (tab === 'compete') fxCompete(pid);
-}
-function fxFuel(pid) {
-  const date = state.selDate, key = pid + ':' + date, ids = Array.from(main.querySelectorAll('.fooditem[data-id]')).map(b => b.dataset.id);
-  const rings = Array.from(main.querySelectorAll('.ringbox .ring')), num = el => { const c = el && el.querySelector('.rfg'); return c ? Number(c.getAttribute('stroke-dashoffset')) : null; };
-  const bar = main.querySelector('#protLine .bar i'), frac = bar ? parseFloat(bar.style.width) || 0 : 0;
-  const now = { key, ids, kcal: num(rings[0]), water: num(rings[1]), prot: frac }, was = fxMem.fuel; fxMem.fuel = now;
-  if (!was || was.key !== key || !fxOn()) return;
-  ids.filter(id => !was.ids.includes(id)).forEach(id => { const b = main.querySelector('.fooditem[data-id="' + CSS.escape(id) + '"]'); fxAdd(b && (b.closest('.swwrap') || b), 'drop'); });
-  [[rings[0], was.kcal, now.kcal], [rings[1], was.water, now.water]].forEach(([r, a, b]) => { // the ring fills from where it was
-    const c = r && r.querySelector('.rfg'); if (!c || a == null || b == null || a === b) return;
-    fxAnim(c, [{ strokeDashoffset: a }, { strokeDashoffset: b }], { duration: 650 }); fxLog.push('ring');
-  });
-  if (rings[1] && was.water != null && now.water < was.water) fxAdd(rings[1].closest('.ringbox'), 'wave');
-  if (bar && now.prot !== was.prot && now.prot > 0) {
-    fxAnim(bar, [{ transform: 'scaleX(' + Math.max(0, Math.min(1, was.prot / now.prot)) + ')' }, { transform: 'none' }], { duration: 600 });
-    if (was.prot < 90 && now.prot >= 90) fxAdd(bar.parentNode, 'shine');
-  }
 }
 function fxCompete(pid) {
   const o = otherPid(pid), a = $('#myPts'), b = $('#theirPts'); if (!a || !b) return;

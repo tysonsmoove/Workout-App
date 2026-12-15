@@ -1,4 +1,4 @@
-/* ---------- Version 29: morning hello, nutrition for the coach, memory catch-up, rest-end sound ---------- */
+/* ---------- Version 29: morning hello, memory catch-up, rest-end sound (version 43: no nutrition block for the coach) ---------- */
 
 /* --- the morning hello ---
    The first time someone opens their own Coach chat each day, today's chat starts with a short coach message made by
@@ -50,34 +50,6 @@ ACT['chat-send'] = async el => {
   return _chatSendV28(el);
 };
 
-/* --- nutrition, the 14 days before today, in that person's own chat only --- */
-const idTime = id => { const n = parseInt(String(id || '').slice(0, 8), 36); return n > 1.6e12 && n < 2.2e12 ? new Date(n) : null; }; // an id made by uid() starts with the time it was made
-function nutritionLines(pid) {
-  const t = todayIso(), days = []; for (let i = 1; i <= 14; i++) days.push(addDays(t, -i));
-  const logged = days.filter(d => dayTotals(pid, d).count > 0), nm = P(pid).name;
-  if (!logged.length) return ['No food logged in the 14 days before today.'];
-  const avg = f => Math.round(logged.reduce((a, d) => a + f(d), 0) / logged.length);
-  const inRange = logged.filter(d => fuelParts(pid, d).cal === 1).length, protHit = logged.filter(d => fuelParts(pid, d).prot === 1).length;
-  const wd = days.filter(d => dayTotals(pid, d).water > 0), foods = {}, rests = {}, times = { b: [], l: [], d: [], s: [] };
-  days.forEach(d => (foodDay(pid, d).items || []).forEach(it => {
-    if (!it) return; const n = String(it.name || '').trim(); if (n) foods[n] = (foods[n] || 0) + 1;
-    if (it.rest) { const r = String(it.src || '').trim(); if (r && r !== 'Estimate') rests[r] = (rests[r] || 0) + 1; }
-    const at = idTime(it.id); if (at && tzFmt.format(at) === d && times[it.meal]) { times[it.meal].push(Number(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).format(at).replace(':', '.'))); }
-  }));
-  const top = (o, k) => Object.keys(o).sort((a, b) => o[b] - o[a] || (a < b ? -1 : 1)).slice(0, k).map(x => x + ' (' + o[x] + ')');
-  const med = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-  const clock = v => { const h = Math.floor(v), m = Math.round((v - h) * 100); return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
-  const usual = ['b', 'l', 'd', 's'].filter(k => times[k].length >= 3).map(k => MEAL_NAME[k].toLowerCase() + ' around ' + clock(med(times[k])));
-  return [nm + ' logged food on ' + logged.length + ' of the 14 days.',
-    'Average on those days: ' + commas(avg(d => dayTotals(pid, d).kcal)) + ' cal and ' + avg(d => dayTotals(pid, d).n[1]) + ' g protein.',
-    'Days in the calorie range: ' + inRange + ' of ' + logged.length + '. Protein target hit: ' + protHit + ' of ' + logged.length + '.',
-    wd.length ? 'Water: ' + Math.round(wd.reduce((a, d) => a + dayTotals(pid, d).water, 0) / wd.length) + ' oz a day on the ' + wd.length + ' days with water logged.' : 'Water: none logged.',
-    'Most logged foods: ' + (top(foods, 6).join(', ') || 'none') + '.',
-    'Restaurants: ' + (top(rests, 4).join(', ') || 'none logged') + '.',
-    'Usual meal times (when logged as eaten): ' + (usual.join(', ') || 'not enough logged yet') + '.'];
-}
-const nutritionBlock = pid => '\n\nNUTRITION, the 14 days before today (' + P(pid).name + ' only; today is in THE APP\'S NUMBERS):\n' + nutritionLines(pid).join('\n');
-
 /* --- memory catch-up: once per person, on their first private message after this version ---
    The coach also reads their earlier private messages (their own words only; shortened when long) and saves memory
    notes from them with the same rules as always. A mark on their profile says it is done; it is saved with that send. */
@@ -97,7 +69,7 @@ const _chatPromptV29a = chatPrompt;
 chatPrompt = function (who, msgs) {
   const p = _chatPromptV29a(who, msgs); if (who === 'team') return p;
   const lv = who === me() ? liveContext(who) : ''; // version 29: a workout in progress, open or minimized
-  const i = p.indexOf('\n\n--- EARLIER'), extra = (lv ? '\n\n' + lv : '') + nutritionBlock(who) + (who === me() && !memCaught(who) ? catchUpBlock(who) : '');
+  const i = p.indexOf('\n\n--- EARLIER'), extra = (lv ? '\n\n' + lv : '') + (who === me() && !memCaught(who) ? catchUpBlock(who) : '');
   return i >= 0 ? p.slice(0, i) + extra + p.slice(i) : p + extra;
 };
 async function memCaughtSave(pid) { return saveProfile(pid, { coachMemCaught: new Date().toISOString() }); }

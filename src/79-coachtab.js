@@ -31,7 +31,8 @@ function threadHTML(who) {
 }
 const chatEmptyText = who => (who === 'team' ? 'Plan things together here: a partner day at the Healthplex, a walk, an easy week.' : 'Ask anything about your training. The coach knows your log, plans and scores.');
 // version 29: the coach acts for you in your own chat, with Undo; the Team chat still asks with Apply
-const chatPrivacyLine = who => 'Coach is the app\'s AI coach. ' + (who === 'team' ? 'Shared stats only: no sleep, weight or food. A plan for you both changes only when you tap Apply.'
+// version 43: the app tracks workouts only, so the Team line no longer names food
+const chatPrivacyLine = who => 'Coach is the app\'s AI coach. ' + (who === 'team' ? 'Shared stats only: no sleep or weight. A plan for you both changes only when you tap Apply.'
   : 'It logs and changes things for you; tap Undo on any change. Your chat isn\'t shown to ' + esc(P(otherPid(me())).name) + '.');
 const chatOff = () => !caps.sample || state.chatNote === 'off';
 // the thread, the typing bubble and the notes: the part of the chat that changes while a reply comes in

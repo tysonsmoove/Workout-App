@@ -13,7 +13,7 @@ function stripHTML() {
   return h + '<a href="#compete" aria-label="Weekly score">Score <b id="myScore">' + sc.total + '</b> · ' + esc(P(o).name) + ' <b id="theirScore">' + os.total + '</b></a>';
 }
 // each tab has a large title at the top of the page that shrinks into the bar above it once it scrolls away
-const TAB_TITLE = { train: 'Train', fuel: 'Fuel', coach: 'Coach', compete: 'Compete', me: 'Me' };
+const TAB_TITLE = { train: 'Train', coach: 'Coach', compete: 'Compete', me: 'Me' };
 const largeTitle = tab => '<div class="ltitle" id="largeTitle"><h1 id="pageTitle">' + TAB_TITLE[topTab(tab)] + '</h1></div>' +
   (tab === 'train' || tab === 'program' || tab === 'history' || tab === 'compete' ? '<div class="strip" id="strip">' + stripHTML() + '</div>' : '');
 function navScrolled() { const nb = $('#navbar'); if (nb) nb.classList.toggle('scrolled', window.scrollY > 34); }
@@ -61,7 +61,7 @@ function render(focusSel) {
   if (tab === 'train' || tab === 'program' || tab === 'history') html += subnav();
   html += tab === 'train' ? (plan === 'program' ? renderTrain() : renderMove())
     : tab === 'program' ? (plan === 'program' ? renderProgram() : renderPlanChoice())
-    : tab === 'history' ? renderHistory() : tab === 'fuel' ? renderFuel() : tab === 'coach' ? renderCoach() : tab === 'compete' ? renderCompete() : renderMe();
+    : tab === 'history' ? renderHistory() : tab === 'coach' ? renderCoach() : tab === 'compete' ? renderCompete() : renderMe();
   const y = window.scrollY, open = {};
   if (drawnTab === tab) main.querySelectorAll('details[open]').forEach(d => { const k = detKey(d); if (k) open[k] = true; });
   main.innerHTML = html; drawnTab = tab; main.dataset.tab = topTab(tab);
@@ -148,8 +148,8 @@ document.addEventListener('change', onFormInput);
 });
 // one click handler for every data-a action, in the page and in overlays
 // Actions that save one thing per tap. A second tap while the first is still saving is dropped, so a slow
-// connection cannot log the same food or activity twice. Water is left out on purpose: tapping it twice means two glasses.
-const ONE_AT_A_TIME = ['rotate-yes', 'rotate-no', 'chat-send', 'chat-apply', 'swap-undo', 'log-go', 'log-undo', 'chat-again', 'rest-adopt', 'wk-set', 'wk-rest', 'wk-ownclear', 'ck-eq', 'ck-busy', 'usual-log', 'usual-one', 'order-del', 'food-item', 'food-again-open', 'plan-rest', 'rest-add', 'rb-add', 'rest-fav', 'usual-save', 'rest-edit-save', 'rest-fix-clear', 'rest-litem-del', 'rest-new-save', 'restadd-save', 'sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'food-save', 'food-again', 'food-del', 'quick-save', 'custom-save', 'custom-del', 'hk-import', 'hk-off', 'body-save', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'meal-copy', 'meal-save', 'meal-add', 'meal-rename', 'meal-del', 'iou-toggle', 'undo', 'scan-digits', 'scan-link-pick', 'describe-go', 'describe-log', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-water', 'wm-notgym', 'water-bottle', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
+// connection cannot log the same activity twice. (Version 43: the food and water actions went with the Fuel tab.)
+const ONE_AT_A_TIME = ['rotate-yes', 'rotate-no', 'chat-send', 'chat-apply', 'swap-undo', 'log-go', 'log-undo', 'chat-again', 'rest-adopt', 'wk-set', 'wk-rest', 'wk-ownclear', 'ck-eq', 'ck-busy', 'plan-rest', 'sleep-save', 'sleep-del', 'sleepgoal', 'dayplan-set', 'dayplan-act', 'dayplan-when', 'dayplan-join', 'cheer', 'note-write', 'note-use', 'night-save', 'night-reset', 'guide-set-save', 'guide-photo-del', 'act-log', 'act-del', 'rest', 'hk-import', 'hk-off', 'weigh-save', 'name-save', 'gym-save', 'stakes-save', 'cd-save', 'cd-clear', 'iou-toggle', 'undo', 'backup-all', 'backup-workouts', 'backup-food', 'backup-copy', 'wm-save', 'wm-stagelog', 'wm-notgym', 'ci-rest', 'gym-hp', 'split-set', 'lift-goal', 'mode-set', 'motion-set', 'cilog-save', 'add-rest', 'rem-save', 'nudge-yes', 'nudge-no', 'stall-reset', 'stall-swap', 'deload-take'];
 const busy = {};
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
@@ -167,21 +167,13 @@ document.addEventListener('click', e => {
 // overlay fields write straight into the overlay's state
 function onOvInput(e) {
   const el = e.target, o = state.ov; if (!o || !el.dataset) return;
-  if (o.type === 'describe' && el.dataset.di != null) { const it = (o.items || [])[Number(el.dataset.di)]; if (it) { it[el.dataset.dk] = el.value; refreshDescribe(); } return; } // one row of the estimate
-  if (o.type === 'restadd' && el.dataset.ri != null) { const it = (o.items || [])[Number(el.dataset.ri)]; if (it) it[el.dataset.rk] = el.value; return; } // one row of the menu being kept
   if (!el.dataset.ovf) return;
   const key = el.dataset.ovf, typed = e.type === 'input';
   o[key] = el.value;
   // Lists are only redrawn while typing. A field also fires "change" when it loses focus, which happens in the
   // middle of a tap on a result; redrawing then would replace the thing being tapped and swallow the tap.
-  if (o.type === 'food' && key === 'q') { if (typed) { clearTimeout(foodT); foodT = setTimeout(fillFoodResults, 90); } }
-  else if (o.type === 'health') { if (typed) refreshHealthPreview(); }
-  else if (o.type === 'rests' && key === 'q') { if (typed) fillRests(); }
-  else if (o.type === 'rest' && key === 'mq') { if (typed) fillMenu(); }
+  if (o.type === 'health') { if (typed) refreshHealthPreview(); }
   else if (o.type === 'sleep' && (key === 'bed' || key === 'wake')) sleepTyped(key, el.value);
-  else if (o.type === 'restitem') { if (key === 'vi' || key === 'milk') renderOv(); else if (key !== 'usualName') refreshRestItem(); }
-  else if (o.type === 'restadd' && key === 'to') renderOv();
-  else if (o.type === 'fooditem') refreshFoodItem(); // patches the label and button text in place
   else if (o.type === 'cilog') refreshCilog(); // labels follow the typing
   else if (o.type === 'more' && key === 'q') { if (typed) refreshMore(); }
   else if (o.type === 'act' && key === 'laps') { const l = $('#lapMiles'); if (l) l.textContent = lapLine(el.value); }
@@ -290,8 +282,9 @@ function save() {
 }
 
 /* ---------- Routing and boot ---------- */
-const TABS = ['train', 'program', 'history', 'fuel', 'coach', 'compete', 'me'];
+const TABS = ['train', 'program', 'history', 'coach', 'compete', 'me'];
 function route() {
+  if (location.hash === '#fuel') { try { history.replaceState(null, '', '#train'); } catch (e) { /* the address keeps #fuel; it still lands on Train */ } } // version 43: an old link or a phone left on Fuel lands on Train
   const h = (location.hash || '#train').slice(1), tab = TABS.includes(h) ? h : 'train', changed = tab !== state.tab;
   if (changed && state.tab) tabScroll[state.tab] = window.scrollY;
   state.tab = tab; state.confirmRemove = null; state.menu = null; typing = false;
@@ -305,11 +298,11 @@ function route() {
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
   if (then === 'add' && tab === 'train' && !isFuture(state.selDate)) openOv({ type: 'add', date: state.selDate }); // version 34: History's Add a workout
 }
-window.MorningLaps = { v37, v38, v40, chatDayOf, textDays, clipWords, prepParse, prepReconcile, prepShelf, prepPast, prepLeft, prepMatch, deepWritable, draftsThaw, dbCopy, wmBail, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31DayTotals, v31Weeks, savedMeals, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, nutritionLines, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, logFindFood, weekScore, dayTotals, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, custSum, ingLevels, ingAt, usdaSmall, milkSwap, buildCalc, fitLine, orderOv, chainNamed, chainsFor, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, restDb, loadRests, searchRest, chainOf, chainPick, buildSum, restN, restAll, restRecent, localRest, SNAP_PROMPT, MENU_PROMPT, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, goalsFor, badgesFor, searchFoods, loadFoods, dayTotals, compWeeks, parseHealthPaste, foodCount: () => foodDb.list ? foodDb.list.length : 0,
-  EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, fuelParts, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
-  caps, normBarcode, backupDocs, workoutsCsv, foodCsv, canon,
+window.MorningLaps = { v37, v38, chatDayOf, textDays, clipWords, deepWritable, draftsThaw, dbCopy, wmBail, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31Weeks, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, weekScore, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, badgesFor, compWeeks, parseHealthPaste,
+  EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
+  caps, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,
-  suggest, stallFor, deloadOn, deloadState, completedWeeks, easier, weekRecap, lastWeek, ious, goalNudge, painNotes, painFlag, actList, surpriseActivity, savedMeals, mealItems };
+  suggest, stallFor, deloadOn, deloadState, completedWeeks, easier, weekRecap, lastWeek, ious, goalNudge, painNotes, painFlag, actList, surpriseActivity, loadArchive, readOldFood, RULES_V3_FROM, scoringFor };
 (function boot() {
   const saved = lsGet('ml.me', null);
   state.pid = PIDS.includes(saved) ? saved : null;

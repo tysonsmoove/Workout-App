@@ -5,7 +5,6 @@ function subnav() {
 }
 function dotClass(date, mode) {
   const pid = me();
-  if (mode === 'fuel') { const u = fuelUnit(pid, date), t = dayTotals(pid, date); return u >= 1 ? 'cardio' : (t.count || t.water) ? 'part' : ''; }
   const rec = state.sessions[date], d = state.drafts[date]; let c = '';
   if (rec) { const n = normalize(rec), di = dayInfo(pid, date); c = n.qualifies ? 'lift' : n.kind === 'strength' ? 'part' : di.active ? 'cardio' : n.kind === 'activity' ? 'part' : ''; }
   if (d && draftHasContent(d)) c += ' draft';
@@ -259,7 +258,7 @@ function renderMorning(phase, kind) {
   if (atHealthplex(me())) return hpMorningHTML(kind); // the Healthplex has its own hours and its own plan
   return '<details class="card plain" data-dk="morning"><summary>Morning plan · at IMS by 9</summary><div class="sched" style="margin-top:8px">' +
     '<span class="t num">10:30</span><span>Lights out. Bag packed, Fitness+ workout picked.</span>' +
-    '<span class="t num">6:00</span><span>Up. Water, small bite, drive to ' + esc(P(me()).place || 'the gym') + '.</span>' +
+    '<span class="t num">6:00</span><span>Up, dressed, drive to ' + esc(P(me()).place || 'the gym') + '.</span>' + // version 43: workouts only
     '<span class="t num">6:30</span><span>Treadmill ' + TREAD_MIN[phase] + ' min, then ' + (DAYS[kind] ? DAYS[kind].name + ' day' : 'lift') + ' (about 30 min).</span>' +
     '<span class="t num">7:35</span><span>Shower. Out the door by 8:25.</span></div>' +
     '<p class="tiny muted" style="margin-top:8px">Missed a morning? Nothing shifts. The next lift is still the next one in the rotation.</p></details>';
@@ -321,7 +320,7 @@ ACT['act-log'] = async () => {
   const before = scoreSnapshot();
   const ok = await logActivity(o.date, entry, o.felt); if (!ok) return;
   markRow(o.date, entry.id); closeOv(); render();
-  if (a.heat) { celebrate('', { before }); state.waterDate = o.date; toastAction(min + ' min of ' + name.toLowerCase() + ' logged', '+' + BOTTLE_OZ + ' oz water', 'water-bottle', 8000); return; }
+  if (a.heat) { celebrate(min + ' min of ' + name.toLowerCase() + ' logged', { before }); return; } // version 43: no water button on the toast
   const di = dayInfo(me(), o.date);
   celebrate(min + ' min of ' + name.toLowerCase() + ' logged. ' + (a.mv === false ? 'Recovery counts for you, not for points.' : di.active ? 'That is an active day.' : (weekGoals(me(), weekStart(o.date)).minMin - di.minutes) + ' more min makes it count.'), { force: di.active, before });
 };

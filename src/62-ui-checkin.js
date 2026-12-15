@@ -52,16 +52,17 @@ function gymBannerHTML() {
 function hpMorningHTML(kind) { // on the Program tab: today's plan
   const t = todayIso(), wkend = isWeekend(t), pick = state.ci && state.ci.date === t ? state.ci.choice : (state.sessions[t] && state.sessions[t].checkin) || null, row = (a, b) => '<span class="t num">' + a + '</span><span>' + b + '</span>';
   let rows, title = 'Morning plan · at IMS by 9';
-  if (pick === 'tired') rows = row('6:00', 'Up. Water, small bite.') + row('6:20', 'At the Healthplex. Easy cardio, 20 to 30 min: track, treadmill, bike, elliptical or the lap pool.') + row('7:00', 'Optional sauna or steam, 10 min. Drink water.') + row('7:20', 'Shower. Out the door by 8:15, at IMS by 9.');
-  else if (pick === 'sore') rows = row('6:00', 'Up. Water, small bite.') + row('6:20', 'At the Healthplex. 10 easy minutes on the track or in the therapy pool, then stretch.') + row('6:40', 'Sauna, steam or whirlpool, 10 min. Drink water.') + row('7:00', 'Shower. Out the door by 8:15, at IMS by 9.');
-  else if (pick === 'rest' || kind === 'rest') rows = row('6:30', 'Up. Water, breakfast, no gym today.') + row('8:15', 'Out the door, at IMS by 9.');
-  else rows = row('6:00', 'Up. Water, small bite.') + row('6:20', 'At the Healthplex. Warm-up 5–10 min.') + row('6:30', (DAYS[kind] ? DAYS[kind].name : 'Lift') + ' (about ' + (pick === 'short' ? '25 min, express' : '40 min, or 25 for express') + ').') +
+  // version 43: workouts only; the sauna rows keep their safety advice
+  if (pick === 'tired') rows = row('6:00', 'Up and dressed.') + row('6:20', 'At the Healthplex. Easy cardio, 20 to 30 min: track, treadmill, bike, elliptical or the lap pool.') + row('7:00', 'Optional sauna or steam, 10 min. Drink water.') + row('7:20', 'Shower. Out the door by 8:15, at IMS by 9.');
+  else if (pick === 'sore') rows = row('6:00', 'Up and dressed.') + row('6:20', 'At the Healthplex. 10 easy minutes on the track or in the therapy pool, then stretch.') + row('6:40', 'Sauna, steam or whirlpool, 10 min. Drink water.') + row('7:00', 'Shower. Out the door by 8:15, at IMS by 9.');
+  else if (pick === 'rest' || kind === 'rest') rows = row('6:30', 'Up and dressed, no gym today.') + row('8:15', 'Out the door, at IMS by 9.');
+  else rows = row('6:00', 'Up and dressed.') + row('6:20', 'At the Healthplex. Warm-up 5–10 min.') + row('6:30', (DAYS[kind] ? DAYS[kind].name : 'Lift') + ' (about ' + (pick === 'short' ? '25 min, express' : '40 min, or 25 for express') + ').') +
     row('7:15', 'Optional sauna or steam, 10 min. Drink water.') + row('7:35', 'Shower. Out the door by 8:15, at IMS by 9.');
   return '<details class="card plain" data-dk="morning" id="morningPlan"><summary>' + title + '</summary><div class="sched" style="margin-top:8px">' + rows + '</div>' +
     '<p class="tiny muted" style="margin-top:8px" id="morningHours">' + (wkend ? 'Weekend: the Healthplex opens at 7, so everything starts later. Open ' + HP.weekend + '.' : 'Weekdays the Healthplex opens at 5:15. Open ' + HP.weekday + '.') + ' Missed a morning? Nothing shifts: the next lift is still the next one.</p></details>';
 }
 
-/* --- recovery rooms: the sheet a live finish screen opens, the water offer --- */
+/* --- recovery rooms: the sheet a live finish screen opens --- */
 const heatDone = (pid, date) => { const r = state.data[pid].sessions[date]; return !!(r && Array.isArray(r.acts) && r.acts.some(a => a && HEAT_KEYS.includes(a.a))); };
 OV.heat = {
   html: o => '<div class="ov" role="dialog" aria-modal="true" aria-label="Recovery rooms">' + ovHead('After your workout', 'Recovery: it logs, but does not count toward active minutes') +
@@ -70,12 +71,6 @@ OV.heat = {
 };
 ACT['heat-open'] = () => openOv({ type: 'heat', date: state.selDate });
 ACT['heat-pick'] = el => { const k = el.dataset.k, a = ACTS[k]; openOv({ type: 'act', k, date: state.ov.date || state.selDate, min: String(a.min), feel: null, hurt: false, note: '', name: '' }); };
-ACT['water-bottle'] = async () => {
-  const pid = me(), date = state.waterDate || todayIso(), before = scoreSnapshot();
-  const ok = await addWater(date, BOTTLE_OZ); if (!ok) return;
-  if (wmFull()) wmDraw(); else render();
-  celebrate('+' + BOTTLE_OZ + ' oz · ' + Math.round(dayTotals(pid, date).water) + ' of ' + weekGoals(pid, weekStart(date)).waterOz, { ms: 2200, before });
-};
 
 /* --- Healthplex cards in the activity menu: a tap flips the card to its details --- */
 function hpCardHTML(pid, k) {

@@ -1,9 +1,9 @@
 /* ---------- Version 26: swipe a logged row left for Edit and Delete ---------- */
-// Food in a meal, an activity, and the day's lift (or treadmill or rest) entry. The row slides left and shows Edit and
+// An activity, and the day's lift (or treadmill or rest) entry. The row slides left and shows Edit and
 // Delete behind it. Swiping writes nothing: Edit opens the same sheet a tap opens, Delete saves the removal and offers Undo.
-const SWIPE_ROWS = '#main .fooditem[data-a="food-item"], #main .trow[data-a="act-edit"], #main .trow[data-row="prog"][data-a="lift-open"], #main .trow[data-row="prog"][data-a="rest-open"], #main .trow[data-row="tm"][data-a="lift-open"]';
+const SWIPE_ROWS = '#main .trow[data-a="act-edit"], #main .trow[data-row="prog"][data-a="lift-open"], #main .trow[data-row="prog"][data-a="rest-open"], #main .trow[data-row="tm"][data-a="lift-open"]';
 const SWIPE_W = 148;
-const swipeKind = row => row.matches('.fooditem') ? 'food' : row.dataset.a === 'act-edit' ? 'act' : 'prog';
+const swipeKind = row => row.dataset.a === 'act-edit' ? 'act' : 'prog';
 const sw = { cur: null, open: null };
 function swipeWrap(row) { // the row goes in a wrapper that also holds the two buttons behind it
   if (row.parentNode && row.parentNode.classList.contains('swwrap')) return row.parentNode;
@@ -49,7 +49,7 @@ ACT['sw-edit'] = () => { const s = sw.open; swipeClose(); if (!s) return; const 
 ACT['sw-del'] = async () => {
   const s = sw.open; if (!s) return; const row = s.row, kind = swipeKind(row), date = state.selDate, pid = me(); swipeClose();
   if (kind === 'prog') { await removeRecord(date); return; } // removeRecord saves, then offers Undo
-  const path = kind === 'food' ? PATH.food(pid, date) : PATH.session(pid, date), before = getDoc(path);
-  const ok = kind === 'food' ? await changeFoodItem(date, row.dataset.id, null) : await removeActivity(date, row.dataset.id);
+  const path = PATH.session(pid, date), before = getDoc(path); // version 43: food rows are gone, so this is always an activity
+  const ok = await removeActivity(date, row.dataset.id);
   if (!ok) return; settle(); render(); offerUndo('Removed', path, before);
 };

@@ -178,32 +178,6 @@ ACT['wm-finish'] = () => {
 };
 
 /* --- logging tips --- */
-function tipFood(date) {
-  if (date !== todayIso()) return;
-  const pid = me(), g = weekGoals(pid, weekStart(date)), got = Math.round(dayTotals(pid, date).n[1] || 0);
-  if (!(g.protein > 0)) return;
-  const left = Math.ceil(g.protein - got);
-  if (left <= 0) { tipPush({ lvl: 'some', text: 'Protein goal hit for today: ' + got + ' of ' + g.protein + ' g.' }); return; }
-  if (left < 8) return;
-  const today = new Set((foodDay(pid, date).items || []).map(it => it && it.name));
-  const usual = savedMeals(pid).map(m => ({ name: m.name, p: Math.round(sum(m.items, it => it && it.n && isNum(it.n[1]) ? it.n[1] : 0)) })).filter(m => m.p >= 15 && m.p <= left + 15)[0];
-  const recent = recentFoods(pid).filter(it => it.n && isNum(it.n[1]) && it.n[1] >= 15 && !today.has(it.name)).sort((a, b) => b.n[1] - a.n[1])[0];
-  const idea = usual ? usual.name + ' (' + usual.p + ' g)' : recent ? recent.name + ' (' + Math.round(recent.n[1]) + ' g)' : '';
-  tipPush({ lvl: 'some', text: left + ' g protein left today.' + (idea ? ' Idea: ' + idea + '.' : '') });
-}
-const _addFoodItem = addFoodItem;
-addFoodItem = async function (date, item) { const ok = await _addFoodItem(date, item); if (ok !== false) tipFood(date); return ok; };
-const _addFoodItems = addFoodItems;
-addFoodItems = async function (date, items) { const ok = await _addFoodItems(date, items); if (ok !== false) tipFood(date); return ok; };
-const _addWater = addWater;
-addWater = async function (date, oz) {
-  const pid = me(), b = date === todayIso() ? waterFrac(pid, date) : null, ok = await _addWater(date, oz);
-  if (ok === false || b == null || !(oz > 0)) return ok;
-  const a = waterFrac(pid, date), g = weekGoals(pid, weekStart(date)).waterOz;
-  if (b < 1 && a >= 1) tipPush({ lvl: 'some', text: 'Water goal done: ' + g + ' oz today.' });
-  else if (b < 0.5 && a >= 0.5) tipPush({ lvl: 'more', text: 'Halfway on water. ' + Math.max(0, Math.round(g * (1 - a))) + ' oz to go.' });
-  return ok;
-};
 const _logActivity = logActivity;
 logActivity = async function (date, entry, felt) {
   const pid = me(), cur = getDoc(PATH.session(pid, date)), isNew = !(cur && Array.isArray(cur.acts) && cur.acts.some(x => x && x.id === entry.id));
