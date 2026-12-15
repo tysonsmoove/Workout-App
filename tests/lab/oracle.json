@@ -12,6 +12,11 @@
       "name": "Version 42",
       "ref": "e81ec5a",
       "list": "rerecorded-v42.json"
+    },
+    {
+      "name": "Version 43",
+      "ref": "33f08ee",
+      "list": "rerecorded-v43.json"
     }
   ]
 }

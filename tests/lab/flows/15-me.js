@@ -157,6 +157,7 @@ module.exports = {
     await S.tap('[data-a="rem-save"]'); await toastIs(S, 'Steps updated: 5:45 AM on weekdays');
     await S.step('reminders-saved');
     await toastGone(S);
+    const h0 = await S.M(() => window.innerHeight); // the window height before the steps open (659 on the iPhone 15 profile)
     await S.tap('#remCard summary'); await S.waitFor('#remCard details[open]');
     await show(S, '#remCard summary');
     await S.step('reminder-steps', { mask: ['#barCheck'] }); // the bar check line reads the window height: 852 or 659 in Chromium, by run
@@ -165,7 +166,9 @@ module.exports = {
     await S.tap('#remCard summary'); await S.waitFn(() => !document.querySelector('#remCard details').open);
     // Version 40: the open steps made the page 508 px wide (fix E7), and Chromium then reports a taller window. Wait until
     // the page is its own width again and the bar check line has caught up, so the next step does not depend on timing.
-    await S.waitFn(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && / lift 0$/.test(document.getElementById('barCheck').textContent));
+    // Version 43: "caught up" means the window is its own height again and the line says so ("frame 852, visible 852" and
+    // then "frame 852, visible 659" both still end in "lift 0", and Chromium recorded the second at workout-style).
+    await S.waitFn(h => document.documentElement.scrollWidth <= window.innerWidth + 1 && window.innerHeight === h && document.getElementById('barCheck').textContent === 'Bar check: frame ' + h + ', visible ' + h + ', lift 0', h0);
 
     /* workout style */
     await show(S, '[data-a="plan-set"][data-v="choice"]');
