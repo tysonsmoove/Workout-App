@@ -20,9 +20,11 @@ const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, acct, STUB, WED, at } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, acct, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const UID = 'u-v38', DRAFTS = 'data/users/' + UID + '/drafts';
 const WK = ['shoulderpress', 'chestpress', 'seatedrow', 'cablelat', 'facepull', 'cablecurl', 'pushdown', 'latpull'].map(key => ({ key, reps: null, sets: null, w: null }));
+// Version 42 made the small rest pill the default. These checks step through the full rest screen after a set, so Tyson
+// has chosen Full screen under Me > Workout (workout.restView). Versions before 42 do not read it.
 const PLANS = {
-  A: () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jProfile: { tips: 'off' }, today: () => ({ ['profiles/tyson/plans/' + WED]: { v: 1, date: WED, plan: 'lift', at: at(WED) } }) }),
-  B: () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jProfile: { tips: 'off' }, settings: { goal: 4, liftGoal: 2, split: 'full', startDate: '2026-11-03', swaps: { dbtri: 'pushdown' } },
+  A: () => seedDocs({ tProfile: { tips: 'off', plan: 'program', workout: { restView: 'full' } }, jProfile: { tips: 'off' }, today: () => ({ ['profiles/tyson/plans/' + WED]: { v: 1, date: WED, plan: 'lift', at: at(WED) } }) }),
+  B: () => seedDocs({ tProfile: { tips: 'off', plan: 'program', workout: { restView: 'full' } }, jProfile: { tips: 'off' }, settings: { goal: 4, liftGoal: 2, split: 'full', startDate: '2026-11-03', swaps: { dbtri: 'pushdown' } },
     today: () => ({ ['profiles/tyson/plans/' + WED]: { date: WED, no: ['legs'], plan: 'lift', v: 1, workout: WK } }) })
 };
 
