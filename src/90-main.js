@@ -49,6 +49,9 @@ function newDay() { if (state.ready) openWeek(false); } // a new day can start a
 function render(focusSel) {
   if (wmFull()) { wm.stale = true; return; } // workout mode covers the page (minimized, the app works as usual): nothing behind it is redrawn until it closes
   if (typing) { pendingRender = true; return; }
+  // Version 41: the Add sheet's switch (Log it / Start live) saves the profile, and that save would redraw the whole page
+  // under the open sheet, the week strip with it. The page under it waits until the sheet closes (renderOv draws it then).
+  if (state.ov && state.ov.type === 'add' && state.ov.hold41) { pendingRender = true; return; }
   pendingRender = false;
   document.documentElement.classList.toggle('nopid', !state.pid); // nothing is drawn for a profile nobody has chosen yet
   if (rollDay()) setTimeout(newDay, 0);
