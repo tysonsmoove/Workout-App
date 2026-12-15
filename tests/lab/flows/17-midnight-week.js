@@ -11,10 +11,23 @@
 // ---- helpers the kit does not have ----
 // The account has stopped writing: no new write for ms of real time (a new phone locks week targets and writes results on load).
 const quiet = async (W, ms) => { let n = -1, t = Date.now(); for (;;) { if (W.writes.length !== n) { n = W.writes.length; t = Date.now(); } else if (Date.now() - t >= (ms || 500)) return; await new Promise(r => setTimeout(r, 50)); } };
+// This week's targets are locked for both people: the first thing every version writes when a phone opens a week.
+// Version 43 no longer keeps food in memory (the food subscriptions are gone): a phone opening a week first reads, by
+// document, the food that weeks scored under the earlier rules still count, then writes. On a new phone in the lab that
+// read takes most of a second with nothing written, so quiet() alone took it for the account being done. Version 40 to
+// 42 lock the week at once, so this returns before quiet() would have.
+const weekOf = S => S.M(() => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+async function locked(S) {
+  const ws = await weekOf(S), t = Date.now();
+  while (!['tyson', 'jacquie'].every(p => S.W.store['profiles/' + p + '/weekgoals/' + ws])) {
+    if (Date.now() - t > 15000) throw new Error('the week of ' + ws + ' was never locked');
+    await new Promise(r => setTimeout(r, 50));
+  }
+}
 // The pop-ups queued when the app opens (badges earned, final weekly results): record each, close it with its own button.
 const popSig = () => { const o = window.MorningLaps.state.ov, r = document.getElementById('ov'), h = r && r.querySelector('h2'), e = r && r.querySelector('.eyebrow'); return o ? o.type + ' ' + (o.type === 'badge' ? (h ? h.textContent : '') : (e ? e.textContent : '')) : ''; };
 async function popups(S, prefix, afterFirst) {
-  await quiet(S.W);
+  await locked(S); await quiet(S.W);
   for (let i = 0; i < 8; i++) {
     const sig = await S.M(popSig); if (!sig) return;
     await S.step(prefix + '-' + sig.replace(/[^a-z0-9]+/gi, '-').toLowerCase());
@@ -31,6 +44,17 @@ const hold = async (S, iso, what) => { if ((await now(S)) >= Date.parse(iso)) th
 const awayTo = async (S, iso) => { await S.away(Date.parse(iso) - (await now(S))); };
 const dayLine = (S, text) => S.waitFn(t => document.getElementById('todayLine').textContent.indexOf(t) === 0, text);
 const toastGone = S => S.waitFor('#toast', { state: 'hidden' });
+// With the clock held: waits until the account has what the app writes next (has(W) is true). A Version 43 phone first
+// reads, by document, the food that weeks scored under the earlier rules still count (see locked()), and in the lab the
+// account answers a read 10 ms of the app's clock after it is asked. So when nothing has come after 1.5 s of real
+// time, the app's clock moves on 10 ms. Version 40 to 42 write at once and never take that step.
+async function until(S, has, what) {
+  for (let i = 0; i <= 10; i++) {
+    for (const t = Date.now(); Date.now() - t < 1500;) { if (has(S.W)) return; await new Promise(r => setTimeout(r, 50)); }
+    if (i < 10) await S.ff(10);
+  }
+  throw new Error('17-midnight-week: ' + what + ' never came');
+}
 
 module.exports = {
   name: '17-midnight-week',
@@ -67,6 +91,7 @@ module.exports = {
     await hold(B, '2026-12-14T04:59:30Z', '(b)'); // 23:59:30, past the timer's first minute: it is armed
     await B.ff(90000); // 00:01:00 on Mon Dec 14, the page in front: the timer redraws for the new day
     await B.ff(100); // and starts the new week right after
+    await until(B, W => ['tyson', 'jacquie'].every(p => W.store['profiles/' + p + '/weekgoals/2026-12-14']), 'the lock of the week of Dec 14');
     await dayLine(B, 'Mon Dec 14'); await quiet(WB); await B.waitFor('#toast:not([hidden])');
     await popups(B, 'b-monday'); // Version 40 shows no pop-up here: last week stays provisional until Wednesday (a toast says so)
     await B.step('b-compete-monday');
@@ -76,7 +101,7 @@ module.exports = {
     await B.away(60000);
     await B.step('b-train-monday-after-away');
     await awayTo(B, '2026-12-16T05:01:00Z'); // away until 00:01 on Wed Dec 16: late entries are in, last week is final
-    await dayLine(B, 'Wed Dec 16'); await B.ff(100); await quiet(WB);
+    await dayLine(B, 'Wed Dec 16'); await B.ff(100); await until(B, W => !!W.store['results/2026-12-07'], 'the final result of the week of Dec 7'); await quiet(WB);
     await popups(B, 'b-wednesday');
     await B.ff(1000); await quiet(WB);
     await B.step('b-train-wednesday');

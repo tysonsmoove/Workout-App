@@ -2,7 +2,8 @@
 // check-in, the Add sheet and each kind it offers, "Something else" with its search, filters, favorites and Surprise
 // me, a Healthplex card, editing and removing an activity with Undo, an empty past day (a rest day on its own), and
 // the Apple Health paste box, twice. Then Jacquie on a second phone on the same account: her pick-your-own Train, two
-// activities (one with "Something hurt"), her rest day, and what Tyson's phone shows of it.
+// activities (one with "Something hurt"), her rest day, and what Tyson's phone shows of it. Version 43 tracks workouts
+// only: her Tuesday (food only) has no food recap any more, so that step is retired (its step number is kept).
 //
 // The clock: after each phone has started and its opening announcements are closed, that page's clock is stopped at a
 // fixed time and only moves when the flow says so (pass), so toasts and debounced writes land in the same step on
@@ -231,8 +232,11 @@ module.exports = {
     await J.snap('jacquie-second-activity-pain-noted');
     await J.pass(4000);
     await J.tap('#dayStrip [data-date="' + TUE + '"]'); await J.waitFn(d => window.MorningLaps.state.selDate === d, TUE); await J.pass(400);
-    await J.snap('jacquie-yesterday-recap');
-    await J.tap('#recapEdit'); await J.waitFor('#restStatus'); await J.pass(300);
+    J.n++; // retired in Version 43: jacquie-yesterday-recap (her Tuesday has food only, and Version 43 shows no food recap)
+    // Version 43: food no longer logs a day, so her Tuesday opens straight on the rest day. Versions 40 to 42 open its food
+    // recap and get there with the recap's Edit.
+    if (await J.has('#recapEdit')) await J.tap('#recapEdit');
+    await J.waitFor('#restStatus'); await J.pass(300);
     await J.snap('jacquie-rest-day-on-its-own');
 
     /* --- Tyson's phone has heard about it --- */

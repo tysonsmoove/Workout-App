@@ -1,7 +1,7 @@
 {
  "name": "Version 41",
  "ref": "63b9ac4",
- "note": "Steps and writes Version 41 changed on purpose. Each listed step is compared with Version 41's own recording (made from ref); every other step still with the oracle (Version 40). Kinds: what changed, and on how many steps per engine. Recorded from 63b9ac4, which adds the tighter check-in under a Start Workout row; the Add sheet switch now changes in place, which changes no recorded step.",
+ "note": "Steps and writes Version 41 changed on purpose. Each listed step is compared with Version 41's own recording (made from ref); every other step still with the oracle (Version 40). Kinds: what changed, and on how many steps per engine. Recorded from 63b9ac4, which adds the tighter check-in under a Start Workout row; the Add sheet switch now changes in place, which changes no recorded step. Version 43 took food out of 12-coach-chat steps 010 to 013 and renamed them (010-reply-get-day, 011-done-logged-walk, 012-done-edit-walk-sheet, 013-logged-walk-undone); they are the same steps with the same Version 41 changes, so their ids here follow. 014-done-saved-food is retired and stays listed.",
  "kinds": [
   {
    "name": "Train header: the Log It / Go Live switch removed",
@@ -109,7 +109,7 @@
    "chromium": 194
   }
  ],
- "writes_note": "06-preview: the live workout started from the preview keeps the preview title (Full Body A · no legs). 12-coach-chat: a Done card records its days; a coach-planned day keeps its title (Leg day).",
+ "writes_note": "06-preview: the live workout started from the preview keeps the preview title (Full Body A · no legs). 12-coach-chat: a Done card records its days; a coach-planned day keeps its title (Leg day). Version 43 retired the food steps of 12-coach-chat, which moved these writes: positions 39, 42, 48, 49 and 105 became 38, 40, 43, 44 and 100 (the walk that replaced the food log, and the same Leg day plan).",
  "webkit": {
   "steps": {
    "01-first-launch": {
@@ -460,10 +460,10 @@
      "003-today-preview-sheet",
      "006-coach-is-typing",
      "008-chip-sore-check-in-done",
-     "010-reply-find-food-get-day",
-     "011-done-logged-food-water-walk",
-     "012-done-edit-food-sheet",
-     "013-logged-food-undone",
+     "010-reply-get-day",
+     "011-done-logged-walk",
+     "012-done-edit-walk-sheet",
+     "013-logged-walk-undone",
      "014-done-saved-food",
      "015-done-planned-day-and-workout",
      "016-done-changed-today",
@@ -664,11 +664,11 @@
    },
    "12-coach-chat": {
     "1": [
-     39,
-     42,
-     48,
-     49,
-     105
+     38,
+     40,
+     43,
+     44,
+     100
     ]
    }
   }
@@ -1023,10 +1023,10 @@
      "003-today-preview-sheet",
      "006-coach-is-typing",
      "008-chip-sore-check-in-done",
-     "010-reply-find-food-get-day",
-     "011-done-logged-food-water-walk",
-     "012-done-edit-food-sheet",
-     "013-logged-food-undone",
+     "010-reply-get-day",
+     "011-done-logged-walk",
+     "012-done-edit-walk-sheet",
+     "013-logged-walk-undone",
      "014-done-saved-food",
      "015-done-planned-day-and-workout",
      "016-done-changed-today",
@@ -1227,11 +1227,11 @@
    },
    "12-coach-chat": {
     "1": [
-     39,
-     42,
-     48,
-     49,
-     105
+     38,
+     40,
+     43,
+     44,
+     100
     ]
    }
   }

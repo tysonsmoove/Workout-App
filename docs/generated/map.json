@@ -158,8 +158,8 @@
   },
   {
    "file": "75-ui-compete.js",
-   "lines": 131,
-   "bytes": 17159,
+   "lines": 133,
+   "bytes": 17326,
    "head": "Compete: the weekly race, and the team week you win together"
   },
   {
@@ -2851,7 +2851,7 @@
    {
     "key": "iou-toggle",
     "file": "75-ui-compete.js",
-    "line": 103,
+    "line": 105,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2859,7 +2859,7 @@
    {
     "key": "stakes-edit",
     "file": "75-ui-compete.js",
-    "line": 104,
+    "line": 106,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2867,7 +2867,7 @@
    {
     "key": "stakes-save",
     "file": "75-ui-compete.js",
-    "line": 105,
+    "line": 107,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2875,7 +2875,7 @@
    {
     "key": "cd-edit",
     "file": "75-ui-compete.js",
-    "line": 115,
+    "line": 117,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2883,7 +2883,7 @@
    {
     "key": "cd-cancel",
     "file": "75-ui-compete.js",
-    "line": 116,
+    "line": 118,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2891,7 +2891,7 @@
    {
     "key": "cd-save",
     "file": "75-ui-compete.js",
-    "line": 117,
+    "line": 119,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2899,7 +2899,7 @@
    {
     "key": "cd-clear",
     "file": "75-ui-compete.js",
-    "line": 126,
+    "line": 128,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -6333,28 +6333,28 @@
    "fn": "write",
    "path": "'iou/' + ws",
    "file": "75-ui-compete.js",
-   "line": 103,
+   "line": 105,
    "in": "ACT['iou-toggle']"
   },
   {
    "fn": "write",
    "path": "'comp/settings'",
    "file": "75-ui-compete.js",
-   "line": 111,
+   "line": 113,
    "in": "ACT['stakes-save']"
   },
   {
    "fn": "write",
    "path": "'comp/settings'",
    "file": "75-ui-compete.js",
-   "line": 122,
+   "line": 124,
    "in": "ACT['cd-save']"
   },
   {
    "fn": "write",
    "path": "'comp/settings'",
    "file": "75-ui-compete.js",
-   "line": 128,
+   "line": 130,
    "in": "ACT['cd-clear']"
   },
   {
@@ -6591,8 +6591,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 11907,
-  "bytes": 1153119,
+  "lines": 11909,
+  "bytes": 1153286,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,

@@ -854,6 +854,14 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       const rw = (await writes()).filter(w => /^results\//.test(w.path));
       check(P + 'no stored result is written on Tuesday (nothing has closed)', !rw.length, JSON.stringify(rw));
       check(P + 'the food of a final week (Dec 1) is never read', !(await subs()).some(s => /\/food\/2026-12-01$/.test(s.path)), '');
+      // V43-6: two weeks before the new rules (Wed Dec 9: next Monday, Dec 14, is still scored 2). Each Move line under
+      // "Move, 77 points." still ends with the version 3 rule and the Monday it starts, Dec 21, not only this week's 30 + 20
+      await open({ time: pm('2026-12-09'), docs: sDocs({}) });
+      await go(page, 'compete'); await ff(900);
+      const e9 = await comp();
+      check(P + 'Dec 9, two weeks before: each Move line ends with "Starts Mon Dec 21" and the version 3 rule (46 + 31, 77)',
+        e9.chips.length === 2 && e9.chips.every(x => x === 'Starts Mon Dec 21') && e9.move.includes('Tyson, on the lifting program: 30 for activity days') &&
+        e9.move.includes('Tyson, on the lifting program: 46 for activity days (goal 4 a week) plus 31 for lift days (goal 2 a week).') && e9.move.includes('Jacquie, on pick-your-own: 77 for active days of 10 minutes or more (goal 3 a week).'), JSON.stringify({ chips: e9.chips, move: e9.move }));
       // 3-5: the week of Dec 21, Sunday, as Tyson (Tyson program, Jacquie pick-your-own, her snapshot locked as scoring 2)
       await open({ time: pm(SUN3), docs: sDocs({ v3: true, more: () => ({ 'profiles/jacquie/weekgoals/2026-12-21': wg('2026-12-21', 'choice', 3, 3, 2) }) }) });
       await page.waitForFunction(() => window.__store['results/2026-12-14'] && window.__store['results/2026-12-07'], null, { timeout: 20000 }); await quiet();

@@ -2,14 +2,16 @@
 // one person's Move rule in words, built from their own plan and the goals locked for this week
 // When a setting was changed mid-week, the line shows this week's locked rule first and then the one that starts Monday.
 // Version 43: the points follow the week's scoring: Move 77 (46 + 31) under scoring 3, Move 50 (30 + 20) for a week locked
-// under the earlier rules, which then shows the scoring 3 rule as the one that starts Monday.
+// under the earlier rules, which then shows the scoring 3 rule and the Monday it starts: next Monday, and never before
+// RULES_V3_FROM (a week two or more before it would otherwise show only 30 + 20 under "Move, 77 points").
 function fairLine(pid) {
-  const wk = thisWeek(pid), live = liveGoals(pid), nm = '<b>' + esc(P(pid).name) + '</b>', next = scoringFor(nextMonday()) >= 3;
+  const wk = thisWeek(pid), live = liveGoals(pid), nm = '<b>' + esc(P(pid).name) + '</b>', now3 = wk.scoring >= 3;
+  const from = nextMonday() > RULES_V3_FROM ? nextMonday() : RULES_V3_FROM;
   const rule = (g, v3) => g.plan === 'program'
     ? ', on the lifting program: ' + (v3 ? 46 : 30) + ' for activity days (goal ' + g.goal + ' a week) plus ' + (v3 ? 31 : 20) + ' for lift days (goal ' + g.liftGoal + ' a week). A day with no lift still counts as an activity day with a treadmill entry or ' + g.minMin + ' minutes of anything else.'
     : ', on pick-your-own: ' + (v3 ? 77 : 50) + ' for active days of ' + g.minMin + ' minutes or more (goal ' + g.goal + ' a week).';
-  const changed = ['plan', 'goal', 'liftGoal', 'minMin'].some(k => live[k] !== wk[k]) || (wk.scoring >= 3) !== next;
-  return nm + rule(wk, wk.scoring >= 3) + (changed ? ' <span class="chip accent">' + startsNote() + '</span> ' + nm + rule(live, next) : '');
+  const changed = ['plan', 'goal', 'liftGoal', 'minMin'].some(k => live[k] !== wk[k]) || !now3;
+  return nm + rule(wk, now3) + (changed ? ' <span class="chip accent">Starts ' + nice(from) + '</span> ' + nm + rule(live, true) : '');
 }
 function moveProgress(pid, sc) { // "2 of 5 activity days · 1 of 3 lifts"
   const g = thisWeek(pid);

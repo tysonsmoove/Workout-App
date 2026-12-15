@@ -56,7 +56,10 @@ function compare(a) {
     });
     A.writes.forEach((wa, wi) => {
       const ca = canonWrites(wa).map(w => stripAllowed(w, a.allow));
+      // A list names write positions, or "all" for a world whose number of writes the version changed on purpose (Version
+      // 43 no longer writes food): that whole world is then compared with the version's own recording of it.
       layers.forEach(L => { const idx = ((L.list.writes || {})[A.flow] || {})[String(wi + 1)] || []; if (!idx.length) return; const R = layerFlow(L, f), rw = R && R.writes[wi] ? canonWrites(R.writes[wi]).map(w => stripAllowed(w, a.allow)) : null;
+        if (idx === 'all') { if (!rw) { out.missing++; say('world ' + (wi + 1) + ' is re-recorded by ' + L.name + ' but missing in its recording'); } else { ca.length = 0; rw.forEach(w => ca.push(w)); out.rerecordedWrites += rw.length; } return; }
         idx.forEach(k => { if (!rw || !rw[k]) { out.missing++; say('write #' + k + ' of world ' + (wi + 1) + ' is re-recorded by ' + L.name + ' but missing in its recording'); } else { ca[k] = rw[k]; out.rerecordedWrites++; } }); });
       const cb = canonWrites((B.writes[wi] || [])).map(w => stripAllowed(w, a.allow)), d = firstDiff(ca, cb);
       if (d >= 0) { out.writes++; say('WRITES world ' + (wi + 1) + ' differ at #' + d + ' of ' + ca.length + '/' + cb.length + ':\n    before ' + String(JSON.stringify(ca[d])).slice(0, 700) + '\n    after  ' + String(JSON.stringify(cb[d])).slice(0, 700)); }

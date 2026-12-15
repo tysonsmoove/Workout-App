@@ -7,10 +7,23 @@
 // ---- helpers the kit does not have ----
 // The account has stopped writing: no new write for ms of real time (a new phone locks week targets and writes results on load).
 const quiet = async (W, ms) => { let n = -1, t = Date.now(); for (;;) { if (W.writes.length !== n) { n = W.writes.length; t = Date.now(); } else if (Date.now() - t >= (ms || 500)) return; await new Promise(r => setTimeout(r, 50)); } };
+// This week's targets are locked for both people: the first thing every version writes when a phone opens a week.
+// Version 43 no longer keeps food in memory (the food subscriptions are gone): a phone opening a week first reads, by
+// document, the food that weeks scored under the earlier rules still count, then writes. On a new phone in the lab that
+// read takes most of a second with nothing written, so quiet() alone took it for the account being done. Version 40 to
+// 42 lock the week at once, so this returns before quiet() would have.
+const weekOf = S => S.M(() => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+async function locked(S) {
+  const ws = await weekOf(S), t = Date.now();
+  while (!['tyson', 'jacquie'].every(p => S.W.store['profiles/' + p + '/weekgoals/' + ws])) {
+    if (Date.now() - t > 15000) throw new Error('the week of ' + ws + ' was never locked');
+    await new Promise(r => setTimeout(r, 50));
+  }
+}
 // The pop-ups queued when the app opens (badges earned, final weekly results): record each, close it with its own button.
 const popSig = () => { const o = window.MorningLaps.state.ov, r = document.getElementById('ov'), h = r && r.querySelector('h2'), e = r && r.querySelector('.eyebrow'); return o ? o.type + ' ' + (o.type === 'badge' ? (h ? h.textContent : '') : (e ? e.textContent : '')) : ''; };
 async function popups(S, prefix) {
-  await quiet(S.W);
+  await locked(S); await quiet(S.W);
   for (let i = 0; i < 8; i++) {
     const sig = await S.M(popSig); if (!sig) return;
     await S.step(prefix + '-' + sig.replace(/[^a-z0-9]+/gi, '-').toLowerCase());
