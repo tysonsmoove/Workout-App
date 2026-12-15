@@ -59,7 +59,7 @@ function compare(a) {
       layers.forEach(L => { const idx = ((L.list.writes || {})[A.flow] || {})[String(wi + 1)] || []; if (!idx.length) return; const R = layerFlow(L, f), rw = R && R.writes[wi] ? canonWrites(R.writes[wi]).map(w => stripAllowed(w, a.allow)) : null;
         idx.forEach(k => { if (!rw || !rw[k]) { out.missing++; say('write #' + k + ' of world ' + (wi + 1) + ' is re-recorded by ' + L.name + ' but missing in its recording'); } else { ca[k] = rw[k]; out.rerecordedWrites++; } }); });
       const cb = canonWrites((B.writes[wi] || [])).map(w => stripAllowed(w, a.allow)), d = firstDiff(ca, cb);
-      if (d >= 0) { out.writes++; say('WRITES world ' + (wi + 1) + ' differ at #' + d + ' of ' + ca.length + '/' + cb.length + ':\n    before ' + JSON.stringify(ca[d]).slice(0, 700) + '\n    after  ' + JSON.stringify(cb[d]).slice(0, 700)); }
+      if (d >= 0) { out.writes++; say('WRITES world ' + (wi + 1) + ' differ at #' + d + ' of ' + ca.length + '/' + cb.length + ':\n    before ' + String(JSON.stringify(ca[d])).slice(0, 700) + '\n    after  ' + String(JSON.stringify(cb[d])).slice(0, 700)); }
     });
   }
   return out;
