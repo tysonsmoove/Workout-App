@@ -55,7 +55,12 @@ module.exports = {
     const greet = async (P, label) => { for (let n = 1; n < 9 && await P.M(() => !!window.MorningLaps.state.ov); n++) { await P.step(label + '-' + n); await P.tap('#ov:not([hidden]) [data-a="ov-close"]'); await P.ff(600); await P.wait(150); } };
     const boot = async (P, label, at) => { await quiet(P); await greet(P, label); await quiet(P); await P.page.clock.pauseAt(at); await P.wait(60); };
     const noOv = P => P.waitFn(() => !window.MorningLaps.state.ov && document.getElementById('ov').hidden);
-    const read = async text => { await S.fill('#prepText', text); await tap(S, '#prepRead'); };
+    // a finger scrolls the sheet to a box before typing in it. Left to Playwright's own scroll into view, WebKit at times moved
+    // the page behind the sheet instead (104 px, from step 014 on, at random: Version 41 lab fix)
+    const reach = sel => S.page.evaluate(s => { const e = document.querySelector(s); if (!e) return; let sc = e.parentElement; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (!sc || sc === document.body) return;
+      const r = e.getBoundingClientRect(), box = sc.getBoundingClientRect(), top = Math.max(0, box.top), bot = Math.min(innerHeight, box.bottom); if (r.bottom > bot) sc.scrollTop += r.bottom - bot + 12; else if (r.top < top) sc.scrollTop -= top - r.top + 12; }, sel);
+    const fill = async (sel, v) => { await reach(sel); await S.fill(sel, v); };
+    const read = async text => { await fill('#prepText', text); await tap(S, '#prepRead'); };
     const save = async re => { await tap(S, '#prepSave'); await S.waitFor('#prepsSheet'); await toastOn(S, re); };
     const chip = (box, name) => box + ' .pc-log[aria-label^="Log 1 serving of ' + name + '"]';
     const more = (box, name) => box + ' .pc-more[aria-label="Other amounts of ' + name + '"]';
@@ -72,7 +77,7 @@ module.exports = {
     await S.step('preps-sheet');
 
     /* ---- a pasted caption ---- */
-    await S.fill('#prepText', KFC);
+    await fill('#prepText', KFC);
     await S.step('caption-pasted');
     await tap(S, '#prepRead'); await S.waitFor('#prepNewSheet');
     await S.step('confirm-card-from-caption');
@@ -100,16 +105,16 @@ module.exports = {
     /* ---- typed in, with the Whole batch toggle, shared from the start ---- */
     await tap(S, '#prepType'); await S.waitFor('#prepNewSheet');
     await S.step('type-it-in-empty-card');
-    await S.fill('#prepF_name', 'Turkey Taco Rice'); await S.fill('#prepF_sv', '8');
+    await fill('#prepF_name', 'Turkey Taco Rice'); await fill('#prepF_sv', '8');
     await tap(S, '#prepMode [data-v="batch"]'); await S.waitFor('#prepF_bk');
     await S.step('typed-whole-batch-toggle');
-    await S.fill('#prepF_bk', '4000'); await S.fill('#prepF_bp', '320'); await S.fill('#prepF_bc', '400'); await S.fill('#prepF_bf', '96');
+    await fill('#prepF_bk', '4000'); await fill('#prepF_bp', '320'); await fill('#prepF_bc', '400'); await fill('#prepF_bf', '96');
     await S.waitFn(() => /500 cal/.test(document.getElementById('prepPer').textContent));
     await S.step('typed-whole-batch-numbers');
-    await S.fill('#prepF_link', 'not a link');
+    await fill('#prepF_link', 'not a link');
     await S.waitFn(() => document.getElementById('prepSave').disabled);
     await S.step('typed-bad-link-save-waits');
-    await S.fill('#prepF_link', ''); await S.waitFn(() => !document.getElementById('prepSave').disabled);
+    await fill('#prepF_link', ''); await S.waitFn(() => !document.getElementById('prepSave').disabled);
     await tap(S, '#prepShareNew'); await S.waitFor('#prepShareNew.on');
     await S.step('typed-jacquie-eats-this-too-on');
     await tap(S, '#prepShareNew'); await S.waitFor('#prepShareNew:not(.on)');
@@ -225,7 +230,7 @@ module.exports = {
     const line = '#main .fooditem[data-a="food-item"]:has(.fn:text("Turkey chili"))';
     await tap(S, line); await S.waitFor('#ov #fQty');
     await S.step('logged-line-sheet');
-    await S.fill('#fQty', '2'); await S.waitFn(() => !document.getElementById('foodAdd').disabled);
+    await fill('#fQty', '2'); await S.waitFn(() => !document.getElementById('foodAdd').disabled);
     await S.step('logged-line-amount-2');
     await tap(S, '#ov h2'); // the keyboard goes away first: with the field still focused, WebKit's tap on Update does nothing (see the report)
     await tap(S, '#foodAdd'); await toastOn(S, 'Updated');

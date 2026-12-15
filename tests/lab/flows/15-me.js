@@ -205,7 +205,9 @@ module.exports = {
     await toastGone(S);
     await S.tab('train'); await S.ff(600);
     await S.step('train-pick-your-own');
-    await S.tab('me'); await S.ff(600);
+    // the app's own scroll back to Me's place is marked for 150 ms on the app's clock: its scroll event lands before the clock moves
+    // on, as it does on a phone (at random it came after the fast-forward, and the bar shrank: Version 41 lab fix)
+    await S.tab('me'); await S.waitFn(() => Math.abs((window.__labScrollAt || 0) - window.scrollY) <= 1); await S.ff(600);
     await S.step('me-top-pick-your-own');
     await show(S, '[data-a="plan-set"][data-v="program"]');
     await S.tap('[data-a="plan-set"][data-v="program"]'); await toastIs(S, 'Lifting program on.'); await S.waitFn(() => !document.getElementById('planLock'));
