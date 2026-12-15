@@ -4,6 +4,7 @@
 // Run: node tests/v22.test.js   (ML_ONLY=K runs just that section)
 const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
 const { wkPlan } = require('./helpers'); // version 35
+const { URL: APP_URL } = require('./helpers'); // Version 42: the frame loads the page under test (ML_URL), not whatever is on :8765
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -223,18 +224,19 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('K Bottom puts it back', same(back, ['fixed', 12, 'toast']), JSON.stringify(back));
     await ctx.close();
     // a frame taller than what can be seen: the app in a cross-origin iframe whose bottom 90 px are cut off
-    const http = require('http');
-    const harness = h => '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden}#box{width:390px;height:' + h + 'px;overflow:hidden;position:relative}iframe{width:390px;height:844px;border:0;display:block}</style></head><body><div id="box"><iframe id="app" src="http://127.0.0.1:8765/index.html"></iframe></div></body></html>';
+    // Version 42: the iframe loads the page under test (ML_URL); a fixed :8765 loaded whichever page another server had there
+    const http = require('http'), appOrigin = new (require('url').URL)(APP_URL).origin, appPort = new (require('url').URL)(APP_URL).port;
+    const harness = h => '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden}#box{width:390px;height:' + h + 'px;overflow:hidden;position:relative}iframe{width:390px;height:844px;border:0;display:block}</style></head><body><div id="box"><iframe id="app" src="' + APP_URL + '"></iframe></div></body></html>';
     const srv = http.createServer((q, r) => { const h = /h=(\d+)/.exec(q.url); r.writeHead(200, { 'content-type': 'text/html' }); r.end(harness(h ? Number(h[1]) : 754)); });
     await new Promise(res => srv.listen(8766, '127.0.0.1', res));
     try {
       for (const cut of [90, 0]) for (const who of ['tyson', 'jacquie']) {
         const c2 = await browser.newContext({ viewport: { width: 390, height: 844 - cut }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); const p2 = await c2.newPage(); const errs = [];
         p2.on('pageerror', e => errs.push(e.message)); p2.on('console', m => { if (m.type() === 'error' && !/favicon/i.test(m.text())) errs.push(m.text()); });
-        await p2.addInitScript(([w, seed]) => { if (location.port !== '8765') return; if (!localStorage.getItem('ml.me')) localStorage.setItem('ml.me', JSON.stringify(w)); (0, eval)(seed);
-          window.addEventListener('DOMContentLoaded', () => { const ov = document.getElementById('ov'); if (!ov) return; const sweep = () => { if (!ov.classList.contains('center')) return; const b = ov.querySelector('[data-a="ov-close"]'); if (b) b.click(); }; new MutationObserver(sweep).observe(ov, { childList: true, attributes: true }); sweep(); }); }, [who, local(rich())]); // announcements are closed as they come, as the other suites do
+        await p2.addInitScript(([w, seed, port]) => { if (location.port !== port) return; if (!localStorage.getItem('ml.me')) localStorage.setItem('ml.me', JSON.stringify(w)); (0, eval)(seed);
+          window.addEventListener('DOMContentLoaded', () => { const ov = document.getElementById('ov'); if (!ov) return; const sweep = () => { if (!ov.classList.contains('center')) return; const b = ov.querySelector('[data-a="ov-close"]'); if (b) b.click(); }; new MutationObserver(sweep).observe(ov, { childList: true, attributes: true }); sweep(); }); }, [who, local(rich()), appPort]); // announcements are closed as they come, as the other suites do
         await p2.goto('http://localhost:8766/?h=' + (844 - cut));
-        const fr = p2.frames().find(f => /:8765\//.test(f.url())); await fr.waitForSelector('#main .card'); await fr.waitForFunction(() => window.MorningLaps.state.ready); await p2.waitForTimeout(3200); await fr.waitForFunction(() => !window.MorningLaps.state.ov);
+        const fr = p2.frames().find(f => f.url().startsWith(appOrigin + '/')); await fr.waitForSelector('#main .card'); await fr.waitForFunction(() => window.MorningLaps.state.ready); await p2.waitForTimeout(3200); await fr.waitForFunction(() => !window.MorningLaps.state.ov);
         const vis = 844 - cut;
         const where = () => fr.evaluate(v => { const n = document.getElementById('tabs'); return { ih: innerHeight, lift: window.MorningLaps.dock.lift, bar: [Math.round(n.getBoundingClientRect().top), Math.round(n.getBoundingClientRect().bottom)], tabs: Array.from(n.querySelectorAll('a')).map(a => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= v && (r.height > 30 || (n.classList.contains('mini') && r.height > 20)); }) /* version 33: at the bottom of the page the bar stays small (icons), still fully in view */, shown: getComputedStyle(n).visibility }; }, vis);
         const steps = {};

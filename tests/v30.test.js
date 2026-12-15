@@ -6,6 +6,7 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
+const { URL: APP_URL } = require('./helpers'); // Version 42: a fresh app open loads the page under test (ML_URL), not whatever is on :8765
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus, acctStore } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus, acctStore };')(T, fakeDb, capStub);
 const TUE = plus(WED, -1);
@@ -161,7 +162,7 @@ const lockFor = code => { const salt = crypto.randomBytes(16).toString('base64')
       await page.clock.install({ time: at(WED) });
       await page.addInitScript('window.__uid=' + JSON.stringify(uid) + ';' + (extra || '') + ';(' + fakeDb.toString() + ')();Object.assign(window.__store,' + JSON.stringify(store) + ');');
       await page.addInitScript(() => { window.addEventListener('DOMContentLoaded', () => { const ov = document.getElementById('ov'); if (!ov) return; const sweep = () => { if (!ov.classList.contains('center')) return; const b = ov.querySelector('[data-a="ov-close"]'); if (b) b.click(); }; new MutationObserver(sweep).observe(ov, { childList: true, attributes: true }); }); });
-      await page.goto('http://127.0.0.1:8765/index.html');
+      await page.goto(APP_URL);
       await page.waitForFunction(() => window.MorningLaps && window.MorningLaps.state.ready); await page.clock.fastForward(2500); await page.waitForTimeout(150);
     };
     const pickTyson = async () => { if ((await M(() => window.MorningLaps.state.pid)) !== 'tyson') { await page.waitForSelector('[data-a="who-pick"][data-pid="tyson"]'); await page.click('[data-a="who-pick"][data-pid="tyson"]'); } };

@@ -59,7 +59,10 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
     await page.click('#saveBtn'); await page.waitForFunction(() => window.__store['sessions/2026-11-03'].treadmill.minutes === 25);
     check('R2 saving then keeps every set that was on the account', await page.evaluate(() => { const r = window.__store['sessions/2026-11-03']; return r.ex.chestpress.reps.join() === '12,12,12' && r.ex.shoulderpress.reps.join() === '10,10,10'; }));
     await ctx.close();
-    ({ ctx, page } = await newPage(browser, { me: 'jacquie', init: dbWith({ 'profiles/jacquie/sessions/2026-11-03': walk('2026-11-03', 15) }, 'window.__snapDelay=2500') }));
+    // Version 42: the log answers after 6 s here, not 2.5 s. Since version 18 the tap reaches Log through Add > More > All,
+    // which takes about 2.7 s from the first listener, so with 2.5 s a busy test machine could land the
+    // tap after the log had loaded. The check is unchanged; this only makes sure the tap comes before the log loads.
+    ({ ctx, page } = await newPage(browser, { me: 'jacquie', init: dbWith({ 'profiles/jacquie/sessions/2026-11-03': walk('2026-11-03', 15) }, 'window.__snapDelay=6000') }));
     await page.click('.act[data-k="walkdinner"]'); await page.waitForSelector('#actLog'); await page.click('#actLog');
     const t2b = await toastWith(page, 'Still loading');
     check('R2 an activity logged before the log loads is refused, not written over the day', t2b.includes('Still loading') && await page.evaluate(() => window.__store['profiles/jacquie/sessions/2026-11-03'].acts.length === 1), t2b);
