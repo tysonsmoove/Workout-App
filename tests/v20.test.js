@@ -4,7 +4,9 @@
 // protein, a deload, plans, long days and cheers. The clock is faked for weekday evenings before and after 5 p.m.,
 // Sunday evening and Monday morning; claude.use("sample") is stubbed as available, null, declined and rate limited.
 // Run: node tests/v20.test.js   (ML_ONLY=T,W runs just those sections)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish } = require('./helpers');
+const { chromium, check, retired, results, T, newPage, val, txt, has, fill, go, finish } = require('./helpers');
+// Version 43: Morning Laps tracks workouts only. The protein line of the patterns card is gone, so its check is retired
+// by name (retired()); the seeded food docs stay (old docs are harmless).
 const { wkPlan } = require('./helpers'); // version 35
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
@@ -131,7 +133,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
   // version 26: the day's plan is one row that opens a list sheet
   const planOpen = async scope => { if (await has(page, '#planSheet')) return; await page.click(scope + ' [data-a="dayplan-open"]'); await page.waitForSelector('#planSheet'); };
   const planClose = async () => { if (!(await has(page, '#planSheet'))) return; await page.click('#planSheet [data-a="ov-close"]'); await page.waitForSelector('#planSheet', { state: 'detached' }); };
-  const redraw = async () => { await go(page, 'fuel'); await go(page, 'train'); };
+  // Version 43: the Fuel tab is gone (#fuel lands on Train), so the redraw goes through History instead
+  const redraw = async () => { await go(page, 'history'); await go(page, 'train'); };
   const act = (date, a, name, min) => ({ id: 'a-' + a + '-' + date, a, name, min, feel: 'good', hurt: false, note: '', mv: true, at: date + 'T12:00:00Z' });
   // the seed with a little more in it: check-in picks, protein, a deload, plans and long days
   function rich(opt) {
@@ -321,13 +324,13 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const exp = await page.evaluate(() => { const M = window.MorningLaps, wk = ['2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'], add = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10), S = M.state.data.tyson.sessions;
       const cnt = [0, 1, 2, 3, 4, 5, 6].map(i => wk.filter(w => M.dayInfo('tyson', add(w, i)).active).length), thu = wk.filter(w => (S[add(w, 3)] || {}).checkin === 'short').length;
       const sq = Object.keys(S).sort().filter(d => d >= '2026-10-28' && S[d].ex && S[d].ex.squat && !S[d].deload).map(d => [d, S[d].ex.squat.w]);
-      const prot = wk.slice(2).reduce((n, w) => n + [0, 1, 2, 3, 4, 5, 6].filter(i => M.fuelParts('tyson', add(w, i)).prot >= 1).length, 0);
-      return { cnt, thu, sq, prot }; });
-    check('P History has a "Your patterns" card with four lines', p.head === 'Your patterns' && p.lines.length === 4 && same(p.lines.map(l => l.split('|')[0]), ['days', 'pick', 'lift', 'protein']), JSON.stringify(p.lines));
+      return { cnt, thu, sq }; }); // Version 43: the protein count (fuelParts) is gone with the protein line
+    // Version 43: the protein pattern is gone, so the card has three lines: days, pick, lift
+    check('P History has a "Your patterns" card with four lines', p.head === 'Your patterns' && p.lines.length === 3 && same(p.lines.map(l => l.split('|')[0]), ['days', 'pick', 'lift']), JSON.stringify(p.lines));
     check('P most and least reliable day match the seed: active Mon to Fri in all six weeks, never on a weekend', same(exp.cnt, [6, 6, 6, 6, 6, 0, 0]) && p.lines[0] === 'days|Most reliable day: Mondays, 6 of the last 6 weeks. Least: Sundays, 0 of 6.', JSON.stringify([exp.cnt, p.lines[0]]));
     check('P the usual check-in pick: "Short on time" on Thursdays, 4 times', exp.thu === 4 && p.lines[1] === 'pick|You pick "Short on time" most on Thursdays: 4 of the last 6.', p.lines[1]);
     check('P one strength trend for a main lift, with the deload session left out', same(exp.sq, [['2026-11-06', 105], ['2026-11-13', 115], ['2026-11-20', 125], ['2026-11-27', 135]]) && p.lines[2] === 'lift|Barbell back squat: 105 → 135 lb since Nov 6.', JSON.stringify([exp.sq, p.lines[2]]));
-    check('P protein: 12 days in range over 4 weeks is 3 days a week', exp.prot === 12 && p.lines[3] === 'protein|Protein in range 3 days a week on average, over the last 4 weeks.', JSON.stringify([exp.prot, p.lines[3]]));
+    retired('P protein: 12 days in range over 4 weeks is 3 days a week', 'Version 43: protein tracking and its pattern line are gone');
     check('P showing the card wrote nothing', (await writes(page)).length === 0);
     await switchTo(page, 'jacquie'); await go(page, 'history');
     const j = await page.$$eval('#patternList li', ls => ls.map(l => l.dataset.pat + '|' + l.textContent));
@@ -473,7 +476,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const bad = [], wide = [], seen = [], junk = t => /undefined|NaN|\[object/.test(t);
     const look = async (name, sel) => { const o = await page.evaluate(s => { const e = document.querySelector(s); return e ? { w: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, e.scrollWidth - e.clientWidth), t: e.textContent } : null; }, sel); if (!o) { bad.push('missing:' + name); return; } seen.push(name); if (o.w > 0) wide.push(name + ':' + o.w); if (junk(o.t)) bad.push('text:' + name); };
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); }
+      // Version 43: Fuel is gone
+      for (const tab of ['train', 'program', 'history', /* Version 43: Fuel is gone */ 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); }
       await go(page, 'train'); await look(who + ' tomorrow', '#tomorrow[data-open]'); await look(who + ' night list', '#night'); await look(who + ' other today', '#otherToday'); await look(who + ' other plan line', '#tmrOther');
       await go(page, 'coach'); if (who === 'tyson') await look('coach note', '#coachNote #noteLines'); else await look('her coach note, not written', '#coachNote #noteWrite'); await go(page, 'train'); if (who === 'tyson') await look('cheer line', '#cheerNews');
       await page.click('#nightEdit'); await page.waitForSelector('#nightText'); await look(who + ' night sheet', '#ov .ov'); await page.click('#ov [data-a="ov-close"]'); await noOv();
@@ -487,7 +491,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await ciOpen(); await look('monday check-in from a plan', '#checkin .cic.sug [data-planned]'); await look('monday tomorrow line', 'details#tomorrow'); await page.click('#tomorrow summary'); await look('monday tomorrow opened', '#tomorrow #nightList');
     await go(page, 'program'); await wkPlan(page, '2026-12-16'); await page.waitForSelector('#planSheet'); await look('monday plan sheet', '#planSheet'); await page.click('#planSheet [data-a="ov-close"]'); await noOv();
     await page.waitForTimeout(300);
-    check('S smoke: every tab and every new card and sheet drew for both profiles, with nothing broken in the text (' + seen.length + ' screens)', bad.length === 0 && seen.length >= 36, bad.join(' ') + ' | ' + seen.length);
+    // Version 43: the Fuel tab is gone, one screen fewer for each profile (36 became 34)
+    check('S smoke: every tab and every new card and sheet drew for both profiles, with nothing broken in the text (' + seen.length + ' screens)', bad.length === 0 && seen.length >= 34, bad.join(' ') + ' | ' + seen.length);
     check('S at 390 px wide nothing scrolls sideways', wide.length === 0, wide.join(' '));
     check('S nothing was written just from showing a screen', w1.length === 0 && (await writes(page)).length === 0, JSON.stringify([w1, await writes(page)]));
   });

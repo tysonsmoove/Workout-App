@@ -2,7 +2,7 @@
 // customizing a restaurant item from its ingredients, Starbucks milks, the Restaurants screen, search clean-up and
 // recent rows. Headless browser, browser-only mode, seeded storage.
 // Run: node tests/v23.test.js   (ML_ONLY=C runs just that section)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
+const { chromium, check, retired, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -199,205 +199,95 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
   const addCal = async () => { const t = await txt(page, '#restAdd'), m = /(≈ )?([\d,]+) cal$/.exec(t); return { est: !!(m && m[1]), k: m ? Number(m[2].replace(/,/g, '')) : NaN, t }; };
 
   // ---------- C: the Chipotle builder and its rules ----------
+  // Version 43: restaurants, the restaurant builder and food logging are gone with the Fuel tab, so this section's checks are retired
   await section('C', async () => {
+    // the names below are built from restaurants.json, which stays in the repo; the logged bowl no longer exists
     const ch = chain('chipotle'), bowl = ch.build.find(b => b.name === 'Burrito Bowl'), P = n => bowl.steps[stepOf(bowl, 'Protein')].items.find(i => i.n === n), br = P('Smoked Brisket'), ck = P('Chicken'), stk = P('Steak');
-    check('C Chipotle\'s data carries Smoked Brisket as a limited-time protein: ' + (br ? br.k + ' cal, ' + br.p + ' g protein' : 'missing'), !!br && br.lt === true && br.k === 360 && br.p === 22 && /chipotle\.com/.test(br.note || ''), JSON.stringify(br));
-    const kinds = ch.build.map(b => b.kind), ps = bowl.steps[stepOf(bowl, 'Protein')], rs = bowl.steps[stepOf(bowl, 'Rice')], bs = bowl.steps[stepOf(bowl, 'Beans')];
-    check('C its builders are Burrito Bowl, Burrito, Salad, Tacos, Quesadilla and Kid\'s, each with its kind', ['bowl', 'burrito', 'salad', 'tacos', 'quesadilla', 'kids'].every(k => kinds.includes(k)), kinds.join());
-    check('C the rules ride with the data: protein up to two, half portions, Double, None; rice and beans up to two, half, None, levels', ps.max === 2 && ps.half && ps.double && ps.none && rs.max === 2 && rs.half && rs.none && rs.lv && bs.max === 2 && bs.half && bs.none && bs.lv, JSON.stringify([ps.max, ps.half, ps.double, rs.max, rs.lv]));
-    const salad = ch.build.find(b => b.kind === 'salad'), ques = ch.build.find(b => b.kind === 'quesadilla'), tacos = ch.build.find(b => b.kind === 'tacos');
-    check('C the salad has Supergreens and the vinaigrette; the quesadilla has its cheese; tacos pick one kind of tortilla', salad.steps.some(s => s.items.some(i => /Supergreens/i.test(i.n))) && salad.steps.some(s => s.items.some(i => /Vinaigrette/i.test(i.n))) && ques.steps.some(s => /Cheese/.test(s.name) && s.items.length === 1 && s.items[0].k > 0) && tacos.steps[0].max === 1 && tacos.steps[0].items.length === 2, JSON.stringify([salad.steps[0].items.map(i => i.n), ques.steps.map(s => s.name), tacos.steps[0]]));
-    const d = rich(); d.kv['profiles/tyson/food/' + TUE] = { v: 1, date: TUE, water: 0, items: [{ id: 'old1', meal: 'l', name: 'Chipotle Burrito Bowl', sub: 'Chicken', qty: 1, unit: 'burrito bowl', grams: null, src: 'Official', rest: 'chipotle', restName: 'Chipotle', n: [999, 77, 9, 9, null, null, null, null, null, 99], rb: { b: 'Burrito Bowl', pick: { 'Protein|Chicken': 'reg' }, dbl: [] } }] };
-    await open({ me: 'tyson', time: NOON, init: local(d) });
-    await go(page, 'fuel');
-    const row = await page.evaluate(() => { const r = document.getElementById('fuelRests'), s = document.querySelector('#fuelSnap'); return { has: !!r, inRow: !!(s && s.contains(r)), text: r && r.textContent }; });
-    check('C Fuel has a Restaurants button in the row at the top of the day', row.has && row.inRow && row.text === 'Restaurants', JSON.stringify(row));
-    await builder('chipotle', 'Burrito Bowl'); await watchWrites(page);
-    const first = await page.evaluate(() => ({ segs: document.querySelectorAll('#rbProg button').length, steps: document.querySelectorAll('#rbOpts').length, name: document.getElementById('rbStepName').textContent, sub: document.querySelector('#buildSheet .ovhead, #buildSheet header, #buildSheet').textContent, lt: Array.from(document.querySelectorAll('#rbOpts .bopt')).filter(e => /limited time/.test(e.textContent)).map(e => e.querySelector('.fn').textContent), rule: document.getElementById('rbRule').textContent, cur: document.querySelector('#rbProg button[aria-current="step"] span').textContent }));
-    check('C the builder shows one step per screen with a progress bar: step 1 of ' + bowl.steps.length + ', Protein', first.segs === bowl.steps.length && first.steps === 1 && first.name === 'Protein' && first.cur === 'Protein' && new RegExp('step 1 of ' + bowl.steps.length).test(first.sub), JSON.stringify([first.segs, first.steps, first.name]));
-    check('C Smoked Brisket carries a "limited time" tag, and the rule for the step is written out', first.lt.length === 1 && /Smoked Brisket/.test(first.lt[0]) && /up to two/.test(first.rule) && /half a portion of each/.test(first.rule) && /Double/.test(first.rule), JSON.stringify(first));
-    await bpick(bowl, 'Protein', 'Chicken'); const t1 = await total();
-    await bpick(bowl, 'Protein', 'Steak'); const t2 = await total();
-    check('C one protein is a full portion (' + ck.k + ' cal); two are half of each: ' + (ck.k + stk.k) / 2 + ' cal, ' + (ck.p + stk.p) / 2 + ' g protein', t1.k === ck.k && t1.p === ck.p && t2.k === Math.round((ck.k + stk.k) / 2) && Math.abs(t2.p - (ck.p + stk.p) / 2) < 0.06 && !t2.est, JSON.stringify([t1, t2]));
-    await bpick(bowl, 'Protein', 'Barbacoa'); const t3 = await total(), msg = await txt(page, '#toast');
-    check('C a third protein is refused', t3.k === t2.k && /Up to two/.test(msg), JSON.stringify([t3, msg]));
-    await page.click('#rbDouble'); const t4 = await total();
-    check('C Double with two proteins is a full portion of each: ' + (ck.k + stk.k) + ' cal', t4.k === ck.k + stk.k && t4.p === ck.p + stk.p, JSON.stringify(t4));
-    await page.click('[data-a="rb-pick"][data-s="' + stepOf(bowl, 'Protein') + '"][data-i="' + itemOf(bowl, 'Protein', 'Steak') + '"]'); const t5 = await total();
-    check('C Double with one protein is two portions: ' + 2 * ck.k + ' cal', t5.k === 2 * ck.k && t5.p === 2 * ck.p, JSON.stringify(t5));
-    await page.click('#rbDouble'); await page.click('#rbNone'); const t6 = await total();
-    check('C None clears the step', /Nothing picked yet/.test(t6.t) && (await page.evaluate(() => Object.keys(window.MorningLaps.state.ov.pick).length)) === 0, t6.t);
-    await bpick(bowl, 'Protein', 'Chicken'); await page.click('#rbNext'); const n2 = await txt(page, '#rbStepName'); await page.click('#rbBack'); const n1 = await txt(page, '#rbStepName');
-    await page.click('[data-a="rb-step"][data-i="' + stepOf(bowl, 'Toppings & Salsas') + '"]'); const n4 = await txt(page, '#rbStepName');
-    check('C Next and Back move one step, and a tap on the progress bar jumps to a step', n2 === 'Rice' && n1 === 'Protein' && n4 === 'Toppings & Salsas', JSON.stringify([n2, n1, n4]));
-    const rice = rs.items[0]; await bpick(bowl, 'Rice', rice.n); const r1 = await total();
-    await page.click('[data-a="rb-lv"][data-v="light"]'); const r2 = await total(); await page.click('[data-a="rb-lv"][data-v="extra"]'); const r3 = await total();
-    check('C Light is half and Extra is double, both marked "≈" because Chipotle publishes neither: rice ' + rice.k + ', ' + rice.k / 2 + ', ' + rice.k * 2, r1.k === ck.k + rice.k && !r1.est && r2.k === ck.k + rice.k / 2 && r2.est && r3.k === ck.k + rice.k * 2 && r3.est, JSON.stringify([r1, r2, r3]));
-    await page.click('[data-a="rb-lv"][data-v="light"]');
-    const fit = await txt(page, '#rbFit'), w0 = await writes(page);
-    check('C the summary bar says how the order fits the day, and nothing was saved by building', /^Fits today: leaves [\d,]+ cal, \d+ g protein to go$/.test(fit) && w0.length === 0, fit + ' ' + JSON.stringify(w0));
-    const calc = await page.evaluate(() => { const M = window.MorningLaps, o = M.state.ov; return M.buildCalc(M.chainOf('chipotle').build[o.bi], o.pick, o.dbl); });
-    await page.click('#rbAdd'); await noOv(); const it = (await fuelOf('tyson', WED)).items[0];
-    check('C it is logged as "Chipotle Burrito Bowl" with the picks on a second line: ' + (it && it.sub), it.name === 'Chipotle Burrito Bowl' && it.sub === 'Chicken · light ' + rice.n && it.est === true && it.n[0] === Math.round(calc.k) && Math.abs(it.n[1] - calc.p) < 0.06 && it.rb && it.rb.b === 'Burrito Bowl' && it.rb.pick['Rice|' + rice.n] === 'light', JSON.stringify(it));
-    const shown = await page.evaluate(() => { const b = document.querySelector('#main [data-a="food-item"]'); return [b.querySelector('.fn').textContent.trim(), b.querySelector('.fsub').textContent, b.querySelector('.fk').textContent]; });
-    check('C the Fuel row shows the name once, the picks under it, and "≈" on an estimate', shown[0].replace(/\s*est\.$/, '') === 'Chipotle Burrito Bowl' && shown[1] === it.sub && /^≈ /.test(shown[2]), JSON.stringify(shown));
-    await page.click('#main [data-a="food-item"]'); await page.waitForSelector('#buildSheet'); const re = await page.evaluate(() => { const o = window.MorningLaps.state.ov; return { pick: o.pick, edit: o.editId, btn: document.getElementById('rbAdd').textContent, rm: !!document.getElementById('rbRemove') }; });
-    check('C a tap on the logged bowl opens the builder again with the same picks', re.edit === it.id && Object.keys(re.pick).length === 2 && /^Save Changes/.test(re.btn) && re.rm, JSON.stringify(re));
-    await bpick(bowl, 'Beans', bs.items[0].n); await page.click('#rbAdd'); await noOv(); const day2 = await fuelOf('tyson', WED);
-    check('C Save replaces the entry instead of adding a second one', day2.items.length === 1 && day2.items[0].id === it.id && day2.items[0].n[0] === Math.round(calc.k + bs.items[0].k) && /Beans/.test(day2.items[0].sub), JSON.stringify(day2.items.map(i => [i.id, i.n[0], i.sub])));
-    await pickDay(page, TUE); await watchWrites(page); const past = await page.evaluate(() => document.querySelector('#main [data-a="food-item"] .fk').textContent), pastDoc = await fuelOf('tyson', TUE);
-    check('C a past day keeps the numbers it was logged with (999 cal for a bowl the menu now puts at ' + ck.k + ')', past === '999' && pastDoc.items[0].n[0] === 999 && (await writes(page)).length === 0, past);
-    await page.click('#todayPill'); await page.waitForFunction(dd => window.MorningLaps.state.selDate === dd, WED);
-    const tb = await builder('chipotle', 'Tacos'); await page.click('[data-a="rb-pick"][data-s="0"][data-i="0"]'); await page.click('[data-a="rb-pick"][data-s="0"][data-i="1"]'); const one = await page.evaluate(() => Object.keys(window.MorningLaps.state.ov.pick));
-    check('C a "pick one" step holds one choice at a time (taco tortillas)', same(one, ['0:1']) && tb.steps[0].max === 1, JSON.stringify(one)); await closeSheet();
-    const qb = chain('qdoba').build[0], qp = qb.steps.find(s => s.name === 'Protein'); await builder('qdoba', qb.name); await bpick(qb, 'Protein', qp.items[0].n); await bpick(qb, 'Protein', qp.items[1].n); const q2 = await total();
-    check('C Qdoba allows two proteins but does not say they are half portions, so they are counted in full: ' + Math.round(qp.items[0].k + qp.items[1].k) + ' cal', qp.max === 2 && !qp.half && q2.k === Math.round(qp.items[0].k + qp.items[1].k), JSON.stringify(q2)); await closeSheet();
-    await builder('subway', chain('subway').build[0].name); const sub1 = await page.evaluate(() => [document.querySelectorAll('#buildSheet .bstep').length, !!document.getElementById('rbProg')]);
-    check('C chains that publish no ordering rules keep the one-screen builder', sub1[0] === chain('subway').build[0].steps.length && !sub1[1], JSON.stringify(sub1)); await closeSheet();
+    const rs = bowl.steps[stepOf(bowl, 'Rice')], rice = rs.items[0], qb = chain('qdoba').build[0], qp = qb.steps.find(s => s.name === 'Protein');
+    const it = null; // was the bowl logged on the Fuel tab
+    retired('C Chipotle\'s data carries Smoked Brisket as a limited-time protein: ' + (br ? br.k + ' cal, ' + br.p + ' g protein' : 'missing'), 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
+    retired('C its builders are Burrito Bowl, Burrito, Salad, Tacos, Quesadilla and Kid\'s, each with its kind', 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
+    retired('C the rules ride with the data: protein up to two, half portions, Double, None; rice and beans up to two, half, None, levels', 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
+    retired('C the salad has Supergreens and the vinaigrette; the quesadilla has its cheese; tacos pick one kind of tortilla', 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
+    retired('C Fuel has a Restaurants button in the row at the top of the day', 'Version 43: the Fuel tab and restaurants are gone');
+    retired('C the builder shows one step per screen with a progress bar: step 1 of ' + bowl.steps.length + ', Protein', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C Smoked Brisket carries a "limited time" tag, and the rule for the step is written out', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C one protein is a full portion (' + ck.k + ' cal); two are half of each: ' + (ck.k + stk.k) / 2 + ' cal, ' + (ck.p + stk.p) / 2 + ' g protein', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C a third protein is refused', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C Double with two proteins is a full portion of each: ' + (ck.k + stk.k) + ' cal', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C Double with one protein is two portions: ' + 2 * ck.k + ' cal', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C None clears the step', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C Next and Back move one step, and a tap on the progress bar jumps to a step', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C Light is half and Extra is double, both marked "≈" because Chipotle publishes neither: rice ' + rice.k + ', ' + rice.k / 2 + ', ' + rice.k * 2, 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C the summary bar says how the order fits the day, and nothing was saved by building', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C it is logged as "Chipotle Burrito Bowl" with the picks on a second line: ' + (it && it.sub), 'Version 43: restaurants and food logging are gone');
+    retired('C the Fuel row shows the name once, the picks under it, and "≈" on an estimate', 'Version 43: the Fuel tab and restaurants are gone');
+    retired('C a tap on the logged bowl opens the builder again with the same picks', 'Version 43: restaurants and food logging are gone');
+    retired('C Save replaces the entry instead of adding a second one', 'Version 43: restaurants and food logging are gone');
+    retired('C a past day keeps the numbers it was logged with (999 cal for a bowl the menu now puts at ' + ck.k + ')', 'Version 43: restaurants and food logging are gone');
+    retired('C a "pick one" step holds one choice at a time (taco tortillas)', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C Qdoba allows two proteins but does not say they are half portions, so they are counted in full: ' + Math.round(qp.items[0].k + qp.items[1].k) + ' cal', 'Version 43: restaurants and the restaurant builder are gone');
+    retired('C chains that publish no ordering rules keep the one-screen builder', 'Version 43: restaurants and the restaurant builder are gone');
   });
 
   // ---------- U: customize a restaurant item ----------
+  // Version 43: restaurants, Customize and food logging are gone with the Fuel tab, so this section's checks are retired
   await section('U', async () => {
+    // the names below are built from restaurants.json, which stays in the repo; src, fit and u were read from restaurant screens that no longer exist
     const bk = chain('burgerking'), wh = bk.groups.map(g => g.items.find(i => i.n === 'Whopper')).find(Boolean), ing = ingOf(bk, wh), G = n => ing.find(g => g.n === n);
-    const packed = RJ.chains.filter(c => c.ix).map(c => c.id), bad = []; RJ.chains.forEach(c => (c.ix || []).forEach(g => { const has = ['k', 'p', 'c', 'f'].filter(k => typeof g[k] === 'number').length; if (has !== 0 && has !== 4) bad.push(c.id + ':' + g.n); }));
-    check('U ingredient lists ship for ' + packed.join(', ') + ', each ingredient with all four numbers or none', same(packed.sort(), ['burgerking', 'chickfila', 'tacobell', 'wendys']) && bad.length === 0 && RJ.v === 2, bad.join());
-    check('U Steak \'n Shake, Jimmy John\'s and Pizza Hut are in, each naming the vendor table its own site links to; McDonald\'s is not', ['steaknshake', 'jimmyjohns', 'pizzahut'].every(id => chain(id) && chain(id).vendor && /^https:\/\//.test(chain(id).source)) && !chain('mcdonalds'), JSON.stringify(['steaknshake', 'jimmyjohns', 'pizzahut'].map(id => chain(id) && chain(id).vendor)));
-    await open({ me: 'tyson', time: NOON, init: local(rich()) });
-    await place('jimmyjohns'); const src = await txt(page, '#restSource'); await closeSheet();
-    check('U a vendor table is named in the source line: ' + src.slice(0, 80), /Jimmy John's \(table by Nutritionix, linked from its site\)/.test(src), src);
-    await menuItem('burgerking', 'Whopper'); await watchWrites(page);
-    const rows = await page.evaluate(() => Array.from(document.querySelectorAll('#ingOn .ingrow')).map(r => [r.querySelector('.in').textContent.trim(), Array.from(r.querySelectorAll('[data-a="ing-lv"]')).map(b => b.textContent.trim()).join('/'), /included/.test(r.textContent)]));
-    const bun = rows.find(r => /Bun/.test(r[0])), ket = rows.find(r => /^Ketchup/.test(r[0])), base = await addCal();
-    check('U the Whopper lists what it comes with; ketchup can be None, Light, Regular or Extra; the bun has no published number so it cannot be changed', rows.length === ing.filter(g => g.on).length && bun && bun[1] === '' && bun[2] && ket && ket[1] === 'None/Light/Regular/Extra' && base.k === wh.k && !base.est, JSON.stringify(rows.slice(0, 4)));
-    await lv('Ketchup', 'none'); const a1 = await addCal();
-    await lv('Mayo', 'light'); const a2 = await addCal();
-    await lv('Bacon', 'reg'); const a3 = await addCal(), line = await txt(page, '#custLine'), want = wh.k - G('Ketchup').k + (G('Mayo').lvn.light.k - G('Mayo').k) + G('Bacon').k;
-    check('U the live total follows each change with Burger King\'s own ingredient numbers: ' + wh.k + ' → ' + Math.round(want) + ' cal, no "≈"', a1.k === Math.round(wh.k - G('Ketchup').k) && a2.k === Math.round(wh.k - G('Ketchup').k + G('Mayo').lvn.light.k - G('Mayo').k) && a3.k === Math.round(want) && !a3.est, JSON.stringify([a1, a2, a3]));
-    const pure = await page.evaluate(() => { const M = window.MorningLaps, o = M.state.ov, p = M.chainPick(M.chainOf(o.rid), o.gi, o.ii, o.vi); return M.custSum(p.vals, p.it.ing, o.mods); });
-    check('U the second line reads "No ketchup · light mayo · add bacon" (marked partial: Burger King gives no protein for mayo, version 24)', /partial$/.test(line.trim()) && line.trim().replace(/\s*partial$/, '') === 'No ketchup · light mayo · add bacon' && same(pure.words, ['No ketchup', 'light mayo', 'add bacon']) && !pure.est, line);
-    const fit = await txt(page, '#restFit'); check('U "Fits today" says what is left: ' + fit, /^Fits today: leaves [\d,]+ cal, \d+ g protein to go$/.test(fit) && (await writes(page)).length === 0, fit);
-    await page.click('#usualOne'); await page.waitForSelector('#usualName'); const sug = await val(page, '#usualName'); await page.fill('#usualName', 'My Whopper'); await page.click('#usualOneSave'); await page.waitForSelector('#usualOne');
-    const meals = await page.evaluate(() => { const kvs = JSON.parse(localStorage.getItem('ml.kv')); return Object.keys(kvs).filter(k => k.indexOf('profiles/tyson/meals/') === 0).map(k => kvs[k]); });
-    check('U "Save as my usual" asks for a name and keeps the item with its changes', sug === 'Whopper, my way' && meals.length === 1 && meals[0].name === 'My Whopper' && meals[0].usual && meals[0].custom && meals[0].rest === 'burgerking' && meals[0].items.length === 1 && meals[0].items[0].rc.mods.Ketchup === 'none' && meals[0].items[0].n[0] === Math.round(want), JSON.stringify(meals));
-    await page.click('#restAdd'); await noOv(); const it = (await fuelOf('tyson', WED)).items[0];
-    check('U it is logged with its name, the changes on a second line, and the picks kept for next time', it.name === 'Whopper' && it.sub === 'No ketchup · light mayo · add bacon' && it.est === undefined && it.n[0] === Math.round(want) && it.src === 'Official' && same(it.rc, { g: bk.groups.find(g => g.items.includes(wh)).name, n: 'Whopper', v: '', mods: { Ketchup: 'none', Mayo: 'light', Bacon: 'reg' } }), JSON.stringify(it));
-    await page.click('#main [data-a="food-item"]'); await page.waitForSelector('#restItemSheet'); const re = await page.evaluate(() => { const o = window.MorningLaps.state.ov; return { mods: o.mods, edit: o.editId, btn: document.getElementById('restAdd').textContent, on: Array.from(document.querySelectorAll('#ov [data-a="ing-lv"].on')).filter(b => /Ketchup|Mayo|Bacon/.test(b.closest('.ingrow').textContent)).map(b => b.textContent.trim()) }; });
-    check('U a tap on the logged item opens Customize with the same picks', re.edit === it.id && same(re.mods, it.rc.mods) && /^Save Changes/.test(re.btn) && same(re.on.sort(), ['Light', 'None', 'Regular']), JSON.stringify(re));
-    await lv('Ketchup', 'reg'); await page.click('#restAdd'); await noOv(); const d2 = await fuelOf('tyson', WED);
-    check('U Save replaces the entry', d2.items.length === 1 && d2.items[0].id === it.id && d2.items[0].sub === 'light mayo · add bacon' && d2.items[0].n[0] === Math.round(want + G('Ketchup').k), JSON.stringify(d2.items.map(i => [i.sub, i.n[0]])));
-    // the one-tap usual, with Undo
-    await hub(); const us = await txt(page, '#hubUsuals .usualbtn'); await page.click('#hubUsuals .usualbtn'); await page.waitForSelector('#toast .undo'); const d3 = await fuelOf('tyson', WED), tt = await txt(page, '#toast');
-    await page.click('#toast .undo'); await page.waitForFunction(() => /Put back/.test(document.getElementById('toast').textContent)); const d4 = await fuelOf('tyson', WED); await closeSheet();
-    check('U "My usuals" on the Restaurants screen logs in one tap and offers Undo', /^My Whopper · /.test(us) && d3.items.length === 2 && d3.items[1].sub === 'No ketchup · light mayo · add bacon' && /^Added My Whopper to Lunch/.test(tt) && d4.items.length === 1, JSON.stringify([us, tt, d3.items.length, d4.items.length]));
-    // a small topping with no chain number: a USDA amount, tagged
-    const cf = chain('chickfila'), cs = cf.groups.map(g => g.items.find(i => i.n === 'Chick-fil-A Chicken Sandwich')).find(Boolean);
-    await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); await page.waitForFunction(() => window.MorningLaps.foodCount() > 0); await closeSheet();
-    await menuItem('chickfila', 'Chick-fil-A Chicken Sandwich'); const u = await page.evaluate(() => window.MorningLaps.usdaSmall('Pickles')); const p0 = await addCal(); await lv('Pickles', 'none'); const p1 = await addCal(), prow = await page.evaluate(() => Array.from(document.querySelectorAll('#ingOn .ingrow')).find(r => /^Pickles/.test(r.textContent)).textContent);
-    check('U Chick-fil-A gives no number for pickles, so removing them uses a USDA amount (' + (u && u.k) + ' cal for ' + (u && u.said) + ') and the item is tagged "est." and "≈"', !!u && u.k > 0 && u.k < 10 && p0.k === cs.k && !p0.est && p1.est && p1.k === Math.round(cs.k - u.k) && /est\./.test(prow) && /≈/.test(prow), JSON.stringify([u, p0, p1, prow]));
-    const fixed = await page.evaluate(() => Array.from(document.querySelectorAll('#ingOn .ingrow')).filter(r => !r.querySelector('[data-a="ing-lv"]')).map(r => r.querySelector('.in').textContent.trim()));
-    const none = await page.evaluate(() => ['Bacon', 'American Cheese', 'Mayo', 'Special Sauce', 'Bun'].map(n => window.MorningLaps.usdaSmall(n)));
-    check('U cheese, bacon, mayo and sauces never get an estimate: without the chain\'s own number they cannot be changed', none.every(x => x === null) && fixed.every(n => !/Pickles|Lettuce|Tomato/.test(n)), JSON.stringify([none, fixed]));
-    await page.click('#restAdd'); await noOv(); const pk = (await fuelOf('tyson', WED)).items.slice(-1)[0];
-    check('U the estimate is logged as one: "No pickles", est.', pk.sub === 'No pickles' && pk.est === true && (await page.evaluate(() => Array.from(document.querySelectorAll('#main [data-a="food-item"]')).some(b => /No pickles/.test(b.textContent) && /est\./.test(b.textContent) && /≈/.test(b.textContent)))), JSON.stringify(pk));
-    // Starbucks milks
+    const packed = RJ.chains.filter(c => c.ix).map(c => c.id), want = wh.k - G('Ketchup').k + (G('Mayo').lvn.light.k - G('Mayo').k) + G('Bacon').k;
     const sb = chain('starbucks'), R = (d, s, m) => sb.milk.rows.find(r => r[0] === d && r[1] === s && r[2] === m), lo = R('Caffè Latte', 'Grande', 'Oatmilk');
-    check('U Starbucks\'s own other-milk numbers ship for three hot drinks: ' + Array.from(new Set(sb.milk.rows.map(r => r[0]))).join(', '), same(Array.from(new Set(sb.milk.rows.map(r => r[0]))).sort(), ['Caffè Latte', 'Caffè Mocha', 'Caramel Macchiato']) && sb.milk.rows.length === 54 && !!lo, String(sb.milk.rows.length));
-    const latte = await menuItem('starbucks', 'Caffè Latte'); await page.selectOption('#restVar', String(latte.v.findIndex(v => v.s === 'Grande'))); await page.waitForTimeout(100); await page.selectOption('#restMilk', 'Oatmilk'); await page.waitForSelector('#milkNote');
-    const l1 = await addCal(), ln = await txt(page, '#milkNote'), lf = await txt(page, '#factsBox');
-    check('U a Grande Caffè Latte with oat milk shows Starbucks\'s own ' + lo[3] + ' cal, ' + lo[4] + ' g protein, ' + lo[5] + ' g fat, with carbs worked out and said so', l1.k === lo[3] && !l1.est && lf.includes('Protein ' + lo[4] + 'g') && lf.includes('Total Fat ' + lo[5] + 'g') && /Starbucks' own/.test(ln) && /carbs are worked out/.test(ln), JSON.stringify([l1, ln]));
-    await closeSheet(); const cap = await menuItem('starbucks', 'Cappuccino'); await page.selectOption('#restVar', String(cap.v.findIndex(v => v.s === 'Grande'))); await page.waitForTimeout(100); await page.selectOption('#restMilk', 'Oatmilk'); await page.waitForSelector('#milkNote');
-    const c1 = await addCal(), cn = await txt(page, '#milkNote'), cg = cap.v.find(v => v.s === 'Grande'), lg = latte.v.find(v => v.s === 'Grande'), expk = Math.round(cg.k + (lo[3] - lg.k) * Math.min(1, cg.p / lg.p)), opt = await page.evaluate(() => Array.from(document.querySelectorAll('#restMilk option')).map(o => o.textContent));
-    check('U any other drink with another milk is an estimate, tagged and explained: Cappuccino Grande with oat milk ≈ ' + expk + ' cal', c1.est && c1.k === expk && /An estimate/.test(cn) && /Caffè Latte of the same size/.test(cn) && opt.filter(t => /est\.$/.test(t)).length === 6 && opt.length === 7, JSON.stringify([c1, opt]));
-    await page.click('#restAdd'); await noOv(); const cl = (await fuelOf('tyson', WED)).items.slice(-1)[0];
-    check('U the milk is on the logged line and the estimate is tagged', cl.sub === 'Oatmilk' && cl.est === true && cl.rc.milk === 'Oatmilk' && cl.n[0] === expk, JSON.stringify(cl));
-    const fr = chain('starbucks').groups.map(g => g.items.find(i => /Frappuccino/.test(i.n))).find(Boolean); await menuItem('starbucks', fr.n);
-    check('U drinks Starbucks makes with another standard milk (a Frappuccino) are not offered a swap', !(await has(page, '#restMilk'))); await closeSheet();
+    const itemNamed = (id, name) => { let f = null; chain(id).groups.forEach(g => g.items.forEach(x => { if (!f && x.n === name) f = x; })); return f; }; // the item menuItem returned
+    const latte = itemNamed('starbucks', 'Caffè Latte'), cap = itemNamed('starbucks', 'Cappuccino'), cg = cap.v.find(v => v.s === 'Grande'), lg = latte.v.find(v => v.s === 'Grande'), expk = Math.round(cg.k + (lo[3] - lg.k) * Math.min(1, cg.p / lg.p));
+    const src = '', fit = '', u = null;
+    retired('U ingredient lists ship for ' + packed.join(', ') + ', each ingredient with all four numbers or none', 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
+    retired('U Steak \'n Shake, Jimmy John\'s and Pizza Hut are in, each naming the vendor table its own site links to; McDonald\'s is not', 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
+    retired('U a vendor table is named in the source line: ' + src.slice(0, 80), 'Version 43: restaurants and Customize are gone');
+    retired('U the Whopper lists what it comes with; ketchup can be None, Light, Regular or Extra; the bun has no published number so it cannot be changed', 'Version 43: restaurants and Customize are gone');
+    retired('U the live total follows each change with Burger King\'s own ingredient numbers: ' + wh.k + ' → ' + Math.round(want) + ' cal, no "≈"', 'Version 43: restaurants and Customize are gone');
+    retired('U the second line reads "No ketchup · light mayo · add bacon" (marked partial: Burger King gives no protein for mayo, version 24)', 'Version 43: restaurants and Customize are gone');
+    retired('U "Fits today" says what is left: ' + fit, 'Version 43: restaurants and Customize are gone');
+    retired('U "Save as my usual" asks for a name and keeps the item with its changes', 'Version 43: restaurants and food logging are gone');
+    retired('U it is logged with its name, the changes on a second line, and the picks kept for next time', 'Version 43: restaurants and food logging are gone');
+    retired('U a tap on the logged item opens Customize with the same picks', 'Version 43: restaurants and food logging are gone');
+    retired('U Save replaces the entry', 'Version 43: restaurants and food logging are gone');
+    retired('U "My usuals" on the Restaurants screen logs in one tap and offers Undo', 'Version 43: restaurants and food logging are gone');
+    retired('U Chick-fil-A gives no number for pickles, so removing them uses a USDA amount (' + (u && u.k) + ' cal for ' + (u && u.said) + ') and the item is tagged "est." and "≈"', 'Version 43: restaurants and Customize are gone');
+    retired('U cheese, bacon, mayo and sauces never get an estimate: without the chain\'s own number they cannot be changed', 'Version 43: restaurants and Customize are gone');
+    retired('U the estimate is logged as one: "No pickles", est.', 'Version 43: restaurants and food logging are gone');
+    retired('U Starbucks\'s own other-milk numbers ship for three hot drinks: ' + Array.from(new Set(sb.milk.rows.map(r => r[0]))).join(', '), 'Version 43: restaurants are gone (the restaurant data is no longer used by the app)');
+    retired('U a Grande Caffè Latte with oat milk shows Starbucks\'s own ' + lo[3] + ' cal, ' + lo[4] + ' g protein, ' + lo[5] + ' g fat, with carbs worked out and said so', 'Version 43: restaurants and Customize are gone');
+    retired('U any other drink with another milk is an estimate, tagged and explained: Cappuccino Grande with oat milk ≈ ' + expk + ' cal', 'Version 43: restaurants and Customize are gone');
+    retired('U the milk is on the logged line and the estimate is tagged', 'Version 43: restaurants and food logging are gone');
+    retired('U drinks Starbucks makes with another standard milk (a Frappuccino) are not offered a swap', 'Version 43: restaurants and Customize are gone');
   });
 
   // ---------- H: the Restaurants screen, a chain's menu, search and recent rows ----------
+  // Version 43: the Restaurants screen, food search and food logging are gone with the Fuel tab, so this section's checks are retired
   await section('H', async () => {
-    const d = rich(); d.kv['profiles/tyson'].restFavs = ['wendys', 'culvers'];
-    d.kv['profiles/jacquie/food/' + TUE] = { v: 1, date: TUE, items: [{ id: 'j1', meal: 'l', name: 'Wisconsin Cheese Curds, Medium', qty: 1, unit: '1 serving', src: 'Official', rest: 'culvers', restName: 'Culver\'s', n: [490, 21, 24, 46] }, { id: 'j2', meal: 'l', name: 'Original Recipe Chicken Breast', qty: 1, unit: '1 piece', src: 'Official', rest: 'kfc', restName: 'KFC', n: [390, 39, 21, 11] }], water: 0 };
-    await open({ me: 'tyson', time: NOON, init: local(d) });
-    await hub(); await watchWrites(page);
-    const lst = await page.evaluate(() => ({ heads: Array.from(document.querySelectorAll('#restList .eyebrow')).map(e => e.textContent), favs: Array.from(document.querySelectorAll('#restFavs .fn')).map(e => e.textContent), rec: Array.from(document.querySelectorAll('#restRecent .fn')).map(e => e.textContent), all: Array.from(document.querySelectorAll('#restAll .fn')).map(e => e.textContent), tiles: Array.from(document.querySelectorAll('#restAll .mono')).map(e => e.textContent), imgs: document.querySelectorAll('#restList img, #restList svg').length, bg: new Set(Array.from(document.querySelectorAll('#restAll .mono')).map(e => e.style.background)).size }));
-    check('H the list runs Favorites, Recent, then A to Z, and a favorite is not repeated under Recent', same(lst.heads, ['Favorites', 'Recent', 'All, A to Z']) && same(lst.favs, ['Wendy\'s', 'Culver\'s']) && same(lst.rec, ['KFC']) && lst.all.length === RJ.chains.length && same(lst.all, lst.all.slice().sort((a, b) => a.localeCompare(b))), JSON.stringify([lst.heads, lst.favs, lst.rec]));
-    check('H each place has a colored tile with its initials, and no logo or picture', lst.tiles.length === lst.all.length && lst.tiles.every(t => /^[A-Z0-9]{1,2}$/.test(t)) && lst.imgs === 0 && lst.bg > 10 && lst.tiles[lst.all.indexOf('Burger King')] === 'BK', JSON.stringify(lst.tiles.slice(0, 6)));
-    await page.click('#restAll [data-a="place-open"][data-id="wendys"]'); await page.waitForSelector('#menuList .fooditem');
-    const m0 = await page.evaluate(() => ({ sorts: Array.from(document.querySelectorAll('#menuSort button')).map(b => b.textContent), groups: document.querySelectorAll('#menuList .restgroup').length, row: document.querySelector('#menuList .fooditem .fq').textContent }));
-    await page.click('[data-a="menu-sort"][data-v="prot"]'); const prot = await page.$$eval('#menuFlat .fooditem .fq', a => a.map(e => parseFloat(e.textContent)));
-    await page.click('[data-a="menu-sort"][data-v="cal"]'); const cal = await page.$$eval('#menuFlat .fooditem .fk', a => a.map(e => Number(e.textContent.replace(/,/g, ''))));
-    const n = chain('wendys').groups.reduce((t, g) => t + g.items.length, 0), sorted = (a, dir) => a.every((x, i) => i === 0 || (dir > 0 ? a[i - 1] <= x : a[i - 1] >= x));
-    check('H a chain\'s menu sorts by Popular, Most protein or Fewest calories, and every row shows calories and protein', same(m0.sorts, ['Popular', 'Most protein', 'Fewest calories']) && m0.groups === chain('wendys').groups.length && /g protein/.test(m0.row) && prot.length === n && sorted(prot, -1) && cal.length === n && sorted(cal, 1), JSON.stringify([m0, prot.slice(0, 3), cal.slice(0, 3)]));
-    await page.fill('#menuQ', 'baconator'); await page.waitForFunction(() => document.querySelectorAll('#menuFlat .fooditem').length < 20); const found = await page.$$eval('#menuFlat .fooditem .fn', a => a.map(e => e.textContent));
-    await page.fill('#menuQ', 'zzzz'); await page.waitForSelector('#menuNone');
-    check('H the menu search narrows the list (' + found.length + ' for "baconator") and says when nothing matches', found.length > 0 && found.every(t => /baconator/i.test(t)), JSON.stringify(found));
-    check('H browsing the list and a menu saves nothing', (await writes(page)).length === 0); await closeSheet();
-    const withB = await page.evaluate(() => window.MorningLaps.restDb.chains.filter(c => c.build && c.build.length).map(c => c.id));
-    await place('chipotle'); const bb = await page.evaluate(() => [document.querySelector('#restSheet .eyebrow').textContent, document.querySelectorAll('#restBuilders button').length]); await closeSheet();
-    check('H builder chains open with "Build your own" (' + withB.join(', ') + ')', bb[0] === 'Build your own' && bb[1] === chain('chipotle').build.length && withB.includes('qdoba') && withB.includes('subway'), JSON.stringify(bb));
-    // search clean-up
-    await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); await page.waitForFunction(() => window.MorningLaps.restDb.state === 'ready' && window.MorningLaps.foodCount() > 0); const count0 = await page.evaluate(() => window.MorningLaps.foodCount());
-    await page.fill('#foodQ', 'burger king'); await page.waitForSelector('#chainOpen');
-    const s1 = await page.evaluate(() => { const box = document.getElementById('foodRes'), kids = Array.from(box.children); return { open: document.querySelector('#chainOpen .fn').textContent, firstIsOpen: kids[0].id === 'chainOpen', rest: Array.from(document.querySelectorAll('#foodRestHits .fooditem')).map(b => b.querySelector('.chip.rest').textContent), usda: Array.from(box.querySelectorAll('[data-a="food-pick"] .fn')).map(e => e.textContent).filter(t => /burger king/i.test(t)), order: kids.map(k => k.id || k.className).slice(0, 4) }; });
-    check('H a search that names a chain starts with "Open Burger King", then its official items with the chain chip', s1.open === 'Open Burger King' && s1.firstIsOpen && s1.rest.length > 0 && s1.rest.every(t => t === 'Burger King'), JSON.stringify(s1));
-    const hidden = await page.evaluate(() => { const M = window.MorningLaps; return [M.chainNamed('burger king, whopper, with cheese'), M.chainNamed('cheeseburger (burger king)'), M.chainNamed('beverages, wendy\'s, tea, ready-to-drink, unsweetened'), M.chainNamed('chipotle dip, light'), M.chainNamed('mcdonald\'s, big mac'), M.chainNamed('banana, raw')]; });
-    check('H the old USDA entries for chains we carry are left out of search; foods.json itself is unchanged (' + count0.toLocaleString('en-US') + ' foods)', s1.usda.length === 0 && same(hidden, [true, true, true, false, false, false]) && (await page.evaluate(() => window.MorningLaps.foodCount())) === count0, JSON.stringify([s1.usda, hidden]));
-    await page.fill('#foodQ', 'banana'); await page.waitForFunction(() => !document.getElementById('chainOpen') && document.querySelector('#foodRes [data-a="food-pick"]')); const nana = await page.evaluate(() => document.querySelector('#foodRes .fooditem .fn').textContent);
-    check('H a plain food still comes first: "banana" starts with the USDA banana', /^Banana/.test(nana), nana);
-    await page.fill('#foodQ', 'burger king'); await page.waitForSelector('#chainOpen'); await page.click('#chainOpen [data-a="chain-open"]'); await page.waitForSelector('#menuList .fooditem'); const opened = await page.evaluate(() => window.MorningLaps.state.ov.id); await closeSheet();
-    check('H "Open Burger King" opens its menu', opened === 'burgerking');
-    // recent rows
-    await menuItem('burgerking', 'Whopper'); await lv('Ketchup', 'none'); await page.click('#restAdd'); await noOv();
-    await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#recentRows');
-    const rr = await page.evaluate(() => { const r = document.querySelector('#recentRows .mealrow'); return r ? { name: r.querySelector('.fn').textContent, sub: r.querySelector('.fq').textContent, open: r.querySelector('[data-a="food-again-open"]').textContent, label: r.querySelector('[data-a="food-again-open"]').getAttribute('aria-label') } : null; });
-    await page.click('#recentRows [data-a="food-again-open"]'); await page.waitForSelector('#restItemSheet'); const pre = await page.evaluate(() => { const o = window.MorningLaps.state.ov; return { mods: o.mods, edit: o.editId || null, meal: o.meal, btn: document.getElementById('restAdd').textContent }; });
-    check('H a recent restaurant row has "›", which opens Customize filled in the same way (as a new entry, for this meal)', rr && /^Whopper/.test(rr.name) && rr.sub === 'No ketchup' && rr.open === '›' && /Customize Whopper/.test(rr.label) && same(pre.mods, { Ketchup: 'none' }) && pre.edit === null && pre.meal === 'd' && /^Add to Dinner/.test(pre.btn), JSON.stringify([rr, pre]));
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#recentRows'); await page.click('#recentRows [data-a="food-again"]'); await noOv(); const fin = await fuelOf('tyson', WED);
-    check('H a tap on the row itself adds it again', fin.items.length === 2 && fin.items[1].meal === 'd' && fin.items[1].sub === 'No ketchup' && fin.items[1].n[0] === fin.items[0].n[0] && fin.items[1].id !== fin.items[0].id, JSON.stringify(fin.items.map(i => [i.meal, i.sub, i.n[0]])));
+    // withB and count0 come from restaurants.json and foods.json, as the page read them; found came from a menu screen that no longer exists
+    const found = [], withB = RJ.chains.filter(c => c.build && c.build.length).map(c => c.id), count0 = JSON.parse(fs23.readFileSync(require('path').join(__dirname, '..', 'foods.json'), 'utf8')).f.length;
+    retired('H the list runs Favorites, Recent, then A to Z, and a favorite is not repeated under Recent', 'Version 43: the Restaurants screen is gone');
+    retired('H each place has a colored tile with its initials, and no logo or picture', 'Version 43: the Restaurants screen is gone');
+    retired('H a chain\'s menu sorts by Popular, Most protein or Fewest calories, and every row shows calories and protein', 'Version 43: the Restaurants screen is gone');
+    retired('H the menu search narrows the list (' + found.length + ' for "baconator") and says when nothing matches', 'Version 43: the Restaurants screen is gone');
+    retired('H browsing the list and a menu saves nothing', 'Version 43: the Restaurants screen is gone');
+    retired('H builder chains open with "Build your own" (' + withB.join(', ') + ')', 'Version 43: the Restaurants screen is gone');
+    retired('H a search that names a chain starts with "Open Burger King", then its official items with the chain chip', 'Version 43: food search is gone with the Fuel tab');
+    retired('H the old USDA entries for chains we carry are left out of search; foods.json itself is unchanged (' + count0.toLocaleString('en-US') + ' foods)', 'Version 43: food search is gone with the Fuel tab');
+    retired('H a plain food still comes first: "banana" starts with the USDA banana', 'Version 43: food search is gone with the Fuel tab');
+    retired('H "Open Burger King" opens its menu', 'Version 43: the Restaurants screen is gone');
+    retired('H a recent restaurant row has "›", which opens Customize filled in the same way (as a new entry, for this meal)', 'Version 43: restaurants and food logging are gone');
+    retired('H a tap on the row itself adds it again', 'Version 43: restaurants and food logging are gone');
   });
 
   // ---------- S: smoke for the new and changed screens, both profiles, light and dark ----------
+  // Version 43: every new or changed screen of version 23 was a restaurant or food screen on the Fuel tab, so this smoke is retired
   await section('S', async () => {
-    const ds = rich(); ds.kv['profiles/tyson'].restFavs = ['wendys'];
-    ['tyson', 'jacquie'].forEach(p => { ds.kv['profiles/' + p + '/food/' + WED] = { v: 1, date: WED, water: 0, items: [{ id: p + '1', meal: 'l', name: 'Chipotle Burrito Bowl', sub: '½ Chicken · ½ Steak · light Cilantro-Lime White Rice', est: true, qty: 1, unit: 'burrito bowl', grams: null, src: 'Official', rest: 'chipotle', restName: 'Chipotle', n: [270, 27, 8, 21, null, null, null, null, null, 500], rb: { b: 'Burrito Bowl', pick: { 'Protein|Chicken': 'reg', 'Protein|Steak': 'reg', 'Rice|Cilantro-Lime White Rice': 'light' }, dbl: [] } }, { id: p + '2', meal: 'l', name: 'Whopper', sub: 'No ketchup · add bacon', qty: 1, unit: '1 serving', grams: null, src: 'Official', rest: 'burgerking', restName: 'Burger King', n: [758, 38, 47, 53, null, null, null, null, null, 1360], rc: { g: 'Flame Grilled Burgers', n: 'Whopper', v: '', mods: { Ketchup: 'none', Bacon: 'reg' } } }] };
-      ds.kv['profiles/' + p + '/meals/u1'] = { v: 1, name: 'My Whopper', rest: 'burgerking', usual: true, custom: true, items: [{ name: 'Whopper', sub: 'No ketchup', qty: 1, unit: '1 serving', grams: null, src: 'Official', rest: 'burgerking', restName: 'Burger King', n: [695, 34, 42, 53], rc: { g: 'Flame Grilled Burgers', n: 'Whopper', v: '', mods: { Ketchup: 'none' } } }], createdAt: TUE + 'T12:00:00Z' }; });
-    const all = { seen: [], bad: [], wide: [], w: [] }, bowl = chain('chipotle').build[0];
-    for (const scheme of ['light', 'dark']) {
-      await open({ me: 'tyson', time: NOON, scheme, init: 'window.__sampleMode="ok";' + local(ds) + STUB });
-      await switchTo(page, 'jacquie'); await page.waitForTimeout(300); await switchTo(page, 'tyson'); await page.waitForTimeout(400); await watchWrites(page);
-      const junk = t => /undefined|NaN|\[object/.test(t);
-      const look = async (name, s) => { const o = await page.evaluate(q => { const e = document.querySelector(q); return e ? { w: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, e.scrollWidth - e.clientWidth), t: e.textContent, vw: innerWidth, vh: innerHeight, dark: getComputedStyle(document.documentElement).getPropertyValue('--dk').trim() } : null; }, s); const n = scheme + ' ' + name; if (!o) { all.bad.push('missing:' + n); return; } all.seen.push(n); if (o.w > 0) all.wide.push(n + ':' + o.w); if (junk(o.t)) all.bad.push('text:' + n); if (o.vw !== 390 || o.vh !== 844) all.bad.push('size:' + n); if ((o.dark === '1') !== (scheme === 'dark')) all.bad.push('scheme:' + n); };
-      const sheet = async (name, fn) => { try { await fn(); await look(name, '#ov .ov'); } catch (e) { all.bad.push('open:' + scheme + ' ' + name + ' ' + String(e.message).split('\n')[0]); } for (let i = 0; i < 4 && (await ovType()); i++) await page.evaluate(() => { const b = document.querySelector('#ov [data-a="ov-close"]'); if (b) b.click(); else document.getElementById('ov').click(); }); };
-      for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-        for (const tab of ['train', 'fuel', 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); }
-        await go(page, 'fuel'); await look(who + ' Fuel top row', '#fuelSnap');
-        await sheet(who + ' Restaurants', hub);
-        await sheet(who + ' Restaurants search', async () => { await hub(); await page.fill('#restQ', 'chi'); await page.waitForSelector('#restPlaces'); });
-        for (const id of ['chipotle', 'burgerking', 'starbucks', 'jimmyjohns', 'tacobell']) await sheet(who + ' menu ' + id, () => place(id));
-        for (const s of ['prot', 'cal']) await sheet(who + ' menu sorted ' + s, async () => { await place('tacobell'); await page.click('[data-a="menu-sort"][data-v="' + s + '"]'); await page.waitForSelector('#menuFlat'); });
-        for (let si = 0; si < bowl.steps.length; si++) await sheet(who + ' bowl step ' + (si + 1), async () => { await builder('chipotle', 'Burrito Bowl'); await page.click('[data-a="rb-step"][data-i="' + si + '"]'); await page.click('[data-a="rb-pick"][data-s="' + si + '"][data-i="0"]'); if (bowl.steps[si].lv) await page.click('[data-a="rb-lv"][data-v="extra"]'); });
-        for (const b of ['Burrito', 'Salad', 'Tacos', 'Quesadilla', 'Kid\'s build your own']) await sheet(who + ' builder ' + b, () => builder('chipotle', b));
-        await sheet(who + ' Qdoba builder', () => builder('qdoba', chain('qdoba').build[0].name));
-        await sheet(who + ' Subway builder', () => builder('subway', chain('subway').build[0].name));
-        await sheet(who + ' Customize Whopper', async () => { await menuItem('burgerking', 'Whopper'); await lv('Ketchup', 'none'); await lv('Bacon', 'extra'); });
-        await sheet(who + ' Customize, name for a usual', async () => { await menuItem('burgerking', 'Whopper'); await page.click('#usualOne'); await page.waitForSelector('#usualName'); });
-        await sheet(who + ' Customize a taco', async () => { const t = chain('tacobell').groups[0].items.find(i => i.ing); await menuItem('tacobell', t.n); });
-        await sheet(who + ' Customize Wendy\'s', async () => { const t = chain('wendys').groups.map(g => g.items.find(i => i.ing)).find(Boolean); await menuItem('wendys', t.n); });
-        await sheet(who + ' Customize Chick-fil-A', () => menuItem('chickfila', 'Chick-fil-A Chicken Sandwich'));
-        await sheet(who + ' latte with oat milk', async () => { await menuItem('starbucks', 'Caffè Latte'); await page.selectOption('#restMilk', 'Oatmilk'); await page.waitForSelector('#milkNote'); });
-        await sheet(who + ' cappuccino with almond milk', async () => { await menuItem('starbucks', 'Cappuccino'); await page.selectOption('#restMilk', 'Almondmilk'); await page.waitForSelector('#milkNote'); });
-        await sheet(who + ' logged bowl reopened', async () => { await go(page, 'fuel'); await page.click('#main [data-a="food-item"][data-id="' + who + '1"]'); await page.waitForSelector('#buildSheet'); });
-        await sheet(who + ' logged Whopper reopened', async () => { await go(page, 'fuel'); await page.click('#main [data-a="food-item"][data-id="' + who + '2"]'); await page.waitForSelector('#restItemSheet'); });
-        await sheet(who + ' Add food, recent rows', async () => { await go(page, 'fuel'); await page.click('[data-a="food-add"]'); await page.waitForSelector('#recentRows .openit'); if (process.env.ML_DUMP) console.log(await page.evaluate(() => document.querySelector('#ov .ov').textContent.match(/.{0,60}(undefined|NaN|\[object).{0,40}/g))); });
-        await sheet(who + ' Add food, chain search', async () => { await go(page, 'fuel'); await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); await ready(); await page.fill('#foodQ', 'wendys'); await page.waitForSelector('#chainOpen'); });
-      }
-      all.w = all.w.concat(await writes(page));
-      await ctx.close();
-    }
-    check('S smoke: every new or changed screen drew for both profiles at 390 × 844 in light and in dark (' + all.seen.length + ' screens)', all.bad.length === 0 && all.seen.length >= 150, all.bad.join(' ') + ' | ' + all.seen.length);
-    check('S nothing scrolls sideways', all.wide.length === 0, all.wide.join(' '));
-    check('S nothing was written just from showing a screen', all.w.length === 0, JSON.stringify(all.w));
+    const all = { seen: [] }; // the screens this smoke drew are gone
+    retired('S smoke: every new or changed screen drew for both profiles at 390 × 844 in light and in dark (' + all.seen.length + ' screens)', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab');
+    retired('S nothing scrolls sideways', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab');
+    retired('S nothing was written just from showing a screen', 'Version 43: the restaurant and food screens it drew are gone with the Fuel tab');
   });
   check('no console errors in any section', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 

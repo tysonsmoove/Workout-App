@@ -1,7 +1,8 @@
 // Time boundaries, for Tyson on the seeded account.
 // (a) Midnight with the page open: Wed Dec 9, 23:58. Train and Fuel, a water chip, then the phone is away past
 //     midnight and comes back (the app moves "today" forward when it returns to the front): Fuel and Train again, and
-//     a second water chip, which must land on Thursday.
+//     a second water chip, which must land on Thursday. Version 43 tracks workouts only: the Fuel and water steps are
+//     retired (their step numbers are kept), so the phone stays on Train through midnight.
 // (b) A week boundary: Sun Dec 13, 23:58. Train and Compete, then the clock runs into Monday with the page in front (the
 //     app's one-minute timer notices): the new week's targets are locked, Compete shows last week as provisional. Away
 //     and back changes nothing more. Away until Wednesday: last week's final result pops up and is closed with a tap.
@@ -30,7 +31,6 @@ const hold = async (S, iso, what) => { if ((await now(S)) >= Date.parse(iso)) th
 const awayTo = async (S, iso) => { await S.away(Date.parse(iso) - (await now(S))); };
 const dayLine = (S, text) => S.waitFn(t => document.getElementById('todayLine').textContent.indexOf(t) === 0, text);
 const toastGone = S => S.waitFor('#toast', { state: 'hidden' });
-const water = async (S, oz, total) => { await S.tap('[data-a="water"][data-oz="' + oz + '"]'); await S.waitFn(t => document.getElementById('waterNow').textContent.trim() === t, String(total)); await S.waitFor('#toast:not([hidden])'); };
 
 module.exports = {
   name: '17-midnight-week',
@@ -43,21 +43,17 @@ module.exports = {
     const A = await L.open(WA, { who: 'tyson', time: K.at('2026-12-10', '04:58') }); // 23:58 on Wed Dec 9 in Indianapolis
     await popups(A, 'a-boot');
     await A.step('a-train-2358');
-    await A.tab('fuel');
-    await A.step('a-fuel-2358');
+    A.n++; // retired in Version 43: a-fuel-2358
     // 23:58:50. The page has been open for under a minute, so the app's one-minute timer has not armed yet: only coming
     // back to the front moves the day.
     await hold(A, '2026-12-10T04:58:50Z', '(a)');
-    await water(A, 8, 8);
-    await A.step('a-water-before-midnight');
+    A.n++; // retired in Version 43: a-water-before-midnight
     await A.away(130000); // away until 00:01:00 on Thu Dec 10, then back
-    await dayLine(A, 'Thu Dec 10'); await A.waitFn(() => document.getElementById('waterNow').textContent.trim() === '0');
+    await dayLine(A, 'Thu Dec 10');
     await A.ff(400); await quiet(WA); // the phone's own settings are saved 0.3 s later
-    await A.step('a-fuel-after-midnight');
-    await water(A, 12, 12);
-    await A.step('a-water-after-midnight');
-    await A.ff(2300); await toastGone(A); await quiet(WA);
-    await A.tab('train');
+    A.n++; // retired in Version 43: a-fuel-after-midnight
+    A.n++; // retired in Version 43: a-water-after-midnight
+    // (Version 43: the phone never left Train, so there is no tab to come back from and no water toast to wait out)
     await A.step('a-train-after-midnight');
     await A.close();
 

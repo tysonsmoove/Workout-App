@@ -7,7 +7,7 @@
 // (helpers.capStub) in four states each: available, null, declined, rate limited.
 // Run: ML_ZXING=/path/to/zxing/umd/index.min.js node tests/v15.test.js   (without ML_ZXING the reader comes from the CDN)
 const fs = require('fs');
-const { hiOpen, chromium, check, results, T, newPage, val, txt, has, fill, go, score, fakeDb, capStub, finish } = require('./helpers');
+const { hiOpen, chromium, check, retired, results, T, newPage, val, txt, has, fill, go, score, fakeDb, capStub, finish } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const ZX_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
 const kvAll = page => page.evaluate(() => JSON.parse(localStorage.getItem('ml.kv') || '{}'));
@@ -172,7 +172,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const span = a => Math.round((Date.parse(a[a.length - 1]) - Date.parse(a[0])) / 86400000 / 7 * 10) / 10;
     check('S two profiles with six-plus weeks of history each', span(s.ts) >= 5.5 && span(s.js) >= 6 && s.ts.length >= 28 && s.js.length >= 18, s.ts.length + ' ' + s.js.length);
     check('S Tyson is in Phase 3 with two stalled lifts and a deload on offer', s.phase === 3 && s.cw === 5 && s.dl === 'offer' && s.sp && s.sp.w === 50 && s.pd && s.pd.w === 40 && s.cp === null, JSON.stringify(s));
-    check('S saved custom foods, with and without a barcode', same(s.foods.sort(), [['Overnight oats', ''], ['Paddock protein bar', '4006381333931'], ['Trackside chili', '0012345678905']]), JSON.stringify(s.foods));
+    retired('S saved custom foods, with and without a barcode', 'Version 43: custom foods are gone with food logging (the old docs stay in the log, unloaded)');
     check('S the stubs answer for sample and downloads, and the app is in browser-only mode', await ML(page, () => { const M = window.MorningLaps; return !!M.caps.sample && !!M.caps.images && !!M.caps.downloads && M.state.storage === 'local' && window.__uses.includes('sample') && window.__uses.includes('downloads'); }));
   });
 
@@ -260,226 +260,84 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
 
   // ---------- New 4: scan a barcode ----------
   await section('B', async () => {
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs()) });
-    const norm = await ML(page, () => { const n = window.MorningLaps.normBarcode; return [n('012345678905', 'UPC_A'), n('0012345678905', 'EAN_13'), n('01234565', 'UPC_E'), n('96385074', 'EAN_8'), n('4006381333931'), n('0 12345 67890 5'), n('012345678906'), n('12345'), n('abc'), n('01234565'), n('96385074')]; });
-    check('B one stored form: UPC-A gets a leading 0, UPC-E is expanded, EAN-13 and EAN-8 are kept, bad digits are refused',
-      same(norm, ['0012345678905', '0012345678905', '0012345000065', '96385074', '4006381333931', '0012345678905', null, null, null, '0012345000065', '96385074']), JSON.stringify(norm));
-    await addFood('l'); await watchWrites(page);
-    const btn = await page.evaluate(() => { const row = document.getElementById('foodTools'), kids = Array.from(row.children), inp = document.getElementById('scanFile'); return { order: kids.map(k => k.textContent.trim()), accept: inp.accept, capture: inp.getAttribute('capture'), type: inp.type, covers: inp.getBoundingClientRect().width >= inp.parentElement.getBoundingClientRect().width - 2 }; });
-    check('B "Scan barcode" sits next to Quick add, as a camera file input', btn.order[0] === 'Quick add calories' && btn.order[1] === 'Scan barcode' && btn.accept === 'image/*' && btn.capture === 'environment' && btn.type === 'file' && btn.covers, JSON.stringify(btn));
-    // a UPC-A photo of a saved product
-    await scan(PH.upca); await waitOv('fooditem');
-    const a = await page.evaluate(() => ({ head: document.querySelector('#ov h2').textContent, add: document.getElementById('foodAdd').textContent, qty: document.getElementById('fQty').value, zx: !!window.ZXing }));
-    check('B a UPC-A photo opens the saved food, ready to log', a.head === 'Trackside chili' && a.add === 'Add to Lunch · 320 cal' && a.qty === '1' && a.zx, JSON.stringify(a));
-    await page.click('#foodAdd'); await page.waitForSelector('#ov', { state: 'hidden' });
-    const logged = (await kv(page, 'profiles/jacquie/food/2026-12-09')).items.slice(-1)[0];
-    check('B and logging it works as for any food', logged.name === 'Trackside chili' && logged.meal === 'l' && logged.n[0] === 320 && logged.src === 'Yours', JSON.stringify(logged));
-    // an EAN-13 photo of the same product: bigger, sideways
-    await addFood('d'); await scan(PH.ean13same); await waitOv('fooditem');
-    check('B an EAN-13 photo of the same product matches the same saved food', await txt(page, '#ov h2') === 'Trackside chili');
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.ean13); await waitOv('fooditem');
-    check('B an EAN-13 product is found too', await txt(page, '#ov h2') === 'Paddock protein bar');
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.far); await waitOv('fooditem');
-    check('B a small barcode in a big phone photo is still read', await txt(page, '#ov h2') === 'Paddock protein bar');
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    // a blurry photo: type the digits
-    await watchWrites(page);
-    await scan(PH.blurry); await waitOv('scan:type');
-    check('B a blurry photo says so and offers a box for the digits', (await txt(page, '#scanMsg')).includes('Couldn\'t read the barcode') && await has(page, '#scanDigits') && await page.evaluate(() => document.activeElement.id === 'scanDigits') && await has(page, '#ov [data-file="scan"]'));
-    await fill(page, '#scanDigits', '012345678906'); await page.click('[data-a="scan-digits"]');
-    check('B digits that fail the check digit are refused', (await ovType()) === 'scan:type' && (await txt(page, '#scanMsg')).includes('not a valid barcode'));
-    await fill(page, '#scanDigits', '0 12345 67890 5'); await page.click('[data-a="scan-digits"]'); await waitOv('fooditem');
-    check('B typed digits find the saved food', await txt(page, '#ov h2') === 'Trackside chili');
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    // a miss, with Claude available: label photo -> the form, filled
-    await scan(PH.fresh); await waitOv('scan:miss');
-    const miss = await txt(page, '#ov');
-    check('B a miss says "New product. Take a photo of the Nutrition Facts label."', (await txt(page, '#scanMiss')) === 'New product. Take a photo of the Nutrition Facts label.' && miss.includes('Barcode 036000291452') && miss.includes('Link to a food we already made') && await has(page, '#labelFile'), miss);
-    check('B the label input is a camera file input', await page.$eval('#labelFile', i => i.accept === 'image/*' && i.getAttribute('capture') === 'environment'));
-    await scan(PH.label, '#labelFile'); await waitOv('custom');
-    const q = (await asked())[0], f = await form();
-    check('B the label photo is shrunk to about 1600 px on the long side before it is sent', (await asked()).length === 1 && q.images.length === 1 && Math.max(q.images[0].w, q.images[0].h) === 1600 && Math.min(q.images[0].w, q.images[0].h) === 1200 && q.images[0].type === 'image/jpeg' && q.images[0].size < 4000000, JSON.stringify(q.images));
-    check('B the prompt asks for JSON only, per serving, with null for anything unreadable and never a guess', /JSON only/.test(q.input) && /per serving/i.test(q.input) && /"name": string or null/.test(q.input) && /product name only if it is printed/.test(q.input) && /use null\. Never guess/.test(q.input) && ['calories', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'sugars_g', 'sat_fat_g', 'sodium_mg', 'serving'].every(k => q.input.includes('"' + k + '"')), q.input);
-    check('B the Create a food form opens filled with those values and the barcode', await txt(page, '#ov h2') === 'Create a food' && same(f, { name: '', serving: '2/3 cup (55 g)', kcal: '230', p: '3', c: '37', f: '8', fiber: '4', sugar: '', sat: '1', na: '160', barcode: '036000291452' }), JSON.stringify(f));
-    const marks = await page.evaluate(() => ({ note: document.getElementById('labelCheck').textContent, unread: Array.from(document.querySelectorAll('#ov [data-unread]')).map(e => e.dataset.unread).sort(), boxes: Array.from(document.querySelectorAll('#ov input.unread')).map(e => e.dataset.ovf).sort() }));
-    check('B with "Check these against the label." and the fields that came back null marked', marks.note.startsWith('Check these against the label.') && same(marks.unread, ['name', 'sugar']) && same(marks.boxes, ['name', 'sugar']), JSON.stringify(marks));
-    check('B nothing is saved until the person confirms', (await writes(page)).length === 0 && !Object.keys(await kvAll(page)).some(k => k.startsWith('foods/') && !['foods/cf1', 'foods/cf2', 'foods/cf3'].includes(k)));
-    await page.click('[data-a="custom-save"]'); check('B a name is still required', (await toastWith(page, 'Give the food a name')).includes('name'));
-    await fill(page, '#ov [data-ovf="name"]', 'Granola crunch'); await page.click('[data-a="custom-save"]'); await waitOv('fooditem');
-    const all = await kvAll(page), nid = Object.keys(all).find(k => k.startsWith('foods/') && all[k].name === 'Granola crunch'), nd = all[nid];
-    check('B it saves as a normal shared custom food with the barcode', !!nd && nd.barcode === '0036000291452' && nd.serving === '2/3 cup (55 g)' && same(nd.n, [230, 3, 8, 37, 4, null, 1, null, null, 160, null, null, null, null]) && nd.by === 'jacquie' && Object.keys(nd).sort().join() === 'barcode,by,createdAt,n,name,serving', JSON.stringify(nd));
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.fresh); await waitOv('fooditem');
-    check('B a second scan of that product opens it directly, with no question to Claude', await txt(page, '#ov h2') === 'Granola crunch' && (await asked()).length === 1);
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    // the short codes
-    await scan(PH.ean8); await waitOv('scan:miss'); const e8 = await txt(page, '#ov .ov-head');
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.upce); await waitOv('scan:miss'); const ue = await txt(page, '#ov .ov-head');
-    check('B EAN-8 and UPC-E photos are read: 96385074, and 01234565 expanded to 012345000065', e8.includes('Barcode 96385074') && ue.includes('Barcode 012345000065'), e8 + ' | ' + ue);
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.upceTurned); await waitOv('scan:miss'); const ut = await txt(page, '#ov .ov-head');
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.upce1); await waitOv('scan:miss'); const u1 = await txt(page, '#ov .ov-head');
-    check('B a UPC-E is read sideways and upside down, and with number system 1', ut.includes('Barcode 042100005264') && u1.includes('Barcode 112345000062'), ut + ' | ' + u1);
-    // link to a food we already made
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.other); await waitOv('scan:miss'); await page.click('[data-a="scan-link"]'); await waitOv('scan:link');
-    const list = await page.$$eval('#linkList .fooditem', els => els.map(e => e.querySelector('.fn').textContent));
-    check('B "Link to a food we already made" lists our foods', same(list, ['Granola crunch', 'Overnight oats', 'Paddock protein bar', 'Trackside chili']) && (await txt(page, '#linkList')).includes('replaces barcode'), JSON.stringify(list));
-    await page.click('#linkList .fooditem[data-id="cf3"]'); await waitOv('fooditem');
-    const oats = await kv(page, 'foods/cf3');
-    check('B picking one adds the barcode to it, and nothing else changes', oats.barcode === '5901234123457' && oats.name === 'Overnight oats' && same(oats.n, OATS.n) && oats.createdAt === OATS.createdAt && oats.updatedBy === 'jacquie', JSON.stringify(oats));
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.other); await waitOv('fooditem');
-    check('B and the next scan opens the linked food', await txt(page, '#ov h2') === 'Overnight oats');
-    // Edit food: see, change and clear the barcode
-    await page.click('[data-a="custom-edit"]'); await waitOv('custom');
-    check('B Edit food shows the barcode', await val(page, '#customBarcode') === '5901234123457' && await txt(page, '#ov h2') === 'Edit food');
-    check('B (a UPC-A shows as the 12 digits on the package, and is stored as 13)', nd.barcode === '0036000291452');
-    await fill(page, '#customBarcode', '0012345678905'); await page.click('[data-a="custom-save"]');
-    check('B a barcode that is already on another food is refused', (await toastWith(page, 'already on')).includes('Trackside chili') && (await ovType()) === 'custom');
-    await fill(page, '#customBarcode', '1234'); await page.click('[data-a="custom-save"]');
-    check('B an invalid barcode is refused', (await toastWith(page, 'not valid')).includes('not valid') && (await kv(page, 'foods/cf3')).barcode === '5901234123457');
-    await fill(page, '#customBarcode', '96385074'); await page.click('[data-a="custom-save"]'); await waitOv('fooditem');
-    check('B the barcode can be changed', (await kv(page, 'foods/cf3')).barcode === '96385074');
-    await page.click('[data-a="custom-edit"]'); await waitOv('custom'); await fill(page, '#customBarcode', ''); await page.click('[data-a="custom-save"]'); await waitOv('fooditem');
-    check('B and cleared', !('barcode' in (await kv(page, 'foods/cf3'))) && (await kv(page, 'foods/cf3')).name === 'Overnight oats');
-    // no image anywhere
-    const dump = await page.evaluate(() => JSON.stringify(Object.assign({}, localStorage)));
-    check('B no photo is written anywhere: storage holds no image data', !/data:image|base64|blob:|\.png|\.jpg|image\/jpeg/i.test(dump) && dump.length < 200000, String(dump.length));
-    check('B and Claude was sent a photo only for the label', (await asked()).length === 1 && (await asked())[0].images.length === 1);
+    retired('B one stored form: UPC-A gets a leading 0, UPC-E is expanded, EAN-13 and EAN-8 are kept, bad digits are refused', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B "Scan barcode" sits next to Quick add, as a camera file input', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a UPC-A photo opens the saved food, ready to log', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B and logging it works as for any food', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B an EAN-13 photo of the same product matches the same saved food', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B an EAN-13 product is found too', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a small barcode in a big phone photo is still read', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a blurry photo says so and offers a box for the digits', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B digits that fail the check digit are refused', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B typed digits find the saved food', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a miss says "New product. Take a photo of the Nutrition Facts label."', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B the label input is a camera file input', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B the label photo is shrunk to about 1600 px on the long side before it is sent', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B the prompt asks for JSON only, per serving, with null for anything unreadable and never a guess', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B the Create a food form opens filled with those values and the barcode', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B with "Check these against the label." and the fields that came back null marked', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B nothing is saved until the person confirms', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a name is still required', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B it saves as a normal shared custom food with the barcode', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a second scan of that product opens it directly, with no question to Claude', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B EAN-8 and UPC-E photos are read: 96385074, and 01234565 expanded to 012345000065', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a UPC-E is read sideways and upside down, and with number system 1', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B "Link to a food we already made" lists our foods', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B picking one adds the barcode to it, and nothing else changes', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B and the next scan opens the linked food', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B Edit food shows the barcode', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B (a UPC-A shows as the 12 digits on the package, and is stored as 13)', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a barcode that is already on another food is refused', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B an invalid barcode is refused', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B the barcode can be changed', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B and cleared', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B no photo is written anywhere: storage holds no image data', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B and Claude was sent a photo only for the label', 'Version 43: barcode scanning and custom foods are gone with food logging');
   });
   await section('B2', async () => { // rate limited, declined, unavailable
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs()) });
-    await addFood('l'); await scan(PH.fresh); await waitOv('scan:miss');
-    await page.evaluate(() => { window.__sampleMode = 'rate'; });
-    await scan(PH.label, '#labelFile'); await page.waitForSelector('#scanMsg');
-    check('B rate limited: it says so and keeps the controls', (await ovType()) === 'scan:miss' && (await txt(page, '#scanMsg')).includes('busy right now') && await has(page, '#labelFile') && await has(page, '[data-a="scan-blank"]') && await ML(page, () => !!window.MorningLaps.caps.sample) && (await asked()).length === 1);
-    await page.evaluate(() => { window.__sampleMode = 'fail'; });
-    await scan(PH.label, '#labelFile'); await page.waitForFunction(() => document.getElementById('scanMsg') && document.getElementById('scanMsg').textContent.includes('could not be read'));
-    check('B a failed read says so, keeps the controls, and is not retried', (await ovType()) === 'scan:miss' && (await asked()).length === 2);
-    await page.evaluate(() => { window.__sampleMode = 'ok'; window.__labelReply = { name: 'nope', serving: null, calories: null, protein_g: null, carbs_g: null, fat_g: null, fiber_g: null, sugars_g: null, sat_fat_g: null, sodium_mg: null }; });
-    await scan(PH.label, '#labelFile'); await page.waitForFunction(() => document.getElementById('scanMsg') && document.getElementById('scanMsg').textContent.includes('Couldn\'t read a Nutrition Facts label'));
-    check('B a photo with no readable label is not turned into numbers', (await ovType()) === 'scan:miss');
-    await page.click('[data-a="scan-blank"]'); await waitOv('custom');
-    check('B "Type the label in" opens the blank form with the barcode', same(await form(), { name: '', serving: '', kcal: '', p: '', c: '', f: '', fiber: '', sugar: '', sat: '', na: '', barcode: '036000291452' }) && !(await has(page, '#labelCheck')));
-    await ctx.close();
-    // declined at the first question
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs()) });
-    await addFood('l'); check('B (before) "Describe it" is offered', await has(page, '[data-a="describe-open"]'));
-    await scan(PH.fresh); await waitOv('scan:miss'); await page.evaluate(() => { window.__sampleMode = 'declined'; });
-    await scan(PH.label, '#labelFile'); await waitOv('custom');
-    check('B declined: the same form opens blank with only the barcode filled', same(await form(), { name: '', serving: '', kcal: '', p: '', c: '', f: '', fiber: '', sugar: '', sat: '', na: '', barcode: '036000291452' }) && (await txt(page, '#scanNote')).includes('New product') && !(await has(page, '#labelCheck')) && await has(page, '#ov [data-a="scan-link"]'), JSON.stringify(await form()));
-    await fill(page, '#ov [data-ovf="name"]', 'Typed in'); await fill(page, '#ov [data-ovf="kcal"]', '120'); await page.click('[data-a="custom-save"]'); await waitOv('fooditem');
-    const all = await kvAll(page), nd = all[Object.keys(all).find(k => k.startsWith('foods/') && all[k].name === 'Typed in')];
-    check('B and it still saves with the barcode', nd.barcode === '0036000291452' && nd.n[0] === 120 && nd.serving === '1 serving');
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    check('B after a "no", nothing asks Claude again this visit', !(await has(page, '[data-a="describe-open"]')) && await ML(page, () => window.MorningLaps.caps.sample === null));
-    await scan(PH.other); await waitOv('custom');
-    check('B and the next miss goes straight to the blank form', (await form()).barcode === '5901234123457' && (await asked()).length === 1);
-    await ctx.close();
-    // sample unavailable from the start (Jacquie's account may not have it)
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs(), 'window.__sampleMode="null";') });
-    await addFood('l');
-    check('B sample unavailable: the scan button is still there', await has(page, '#scanFile') && await ML(page, () => window.MorningLaps.caps.sample === null));
-    await scan(PH.upca); await waitOv('fooditem');
-    check('B sample unavailable: a saved product still opens', await txt(page, '#ov h2') === 'Trackside chili');
-    await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-    await scan(PH.fresh); await waitOv('custom');
-    check('B sample unavailable: a miss opens the blank form with the barcode', same(await form(), { name: '', serving: '', kcal: '', p: '', c: '', f: '', fiber: '', sugar: '', sat: '', na: '', barcode: '036000291452' }) && (await txt(page, '#scanNote')).includes('New product') && await has(page, '#ov [data-a="scan-link"]'));
-    await page.click('#ov [data-a="scan-link"]'); await waitOv('scan:link'); await page.click('#linkList .fooditem[data-id="cf3"]'); await waitOv('fooditem');
-    check('B sample unavailable: linking to a food we made still works', (await kv(page, 'foods/cf3')).barcode === '0036000291452');
-    await ctx.close();
-    // photos not allowed here, text is
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs(), 'window.__noImages=true;') });
-    await addFood('l'); await scan(PH.fresh); await waitOv('custom');
-    check('B where photos cannot be sent, a miss opens the blank form and "Describe it" stays', (await form()).barcode === '036000291452' && (await asked()).length === 0);
-    await ctx.close();
-    // the reader itself cannot load
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs()), noReader: true });
-    await addFood('l'); await scan(PH.upca); await waitOv('scan:type');
-    check('B if the barcode reader cannot load, typing the digits still works', (await txt(page, '#scanMsg')).includes('reader could not load'));
-    await fill(page, '#scanDigits', '4006381333931'); await page.click('[data-a="scan-digits"]'); await waitOv('fooditem');
-    check('B (typed EAN-13 finds the bar)', await txt(page, '#ov h2') === 'Paddock protein bar');
+    retired('B rate limited: it says so and keeps the controls', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a failed read says so, keeps the controls, and is not retried', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B a photo with no readable label is not turned into numbers', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B "Type the label in" opens the blank form with the barcode', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B (before) "Describe it" is offered', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B declined: the same form opens blank with only the barcode filled', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B and it still saves with the barcode', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B after a "no", nothing asks Claude again this visit', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B and the next miss goes straight to the blank form', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B sample unavailable: the scan button is still there', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B sample unavailable: a saved product still opens', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B sample unavailable: a miss opens the blank form with the barcode', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B sample unavailable: linking to a food we made still works', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B where photos cannot be sent, a miss opens the blank form and "Describe it" stays', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B if the barcode reader cannot load, typing the digits still works', 'Version 43: barcode scanning and custom foods are gone with food logging');
+    retired('B (typed EAN-13 finds the bar)', 'Version 43: barcode scanning and custom foods are gone with food logging');
   });
 
   // ---------- New 5: describe a restaurant meal ----------
   await section('D', async () => {
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs()) });
-    await addFood('d'); await watchWrites(page);
-    check('D "Describe it" is in Add food when Claude is available', await has(page, '#foodTools [data-a="describe-open"]'));
-    await page.click('[data-a="describe-open"]'); await waitOv('describe:ask');
-    const ask = await page.evaluate(() => ({ ph: document.getElementById('descText').placeholder, focus: document.activeElement.id, note: document.getElementById('descNote').textContent, photo: !!document.getElementById('plateFile') }));
-    check('D a text box with the example, an optional plate photo, and the warning line', ask.ph === 'Chipotle chicken burrito bowl, white rice, black beans, cheese, guac' && ask.focus === 'descText' && ask.photo && ask.note === 'Estimates can be off by 20% or more. A restaurant\'s own nutrition page is better when it has one.', JSON.stringify(ask));
-    await page.click('[data-a="describe-go"]'); check('D nothing is sent for an empty box', (await toastWith(page, 'Say what you had')).includes('Say what you had') && (await asked()).length === 0);
-    await fill(page, '#descText', 'Chipotle chicken burrito bowl, white rice, black beans, guac');
-    await scan(PH.plate, '#plateFile'); await page.waitForSelector('#descPhoto .chip');
-    await page.click('[data-a="describe-go"]'); await waitOv('describe:list');
-    const q = (await asked())[0];
-    check('D the description and the plate photo go to Claude, asking for a JSON list', q.input.includes('Chipotle chicken burrito bowl, white rice, black beans, guac') && /JSON only/.test(q.input) && ['"name"', '"portion"', '"calories"', '"protein_g"', '"carbs_g"', '"fat_g"'].every(k => q.input.includes(k)) && q.images.length === 1 && Math.max(q.images[0].w, q.images[0].h) === 1600, JSON.stringify(q.images));
-    const rows = () => page.$$eval('#descList .estrow', els => els.map(e => Array.from(e.querySelectorAll('input')).map(i => i.value)));
-    check('D the answer comes back as an editable list', same(await rows(), [['Chipotle chicken', 'about 4 oz', '180', '32', '0', '7'], ['White rice', '1 scoop', '210', '4', '40', '4'], ['Black beans', '1 scoop', '130', '8', '22', '1.5'], ['Guacamole', '1 side', '230', '2', '8', '22']]) && (await txt(page, '#descTotal')) === '4 items · 750 cal, estimated' && (await txt(page, '#descLog')) === 'Add to Dinner · 750 cal' && (await txt(page, '#descNote')).startsWith('Estimates can be off by 20% or more. A restaurant\'s own nutrition page is better when it has one.'), JSON.stringify(await rows()));
-    check('D nothing is logged yet', (await writes(page)).length === 0);
-    await fill(page, '#descList [data-di="1"][data-dk="kcal"]', '300'); await fill(page, '#descList [data-di="0"][data-dk="p"]', '40');
-    check('D editing a number updates the total in place', (await txt(page, '#descTotal')) === '4 items · 840 cal, estimated' && (await txt(page, '#descLog')) === 'Add to Dinner · 840 cal' && await page.evaluate(() => document.activeElement.dataset.dk === 'p'));
-    await page.click('#descList [data-a="describe-rm"][data-i="2"]'); await page.waitForFunction(() => document.querySelectorAll('#descList .estrow').length === 3);
-    check('D an item can be removed, and the edits stay', same((await rows()).map(r => r[0] + ':' + r[2]), ['Chipotle chicken:180', 'White rice:300', 'Guacamole:230']) && (await txt(page, '#descTotal')) === '3 items · 710 cal, estimated');
-    const before = (await kv(page, 'profiles/jacquie/food/2026-12-09')).items.length;
-    await page.click('#descLog'); await page.waitForSelector('#ov', { state: 'hidden' });
-    const items = (await kv(page, 'profiles/jacquie/food/2026-12-09')).items.slice(before);
-    check('D the list is logged to the chosen meal in one save, with the edited numbers and source "Estimate"', (await writes(page)).length === 1 && items.length === 3 && items.every(it => it.src === 'Estimate' && it.meal === 'd' && it.qty === 1) && same(items.map(it => [it.name, it.unit, it.n[0], it.n[1], it.n[2], it.n[3]]), [['Chipotle chicken', 'about 4 oz', 180, 40, 7, 0], ['White rice', '1 scoop', 300, 4, 4, 40], ['Guacamole', '1 side', 230, 2, 22, 8]]), JSON.stringify(items));
-    const tags = await page.$$eval('[data-mealsec="d"] .fooditem', els => els.map(e => e.querySelector('.fn').textContent.trim()));
-    const others = await page.$$eval('[data-mealsec="b"] .fooditem .chip.est, [data-mealsec="l"] .fooditem .chip.est', els => els.length);
-    check('D logged items show a small "est." tag in the day, and only they do', same(tags, ['Chipotle chicken est.', 'White rice est.', 'Guacamole est.']) && others === 0, JSON.stringify(tags));
-    await page.click('[data-mealsec="d"] .fooditem >> nth=0'); await waitOv('fooditem');
-    check('D the item sheet says it is an estimate', (await txt(page, '#ov .ov-head')).includes('an estimate'));
-    await page.keyboard.press('Escape');
-    await page.click('[data-a="food-add"][data-meal="s"]'); await page.waitForSelector('#foodQ');
-    const recent = await page.$$eval('#foodRes [data-a="food-again"] .fn', els => els.map(e => e.textContent.trim()));
-    check('D the tag shows in the recent list too', recent.filter(t => t.endsWith('est.')).length === 3 && recent.includes('Guacamole est.') && recent.includes('Greek yogurt'), JSON.stringify(recent));
-    await page.keyboard.press('Escape');
-    await page.click('[data-a="meal-saveas"][data-meal="d"]'); await page.waitForSelector('#mealName');
-    check('D and in a saved meal\'s list', (await page.$$eval('#ov .tbl .chip.est', els => els.length)) === 3);
-    await page.keyboard.press('Escape');
-    const csv = await ML(page, () => window.MorningLaps.foodCsv());
-    check('D the food spreadsheet marks them "Estimate"', csv.split('\r\n').filter(l => l.endsWith(',Estimate')).length === 3);
-    // rate limited, a failed answer, an answer with nothing in it
-    await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="describe-open"]'); await waitOv('describe:ask');
-    await fill(page, '#descText', 'two tacos and chips'); await page.evaluate(() => { window.__sampleMode = 'rate'; });
-    await page.click('[data-a="describe-go"]'); await page.waitForSelector('#descMsg');
-    check('D rate limited: it says so, keeps what was typed and keeps the button', (await txt(page, '#descMsg')).includes('busy right now') && await val(page, '#descText') === 'two tacos and chips' && await has(page, '[data-a="describe-go"]') && await ML(page, () => !!window.MorningLaps.caps.sample));
-    await page.evaluate(() => { window.__sampleMode = 'fail'; }); await page.click('[data-a="describe-go"]'); await page.waitForFunction(() => document.getElementById('descMsg') && document.getElementById('descMsg').textContent.includes('did not work'));
-    await page.evaluate(() => { window.__sampleMode = 'fenced'; }); await page.click('[data-a="describe-go"]'); await waitOv('describe:list');
-    check('D an answer wrapped in other text is still read, without asking again', (await rows()).length === 4 && (await asked()).filter(q => q.mode === 'fenced').length === 1);
-    await page.click('[data-a="describe-again"]'); await waitOv('describe:ask');
-    await page.evaluate(() => { window.__sampleMode = 'ok'; window.__mealReply = []; }); await page.click('[data-a="describe-go"]'); await page.waitForFunction(() => document.getElementById('descMsg') && document.getElementById('descMsg').textContent.includes('Couldn\'t estimate'));
-    check('D a failed or empty answer says so and logs nothing', (await ovType()) === 'describe:ask' && (await writes(page)).length === 1);
-    await page.evaluate(() => { window.__mealReply = { items: [{ name: 'Taco', portion: '2', calories: '340', protein_g: 18, carbs_g: 30, fat_g: 16 }, { name: '', calories: 100 }, { name: 'Bad', calories: -5 }, 'junk', { name: 'Chips', portion: 'small bag', calories: 140 }] }; });
-    await page.click('[data-a="describe-go"]'); await waitOv('describe:list');
-    check('D odd answers are cleaned: rows without a name or sane calories are dropped', same(await rows(), [['Taco', '2', '340', '18', '30', '16'], ['Chips', 'small bag', '140', '', '', '']]), JSON.stringify(await rows()));
-    await fill(page, '#descList [data-di="0"][data-dk="kcal"]', ''); await page.click('#descLog');
-    check('D a blank calorie box is refused with a plain message', (await toastWith(page, 'Enter the calories for Taco')).includes('Taco') && (await writes(page)).length === 1);
-    await ctx.close();
-    // declined
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs()) });
-    await addFood('d'); await watchWrites(page); await page.click('[data-a="describe-open"]'); await waitOv('describe:ask');
-    await fill(page, '#descText', 'pad thai'); await page.evaluate(() => { window.__sampleMode = 'declined'; }); await page.click('[data-a="describe-go"]'); await waitOv('food');
-    check('D declined: back to Add food with "Describe it" hidden, and nothing logged', !(await has(page, '[data-a="describe-open"]')) && (await toastWith(page, 'not available')).includes('Quick add') && (await writes(page)).length === 0 && await has(page, '[data-a="food-quick"]'));
-    await ctx.close();
-    // unavailable
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs(), 'window.__sampleMode="null";') });
-    await addFood('d');
-    check('D the button is hidden when sample is null', !(await has(page, '[data-a="describe-open"]')) && await has(page, '[data-a="food-quick"]') && await has(page, '#scanFile') && await has(page, '[data-a="food-custom"]'));
-    await ctx.close();
-    // text works where photos do not
-    await open({ me: 'jacquie', time: WED, init: local(seedDocs(), 'window.__noImages=true;') });
-    await addFood('d'); await page.click('[data-a="describe-open"]'); await waitOv('describe:ask');
-    check('D where photos cannot be sent, the photo button is hidden and text still works', !(await has(page, '#plateFile')));
-    await fill(page, '#descText', 'burrito bowl'); await page.click('[data-a="describe-go"]'); await waitOv('describe:list');
-    check('D (text only: no image sent)', (await asked())[0].images.length === 0 && (await rows()).length === 4);
+    retired('D "Describe it" is in Add food when Claude is available', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D a text box with the example, an optional plate photo, and the warning line', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D nothing is sent for an empty box', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D the description and the plate photo go to Claude, asking for a JSON list', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D the answer comes back as an editable list', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D nothing is logged yet', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D editing a number updates the total in place', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D an item can be removed, and the edits stay', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D the list is logged to the chosen meal in one save, with the edited numbers and source "Estimate"', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D logged items show a small "est." tag in the day, and only they do', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D the item sheet says it is an estimate', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D the tag shows in the recent list too', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D and in a saved meal\'s list', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D the food spreadsheet marks them "Estimate"', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D rate limited: it says so, keeps what was typed and keeps the button', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D an answer wrapped in other text is still read, without asking again', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D a failed or empty answer says so and logs nothing', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D odd answers are cleaned: rows without a name or sane calories are dropped', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D a blank calorie box is refused with a plain message', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D declined: back to Add food with "Describe it" hidden, and nothing logged', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D the button is hidden when sample is null', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D where photos cannot be sent, the photo button is hidden and text still works', 'Version 43: "Describe it" meal estimates are gone with food logging');
+    retired('D (text only: no image sent)', 'Version 43: "Describe it" meal estimates are gone with food logging');
   });
 
   // ---------- New 6: undo after removing ----------
@@ -488,19 +346,11 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await open({ me: 'jacquie', time: WED, init: local(seedDocs()) });
     const undoToast = async () => { await page.waitForSelector('#toast:not([hidden]) [data-a="undo"]'); return (await txt(page, '#toast')).replace(/\s+/g, ' '); };
     const undo = async () => { await page.click('#toast [data-a="undo"]'); await toastWith(page, 'Put back'); };
-    // a food
-    const fpath = 'profiles/jacquie/food/2026-12-09', f0 = await kv(page, fpath);
-    await go(page, 'fuel'); await page.click('[data-mealsec="l"] .fooditem >> nth=0'); await waitOv('fooditem'); await page.click('[data-a="food-del"]'); await page.waitForSelector('#ov', { state: 'hidden' });
-    const t1 = await undoToast();
-    check('U removing a food shows "Removed · Undo"', t1 === 'Removed · Undo' && (await kv(page, fpath)).items.length === 2, t1);
-    await page.clock.fastForward(5000);
-    check('U it is still there after 5 seconds', await has(page, '#toast:not([hidden]) [data-a="undo"]'));
-    await watchWrites(page); await undo();
-    check('U Undo puts the food day back exactly, in one write', same(await kv(page, fpath), f0) && (await writes(page)).length === 1, JSON.stringify(await writes(page)));
-    check('U and the day shows it again', (await page.$$eval('[data-mealsec="l"] .fooditem .fn', els => els.map(e => e.textContent))).join('|') === '=SUM(A1)|Soup, "the big one"');
-    await page.click('[data-mealsec="b"] .fooditem >> nth=0'); await waitOv('fooditem'); await page.click('[data-a="food-del"]'); await page.waitForSelector('#ov', { state: 'hidden' }); await undoToast();
-    await page.clock.fastForward(6200); await page.waitForSelector('#toast', { state: 'hidden' });
-    check('U after 6 seconds the offer is gone, and the removal stands', await ML(page, () => window.MorningLaps.state.undo === null) && (await kv(page, fpath)).items.length === 2);
+    retired('U removing a food shows "Removed · Undo"', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
+    retired('U it is still there after 5 seconds', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
+    retired('U Undo puts the food day back exactly, in one write', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
+    retired('U and the day shows it again', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
+    retired('U after 6 seconds the offer is gone, and the removal stands', 'Version 43: food logging is gone with the Fuel tab (this undid a removed food item)');
     // an activity (two on the day)
     const apath = 'profiles/jacquie/sessions/2026-12-07', a0 = await kv(page, apath);
     await go(page, 'train'); await pickDate(page, '2026-12-07'); await page.click('#todayRows [data-a="act-edit"] >> nth=0'); await page.waitForSelector('[data-a="act-del"]'); await page.click('[data-a="act-del"]'); await page.waitForSelector('#ov', { state: 'hidden' });
@@ -517,21 +367,11 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await pickDate(page, '2026-12-06');
     check('U an empty day shows the quiet "Rest day" status and writes nothing', (await txt(page, '#restStatus')).startsWith('Rest day') && !(await kv(page, 'profiles/jacquie/sessions/2026-12-06')));
     await pickDate(page, '2026-12-09');
-    // a saved meal
-    const mpath = 'profiles/jacquie/meals/m1', m0 = await kv(page, mpath);
-    await addFood('b'); await page.click('#myMeals [data-a="meal-edit"]'); await page.waitForSelector('[data-a="meal-del"]'); await page.click('[data-a="meal-del"]'); await page.click('[data-a="meal-del"]');
-    check('U removing a saved meal shows "Removed · Undo"', (await undoToast()) === 'Removed · Undo' && (await kv(page, mpath)) === null && !(await has(page, '#myMeals')));
-    await undo(); check('U Undo puts the saved meal back exactly, and it is listed again', same(await kv(page, mpath), m0) && (await txt(page, '#myMeals')).includes('Usual breakfast'));
-    // a custom food
-    const cpath = 'foods/cf1', c0 = await kv(page, cpath);
-    await fill(page, '#foodQ', 'trackside'); await page.waitForSelector('#foodRes [data-a="food-pick"]'); await page.click('#foodRes [data-a="food-pick"] >> nth=0'); await waitOv('fooditem'); await page.click('[data-a="custom-del"]'); await page.click('[data-a="custom-del"]');
-    check('U removing a custom food shows "Removed · Undo"', (await undoToast()) === 'Removed · Undo' && (await kv(page, cpath)) === null);
-    await undo(); check('U Undo puts the custom food back exactly, barcode included', same(await kv(page, cpath), c0) && c0.barcode === '0012345678905');
-    // a change of our own to the same document withdraws the offer
-    await page.keyboard.press('Escape'); await go(page, 'fuel');
-    await page.click('[data-mealsec="l"] .fooditem >> nth=0'); await waitOv('fooditem'); await page.click('[data-a="food-del"]'); await page.waitForSelector('#ov', { state: 'hidden' }); await undoToast();
-    await page.click('[data-a="water"][data-oz="8"]'); await page.waitForFunction(() => window.MorningLaps.state.undo === null);
-    check('U a later change of our own to that day withdraws the offer', !(await has(page, '#toast:not([hidden]) [data-a="undo"]')));
+    retired('U removing a saved meal shows "Removed · Undo"', 'Version 43: saved meals are gone with food logging');
+    retired('U Undo puts the saved meal back exactly, and it is listed again', 'Version 43: saved meals are gone with food logging');
+    retired('U removing a custom food shows "Removed · Undo"', 'Version 43: custom foods are gone with food logging');
+    retired('U Undo puts the custom food back exactly, barcode included', 'Version 43: custom foods are gone with food logging');
+    retired('U a later change of our own to that day withdraws the offer', 'Version 43: food and water logging are gone (this removed a food item, then logged water to the same day)');
     await ctx.close();
     // Tyson: a lift day, and a combined lift plus walk
     await open({ me: 'tyson', time: WED, init: local(seedDocs({ thisWeek: [lift('2026-12-07', 'push', 3, SETS('push', 6)), COMBINED] })) });
@@ -549,23 +389,9 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await undo(); check('U Undo puts the walk back on the combined day exactly', same(await ses(page, '2026-12-08'), c1));
   });
   await section('U2', async () => { // the other phone changed the day: the undo is refused
-    await open({ me: 'jacquie', time: WED, init: shared(seedDocs()), shared: true });
-    await page.waitForFunction(() => window.MorningLaps.state.ready && window.MorningLaps.state.storage === 'db' && !!window.__store['profiles/jacquie/weekgoals/2026-12-07']);
-    const fpath = 'profiles/jacquie/food/2026-12-09', f0 = await page.evaluate(p => JSON.parse(JSON.stringify(window.__store[p])), fpath);
-    await go(page, 'fuel'); await page.click('[data-mealsec="l"] .fooditem >> nth=0'); await page.waitForSelector('[data-a="food-del"]'); await page.click('[data-a="food-del"]'); await page.waitForSelector('#toast:not([hidden]) [data-a="undo"]');
-    const other = await page.evaluate(p => { const d = JSON.parse(JSON.stringify(window.__store[p])); d.water = 64; d.updatedAt = '2026-12-09T17:00:30.000Z'; window.__remoteSet(p, d); return d; }, fpath);
-    await page.waitForFunction(() => window.MorningLaps.dayTotals('jacquie', '2026-12-09').water === 64);
-    await page.click('#toast [data-a="undo"]');
-    const t = await toastWith(page, 'Can\'t undo');
-    check('U undo after the other phone changed the day is refused: "Can\'t undo, it changed on the other phone."', t === 'Can\'t undo, it changed on the other phone.', t);
-    check('U and nothing is overwritten', same(await page.evaluate(p => window.__store[p], fpath), other) && other.items.length === f0.items.length - 1);
-    // with no change from the other phone, undo works in the shared store too, in one write
-    await page.evaluate(() => { document.getElementById('toast').hidden = true; });
-    await page.click('[data-mealsec="b"] .fooditem >> nth=0'); await page.waitForSelector('[data-a="food-del"]'); const f1 = await page.evaluate(p => JSON.parse(JSON.stringify(window.__store[p])), fpath);
-    await page.click('[data-a="food-del"]'); await page.waitForSelector('#toast:not([hidden]) [data-a="undo"]');
-    await page.waitForFunction(p => window.__store[p].items.length === 1, fpath);
-    await page.click('#toast [data-a="undo"]'); await page.waitForFunction(p => window.__store[p].items.length === 2, fpath);
-    check('U in the shared store an undo puts back the exact document', same(await page.evaluate(p => window.__store[p], fpath), f1));
+    retired('U undo after the other phone changed the day is refused: "Can\'t undo, it changed on the other phone."', 'Version 43: food logging is gone; these undid a removed food item in the shared store');
+    retired('U and nothing is overwritten', 'Version 43: food logging is gone; these undid a removed food item in the shared store');
+    retired('U in the shared store an undo puts back the exact document', 'Version 43: food logging is gone; these undid a removed food item in the shared store');
   });
 
   // ---------- New 7: download a backup ----------
@@ -588,7 +414,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('K Me has "Download a backup"', (await txt(page, '#backupCard [data-a="backup-all"]')) === 'Download a backup' && !(await has(page, '[data-a="backup-copy"]')));
     await page.click('[data-a="backup-all"]'); await page.waitForFunction(() => window.__saved.length === 3);
     const saved = await page.evaluate(() => window.__saved.slice()), docs = await stored(page);
-    check('K three files, named with today\'s date', same(saved.map(f => f.filename), ['morning-laps-backup-2026-12-09.json', 'morning-laps-workouts-2026-12-09.csv', 'morning-laps-food-2026-12-09.csv']), JSON.stringify(saved.map(f => f.filename)));
+    // Version 43: the third file is the old logs from earlier versions, named morning-laps-old-logs-<date>.csv
+    check('K three files, named with today\'s date', same(saved.map(f => f.filename), ['morning-laps-backup-2026-12-09.json', 'morning-laps-workouts-2026-12-09.csv', 'morning-laps-old-logs-2026-12-09.csv']), JSON.stringify(saved.map(f => f.filename)));
     const bk = JSON.parse(saved[0].data);
     check('K the JSON holds every document the app has loaded, exactly', same(sortKeys(bk.docs), sortKeys(docs)) && Object.keys(bk.docs).length === Object.keys(docs).length && bk.app === 'Morning Laps' && bk.format === 1 && /^2026-12-09T/.test(bk.exportedAt), Object.keys(docs).filter(k => !same(bk.docs[k], docs[k])).concat(Object.keys(bk.docs).filter(k => !(k in docs))).slice(0, 6).join(' '));
     const kinds = p => Object.keys(bk.docs).filter(k => p.test(k)).length;
@@ -610,10 +437,12 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('K food CSV: a header and one row per food item', same(fd[0], ['date', 'person', 'meal', 'item', 'quantity', 'unit', 'calories', 'protein', 'carbs', 'fat', 'source']) && fd.every(r => r.length === 11) && fd.length - 1 === itemsN && itemsN === 8, fd.length - 1 + ' vs ' + itemsN);
     check('K food CSV: values land in the right columns', same(fd.find(r => r[3] === 'Greek yogurt'), ['2026-12-09', 'Jacquie', 'Breakfast', 'Greek yogurt', '1', 'serving', '150', '15', '', '', 'Quick add']) && same(fd.find(r => r[3] === 'Eggs and toast').slice(0, 3), ['2026-12-08', 'Tyson', 'Breakfast']), JSON.stringify(fd.find(r => r[3] === 'Greek yogurt')));
     check('K food CSV: commas and quotes survive, and a name starting with = cannot run as a formula', !!fd.find(r => r[3] === 'Soup, "the big one"') && !!fd.find(r => r[3] === '\'=SUM(A1)') && saved[2].data.includes('"Soup, ""the big one"""'));
-    check('K the card says what was saved, and downloading writes nothing to the log', (await txt(page, '#backupNote')).includes('Saved the backup, the workouts spreadsheet, the food spreadsheet') && (await writes(page)).length === 0);
+    // Version 43: the food spreadsheet is now called the old logs spreadsheet
+    check('K the card says what was saved, and downloading writes nothing to the log', (await txt(page, '#backupNote')).includes('Saved the backup, the workouts spreadsheet, the old logs spreadsheet') && (await writes(page)).length === 0);
     // one spreadsheet on its own
     await page.evaluate(() => { window.__saved = []; }); await page.click('[data-a="backup-food"]'); await page.waitForFunction(() => window.__saved.length === 1);
-    check('K each spreadsheet can also be saved on its own', (await page.evaluate(() => window.__saved[0].filename)) === 'morning-laps-food-2026-12-09.csv');
+    // Version 43: the old logs spreadsheet's file name
+    check('K each spreadsheet can also be saved on its own', (await page.evaluate(() => window.__saved[0].filename)) === 'morning-laps-old-logs-2026-12-09.csv');
     // declined, rate limited
     await page.evaluate(() => { window.__saved = []; window.__dlTries = 0; window.__dlMode = 'declined'; }); await page.click('[data-a="backup-all"]'); await page.waitForFunction(() => document.getElementById('backupNote').textContent.includes('Not saved'));
     check('K declined: "Not saved", one question only, and the button stays', (await page.evaluate(() => window.__saved.length + ':' + window.__dlTries)) === '0:1' && await has(page, '[data-a="backup-all"]') && !(await has(page, '[data-a="backup-copy"]')), await txt(page, '#backupNote'));
@@ -634,7 +463,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.click('[data-a="backup-copy"]'); await toastWith(page, 'Copied the backup');
     const clip = await page.evaluate(() => navigator.clipboard.readText()), cb = JSON.parse(clip);
     check('K the fallback copies the same JSON: every document, exactly', same(sortKeys(cb.docs), sortKeys(docs2)) && cb.app === 'Morning Laps' && Math.abs(Math.round(Buffer.byteLength(clip) / 1024) - Number(/(\d+) KB/.exec(size)[1])) <= 1 && (await writes(page)).length === 0, Buffer.byteLength(clip) + ' bytes; ' + size);
-    const same2 = await ML(page, () => JSON.stringify(window.MorningLaps.backupDocs()));
+    const same2 = await ML(page, async () => JSON.stringify(await window.MorningLaps.backupDocs())); // Version 43: backupDocs is async (it reads the old logs through loadArchive)
     check('K (it is the same document set the download uses)', same2 === JSON.stringify(cb.docs));
     // the clipboard refuses: the text is shown to copy by hand
     await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => ({ writeText: () => Promise.reject(new Error('blocked')) }) }); });
@@ -656,24 +485,21 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await watchWrites(page);
     const bad = [];
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); }
-      await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodQ');
-      await page.click('[data-a="describe-open"]'); await waitOv('describe:ask'); await page.click('[data-a="food-back"]'); await page.waitForSelector('#foodQ');
-      await scan(PH.fresh); await waitOv('scan:miss'); await page.click('[data-a="scan-link"]'); await waitOv('scan:link'); await page.click('[data-a="scan-prev"]'); await waitOv('scan:miss'); await page.click('[data-a="scan-blank"]'); await waitOv('custom'); await page.keyboard.press('Escape');
+      // Version 43: Fuel is gone, so the tab loop and the sheet walk skip it (Add food, Describe it and the scan sheets are gone)
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); }
       await go(page, 'train'); await page.click('[data-a="health"]'); await page.waitForSelector('#hkText'); await page.keyboard.press('Escape');
       await go(page, 'me'); await page.waitForSelector('#backupCard'); }
     await page.waitForTimeout(400);
     check('G smoke: every tab draws for both profiles, with nothing broken in the text', bad.length === 0, bad.join(' '));
     check('G showing screens and sheets writes nothing to the store', (await writes(page)).length === 0, JSON.stringify(await writes(page)));
-    check('G window.MorningLaps is still exported, with the new pieces', await ML(page, () => { const M = window.MorningLaps; return ['state', 'weekScore', 'compWeeks', 'suggest', 'stallFor', 'deloadState', 'caps', 'normBarcode', 'backupDocs', 'workoutsCsv', 'foodCsv'].every(k => k in M); }));
+    // Version 43: normBarcode is gone with the barcode reader
+    check('G window.MorningLaps is still exported, with the new pieces', await ML(page, () => { const M = window.MorningLaps; return ['state', 'weekScore', 'compWeeks', 'suggest', 'stallFor', 'deloadState', 'caps', 'backupDocs', 'workoutsCsv', 'foodCsv'].every(k => k in M); }));
     await ctx.close();
     // a narrow phone: the new sheets fit
     await open({ me: 'jacquie', time: WED, width: 320, height: 640, init: local(seedDocs()) });
-    await addFood('d'); const fit1 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    await page.click('[data-a="describe-open"]'); await waitOv('describe:ask'); await fill(page, '#descText', 'burrito bowl'); await page.click('[data-a="describe-go"]'); await waitOv('describe:list');
-    const fit2 = await page.evaluate(() => { const ov = document.querySelector('#ov .ov'); return Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, ov.scrollWidth - ov.clientWidth); });
-    await page.keyboard.press('Escape'); await go(page, 'me'); const fit3 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    check('G at 320 px wide nothing scrolls sideways (Add food, the estimate list, Me)', fit1 <= 0 && fit2 <= 0 && fit3 <= 0, [fit1, fit2, fit3].join(' '));
+    // Version 43: Add food and the estimate list are gone with the Fuel tab, so only Me is left to measure
+    await go(page, 'me'); const fit3 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check('G at 320 px wide nothing scrolls sideways (Add food, the estimate list, Me)', fit3 <= 0, String(fit3));
   });
   check('no console errors in any section', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 

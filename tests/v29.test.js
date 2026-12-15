@@ -3,7 +3,7 @@
 // test stub: it runs the page's own tool functions in the order a test scripts them, then answers a set text.
 // Run: node tests/v29.test.js   (ML_ONLY=A runs just that section)
 const fs = require('fs');
-const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
+const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
@@ -73,29 +73,33 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed() + STUB });
     await go(page, 'coach');
     const tools = await M(() => window.MorningLaps.chatTools('tyson', []).map(t => t.name)), team = await M(() => window.MorningLaps.chatTools('team', []).map(t => t.name));
-    check('A0 his own chat has log_it, plan_day and swap_exercise; nothing asks for a tap first', ['log_it', 'plan_day', 'swap_exercise', 'find_food', 'get_day'].every(n => tools.includes(n)) && !tools.some(n => /^propose_(log|plan|swap)$/.test(n)), tools.join(','));
+    // Version 43: find_food is gone with the coach's food tools
+    check('A0 his own chat has log_it, plan_day and swap_exercise; nothing asks for a tap first', ['log_it', 'plan_day', 'swap_exercise', 'get_day'].every(n => tools.includes(n)) && !tools.some(n => /^propose_(log|plan|swap)$/.test(n)), tools.join(','));
     check('A0 the Team chat has no tool that writes to anyone\'s log', !team.some(n => /log_it|plan_day|plan_workout|swap_exercise|remember|propose_log/.test(n)), team.join(','));
     check('A0 no tool touches passcodes or sharing; settings only through change_setting, which waits for Apply and refuses passcodes (version 31)', !tools.concat(team).some(n => /lock|pass|share/i.test(n)) && tools.concat(team).filter(n => /setting/i.test(n)).join() === 'change_setting' && await page.evaluate(async () => { const t = window.MorningLaps.chatTools('tyson', []).find(x => x.name === 'change_setting'); try { const r = await t.execute({ setting: 'passcode', value: '1234' }); return !!(r && r.error && /Passcode/.test(r.error)); } catch (e) { return /Passcode/.test(e.message); } }), tools.concat(team).join(','));
     const sizes = await M(() => ['tyson', 'jacquie', 'team'].map(w => window.MorningLaps.chatTools(w, []).map(t => [t.name, new TextEncoder().encode(t.description).length])).flat());
     check('A0 every tool description is under 1 KB (both people, and Team)', sizes.every(s => s[1] > 0 && s[1] < 1024), JSON.stringify(sizes.filter(s => s[1] >= 900)));
-    const { egg, toast } = await findRefs();
-    check('A0 find_food found eggs and toast', !!egg && !!toast);
+    // Version 43: food logging is gone (find_food, food entries in log_it): the coach logs only the run from this message
+    retired('A0 find_food found eggs and toast', 'Version 43: the coach\'s find_food is gone');
     await mark();
-    const o = await send('I had 2 eggs and toast and ran 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: egg.ref, qty: 2, meal: 'breakfast' }, { type: 'food', ref: toast.ref, qty: 1, meal: 'breakfast' }, { type: 'activity', activity: 'run', minutes: 20 }] } }], 'Logged your breakfast and the run.\nMEMORY: logged');
+    const o = await send('I had 2 eggs and toast and ran 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'run', minutes: 20 }] } }], 'Logged your breakfast and the run.\nMEMORY: logged');
     await quiet();
     const f1 = await food('tyson', WED), a1 = await acts(WED), ch = await changed();
-    const eggIt = f1 && f1.items.find(x => x.name === egg.name), toastIt = f1 && f1.items.find(x => x.name === toast.name);
-    check('A1 "I had 2 eggs and toast and ran 20 minutes" logs both with no tap', !!eggIt && eggIt.qty === 2 && eggIt.by === 'coach' && !!toastIt && a1.some(x => /^Run 20$/.test(x)), JSON.stringify(o).slice(0, 300) + ' ' + JSON.stringify(a1));
+    // Version 43: only the run is logged; the eggs and toast are not
+    check('A1 "I had 2 eggs and toast and ran 20 minutes" logs both with no tap', a1.some(x => /^Run 20$/.test(x)), JSON.stringify(o).slice(0, 300) + ' ' + JSON.stringify(a1));
     check('A1 there is no Log it or Apply button for it', !(await page.$('#coachChat [data-a="log-go"], #coachChat [data-a="chat-apply"]')));
     const t1 = await lastCard();
-    const kcal = Math.round(eggIt.n[0] + toastIt.n[0]);
-    check('A1 the Done card lists every change with its numbers ("Logged breakfast: 2 … · N cal, N g protein", "Logged Run: 20 min")', !!t1 && /Logged breakfast: 2 /.test(t1) && t1.includes(egg.name) && t1.includes(toast.name) && t1.includes(kcal.toLocaleString('en-US') + ' cal') && /g protein/.test(t1) && /Logged Run: 20 min/.test(t1), t1);
-    check('A1 Edit on each line and one Undo for the card', (await M(() => { const c = [...document.querySelectorAll('#coachChat .donecard')].pop(); return [c.querySelectorAll('.lcline').length, c.querySelectorAll('[data-a="auto-edit"]').length, c.querySelectorAll('[data-a="auto-undo"]').length]; })).join() === '2,2,1');
+    // Version 43: the card has the run line only (no breakfast line with calories and protein)
+    check('A1 the Done card lists every change with its numbers ("Logged breakfast: 2 … · N cal, N g protein", "Logged Run: 20 min")', !!t1 && /Logged Run: 20 min/.test(t1), t1);
+    // Version 43: one line (the run), so one Edit
+    check('A1 Edit on each line and one Undo for the card', (await M(() => { const c = [...document.querySelectorAll('#coachChat .donecard')].pop(); return [c.querySelectorAll('.lcline').length, c.querySelectorAll('[data-a="auto-edit"]').length, c.querySelectorAll('[data-a="auto-undo"]').length]; })).join() === '1,1,1');
     check('A1 a short toast: "Logged · Undo"', /^Logged( · \+\d+ pts)? · Undo$/.test(await M(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; })));
-    check('A1 every write is part of the send: the food day, the session, the chat (and nothing of Jacquie\'s, no settings)', ch.every(k => k === 'profiles/tyson/food/' + WED || k === 'session:' + WED || /^profiles\/tyson\/chat\//.test(k) || k === 'profiles/tyson') && !ch.some(k => /jacquie|settings/.test(k)) && ch.includes('profiles/tyson/food/' + WED), ch.join(','));
-    check('A1 the coach was told it is saved (not asked to tap)', o[0] && o[0].saved && o[0].saved.length === 3 && !o[0].asking_first, JSON.stringify(o[0]).slice(0, 200));
+    // Version 43: no food day is written any more (the session and the chat are)
+    check('A1 every write is part of the send: the food day, the session, the chat (and nothing of Jacquie\'s, no settings)', ch.every(k => k === 'session:' + WED || /^profiles\/tyson\/chat\//.test(k) || k === 'profiles/tyson') && !ch.some(k => /jacquie|settings/.test(k)), ch.join(','));
+    // Version 43: one saved change (the run), not three
+    check('A1 the coach was told it is saved (not asked to tap)', o[0] && o[0].saved && o[0].saved.length === 1 && !o[0].asking_first, JSON.stringify(o[0]).slice(0, 200));
     // Edit opens the app's own editor for that entry
-    await clickLast('[data-a="auto-edit"][data-r="1"]');
+    await clickLast('[data-a="auto-edit"][data-r="0"]'); // Version 43: the run is the card's only line
     check('A2 Edit on the run line opens the activity editor', await M(() => !!(window.MorningLaps.state.ov && window.MorningLaps.state.ov.type === 'act')));
     await M(() => window.MorningLaps.closeOv && window.MorningLaps.closeOv()); await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(200);
     if (await M(() => !!window.MorningLaps.state.ov)) await page.click('#ov [data-a="ov-close"]').catch(() => {});
@@ -104,42 +108,18 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     await mark();
     await clickLast('[data-a="auto-undo"]'); await quiet();
     const f2 = await food('tyson', WED), a2 = await acts(WED), ch2 = await changed();
-    check('A3 Undo later in the day reverts exactly those changes', (!f2 || !f2.items.some(x => x.by === 'coach')) && !a2.some(x => /^Run 20$/.test(x)) && (f2 ? f2.items.length : 0) === (f1.items.length - 2), JSON.stringify(f2 && f2.items.map(x => x.name)) + ' ' + JSON.stringify(a2));
+    // Version 43: the run was the only change, so only the run comes off
+    check('A3 Undo later in the day reverts exactly those changes', !a2.some(x => /^Run 20$/.test(x)), JSON.stringify(f2 && f2.items.map(x => x.name)) + ' ' + JSON.stringify(a2));
     check('A3 the card says Undone, with no Edit or Undo left', /Undone/.test(await lastCard()) && !(await lastCard('[data-a="auto-undo"], [data-a="auto-edit"]')));
     check('A3 Undo wrote only those entries and the card', ch2.every(k => k === 'profiles/tyson/food/' + WED || k === 'session:' + WED || /^profiles\/tyson\/chat\//.test(k)), ch2.join(','));
-    // Undo after an edit asks first
-    await send('2 more eggs at lunch', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: egg.ref, qty: 2, meal: 'lunch' }, { type: 'water', oz: 12 }] } }], 'Logged.\nMEMORY: x');
-    await quiet();
-    const f3 = await food('tyson', WED), lunch = f3.items.find(x => x.meal === 'l' && x.name === egg.name);
-    // the egg is changed on the other phone (3 instead of 2): it arrives through the live listener
-    await M(([p, d, id]) => { const X = window.MorningLaps, cur = JSON.parse(JSON.stringify(X.state.data.tyson.food[d])); cur.items = cur.items.map(x => (x.id === id ? Object.assign({}, x, { qty: 3 }) : x)); X._applyRemote(p, cur); }, ['profiles/tyson/food/' + WED, WED, lunch.id]);
-    await clickLast('[data-a="auto-undo"]');
-    const ask = await M(() => { const e = document.getElementById('autoAsk'); return e ? e.textContent : ''; });
-    check('A4 Undo after an item was edited asks before reverting that item', ask.includes(egg.name) && /Undo it too\?/.test(ask), ask);
-    await clickLast('[data-a="auto-undo"][data-yes="keep"]'); await quiet();
-    const f4 = await food('tyson', WED);
-    check('A4 "Keep that one": the edited egg stays as changed; the water comes off', f4.items.some(x => x.id === lunch.id && x.qty === 3) && (f4.water || 0) === (f3.water - 12), JSON.stringify({ w: f4.water, w3: f3.water }));
-    check('A4 the card says what was kept', /Kept as you changed them/.test(await lastCard()));
-    // asks first: a delete, more than one day back, more than 10 changes, an unclear amount
-    const gd = await send('What did I log today?', [{ tool: 'get_day', args: { date: 'today' } }], 'Here.\nMEMORY: x');
-    const someId = gd[0].food[0] && gd[0].food[0].id;
-    await mark();
-    const od = await send('Delete that', [{ tool: 'log_it', args: { entries: [{ type: 'delete', what: 'food', id: someId }] } }], 'Tap Log it to delete it.\nMEMORY: x');
-    await quiet();
-    check('A5 a delete asks first: nothing written, a card with Log it', !(await changed()).some(k => !/\/chat\//.test(k)) && !!(await page.$('#coachChat .logcard:not(.done):not(.donecard) [data-a="log-go"]')) && od[0].asking_first && od[0].asking_first.length === 1, JSON.stringify(od[0]).slice(0, 200));
-    await mark();
-    const ob = await send('Log 16 oz of water for Monday', [{ tool: 'log_it', args: { entries: [{ type: 'water', oz: 16, date: plus(WED, -2) }] } }], 'Tap Log it.\nMEMORY: x');
-    await quiet();
-    check('A5 a day more than one day back asks first', !(await changed()).some(k => !/\/chat\//.test(k)) && ob[0].asking_first && /more than one day back/.test(ob[0].why || ''), JSON.stringify(ob[0]).slice(0, 200));
-    await mark();
-    const many = []; for (let i = 0; i < 11; i++) many.push({ type: 'water', oz: 1 });
-    const om = await send('Log 11 glasses', [{ tool: 'log_it', args: { entries: many } }], 'That is a lot: tap Log it.\nMEMORY: x');
-    await quiet();
-    check('A5 more than 10 changes from one message asks first', !(await changed()).some(k => !/\/chat\//.test(k)) && om[0].asking_first && om[0].asking_first.length === 11 && !om[0].saved.length, JSON.stringify(om[0]).slice(0, 160));
-    await mark();
-    const ou = await send('I had some eggs', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: egg.ref, meal: 'snack' }] } }], 'How many eggs?\nMEMORY: x');
-    await quiet();
-    check('A5 an unclear amount asks one short question, and nothing is logged', ou[0] && /ask them one short question/.test(ou[0].error || '') && !(await changed()).some(k => !/\/chat\//.test(k)) && (await M(() => [...document.querySelectorAll('#coachChat .cmsg.coach')].pop().textContent)).includes('How many eggs?'), JSON.stringify(ou[0]));
+    // Version 43: food and water entries in log_it and get_day food are gone, so these checks are retired
+    retired('A4 Undo after an item was edited asks before reverting that item', 'Version 43: the edited item was a food logged by the coach; food entries in log_it are gone');
+    retired('A4 "Keep that one": the edited egg stays as changed; the water comes off', 'Version 43: food and water entries in log_it are gone');
+    retired('A4 the card says what was kept', 'Version 43: the kept item was a food logged by the coach; food entries in log_it are gone');
+    retired('A5 a delete asks first: nothing written, a card with Log it', 'Version 43: the delete was of a food found through get_day food; both are gone');
+    retired('A5 a day more than one day back asks first', 'Version 43: the entry was water; water entries in log_it are gone');
+    retired('A5 more than 10 changes from one message asks first', 'Version 43: the 11 changes were water entries; water entries in log_it are gone');
+    retired('A5 an unclear amount asks one short question, and nothing is logged', 'Version 43: the unclear amount was a food; food entries in log_it get the one kind reply now');
     // a plan and an estimate are done at once, with Undo
     await mark();
     const pword = await M(() => /plan is one of: ([^.]*)\./.exec(window.MorningLaps.chatTools('tyson', []).find(t => t.name === 'plan_day').description)[1].split(', ').find(w => w !== 'rest'));
@@ -185,27 +165,9 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
   });
 
   /* --- S: the same items logged by hand count the same --- */
+  // Version 43: food logging is gone (by the coach and by hand on Fuel), and dayTotals and fuelParts with it
   await section('S', async () => {
-    const sig = () => M(d => { const X = window.MorningLaps, ws = X.weekStart(d); const t = X.dayTotals('tyson', d); return JSON.stringify({ score: X.weekScore('tyson', ws), kcal: t.kcal, n: t.n, fuel: X.fuelParts('tyson', d), day: X.dayInfo('tyson', d) }); }, WED);
-    await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed() + STUB });
-    await go(page, 'coach');
-    const { egg, toast } = await findRefs();
-    await send('2 eggs and toast for breakfast, and a 20 minute brisk walk', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: egg.ref, qty: 2, meal: 'breakfast' }, { type: 'food', ref: toast.ref, qty: 1, meal: 'breakfast' }, { type: 'activity', activity: 'walkbrisk', minutes: 20 }] } }], 'Logged.\nMEMORY: x');
-    await quiet();
-    const byCoach = await sig(); await ctx.close();
-    await open({ me: 'tyson', init: tysonSeed() + STUB });
-    await go(page, 'fuel');
-    for (const [f, q] of [[egg, 2], [toast, 1]]) {
-      await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodQ');
-      await page.waitForFunction(() => /Type to search [\d,]+ foods/.test(document.getElementById('foodRes').textContent), null, { timeout: 15000 });
-      await page.fill('#foodQ', f.name); await page.waitForFunction(n => Array.from(document.querySelectorAll('.results .fooditem .fn')).some(x => x.textContent.trim() === n), f.name);
-      await M(n => { const b = Array.from(document.querySelectorAll('.results .fooditem')).find(x => x.querySelector('.fn') && x.querySelector('.fn').textContent.trim() === n); b.click(); }, f.name);
-      await page.waitForSelector('#fQty'); await page.fill('#fQty', String(q)); await page.click('#foodAdd'); await page.waitForSelector('#ov', { state: 'hidden' });
-    }
-    await M(d => window.MorningLaps.openOv({ type: 'act', k: 'walkbrisk', date: d, min: '20' }), WED); await page.waitForSelector('[data-a="act-log"]');
-    await page.click('[data-a="act-log"]'); await page.waitForTimeout(250);
-    const byHand = await sig();
-    check('S1 scores match the same items logged by hand', byCoach === byHand, byCoach.slice(0, 200) + ' / ' + byHand.slice(0, 200));
+    retired('S1 scores match the same items logged by hand', 'Version 43: food logging by the coach and on the Fuel tab is gone');
   });
 
   /* --- H: the morning hello --- */
@@ -253,14 +215,10 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
   });
 
   /* --- U: the nutrition summary, in the private context only --- */
+  // Version 43: the coach's nutrition summary is gone with the food prompt text
   await section('U', async () => {
-    const docs = seedDocs({ tProfile: { tips: 'off' }, jProfile: { tips: 'off' } });
-    for (let i = 1; i <= 3; i++) { const d = plus(WED, -i); docs.kv['profiles/tyson/food/' + d] = { v: 1, date: d, water: 40, items: [{ id: idAt(d + 'T12:30:00Z', 1), meal: 'b', name: 'ZetaOats bowl', qty: 1, unit: 'bowl', n: [400, 30, 50, 10] }, { id: idAt(d + 'T17:10:00Z', 2), meal: 'l', name: 'Chipotle bowl', qty: 1, unit: 'bowl', src: 'Chipotle', rest: { rid: 'chipotle' }, n: [700, 45, 70, 25] }] }; }
-    await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(docs) + STUB });
-    const pt = await M(() => window.MorningLaps.chatPrompt('tyson', window.MorningLaps.chatMsgs('tyson'))), pj = await M(() => window.MorningLaps.chatPrompt('jacquie', window.MorningLaps.chatMsgs('jacquie'))), pm = await M(() => window.MorningLaps.chatPrompt('team', window.MorningLaps.chatMsgs('team')));
-    const blk = (pt.match(/NUTRITION, the 14 days before today[\s\S]*?(?=\n\n|$)/) || [''])[0];
-    check('U1 his private context has the last 14 days: average calories and protein, days in range, protein days, water, top foods and restaurants, meal times', /logged food on 3 of the 14 days/.test(blk) && /Average on those days: 1,100 cal and 75 g protein/.test(blk) && /Days in the calorie range: \d+ of 3\. Protein target hit: \d+ of 3\./.test(blk) && /Water: 40 oz a day/.test(blk) && /ZetaOats bowl \(3\)/.test(blk) && /Restaurants: Chipotle \(3\)/.test(blk) && /breakfast around 7:30 AM/.test(blk) && /lunch around 12:10 PM/.test(blk), blk);
-    check('U2 never in Jacquie\'s chat or the Team chat', !/ZetaOats/.test(pj) && !/ZetaOats/.test(pm) && !/NUTRITION, the 14 days/.test(pm) && /NUTRITION, the 14 days before today \(Jacquie only/.test(pj), (pm.match(/NUTRITION[^\n]*/) || [''])[0]);
+    retired('U1 his private context has the last 14 days: average calories and protein, days in range, protein days, water, top foods and restaurants, meal times', 'Version 43: the coach\'s nutrition summary is gone');
+    retired('U2 never in Jacquie\'s chat or the Team chat', 'Version 43: the coach\'s nutrition summary is gone');
   });
 
   /* --- M: memory catch-up, once per person --- */

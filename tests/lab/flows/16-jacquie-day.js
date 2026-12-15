@@ -3,6 +3,7 @@
 // cheers both ways, her plan for tomorrow and Join on Tyson's track walk, her Fuel (water chips, a food by search,
 // Copy from yesterday), last night's sleep, her Coach tab (the gentle hello, one message with a canned answer), her
 // Compete tab after Tyson logs water on his phone, and her look on Me (a change that must not touch Tyson's phone).
+// Version 43 tracks workouts only: her Fuel steps and Tyson's water step are retired (their step numbers are kept).
 module.exports = {
   name: '16-jacquie-day',
   timeout: 300,
@@ -125,38 +126,22 @@ module.exports = {
     await J.step('sleep-saved');
     await toastOff(J);
 
-    /* ---- Fuel: water, a food by search, Copy from yesterday ---- */
-    await J.tab('fuel'); await go(J, 600);
-    await J.step('fuel');
-    await tap(J, '#main [data-a="water"][data-oz="8"]'); await sees(J, '#waterNow', '8');
-    await J.step('water-8-oz');
-    await tap(J, '#main [data-a="water"][data-oz="16.9"]'); await sees(J, '#waterNow', '24.9|25');
-    await J.step('water-bottle');
-    await toastOff(J);
-    await tap(J, '#main [data-a="food-add"][data-meal="l"]'); await J.waitFor('#foodQ');
-    await J.step('add-food-sheet');
-    await J.fill('#foodQ', 'banana'); await go(J, 800); await J.waitFor('#foodRes button');
-    await J.step('food-search-banana');
-    await tap(J, '#foodRes [data-a="food-pick"][data-i="0"]'); await J.waitFor('#ov #foodAdd');
-    await J.step('banana-sheet');
-    await tap(J, '#foodAdd'); await toastOn(J, 'Added to Lunch'); await cards(J, 'banana');
-    await J.step('banana-added-to-lunch');
-    await toastOff(J);
-    await tap(J, '#main [data-a="meal-copy"]'); await go(J, 600);
-    await J.step('copy-from-yesterday');
-    await toastOff(J);
-    await J.step('fuel-after-food');
+    /* ---- Fuel: water, a food by search, Copy from yesterday (retired in Version 43: the app tracks workouts only) ---- */
+    J.n++; // retired in Version 43: fuel
+    J.n++; // retired in Version 43: water-8-oz
+    J.n++; // retired in Version 43: water-bottle
+    J.n++; // retired in Version 43: add-food-sheet
+    J.n++; // retired in Version 43: food-search-banana
+    J.n++; // retired in Version 43: banana-sheet
+    J.n++; // retired in Version 43: banana-added-to-lunch
+    J.n++; // retired in Version 43: copy-from-yesterday
+    J.n++; // retired in Version 43: fuel-after-food
 
-    /* ---- Tyson logs water on his phone; it reaches hers ---- */
-    await S.page.bringToFront(); front = S;
-    await S.tab('fuel'); await go(S, 600);
-    await tap(S, '#main [data-a="water"][data-oz="12"]'); await sees(S, '#waterNow', '12');
-    await S.step('tyson-logs-12-oz-water');
-    await toastOff(S);
+    /* ---- Tyson logs water on his phone; it reaches hers (retired in Version 43) ---- */
+    S.n++; // retired in Version 43: tyson-logs-12-oz-water
 
     /* ---- Compete: scored against her own goals ---- */
     await J.page.bringToFront(); front = J;
-    await J.waitFn(d => window.__store && (window.__store['profiles/tyson/food/' + d] || {}).water === 12, WED);
     await J.tab('compete'); await go(J, 600);
     await J.step('compete');
     await tap(J, '#fairRules > summary').catch(() => {});

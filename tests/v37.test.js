@@ -172,9 +172,10 @@ const docs = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jProfi
       check(B + ' S the draft is kept: warm-up minutes, the frozen list', d1 && d1.wm && d1.minutes === String(warm) && d1.wlist && JSON.stringify(d1.keys) === JSON.stringify(d0.keys), JSON.stringify([d0, d1]));
       const eb = await M(() => { const e = document.getElementById('errBar'); return e && !e.hidden ? e.textContent : null; });
       check(B + ' S the normal app shows "Your workout is saved. Tap to resume."', /Your workout is saved\. Tap to resume/.test(eb || ''), eb);
-      await go(page, 'fuel'); const fuel = await M(() => window.MorningLaps.state.tab);
+      // Version 43: the Fuel tab is gone, so another tab (Compete) stands in for it
+      await go(page, 'compete'); const other = await M(() => window.MorningLaps.state.tab);
       await go(page, 'train'); const train = await M(() => window.MorningLaps.state.tab);
-      check(B + ' S the normal app is usable (Fuel, Train)', fuel === 'fuel' && train === 'train', JSON.stringify([fuel, train]));
+      check(B + ' S the normal app is usable (Fuel, Train)', other === 'compete' && train === 'train', JSON.stringify([other, train]));
       // Resume while it still throws: the normal app again, never a dead screen
       await page.waitForSelector('#wmResume'); await tap('#wmResume');
       const s2 = await st(), eb2 = await M(() => { const e = document.getElementById('errBar'); return e && !e.hidden ? e.textContent : null; });

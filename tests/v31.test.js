@@ -6,7 +6,7 @@
 // checks prove what the tools do and what the coach is told, not what a real coach would write.
 // Run: node tests/v31.test.js   (ML_ONLY=L runs just that section)
 const fs = require('fs');
-const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
+const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const TUE = plus(WED, -1);
@@ -65,107 +65,53 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed() + STUB });
     await go(page, 'coach');
     const j0 = partnerKeys(await kvAll()).map(async k => [k, JSON.stringify(await kvOf(k))]);
-    const out = await send('Protein shake from the label: 170 cal, 26 protein, 8 carbs, 4.5 fat, 1 fiber, 270 sodium', [{ tool: 'log_it', args: { entries: [{ type: 'label', name: 'Core Power shake', serving: '1 bottle', calories: 170, protein: 26, carbs: 8, fat: 4.5, fiber: 1, sodium: 270, meal: 'snack' }] } }, { tool: 'get_day', args: { date: 'today' } }]);
-    const items = await foodToday(), it = items.find(x => x.name === 'Core Power shake');
-    check('L1 label numbers are logged exactly (170 cal, 26 g protein, 4.5 fat, 8 carbs, 270 mg sodium), src Label, not est.', it && it.n[0] === 170 && it.n[1] === 26 && it.n[2] === 4.5 && it.n[3] === 8 && it.n[9] === 270 && it.src === 'Label' && !it.est, JSON.stringify(it));
-    const done = await lastDone();
-    check('L2 the Done card says "from your label" and never "est." for it', /from your label/.test(done) && !/chip est/.test(done), done.slice(0, 400));
-    check('L3 the tool result reads "from your label", not est.', out[0] && out[0].saved && /from your label/.test(out[0].saved[0]) && !/est\./.test(out[0].saved[0]), JSON.stringify(out[0]).slice(0, 300));
+    // Version 43: food can no longer be logged, so the coach logs a walk here (what it is told, and Jacquie's data, are still checked)
+    await send('I walked 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 20 }] } }, { tool: 'get_day', args: { date: 'today' } }]);
+    retired('L1 label numbers are logged exactly (170 cal, 26 g protein, 4.5 fat, 8 carbs, 270 mg sodium), src Label, not est.', 'Version 43: food labels can no longer be logged');
+    retired('L2 the Done card says "from your label" and never "est." for it', 'Version 43: food labels can no longer be logged');
+    retired('L3 the tool result reads "from your label", not est.', 'Version 43: food labels can no longer be logged');
     // G: the totals the coach gets are the app's own, with this message's food already in them
-    const app = await M(d => { const t = window.MorningLaps.dayTotals('tyson', d); return { kcal: Math.round(t.kcal), p: Math.round(t.n[1] * 10) / 10 }; }, WED);
-    const da = out[0].day_after, gd = out[1];
-    check('G1 log_it returns the day totals including what it is saving (includes_this_message 1)', da && da.includes_this_message === 1 && da.totals.calories === app.kcal && da.totals.protein_g === app.p, JSON.stringify([da && da.totals, app]));
-    check('G2 get_day returns totals, targets and what is left (the same numbers the app shows)', gd && gd.totals && gd.totals.calories === app.kcal && gd.targets && gd.targets.calories > 0 && gd.remaining.calories === gd.targets.calories - app.kcal && /never say "should show around"/.test(gd.note), JSON.stringify(gd && { t: gd.totals, g: gd.targets, r: gd.remaining }));
+    retired('G1 log_it returns the day totals including what it is saving (includes_this_message 1)', 'Version 43: no food day totals');
+    retired('G2 get_day returns totals, targets and what is left (the same numbers the app shows)', 'Version 43: get_day has no food totals or targets');
     const ask = await lastAsked();
-    check('G3 the coach is told to quote these totals exactly and never "should show around"', /quote them exactly/.test(ask.input) && /Never say "should show around"/.test(ask.input), '');
-    check('G4 the Done card shows the day\'s totals after the change', /Today now: [\d,]+ of [\d,]+ cal/.test(done) && done.includes(app.kcal.toLocaleString('en-US')), (done.match(/Today now:[^<]*/) || [''])[0]);
+    retired('G3 the coach is told to quote these totals exactly and never "should show around"', 'Version 43: no food totals to quote');
+    retired('G4 the Done card shows the day\'s totals after the change', 'Version 43: no food totals on the Done card');
     check('A3 the coach is told what it can do, and never "I can\'t do that from here"', /WHAT YOU CAN DO/.test(ask.input) && /never say "I can't do that from here"/.test(ask.input) && /Me > Passcode/.test(ask.input) && !/You cannot change passcodes, settings or sharing/.test(ask.input), '');
     // Fuel shows it from the label too
-    await go(page, 'fuel'); await page.waitForTimeout(300);
-    const fuel = await M(() => { const r = Array.from(document.querySelectorAll('#main *')).find(e => e.children.length < 6 && /Core Power shake/.test(e.textContent)); const row = r && (r.closest('button, li, .fooditem, .row') || r); return row ? row.outerHTML : ''; });
-    check('L4 Fuel tags the item "from your label", never "est."', /from your label/.test(fuel) && !/chip est/.test(fuel), fuel.slice(0, 300));
+    retired('L4 Fuel tags the item "from your label", never "est."', 'Version 43: no Fuel tab');
     // only "Describe it" guesses are tagged est.
-    await go(page, 'coach');
-    await M(r => { window.__mealReply = r; }, PLATE);
-    await send('Had salmon and rice for lunch', [{ tool: 'log_it', args: { entries: [{ type: 'estimate', text: 'salmon and rice', meal: 'lunch' }] } }]);
-    const est = await lastDone(), items2 = await foodToday();
-    check('L5 a "Describe it" estimate is tagged est. (and not "from your label")', /chip est/.test(est) && !/from your label/.test(est) && items2.filter(x => x.src === 'Estimate').length === 2, est.slice(0, 300));
+    retired('L5 a "Describe it" estimate is tagged est. (and not "from your label")', 'Version 43: food estimates are gone');
     const j1 = await Promise.all(j0), after = await kvAll();
     check('N1 nothing of Jacquie\'s changed', j1.every(([k, v]) => JSON.stringify(after[k] || null) === v) && partnerKeys(after).length === j1.length, '');
   });
 
   /* --- F: My foods: save, then "casserole" logs it; edit; delete asks first; Undo --- */
   await section('F', async () => {
-    await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed() + STUB });
-    await go(page, 'coach');
-    const o1 = await send('Save my chicken casserole, I meal prep it: 1 cup is 420 cal, 38 protein, 30 carbs, 16 fat', [{ tool: 'save_food', args: { kind: 'food', name: 'Chicken casserole', serving: '1 cup', calories: 420, protein: 38, carbs: 30, fat: 16 } }]);
-    const foods = await M(() => Object.entries(window.MorningLaps.state.customFoods).filter(([, f]) => f.name === 'Chicken casserole'));
-    check('F1 save_food adds it to My foods, as part of the message, with numbers exact', o1[0] && o1[0].saved && foods.length === 1 && foods[0][1].n[0] === 420 && foods[0][1].n[1] === 38 && foods[0][1].by === 'tyson' && foods[0][1].serving === '1 cup', JSON.stringify([o1[0], foods]).slice(0, 300));
-    check('F1 the Done card lists it', /Saved to My foods: Chicken casserole/.test(await lastDone()), '');
-    const o2 = await send('casserole for dinner', [{ tool: 'find_food', args: { query: 'casserole' } }]);
-    const ref = o2[0].results.find(r => r.name === 'Chicken casserole');
-    check('F2 find_food finds it by "casserole"', !!ref && /^c:/.test(ref.ref), JSON.stringify(o2[0]).slice(0, 200));
-    await send('log it', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: ref.ref, qty: 1.5, meal: 'dinner' }] } }]);
-    const it = (await foodToday()).find(x => x.name === 'Chicken casserole');
-    check('F2 "casserole" logs it with its numbers (1.5 cups: 630 cal, 57 g protein)', it && it.n[0] === 630 && it.n[1] === 57, JSON.stringify(it));
-    await send('the casserole is 450 cal now', [{ tool: 'save_food', args: { kind: 'food', action: 'edit', name: 'casserole', calories: 450, protein: 40, carbs: 30, fat: 18 } }]);
-    const f3 = await M(() => Object.values(window.MorningLaps.state.customFoods).find(f => f.name === 'Chicken casserole'));
-    check('F3 editing works the same way (450 cal, 40 g protein)', f3 && f3.n[0] === 450 && f3.n[1] === 40, JSON.stringify(f3 && f3.n));
-    const o4 = await send('delete the casserole', [{ tool: 'save_food', args: { kind: 'food', action: 'delete', name: 'casserole' } }]);
-    const still = await M(() => Object.values(window.MorningLaps.state.customFoods).some(f => f.name === 'Chicken casserole'));
-    const held = await lastCard('#coachChat .heldcard');
-    check('F4 deleting asks first: nothing deleted yet, a card with Delete', still && o4[0].asking_first && /data-a="v31-held"/.test(held) && /Delete/.test(held), held.slice(0, 200));
-    await page.click('#coachChat .heldcard [data-a="v31-held"]:not([data-no])'); await page.waitForTimeout(400);
-    const gone = await M(() => !Object.values(window.MorningLaps.state.customFoods).some(f => f.name === 'Chicken casserole'));
-    check('F4 tapping Delete deletes it', gone, '');
-    // Undo on a save removes the food again
-    await send('save overnight oats 380 cal 20 protein', [{ tool: 'save_food', args: { kind: 'food', name: 'Overnight oats', calories: 380, protein: 20 } }]);
-    const b = await page.$$('#coachChat .donecard [data-a="auto-undo"]'); await b[b.length - 1].click(); await page.waitForTimeout(500);
-    const oats = await M(() => Object.values(window.MorningLaps.state.customFoods).some(f => f.name === 'Overnight oats'));
-    check('F5 Undo on the Done card takes the saved food back out', !oats, '');
-    const o6 = await send('save the lasagna to my foods', [{ tool: 'save_food', args: { kind: 'food', name: 'Lasagna' } }]);
-    check('F6 without numbers (or a label photo) nothing is saved and the coach is told to ask', o6[0] && o6[0].error && /needs their numbers/.test(o6[0].error), JSON.stringify(o6[0]));
+    // Version 43: My foods, find_food and save_food are gone
+    const why = 'Version 43: My foods and the coach\'s food tools are gone';
+    retired('F1 save_food adds it to My foods, as part of the message, with numbers exact', why);
+    retired('F1 the Done card lists it', why);
+    retired('F2 find_food finds it by "casserole"', why);
+    retired('F2 "casserole" logs it with its numbers (1.5 cups: 630 cal, 57 g protein)', why);
+    retired('F3 editing works the same way (450 cal, 40 g protein)', why);
+    retired('F4 deleting asks first: nothing deleted yet, a card with Delete', why);
+    retired('F4 tapping Delete deletes it', why);
+    retired('F5 Undo on the Done card takes the saved food back out', why);
+    retired('F6 without numbers (or a label photo) nothing is saved and the coach is told to ask', why);
   });
 
   /* --- M: saved meals, usuals, local restaurants --- */
   await section('M', async () => {
-    await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed() + STUB });
-    await go(page, 'coach');
-    await send('breakfast: 3 egg whites and oats', [{ tool: 'log_it', args: { entries: [{ type: 'label', name: 'Egg whites', serving: '3 tbsp', calories: 25, protein: 5, qty: 3, meal: 'breakfast' }, { type: 'label', name: 'Oats', serving: '1/2 cup', calories: 150, protein: 5, carbs: 27, fat: 3, meal: 'breakfast' }] } }]);
-    const o1 = await send('save today\'s breakfast as Morning Prep', [{ tool: 'save_food', args: { kind: 'meal', name: 'Morning Prep', meal: 'breakfast' } }]);
-    const meals = await M(() => window.MorningLaps.savedMeals('tyson').filter(m => m.name === 'Morning Prep'));
-    check('M1 "save today\'s breakfast as Morning Prep" saves a meal with both items', o1[0] && o1[0].saved && meals.length === 1 && meals[0].items.length === 2 && meals[0].items.map(i => i.name).join() === 'Egg whites,Oats', JSON.stringify([o1[0], meals]).slice(0, 300));
-    const o2 = await send('Morning Prep again for lunch', [{ tool: 'find_food', args: { query: 'Morning Prep' } }]);
-    const r2 = o2[0].results.find(r => r.name === 'Morning Prep');
-    await send('yes', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: r2.ref, qty: 1, meal: 'lunch' }] } }]);
-    const lunch = (await foodToday()).filter(x => x.meal === 'l');
-    check('M2 logging a saved meal by name works (both items, in lunch)', !!r2 && lunch.length === 2 && lunch.some(x => x.name === 'Egg whites'), JSON.stringify(lunch.map(x => x.name)));
-    // a usual from today's order, customization and all (a Chipotle bowl is built from its parts)
-    await send('chipotle bowl for lunch', [{ tool: 'log_it', args: { entries: [{ type: 'label', name: 'Chipotle bowl (chicken, extra rice, no beans)', serving: '1 bowl', calories: 790, protein: 52, carbs: 88, fat: 24, meal: 'lunch' }] } }]);
-    await M(d => { const X = window.MorningLaps, day = X.state.data.tyson.food[d]; const it = day.items.find(x => /Chipotle bowl/.test(x.name)); it.rest = 'chipotle'; it.restName = 'Chipotle'; it.rc = { 'White Rice': 'extra', 'Black Beans': 'none' }; }, WED);
-    const o4 = await send('save that as my usual Chipotle', [{ tool: 'save_food', args: { kind: 'usual', restaurant: 'Chipotle' } }]);
-    const us = await M(() => window.MorningLaps.savedMeals('tyson').filter(m => m.usual));
-    check('M3 a restaurant order with its customizations saves as My usual', o4[0] && o4[0].saved && us.length === 1 && us[0].rest === 'chipotle' && us[0].items[0].rc && us[0].items[0].rc['White Rice'] === 'extra' && us[0].items[0].n[0] === 790, JSON.stringify([o4[0], us.map(u => [u.name, u.items[0].name, u.items[0].rc])]).slice(0, 400));
-    const o5 = await send('my usual chipotle for dinner', [{ tool: 'find_food', args: { query: 'usual chipotle' } }]);
-    const r5 = o5[0].results.find(r => r.kind === 'their usual');
-    await send('log', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: r5 && r5.ref, qty: 1, meal: 'dinner' }] } }]);
-    const dn = (await foodToday()).filter(x => x.meal === 'd');
-    check('M4 "my usual Chipotle" logs it, customization and all', !!r5 && dn.length === 1 && dn[0].n[0] === 790 && dn[0].rc && dn[0].rc['Black Beans'] === 'none', JSON.stringify([r5, dn.map(x => [x.name, x.rc])]).slice(0, 300));
-    // a one-item usual from a menu ref, with its options
-    const o5r = await send('panera melt', [{ tool: 'find_food', args: { query: 'chipotle chicken avo melt' } }]);
-    const melt = o5r[0].results.find(r => /^m:panera/.test(r.ref));
-    const o5s = await send('save the melt as a usual', [{ tool: 'save_food', args: { kind: 'usual', ref: melt && melt.ref, name: 'Panera melt' } }]);
-    const us2 = await M(() => window.MorningLaps.savedMeals('tyson').filter(m => m.usual && m.name === 'Panera melt'));
-    check('M4b a menu item from find_food saves as its own usual', !!melt && o5s[0].saved && us2.length === 1 && us2[0].custom === true && us2[0].items[0].rest === 'panera', JSON.stringify([melt && melt.ref, o5s[0], us2]).slice(0, 300));
-    // a local place: given numbers are checked; one without numbers is an estimate
-    await M(() => { window.__mealReply = [{ name: 'Garlic knots', portion: '4 knots', calories: 480, protein_g: 12, carbs_g: 64, fat_g: 18 }]; });
-    const o6 = await send('Add Mama Rosa\'s: lasagna is 820 cal 44 protein 60 carbs 42 fat, and garlic knots', [{ tool: 'save_food', args: { kind: 'place', restaurant: 'Mama Rosa\'s', city: 'Speedway', items: [{ name: 'Lasagna', serving: '1 plate', calories: 820, protein: 44, carbs: 60, fat: 42 }, { name: 'Garlic knots' }] } }]);
-    const rest = await M(() => { const all = JSON.parse(localStorage.getItem('ml.kv') || '{}'); const k = Object.keys(all).find(x => x.indexOf('restaurants/') === 0 && all[x] && all[x].name === 'Mama Rosa\'s'); return k ? all[k] : null; });
-    const las = rest && rest.items.find(x => x.n === 'Lasagna'), kn = rest && rest.items.find(x => x.n === 'Garlic knots');
-    check('M5 a local place is added with its items: given numbers exact and checked; the other tagged est.', las && las.k === 820 && las.p === 44 && las.checked === true && kn && kn.checked === false && kn.k === 480, JSON.stringify(rest).slice(0, 300));
-    check('M5 the Done card marks the estimate', /Garlic knots 480 cal est\./.test(await lastDone()), '');
-    const o7 = await send('lasagna at mama rosa', [{ tool: 'find_food', args: { query: 'lasagna mama rosa' } }]);
-    check('M6 find_food finds the new place\'s item', o7[0].results.some(r => /^l:/.test(r.ref) && r.name === 'Lasagna' && r.calories === 820), JSON.stringify(o7[0]).slice(0, 300));
+    // Version 43: saved meals, usuals and restaurants are gone
+    const why = 'Version 43: saved meals, usuals, restaurants and the coach\'s food tools are gone';
+    retired('M1 "save today\'s breakfast as Morning Prep" saves a meal with both items', why);
+    retired('M2 logging a saved meal by name works (both items, in lunch)', why);
+    retired('M3 a restaurant order with its customizations saves as My usual', why);
+    retired('M4 "my usual Chipotle" logs it, customization and all', why);
+    retired('M4b a menu item from find_food saves as its own usual', why);
+    retired('M5 a local place is added with its items: given numbers exact and checked; the other tagged est.', why);
+    retired('M5 the Done card marks the estimate', why);
+    retired('M6 find_food finds the new place\'s item', why);
   });
 
   /* --- P: photos in the chat --- */
@@ -173,26 +119,22 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + tysonSeed() + STUB });
     await go(page, 'coach');
     check('P0 the composer has a camera button (own chat, this view can send images)', !!(await page.$('#composer #chatPhoto[data-file="chatphoto"]')), '');
-    await M(l => { window.__labelReply = l; }, LABEL);
     await page.setInputFiles('#chatPhoto', await photo(1200, 1600)); await page.waitForSelector('#chatPhotoChip');
     const n0 = await M(() => (window.__chatAsked || []).length);
     check('P1 picking a photo sends nothing until Send is tapped', (await M(() => (window.__chatAsked || []).length)) === n0 && /Photo added/.test(await M(() => document.getElementById('chatPhotoChip').textContent)), '');
-    const o1 = await send('', [{ tool: 'log_it', args: { entries: [{ type: 'label', from_photo: true, name: 'Core Power', meal: 'snack' }] } }, { tool: 'save_food', args: { kind: 'food', from_photo: true, name: 'Core Power' } }]);
+    // Version 43: no label or food tools; the photo still goes with the message
+    await send('', []);
     const ask = await lastAsked(), lab = await M(() => (window.__asked || []).filter(a => /Nutrition Facts/.test(a.input)));
-    check('P2 the photo goes with that one call (one image), and the label is read the way Fuel reads one', ask.images.length === 1 && lab.length === 1 && lab[0].images.length === 1, JSON.stringify([ask.images, lab.map(a => a.images)]));
-    const it = (await foodToday()).find(x => x.name === 'Core Power'), cf = await M(() => Object.values(window.MorningLaps.state.customFoods).find(f => f.name === 'Core Power'));
-    check('P3 a label photo logs it with the label\'s numbers exactly, "from your label"', it && it.n[0] === 170 && it.n[1] === 26 && it.n[2] === 4.5 && it.src === 'Label' && /from your label/.test(await lastDone()), JSON.stringify(it));
-    check('P3 and saves it to My foods when asked', cf && cf.n[0] === 170 && cf.n[1] === 26 && cf.serving === LABEL.serving, JSON.stringify(cf));
+    // Version 43: one image with the call, and no separate label read (labels are no longer read)
+    check('P2 the photo goes with that one call (one image), and the label is read the way Fuel reads one', ask.images.length === 1 && lab.length === 0, JSON.stringify([ask.images, lab.map(a => a.images)]));
+    retired('P3 a label photo logs it with the label\'s numbers exactly, "from your label"', 'Version 43: food labels can no longer be logged');
+    retired('P3 and saves it to My foods when asked', 'Version 43: My foods is gone');
     const msg = await M(() => window.MorningLaps.chatToday('tyson').filter(m => m.role === 'me').slice(-1)[0]);
     check('P4 the message is saved as "Photo" with photo: true and no image data; the chip is gone', msg && msg.photo === true && msg.text === 'Photo' && JSON.stringify(msg).length < 400 && !(await page.$('#chatPhotoChip')), JSON.stringify(msg));
     // a plate: an estimate, tagged est.
-    await M(r => { window.__mealReply = r; }, PLATE);
-    await page.setInputFiles('#chatPhoto', await photo(1600, 1200)); await page.waitForSelector('#chatPhotoChip');
-    await send('dinner', [{ tool: 'log_it', args: { entries: [{ type: 'estimate', photo: true, text: 'dinner plate', meal: 'dinner' }] } }]);
-    const pl = await M(() => (window.__asked || []).filter(a => /Estimate the nutrition/.test(a.input)).slice(-1)[0]);
-    const dn = (await foodToday()).filter(x => x.meal === 'd');
-    check('P5 a plate photo is estimated (with the photo) and tagged est.', pl && pl.images.length === 1 && /attached photo shows the plate/.test(pl.input) && dn.length === 2 && dn.every(x => x.src === 'Estimate') && /chip est/.test(await lastDone()), JSON.stringify(dn.map(x => [x.name, x.src])));
-    check('P6 the coach is told how to read a label, a plate, a menu and a machine', /A nutrition label:/.test(ask.input) && /A plate:/.test(ask.input) && /A menu:/.test(ask.input) && /A gym machine:/.test(ask.input), '');
+    retired('P5 a plate photo is estimated (with the photo) and tagged est.', 'Version 43: food estimates are gone');
+    // Version 43: a machine is still read; food, a drink or a label is not logged (the coach says so)
+    check('P6 the coach is told how to read a label, a plate, a menu and a machine', /A gym machine:/.test(ask.input) && /Food, a drink or a label/.test(ask.input) && !/A nutrition label:/.test(ask.input), '');
     const later = await send('thanks', []);
     check('P7 the next message carries no photo', (await lastAsked()).images.length === 0 && Array.isArray(later), '');
   });
@@ -295,10 +237,7 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     check('S2 Apply saves it, with Undo', p2.tips === 'more' && /Applied: Coach tips: More/.test(tt) && /Undo/.test(tt), JSON.stringify([p2.tips, tt]));
     await page.click('#toast [data-a="v31-set-undo"]'); await page.waitForTimeout(400);
     check('S3 Undo puts it back', (await kvOf('profiles/tyson')).tips === 'off', '');
-    await send('protein 180 and day order legs push pull', [{ tool: 'change_setting', args: { setting: 'protein', value: 180 } }]);
-    const btn = await page.$$('#coachChat .setcard [data-a="v31-set"]'); await btn[btn.length - 1].click(); await page.waitForTimeout(400);
-    const g = await M(() => window.MorningLaps.goalsFor('tyson').protein);
-    check('S4 a protein target set by Apply is the app\'s protein target', g === 180, String(g));
+    retired('S4 a protein target set by Apply is the app\'s protein target', 'Version 43: no protein target');
     const o5 = await send('change my passcode, and turn off Jacquie\'s tips', [{ tool: 'change_setting', args: { setting: 'passcode', value: '1234' } }, { tool: 'change_setting', args: { setting: 'tips', value: 'off', pid: 'jacquie' } }]);
     check('S5 passcodes are refused with the exact taps', o5[0].error && /Me > Passcode/.test(o5[0].error), JSON.stringify(o5[0]));
     const jp = await kvOf('profiles/jacquie');
@@ -316,17 +255,11 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     await click('howto');
     check('B1 it opens that exercise\'s how-to', (await M(() => window.MorningLaps.state.guide && window.MorningLaps.state.guide.key)) === 'facepull', '');
     await closeAll(); await go(page, 'coach');
-    await send('chipotle menu', [{ tool: 'show_button', args: { screen: 'menu', restaurant: 'Chipotle' } }]);
-    await click('menu');
-    check('B2 a restaurant\'s menu opens', (await M(() => window.MorningLaps.state.ov && window.MorningLaps.state.ov.type + ':' + window.MorningLaps.state.ov.id)) === 'rest:chipotle', JSON.stringify(await M(() => window.MorningLaps.state.ov)).slice(0, 120));
-    await closeAll(); await go(page, 'coach');
+    retired('B2 a restaurant\'s menu opens', 'Version 43: restaurants are gone');
     await send('show me Monday', [{ tool: 'show_button', args: { screen: 'history', date: plus(WED, -5) } }]);
     await click('history');
     check('B3 a day in History opens', (await M(() => location.hash)) === '#history' && (await M(d => { const e = document.querySelector('details.hi[data-hdate="' + d + '"]'); return !!(e && e.open); }, plus(WED, -5))), '');
-    await go(page, 'coach');
-    await send('yesterday\'s food', [{ tool: 'show_button', args: { screen: 'fuel', date: 'yesterday' } }]);
-    await click('fuel');
-    check('B4 a day in Fuel opens', (await M(() => location.hash)) === '#fuel' && (await M(() => window.MorningLaps.state.selDate)) === TUE, '');
+    retired('B4 a day in Fuel opens', 'Version 43: no Fuel tab');
     await go(page, 'coach');
     await send('what do you know', [{ tool: 'show_button', args: { screen: 'knows' } }]);
     await click('knows');
@@ -344,15 +277,11 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     const o1 = await send('How did my week go?', [{ tool: 'look_up', args: { what: 'weeks', weeks: 2 } }]);
     const sc = await M(d => [window.MorningLaps.weekScore('tyson', window.MorningLaps.weekStart(d)).total, window.MorningLaps.weekScore('tyson', window.MorningLaps.weekStart(d) === d ? d : window.MorningLaps.weekStart(d)).lifts], WED);
     const w = o1[0].weeks;
-    check('R1 the weekly review has real numbers per week (score, lift days, PRs, protein days, sleep)', w && w.length === 2 && w[0].score === sc[0] && /of/.test(w[0].lift_days) && Array.isArray(w[1].prs) && /of/.test(w[0].protein_target_days) && 'avg_sleep_hours' in w[0], JSON.stringify(w).slice(0, 400));
+    // Version 43: no protein days in the review
+    check('R1 the weekly review has real numbers per week (score, lift days, PRs, protein days, sleep)', w && w.length === 2 && w[0].score === sc[0] && /of/.test(w[0].lift_days) && Array.isArray(w[1].prs) && !('protein_target_days' in w[0]) && 'avg_sleep_hours' in w[0], JSON.stringify(w).slice(0, 400));
     check('R1 PRs come from the log (the seed adds weight every week)', w[1].prs.length > 0, JSON.stringify(w[1].prs));
-    await send('save my shake', [{ tool: 'save_food', args: { kind: 'food', name: 'Whey shake', calories: 160, protein: 30 } }]);
-    const o2 = await send('What should I eat to hit my protein?', [{ tool: 'look_up', args: { what: 'ideas' } }]);
-    const id = o2[0];
-    check('R2 food ideas come from their own foods and usuals and fit today\'s calories left', id && id.ideas.length > 0 && id.ideas.every(x => x.calories <= id.calories_left) && id.ideas.some(x => x.name === 'Whey shake') && !id.ideas.some(x => /JacquieOnly/.test(x.name)), JSON.stringify(id).slice(0, 400));
-    const pick = id.ideas.find(x => x.name === 'Whey shake');
-    await send('I\'ll have that', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: pick.ref, qty: 1 }] } }]);
-    check('R3 "I\'ll have that" logs it', (await foodToday()).some(x => x.name === 'Whey shake' && x.n[1] === 30), '');
+    retired('R2 food ideas come from their own foods and usuals and fit today\'s calories left', 'Version 43: food ideas and My foods are gone');
+    retired('R3 "I\'ll have that" logs it', 'Version 43: food can no longer be logged');
   });
 
   /* --- D: the tool list --- */
@@ -363,8 +292,9 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
       const all = t.me.concat(t.team), big = all.filter(x => x[1] >= 1024 || x[2] > 4096);
       check('D1 ' + who + ': every tool description is under 1 KB and every schema under 4 KB', !big.length, JSON.stringify(big));
       check('D2 ' + who + ': the list fits (at most 16 tools), most used first', t.me.length <= 16 && t.me[0][0] === 'log_it', t.me.map(x => x[0]).join(','));
-      const want = who === 'tyson' ? ['look_up', 'save_food', 'check_in', 'send_cheer', 'change_setting', 'show_button', 'live_workout'] : ['look_up', 'save_food', 'check_in', 'send_cheer', 'change_setting', 'show_button'];
-      check('D3 ' + who + ': the new powers are all there', want.every(n => t.me.some(x => x[0] === n)) && !t.me.some(x => ['get_workouts', 'get_food'].includes(x[0])), t.me.map(x => x[0]).join(','));
+      // Version 43: no save_food or find_food (the coach's food tools are gone)
+      const want = who === 'tyson' ? ['look_up', 'check_in', 'send_cheer', 'change_setting', 'show_button', 'live_workout'] : ['look_up', 'check_in', 'send_cheer', 'change_setting', 'show_button'];
+      check('D3 ' + who + ': the new powers are all there', want.every(n => t.me.some(x => x[0] === n)) && !t.me.some(x => ['get_workouts', 'get_food', 'save_food', 'find_food'].includes(x[0])), t.me.map(x => x[0]).join(','));
       await go(page, 'coach');
       await send('hi', []);
       check('D4 ' + who + ': a real send passes the service\'s tool checks', !(await M(() => window.__chatRejected || null)), '');

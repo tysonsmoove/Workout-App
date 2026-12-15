@@ -224,10 +224,16 @@ function capStub() {
     return prev ? prev(n) : null;
   } };
 }
+// Version 43: Morning Laps tracks workouts only. A check of something that version removed (the Fuel tab, food and water
+// logging, nutrition targets, the coach's food side) is retired in its suite with retired(name, why) instead of being
+// run. Every retired check is printed with the suite's result, and tests/RETIRED-V43.md lists them all.
+const retiredChecks = [];
+function retired(name, why) { retiredChecks.push({ name, why: why || '' }); }
 function finish(label) {
   const fails = results.filter(r => !r.ok);
-  console.log('\n' + label + ': ' + results.length + ' checks, ' + fails.length + ' failed');
+  console.log('\n' + label + ': ' + results.length + ' checks, ' + fails.length + ' failed' + (retiredChecks.length ? ', ' + retiredChecks.length + ' retired in Version 43' : ''));
   fails.forEach(f => console.log(' - ' + f.name + ' ' + f.detail));
+  retiredChecks.forEach(r => console.log(' retired: ' + r.name + (r.why ? ' (' + r.why + ')' : '')));
   return fails.length;
 }
 // Version 26: an open History day is a full-screen page, so a different day is opened after going back from this one
@@ -252,4 +258,4 @@ async function wkPlan(page, d) {
   await page.click('.wkday[data-day="' + d + '"]'); await page.waitForSelector('#planSheet, #pvSheet');
   if (await page.$('#pvSheet')) { await page.click('#pvPlan'); await page.waitForSelector('#planSheet'); }
 }
-module.exports = { wkPlan, pgOpen, pgClose, hiOpen, chromium, URL, results, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, capStub, finish, liftSheet, pickDay, swipe, savedWait, legacyDefault: false };
+module.exports = { retired, retiredChecks, wkPlan, pgOpen, pgClose, hiOpen, chromium, URL, results, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, capStub, finish, liftSheet, pickDay, swipe, savedWait, legacyDefault: false };

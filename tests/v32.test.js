@@ -5,7 +5,7 @@
 // the tools do, not what a real coach would write.
 // Run: node tests/v32.test.js   (ML_ONLY=A runs just that section)
 const fs = require('fs');
-const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
+const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const REST = JSON.parse(fs.readFileSync(__dirname + '/../restaurants.json', 'utf8'));
@@ -113,8 +113,9 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
     check('K5 anything but top or bottom is refused', !!(o2[0] && o2[0].error && /top or bottom/.test(o2[0].error)), JSON.stringify(o2));
     const o3 = await send('where is that setting', [{ tool: 'show_button', args: { screen: 'setting', setting: 'tab_bar' } }]);
     check('K6 show_button can open Me > Tab bar position', !!(o3[0] && o3[0].ok), JSON.stringify(o3));
-    const d = await M(() => { const enc = x => new TextEncoder().encode(x).length; return window.MorningLaps.chatTools('tyson', []).filter(x => ['change_setting', 'find_food', 'show_button'].includes(x.name)).map(x => [x.name, enc(x.description)]); });
-    check('K7 the tool descriptions that grew are still under 1 KB', d.length === 3 && d.every(x => x[1] < 1024), JSON.stringify(d));
+    // Version 43: find_food is gone with the coach's food tools, so two of the three descriptions are left to measure
+    const d = await M(() => { const enc = x => new TextEncoder().encode(x).length; return window.MorningLaps.chatTools('tyson', []).filter(x => ['change_setting', 'show_button'].includes(x.name)).map(x => [x.name, enc(x.description)]); });
+    check('K7 the tool descriptions that grew are still under 1 KB', d.length === 2 && d.every(x => x[1] < 1024), JSON.stringify(d));
   });
 
   // ---------- T: title case on buttons ----------
@@ -123,15 +124,14 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
     await go(page, 'train');
     const add = await M(() => { const b = document.getElementById('addBtn'), cs = getComputedStyle(b); return [b.textContent, cs.textTransform, b.className]; });
     check('T1 Train: "Add to Today" in title case, not all caps', add[0] === 'Add to Today' && add[1] === 'none', JSON.stringify(add));
-    await go(page, 'fuel');
-    const f = await M(() => { const r = document.getElementById('fuelRests'), s = document.querySelector('#fuelSnap .snapbtn'), rr = r.getBoundingClientRect(), sr = s ? s.getBoundingClientRect() : null; return { text: r.textContent, tt: getComputedStyle(r).textTransform, cls: r.className, h: Math.round(rr.height), sh: sr && Math.round(sr.height), sc: s && s.className, stt: s && getComputedStyle(s).textTransform, bg: getComputedStyle(r).backgroundColor, sbg: s && getComputedStyle(s).backgroundColor }; });
-    check('T2 Fuel: "Restaurants" in title case, tinted (not the filled button), the same height as Snap a Meal', f.text === 'Restaurants' && f.tt === 'none' && /\btint\b/.test(f.cls) && !/primary|second/.test(f.cls) && f.h === f.sh && /primary/.test(f.sc) && f.stt === 'none' && f.bg !== f.sbg, JSON.stringify(f));
+    // Version 43: the Fuel tab, Restaurants and Snap a Meal are gone
+    retired('T2 Fuel: "Restaurants" in title case, tinted (not the filled button), the same height as Snap a Meal', 'Version 43: the Fuel tab, Restaurants and Snap a Meal are gone');
     // every button on every tab and in the main sheets
     const audit = () => M(() => Array.from(document.querySelectorAll('button, .filebtn, [role="button"], summary')).filter(b => { const r = b.getBoundingClientRect(); if (!r.width || !r.height) return false; if (b.closest('.eyebrow') || b.classList.contains('eyebrow')) return false; const t = b.textContent.trim(); if (!/[a-z]/i.test(t)) return false; const cs = getComputedStyle(b), small = x => parseFloat(getComputedStyle(x).fontSize) <= 12; /* a small label inside a button (a weekday, an eyebrow) keeps its caps */ const caps = (cs.textTransform === 'uppercase' && !small(b)) || Array.from(b.querySelectorAll('*')).some(x => !x.classList.contains('eyebrow') && x.textContent.trim() && /[a-z]/i.test(x.textContent) && getComputedStyle(x).textTransform === 'uppercase' && !x.closest('.eyebrow') && !small(x)); const literal = /\b[A-Z]{4,}\b/.test(t.replace(/\b(USDA|AMRAP|BMR)\b/g, '')); return caps || literal; }).map(b => (b.id || b.dataset.a || b.className) + ': ' + b.textContent.trim().slice(0, 30)));
     const bad = [];
-    for (const tab of ['train', 'fuel', 'coach', 'me', 'program', 'compete', 'history']) { try { await go(page, tab); await page.waitForTimeout(200); (await audit()).forEach(x => bad.push(tab + ' ' + x)); } catch (e) { /* a tab this build does not have */ } }
+    // Version 43: four tabs, Fuel is gone, and its Restaurants sheet with it
+    for (const tab of ['train', 'coach', 'me', 'program', 'compete', 'history']) { try { await go(page, tab); await page.waitForTimeout(200); (await audit()).forEach(x => bad.push(tab + ' ' + x)); } catch (e) { /* a tab this build does not have */ } }
     await go(page, 'train'); await page.click('#addBtn'); await page.waitForTimeout(300); (await audit()).forEach(x => bad.push('add sheet ' + x)); await page.click('#ov [data-a="ov-close"]'); await page.waitForTimeout(300);
-    await go(page, 'fuel'); await page.click('#fuelRests'); await page.waitForSelector('#restAll .fooditem'); (await audit()).forEach(x => bad.push('restaurants ' + x)); await page.click('#ov [data-a="ov-close"]'); await page.waitForTimeout(300);
     check('T3 no button anywhere is in all caps (small eyebrow labels keep theirs)', !bad.length, JSON.stringify(bad));
     const eb = await M(() => { const e = document.querySelector('.eyebrow'); return e ? getComputedStyle(e).textTransform : null; });
     check('T4 eyebrow labels are left as they were', eb === 'uppercase', String(eb));
@@ -181,56 +181,27 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
   });
 
   // ---------- R: the Restaurants list ----------
+  // Version 43: restaurants are gone with the Fuel tab, so this section's checks are retired
   await section('R', async () => {
-    await open({ me: 'tyson', init: local(seed()) });
-    await go(page, 'fuel'); await page.click('#fuelRests'); await page.waitForSelector('#restAll .fooditem');
-    const r = await M(() => { const s = document.getElementById('restsSheet'), a = document.getElementById('restNewBtn'), list = document.getElementById('restList'); return { add: a && a.querySelector('.fn').textContent, before: !!(a && list && (a.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING)), close: Array.from(s.querySelectorAll('button')).filter(b => b.textContent.trim() === 'Close').length, x: !!s.querySelector('[data-a="ov-close"]'), last: s.lastElementChild && s.lastElementChild.id }; });
-    check('R1 "Add a restaurant" is a row at the top of the list', r.add === 'Add a restaurant' && r.before, JSON.stringify(r));
-    check('R2 no bottom Close button (the sheet keeps its X and swipe-down)', r.close === 0 && r.x && r.last === 'restList', JSON.stringify(r));
-    await page.click('#restNewBtn'); await page.waitForSelector('#restName');
-    check('R3 the row opens Add a Restaurant', true, '');
+    retired('R1 "Add a restaurant" is a row at the top of the list', 'Version 43: restaurants are gone with the Fuel tab');
+    retired('R2 no bottom Close button (the sheet keeps its X and swipe-down)', 'Version 43: restaurants are gone with the Fuel tab');
+    retired('R3 the row opens Add a Restaurant', 'Version 43: restaurants are gone with the Fuel tab');
   });
 
   // ---------- B: build-your-own chains from the coach ----------
+  // Version 43: restaurants, food logging and the coach's food tools are gone, so this section's checks are retired
   await section('B', async () => {
-    const chip = REST.chains.find(c => c.id === 'chipotle'), bowl = chip.build.find(b => b.name === 'Burrito Bowl'), item = (step, name) => bowl.steps.find(s => s.name === step).items.find(i => i.n === name);
-    const want = ['Chicken', 'Cilantro-Lime White Rice', 'Black Beans', 'Fresh Tomato Salsa'].map((n, i) => item(['Protein', 'Rice', 'Beans', 'Toppings & Salsas'][i], n)), K = Math.round(want.reduce((a, x) => a + x.k, 0)), P = Math.round(want.reduce((a, x) => a + x.p, 0) * 10) / 10;
-    const half = Math.round(item('Protein', 'Chicken').k / 2 + item('Protein', 'Steak').k / 2 + item('Rice', 'Cilantro-Lime White Rice').k + item('Beans', 'Black Beans').k);
-    const full = Math.round(item('Protein', 'Chicken').k + item('Protein', 'Steak').k + item('Rice', 'Cilantro-Lime White Rice').k + item('Beans', 'Black Beans').k);
-    const d = seed(); await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(d) + STUB });
-    await M(() => window.MorningLaps.loadRests());
-    const ff = q => M(x => window.MorningLaps.logFindFood('tyson', x)[0] || null, q);
-    const r1 = await ff('chipotle bowl with chicken, white rice, black beans, mild salsa');
-    check('B1 "chipotle bowl with chicken, white rice, black beans, mild salsa" is built from Chipotle\'s ingredient numbers (mild salsa is Fresh Tomato Salsa)', r1 && /^b:chipotle:/.test(r1.ref) && r1.name === 'Chipotle Burrito Bowl' && same(r1.parts.slice().sort(), want.map(x => x.n).sort()) && r1.calories === K && r1.protein_g === P, JSON.stringify([r1, K, P]));
-    await go(page, 'coach');
-    const out = await send('chipotle bowl with chicken, white rice, black beans, mild salsa for lunch', [{ tool: 'find_food', args: { query: 'chipotle bowl with chicken, white rice, black beans, mild salsa' } }, { tool: 'log_it', args: { entries: [{ type: 'food', ref: r1.ref, qty: 1, meal: 'l' }] } }]);
-    const items = await foodToday(), it = items.find(x => x.rest === 'chipotle');
-    check('B2 logged through the coach (mocked): one Chipotle Burrito Bowl with the right ingredient total, saved the way the builder saves it', !!it && it.name === 'Chipotle Burrito Bowl' && Math.round(it.n[0]) === K && Math.round(it.n[1] * 10) / 10 === P && it.src === 'Official' && it.meal === 'l' && it.rb && it.rb.b === 'Burrito Bowl' && Object.keys(it.rb.pick).length === 4 && /Fresh Tomato Salsa/.test(it.sub), JSON.stringify([out, it]));
-    check('B3 the find_food answer had the build first', !!(out[0] && out[0].results && out[0].results[0].ref === r1.ref), JSON.stringify(out[0]).slice(0, 300));
-    const r4 = await ff('chipotle bowl chicken steak white rice black beans'), r5 = await ff('chipotle bowl double chicken steak white rice black beans');
-    check('B4 two proteins are half portions of each, unless Double', r4 && r4.calories === half && r5 && r5.calories === full && /:0$/.test(r5.ref), JSON.stringify([r4 && r4.calories, half, r5 && r5.calories, full]));
-    const r6 = await ff('chipotle chicken bowl');
-    check('B5 rice and beans missing, no usual: it asks one short question instead of guessing', r6 && !r6.ref && /ask them one short question: Rice: white or brown or none; Beans: black or pinto or none\./.test(r6.ask), JSON.stringify(r6));
-    const r7 = await ff('chipotle bowl chicken white rice no beans');
-    check('B6 "no beans" counts as an answer', r7 && /^b:chipotle:/.test(r7.ref) && !r7.parts.some(p => /Beans/.test(p)), JSON.stringify(r7));
-    const r8 = await M(() => window.MorningLaps.logFindFood('tyson', 'chipotle chips').map(x => x.ref || ''));
-    check('B7 a plain menu item is still a plain menu item (no build, the menu\'s chips are there)', !r8.some(x => /^b:/.test(x)) && r8.some(x => /^m:chipotle:/.test(x)), JSON.stringify(r8));
-    const smoke = [];
-    for (const q of ['qdoba burrito bowl chicken cilantro rice black beans queso', 'subway footlong turkey italian bread provolone lettuce mayo', 'penn station regular sub chicken provolone mayo', 'five guys bacon cheeseburger ketchup']) { const r = await ff(q); smoke.push([q.split(' ')[0], r && r.ref ? r.ref.split(':')[1] : null, r && r.calories]); }
-    check('B8 Qdoba, Subway, Penn Station and Five Guys build the same way', smoke.every(x => x[1] && x[2] > 0), JSON.stringify(smoke));
-    const r9 = await ff('subway turkey sub');
-    check('B9 a sub with no size asks 6-inch or footlong', r9 && /Which one: Sub, 6-inch or Sub, footlong\?/.test(r9.ask), JSON.stringify(r9));
-    await ctx.close();
-    // their saved usual fills what they left out
-    const d2 = seed(); d2.kv['profiles/tyson/meals/u1'] = { v: 1, name: 'My usual Chipotle', usual: true, rest: 'chipotle', createdAt: '2026-11-20T18:00:00Z', items: [{ id: 'i1', name: 'Chipotle Burrito Bowl', qty: 1, unit: 'burrito bowl', src: 'Official', rest: 'chipotle', restName: 'Chipotle', n: [600, 40], rb: { b: 'Burrito Bowl', pick: { 'Protein|Steak': 'reg', 'Rice|Cilantro-Lime Brown Rice': 'reg', 'Beans|Pinto Beans': 'reg' }, dbl: [] } }] };
-    await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(d2) + STUB });
-    await M(() => window.MorningLaps.loadRests());
-    const u = await M(() => window.MorningLaps.logFindFood('tyson', 'chipotle chicken bowl')[0] || null);
-    const uk = Math.round(item('Protein', 'Chicken').k + item('Rice', 'Cilantro-Lime Brown Rice').k + item('Beans', 'Pinto Beans').k);
-    check('B10 with a saved usual at Chipotle, the missing rice and beans come from it (the chicken they named stays)', u && /^b:chipotle:/.test(u.ref) && same(u.parts.slice().sort(), ['Chicken', 'Cilantro-Lime Brown Rice', 'Pinto Beans']) && u.calories === uk && same(u.from_their_usual, ['Rice: Cilantro-Lime Brown Rice', 'Beans: Pinto Beans']), JSON.stringify([u, uk]));
-    await go(page, 'coach');
-    const bad = await send('log it', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: 'b:chipotle:0:9.9.r', qty: 1, meal: 'l' }] } }]);
-    check('B11 a made-up build ref is refused, nothing logged', !!(bad[0] && bad[0].error && /Unknown ref/.test(bad[0].error)) && !(await foodToday()).some(x => x.rest === 'chipotle'), JSON.stringify(bad));
+    retired('B1 "chipotle bowl with chicken, white rice, black beans, mild salsa" is built from Chipotle\'s ingredient numbers (mild salsa is Fresh Tomato Salsa)', 'Version 43: restaurants and the coach\'s find_food are gone');
+    retired('B2 logged through the coach (mocked): one Chipotle Burrito Bowl with the right ingredient total, saved the way the builder saves it', 'Version 43: food logging through the coach (find_food, food entries in log_it) is gone');
+    retired('B3 the find_food answer had the build first', 'Version 43: the coach\'s find_food is gone');
+    retired('B4 two proteins are half portions of each, unless Double', 'Version 43: restaurants and the coach\'s find_food are gone');
+    retired('B5 rice and beans missing, no usual: it asks one short question instead of guessing', 'Version 43: restaurants and the coach\'s find_food are gone');
+    retired('B6 "no beans" counts as an answer', 'Version 43: restaurants and the coach\'s find_food are gone');
+    retired('B7 a plain menu item is still a plain menu item (no build, the menu\'s chips are there)', 'Version 43: restaurants and the coach\'s find_food are gone');
+    retired('B8 Qdoba, Subway, Penn Station and Five Guys build the same way', 'Version 43: restaurants and the coach\'s find_food are gone');
+    retired('B9 a sub with no size asks 6-inch or footlong', 'Version 43: restaurants and the coach\'s find_food are gone');
+    retired('B10 with a saved usual at Chipotle, the missing rice and beans come from it (the chicken they named stays)', 'Version 43: restaurants, saved meals and the coach\'s find_food are gone');
+    retired('B11 a made-up build ref is refused, nothing logged', 'Version 43: food entries in log_it are gone');
   });
 
   check('no page errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));

@@ -8,6 +8,9 @@ const toastGone = async S => { await S.ff(6000); await S.waitFn(() => { const e 
 // a scroll, the way a thumb would bring a card into view; then the page's own scroll handler has run (the title bar)
 const show = async (S, sel) => { await S.loc(sel).scrollIntoViewIfNeeded(); await S.waitFn(() => { const n = document.getElementById('navbar'); return !n || n.classList.contains('scrolled') === (window.scrollY > 34); }); await S.wait(80); };
 const noteIs = (S, text) => S.waitFn(t => { const e = document.getElementById('backupNote'); return !!e && e.textContent.indexOf(t) >= 0; }, text);
+// the note holds any one of these texts (Version 43 calls the third file "the old logs spreadsheet"; earlier versions "the food spreadsheet")
+const noteIsOne = (S, texts) => S.waitFn(ts => { const e = document.getElementById('backupNote'); return !!e && ts.some(t => e.textContent.indexOf(t) >= 0); }, texts);
+const SAVED_ALL = ['Saved the backup, the workouts spreadsheet, the food spreadsheet on', 'Saved the backup, the workouts spreadsheet, the old logs spreadsheet on'];
 const ovClosed = S => S.waitFn(() => !window.MorningLaps.state.ov && document.getElementById('ov').hidden);
 // On opening, the seeded account closes its finished weeks and announces them: n sheets, one after another (for Tyson
 // two badges and two week results). Each is closed with its own button; then the phone's prefs write (0.3 s) lands.
@@ -44,14 +47,15 @@ module.exports = {
     await S.tab('me'); await S.ff(600);
     await show(S, '#backupCard');
     await S.step('backup-card');
-    await S.tap('[data-a="backup-all"]'); await noteIs(S, 'Saved the backup, the workouts spreadsheet, the food spreadsheet on'); await toastIs(S, 'Saved 3 files.');
+    await S.tap('[data-a="backup-all"]'); await noteIsOne(S, SAVED_ALL); await toastIs(S, 'Saved 3 files.');
     await S.waitFn(() => window.__saved.length === 3);
     await S.step('backup-three-files-saved');
     await toastGone(S);
     await S.tap('[data-a="backup-workouts"]'); await noteIs(S, 'Saved the workouts spreadsheet on'); await toastIs(S, 'Saved.');
     await S.step('workouts-spreadsheet-saved');
     await toastGone(S);
-    await S.tap('[data-a="backup-food"]'); await noteIs(S, 'Saved the food spreadsheet on'); await toastIs(S, 'Saved.');
+    // the third file alone (Version 43: the same button, now "Old logs spreadsheet only", saves the old logs kept from earlier versions)
+    await S.tap('[data-a="backup-food"]'); await noteIsOne(S, ['Saved the food spreadsheet on', 'Saved the old logs spreadsheet on']); await toastIs(S, 'Saved.');
     await S.step('food-spreadsheet-saved');
     await toastGone(S);
     // the person says no to the first file
@@ -80,7 +84,8 @@ module.exports = {
     await B.ff(1500);
     await B.tab('me'); await B.ff(600);
     await show(B, '#backupCard');
-    await B.waitFor('#backupSize');
+    // the size of the backup is in the line (Version 43 reads the old logs first and shows the size once they are in)
+    await B.waitFn(() => { const e = document.getElementById('backupSize'); return !!e && e.textContent.indexOf(' of JSON') >= 0; });
     await B.step('no-downloads-backup-card');
     await B.tap('[data-a="backup-copy"]'); await B.waitFor('#backupText');
     await B.step('copy-backup-sheet');
@@ -135,11 +140,12 @@ module.exports = {
     await E.step('browser-only-two-phones-card');
     await E.reload(); await E.ff(1500);
     await E.tab('me'); await E.ff(600);
-    await show(E, '#backupCard'); await show(E, '#bodyCard h3'); // from a known place, whatever the browser restored
+    // from a known place, whatever the browser restored (Version 43: the Workout card, as the Daily targets card used here is gone)
+    await show(E, '#backupCard'); await show(E, '#workoutCard h3');
     await show(E, '[data-a="weigh-save"]');
     await E.step('browser-only-after-reload');
     await show(E, '#backupCard');
-    await E.tap('[data-a="backup-all"]'); await noteIs(E, 'Saved the backup, the workouts spreadsheet, the food spreadsheet on'); await toastIs(E, 'Saved 3 files.');
+    await E.tap('[data-a="backup-all"]'); await noteIsOne(E, SAVED_ALL); await toastIs(E, 'Saved 3 files.');
     await E.step('browser-only-backup-saved');
     await toastGone(E);
   }

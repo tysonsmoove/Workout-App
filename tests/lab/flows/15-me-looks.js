@@ -1,7 +1,7 @@
 // Me, the look card, per person: every preset color, custom colors (the one color input; the neutral follows it),
 // every heading font, corner shape and backdrop, every celebration style, Animations (Subtle / Full / Off), avatar and
-// display name. Then Train, Fuel, Coach and Compete under two looks, the same account in dark appearance, and
-// Jacquie's phone on the same account: her look is her own and Tyson's phone keeps his.
+// display name. Then Train, Coach and Compete under two looks (the Fuel steps were retired in Version 43), the same
+// account in dark appearance, and Jacquie's phone on the same account: her look is her own and Tyson's phone keeps his.
 // Soft and Classic load web fonts from Google; a step waits for them (ML_WEBFONTS=0 blocks them: fallback fonts).
 const WEBFONTS = process.env.ML_WEBFONTS !== '0';
 const toastIs = (S, text) => S.waitFn(t => { const e = document.getElementById('toast'); return !!e && !e.hidden && e.textContent.indexOf(t) >= 0; }, text);
@@ -37,7 +37,13 @@ async function fxDone(S) {
   }
   throw new Error('the celebration never finished');
 }
-const tabs = async (S, tag) => { for (const t of ['train', 'fuel', 'coach', 'compete']) { await S.tab(t); await S.ff(600); await S.step(tag + '-' + t); } await S.tab('me'); await S.ff(600); };
+const tabs = async (S, tag) => {
+  for (const t of ['train', 'fuel', 'coach', 'compete']) {
+    if (t === 'fuel') { S.n++; continue; } // retired in Version 43: look-a-fuel, look-b-fuel
+    await S.tab(t); await S.ff(600); await S.step(tag + '-' + t);
+  }
+  await S.tab('me'); await S.ff(600);
+};
 
 module.exports = {
   name: '15-me-looks',

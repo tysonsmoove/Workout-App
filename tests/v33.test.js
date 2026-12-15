@@ -142,7 +142,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     for (let k = 0; k < 3; k++) { await closeSheet(); await ask(); }
     await closeSheet();
     await tap('wm-mini'); await page.waitForTimeout(200); const cm = await st(); await page.click('#wmPill'); await page.waitForTimeout(250);
-    await go(page, 'fuel'); await go(page, 'train');
+    await go(page, 'compete'); await go(page, 'train'); // Version 43: the Fuel tab is gone, so the tab switch goes through Compete
     const c2 = await st();
     check('S3 closing the sheet 3 times, minimizing, expanding and switching tabs change nothing', agree(cm) && agree(c2) && same(c2.keys, c.keys) && c2.key === c.key && !c2.mini, JSON.stringify([cm.keys, c2.keys, c2.key]));
     // U: Undo each change, newest first: the list and the place from before that change come back each time
@@ -199,7 +199,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await M(() => scrollTo(0, 0)); await page.waitForTimeout(80);
     check('N3 at the top: full size', !(await mini()));
     await M(() => scrollTo(0, 600)); await page.waitForTimeout(60); await M(() => scrollTo(0, 900)); await page.waitForTimeout(60);
-    const m4 = await mini(); await page.click('#tabs a[data-tab="fuel"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'fuel'); await page.waitForTimeout(100);
+    // Version 43: the Fuel tab is gone, so the first tap goes to Compete
+    const m4 = await mini(); await page.click('#tabs a[data-tab="compete"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'compete'); await page.waitForTimeout(100);
     check('N4 a tap on the small bar opens it and switches tabs on the first tap', m4 && !(await mini()), String(m4));
     // with a live workout minimized: the pill shrinks with the bar and stays small
     await liveLift(); await tap('wm-mini'); await page.waitForTimeout(250);
@@ -211,7 +212,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await page.click('#tabs a.on'); await page.waitForTimeout(150);
     check('N6 a tap on the small bar beside the pill opens the bar', !(await mini()) && (await M(() => !!window.MorningLaps.wmState() && window.MorningLaps.wmState().mini)));
     // the app's own scroll (going back to a tab's saved place) never shrinks it
-    await M(() => scrollTo(0, 500)); await page.waitForTimeout(60); await go(page, 'fuel'); await page.waitForTimeout(60); await go(page, 'train'); await page.waitForTimeout(120);
+    // Version 43: the Fuel tab is gone, so the round trip goes through Compete
+    await M(() => scrollTo(0, 500)); await page.waitForTimeout(60); await go(page, 'compete'); await page.waitForTimeout(60); await go(page, 'train'); await page.waitForTimeout(120);
     const y = await M(() => window.scrollY);
     check('N7 coming back to a tab at its saved place leaves the bar full size', !(await mini()), String(y));
   });
@@ -232,7 +234,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await step('close sheet', closeSheet);
     await step('exercise 1', doExercise);
     await step('minimize', () => tap('wm-mini'));
-    await step('tab: fuel', () => go(page, 'fuel'));
+    await step('tab: compete', () => go(page, 'compete')); // Version 43: the Fuel tab is gone, Compete takes its place in the walk
     await step('tab: coach', () => go(page, 'coach'));
     await step('tab: train', () => go(page, 'train'));
     await step('expand', async () => { await page.click('#wmPill'); await page.waitForTimeout(250); });

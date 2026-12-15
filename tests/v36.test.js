@@ -5,7 +5,8 @@
 // The seed is the version 26 suite's own (Wed Dec 9).
 // Run: node tests/v36.test.js   (ML_ONLY=D runs just that section)
 const fs = require('fs');
-const { chromium, check, T, newPage, go, finish, fakeDb, capStub, pickDay } = require('./helpers');
+const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub, pickDay } = require('./helpers');
+// Version 43: the Fuel tab is gone, so the Today pill checks on Fuel are retired by name (retired()); Train keeps them all.
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -133,18 +134,18 @@ const TUE = plus(WED, -1);
       const wedLift = seed({ tProfile: { tips: 'off', plan: 'program', motion } }, kv => { kv['profiles/tyson/plans/' + WED] = { v: 1, date: WED, plan: 'lift', at: at(WED) }; return {}; });
       await open({ me: 'tyson', init: wedLift + STUB });
       // Fuel, yesterday selected
-      await go(page, 'fuel'); await pickDay(page, TUE); await page.waitForTimeout(300);
-      await center('P Fuel, yesterday selected', motion);
-      let hit = await tapPill();
-      let st = await M(() => ({ sel: window.MorningLaps.state.selDate, hidden: document.getElementById('todayPill').hidden }));
-      check('P Fuel (motion ' + motion + '): one tap on the pill selects today and hides the pill', hit && st.sel === WED && st.hidden, JSON.stringify([hit, st]));
+      // Version 43: the Fuel tab is gone (#fuel lands on Train); its three pill checks are retired by name
+      retired('P Fuel, yesterday selected (motion ' + motion + '): the pill is centered at rest', 'Version 43: the Fuel tab is gone');
+      retired('P Fuel, yesterday selected (motion ' + motion + '): still centered while pressed, with only the small press scale', 'Version 43: the Fuel tab is gone');
+      retired('P Fuel (motion ' + motion + '): one tap on the pill selects today and hides the pill', 'Version 43: the Fuel tab is gone');
       // Train, yesterday selected
       await go(page, 'train'); await pickDay(page, TUE); await page.waitForTimeout(300);
       await center('P Train, yesterday selected', motion);
-      hit = await tapPill(); st = await M(() => ({ sel: window.MorningLaps.state.selDate, hidden: document.getElementById('todayPill').hidden }));
+      let hit = await tapPill(), st = await M(() => ({ sel: window.MorningLaps.state.selDate, hidden: document.getElementById('todayPill').hidden }));
       check('P Train (motion ' + motion + '): one tap selects today and hides the pill', hit && st.sel === WED && st.hidden, JSON.stringify([hit, st]));
       // another week showing in the strip, today still selected
-      for (const tab of ['train', 'fuel']) {
+      // Version 43: Fuel is gone
+      for (const tab of ['train' /* Version 43: Fuel is gone */]) {
         await go(page, tab); await page.waitForTimeout(200);
         await M(() => { const el = document.getElementById('dayStrip'); el.dataset.touch = String(Date.now()); el.scrollLeft -= el.clientWidth; });
         await page.waitForFunction(w => { const s = window.MorningLaps.state; return s.stripWs && s.stripWs !== w && !document.getElementById('todayPill').hidden; }, '2026-12-07', { timeout: 4000 });
@@ -152,6 +153,10 @@ const TUE = plus(WED, -1);
         hit = await tapPill(); st = await M(() => ({ sel: window.MorningLaps.state.selDate, ws: window.MorningLaps.state.stripWs, hidden: document.getElementById('todayPill').hidden }));
         check('P ' + tab + ' (motion ' + motion + '): with another week showing, one tap goes back to today\'s week and hides the pill', hit && st.sel === WED && !st.ws && st.hidden, JSON.stringify([hit, st]));
       }
+      // Version 43: the same three checks on the Fuel tab are retired by name
+      retired('P fuel, another week in the strip (motion ' + motion + '): the pill is centered at rest', 'Version 43: the Fuel tab is gone');
+      retired('P fuel, another week in the strip (motion ' + motion + '): still centered while pressed, with only the small press scale', 'Version 43: the Fuel tab is gone');
+      retired('P fuel (motion ' + motion + '): with another week showing, one tap goes back to today\'s week and hides the pill', 'Version 43: the Fuel tab is gone');
       // with the live workout pill showing
       await go(page, 'train'); await page.click('#planRowTitle'); await page.waitForSelector('#pvStart'); await page.click('#pvStart');
       await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(2600);

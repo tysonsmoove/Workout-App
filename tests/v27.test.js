@@ -2,7 +2,7 @@
 // of the way of the keyboard (K). The seed is the version 26 suite's own.
 // Run: node tests/v27.test.js   (ML_ONLY=K runs just that section)
 const fs = require('fs');
-const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
+const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 
@@ -42,7 +42,8 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
       await say('I\'m going to leave around 7am today', () => { window.__chatScript = []; window.__chatText = 'Sounds good. Leave at 7 and you are lifting by 7:20.\nMEMORY: leaving at 7'; window.__chatToolOut = null; });
       await idle(); await page.waitForTimeout(80);
       const a = await lastAsked();
-      check('M ' + label + ', ' + pid + ': the coach answers (no "couldn\'t answer"), with every tool sent and none refused', (await coachMsgs()) === n0 + 1 && !(await has('#chatFail')) && !(await page.evaluate(() => (window.__chatRejected || []).length)) && a && a.tools.includes('log_it') && a.tools.includes('find_food') /* version 29: log_it */, JSON.stringify({ n: await coachMsgs(), n0, tools: a && a.tools, rej: await page.evaluate(() => window.__chatRejected || null) }));
+      // Version 43: the coach has no food tools, so find_food is not in the list any more
+      check('M ' + label + ', ' + pid + ': the coach answers (no "couldn\'t answer"), with every tool sent and none refused', (await coachMsgs()) === n0 + 1 && !(await has('#chatFail')) && !(await page.evaluate(() => (window.__chatRejected || []).length)) && a && a.tools.includes('log_it') && !a.tools.includes('find_food') /* version 29: log_it */, JSON.stringify({ n: await coachMsgs(), n0, tools: a && a.tools, rej: await page.evaluate(() => window.__chatRejected || null) }));
       if (pid === 'tyson' && time === '2026-12-02T11:12:00Z') check('M the context has the time: "Wednesday, December 2, 2026, 6:12 AM in Indianapolis"', /Right now it is Wednesday, December 2, 2026, 6:12\s?AM in Indianapolis/.test(a.input), (a.input.match(/Right now[^\n]*/) || [''])[0]);
       if (pid === 'tyson' && time === '2026-12-09T05:30:00Z') {
         check('M after midnight the time line says 12:30 AM on the new day', /Right now it is Wednesday, December 9, 2026, 12:30\s?AM in Indianapolis/.test(a.input), (a.input.match(/Right now[^\n]*/) || [''])[0]);
@@ -103,9 +104,10 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
     // a tool that breaks while it runs: the reply still comes, with Details under it
     await page.evaluate(() => { window.__toolDescMax = 0; });
     n0 = await coachMsgs();
-    await say('Two eggs', () => { window.__chatScript = [{ tool: 'find_food', get args() { return { get query() { throw new TypeError('boom'); } }; } }]; window.__chatText = 'I could not look that up.\nMEMORY: eggs'; window.__chatToolOut = null; });
+    // Version 43: find_food is gone, so the lookup that breaks is get_day (its date throws)
+    await say('What did I do Monday?', () => { window.__chatScript = [{ tool: 'get_day', get args() { return { get date() { throw new TypeError('boom'); } }; } }]; window.__chatText = 'I could not look that up.\nMEMORY: monday'; window.__chatToolOut = null; });
     await idle(); await page.waitForTimeout(60);
-    check('D6 a tool error shows Details under the reply ("a lookup broke: find_food: TypeError: boom")', (await coachMsgs()) === n0 + 1 && /Details: a lookup broke: find_food: TypeError: boom/.test(await txt('#chatToolNote')) && !(await has('#chatFail')), await txt('#chatToolNote'));
+    check('D6 a tool error shows Details under the reply ("a lookup broke: find_food: TypeError: boom")', (await coachMsgs()) === n0 + 1 && /Details: a lookup broke: get_day: TypeError: boom/.test(await txt('#chatToolNote')) && !(await has('#chatFail')), await txt('#chatToolNote'));
     // an ordinary "no such day" answer is not a broken tool
     await say('What did I log on zzz?', () => { window.__chatScript = [{ tool: 'get_day', args: { date: 'zzz' } }]; window.__chatText = 'Which day?\nMEMORY: day'; window.__chatToolOut = null; });
     await idle(); await page.waitForTimeout(60);
@@ -149,15 +151,9 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
       await page.evaluate(() => document.activeElement.blur()); await keyboard(false); await page.clock.fastForward(2100); await page.waitForTimeout(80);
       const g2 = await geo();
       check('K ' + model + ': after the keyboard closes the tab bar is back in place', !g2.kbd && g2.tabs.shown && g2.tabsDisplay !== 'none' && g2.tabs.bottom === g0.tabs.bottom && g2.tabs.bottom === H - 12, JSON.stringify({ g0: g0.tabs, g2: g2.tabs }));
-      // the food search
-      await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodQ');
-      await page.focus('#foodQ'); await keyboard(true);
-      const f1 = await geo();
-      check('K ' + model + ': with the food search focused the tab bar is gone and the sheet ends at the keyboard', f1.kbd && f1.tabsDisplay === 'none' && f1.ov && Math.abs(f1.ov.bottom - edge) <= 2, JSON.stringify({ kbd: f1.kbd, d: f1.tabsDisplay, ov: f1.ov, edge }));
-      await page.evaluate(() => document.activeElement.blur()); await keyboard(false); await page.clock.fastForward(2100);
-      await page.keyboard.press('Escape'); await page.waitForTimeout(300); await page.clock.fastForward(500);
-      const f2 = await geo();
-      check('K ' + model + ': after the search the tab bar comes back in place', !f2.kbd && f2.tabsDisplay !== 'none' && f2.tabs.shown && f2.tabs.bottom === H - 12, JSON.stringify(f2.tabs));
+      // the food search (Version 43: gone with Fuel)
+      retired('K ' + model + ': with the food search focused the tab bar is gone and the sheet ends at the keyboard', 'Version 43: the food search is gone with the Fuel tab');
+      retired('K ' + model + ': after the search the tab bar comes back in place', 'Version 43: the food search is gone with the Fuel tab');
       if (model === 'frame') {
         // a picker brings no keyboard: the bar stays
         await page.evaluate(() => { const i = document.createElement('input'); i.type = 'date'; i.id = 'kbDate'; document.getElementById('main').prepend(i); i.focus(); }); await page.waitForTimeout(80);

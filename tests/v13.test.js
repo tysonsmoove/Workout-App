@@ -2,7 +2,7 @@
 // two profiles and six-plus weeks of history, Tyson in Phase 3 with one stalled lift, three full weeks in a row for
 // Jacquie, pain notes, and stakes on closed weeks. "Carry" means a fresh browser context later in time, same storage.
 // Run: node tests/v13.test.js  (see tests/helpers.js for the local server it expects)
-const { chromium, check, T, newPage, val, txt, has, fill, go, score, finish } = require('./helpers');
+const { chromium, check, retired, T, newPage, val, txt, has, fill, go, score, finish } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const seen = page => page.evaluate(() => window.__seen.slice());
 const kvAll = page => page.evaluate(() => JSON.parse(localStorage.getItem('ml.kv') || '{}'));
@@ -81,48 +81,22 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
   });
 
   // ---------- 1: saved meals and "copy from yesterday" ----------
+  // Version 43: food logging and saved meals are gone with the Fuel tab, so this section's checks are retired
   await section('M', async () => {
-    await open({ me: 'jacquie', time: WED, init: seed() });
-    await go(page, 'fuel');
-    const yBefore = JSON.stringify(await kv(page, 'profiles/jacquie/food/2026-12-08'));
-    check('M1 a meal the day before has items in offers "Copy from yesterday"', await txt(page, '.meal[data-mealsec="b"] [data-a="meal-copy"]') === 'Copy from yesterday' && await txt(page, '.meal[data-mealsec="d"] [data-a="meal-copy"]') === 'Copy from yesterday' && !(await has(page, '.meal[data-mealsec="l"] [data-a="meal-copy"]')));
-    await page.evaluate(() => { window.__bursts = 0; const t = document.getElementById('toast'); window.__toasts = []; new MutationObserver(() => { if (!t.hidden) window.__toasts.push(t.textContent); }).observe(t, { childList: true, attributes: true, characterData: true, subtree: true }); });
-    await page.click('.meal[data-mealsec="b"] [data-a="meal-copy"]'); const t1 = await toastWith(page, 'Copied');
-    const today = await kv(page, 'profiles/jacquie/food/2026-12-09'), y = JSON.parse(yBefore), yb = y.items.filter(i => i.meal === 'b');
-    const same = today.items.length === 2 && today.items.every((it, i) => it.name === yb[i].name && it.qty === yb[i].qty && it.unit === yb[i].unit && it.meal === 'b' && JSON.stringify(it.n) === JSON.stringify(yb[i].n));
-    check('M1 copying yesterday\'s breakfast: the items and totals match', same && (await ML(page, () => window.MorningLaps.dayTotals('jacquie', '2026-12-09').kcal)) === 405 && (await ML(page, () => window.MorningLaps.dayTotals('jacquie', '2026-12-09').n[1])) === 11, JSON.stringify(today.items.map(i => [i.name, i.n[0]])));
-    check('M1 the ids are new', new Set(today.items.map(i => i.id).concat(y.items.map(i => i.id))).size === 5 && today.items.every(i => !!i.id));
-    check('M1 yesterday is unchanged', JSON.stringify(await kv(page, 'profiles/jacquie/food/2026-12-08')) === yBefore);
-    check('M1 the toast shows the calories added, once for the whole meal', t1.includes('Copied yesterday\'s breakfast: 2 items, 405 cal') && (await page.evaluate(() => window.__toasts.filter(x => x.includes('Copied')).length >= 1 && new Set(window.__toasts.filter(x => x.includes('Copied'))).size === 1)), t1);
-    check('M1 with items already there the button reads "Add yesterday\'s breakfast again"', await txt(page, '.meal[data-mealsec="b"] [data-a="meal-copy"]') === 'Add yesterday\'s breakfast again');
-    await page.click('.meal[data-mealsec="b"] [data-a="meal-copy"]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie/food/2026-12-09'].items.length === 4);
-    check('M1 and it adds to them', (await kv(page, 'profiles/jacquie/food/2026-12-09')).items.filter(i => i.meal === 'b').length === 4 && new Set((await kv(page, 'profiles/jacquie/food/2026-12-09')).items.map(i => i.id)).size === 4);
-    // save as a meal
-    await page.click('.meal[data-mealsec="d"] [data-a="meal-copy"]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie/food/2026-12-09'].items.length === 5);
-    await page.click('.meal[data-mealsec="d"] [data-a="meal-saveas"]'); await page.waitForSelector('#mealName');
-    check('M2 "Save as a meal" asks for a name', await val(page, '#mealName') === 'Usual dinner');
-    await page.click('[data-a="ov-close"]');
-    await pickDate(page, '2026-12-08'); await page.click('.meal[data-mealsec="b"] [data-a="meal-saveas"]'); await page.waitForSelector('#mealName'); await fill(page, '#mealName', 'Usual breakfast'); await page.click('[data-a="meal-save"]'); await toastWith(page, 'Saved "Usual breakfast"');
-    const mealsNow = async () => { const k = await kvAll(page); return Object.keys(k).filter(p => p.indexOf('profiles/jacquie/meals/') === 0).map(p => Object.assign({ path: p }, k[p])); };
-    const m1 = await mealsNow();
-    check('M2 it is saved per person at profiles/<pid>/meals/<id> with its items', m1.length === 1 && m1[0].name === 'Usual breakfast' && m1[0].items.length === 2 && m1[0].items[0].name === 'Oatmeal with milk' && m1[0].items[0].n[0] === 300 && !m1[0].items[0].id && !(await kvAll(page))['profiles/tyson/meals/' + m1[0].path.split('/').pop()], JSON.stringify(m1));
-    await page.waitForTimeout(1100); // a second saved meal, later: the list is newest first
-    await page.click('.meal[data-mealsec="d"] [data-a="meal-saveas"]'); await page.waitForSelector('#mealName'); await fill(page, '#mealName', 'Chicken night'); await page.click('[data-a="meal-save"]'); await toastWith(page, 'Chicken night');
-    const logged = async () => { const k = await kvAll(page); return JSON.stringify(['2026-12-06', '2026-12-08', '2026-12-09'].map(d => k['profiles/jacquie/food/' + d] || null)); };
-    // add it to another day in one tap
-    await pickDate(page, '2026-12-06'); await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#myMeals');
-    const order = await page.$$eval('#myMeals [data-a="meal-add"] .fn', els => els.map(e => e.textContent));
-    check('M3 Add food lists My meals above Recent, newest first', order.join('|') === 'Chicken night|Usual breakfast' && await page.evaluate(() => { const box = document.getElementById('foodRes').textContent; return box.indexOf('My meals') >= 0 && (box.indexOf('Recent') < 0 || box.indexOf('My meals') < box.indexOf('Recent')); }), order.join('|'));
-    await page.click('#myMeals [data-mealrow] [data-a="meal-add"] >> nth=1'); const t3 = await toastWith(page, 'Added Usual breakfast');
-    const other = await kv(page, 'profiles/jacquie/food/2026-12-06');
-    check('M3 one tap adds every item to the chosen meal on another day', other.items.length === 2 && other.items.every(i => i.meal === 'l') && other.items.map(i => i.n[0]).join() === '300,105' && t3.includes('Added Usual breakfast to Lunch: 2 items, 405 cal'), t3);
-    const before = await logged();
-    await page.click('[data-a="food-add"][data-meal="s"]'); await page.waitForSelector('#myMeals'); await page.click('#myMeals [data-mealrow] [data-a="meal-edit"] >> nth=1'); await page.waitForSelector('[data-a="meal-rename"]');
-    await fill(page, '#mealName', 'Weekday breakfast'); await page.click('[data-a="meal-rename"]'); await toastWith(page, 'Renamed');
-    check('M3 a saved meal can be renamed', (await mealsNow()).map(m => m.name).sort().join('|') === 'Chicken night|Weekday breakfast' && (await page.$$eval('#myMeals .fn', els => els.map(e => e.textContent))).includes('Weekday breakfast'));
-    await page.click('#myMeals [data-mealrow] [data-a="meal-edit"] >> nth=1'); await page.waitForSelector('[data-a="meal-del"]'); await page.click('[data-a="meal-del"]'); await page.click('[data-a="meal-del"]'); await toastWith(page, 'Removed');
-    check('M3 and deleted', (await mealsNow()).map(m => m.name).join('|') === 'Chicken night' && !(await page.$$eval('#myMeals .fn', els => els.map(e => e.textContent))).includes('Weekday breakfast'));
-    check('M3 days already logged do not change through rename or delete', await logged() === before);
+    retired('M1 a meal the day before has items in offers "Copy from yesterday"', 'Version 43: saved meals, "copy from yesterday" and food logging are gone with the Fuel tab');
+    retired('M1 copying yesterday\'s breakfast: the items and totals match', 'Version 43: saved meals, "copy from yesterday" and food logging are gone with the Fuel tab');
+    retired('M1 the ids are new', 'Version 43: saved meals, "copy from yesterday" and food logging are gone with the Fuel tab');
+    retired('M1 yesterday is unchanged', 'Version 43: saved meals, "copy from yesterday" and food logging are gone with the Fuel tab');
+    retired('M1 the toast shows the calories added, once for the whole meal', 'Version 43: saved meals, "copy from yesterday" and food logging are gone with the Fuel tab');
+    retired('M1 with items already there the button reads "Add yesterday\'s breakfast again"', 'Version 43: saved meals, "copy from yesterday" and food logging are gone with the Fuel tab');
+    retired('M1 and it adds to them', 'Version 43: saved meals, "copy from yesterday" and food logging are gone with the Fuel tab');
+    retired('M2 "Save as a meal" asks for a name', 'Version 43: saved meals are gone with the Fuel tab');
+    retired('M2 it is saved per person at profiles/<pid>/meals/<id> with its items', 'Version 43: saved meals are gone with the Fuel tab');
+    retired('M3 Add food lists My meals above Recent, newest first', 'Version 43: saved meals and Add food are gone with the Fuel tab');
+    retired('M3 one tap adds every item to the chosen meal on another day', 'Version 43: saved meals and Add food are gone with the Fuel tab');
+    retired('M3 a saved meal can be renamed', 'Version 43: saved meals and Add food are gone with the Fuel tab');
+    retired('M3 and deleted', 'Version 43: saved meals and Add food are gone with the Fuel tab');
+    retired('M3 days already logged do not change through rename or delete', 'Version 43: saved meals and Add food are gone with the Fuel tab');
   });
 
   // ---------- 2: progression after Phase 3 ----------
@@ -213,20 +187,23 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     const clip = 'window.__clipMode="ok";window.__clip="date: 2026-12-09\\nexercise: 31\\nsteps: 6200";try{Object.defineProperty(navigator,"clipboard",{configurable:true,get:function(){return window.__clipMode==="none"?undefined:{readText:function(){return window.__clipMode==="deny"?Promise.reject(new Error("NotAllowedError")):Promise.resolve(window.__clip);}};}});}catch(e){}';
     await open({ me: 'jacquie', time: WED, init: seed({ pre: clip }) });
     await go(page, 'me');
-    const steps = () => page.evaluate(() => ({ m: document.querySelector('#remSteps [data-rem="morning"]').textContent, w: document.querySelector('#remSteps [data-rem="water"]').textContent, s: document.querySelector('#remSteps [data-rem="sunday"]').textContent, all: document.getElementById('remCard').textContent }));
+    // Version 43: the afternoon water check is gone, so there is no water step (w is null when it is missing)
+    const steps = () => page.evaluate(() => ({ m: document.querySelector('#remSteps [data-rem="morning"]').textContent, w: (document.querySelector('#remSteps [data-rem="water"]') || { textContent: null }).textContent, s: document.querySelector('#remSteps [data-rem="sunday"]').textContent, all: document.getElementById('remCard').textContent }));
     const d0 = await steps();
-    check('R1 the Reminders card has the three automations, with setup steps', d0.all.includes('Time of Day') && d0.all.includes('Run Immediately') && d0.all.includes('Notify When Run') && d0.m.includes('Open URLs') && d0.m.includes('https://claude.ai/artifact/WpxQrh73Td3TuyfYKvHaMr') && d0.w.includes('Show Notification') && d0.w.includes('Water check: open Morning Laps and log a bottle.') && d0.s.includes('Last day of the week: see how to win it in Morning Laps.') && d0.s.includes('7:00 PM'), d0.m.slice(0, 200));
+    // Version 43: two automations now (weekday mornings and Sunday evening); the water check step is gone
+    check('R1 the Reminders card has the three automations, with setup steps', d0.all.includes('Time of Day') && d0.all.includes('Run Immediately') && d0.all.includes('Notify When Run') && d0.m.includes('Open URLs') && d0.m.includes('https://claude.ai/artifact/WpxQrh73Td3TuyfYKvHaMr') && d0.w === null && d0.s.includes('Last day of the week: see how to win it in Morning Laps.') && d0.s.includes('7:00 PM'), d0.m.slice(0, 200));
     check('R1 it says the times are only for the instructions and the phone does the reminding', d0.all.includes('only used to fill in the steps') && d0.all.includes('Your phone does the reminding'));
-    check('R1 default times', d0.m.includes('6:00 AM') && d0.w.includes('2:30 PM'));
-    await fill(page, '[data-form="rem"][data-k="morning"]', '05:45'); await fill(page, '[data-form="rem"][data-k="water"]', '15:15'); await page.click('[data-a="rem-save"]'); await toastWith(page, 'Steps updated');
+    check('R1 default times', d0.m.includes('6:00 AM')); // Version 43: no water check time
+    await fill(page, '[data-form="rem"][data-k="morning"]', '05:45'); await page.click('[data-a="rem-save"]'); await toastWith(page, 'Steps updated'); // Version 43: no water check time to fill
     const d1 = await steps();
-    check('R1 Jacquie\'s times are saved on her profile and filled into her steps', JSON.stringify((await kv(page, 'profiles/jacquie')).reminders) === JSON.stringify({ morning: '05:45', water: '15:15' }) && d1.m.includes('5:45 AM') && d1.w.includes('3:15 PM') && !d1.m.includes('6:00 AM'), d1.m.slice(0, 160));
+    // Version 43: only the morning time is saved (no water check time)
+    check('R1 Jacquie\'s times are saved on her profile and filled into her steps', JSON.stringify((await kv(page, 'profiles/jacquie')).reminders) === JSON.stringify({ morning: '05:45' }) && d1.m.includes('5:45 AM') && !d1.m.includes('6:00 AM'), d1.m.slice(0, 160));
     await switchTo(page, 'tyson'); await go(page, 'me');
     await fill(page, '[data-form="rem"][data-k="morning"]', '06:30'); await page.click('[data-a="rem-save"]'); await toastWith(page, 'Steps updated');
     const d2 = await steps();
-    check('R1 Tyson\'s card shows his own times, not hers', d2.m.includes('6:30 AM') && d2.w.includes('2:30 PM') && !d2.m.includes('5:45') && (await kv(page, 'profiles/jacquie')).reminders.morning === '05:45');
+    check('R1 Tyson\'s card shows his own times, not hers', d2.m.includes('6:30 AM') && !d2.m.includes('5:45') && (await kv(page, 'profiles/jacquie')).reminders.morning === '05:45'); // Version 43: no water check time
     await switchTo(page, 'jacquie'); await go(page, 'me');
-    check('R1 and hers are still hers', (await steps()).m.includes('5:45 AM') && await val(page, '[data-form="rem"][data-k="water"]') === '15:15');
+    check('R1 and hers are still hers', (await steps()).m.includes('5:45 AM')); // Version 43: no water check time box
     // clipboard
     await go(page, 'train'); await page.click('[data-a="health"]'); await page.waitForSelector('#hkText');
     check('R2 (v15) the clipboard button is gone, and the box has focus when the sheet opens', !(await has(page, '#hkPaste')) && !(await has(page, '[data-a="hk-paste"]')) && await page.evaluate(() => document.activeElement.id === 'hkText') && await page.$eval('#hkText', b => b.placeholder === 'Tap here, then Paste'));
@@ -241,12 +218,14 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     await open({ me: 'jacquie', time: MON, init: seed() });
     await go(page, 'compete');
     const cell = async k => page.$eval('#recapCard [data-r="' + k + '"]', e => e.textContent);
-    const grid = async () => { const o = {}; for (const k of ['active', 'minutes', 'best', 'cal', 'water', 'badges']) for (const p of ['tyson', 'jacquie']) o[k + ':' + p] = await cell(k + ':' + p); return o; };
+    // Version 43: the recap has no calorie-range or water-goal row
+    const grid = async () => { const o = {}; for (const k of ['active', 'minutes', 'best', 'badges']) for (const p of ['tyson', 'jacquie']) o[k + ':' + p] = await cell(k + ':' + p); return o; };
     const g = await grid();
     check('W1 the "Last week" card is at the top of Compete', await page.evaluate(() => document.querySelector('#main > section') === document.getElementById('recapCard')) && (await txt(page, '#recapCard')).includes('Last week · Nov 30 to Dec 6'));
     // expected straight from the seed: Tyson 3 lifts (20 + 9 sets x 3 min) and 2 treadmill days of 25; Jacquie 4 activities of 20 over 3 days
     check('W1 active days and minutes are the seed\'s', g['active:tyson'] === '5' && g['minutes:tyson'] === String(3 * (20 + 27) + 2 * 25) && g['active:jacquie'] === '3' && g['minutes:jacquie'] === '80', JSON.stringify(g));
-    check('W1 best weight increase, days in calorie range, days the water goal was met, badges earned that week', g['best:tyson'].includes('+10 lb') && g['best:tyson'].includes('Leg press machine') && g['best:jacquie'] === '–' && g['cal:jacquie'] === '2' && g['cal:tyson'] === '0' && g['water:jacquie'] === '1' && g['water:tyson'] === '0' && g['badges:jacquie'].includes('💧') && g['badges:jacquie'].includes('🍎') && g['badges:tyson'] === '–', JSON.stringify(g));
+    // Version 43: no calorie-range or water-goal row, and the water and food badges Jacquie earned that week are no longer shown
+    check('W1 best weight increase, days in calorie range, days the water goal was met, badges earned that week', g['best:tyson'].includes('+10 lb') && g['best:tyson'].includes('Leg press machine') && g['best:jacquie'] === '–' && !g['badges:jacquie'].includes('💧') && !g['badges:jacquie'].includes('🍎') && g['badges:tyson'] === '–', JSON.stringify(g));
     check('W2 Monday: it says Provisional, with no winner', await txt(page, '#recapState') === 'Provisional' && (await txt(page, '#recapHead')).includes('leads') && (await txt(page, '#provLine')).includes('Provisional:') && !(await kv(page, 'results/2026-11-30')));
     // the same week in History, for each of you
     const hist = async () => page.$$eval('details.hi', els => els.filter(e => !e.classList.contains('autorest') && e.dataset.hdate >= '2026-11-30' && e.dataset.hdate <= '2026-12-06').map(e => ({ d: e.dataset.hdate, t: e.querySelector('summary').textContent }))); // version 34: days with nothing logged are listed as rest days, and left out here
@@ -281,7 +260,8 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     const g2 = await grid(), win = fin.winner === 'jacquie' ? 'Jacquie' : 'Tyson', hi = Math.max(fin.tyson, fin.jacquie), lo = Math.min(fin.tyson, fin.jacquie);
     check('W2 Wednesday: the card switches to the final result and the winner', await txt(page, '#recapState') === 'Final' && await txt(page, '#recapHead') === win + ' won ' + hi + '–' + lo && !(await has(page, '#provLine')) && fin.final === true, await txt(page, '#recapHead'));
     check('W2 with the same highlights', JSON.stringify(g2) === JSON.stringify(g), JSON.stringify(g2));
-    check('W2 the final-result announcement shows the highlights under the score', said.includes(win + ' wins, ' + hi + ' to ' + lo) && said.includes('Active days') && said.includes('Minutes') && said.includes('Best weight increase') && said.includes('Days in calorie range') && said.includes('Days water goal met') && said.includes('Badges earned') && said.includes('191') && said.includes('80'), said.replace(/\s+/g, ' ').slice(0, 400));
+    // Version 43: the highlights have no calorie-range or water-goal row
+    check('W2 the final-result announcement shows the highlights under the score', said.includes(win + ' wins, ' + hi + ' to ' + lo) && said.includes('Active days') && said.includes('Minutes') && said.includes('Best weight increase') && !said.includes('Days in calorie range') && !said.includes('Days water goal met') && said.includes('Badges earned') && said.includes('191') && said.includes('80'), said.replace(/\s+/g, ' ').slice(0, 400));
     check('W3 the newly closed week joins the IOU list with its own stakes', (await txt(page, '.iou[data-iou="2026-11-30"]')).includes(' owes: buys coffee') && (await page.$$('.iou')).length === 3 && fin.stakes === 'buys coffee' && (await kv(page, 'iou/2026-11-23')).paid === true);
     check('W3 older results are still byte-for-byte what was seeded', await page.evaluate(f => { const k = JSON.parse(localStorage.getItem('ml.kv')); return Object.keys(f).every(p => JSON.stringify(k[p]) === JSON.stringify(f[p])); }, FINALS));
   });
@@ -363,7 +343,8 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     // Tyson: 5 activity days and 3 lifts fill Move (50) and three kinds earn variety (5): 55, from 191 minutes. Jacquie two weeks back: Move 50, variety 5.
     check('X scores for seeded weeks are what the version 12 rules give', JSON.stringify(sc[3][0]) === JSON.stringify([55, 50, 0, 0, 5, 5, 191]) && sc[3][1][0] === 55 && sc[3][1][1] === 50 && sc[5][1][2] === 8 && sc[5][1][3] === Math.round((15 * (1 + 40 / 76) / 5) * 100) / 100, JSON.stringify([sc[3], sc[5]]));
     const lock = await kv(page, 'profiles/tyson/weekgoals/2026-12-07');
-    check('X locked weekly targets keep their shape and scoring version', lock.scoring === 2 && lock.goal === 5 && lock.liftGoal === 3 && Object.keys(lock).sort().join() === 'goal,hi,kcal,liftGoal,lo,lockedAt,minMin,placeholder,plan,protein,scoring,v,waterOz,ws');
+    // Version 43: no nutrition targets are set any more; a snapshot carries them only from an earlier snapshot, and this seed has none
+    check('X locked weekly targets keep their shape and scoring version', lock.scoring === 2 && lock.goal === 5 && lock.liftGoal === 3 && Object.keys(lock).sort().join() === 'goal,liftGoal,lockedAt,minMin,plan,scoring,v,ws');
   });
 
   // ---------- smoke: every tab, both profiles, no console errors, nothing written by showing a screen ----------
@@ -373,8 +354,8 @@ const MON = T('2026-12-07T17:00:00Z'), WED = T('2026-12-09T17:00:00Z'), NEXT = T
     await page.evaluate(() => { window.__w = []; const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k) { if (k === 'ml.kv' || k === 'ml.sessions' || k === 'ml.settings') window.__w.push(k); return set.apply(this, arguments); }; });
     const bad = [];
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); }
-      await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodQ'); await page.keyboard.press('Escape');
+      // Version 43: four tabs, Fuel is gone, and its Add food sheet with it
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); }
       await go(page, 'train'); await page.click('[data-a="health"]'); await page.waitForSelector('#hkText'); await page.keyboard.press('Escape'); }
     await page.waitForTimeout(400);
     check('G smoke: every tab draws for both profiles, with nothing broken in the text', bad.length === 0, bad.join(' '));

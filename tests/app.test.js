@@ -1,6 +1,7 @@
 // Profiles, looks, pick-your-own logging, nutrition, competition, badges, storage paths, layouts.
 // Run: node tests/app.test.js  (see tests/helpers.js for the local server it expects)
-const { hiOpen, chromium, check, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, finish, savedWait, liftSheet, pickDay } = require('./helpers');
+// Version 43: Morning Laps tracks workouts only. The nutrition, food, water and Fuel checks are retired by name (retired()).
+const { hiOpen, chromium, check, retired, T, newPage, val, txt, has, fill, toastText, go, cssVar, score, overflow, fakeDb, finish, savedWait, liftSheet, pickDay } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const SHOTS = process.env.ML_SHOTS ? process.env.ML_SHOTS + '/' : null;
 const shot = (page, name, full) => SHOTS ? page.screenshot({ path: SHOTS + name, fullPage: !!full }) : Promise.resolve();
@@ -123,83 +124,45 @@ const logAct = async (page, k, opts = {}) => {
   await ctx.close();
 
   // ---------- G: nutrition ----------
+  // Version 43: the Fuel tab, food search and logging, water logging and the nutrition targets form are gone, so
+  // their checks are retired by name; the weigh-in on Me stays.
   ({ ctx, page } = await newPage(browser, { me: 'tyson' }));
-  await go(page, 'fuel');
-  check('G placeholder targets are labelled', (await txt(page, '#main')).includes('placeholders') && await txt(page, '#kcalLeft') === '2,000');
-  await page.click('[data-a="go-body"]'); await page.waitForSelector('#bodyCard');
-  await page.click('[data-a="form-set"][data-k="sex"][data-v="m"]');
-  await fill(page, '[data-form="body"][data-k="age"]', 30); await fill(page, '[data-form="body"][data-k="lb"]', 200); await fill(page, '[data-form="body"][data-k="ft"]', 5); await fill(page, '[data-form="body"][data-k="inch"]', 10);
-  await page.selectOption('[data-form="body"][data-k="pace"]', 'lose1');
-  check('G half-filled form survives a re-render', await val(page, '[data-form="body"][data-k="age"]') === '30' && await val(page, '[data-form="body"][data-k="lb"]') === '200');
-  await page.click('[data-a="body-save"]'); const tg = await toastWith(page, 'Targets set');
-  check('G calorie estimate: Mifflin-St Jeor, light activity, minus 500', tg.includes('2,080 calories') && await txt(page, '#tKcal') === '2,080', tg);
-  check('G water: men\'s guideline of 104 oz beats half body weight', tg.includes('104 oz') && await txt(page, '#tWater') === '104 oz');
-  check('G explanation names the method', (await txt(page, '#bodyCard')).includes('Mifflin-St Jeor') && (await txt(page, '#bodyCard')).includes('National Academies'));
-  check('G weight saved as a weigh-in', (await kv(page, 'profiles/tyson')).weighIns['2026-11-03'] === 200);
-  await fill(page, '[data-form="body"][data-k="age"]', 12); await page.click('[data-a="body-save"]');
-  check('G under-18 age rejected', (await toastWith(page, 'adults')).includes('adults')); await fill(page, '[data-form="body"][data-k="age"]', 30);
-  await go(page, 'fuel');
-  await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ');
-  await page.waitForFunction(() => /Type to search [\d,]+ foods/.test(document.getElementById('foodRes').textContent), null, { timeout: 15000 }); // the count appears once the list has loaded
-  const count = await page.evaluate(() => window.MorningLaps.foodCount());
-  check('G thousands of foods loaded', count > 12000, 'foods: ' + count);
-  const long = await page.evaluate(() => window.MorningLaps.searchFoods('skin not eaten', 500).length);
-  check('G long names are not dropped from results', long > 50, 'matches: ' + long);
-  await fill(page, '#foodQ', 'banana'); await page.waitForSelector('.results .fooditem');
-  const firsts = await page.$$eval('.results .fooditem .fn', els => els.slice(0, 5).map(e => e.textContent));
-  check('G search ranks the plain food first', firsts[0] === 'Banana, raw', firsts.join(' | '));
-  await shot(page, 'food-search.png');
-  const rank = async q => page.evaluate(x => window.MorningLaps.searchFoods(x, 5).map(f => f.name), q);
-  check('G search: chicken breast', (await rank('chicken breast'))[0].toLowerCase().startsWith('chicken breast'), (await rank('chicken breast')).join(' | '));
-  check('G search: brand item', (await rank('big mac')).some(n => /big mac/i.test(n)));
-  check('G search: plural and word order', (await rank('eggs scrambled')).some(n => /egg.*scrambled/i.test(n)) && (await rank('tomatoes')).some(n => /^tomato/i.test(n)));
-  { // a slow tap: finger down blurs the search box, then a pause longer than the search debounce before lifting
-    const box = await (await page.$('.results .fooditem:has-text("Banana, raw")')).boundingBox();
-    await page.mouse.move(box.x + 40, box.y + 12); await page.mouse.down(); await page.waitForTimeout(260); await page.mouse.up();
-  }
-  await page.waitForSelector('#factsBox .facts', { timeout: 4000 }).catch(() => {});
-  check('G a slow tap on a search result still opens it', await has(page, '#factsBox .facts'));
-  check('G facts label for one banana', (await txt(page, '#factsBox .cal b')) === '122' && (await txt(page, '#factsBox')).includes('Potassium'));
-  await fill(page, '#fQty', 2);
-  check('G quantity scales the label and the button', (await txt(page, '#factsBox .cal b')) === '244' && (await txt(page, '#foodAdd')) === 'Add to Lunch · 244 cal');
-  await shot(page, 'food-item.png');
-  await page.click('#foodAdd'); await page.waitForSelector('#ov', { state: 'hidden' });
-  check('G item lands in Lunch and the ring updates', (await txt(page, '.meal:nth-child(2)')).includes('Banana, raw') && await txt(page, '#kcalLeft') === '1,836');
-  await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await page.waitForSelector('[data-ovf="kcal"]');
-  await page.click('[data-a="quick-save"]'); check('G quick add needs calories', (await toastWith(page, 'Enter the calories')).includes('Enter the calories'));
-  await fill(page, '[data-ovf="name"]', 'Chili night'); await fill(page, '[data-ovf="kcal"]', 1500); await page.click('[data-a="quick-save"]'); await page.waitForSelector('#ov', { state: 'hidden' });
-  check('G day inside the range is marked and scored', (await txt(page, '#main')).includes('in range') && (await score(page, 'tyson')).fuel === 4);
-  await page.click('[data-a="food-add"][data-meal="s"]'); await page.waitForSelector('#foodQ'); await fill(page, '#foodQ', 'zzbar'); await page.click('[data-a="food-custom"]'); await page.waitForSelector('[data-a="custom-save"]');
-  check('G create-a-food starts from the search text', await val(page, '[data-ovf="name"]') === 'zzbar');
-  await fill(page, '[data-ovf="kcal"]', 200); await fill(page, '[data-ovf="p"]', 20); await page.click('[data-a="custom-save"]'); await page.waitForSelector('#foodAdd');
-  check('G own food opens ready to add', (await txt(page, '#foodAdd')) === 'Add to Snacks · 200 cal'); await page.click('#foodAdd'); await page.waitForSelector('#ov', { state: 'hidden' });
-  check('G own food is searchable afterwards', (await rank('zzbar'))[0] === 'zzbar');
-  check('G totals after three items, still in range', (await score(page, 'tyson')).fuel === 4 && await txt(page, '#kcalLeft') === '136');
-  await page.click('.fooditem:has-text("Banana, raw")'); await page.waitForSelector('#foodAdd'); await fill(page, '#fQty', 1); await page.click('#foodAdd'); await page.waitForSelector('#ov', { state: 'hidden' });
-  check('G editing an item rescales it in place', await txt(page, '#kcalLeft') === '258' && (await kv(page, 'profiles/tyson/food/2026-11-03')).items.length === 3);
-  await page.click('.fooditem:has-text("zzbar")'); await page.waitForSelector('[data-a="food-del"]'); await page.click('[data-a="food-del"]'); await page.waitForSelector('#ov', { state: 'hidden' });
-  check('G removing an item', (await kv(page, 'profiles/tyson/food/2026-11-03')).items.length === 2 && await txt(page, '#kcalLeft') === '458');
-  check('G whole-day facts available', await has(page, 'details .facts'));
-  for (const oz of ['32', '32', '32']) await page.click('[data-a="water"][data-oz="' + oz + '"]');
-  check('G water adds up', await txt(page, '#waterNow') === '96');
-  await page.click('[data-a="water"][data-oz="8"]'); const tw = await toastWith(page, 'Water goal reached');
-  check('G reaching the water goal is called out', tw.includes('Water goal reached: 104 oz'), tw);
-  check('G water goal scores a fifth of Water', (await score(page, 'tyson')).water === 3 && (await seen(page)).includes('First Fill'));
-  await page.click('[data-a="water"][data-oz="-8"]'); check('G water can be corrected', await txt(page, '#waterNow') === '96');
-  await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodRes .fooditem');
-  check('G recent foods offered for one-tap re-add', (await txt(page, '#foodRes')).includes('Recent') && (await txt(page, '#foodRes')).includes('Banana, raw'));
-  await page.click('#foodRes .fooditem:has-text("Banana, raw")'); await page.waitForSelector('#ov', { state: 'hidden' });
-  check('G re-add lands in the chosen meal', (await txt(page, '.meal:nth-child(1)')).includes('Banana, raw'));
-  await shot(page, 'fuel-day.png', true);
+  retired('G placeholder targets are labelled', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G half-filled form survives a re-render', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G calorie estimate: Mifflin-St Jeor, light activity, minus 500', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G water: men\'s guideline of 104 oz beats half body weight', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G explanation names the method', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G weight saved as a weigh-in', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G under-18 age rejected', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G thousands of foods loaded', 'Version 43: food search and food logging are gone');
+  retired('G long names are not dropped from results', 'Version 43: food search and food logging are gone');
+  retired('G search ranks the plain food first', 'Version 43: food search and food logging are gone');
+  retired('G search: chicken breast', 'Version 43: food search and food logging are gone');
+  retired('G search: brand item', 'Version 43: food search and food logging are gone');
+  retired('G search: plural and word order', 'Version 43: food search and food logging are gone');
+  retired('G a slow tap on a search result still opens it', 'Version 43: food search and food logging are gone');
+  retired('G facts label for one banana', 'Version 43: food search and food logging are gone');
+  retired('G quantity scales the label and the button', 'Version 43: food search and food logging are gone');
+  retired('G item lands in Lunch and the ring updates', 'Version 43: food logging and calorie scoring are gone');
+  retired('G quick add needs calories', 'Version 43: food search and food logging are gone');
+  retired('G day inside the range is marked and scored', 'Version 43: food logging and calorie scoring are gone');
+  retired('G create-a-food starts from the search text', 'Version 43: food search and food logging are gone');
+  retired('G own food opens ready to add', 'Version 43: food search and food logging are gone');
+  retired('G own food is searchable afterwards', 'Version 43: food search and food logging are gone');
+  retired('G totals after three items, still in range', 'Version 43: food logging and calorie scoring are gone');
+  retired('G editing an item rescales it in place', 'Version 43: food logging and calorie scoring are gone');
+  retired('G removing an item', 'Version 43: food logging and calorie scoring are gone');
+  retired('G whole-day facts available', 'Version 43: food logging and calorie scoring are gone');
+  retired('G water adds up', 'Version 43: water logging and its points are gone');
+  retired('G reaching the water goal is called out', 'Version 43: water logging and its points are gone');
+  retired('G water goal scores a fifth of Water', 'Version 43: water logging and its points are gone');
+  retired('G water can be corrected', 'Version 43: water logging and its points are gone');
+  retired('G recent foods offered for one-tap re-add', 'Version 43: food search and food logging are gone');
+  retired('G re-add lands in the chosen meal', 'Version 43: food search and food logging are gone');
+  retired('G women\'s floor of 1,200 holds; water rises to half body weight', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G doctor\'s numbers replace the estimate', 'Version 43: nutrition targets (and their body form) are gone');
+  retired('G each profile keeps its own targets', 'Version 43: nutrition targets (and their body form) are gone');
   await switchTo(page, 'jacquie'); await go(page, 'me');
-  await page.click('[data-a="form-set"][data-k="sex"][data-v="f"]');
-  await fill(page, '[data-form="body"][data-k="age"]', 45); await fill(page, '[data-form="body"][data-k="lb"]', 150); await fill(page, '[data-form="body"][data-k="ft"]', 5); await fill(page, '[data-form="body"][data-k="inch"]', 4);
-  await page.selectOption('[data-form="body"][data-k="activity"]', 'sed'); await page.selectOption('[data-form="body"][data-k="pace"]', 'lose1');
-  await page.click('[data-a="body-save"]'); const tf = await toastWith(page, '1,200 calories');
-  check('G women\'s floor of 1,200 holds; water rises to half body weight', tf.includes('1,200 calories') && tf.includes('76 oz') && (await txt(page, '#bodyCard')).includes('1,200 calorie minimum'), tf);
-  await fill(page, '[data-form="body"][data-k="dkcal"]', 1500); await fill(page, '[data-form="body"][data-k="dwater"]', 64); await page.click('[data-a="body-save"]'); const td = await toastWith(page, '1,500 calories');
-  check('G doctor\'s numbers replace the estimate', td.includes('1,500 calories') && td.includes('64 oz') && (await txt(page, '#bodyCard')).includes('from your doctor'), td);
-  check('G each profile keeps its own targets', (await page.evaluate(() => window.MorningLaps.goalsFor('tyson').kcal)) === 2080);
   await fill(page, '[data-form="weigh"][data-k="lb"]', 148.5); await page.click('[data-a="weigh-save"]'); await toastWith(page, 'Weigh-in logged');
   check('G weigh-in logged', (await kv(page, 'profiles/jacquie')).weighIns['2026-11-03'] === 148.5);
   await ctx.close();
@@ -224,23 +187,19 @@ const logAct = async (page, k, opts = {}) => {
   check('H race lanes drawn for both', (await page.$$('.lane')).length === 2 && await page.$eval('.lane', e => e.style.getPropertyValue('--p') === '0.180'));
   const tips = await page.$$eval('.tip', els => els.map(e => e.textContent));
   check('H coach lists a lift day worth 17', tips.some(x => x.includes('Log your Pull lift day') && x.includes('+17')), tips.join(' | '));
-  check('H coach lists water and food', tips.some(x => x.includes('more oz of water') && x.includes('+3')) && tips.some(x => x.includes('land in range') && x.includes('+4')));
+  retired('H coach lists water and food', 'Version 43: food and water are no longer ways to gain points');
   check('H plan to pass is spelled out', (await txt(page, '#planLine')).includes('To pass Jacquie today: log your Pull lift day') && (await txt(page, '#planLine')).includes('35 to 22'), await txt(page, '#planLine'));
   await shot(page, 'compete.png', true);
   await page.click('[data-a="stakes-edit"]'); await fill(page, '#stakesIn', 'Loser cooks Sunday'); await page.click('[data-a="stakes-save"]'); await page.waitForFunction(() => document.getElementById('main').textContent.includes('Loser cooks Sunday'));
   check('H stakes saved', (await kv(page, 'comp/settings')).stakes === 'Loser cooks Sunday');
-  await go(page, 'fuel'); for (const oz of ['32', '32', '24']) await page.click('[data-a="water"][data-oz="' + oz + '"]');
-  check('H doing the water tip adds exactly its points', (await score(page, 'tyson')).total === 21);
-  await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await fill(page, '[data-ovf="kcal"]', 2000); await page.click('[data-a="quick-save"]'); await page.waitForSelector('#ov[hidden]', { state: 'attached' });
-  check('H food in range puts Tyson ahead', (await score(page, 'tyson')).total === 25);
-  check('H lead change is celebrated', (await seen(page)).includes('Tyson takes the lead'), JSON.stringify(await seen(page)));
-  await switchTo(page, 'jacquie'); await go(page, 'compete');
-  check('H Jacquie sees she trails and how to answer', (await txt(page, '#leadLine')).includes('Tyson leads by 3') && (await txt(page, '#planLine')).includes('To pass Tyson today: move for 10 minutes today'), await txt(page, '#planLine'));
-  await go(page, 'train'); await page.evaluate(() => { window.__keepOv = true; });
-  await page.click('.act[data-k="walkdinner"]'); await page.waitForSelector('#actLog'); await page.click('#actLog'); await page.waitForSelector('#ov.center');
-  check('H a ten-minute walk retakes the lead', (await txt(page, '#ov')).includes('Jacquie takes the lead') && (await score(page, 'jacquie')).total === 38);
-  await shot(page, 'lead-change.png');
-  check('H celebration canvas is live', await page.evaluate(() => { const c = document.getElementById('fx'); return c.width > 0 && c.height > 0; }));
+  // Version 43: Tyson took the lead here with water and food logged on the Fuel tab, which is gone, so the lead change
+  // and the checks that followed from it lose their premise and are retired by name
+  retired('H doing the water tip adds exactly its points', 'Version 43: water logging is gone');
+  retired('H food in range puts Tyson ahead', 'Version 43: food logging is gone');
+  retired('H lead change is celebrated', 'Version 43: the lead change came from water and food logged in the test');
+  retired('H Jacquie sees she trails and how to answer', 'Version 43: Tyson led only through water and food logged in the test');
+  retired('H a ten-minute walk retakes the lead', 'Version 43: there is no lead to retake without the water and food logged in the test');
+  retired('H celebration canvas is live', 'Version 43: the celebration was the lead change that came from water and food logged in the test');
   await ctx.close();
   // the following Monday: last week's result is announced once, and the season tally shows it
   ({ ctx, page } = await newPage(browser, { me: 'jacquie', init: seedComp, time: T('2026-11-09T12:00:00Z') }));
@@ -278,31 +237,28 @@ const logAct = async (page, k, opts = {}) => {
   check('J no browser-only banner when the account store answers', !(await txt(page, '#main')).includes('Saving in this browser only'));
   await logAct(page, 'walkeasy'); await page.waitForFunction(() => !!window.__store['profiles/jacquie/sessions/2026-11-03']);
   check('J Jacquie\'s activity goes to her own path', await page.evaluate(() => window.__store['profiles/jacquie/sessions/2026-11-03'].acts.length === 1 && !window.__store['sessions/2026-11-03']));
-  await go(page, 'fuel'); await page.click('[data-a="water"][data-oz="8"]'); await page.waitForFunction(() => !!window.__store['profiles/jacquie/food/2026-11-03']);
-  check('J water goes to her food log', await page.evaluate(() => window.__store['profiles/jacquie/food/2026-11-03'].water === 8));
+  retired('J water goes to her food log', 'Version 43: water logging is gone');
   await go(page, 'me'); await page.click('[data-a="skin-preset"][data-v="lilac"]'); await page.waitForFunction(() => { const d = window.__store['profiles/jacquie']; return !!(d && d.skin && d.skin.preset === 'lilac'); });
   check('J look is stored on the profile, so it follows her to any phone', true);
   await switchTo(page, 'tyson'); await go(page, 'train');
   await fill(page, '#tmMin', 20); await page.click('#saveBtn'); await page.waitForFunction(() => !!window.__store['sessions/2026-11-03']);
   check('J Tyson\'s log stays at its original path', await page.evaluate(() => window.__store['sessions/2026-11-03'].kind === 'cardio' && !window.__store['profiles/tyson/sessions/2026-11-03']));
   await savedWait(page, 'synced');
-  await go(page, 'fuel'); await page.evaluate(() => { window.__failSet = true; });
-  await page.click('[data-a="water"][data-oz="12"]'); const tfail = await toastWith(page, 'Could not save');
-  check('J a refused save says so and puts the old value back', tfail.includes('Could not save') && await txt(page, '#waterNow') === '0', tfail);
-  await page.evaluate(() => { window.__failSet = false; });
-  await page.click('[data-a="water"][data-oz="12"]'); await page.waitForFunction(() => window.__store['profiles/tyson/food/2026-11-03'] && window.__store['profiles/tyson/food/2026-11-03'].water === 12);
-  check('J retry succeeds', await txt(page, '#waterNow') === '12');
+  // Version 43: the refused save and the retry used the water chips on the Fuel tab, which are gone
+  retired('J a refused save says so and puts the old value back', 'Version 43: the water chips it used are gone');
+  retired('J retry succeeds', 'Version 43: the water chips it used are gone');
   await ctx.close();
 
   // ---------- L: the other phone, and reduced motion ----------
   ({ ctx, page } = await newPage(browser, { me: 'tyson', init: fakeDb }));
   await page.waitForFunction(() => window.MorningLaps.state.storage === 'db');
   await go(page, 'me');
-  await page.focus('[data-form="body"][data-k="age"]'); await page.keyboard.type('3');
+  // Version 43: the nutrition targets form (its age field) is gone, so the typing is done in the weigh-in field on Me
+  await page.focus('[data-form="weigh"][data-k="lb"]'); await page.keyboard.type('3');
   await page.evaluate(() => window.__remoteSet('profiles/jacquie/sessions/2026-11-03', { v: 2, date: '2026-11-03', kind: 'activity', acts: [{ id: 'r1', a: 'walkeasy', name: 'Easy walk', min: 15, feel: null, hurt: false, note: '', mv: true, at: 'x' }], savedAt: 'x', updatedAt: 'x' }));
   await page.keyboard.type('5');
-  check('L typing survives a write arriving from the other phone', await val(page, '[data-form="body"][data-k="age"]') === '35' && await page.evaluate(() => document.activeElement.dataset.k === 'age'));
-  await page.click('h1'); const ageAfter = await val(page, '[data-form="body"][data-k="age"]');
+  check('L typing survives a write arriving from the other phone', await val(page, '[data-form="weigh"][data-k="lb"]') === '35' && await page.evaluate(() => document.activeElement.dataset.k === 'lb'));
+  await page.click('h1'); const ageAfter = await val(page, '[data-form="weigh"][data-k="lb"]');
   await go(page, 'compete'); // version 26: the score row is on Train and Compete only
   await page.waitForFunction(() => document.getElementById('theirScore') && document.getElementById('theirScore').textContent === '22', null, { timeout: 4000 }).catch(() => {});
   check('L the partner\'s activity shows up without a reload', await txt(page, '#theirScore') === '22' && ageAfter === '35');
@@ -317,11 +273,13 @@ const logAct = async (page, k, opts = {}) => {
   const parse = t => page.evaluate(x => window.MorningLaps.parseHealthPaste(x), t);
   const PASTE = 'Morning Laps\ndate: 2026-11-03\nexercise: 42.000000\nsteps: 8,421\nactive: 512.3 kcal\nwater: 64 fl oz\nweight: 148.5 lb\n';
   const p1 = await parse(PASTE);
-  check('M parser reads a full paste', p1.date === '2026-11-03' && JSON.stringify(p1.vals) === JSON.stringify({ exercise: 42, steps: 8421, active: 512, water: 64, weight: 148.5 }) && p1.unknown.length === 0, JSON.stringify(p1));
+  // Version 43: a water line from an older shortcut is read and left out (not an unknown line)
+  check('M parser reads a full paste', p1.date === '2026-11-03' && JSON.stringify(p1.vals) === JSON.stringify({ exercise: 42, steps: 8421, active: 512, weight: 148.5 }) && p1.unknown.length === 0, JSON.stringify(p1));
   const p2 = await parse('water: 1.5 L\nweight: 70 kg\ndistance: 5 km\nexercise: 1 hr');
-  check('M parser converts metric and hour units', p2.vals.water === 51 && p2.vals.weight === 154.3 && p2.vals.distance === 3.1 && p2.vals.exercise === 60, JSON.stringify(p2.vals));
+  check('M parser converts metric and hour units', p2.vals.water === undefined /* Version 43: water is left out */ && p2.vals.weight === 154.3 && p2.vals.distance === 3.1 && p2.vals.exercise === 60, JSON.stringify(p2.vals));
   const p3 = await parse('water:\n8\n16\n12\nsteps: 1,200\n800');
-  check('M parser adds up several samples of a total', p3.vals.water === 36 && p3.vals.steps === 2000, JSON.stringify(p3.vals));
+  // Version 43: water samples are left out
+  check('M parser adds up several samples of a total', p3.vals.water === undefined /* Version 43: water samples are left out */ && p3.vals.steps === 2000, JSON.stringify(p3.vals));
   check('M parser reads other date styles', (await parse('date: Nov 3, 2026\nsteps: 5')).date === '2026-11-03' && (await parse('date: 11/3/26\nsteps: 5')).date === '2026-11-03' && (await parse('date: 3 November 2026\nsteps: 5')).date === '2026-11-03');
   const p4 = await parse('hello world\nweight:\nsteps: 100\nweight: 5');
   check('M parser skips blanks, noise and impossible values', p4.vals.steps === 100 && p4.vals.weight === undefined && p4.unknown.length === 2, JSON.stringify(p4));
@@ -331,13 +289,16 @@ const logAct = async (page, k, opts = {}) => {
   await fill(page, '#hkText', PASTE);
   const prev = await txt(page, '#hkPreview');
   check('M preview shows only the minutes not already logged by hand', prev.includes('Watch exercise: 42 min') && prev.includes('You logged 15 min by hand, so 27 more are added') && prev.includes('For Tue Nov 3'), prev);
-  check('M preview lists water, weight and totals', prev.includes('Water: 64 oz') && prev.includes('Weight: 148.5 lb') && prev.includes('8,421 steps') && (await txt(page, '#hkGo')) === 'Import for today');
+  // Version 43: no water row
+  check('M preview lists water, weight and totals', !prev.includes('Water') /* Version 43: no water row */ && prev.includes('Weight: 148.5 lb') && prev.includes('8,421 steps') && (await txt(page, '#hkGo')) === 'Import for today');
   await shot(page, 'health-import.png');
   await page.click('#hkGo'); const tm = await toastWith(page, 'Imported for today');
-  check('M import reports what it saved', tm.includes('27 min of movement') && tm.includes('64 oz of water') && tm.includes('weight 148.5 lb') && tm.includes('activity totals'), tm);
+  // Version 43: no water is imported
+  check('M import reports what it saved', tm.includes('27 min of movement') && !tm.includes('water') /* Version 43: no water is imported */ && tm.includes('weight 148.5 lb') && tm.includes('activity totals'), tm);
   const hrec = await kv(page, 'profiles/jacquie/sessions/2026-11-03');
   check('M movement lands as one Watch entry beside the manual one', hrec.acts.length === 2 && hrec.acts.find(a => a.id === 'hk-exercise').min === 27 && await txt(page, '#minCount') === '42');
-  check('M water, weigh-in and totals are stored', (await kv(page, 'profiles/jacquie/food/2026-11-03')).water === 64 && (await kv(page, 'profiles/jacquie')).weighIns['2026-11-03'] === 148.5 && (await kv(page, 'profiles/jacquie/health/2026-11-03')).steps === 8421);
+  // Version 43: nothing is written to a food path
+  check('M water, weigh-in and totals are stored', (await kv(page, 'profiles/jacquie/food/2026-11-03')) === null /* Version 43: nothing is written to a food path */ && (await kv(page, 'profiles/jacquie')).weighIns['2026-11-03'] === 148.5 && (await kv(page, 'profiles/jacquie/health/2026-11-03')).steps === 8421);
   check('M the day shows the Health totals', (await txt(page, '#hkLine')).includes('8,421 steps') && (await txt(page, '#hkLine')).includes('42 exercise min'));
   await page.click('[data-a="health"]'); await fill(page, '#hkText', PASTE);
   check('M pasting the same day again changes nothing', (await txt(page, '#hkPreview')).includes('Already imported') && (await txt(page, '#hkPreview')).includes('Already logged'));
@@ -345,13 +306,15 @@ const logAct = async (page, k, opts = {}) => {
   check('M no duplicate after a second import', (await kv(page, 'profiles/jacquie/sessions/2026-11-03')).acts.length === 2 && await txt(page, '#minCount') === '42');
   await logAct(page, 'walkpark');
   check('M logging more by hand shrinks the Watch top-up in the same save', !(await kv(page, 'profiles/jacquie/sessions/2026-11-03')).acts.some(a => a.id === 'hk-exercise') && await txt(page, '#minCount') === '45');
-  await page.click('[data-a="health"]'); await fill(page, '#hkText', PASTE.replace('water: 64 fl oz', 'water: 80 fl oz'));
+  // Version 43: the water row is gone, so a new weight is the row switched off below
+  await page.click('[data-a="health"]'); await fill(page, '#hkText', PASTE.replace('water: 64 fl oz', 'water: 80 fl oz').replace('weight: 148.5 lb', 'weight: 150 lb'));
   check('M once hand-logged minutes cover the Watch total, the import adds nothing', (await txt(page, '#hkPreview')).includes('Already covered by the 45 min you logged by hand'));
-  await page.click('[data-a="hk-toggle"][data-k="water"]');
-  check('M a row can be switched off', await page.$eval('[data-a="hk-toggle"][data-k="water"]', b => b.getAttribute('aria-pressed') === 'false') && await val(page, '#hkText') !== '');
+  await page.click('[data-a="hk-toggle"][data-k="weight"]');
+  check('M a row can be switched off', await page.$eval('[data-a="hk-toggle"][data-k="weight"]', b => b.getAttribute('aria-pressed') === 'false') && await val(page, '#hkText') !== '');
   await page.click('#hkGo'); await page.waitForSelector('#ov', { state: 'hidden' });
   const hrec2 = await kv(page, 'profiles/jacquie/sessions/2026-11-03');
-  check('M imported minutes are removed, not double counted; skipped water is untouched', !hrec2.acts.some(a => a.id === 'hk-exercise') && await txt(page, '#minCount') === '45' && (await kv(page, 'profiles/jacquie/food/2026-11-03')).water === 64);
+  // Version 43: the skipped row is the weight (148.5 lb stays), and the food path is still never written
+  check('M imported minutes are removed, not double counted; skipped water is untouched', !hrec2.acts.some(a => a.id === 'hk-exercise') && await txt(page, '#minCount') === '45' && (await kv(page, 'profiles/jacquie')).weighIns['2026-11-03'] === 148.5 && (await kv(page, 'profiles/jacquie/food/2026-11-03')) === null);
   await page.click('[data-a="health"]'); await fill(page, '#hkText', 'date: 2026-11-05\nsteps: 10');
   check('M a future date is refused', (await txt(page, '#hkPreview')).includes('has not happened yet') && await page.$eval('#hkGo', b => b.disabled));
   await fill(page, '#hkText', 'just some words');
@@ -368,7 +331,7 @@ const logAct = async (page, k, opts = {}) => {
   check('M saving a lift that day shows the Watch minutes instead of adding them', await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('ml.sessions'))['2026-11-03']; return !r.acts && r.treadmill.minutes === 20; }) && (await txt(page, '#hkLine')).includes('50 exercise min'));
   await go(page, 'me');
   check('M shortcut steps are in the app', (await txt(page, '#healthCard')).includes('Find Health Samples') && (await txt(page, '#healthCard')).includes('yyyy-MM-dd'));
-  await go(page, 'fuel'); check('M Fuel tab has the import button too', await has(page, '[data-a="health"]'));
+  retired('M Fuel tab has the import button too', 'Version 43: the Fuel tab is gone');
   await ctx.close();
   ({ ctx, page } = await newPage(browser, { me: 'jacquie', width: 375, height: 667 }));
   await page.click('[data-a="health"]'); await fill(page, '#hkText', PASTE);
@@ -380,11 +343,10 @@ const logAct = async (page, k, opts = {}) => {
     for (const who of ['tyson', 'jacquie']) {
       ({ ctx, page } = await newPage(browser, { width: w, height: h, me: who, init: seedComp, scheme: name === '430' ? 'dark' : 'light' }));
       const bad = [];
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const o = await overflow(page); if (o > 0) bad.push(tab + ':' + o); if (name === '390' || name === '430') await shot(page, 'k-' + name + '-' + who + '-' + tab + '.png', tab === 'me'); }
-      await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodQ');
-      const sheet = await page.evaluate(() => { const r = document.querySelector('.ov').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; });
+      // Version 43: Fuel is gone
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { /* Version 43: Fuel is gone */ await go(page, tab); const o = await overflow(page); if (o > 0) bad.push(tab + ':' + o); if (name === '390' || name === '430') await shot(page, 'k-' + name + '-' + who + '-' + tab + '.png', tab === 'me'); }
       check('K ' + name + ' ' + who + ': no sideways scroll on any tab', !bad.length, bad.join(' '));
-      check('K ' + name + ' ' + who + ': food sheet fits the screen', sheet);
+      retired('K ' + name + ' ' + who + ': food sheet fits the screen', 'Version 43: the food sheet is gone');
       await ctx.close();
     }
   }

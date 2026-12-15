@@ -2,7 +2,7 @@
 // needs scrolling to the top (P), and keeps memory notes about each person (R). The seed is the version 26 suite's own.
 // Run: node tests/v28.test.js   (ML_ONLY=R runs just that section)
 const fs = require('fs');
-const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
+const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const acctStore = docs => { const s = {}; Object.keys(docs.sessions).forEach(d => { s['sessions/' + d] = docs.sessions[d]; }); Object.assign(s, docs.kv); s['settings/program'] = docs.settings; return s; };
@@ -108,7 +108,7 @@ const withChat = (o, pid) => Object.assign({ tProfile: { tips: 'off' }, jProfile
     const line = (inp.match(/Tyson lift days this week:[^\n]*/) || [''])[0];
     check('N with 1 of 2 lifts logged, "How\'s my week?" gets the context number "Tyson lift days this week: 1 of 2"', /Tyson lift days this week: 1 of 2\./.test(inp) && app.lifts === 1, line + ' / app ' + JSON.stringify(app));
     check('N the context has active days done and goal, and each person\'s score as the app has it', new RegExp('Tyson active days this week: ' + app.active + ' of \\d+\\.').test(inp) && new RegExp('Tyson score this week: ' + app.total + ' points\\.').test(inp) && /Jacquie score this week: \d+ points\./.test(inp), (inp.match(/THE APP'S NUMBERS[\s\S]{0,600}/) || [''])[0]);
-    check('N the context has today\'s logged items (food and water in their own chat)', /Tyson logged today: [^\n]*Greek yogurt 150 cal[^\n]*Water 24 oz/.test(inp), (inp.match(/Tyson logged today:[^\n]*/) || [''])[0]);
+    retired('N the context has today\'s logged items (food and water in their own chat)', 'Version 43: food and water are no longer in the coach\'s context');
     check('N the instructions say to use the numbers as written, never "syncing", never a made-up reason', /Use THE APP'S NUMBERS exactly as written/.test(inp) && /Never say anything is syncing or updating, and never make up a reason for a difference/.test(inp));
     const jn = await page.evaluate(() => window.MorningLaps.exactBlock('tyson'));
     check('N Tyson\'s context has only Jacquie\'s score, not her days or her food', !/Jacquie (lift|active) days/.test(jn) && !/Jacquie logged today/.test(jn) && !/JacquieOnly/.test(inp));

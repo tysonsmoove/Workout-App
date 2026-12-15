@@ -11,7 +11,10 @@ module.exports = {
     await S.waitFn(() => window.MorningLaps.state.ready && !window.MorningLaps.state.ov);
     await S.ff(1500);
     await S.step('train-first');
-    for (const t of ['fuel', 'coach', 'compete', 'me', 'train']) { await S.tab(t); await S.ff(600); await S.step('tab-' + t); }
+    for (const t of ['fuel', 'coach', 'compete', 'me', 'train']) {
+      if (t === 'fuel') { S.n++; continue; } // retired in Version 43: tab-fuel
+      await S.tab(t); await S.ff(600); await S.step('tab-' + t);
+    }
     await S.tap('#whoBtn'); await S.waitFor('#ov:not([hidden]) [data-a="who-pick"]');
     await S.step('switch-sheet');
     await S.tap('[data-a="who-pick"][data-pid="jacquie"]');

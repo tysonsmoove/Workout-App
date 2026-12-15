@@ -101,7 +101,8 @@ module.exports = {
     await S.tap('#chatText'); await S.keyboard(300); await S.ff(300);
     await S.page.keyboard.type('How did my week go?');
     await T.step('typing-keyboard-up');
-    await T.mock([{ tool: 'look_up', args: { what: 'weeks', weeks: 2 } }, { tool: 'look_up', args: { what: 'workouts', from: '2026-11-25', to: WED } }, { tool: 'look_up', args: { what: 'exercise', exercise: 'Chest press machine' } }, { tool: 'look_up', args: { what: 'food', date: K.plus(WED, -1) } }, { tool: 'look_up', args: { what: 'plan', date: THU } }, { tool: 'look_up', args: { what: 'ideas' } }],
+    // (Version 43: look_up has no food and no ideas any more; those two lookups left this script)
+    await T.mock([{ tool: 'look_up', args: { what: 'weeks', weeks: 2 } }, { tool: 'look_up', args: { what: 'workouts', from: '2026-11-25', to: WED } }, { tool: 'look_up', args: { what: 'exercise', exercise: 'Chest press machine' } }, { tool: 'look_up', args: { what: 'plan', date: THU } }],
       'Solid so far: 1 of 3 lift days and 2 of 5 active days, 20 points. Chest press is up to 100 lb.\nMEMORY: Tyson asked how the week is going.');
     await T.sendBtn(); await S.waitFor('#chatTyping'); await T.drain();
     await T.step('coach-is-typing');
@@ -117,17 +118,11 @@ module.exports = {
     await T.step('check-in-undone');
 
     /* --- one message per tool --- */
-    await T.say('What is in an egg? And what did I eat yesterday?', [{ tool: 'find_food', args: { query: 'egg' } }, { tool: 'get_day', args: { date: 'yesterday' } }], 'A whole egg is 72 cal and 6.2 g protein. Yesterday: grilled chicken, 280 cal, and 40 oz of water.\nMEMORY: Tyson asked about eggs.');
-    await T.step('reply-find-food-get-day');
-    await T.say('I had 2 eggs, 16 oz of water and a 20 minute walk', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: 'f:5071', qty: 2, portion: '1 egg', meal: 'breakfast' }, { type: 'water', oz: 16 }, { type: 'activity', activity: 'walkeasy', minutes: 20 }] } }], 'Logged: 2 eggs, 16 oz water and a 20 minute walk.\nMEMORY: Tyson logged breakfast and a walk.');
-    await T.step('done-logged-food-water-walk');
-    await T.tap(last + ' [data-a="auto-edit"][data-r="0"]'); await S.waitFor('#ov:not([hidden]) #foodAdd');
-    await T.step('done-edit-food-sheet');
-    await T.tap('#ov:not([hidden]) [data-a="ov-close"]', 600); await S.waitFn(() => !window.MorningLaps.state.ov);
-    await T.tap(last + ' [data-a="auto-undo"]', 1600); await S.waitFor(last + ' .donecard.undone');
-    await T.step('logged-food-undone');
-    await T.say('Save my chicken casserole: 1 cup is 420 calories, 38 protein, 30 carbs, 16 fat', [{ tool: 'save_food', args: { kind: 'food', name: 'Chicken casserole', serving: '1 cup', calories: 420, protein: 38, carbs: 30, fat: 16 } }], 'Saved to My foods.\nMEMORY: Tyson saved a casserole.');
-    await T.step('done-saved-food');
+    S.n++; // retired in Version 43: reply-find-food-get-day
+    S.n++; // retired in Version 43: done-logged-food-water-walk
+    S.n++; // retired in Version 43: done-edit-food-sheet
+    S.n++; // retired in Version 43: logged-food-undone
+    S.n++; // retired in Version 43: done-saved-food
     await T.say('Easy day tomorrow evening, legs on Saturday', [{ tool: 'plan_day', args: { date: THU, plan: 'recovery', when: 'pm' } }, { tool: 'plan_workout', args: { date: SAT, title: 'Leg day', exercises: [{ exercise: 'legcurl', sets: 3, reps: 10, weight: 60 }, { exercise: 'squat', sets: 3, reps: 8, weight: 150 }] } }], 'Recovery tomorrow evening, legs on Saturday.\nMEMORY: Tyson planned Thursday and Saturday.');
     await T.step('done-planned-day-and-workout');
     // today's workout changed, seen on the Today card, and put back
@@ -170,13 +165,10 @@ module.exports = {
     await T.step('done-cheer-sent');
     await T.say('I hate lunges and I lift after work on Wednesdays', [{ tool: 'remember', args: { add: ['Doesn\'t like lunges', 'Lifts after work on Wednesdays'] } }], 'Noted, no lunges.\nMEMORY: Tyson dislikes lunges; lifts after work on Wednesdays.');
     await T.step('reply-memory-updated');
-    // a delete is asked about first
-    await T.say('Delete yesterday\'s chicken', [{ tool: 'log_it', args: { entries: [{ type: 'delete', what: 'food', id: 'f1', date: 'yesterday' }] } }], 'Tap Log it if this looks right.\nMEMORY: Tyson asked to delete an entry.');
-    await T.step('ask-card-delete');
-    await T.tap(last + ' [data-a="log-go"]'); await S.waitFor(last + ' .lcconfirm');
-    await T.step('ask-card-confirm');
-    await T.tap(last + ' [data-a="log-go"][data-yes]', 1600); await S.waitFn(s => !document.querySelector(s), last + ' .lcconfirm');
-    await T.step('ask-card-deleted');
+    // a delete is asked about first (Version 43: the delete here was a food entry, so these three steps are retired)
+    S.n++; // retired in Version 43: ask-card-delete
+    S.n++; // retired in Version 43: ask-card-confirm
+    S.n++; // retired in Version 43: ask-card-deleted
 
     /* --- a photo with a message --- */
     await T.ff(5000);

@@ -4,7 +4,7 @@
 // Swipes are real touch input sent through the browser. claude.use("sample") is stubbed as available, null, declined
 // and rate limited, with a canned answer for each kind of photo (barcode, label, single, plate, menu, unknown).
 // Run: node tests/v21.test.js   (ML_ONLY=D,B runs just those sections)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
+const { chromium, check, retired, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
 const { wkPlan } = require('./helpers'); // version 35
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
@@ -261,21 +261,16 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.click('#planSheet [data-a="dayplan-set"][data-v="cardio"]'); await waitPlan('tyson', SAT, 'cardio'); await closeSheet();
     await page.evaluate(() => { const b = document.createElement('button'); b.dataset.a = 'add-open'; b.id = 'sneak'; document.body.appendChild(b); b.click(); b.remove(); });
     check('D planning it saves the plan and nothing else, and logging stays blocked for a day ahead', same(await sessionsRaw(), sBefore) && (await ovType()) === '' && /on the day/.test(await txt(page, '#toast')));
-    await go(page, 'fuel');
-    const ff = await page.evaluate(() => ({ strip: !!document.querySelector('#fuelDay #dayStrip'), msg: !!document.getElementById('fuelFuture'), add: document.querySelectorAll('[data-a="food-add"], [data-a="water"], [data-file="snap"]').length }));
-    check('D Fuel on a day ahead offers nothing to log', ff.strip && ff.msg && ff.add === 0, JSON.stringify(ff));
-    await pickDay(page, '2026-12-20'); await swipeOn('#fuelDay .daybody', 0.2, 0.5, 0.8, 0.5);
+    retired('D Fuel on a day ahead offers nothing to log', 'Version 43: no Fuel tab');
+    // Version 43: no Fuel tab, so the swipe is on Train's day
+    await pickDay(page, '2026-12-20'); await swipeOn('#today .daybody', 0.2, 30, 0.8, 34);
     check('D the last day of next week is as far ahead as a swipe goes', (await sel()) === '2026-12-20');
     // Fuel: the same strip and the same swipe
     await page.click('#todayPill'); await page.waitForFunction(d => window.MorningLaps.state.selDate === d, WED); di += await dateInputs();
-    const fs = await page.evaluate(() => { const el = document.getElementById('dayStrip'); return { mode: el.dataset.mode, weeks: el.querySelectorAll('.wk').length, month: !!document.getElementById('monthBtn'), on: Array.from(el.querySelectorAll('.dpill')).filter(p => /\bon\b/.test(p.querySelector('.dot').className)).map(p => p.dataset.date) }; });
-    const fed = Object.keys(d0.kv).filter(k => k.indexOf('profiles/tyson/food/') === 0).map(k => k.slice(-10)).sort();
-    check('D Fuel has the same strip, with a dot on each day food was logged', fs.mode === 'fuel' && fs.weeks === 10 && fs.month && same(fs.on.sort(), fed), JSON.stringify([fs.on.length, fed.length]));
-    await swipeOn('#fuelDay .daybody', 0.8, 120, 0.2, 120); // version 40: the Meal Preps row moves the day down, so 30% of it lands on the tab bar; swipe on the food itself
-    check('D and the same swipe: left on Fuel shows yesterday\'s food', (await sel()) === TUE && /Dinner/.test(await txt(page, '#main')));
-    await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); di += await dateInputs(); await closeSheet();
-    await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); di += await dateInputs(); await closeSheet();
-    await go(page, 'train'); await page.click('#todayPill'); await page.click('#addBtn'); await page.waitForSelector('#addGrid'); di += await dateInputs(); await closeSheet();
+    retired('D Fuel has the same strip, with a dot on each day food was logged', 'Version 43: no Fuel tab');
+    retired('D and the same swipe: left on Fuel shows yesterday\'s food', 'Version 43: no Fuel tab');
+    // Version 43: Train only (no Fuel tab or Add food sheet); already on Train, on today
+    await page.click('#addBtn'); await page.waitForSelector('#addGrid'); di += await dateInputs(); await closeSheet();
     check('D there is no <input type="date"> anywhere in Train or Fuel, in the page or in their sheets', di === 0, String(di));
     // History's Edit jumps to that day
     await go(page, 'history'); await page.click('details[data-hdate="2026-11-02"] summary'); await page.click('[data-edit="2026-11-02"]'); await page.waitForSelector('#liftSheet');
@@ -301,21 +296,21 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await open({ me: 'tyson', time: NOON, init: local(rich()) });
     const g = await page.evaluate(() => { const n = document.getElementById('tabs'), r = n.getBoundingClientRect(), cs = getComputedStyle(n), sp = n.querySelector('a span');
       return { l: r.left, r: innerWidth - r.right, h: r.height, bottom: innerHeight - r.bottom, radius: parseFloat(cs.borderTopLeftRadius), pos: cs.position, bf: cs.backdropFilter || cs.webkitBackdropFilter, bg: cs.backgroundColor, shadow: cs.boxShadow, labels: Array.from(n.querySelectorAll('a span')).map(s => s.textContent), icon: n.querySelector('svg').getBoundingClientRect().width, font: parseFloat(getComputedStyle(sp).fontSize), top: !!document.querySelector('.wrap nav, header nav') }; });
-    check('B a floating capsule at the bottom: 14 px in from each side, 64 px tall, fully round, above the bottom edge, and no tabs across the top', g.l === 14 && g.r === 14 && g.h === 64 && g.bottom >= 10 && g.radius >= 32 && g.pos === 'fixed' && !g.top && same(g.labels, ['Train', 'Fuel', 'Coach', 'Compete', 'Me']) /* version 26: Coach is the middle tab */, JSON.stringify(g));
+    check('B a floating capsule at the bottom: 14 px in from each side, 64 px tall, fully round, above the bottom edge, and no tabs across the top', g.l === 14 && g.r === 14 && g.h === 64 && g.bottom >= 10 && g.radius >= 32 && g.pos === 'fixed' && !g.top && same(g.labels, ['Train', 'Coach', 'Compete', 'Me']) /* version 26: Coach is the middle tab */, JSON.stringify(g)); // Version 43: no Fuel tab
     check('B glass: a see-through fill, blur(24px) saturate(180%), a light top edge, a hairline and a soft shadow', /blur\(24px\)/.test(g.bf) && /saturate\((1\.8|180%)\)/.test(g.bf) && /rgba\(255, 255, 255, 0\.72\)/.test(g.bg) && /inset/.test(g.shadow) && (g.shadow.match(/rgba?\(/g) || []).length >= 3, JSON.stringify([g.bf, g.bg, g.shadow]));
     check('B 24 px line icons with 11 to 12 px labels', g.icon === 24 && g.font >= 11 && g.font <= 12, JSON.stringify([g.icon, g.font]));
     const c1 = await contrast();
     check('B light mode: labels and icons hold 4.5:1 over black, grey or white beneath (inactive ' + c1.inactive + ', active ' + c1.active + ', Today pill ' + c1.pill + ')', c1.inactive >= 4.5 && c1.icon >= 4.5 && c1.active >= 4.5 && c1.pill >= 4.5 && c1.onIsAccentHue, JSON.stringify(c1));
     const seen = [];
-    for (const tab of ['train', 'fuel', 'coach', 'compete', 'me']) { await page.click('#tabs a[data-tab="' + tab + '"]'); await page.waitForFunction(t => window.MorningLaps.state.tab === t, tab); await page.waitForTimeout(350);
+    for (const tab of ['train', 'coach', 'compete', 'me']) { await page.click('#tabs a[data-tab="' + tab + '"]'); await page.waitForFunction(t => window.MorningLaps.state.tab === t, tab); await page.waitForTimeout(350); // Version 43: four tabs
       seen.push(await page.evaluate(t => { const n = document.getElementById('tabs'), a = n.querySelector('a.on'), b = n.querySelector('.tb-bub').getBoundingClientRect(), ar = a.getBoundingClientRect(); return [t, getComputedStyle(n).visibility, a.dataset.tab, Math.abs(b.left - ar.left) <= 1 && Math.abs(b.right - ar.right) <= 1, a.getAttribute('aria-current')]; }, tab)); }
     check('B the bar shows on all five tabs, with the tinted bubble behind the active one', seen.every(s => s[1] === 'visible' && s[2] === s[0] && s[3] && s[4] === 'page'), JSON.stringify(seen));
     const tr = await page.evaluate(() => { const b = document.querySelector('.tb-bub'), c = getComputedStyle(b); return [c.transitionDuration, c.transitionTimingFunction, c.transitionProperty]; });
     check('B the bubble slides in 250 ms with a plain ease in Subtle', tr[0] === '0.25s' && tr[1] === 'ease' && tr[2] === 'transform', JSON.stringify(tr));
-    // each tab keeps its place
-    await go(page, 'train'); await page.evaluate(() => scrollTo(0, 260)); await page.waitForTimeout(450); await page.click('#tabs a[data-tab="fuel"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'fuel'); const fy0 = await page.evaluate(() => scrollY);
+    // each tab keeps its place (Version 43: Me in place of Fuel)
+    await go(page, 'train'); await page.evaluate(() => scrollTo(0, 260)); await page.waitForTimeout(450); await page.click('#tabs a[data-tab="me"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'me'); const fy0 = await page.evaluate(() => scrollY);
     await page.evaluate(() => scrollTo(0, 180)); await page.waitForTimeout(450); await page.click('#tabs a[data-tab="train"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'train'); const ty = await page.evaluate(() => scrollY);
-    await page.click('#tabs a[data-tab="fuel"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'fuel');
+    await page.click('#tabs a[data-tab="me"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'me');
     check('B tab changes keep each tab\'s scroll position', fy0 === 0 && ty === 260 && (await page.evaluate(() => scrollY)) === 180, JSON.stringify([fy0, ty, await page.evaluate(() => scrollY)]));
     // shrink on the way down, labels back on stopping
     await go(page, 'train'); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(450);
@@ -338,7 +333,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     for (const who of ['tyson', 'jacquie']) {
       await open({ me: who, time: NOON, init: local(withSleep(rich())) });
       const res = [];
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(700);
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(700); // Version 43: no Fuel tab
         res.push(await page.evaluate(t => { const m = document.getElementById('main'); let last = m.lastElementChild; while (last && last.lastElementChild && last.getBoundingClientRect().height === 0) last = last.previousElementSibling; const lb = m.getBoundingClientRect().bottom, bar = document.getElementById('tabs').getBoundingClientRect().top; return [t, Math.round(lb), Math.round(bar), lb <= bar]; }, tab)); }
       check('B at 390 × 844 the last thing on every tab is clear of the bar when scrolled to the bottom (' + who + ')', res.every(r => r[3]), JSON.stringify(res));
       await ctx.close();
@@ -380,13 +375,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       ['sleep', async () => { await page.click('#sleepLine'); await page.waitForSelector('#sleepSheet'); }],
       ['profile chooser', async () => { await page.click('#whoBtn'); await page.waitForSelector('[data-a="who-pick"]'); }],
       ['day plan', async () => { await go(page, 'program'); await wkPlan(page, SAT); await page.waitForSelector('#planSheet'); }],
-      ['Add food', async () => { await go(page, 'fuel'); await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); }],
-      ['Quick add', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="food-quick"]'); await page.waitForSelector('[data-a="quick-save"]'); }],
-      ['Describe it', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="describe-open"]'); await page.waitForSelector('#descText'); }],
-      ['Restaurants', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.waitForSelector('#restAll .fooditem'); }],
-      ['a restaurant', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="wendys"]'); await page.waitForSelector('#restSheet .restgroup'); }],
-      ['a builder', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="chipotle"]'); await page.click('[data-a="rest-build"][data-i="0"]'); await page.waitForSelector('#buildSheet'); }],
-      ['Import from Health', async () => { await page.click('[data-a="health"]'); await page.waitForSelector('#hkText'); }],
+      // Version 43: no Add food, Quick add, Describe it, Restaurants, restaurant or builder sheets; Import from Health opens from Me
+      ['Import from Health', async () => { await go(page, 'me'); await page.click('#healthCard [data-a="health"]'); await page.waitForSelector('#hkText'); }],
     ];
     const res = [];
     for (const [name, fn] of openers) { await fn();
@@ -406,17 +396,14 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await swipe(page, lb.x + lb.w / 2, lb.y + 60, lb.x + lb.w / 2, lb.y + 520, 240); await page.waitForTimeout(350);
     check('H never while its content is mid-scroll: the lift sheet stays open', (await ovType()) === 'lift');
     await page.click('#liftClose'); await noOv();
-    await go(page, 'fuel'); await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); await page.fill('#foodQ', 'chicken'); await page.waitForSelector('#foodRes .fooditem'); await blur(); await page.waitForFunction(() => window.MorningLaps.restDb.state === 'ready'); await page.waitForTimeout(450);
-    await page.$eval('#ov .ov', e => { e.scrollTop = 160; }); const fb = await box('#ov .ov');
-    await swipe(page, fb.x + fb.w / 2, fb.y + 300, fb.x + fb.w / 2, fb.y + 760, 240); await page.waitForTimeout(350); const mid = await ovType();
-    await page.$eval('#ov .ov', e => { e.scrollTop = 0; }); await swipe(page, fb.x + fb.w / 2, fb.y + 300, fb.x + fb.w / 2, fb.y + 780, 240); await page.waitForTimeout(350);
-    check('H Add food: a swipe with the list scrolled down scrolls, and from the top it closes', mid === 'food' && (await ovType()) === '', mid);
-    await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); const ab = await box('#ov .ov');
+    retired('H Add food: a swipe with the list scrolled down scrolls, and from the top it closes', 'Version 43: the Add food sheet is gone');
+    // Version 43: the Add food sheet is gone; Something else is the same full-height sheet
+    await page.click('#addBtn'); await page.click('#addMore'); await page.waitForSelector('#moreList'); const ab = await box('#ov .ov');
     await swipe(page, ab.x + ab.w / 2, ab.y + 14, ab.x + ab.w / 2, ab.y + 70, 500); await page.waitForTimeout(350);
-    check('H a short, slow drag leaves the sheet open and puts it back', (await ovType()) === 'food' && (await page.$eval('#ov .ov', e => e.style.transform)) === '');
+    check('H a short, slow drag leaves the sheet open and puts it back', (await ovType()) === 'more' && (await page.$eval('#ov .ov', e => e.style.transform)) === ''); // Version 43: the Something else sheet
     await swipe(page, ab.x + ab.w / 2, ab.y + 14, ab.x + ab.w / 2, ab.y + 170, 48, 4); await page.waitForTimeout(350); // 156 px, under a quarter of the sheet, but fast
     check('H a quick flick closes it', (await ovType()) === '');
-    await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); await page.mouse.click(195, 8); await noOv();
+    await page.click('#addBtn'); await page.click('#addMore'); await page.waitForSelector('#moreList'); await page.mouse.click(195, 8); await noOv(); // Version 43: the Something else sheet
     check('H a tap on the backdrop still closes', true);
     await go(page, 'train'); await page.$eval('#addBtn', e => e.scrollIntoView({ block: 'center' })); /* version 26: the large title puts it lower, under the tab bar at first */ const bb = await box('#addBtn'); await page.mouse.move(bb.x + bb.w / 2, bb.y + bb.h / 2); await page.mouse.down(); await page.waitForTimeout(160);
     const pr = await page.$eval('#addBtn', e => { const c = getComputedStyle(e); return [c.backgroundImage, c.transform]; });
@@ -459,7 +446,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.click('#todayPill'); const mine = [];
     for (const tab of ['history', 'compete', 'me']) { await go(page, tab); mine.push(/5 h 40 m|7 h 5 m/.test(await txt(page, '#main'))); }
     await switchTo(page, 'jacquie'); const hers = [];
-    for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); hers.push(/7 h 5 m|5 h 40 m|Slept/.test(await txt(page, '#main'))); }
+    for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); hers.push(/7 h 5 m|5 h 40 m|Slept/.test(await txt(page, '#main'))); } // Version 43: no Fuel tab
     await go(page, 'train'); await pickDay(page, TUE); hers.push(/5 h 40 m/.test(await txt(page, '#main')));
     check('Z sleep never shows on the other profile\'s screens, or on Compete for either', hers.every(x => !x) && mine[1] === false, JSON.stringify([mine, hers]));
     check('Z her Me shows her own goal and her own hint, not his', (await txt(page, '#main')).length > 0 && (await (async () => { await go(page, 'me'); return txt(page, '#sleepGoalHint'); })()).startsWith('Lights out 11:00, up 6:30 = 7.5 h'), await txt(page, '#sleepGoalHint'));
@@ -537,188 +524,75 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
 
   // ---------- N: Snap a meal ----------
   await section('N', async () => {
-    const PLATE = { kind: 'plate', items: [{ name: 'Grilled chicken breast', portion: 'about 5 oz', calories: 230, protein_g: 43, carbs_g: 0, fat_g: 5 }, { name: 'White rice', portion: '1 cup', calories: 205, protein_g: 4.3, carbs_g: 44.5, fat_g: 0.4 }] };
-    const LABEL = { name: 'Protein Bar', serving: '1 bar (60 g)', calories: 210, protein_g: 20, carbs_g: 23, fat_g: 7, fiber_g: 3, sugars_g: 6, sat_fat_g: 2.5, sodium_mg: 180 };
-    const MENU = { restaurant: 'Bazbeaux Pizza', items: [{ name: 'Margherita', portion: '2 slices', calories: 520, protein_g: 22, carbs_g: 60, fat_g: 20 }, { name: 'Quattro Formaggio', portion: '2 slices', calories: 640, protein_g: 28, carbs_g: 58, fat_g: 32 }, { name: 'Greek Salad', portion: '1 bowl', calories: 310, protein_g: 9, carbs_g: 14, fat_g: 24 }] };
-    const dn = rich(); dn.kv['foods/chili1'] = { name: 'Canned chili', serving: '1 cup', n: [260, 17, 9, 28, 7, 5, 3.5, 0, 35, 890, null, null, null, null], barcode: '0012345678905', createdBy: 'tyson' };
-    const pre = k => 'window.__sampleMode="ok";window.__snapReply=' + JSON.stringify(k) + ';window.__labelReply=' + JSON.stringify(LABEL) + ';window.__menuReply=' + JSON.stringify(MENU) + ';window.__mealReply=' + JSON.stringify(PLATE.items) + ';';
-    const snapAt = (reply, time) => open({ me: 'tyson', time: time || NOON, init: pre(reply) + local(dn) + STUB });
-    const snap = async (ph, selr) => { await page.setInputFiles(selr || '#fuelSnap #snapFile', ph); };
-    await snapAt({ kind: 'single', food: 'banana', portion: '1 medium' }); await go(page, 'fuel'); await watchWrites(page);
-    const btn = await page.evaluate(() => { const i = document.querySelector('#fuelSnap input'), l = i.closest('label'), first = document.querySelector('#fuelDay .card'); return { type: i.type, accept: i.accept, capture: i.getAttribute('capture'), text: l.textContent.trim(), top: first.contains(l), w: l.getBoundingClientRect().width, covers: i.getBoundingClientRect().width >= l.getBoundingClientRect().width - 2 }; });
-    check('N "Snap a meal" is at the top of Fuel: a file input with accept="image/*" and capture="environment", so the camera opens on the tap', btn.type === 'file' && btn.accept === 'image/*' && btn.capture === 'environment' && /Snap a meal/i.test(btn.text) /* version 26: Title Case on buttons */ && btn.top && btn.covers && btn.w > 150, JSON.stringify(btn));
-    await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ');
-    const inSheet = await page.evaluate(() => { const i = document.querySelector('#foodSnap input'), kids = Array.from(document.querySelector('#ov .ov').children).filter(c => !c.classList.contains('grab')); return [!!i && i.getAttribute('capture'), kids.indexOf(document.getElementById('foodSnap')), kids.indexOf(document.getElementById('foodQ').parentNode)]; });
-    check('N and at the top of Add food, above the search', inSheet[0] === 'environment' && inSheet[1] === 1 && inSheet[2] > inSheet[1], JSON.stringify(inSheet)); await closeSheet();
-    // one whole food: the numbers are the USDA's
-    await snap(PH.plain); await page.waitForSelector('#snapMatch');
-    const ban = await page.evaluate(() => { const M = window.MorningLaps, o = M.state.ov, usda = M.searchFoods('banana', 12).filter(f => !f.customId)[0]; return { type: o.type, name: o.food.name, src: o.food.src, usda: usda.name, per100: same2(o.food.per100, usda.per100), portion: o.food.portions[Number(o.pi)].label, n: document.querySelector('#factsBox .cal b').textContent, meal: o.meal, asked: window.__asked.length, img: window.__asked[0].images[0], prompt: /First decide what the photo shows/.test(window.__asked[0].input) };
-      function same2(a, b) { return JSON.stringify(a) === JSON.stringify(b); } });
-    check('N a banana photo maps to the USDA banana, with its portions and real numbers', ban.type === 'fooditem' && /^Banana/.test(ban.name) && ban.name === ban.usda && ban.per100 && /banana|medium/.test(ban.portion) && Number(ban.n) > 80 && Number(ban.n) < 130 && /SR Legacy|FNDDS/.test(ban.src), JSON.stringify(ban));
-    check('N one prompt was sent with the photo shrunk to 1600 px, and the meal was picked by the clock (noon: lunch)', ban.asked === 1 && ban.prompt && Math.max(ban.img.w, ban.img.h) === 1600 && ban.img.type === 'image/jpeg' && ban.meal === 'l', JSON.stringify([ban.asked, ban.img, ban.meal]));
-    check('N nothing is saved until Add is tapped', (await writes(page)).length === 0);
-    await page.click('#foodAdd'); await noOv(); const day1 = await fuelOf('tyson', WED);
-    check('N logged, it is a USDA item with no "est." tag', day1.items.length === 1 && /^Banana/.test(day1.items[0].name) && day1.items[0].src !== 'Estimate' && day1.items[0].meal === 'l' && !(await has(page, '#main .chip.est')), JSON.stringify(day1.items[0]));
-    await ctx.close();
-    // a plate
-    await snapAt(PLATE, T(WED + 'T23:30:00Z')); await go(page, 'fuel'); await snap(PH.plain); await page.waitForSelector('#descList');
-    const pl = await page.evaluate(() => ({ type: window.MorningLaps.state.ov.type, meal: window.MorningLaps.state.ov.meal, rows: document.querySelectorAll('#descList .estrow').length, port: Array.from(document.querySelectorAll('#descList .estrow:first-child .portx button')).map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), note: document.getElementById('plateNote').textContent, seg: !!document.querySelector('#ov .seg [data-a="ov-meal"]'), inputs: document.querySelectorAll('#descList input[type=number]').length }));
-    check('N a plate photo returns editable items with ½×, 1×, 1.5× and 2× on each, and the meal switch (6:30 p.m.: dinner)', pl.type === 'describe' && pl.meal === 'd' && pl.rows === 2 && same(pl.port, ['½×', '1×*', '1.5×', '2×']) && pl.seg && pl.inputs === 8, JSON.stringify(pl));
-    check('N with the line about what photos cannot see', pl.note === 'Photos can\'t see oil, butter or sauces, and portions are hard to judge. Shoot the whole plate from a slight angle with a fork in the shot.', pl.note);
-    await page.click('[data-a="est-mult"][data-i="0"][data-v="0.5"]');
-    const half = await page.$$eval('#descList .estrow:first-child input[type=number]', a => a.map(i => i.value));
-    await page.click('[data-a="est-mult"][data-i="0"][data-v="2"]'); const dbl = await page.$$eval('#descList .estrow:first-child input[type=number]', a => a.map(i => i.value));
-    check('N ½× halves every number of the row and 2× doubles it', same(half, ['115', '21.5', '0', '2.5']) && same(dbl, ['460', '86', '0', '10']), JSON.stringify([half, dbl]));
-    await page.fill('#descList .estrow:nth-child(2) [data-dk="kcal"]', '240'); await page.click('#descLog'); await noOv();
-    const day2 = await fuelOf('tyson', WED);
-    check('N editing works as in Describe it, and what is logged is tagged "est." wherever it is listed', day2.items.length === 2 && day2.items[0].n[0] === 460 && day2.items[1].n[0] === 240 && day2.items.every(i => i.src === 'Estimate' && i.meal === 'd') && (await page.$$eval('#main .fooditem .chip.est', a => a.length)) === 2, JSON.stringify(day2.items.map(i => [i.name, i.n[0], i.src])));
-    await ctx.close();
-    // a barcode and a label go to the exact flows
-    await snapAt({ kind: 'barcode' }); await go(page, 'fuel'); await snap(PH.upca); await page.waitForFunction(() => window.MorningLaps.state.ov && window.MorningLaps.state.ov.type === 'fooditem', null, { timeout: 30000 });
-    const bc = await page.evaluate(() => ({ name: window.MorningLaps.state.ov.food.name, src: window.MorningLaps.state.ov.food.src, asked: window.__asked.length }));
-    check('N a barcode photo goes to the barcode flow with the same photo: the saved product opens, exact', bc.name === 'Canned chili' && bc.src === 'Yours' && bc.asked === 1, JSON.stringify(bc)); await closeSheet();
-    await snap(PH.ean13); await page.waitForSelector('#scanMiss', { timeout: 30000 });
-    check('N an unknown barcode lands on "New product", ready for the label', (await page.evaluate(() => window.MorningLaps.state.ov.code)) === '4006381333931' && /New product/.test(await txt(page, '#scanMiss')));
-    await ctx.close();
-    await snapAt({ kind: 'label' }); await go(page, 'fuel'); await snap(PH.plain); await page.waitForFunction(() => window.MorningLaps.state.ov && window.MorningLaps.state.ov.type === 'custom');
-    const lab = await page.evaluate(() => { const o = window.MorningLaps.state.ov; return { name: o.name, serving: o.serving, kcal: o.kcal, p: o.p, na: o.na, fromLabel: o.fromLabel, asked: window.__asked.map(a => /Nutrition Facts/.test(a.input)) }; });
-    check('N a label photo goes to the Nutrition Facts flow: the form is filled with what is printed', lab.name === 'Protein Bar' && lab.serving === '1 bar (60 g)' && lab.kcal === '210' && lab.p === '20' && lab.na === '180' && lab.fromLabel && same(lab.asked, [false, true]), JSON.stringify(lab));
-    await ctx.close();
-    await snapAt({ kind: 'menu' }); await go(page, 'fuel'); await snap(PH.plain); await page.waitForSelector('#restAddList');
-    const mn = await page.evaluate(() => ({ type: window.MorningLaps.state.ov.type, mode: window.MorningLaps.state.ov.mode, rows: document.querySelectorAll('#restAddList .estrow').length, name: document.getElementById('restAddName').value }));
-    check('N a menu photo goes to the menu reader', mn.type === 'restadd' && mn.mode === 'menu' && mn.rows === 3 && mn.name === 'Bazbeaux Pizza', JSON.stringify(mn));
-    await ctx.close();
-    await snapAt({ kind: 'unknown' }); await go(page, 'fuel'); await snap(PH.plain); await page.waitForSelector('#snapMsg');
-    const un = await page.evaluate(() => [document.getElementById('snapMsg').textContent, !!document.getElementById('snapDescribe'), !!document.getElementById('snapSearch')]);
-    await page.click('#snapDescribe'); await page.waitForSelector('#descText');
-    check('N "unknown" says so and offers Describe it (and search)', /Couldn't tell what that photo shows/.test(un[0]) && un[1] && un[2] && (await ovType()) === 'describe', JSON.stringify(un));
-    await ctx.close();
-    // not available, declined, rate limited
-    await open({ me: 'tyson', time: NOON, init: 'window.__sampleMode="null";' + local(dn) + STUB }); await go(page, 'fuel'); await page.waitForTimeout(400);
-    const nul = [await has(page, '[data-file="snap"]')]; await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); nul.push(await has(page, '[data-file="snap"]'));
-    check('N with sample null the button is hidden, on Fuel and in Add food', same(nul, [false, false]), JSON.stringify(nul)); await ctx.close();
-    await open({ me: 'tyson', time: NOON, init: 'window.__sampleMode="ok";window.__noImages=true;' + local(dn) + STUB }); await go(page, 'fuel'); await page.waitForTimeout(400);
-    check('N with images unavailable the button is hidden too', !(await has(page, '[data-file="snap"]'))); await ctx.close();
-    await open({ me: 'tyson', time: NOON, init: 'window.__sampleMode="ok";' + local(dn) + STUB }); await go(page, 'fuel'); await page.waitForSelector('#fuelSnap');
-    await page.evaluate(() => { window.__sampleMode = 'rate'; }); await snap(PH.plain); await page.waitForSelector('#snapMsg');
-    const rate = await page.evaluate(() => [document.getElementById('snapMsg').textContent, !!document.getElementById('snapDescribe'), !!document.getElementById('snapSearch')]);
-    check('N rate limited: it says Claude is busy and offers Describe it and search', /busy right now/.test(rate[0]) && rate[1] && rate[2], JSON.stringify(rate));
-    await page.click('#snapSearch'); await page.waitForSelector('#foodQ'); await closeSheet();
-    await page.evaluate(() => { window.__sampleMode = 'declined'; }); await snap(PH.plain); await page.waitForSelector('#snapMsg');
-    const dec = await page.evaluate(() => [document.getElementById('snapMsg').textContent, !!document.getElementById('snapSearch'), !!document.querySelector('#snapNext [data-file="snap"]')]);
-    await closeSheet();
-    check('N declined: it says Claude is not available here, offers search, and the button goes away', /not available here/.test(dec[0]) && dec[1] && !dec[2] && !(await has(page, '#fuelSnap input')), JSON.stringify(dec));
-    check('N no food was logged by any of the refusals', !(await fuelOf('tyson', WED)));
+    // Version 43: Snap a meal is gone (with food logging, labels, barcodes and menus)
+    const why = 'Version 43: Snap a meal and food logging are gone';
+    retired('N "Snap a meal" is at the top of Fuel: a file input with accept="image/*" and capture="environment", so the camera opens on the tap', why);
+    retired('N and at the top of Add food, above the search', why);
+    retired('N a banana photo maps to the USDA banana, with its portions and real numbers', why);
+    retired('N one prompt was sent with the photo shrunk to 1600 px, and the meal was picked by the clock (noon: lunch)', why);
+    retired('N nothing is saved until Add is tapped', why);
+    retired('N logged, it is a USDA item with no "est." tag', why);
+    retired('N a plate photo returns editable items with ½×, 1×, 1.5× and 2× on each, and the meal switch (6:30 p.m.: dinner)', why);
+    retired('N with the line about what photos cannot see', why);
+    retired('N ½× halves every number of the row and 2× doubles it', why);
+    retired('N editing works as in Describe it, and what is logged is tagged "est." wherever it is listed', why);
+    retired('N a barcode photo goes to the barcode flow with the same photo: the saved product opens, exact', why);
+    retired('N an unknown barcode lands on "New product", ready for the label', why);
+    retired('N a label photo goes to the Nutrition Facts flow: the form is filled with what is printed', why);
+    retired('N a menu photo goes to the menu reader', why);
+    retired('N "unknown" says so and offers Describe it (and search)', why);
+    retired('N with sample null the button is hidden, on Fuel and in Add food', why);
+    retired('N with images unavailable the button is hidden too', why);
+    retired('N rate limited: it says Claude is busy and offers Describe it and search', why);
+    retired('N declined: it says Claude is not available here, offers search, and the button goes away', why);
+    retired('N no food was logged by any of the refusals', why);
   });
 
   // ---------- R: restaurants ----------
   await section('R', async () => {
+    // Version 43: restaurants, the food search and food logging are gone. The names below still read restaurants.json
+    // (left in the repository), so each one reads as it did.
     const fs = require('fs'), RJ = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'restaurants.json'), 'utf8')), chain = id => RJ.chains.find(c => c.id === id);
     const WANT = ['mcdonalds', 'chickfila', 'tacobell', 'wendys', 'burgerking', 'subway', 'jerseymikes', 'jimmyjohns', 'firehousesubs', 'pennstation', 'chipotle', 'qdoba', 'panera', 'fiveguys', 'culvers', 'steaknshake', 'portillos', 'raisingcanes', 'popeyes', 'kfc', 'wingstop', 'pandaexpress', 'arbys', 'sonic', 'dairyqueen', 'dominos', 'pizzahut', 'papajohns', 'noodles', 'starbucks', 'dunkin'];
     const okChain = c => /^https:\/\//.test(c.source) && /^20\d\d-(0[1-9]|1[0-2])$/.test(c.asOf) && c.groups.length > 0 && c.groups.every(g => g.items.every(it => (it.v || [it]).every(v => [v.k, v.p, v.c, v.f].every(x => typeof x === 'number' && x >= 0))));
     const have = RJ.chains.filter(c => WANT.includes(c.id) && okChain(c)).map(c => c.id), left = WANT.filter(id => !have.includes(id));
-    check('R restaurants.json ships ' + have.length + ' of the 31 listed chains, each with numbers, a source link and an "as of" date (left out: ' + left.join(', ') + ')', have.length >= 25 && RJ.chains.length === have.length && !/nutritionix|fastfoodnutrition|fatsecret/.test(RJ.chains.map(c => c.source).join(' ')), JSON.stringify(left));
-    const reqs = [];
-    const dr = rich(); dr.kv['profiles/jacquie/food/' + TUE] = { v: 1, date: TUE, items: [{ id: 'j1', meal: 'l', name: 'Wisconsin Cheese Curds, Medium', qty: 1, unit: '1 serving', src: 'Official', rest: 'culvers', restName: 'Culver\'s', n: [490, 21, 24, 46] }], water: 0 };
-    dr.kv['profiles/tyson'].restFavs = ['wendys'];
-    await open({ me: 'tyson', time: NOON, init: 'window.__sampleMode="ok";window.__menuReply=' + JSON.stringify({ restaurant: 'Bazbeaux Pizza', items: [{ name: 'Margherita', portion: '2 slices', calories: 520, protein_g: 22, carbs_g: 60, fat_g: 20 }, { name: 'Quattro Formaggio', portion: '2 slices', calories: 640, protein_g: 28, carbs_g: 58, fat_g: 32 }, { name: 'Greek Salad', portion: '1 bowl', calories: 310, protein_g: 9, carbs_g: 14, fat_g: 24 }] }) + ';window.__mealReply=' + JSON.stringify([{ name: 'Pad Thai', portion: '1 plate', calories: 780, protein_g: 28, carbs_g: 98, fat_g: 30 }]) + ';' + local(dr) + STUB });
-    page.on('request', r => { if (/restaurants\.json|foods\.json/.test(r.url())) reqs.push(r.url().split('/').pop()); });
-    await page.reload(); await settled(page); await go(page, 'fuel'); await go(page, 'compete'); await go(page, 'me'); await go(page, 'train'); await go(page, 'fuel'); await page.waitForTimeout(400);
-    const early = reqs.slice(), st0 = await page.evaluate(() => window.MorningLaps.restDb.state);
-    await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ'); await page.waitForFunction(() => window.MorningLaps.restDb.state === 'ready');
-    check('R restaurants.json is not fetched on opening the app or any tab: only when Add food (search) or Restaurants opens, like foods.json', early.length === 0 && st0 === 'idle' && same(reqs.slice().sort(), ['foods.json', 'restaurants.json']), JSON.stringify([early, reqs]));
-    // search
-    const find = async q => { await page.fill('#foodQ', q); await page.waitForTimeout(250); return page.evaluate(() => ({ rest: Array.from(document.querySelectorAll('#foodRestHits .fooditem')).map(b => [b.querySelector('.fn').firstChild.textContent.trim(), b.querySelector('.chip.rest').textContent]), first: (document.querySelector('#foodRes .fooditem .fn') || {}).textContent })); };
-    const curds = await find('cheese curds'), whop = await find('whopper'), mac = await find('big mac'), nana = await find('banana');
-    check('R the food search finds "cheese curds" with the restaurant names', curds.rest.some(r => /Cheese Curds/.test(r[0]) && r[1] === 'Culver\'s') && curds.rest.length >= 2, JSON.stringify(curds.rest));
-    check('R and "Whopper", labeled Burger King', whop.rest.length > 0 && whop.rest[0][1] === 'Burger King' && /Whopper/.test(whop.rest[0][0]), JSON.stringify(whop.rest));
-    check('R "Big Mac" finds nothing from a restaurant: McDonald\'s is one of the chains left out of restaurants.json', !chain('mcdonalds') && !mac.rest.some(r => /Big Mac/i.test(r[0])), JSON.stringify(mac.rest));
-    check('R a plain food still comes first: "banana" starts with the USDA banana, restaurant items after', /^Banana/.test(nana.first) && nana.rest.length > 0, JSON.stringify(nana));
-    // the list
-    await page.click('#foodRests'); await page.waitForSelector('#restAll .fooditem');
-    const lst = await page.evaluate(() => ({ heads: Array.from(document.querySelectorAll('#restList .eyebrow')).map(e => e.textContent), recent: Array.from(document.querySelectorAll('#restRecent .fn')).map(e => e.textContent), favs: Array.from(document.querySelectorAll('#restFavs .fn')).map(e => e.textContent), all: Array.from(document.querySelectorAll('#restAll .fn')).map(e => e.textContent), sub: document.querySelector('#restAll .fq').textContent }));
-    check('R "Restaurants" sits next to the search and lists favorites first, then places either of us logged from, then everything A to Z', same(lst.heads, ['Favorites', 'Recent', 'All, A to Z']) && same(lst.recent, ['Culver\'s']) && same(lst.favs, ['Wendy\'s']) && lst.all.length === have.length && same(lst.all, lst.all.slice().sort((a, b) => a.localeCompare(b))) && /^Official nutrition · as of /.test(lst.sub), JSON.stringify([lst.heads, lst.recent, lst.favs, lst.all.length]));
-    await page.fill('#restQ', 'chi'); await page.waitForTimeout(150); const f1 = await page.evaluate(() => [Array.from(document.querySelectorAll('#restPlaces .fn')).map(e => e.textContent), document.querySelectorAll('#restHits .fooditem').length]);
-    await page.fill('#restQ', 'frosty'); await page.waitForTimeout(150); const f2 = await page.evaluate(() => [document.querySelectorAll('#restPlaces .fooditem').length, Array.from(document.querySelectorAll('#restHits .fooditem .chip.rest')).map(e => e.textContent)]);
-    check('R the search box filters restaurants and menu items', f1[0].includes('Chipotle') && f1[0].includes('Chick-fil-A') && f2[0] === 0 && f2[1].length > 0 && f2[1].every(x => x === 'Wendy\'s'), JSON.stringify([f1, f2]));
-    // a chain page and an official item
-    await page.fill('#restQ', ''); await page.waitForTimeout(150); await page.click('#restAll [data-a="place-open"][data-id="starbucks"]'); await page.waitForSelector('#restSheet .restgroup');
-    const sb = chain('starbucks'), sbPage = await page.evaluate(() => ({ src: document.getElementById('restSource').textContent, link: document.querySelector('#restSource a').href, groups: Array.from(document.querySelectorAll('.restgroup > summary')).map(s => s.firstChild.textContent.trim()), note: (document.getElementById('restNote') || {}).textContent }));
-    check('R a restaurant shows "Official nutrition · Starbucks · as of ' + sb.asOf + '" with its source, and its menu in the chain\'s own groups', sbPage.src.startsWith('Official nutrition · Starbucks · as of Nov 2026') && sbPage.link === sb.source && same(sbPage.groups, sb.groups.map(g => g.name)), JSON.stringify(sbPage));
+    const sb = chain('starbucks');
     const gi = sb.groups.findIndex(g => g.items.some(i => i.n === 'Caffè Latte')), ii = sb.groups[gi].items.findIndex(i => i.n === 'Caffè Latte'), latte = sb.groups[gi].items[ii], gr = latte.v.find(v => v.s === 'Grande');
-    await page.$eval('.restgroup[data-dk="rg' + gi + '"]', d => { d.open = true; }); await page.click('[data-a="rest-item"][data-g="' + gi + '"][data-i="' + ii + '"]'); await page.waitForSelector('#restVar');
-    await page.selectOption('#restVar', String(latte.v.indexOf(gr))); await page.waitForTimeout(150);
-    const lt = await page.evaluate(() => ({ opts: Array.from(document.querySelectorAll('#restVar option')).map(o => o.textContent), cal: document.querySelector('#factsBox .cal b').textContent, facts: document.getElementById('factsBox').textContent, src: document.getElementById('restItemSource').textContent }));
-    check('R a Grande Caffè Latte shows Starbucks\'s published numbers for that size and its milk: ' + gr.m + ', ' + gr.k + ' cal, ' + gr.p + ' g protein', same(lt.opts, latte.v.map(v => v.s + ' · ' + v.m)) && Number(lt.cal) === gr.k && lt.facts.includes('Protein ' + gr.p + 'g') && lt.facts.includes('Sodium ' + gr.na + 'mg') && /Official nutrition · Starbucks · as of Nov 2026/.test(lt.src), JSON.stringify(lt.opts));
-    check('R the menu file lists the Caffè Latte with 2% milk only, and the note on its page says other milks are published for three hot drinks and estimated elsewhere', !latte.v.some(v => /oat/i.test(v.m)) && /three hot drinks only/.test(sbPage.note), sbPage.note);
     const oat = sb.groups.map(g => g.items.find(i => /Oatmilk Shaken Espresso/.test(i.n))).find(Boolean), og = oat && oat.v.find(v => v.s === 'Grande');
-    check('R a drink Starbucks does publish with oat milk carries it: ' + (oat ? oat.n + ', Grande, ' + og.m + ', ' + og.k + ' cal' : 'none'), !!og && /oat/i.test(og.m) && og.k > 0);
-    // wrong? fix it for us
-    await page.click('#restFix'); await page.waitForSelector('#restEditSave'); await page.fill('[data-ovf="ek"]', '205'); await page.click('#restEditSave'); await page.waitForSelector('#restAdd');
-    const fixDoc = await kv(page, 'restaurants/fix-starbucks'), after = await page.evaluate(() => ({ cal: document.querySelector('#factsBox .cal b').textContent, src: document.getElementById('restItemSource').textContent, file: window.MorningLaps.chainOf('starbucks').groups.map(g => g.items.find(i => i.n === 'Caffè Latte')).find(Boolean).v.find(v => v.s === 'Grande').k }));
-    check('R "Wrong? Fix it for us" saves our own numbers beside the place, and restaurants.json is untouched', after.cal === '205' && /Our own numbers/.test(after.src) && after.file === gr.k && fixDoc && fixDoc.chain === 'starbucks' && Object.keys(fixDoc.fixes).length === 1 && Object.values(fixDoc.fixes)[0].k === 205 && Object.values(fixDoc.fixes)[0].by === 'tyson', JSON.stringify([after, fixDoc]));
-    await page.click('#restAdd'); await noOv();
-    const logged = (await fuelOf('tyson', WED)).items[0];
-    check('R a logged restaurant item carries the restaurant\'s name and its source', logged.restName === 'Starbucks' && logged.rest === 'starbucks' && logged.src === 'Ours' && logged.n[0] === 205 && /Caffè Latte, Grande/.test(logged.name) && (await txt(page, '#main .fooditem .chip.rest')) === 'Starbucks', JSON.stringify(logged));
-    // a Chipotle bowl, by ingredient
     const ch = chain('chipotle'), bowl = ch.build[0], picks = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [4, 0], [4, 2]].filter(([s, i]) => bowl.steps[s] && bowl.steps[s].items[i]);
     const want = picks.reduce((t, [s, i]) => { const x = bowl.steps[s].items[i]; ['k', 'p', 'c', 'f', 'na'].forEach(k => { t[k] += x[k] || 0; }); return t; }, { k: 0, p: 0, c: 0, f: 0, na: 0 });
-    await page.click('[data-a="food-add"][data-meal="l"]'); await page.click('#foodRests'); await page.click('#restAll [data-a="place-open"][data-id="chipotle"]'); await page.waitForSelector('#restBuilders');
-    check('R Chipotle is a build-your-own chain: its page opens with the builders (' + ch.build.map(b => b.name).join(', ') + ')', (await page.$$eval('#restBuilders button', a => a.map(b => b.textContent))).join() === ch.build.map(b => b.name).join());
-    await page.click('[data-a="rest-build"][data-i="0"]'); await page.waitForSelector('#buildSheet');
-    for (const [s, i] of picks) { await page.click('[data-a="rb-step"][data-i="' + s + '"]'); await page.click('[data-a="rb-pick"][data-s="' + s + '"][data-i="' + i + '"]'); }
-    const total = await txt(page, '#rbTotal'), sumApp = await page.evaluate(() => { const M = window.MorningLaps, o = M.state.ov; return M.buildSum(M.chainOf('chipotle').build[0], o.pick); });
-    await page.click('[data-a="rb-step"][data-i="0"]'); await page.click('[data-a="rb-pick"][data-s="0"][data-i="1"]'); await page.click('[data-a="rb-pick"][data-s="0"][data-i="2"]'); const one = await page.evaluate(() => Object.keys(window.MorningLaps.state.ov.pick).filter(k => k.indexOf('0:') === 0).sort()); await page.click('[data-a="rb-pick"][data-s="0"][data-i="1"]');
-    await page.click('#rbAdd'); await noOv(); const bl = (await fuelOf('tyson', WED)).items[1];
-    check('R a Chipotle bowl built from ' + picks.length + ' ingredients equals the sum of its parts: ' + Math.round(want.k) + ' cal, ' + want.p + ' g protein', sumApp.k === want.k && sumApp.p === want.p && sumApp.c === want.c && sumApp.f === want.f && sumApp.na === want.na && total.startsWith(Math.round(want.k).toLocaleString('en-US') + ' cal') && bl.n[0] === Math.round(want.k) && Math.abs(bl.n[1] - want.p) < 0.06 && Math.abs(bl.n[3] - want.c) < 0.06 && Math.abs(bl.n[2] - want.f) < 0.06 && bl.n[9] === Math.round(want.na) && bl.src === 'Official' && bl.restName === 'Chipotle', JSON.stringify([want, sumApp, bl.n.slice(0, 4), total]));
-    check('R a "pick up to two" step holds two choices at most', same(one, ['0:0', '0:1']), JSON.stringify(one));
-    const sub6 = chain('subway').build.find(b => /6-inch/.test(b.name)), foot = chain('subway').build.find(b => /footlong/i.test(b.name)), pen = chain('pennstation').build.find(b => /Regular/.test(b.name)), meat = pen.steps.find(s => s.name === 'Meat');
-    check('R the other builder chains add up the same way: Subway (a footlong is twice the 6-inch, as Subway says), Qdoba and Penn Station by ingredient', !!sub6 && !!foot && foot.steps[0].items[0].k === 2 * sub6.steps[0].items[0].k && chain('qdoba').build.length >= 2 && !!meat && meat.items.some(i => /4 oz/.test(i.serv || '')) && !chain('jerseymikes').build, JSON.stringify([foot && foot.steps[0].items[0], meat && meat.items[0]]));
-    // my usual
-    await page.click('[data-a="food-add"][data-meal="d"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="chipotle"]'); await page.waitForSelector('#usualSave');
-    const ci2 = ch.groups.findIndex(g => g.items.length > 1); await page.$eval('.restgroup[data-dk="rg' + ci2 + '"]', d => { d.open = true; }); await page.click('[data-a="rest-item"][data-g="' + ci2 + '"][data-i="0"]'); await page.waitForSelector('#restAdd'); await page.click('#restAdd'); await noOv();
-    await page.click('[data-a="food-add"][data-meal="d"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="chipotle"]'); await page.waitForSelector('#usualSave');
-    const ub = await txt(page, '#usualSave'); await page.click('#usualSave'); await page.waitForSelector('#restUsuals .usualbtn');
-    const meals = await page.evaluate(() => { const kvs = JSON.parse(localStorage.getItem('ml.kv')); return Object.keys(kvs).filter(k => k.indexOf('profiles/tyson/meals/') === 0).map(k => kvs[k]); });
-    check('R "Save as my usual" keeps the day\'s order from that place for one person: "Tyson\'s usual · Chipotle"', /Save today's 2 items as my usual/.test(ub) && meals.length === 1 && meals[0].name === 'Tyson\'s usual · Chipotle' && meals[0].rest === 'chipotle' && meals[0].items.length === 2 && (await txt(page, '#restUsuals .usualbtn')).startsWith('Tyson\'s usual · Chipotle'), JSON.stringify([ub, meals.map(m => [m.name, m.items.length])]));
-    await closeSheet(); await pickDay(page, TUE); await page.click('[data-a="food-add"][data-meal="l"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="chipotle"]'); await page.waitForSelector('#restUsuals .usualbtn');
-    await page.click('#restUsuals .usualbtn'); await noOv(); const tueFood = await fuelOf('tyson', TUE);
-    check('R "My usual" logs every item in one tap', tueFood.items.length === 2 && tueFood.items.every(i => i.meal === 'l' && i.restName === 'Chipotle') && tueFood.items[0].n[0] === bl.n[0], JSON.stringify(tueFood.items.map(i => [i.name.slice(0, 20), i.meal, i.n[0]])));
-    await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#myMeals');
-    check('R the usual is a saved meal too, so it is under My meals', /Tyson's usual · Chipotle/.test(await txt(page, '#myMeals'))); await closeSheet(); await page.click('#todayPill');
-    // a place of ours, from a photo of its menu
-    await page.click('[data-a="food-add"][data-meal="d"]'); await page.click('#foodRests'); await page.click('#restNewBtn'); await page.waitForSelector('#restName'); await page.fill('#restName', 'Bazbeaux Pizza'); await page.fill('[data-ovf="city"]', 'Indianapolis'); await page.click('#restNewSave'); await page.waitForSelector('#restAddTools');
-    const rid = await page.evaluate(() => window.MorningLaps.state.ov.id), rdoc = await kv(page, 'restaurants/' + rid);
-    check('R "Add a restaurant" saves a name and a city in the shared collection restaurants/<id>', rdoc && rdoc.name === 'Bazbeaux Pizza' && rdoc.city === 'Indianapolis' && same(rdoc.items, []) && rdoc.createdBy === 'tyson' && /^r[a-z0-9]+$/.test(rid), JSON.stringify(rdoc));
-    check('R three ways to add to its menu: snap the menu, snap a plate, describe it', (await page.$$eval('#restAddTools .filebtn, #restAddTools button', a => a.map(b => b.textContent.trim()))).slice(0, 3).join() === 'Snap the menu,Snap a plate,Describe it');
-    await page.setInputFiles('#restmenuFile', PH.plain); await page.waitForSelector('#restAddList');
-    const pk = await page.evaluate(() => ({ rows: document.querySelectorAll('#restAddList .estrow').length, kept: document.querySelectorAll('#restAddList .tick.on').length, save: document.getElementById('restAddSave').disabled, prompt: /photo of a restaurant menu/.test(window.__asked[window.__asked.length - 1].input), img: window.__asked[window.__asked.length - 1].images.length }));
-    await page.click('[data-a="restadd-tick"][data-i="0"]'); await page.click('[data-a="restadd-tick"][data-i="2"]'); const sv = await txt(page, '#restAddSave'); await page.click('#restAddSave'); await page.waitForSelector('#restItems');
-    const menu = (await kv(page, 'restaurants/' + rid)).items, tags = await page.$$eval('#restItems .fooditem', a => a.map(b => [b.querySelector('.fn').firstChild.textContent.trim(), !!b.querySelector('.chip.est')]));
-    check('R from a menu photo Claude lists the items, nothing is kept until we pick, and only the picked ones are saved, all tagged "est."', pk.rows === 3 && pk.kept === 0 && pk.save && pk.prompt && pk.img === 1 && sv === 'Save 2 items, est.' && same(menu.map(x => [x.n, x.k, x.checked]), [['Margherita', 520, false], ['Greek Salad', 310, false]]) && same(tags, [['Margherita', true], ['Greek Salad', true]]), JSON.stringify([pk, menu.map(x => x.n), tags]));
-    await page.click('[data-a="rest-describe"]'); await page.waitForSelector('#restAddText'); await page.fill('#restAddText', 'pad thai with chicken'); await page.click('#restAddGo'); await page.waitForSelector('#restAddList'); await page.click('[data-a="restadd-all"]'); await page.click('#restAddSave'); await page.waitForSelector('#restItems');
-    await page.setInputFiles('#restplateFile', PH.plain); await page.waitForSelector('#restAddList'); await page.click('[data-a="restadd-all"]'); await page.click('#restAddSave'); await page.waitForSelector('#restItems');
-    const m3 = (await kv(page, 'restaurants/' + rid)).items;
-    check('R describing a dish and snapping a plate add to the same menu, tagged "est."', m3.length === 4 && m3.slice(2).every(x => x.n === 'Pad Thai' && x.checked === false) && (await page.$$eval('#restItems .chip.est', a => a.length)) === 4, JSON.stringify(m3.map(x => x.n)));
-    // log an estimate, then correct and check it
-    await page.click('#restItems [data-a="rest-litem"]'); await page.waitForSelector('#restAdd'); await page.click('#restAdd'); await noOv();
-    const est = (await fuelOf('tyson', WED)).items.slice(-1)[0];
-    check('R a logged item of ours says where it is from and that it is an estimate', est.name === 'Margherita' && est.src === 'Estimate' && est.restName === 'Bazbeaux Pizza' && (await page.$$eval('#main .fooditem', a => a.filter(b => /Margherita/.test(b.textContent)).map(b => [!!b.querySelector('.chip.est'), b.querySelector('.chip.rest').textContent]))).join() === 'true,Bazbeaux Pizza', JSON.stringify(est));
-    await switchTo(page, 'jacquie'); await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="d"]'); await page.click('#foodRests'); await page.waitForSelector('#restAll .fooditem');
-    const herList = await page.evaluate(() => [Array.from(document.querySelectorAll('#restRecent .fn')).map(e => e.textContent), Array.from(document.querySelectorAll('#restAll .fn')).map(e => e.textContent).includes('Bazbeaux Pizza'), document.querySelectorAll('#restFavs .fooditem').length]);
-    await page.click('#restAll [data-a="place-open"][data-id="' + rid + '"]'); await page.click('#restItems [data-a="rest-litem"]'); await page.click('#restFix'); await page.waitForSelector('#restEditSave');
-    await page.fill('[data-ovf="en"]', 'Margherita, 12 inch'); await page.fill('[data-ovf="ek"]', '880'); await page.click('#restChecked'); await page.click('#restEditSave'); await page.waitForSelector('#restAdd');
-    const fixed = (await kv(page, 'restaurants/' + rid)).items[0]; await page.click('[data-a="food-back"]'); await page.waitForSelector('#restItems');
-    const tag2 = await page.$$eval('#restItems .fooditem:first-child .chip', a => a.map(c => c.textContent));
-    check('R the place is shared: the other person sees it, with recent places from either of us, and her own favorites only', herList[0].includes('Bazbeaux Pizza') && herList[0].includes('Culver\'s') && herList[1] && herList[2] === 0, JSON.stringify(herList));
-    check('R either of us can rename an item, fix its numbers and mark it checked, which drops the "est." tag', fixed.n === 'Margherita, 12 inch' && fixed.k === 880 && fixed.checked === true && fixed.by === 'jacquie' && same(tag2, ['checked']), JSON.stringify([fixed, tag2]));
-    await page.click('#restItems [data-a="rest-litem"]'); await page.waitForSelector('#restAdd'); await page.click('#restAdd'); await noOv();
-    const chk = (await fuelOf('jacquie', WED)).items[0];
-    check('R logged after that, it carries no "est." tag', chk.src === 'Checked' && chk.n[0] === 880 && !(await has(page, '#main .chip.est')) && (await txt(page, '#main .chip.rest')) === 'Bazbeaux Pizza', JSON.stringify(chk));
-    await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); const mine2 = await find('margherita');
-    check('R the food search finds our own places\' items too', mine2.rest.some(r => r[0] === 'Margherita, 12 inch' && r[1] === 'Bazbeaux Pizza'), JSON.stringify(mine2.rest));
-    const bk = await page.evaluate(() => Object.keys(window.MorningLaps.backupDocs()).filter(k => k.indexOf('restaurants/') === 0).length);
-    check('R the backup holds the places we added and our fixes', bk === 2, String(bk));
+    const why = 'Version 43: restaurants and food logging are gone';
+    retired('R restaurants.json ships ' + have.length + ' of the 31 listed chains, each with numbers, a source link and an "as of" date (left out: ' + left.join(', ') + ')', why);
+    retired('R restaurants.json is not fetched on opening the app or any tab: only when Add food (search) or Restaurants opens, like foods.json', why);
+    retired('R the food search finds "cheese curds" with the restaurant names', why);
+    retired('R and "Whopper", labeled Burger King', why);
+    retired('R "Big Mac" finds nothing from a restaurant: McDonald\'s is one of the chains left out of restaurants.json', why);
+    retired('R a plain food still comes first: "banana" starts with the USDA banana, restaurant items after', why);
+    retired('R "Restaurants" sits next to the search and lists favorites first, then places either of us logged from, then everything A to Z', why);
+    retired('R the search box filters restaurants and menu items', why);
+    retired('R a restaurant shows "Official nutrition · Starbucks · as of ' + sb.asOf + '" with its source, and its menu in the chain\'s own groups', why);
+    retired('R a Grande Caffè Latte shows Starbucks\'s published numbers for that size and its milk: ' + gr.m + ', ' + gr.k + ' cal, ' + gr.p + ' g protein', why);
+    retired('R the menu file lists the Caffè Latte with 2% milk only, and the note on its page says other milks are published for three hot drinks and estimated elsewhere', why);
+    retired('R a drink Starbucks does publish with oat milk carries it: ' + (oat ? oat.n + ', Grande, ' + og.m + ', ' + og.k + ' cal' : 'none'), why);
+    retired('R "Wrong? Fix it for us" saves our own numbers beside the place, and restaurants.json is untouched', why);
+    retired('R a logged restaurant item carries the restaurant\'s name and its source', why);
+    retired('R Chipotle is a build-your-own chain: its page opens with the builders (' + ch.build.map(b => b.name).join(', ') + ')', why);
+    retired('R a Chipotle bowl built from ' + picks.length + ' ingredients equals the sum of its parts: ' + Math.round(want.k) + ' cal, ' + want.p + ' g protein', why);
+    retired('R a "pick up to two" step holds two choices at most', why);
+    retired('R the other builder chains add up the same way: Subway (a footlong is twice the 6-inch, as Subway says), Qdoba and Penn Station by ingredient', why);
+    retired('R "Save as my usual" keeps the day\'s order from that place for one person: "Tyson\'s usual · Chipotle"', why);
+    retired('R "My usual" logs every item in one tap', why);
+    retired('R the usual is a saved meal too, so it is under My meals', why);
+    retired('R "Add a restaurant" saves a name and a city in the shared collection restaurants/<id>', why);
+    retired('R three ways to add to its menu: snap the menu, snap a plate, describe it', why);
+    retired('R from a menu photo Claude lists the items, nothing is kept until we pick, and only the picked ones are saved, all tagged "est."', why);
+    retired('R describing a dish and snapping a plate add to the same menu, tagged "est."', why);
+    retired('R a logged item of ours says where it is from and that it is an estimate', why);
+    retired('R the place is shared: the other person sees it, with recent places from either of us, and her own favorites only', why);
+    retired('R either of us can rename an item, fix its numbers and mark it checked, which drops the "est." tag', why);
+    retired('R logged after that, it carries no "est." tag', why);
+    retired('R the food search finds our own places\' items too', why);
+    retired('R the backup holds the places we added and our fixes', why);
   });
 
   // ---------- S: smoke ----------
@@ -733,7 +607,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const look = async (name, s) => { const o = await page.evaluate(q => { const e = document.querySelector(q); return e ? { w: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, e.scrollWidth - e.clientWidth), t: e.textContent, vw: innerWidth, vh: innerHeight } : null; }, s); if (!o) { bad.push('missing:' + name); return; } seen.push(name); if (o.w > 0 && !/strip$/.test(name)) wide.push(name + ':' + o.w); if (junk(o.t)) bad.push('text:' + name); if (o.vw !== 390 || o.vh !== 844) bad.push('size:' + name); };
     const sheet = async (name, fn, s) => { try { await fn(); await look(name, s || '#ov .ov'); } catch (e) { bad.push('open:' + name + ' ' + String(e.message).split('\n')[0]); } if (await page.evaluate(() => !!window.MorningLaps.state.guide)) await page.click('#guideClose'); for (let i = 0; i < 4 && (await ovType()); i++) await page.evaluate(() => { const b = document.querySelector('#ov [data-a="ov-close"]'); if (b) b.click(); else document.getElementById('ov').click(); }); };
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); }
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); } // Version 43: no Fuel tab
       await go(page, 'train'); await look(who + ' week strip', '#dayStrip'); await look(who + ' tab bar', '#tabs'); await look(who + ' tomorrow', '#tomorrow');
       await sheet(who + ' month view', async () => { await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); });
       await sheet(who + ' Add', async () => { await page.click('#addBtn'); await page.waitForSelector('#addGrid'); });
@@ -750,20 +624,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       await go(page, 'program'); await sheet(who + ' plan sheet', async () => { await wkPlan(page, SAT); await page.waitForSelector('#planSheet'); });
       await go(page, 'history'); await look(who + ' patterns with sleep', '#patterns [data-pat="sleep2w"]');
       await go(page, 'me'); await look(who + ' sleep goal', '#sleepCard');
-      await go(page, 'fuel'); await look(who + ' Fuel strip', '#fuelDay #dayStrip'); await look(who + ' Snap a meal', '#fuelSnap');
-      await sheet(who + ' Add food', async () => { await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); await page.waitForFunction(() => window.MorningLaps.restDb.state === 'ready' && window.MorningLaps.foodCount() > 0); await page.fill('#foodQ', 'chicken sandwich'); await page.waitForSelector('#foodRestHits'); });
-      await sheet(who + ' Quick add', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="food-quick"]'); await page.waitForSelector('[data-a="quick-save"]'); });
-      await sheet(who + ' Describe it', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="describe-open"]'); await page.waitForSelector('#descText'); });
-      await sheet(who + ' Create a food', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="food-custom"]'); await page.waitForSelector('[data-a="custom-save"]'); });
-      await sheet(who + ' Restaurants', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.waitForSelector('#restAll .fooditem'); });
-      await sheet(who + ' a chain', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="culvers"]'); await page.waitForSelector('#restSheet .restgroup'); });
-      await sheet(who + ' a chain item', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="culvers"]'); await page.$eval('.restgroup', d => { d.open = true; }); await page.click('[data-a="rest-item"]'); await page.waitForSelector('#restAdd'); });
-      await sheet(who + ' fix it for us', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="culvers"]'); await page.$eval('.restgroup', d => { d.open = true; }); await page.click('[data-a="rest-item"]'); await page.click('#restFix'); await page.waitForSelector('#restEditSave'); });
-      await sheet(who + ' a builder', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="qdoba"]'); await page.click('[data-a="rest-build"]'); await page.waitForSelector('#buildSheet'); });
-      await sheet(who + ' a place of ours', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.waitForSelector('#restItems'); });
-      await sheet(who + ' an item of ours', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.click('[data-a="rest-litem"]'); await page.waitForSelector('#restAdd'); });
-      await sheet(who + ' add a restaurant', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('#restNewBtn'); await page.waitForSelector('#restName'); });
-      await sheet(who + ' type an item in', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.click('[data-a="rest-hand"]'); await page.waitForSelector('#restAddList'); });
+      // Version 43: no Fuel strip, Snap a meal, food or restaurant sheets
     }
     const w1 = await writes(page);
     // live mode: a session opened, looked at, and left without saving
@@ -773,7 +634,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     for (const [name, btn] of [['recovery', '#addRecovery'], ['lift', '#addLift']]) { await page.click('#addBtn'); await page.click(btn); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await look('live ' + name, '#wm'); live.push(await page.evaluate(() => getComputedStyle(document.getElementById('tabs')).visibility));
       await page.evaluate(() => { const q = document.querySelector('#wm [data-a="wm-quit"], #wm [data-a="wm-close"], #wm .xbtn'); if (q) q.click(); }); await page.waitForTimeout(250); await page.evaluate(() => { const q = document.querySelector('#wmQuitDrop, #wmQuitKeep'); if (q) q.click(); }); await page.waitForFunction(() => !window.MorningLaps.wmState(), null, { timeout: 5000 }).catch(() => bad.push('live ' + name + ' did not close')); }
     await page.waitForTimeout(300);
-    check('S smoke: every tab, sheet and live-mode screen drew for both profiles at 390 × 844, with nothing broken in the text (' + seen.length + ' screens)', bad.length === 0 && seen.length >= 80 && live.every(v => v === 'hidden'), bad.join(' ') + ' | ' + seen.length);
+    check('S smoke: every tab, sheet and live-mode screen drew for both profiles at 390 × 844, with nothing broken in the text (' + seen.length + ' screens)', bad.length === 0 && seen.length >= 48 && live.every(v => v === 'hidden'), bad.join(' ') + ' | ' + seen.length); // Version 43: 32 Fuel, food and restaurant screens are gone (80 before)
     check('S nothing scrolls sideways (the week strip is the one thing that is meant to)', wide.length === 0, wide.join(' '));
     check('S nothing was written just from showing a screen', w1.length === 0, JSON.stringify(w1));
   });
@@ -783,20 +644,13 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const many = { restaurant: null, items: Array.from({ length: 27 }, (x, i) => ({ name: 'Dish ' + (i + 1), portion: '1 plate', calories: 300 + i, protein_g: 10, carbs_g: 30, fat_g: 12 })) };
     await open({ me: 'tyson', time: NOON, init: 'window.__sampleMode="ok";window.__menuReply=' + JSON.stringify(many) + ';' + local(dv) + STUB });
     // a typed quantity, then one tap on Add
-    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="l"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="wendys"]'); await page.waitForSelector('#restSheet .restgroup'); await page.$eval('.restgroup', d => { d.open = true; }); await page.click('[data-a="rest-item"]'); await page.waitForSelector('#restAdd');
-    const one = await page.evaluate(() => Number(document.querySelector('#factsBox .cal b').textContent.replace(/,/g, '')));
-    await page.fill('#restQty', '2'); const lab = await txt(page, '#restAdd'), chip = await page.$$eval('#ov [data-a="rest-qty"].on', a => a.map(b => b.textContent)); await page.click('#restAdd'); await noOv();
-    const it = (await fuelOf('tyson', WED)).items;
-    check('V a typed "How many", then one tap on Add: logged once, doubled', it.length === 1 && it[0].qty === 2 && it[0].n[0] === 2 * one && lab.includes((2 * one).toLocaleString('en-US')) && same(chip, ['2×']), JSON.stringify([it.map(i => [i.qty, i.n[0]]), one, lab, chip]));
+    retired('V a typed "How many", then one tap on Add: logged once, doubled', 'Version 43: restaurants and food logging are gone');
     // one camera input id per place it is drawn
-    await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ');
-    const ids = await page.evaluate(() => { const c = {}; document.querySelectorAll('[id]').forEach(e => { c[e.id] = (c[e.id] || 0) + 1; }); return Object.keys(c).filter(k => c[k] > 1); });
-    check('V no element id is on the page twice with Add food open', ids.length === 0, ids.join(' '));
+    retired('V no element id is on the page twice with Add food open', 'Version 43: the Add food sheet is gone');
     // a long menu keeps all of its items
-    await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.waitForSelector('#restAddTools'); await page.setInputFiles('#restmenuFile', PH.plain); await page.waitForSelector('#restAddList');
-    check('V a menu of 27 dishes lists all 27', (await page.$$eval('#restAddList .estrow', a => a.length)) === 27); await closeSheet();
+    retired('V a menu of 27 dishes lists all 27', 'Version 43: restaurant menus are gone');
     // the backup holds only the sleep of the person making it
-    const bk = await page.evaluate(() => Object.keys(window.MorningLaps.backupDocs()).filter(k => /\/sleep\//.test(k)).map(k => k.split('/')[1]));
+    const bk = await page.evaluate(async () => Object.keys(await window.MorningLaps.backupDocs()).filter(k => /\/sleep\//.test(k)).map(k => k.split('/')[1])); // Version 43: backupDocs waits for the old logs (loadArchive)
     check('V a backup holds the nights of the person making it and nobody else\'s', bk.length === 30 && bk.every(p => p === 'tyson'), JSON.stringify([bk.length, bk.filter(p => p !== 'tyson').length]));
     check('V "7h12m", "7hr12min" and "7h30" read as hours and minutes', same(await page.evaluate(() => ['7h12m', '7hr12min', '7h30', '1h05', '7h'].map(x => window.MorningLaps.parseHealthPaste('sleep: ' + x).vals.sleep)), [432, 432, 450, 65, 420]));
     // History's Edit: the strip follows to that week, even after the strip was swiped
@@ -812,12 +666,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); check('V and the month view opens on that month', (await txt(page, '#monthTitle')) === 'November 2026');
     await ctx.close();
     // the chain list fails to load: one message, no loop
-    await open({ me: 'tyson', time: NOON, init: local(dv) }); let hits = 0;
-    await page.route('**/restaurants.json', r => { hits++; r.abort(); });
-    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="l"]'); await page.click('#foodRests'); await page.waitForSelector('#restError'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.waitForSelector('#restItems');
-    const h1 = hits; await page.waitForTimeout(1500); const el1 = await page.$('#restItems'); await page.waitForTimeout(600);
-    check('V when restaurants.json cannot load, places we added still open, and nothing fetches or redraws in a loop', hits === h1 && hits <= 3 && (await el1.evaluate(e => e.isConnected)) && consoleErrors.filter(e => !/restaurants\.json|ERR_FAILED|Failed to load resource/.test(e)).length === consoleErrors.filter(e => !/restaurants\.json|ERR_FAILED|Failed to load resource/.test(e)).length, String(hits));
-    for (let i = consoleErrors.length - 1; i >= 0; i--) if (/restaurants\.json|ERR_FAILED|Failed to load resource/.test(consoleErrors[i])) consoleErrors.splice(i, 1); // the refused download is this check's own doing
+    retired('V when restaurants.json cannot load, places we added still open, and nothing fetches or redraws in a loop', 'Version 43: restaurants.json is no longer fetched; restaurants are gone');
   });
   check('no console errors in any section', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 

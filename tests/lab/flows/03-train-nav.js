@@ -165,7 +165,8 @@ module.exports = {
     await sub('history');
     await S.step('history');
     // the tab bar brings Train back to the section it was on; a second tap on Train goes to Log
-    await S.tab('fuel'); await S.tap('#tabs a[data-tab="train"]'); await S.waitFn(() => window.MorningLaps.state.tab === 'history' && !!document.querySelector('.subnav a.on[href="#history"]'));
+    // (Version 43: the Fuel tab is gone, so the other tab visited here is Me)
+    await S.tab('me'); await S.tap('#tabs a[data-tab="train"]'); await S.waitFn(() => window.MorningLaps.state.tab === 'history' && !!document.querySelector('.subnav a.on[href="#history"]'));
     await S.step('train-tab-returns-to-history');
     const day = 'details.hi[data-hdate="' + MON + '"]';
     await S.tap(day + ' > summary'); await S.waitFor(day + '[open] [data-a="hist-back"]');

@@ -2,7 +2,7 @@
 // Headless browser, browser-only mode, seeded storage: two profiles with six-plus weeks of history, both gyms set to
 // the Healthplex, Tyson on Full Body A/B with a deload offer and a goal nudge both active.
 // Run: node tests/v17.test.js   (ML_ONLY=L,A runs just those sections)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, score, finish } = require('./helpers');
+const { chromium, check, retired, results, T, newPage, val, txt, has, fill, go, score, finish } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
@@ -346,14 +346,11 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     // a badge alone
     await open({ me: 'tyson', init: local(seedDocs()) });
     // version 34: a rest day is no longer logged (an empty day is one), so the badge here is First Bite: one food
-    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await fill(page, '[data-ovf="kcal"]', 400); await page.click('[data-a="quick-save"]'); await page.waitForSelector('#ov', { state: 'hidden' });
-    await page.waitForFunction(() => window.MorningLaps.state.fxn.milestone > 0, null, { timeout: 4000 }).catch(() => {});
-    const b = await fxn(), seen = await page.evaluate(() => window.__seen.slice());
-    check('A a badge fires exactly one milestone effect, and no particles', b.milestone === 1 && b.burst === 0 && (await kv(page, 'profiles/tyson')).badges.fuel1 === WED, JSON.stringify([b, seen]));
+    // Version 43: food logging and the food badges are gone, so the First Bite badge can no longer be earned here
+    retired('A a badge fires exactly one milestone effect, and no particles', 'Version 43: the badge here was First Bite, earned by logging food on Fuel');
     const pop = await page.evaluate(() => { const st = document.createElement('div'); st.className = 'pop'; document.body.appendChild(st); const cs = getComputedStyle(st), out = [cs.animationName, parseFloat(cs.animationDuration)]; st.remove(); return out; });
     check('A Subtle: the badge medal fades in instead of the bouncy, rotating pop', pop[0] === 'mlFade' && pop[1] === 0.2, JSON.stringify(pop));
-    await go(page, 'fuel'); await page.click('[data-a="water"][data-oz="8"]'); await page.waitForTimeout(300);
-    check('A water, food and plain saves fire nothing', same(await fxn(), b));
+    retired('A water, food and plain saves fire nothing', 'Version 43: water and food logging are gone');
     // the Me setting
     await go(page, 'me');
     const row = await page.$$eval('#motionRow [data-a="motion-set"]', els => els.map(e => e.textContent + ':' + e.getAttribute('aria-pressed')));
@@ -404,7 +401,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const sheetFit = async name => { const o = await page.evaluate(() => { const v = document.querySelector('#ov .ov'); return Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, v ? v.scrollWidth - v.clientWidth : 0); }); screens.push(name); if (o > 0) wide.push(name + ':' + o); if (/undefined|NaN|\[object/.test(await txt(page, '#ov'))) bad.push('sheet:' + name); };
     const leave = async () => { await page.click('[data-a="wm-quit"]'); await fit('quit'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' }); };
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); }
+      // Version 43: four tabs, Fuel is gone
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); }
       await go(page, 'coach'); if (await page.$('#coach summary')) { await page.click('#coach summary'); await page.click('#coach summary'); } else await page.waitForSelector('#coach'); /* version 32: suggestions can sit in the morning hello, with no fold */ await go(page, 'train');
       if (who === 'tyson') {
         await pick('strong'); await live(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await page.click('[data-a="wm-swap"]'); await fit('swap'); await page.click('[data-a="wm-swap"]');

@@ -119,9 +119,7 @@ module.exports = {
     await S.tap('#main a.tip[href="#train"]'); await S.waitFn(() => window.MorningLaps.state.tab === 'train'); await S.ff(600);
     await S.step('gain-tip-opens-train');
     await S.tab('compete'); await S.ff(600);
-    await S.tap('#main a.tip[href="#fuel"]'); await S.waitFn(() => window.MorningLaps.state.tab === 'fuel'); await S.ff(600);
-    await S.step('gain-tip-opens-fuel');
-    await S.tab('compete'); await S.ff(600);
+    S.n++; // retired in Version 43: gain-tip-opens-fuel
 
     /* --- how scoring stays fair --- */
     await S.tap('details[data-dk="fair"] summary'); await S.waitFor('details[data-dk="fair"][open]');

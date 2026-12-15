@@ -3,7 +3,7 @@
 // limits, the queue, Off, privacy, no writes) and the profile passcodes (all three kinds, recovery, waits, reset banner,
 // remembered phones across two browsers, blocked storage, only hashes saved).
 // Run: node tests/v26.test.js   (ML_ONLY=G runs just that section)
-const { chromium, check, T, newPage, txt, has, go, finish, swipe, fakeDb, capStub } = require('./helpers');
+const { chromium, check, retired, T, newPage, txt, has, go, finish, swipe, fakeDb, capStub } = require('./helpers');
 const plus = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 const HP = 'Indianapolis Healthplex';
 const WEEKS = ['2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30'];
@@ -97,22 +97,24 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
   await section('A', async () => {
     await open({ me: 'tyson', init: local(seedDocs()) });
     const tabs = await page.evaluate(() => { const bar = document.getElementById('tabs').getBoundingClientRect(); return Array.from(document.querySelectorAll('#tabs a')).map(a => { const r = a.getBoundingClientRect(), l = a.querySelector('span') || a; return { t: a.textContent.trim(), l: r.left, r: r.right, w: r.width, h: r.height, inBar: r.left >= bar.left - 1 && r.right <= bar.right + 1, clip: l.scrollWidth > l.clientWidth + 1 }; }); });
-    check('A five tabs in order: Train, Fuel, Coach, Compete, Me', tabs.map(t => t.t).join(',') === 'Train,Fuel,Coach,Compete,Me', tabs.map(t => t.t).join(','));
+    // Version 43: four tabs, Fuel is gone
+    check('A five tabs in order: Train, Fuel, Coach, Compete, Me', tabs.map(t => t.t).join(',') === 'Train,Coach,Compete,Me', tabs.map(t => t.t).join(','));
     check('A all five fit inside the bar at 390 px, at least 44 px each, labels not cut off', tabs.every(t => t.inBar && t.w >= 44 && t.h >= 44 && !t.clip) && tabs.every((t, i) => i === 0 || t.l >= tabs[i - 1].r - 1), JSON.stringify(tabs));
     check('A the Coach tab has its own whistle icon', await page.evaluate(() => !!document.querySelector('#tabs a[href="#coach"] svg path')));
     const wide = [], titles = [], prim = [];
-    for (const t of ['train', 'fuel', 'coach', 'compete', 'me']) {
+    for (const t of ['train', 'coach', 'compete', 'me']) { // Version 43: Fuel is gone
       await go(page, t); await page.waitForTimeout(30);
       const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (o > 0) wide.push(t + ' ' + o);
       titles.push(await page.evaluate(() => { const h = document.querySelector('.ltitle h1'); return h ? h.textContent.trim() : ''; }));
       prim.push(await page.evaluate(() => Array.from(document.querySelectorAll('#main .primary')).filter(b => b.offsetParent !== null).length));
     }
     check('A nothing scrolls sideways on any tab', wide.length === 0, wide.join(' '));
-    check('A each tab has a large title', titles.join(',') === 'Train,Fuel,Coach,Compete,Me', titles.join(','));
+    check('A each tab has a large title', titles.join(',') === 'Train,Coach,Compete,Me' /* Version 43: Fuel is gone */, titles.join(','));
     check('A at most one orange primary button per tab', prim.every(n => n <= 1), prim.join(','));
     check('A the MORNING LAPS header is gone', !(await page.evaluate(() => document.body.innerText.includes('MORNING LAPS'))));
-    const stats = {}; for (const t of ['train', 'fuel', 'coach', 'compete', 'me']) { await go(page, t); stats[t] = await has(page, '#strip'); }
-    check('A the stats row shows on Train and Compete only', stats.train && stats.compete && !stats.fuel && !stats.coach && !stats.me, JSON.stringify(stats));
+    // Version 43: Fuel is gone, so it is no longer one of the tabs without the stats row
+    const stats = {}; for (const t of ['train', 'coach', 'compete', 'me']) { await go(page, t); stats[t] = await has(page, '#strip'); }
+    check('A the stats row shows on Train and Compete only', stats.train && stats.compete && !stats.coach && !stats.me, JSON.stringify(stats));
     const av = await page.evaluate(() => { const r = document.getElementById('whoBtn').getBoundingClientRect(); return { right: Math.round(r.right), top: Math.round(r.top) }; });
     check('A the avatar sits at the top right', av.right >= 360 && av.top < 60, JSON.stringify(av));
     // the title shrinks into the glass bar on scroll
@@ -121,7 +123,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     // each tab keeps its place
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), y0 = Math.min(500, max);
     await page.evaluate(y => window.scrollTo(0, y), y0); await page.waitForTimeout(50);
-    await go(page, 'fuel'); await page.evaluate(() => window.scrollTo(0, 0)); await go(page, 'train'); await page.waitForTimeout(80);
+    await go(page, 'compete'); await page.evaluate(() => window.scrollTo(0, 0)); await go(page, 'train'); await page.waitForTimeout(80); // Version 43: Compete stands in for Fuel as the other tab
     const y1 = await page.evaluate(() => Math.round(scrollY));
     check('A Train keeps its scroll position across a tab switch', Math.abs(y1 - y0) <= 4, y0 + ' then ' + y1);
     // browser habits
@@ -140,8 +142,9 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     check('A no tap highlight; controls are not selectable; touch-action manipulation; no rubber-band on the page', /rgba\(0, 0, 0, 0\)|transparent/.test(habits.tap) && habits.sel === 'none' && habits.touch === 'manipulation' && /none|contain/.test(habits.over), JSON.stringify(habits));
     check('A hover only inside @media (hover: hover); focus rings only on :focus-visible', habits.bad.length === 0, habits.bad.slice(0, 5).join(' | '));
     const fonts = [];
-    for (const t of ['train', 'fuel', 'coach', 'me']) { await go(page, t); fonts.push(...await page.evaluate(() => Array.from(document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select')).filter(e => e.offsetParent !== null).map(e => (e.id || e.className) + ':' + parseFloat(getComputedStyle(e).fontSize)))); }
-    await go(page, 'fuel'); await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ');
+    for (const t of ['train', 'coach', 'me']) { await go(page, t); fonts.push(...await page.evaluate(() => Array.from(document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select')).filter(e => e.offsetParent !== null).map(e => (e.id || e.className) + ':' + parseFloat(getComputedStyle(e).fontSize)))); }
+    // Version 43: the food search sheet is gone (and Fuel with it), so the sheet measured here is Import from Health
+    await go(page, 'train'); await page.click('#addBtn'); await page.click('[data-a="health"]'); await page.waitForSelector('#hkText');
     fonts.push(...await page.evaluate(() => Array.from(document.querySelectorAll('#ov input, #ov textarea')).filter(e => e.offsetParent !== null).map(e => (e.id || e.className) + ':' + parseFloat(getComputedStyle(e).fontSize))));
     check('A every text field is at least 16 px (no zoom on focus)', fonts.length > 0 && fonts.every(f => Number(f.split(':').pop()) >= 16), fonts.filter(f => Number(f.split(':').pop()) < 16).join(' '));
     // swipe-down sheets still have a grab handle; drill-ins slide in from the right with a Back button
@@ -173,7 +176,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     check('B no AI tag under replies (version 28), and no "Claude" in the app\'s own text', !(await page.$('#coachChat .aitag')) && !(await txt(page, '#coachChat')).includes('Claude'));
     check('B no dot for a reply read on the Coach tab', await page.evaluate(() => document.getElementById('coachDot').hidden));
     await page.evaluate(() => { const c = window.MorningLaps.caps, s = c.sample; c.sample = (i, o) => new Promise(r => setTimeout(() => r(s(i, o)), 3000)); });
-    await page.fill('#chatText', 'And next week?'); await page.click('#chatSend'); await go(page, 'fuel');
+    await page.fill('#chatText', 'And next week?'); await page.click('#chatSend'); await go(page, 'compete'); // Version 43: Compete stands in for Fuel as "elsewhere"
     await page.clock.fastForward(3100); await page.waitForFunction(() => !document.getElementById('coachDot').hidden);
     check('B a reply that lands while elsewhere puts a dot on the Coach tab', true);
     await go(page, 'coach'); await page.waitForTimeout(50);
@@ -188,27 +191,12 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     const docs = seedDocs({ today: () => ({ ['profiles/tyson/food/' + WED]: { v: 1, date: WED, items: [{ id: 'x1', meal: 'b', name: 'Greek yogurt', qty: 1, unit: 'cup', n: [150, 20, 8, 4] }], water: 0 } }) });
     docs.sessions[WED] = day(WED, [act(WED, 'walkeasy', 'Easy walk', 25)]);
     await open({ me: 'tyson', init: local(docs) });
-    await go(page, 'fuel'); await page.waitForSelector('.fooditem[data-id="x1"]');
-    await page.evaluate(() => document.querySelector('.fooditem[data-id="x1"]').scrollIntoView({ block: 'center' })); await page.waitForTimeout(60); // a finger can only swipe what is on screen
-    const r = await page.evaluate(() => { const b = document.querySelector('.fooditem[data-id="x1"]').getBoundingClientRect(); return { x: b.right - 12, y: b.top + b.height / 2 }; });
-    await swipe(page, r.x, r.y, r.x - 190, r.y, 200, 10); await page.waitForTimeout(250);
-    const acts = await page.evaluate(() => { const w = document.querySelector('.fooditem[data-id="x1"]').closest('.swwrap'); if (!w) return null; const e = w.querySelector('[data-a="sw-edit"]').getBoundingClientRect(), d = w.querySelector('[data-a="sw-del"]').getBoundingClientRect(); return { e: e.width > 30 && e.right <= innerWidth + 1, d: d.width > 30 && d.right <= innerWidth + 1, open: w.classList.contains('open') || getComputedStyle(w.querySelector('.fooditem')).transform !== 'none' }; });
-    check('C swiping a food item left shows Edit and Delete', !!acts && acts.e && acts.d && acts.open, JSON.stringify(acts));
-    await page.click('.swwrap [data-a="sw-del"]');
-    await page.waitForFunction(() => !document.querySelector('.fooditem[data-id="x1"]'));
-    const t = await page.evaluate(() => { const x = document.getElementById('toast'); return x.hidden ? '' : x.textContent; });
-    check('C Delete removes it and offers Undo', t.includes('Undo') && !((await kv(page, 'profiles/tyson/food/' + WED)) || { items: [] }).items.length, t);
-    await page.click('#toast [data-a="undo"]'); await page.waitForSelector('.fooditem[data-id="x1"]');
-    check('C Undo puts it back', ((await kv(page, 'profiles/tyson/food/' + WED)) || { items: [] }).items.some(i => i.id === 'x1'));
-    const r2 = await page.evaluate(() => { const b = document.querySelector('.fooditem[data-id="x1"]').getBoundingClientRect(); return { x: b.right - 12, y: b.top + b.height / 2 }; });
-    await swipe(page, r2.x, r2.y, r2.x - 190, r2.y, 200, 10); await page.waitForTimeout(250); await page.click('.swwrap [data-a="sw-edit"]');
-    await page.waitForFunction(() => window.MorningLaps.state.ov && window.MorningLaps.state.ov.type === 'fooditem');
-    check('C Edit opens the item', true);
-    await page.evaluate(() => document.querySelector('#ov [data-a="ov-close"]').click()); await page.waitForFunction(() => !window.MorningLaps.state.ov);
-    // a tap without a swipe still opens the item
-    await page.click('.fooditem[data-id="x1"]'); await page.waitForFunction(() => window.MorningLaps.state.ov && window.MorningLaps.state.ov.type === 'fooditem');
-    check('C a plain tap still opens the item', true);
-    await page.evaluate(() => document.querySelector('#ov [data-a="ov-close"]').click()); await page.waitForFunction(() => !window.MorningLaps.state.ov);
+    // Version 43: food items (on Fuel) are gone; the seeded food doc stays and must be harmless
+    retired('C swiping a food item left shows Edit and Delete', 'Version 43: food items on Fuel are gone');
+    retired('C Delete removes it and offers Undo', 'Version 43: food items on Fuel are gone');
+    retired('C Undo puts it back', 'Version 43: food items on Fuel are gone');
+    retired('C Edit opens the item', 'Version 43: food items on Fuel are gone');
+    retired('C a plain tap still opens the item', 'Version 43: food items on Fuel are gone');
     // an activity on Today
     // the wrapper is made when a swipe starts, so the row itself is looked for
     await go(page, 'train'); const row = await page.evaluate(() => { const b = document.querySelector('#todayRows .trow[data-a="act-edit"]'); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.right - 12, y: r.top + r.height / 2 }; });
@@ -233,7 +221,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     await page.click('#wmFinish'); await waitView('finish'); await page.waitForTimeout(50);
     await page.click('[data-a="wm-unfinish"]'); await waitView('main');
     await page.click('#wmMin'); await page.waitForFunction(() => window.MorningLaps.wmState().mini);
-    await go(page, 'fuel'); await page.click('[data-a="water"][data-oz="16.9"]'); await page.waitForTimeout(100);
+    // Version 43: water logging and the Fuel rings are gone, so no water is logged here
     await go(page, 'compete'); await page.waitForTimeout(100); await go(page, 'train');
     (await page.evaluate(() => window.__cls)).forEach(c => seen.add(c));
     const log = await page.evaluate(() => window.MorningLaps.fxLog.slice());
@@ -250,7 +238,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     await ctx.close();
     await open({ me: 'tyson', init: local(seedDocs({ tProfile: { motion: 'full', tips: 'off' } })) });
     const full = await fxRun();
-    const want = ['rollup', 'filled', 'cardin-r', 'cross', 'ring'];
+    const want = ['rollup', 'filled', 'cardin-r', 'cross']; // Version 43: the ring that filled was Fuel's water ring, gone with Fuel
     check('D Full: the stepper rolls, the set dot fills, the card slides, the car crosses the finish, the ring fills', want.every(k => full.log.includes(k)), JSON.stringify(full.log));
     await ctx.close();
     // Subtle: the same moments, gentler
@@ -352,20 +340,9 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     // logging tips (Some): food, water, sleep, Log it; three a day outside workouts
     await open({ me: 'tyson', init: local(seedDocs()) });
     const b2 = await dbSnap(page);
-    await go(page, 'fuel'); await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ');
-    await page.evaluate(() => { const o = window.MorningLaps.state.ov; o.q = 'Apple'; }); await page.fill('#foodQ', 'Apple'); await page.waitForTimeout(300);
-    const first = await page.$('#ov [data-a="food-pick"]'); if (first) { await first.click(); await page.waitForSelector('#ov [data-a="food-save"], #ov #foodSave'); await page.click('#ov [data-a="food-save"], #ov #foodSave'); }
-    await page.waitForFunction(() => !window.MorningLaps.state.ov); await page.clock.fastForward(800); await page.waitForTimeout(30);
-    const ft = await tipText();
-    check('E after logging food: protein left plus one idea from his own foods', /g protein left today\. Idea: Grilled chicken breast/.test(ft) && !/Jacquie/.test(ft), ft);
-    await page.clock.fastForward(8500);
-    // water to the goal
-    const g = await page.evaluate(() => window.MorningLaps.weekGoals('tyson', '2026-12-07').waterOz);
-    for (let i = 0; i < Math.ceil(g / 32); i++) { await page.click('[data-a="water"][data-oz="32"]'); await page.waitForTimeout(60); }
-    await page.clock.fastForward(1000); await page.waitForTimeout(30);
-    const all = await tipShown();
-    check('E water at the goal', all.some(x => /Water goal done/.test(x)), JSON.stringify(all));
-    await page.clock.fastForward(8500);
+    // Version 43: food and water logging are gone, and their tips with them
+    retired('E after logging food: protein left plus one idea from his own foods', 'Version 43: food logging and the food tips are gone');
+    retired('E water at the goal', 'Version 43: water logging and the water tip are gone');
     // a short night: "Make today lighter" with Apply / Not now
     await go(page, 'train');
     await page.evaluate(w => { const s = window.MorningLaps.state; s.sleepForm = { pid: 'tyson', date: w, bed: '01:00', wake: '06:00', feel: null }; }, WED);
@@ -423,7 +400,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     check('F "Ask the coach" in live mode opens the chat as a sheet over the workout', !!(await page.evaluate(() => window.MorningLaps.wmState())) && !(await page.evaluate(() => document.getElementById('wm').hidden)) && await page.evaluate(() => window.MorningLaps.state.tab) !== 'coach');
     await page.evaluate(() => document.querySelector('#ov [data-a="ov-close"]').click()); await page.waitForFunction(() => !window.MorningLaps.state.ov);
     await page.click('#wmMin'); await page.waitForFunction(() => window.MorningLaps.wmState().mini);
-    await go(page, 'fuel'); await page.waitForFunction(() => { const t = document.getElementById('tabs'), p = document.getElementById('wmPill'); return ![t, p].concat(Array.from(t.querySelectorAll('a span'))).some(e => e.getAnimations().some(a => a.playState === 'running')); }, null, { polling: 'raf', timeout: 2000 }).catch(() => {}); /* version 33: the bar can still be opening from small */
+    await go(page, 'me'); /* Version 43: Me (a long page) stands in for Fuel */ await page.waitForFunction(() => { const t = document.getElementById('tabs'), p = document.getElementById('wmPill'); return ![t, p].concat(Array.from(t.querySelectorAll('a span'))).some(e => e.getAnimations().some(a => a.playState === 'running')); }, null, { polling: 'raf', timeout: 2000 }).catch(() => {}); /* version 33: the bar can still be opening from small */
     const g1 = await page.evaluate(() => { const p = document.getElementById('wmPill').getBoundingClientRect(), t = document.getElementById('tabs').getBoundingClientRect(); return { pb: Math.round(p.bottom), pt: Math.round(p.top), pl: Math.round(p.left), pr: Math.round(p.right), tt: Math.round(t.top), tl: Math.round(t.left), tr: Math.round(t.right), tb: Math.round(t.bottom) }; });
     check('F the live mini bar is an accessory on the tab bar', g1.pb <= g1.tt + 1 && g1.tt - g1.pb < 24 && g1.pl >= g1.tl - 1 && g1.pr <= g1.tr + 1, JSON.stringify(g1));
     await page.evaluate(() => window.scrollTo(0, 600)); await page.waitForFunction(() => { const t = document.getElementById('tabs'), p = document.getElementById('wmPill'); return t.classList.contains('mini') && ![t, p].some(e => e.getAnimations().some(a => a.playState === 'running')); }, null, { polling: 'raf', timeout: 2000 }).catch(() => {}); /* measured once the .22s moves end */
@@ -485,7 +462,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     // unlock without remembering: writes nothing; stays unlocked until someone switches away
     await padType('lock-key', '2468'); await waitUnlocked();
     check('G the right code unlocks, and unlocking wrote nothing to the log', (await dbSnap(page)) === b1);
-    await go(page, 'fuel'); await go(page, 'train');
+    await go(page, 'compete'); await go(page, 'train'); // Version 43: Compete stands in for Fuel
     check('G stays unlocked while he uses the app', !(await page.evaluate(() => document.documentElement.classList.contains('locked'))));
     await switchTo('jacquie'); await switchTo('tyson'); await waitLock();
     check('G switching away and back asks again', true);
@@ -609,7 +586,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
       ({ ctx, page } = await newPage(browser, { time: at(WED), me: pid, scheme, init: local(seedDocs({ tProfile: { motion }, jProfile: { motion } })) }));
       page.on('pageerror', e => errs.push(e.message));
       await page.waitForFunction(() => window.MorningLaps && window.MorningLaps.state.storage === 'local'); await page.clock.fastForward(2500);
-      for (const t of ['train', 'fuel', 'coach', 'compete', 'me']) {
+      for (const t of ['train', 'coach', 'compete', 'me']) { // Version 43: Fuel is gone
         await go(page, t); await page.waitForTimeout(40); n++;
         const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (o > 0) wide.push(pid + '/' + scheme + '/' + motion + '/' + t);
         if (!(await page.evaluate(() => document.querySelector('#main .card, #coachPin') && document.querySelector('.ltitle h1') /* version 28: the Coach tab's plan is the pinned bar */))) bad.push(pid + '/' + scheme + '/' + motion + '/' + t);
@@ -617,7 +594,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
       if (errs.length) bad.push(pid + '/' + scheme + '/' + motion + ': ' + errs[0]);
       await ctx.close(); ctx = null;
     }
-    check('S every tab drew for both profiles, light and dark, Off / Subtle / Full (' + n + ' screens)', bad.length === 0 && n === 60, bad.join(' | '));
+    check('S every tab drew for both profiles, light and dark, Off / Subtle / Full (' + n + ' screens)', bad.length === 0 && n === 48 /* Version 43: 4 tabs × 2 profiles × 2 schemes × 3 motion levels */, bad.join(' | '));
     check('S nothing scrolls sideways', wide.length === 0, wide.join(' '));
   });
 

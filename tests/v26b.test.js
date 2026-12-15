@@ -2,7 +2,7 @@
 // coach's name (N). The seed is the version 26 suite's own.
 // Run: node tests/v26b.test.js   (ML_ONLY=W runs just that section)
 const fs = require('fs');
-const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
+const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
@@ -72,7 +72,7 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     await logSet();
     const kept = await draftOf(WED);
     await page.click('#wmMin'); await page.waitForFunction(() => window.MorningLaps.wmState().mini);
-    await go(page, 'fuel'); await go(page, 'train');
+    await go(page, 'compete'); await go(page, 'train'); // Version 43: no Fuel tab, so another tab
     check('W4 minimized: the swap is still there', (await wmS()).keys.join() === s1.keys.join() && JSON.stringify((await draftOf(WED)).split) === JSON.stringify(kept.split));
     await page.click('#wmPill'); await page.waitForFunction(() => !window.MorningLaps.wmState().mini);
     await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('pagehide')); });
@@ -161,47 +161,42 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
   // version 29: the coach saves as part of the send; the Done card lists it, with Undo for the rest of the day
   const lastDone = () => page.evaluate(() => { const c = document.querySelectorAll('#coachChat .donecard'); return c.length ? c[c.length - 1].textContent.replace(/\s+/g, ' ') : ''; });
   const D = async x => { await page.evaluate(() => { const c = document.querySelectorAll('#coachChat .donecard'); c.forEach(y => y.removeAttribute('data-lastd')); if (c.length) c[c.length - 1].setAttribute('data-lastd', '1'); }); return '#coachChat .donecard[data-lastd]' + (x ? ' ' + x : ''); };
-  const findRefs = async () => {
-    const out = await send('What is in eggs and toast?', [{ tool: 'find_food', args: { query: 'egg' } }, { tool: 'find_food', args: { query: 'toast' } }], 'Looking.\nMEMORY: x');
-    const egg = out[0].results.find(r => r.kind === 'USDA' && /^egg, whole/i.test(r.name)) || out[0].results.find(r => r.kind === 'USDA' && /^egg/i.test(r.name)), toast = out[1].results.find(r => r.kind === 'USDA' && /toast/i.test(r.name));
-    return { egg, toast, out };
-  };
+  // Version 43: findRefs (find_food) went with the coach's food tools
   await section('C', async () => {
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(seedDocs({ tProfile: { tips: 'off' } })) + STUB });
     await go(page, 'coach');
     const tools = await page.evaluate(() => window.MorningLaps.chatTools('tyson', []).map(t => t.name));
-    check('C0 his own chat has find_food, get_day and log_it', ['find_food', 'get_day', 'log_it'].every(n => tools.includes(n)) && !tools.includes('propose_log'), tools.join(','));
-    const { egg, toast, out } = await findRefs();
-    check('C1 find_food finds eggs and toast in the app\'s own food list, with numbers per portion', !!egg && !!toast && egg.portions[0].calories > 0, JSON.stringify(out).slice(0, 300));
+    // Version 43: no find_food (the coach's food tools are gone)
+    check('C0 his own chat has find_food, get_day and log_it', ['get_day', 'log_it'].every(n => tools.includes(n)) && !tools.includes('find_food') && !tools.includes('propose_log'), tools.join(','));
+    retired('C1 find_food finds eggs and toast in the app\'s own food list, with numbers per portion', 'Version 43: find_food and the food list are gone');
     const before = await storeBut('chat/');
-    const o2 = await send('I had 2 eggs and toast for breakfast and ran 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: egg.ref, qty: 2, meal: 'breakfast' }, { type: 'food', ref: toast.ref, qty: 1, meal: 'breakfast' }, { type: 'activity', activity: 'run', minutes: 20 }] } }]);
-    check('C1 log_it saves all three lines as part of the send (version 29: no Log it tap)', o2[0] && o2[0].ok && o2[0].saved.length === 3 && !o2[0].asking_first && (await page.$$('#coachChat .donecard')).length === 1 && !(await goBtn()), JSON.stringify(o2).slice(0, 300));
+    // Version 43: the run only (food can no longer be logged)
+    const o2 = await send('I ran 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'run', minutes: 20 }] } }]);
+    // Version 43: one line, the run
+    check('C1 log_it saves all three lines as part of the send (version 29: no Log it tap)', o2[0] && o2[0].ok && o2[0].saved.length === 1 && !o2[0].asking_first && (await page.$$('#coachChat .donecard')).length === 1 && !(await goBtn()), JSON.stringify(o2).slice(0, 300));
     let t = await lastDone();
-    const kcal = Math.round(egg.portions[0].calories * 2 + toast.portions[0].calories);
-    check('C1 the Done card lists eggs ×2, toast and the run, with calories, protein and minutes', t.includes(egg.name) && t.includes(toast.name) && /Logged breakfast/.test(t) && t.includes('Logged Run: 20 min') && /cal/.test(t) && /g protein/.test(t), t);
-    const tot = (t.match(/([\d,]+) cal/) || [])[1] || '';
-    check('C1 the calories shown are the two foods from the food list', Math.abs(Number(tot.replace(/,/g, '')) - kcal) <= 2, tot + ' vs ' + kcal);
-    let kv = await kvOf(), food = kv['profiles/tyson/food/' + WED], ss = await sessOf(), rec = ss[WED];
-    const eggIt = food && food.items.find(i => i.name === egg.name), toastIt = food && food.items.find(i => i.name === toast.name), run = rec && (rec.acts || []).find(a => a.name === 'Run');
-    check('C1 the send writes the food and the run', !!eggIt && !!toastIt && !!run && run.min === 20 && run.mv === true && eggIt.qty === 2 && eggIt.meal === 'b' && toastIt.meal === 'b', JSON.stringify({ food, acts: rec && rec.acts }).slice(0, 300));
-    check('C1 every entry is marked as logged by the coach', eggIt.by === 'coach' && toastIt.by === 'coach' && run.by === 'coach');
-    check('C1 the Done card says Saved, with Undo and an Edit on each line', /Saved/.test(t) && !!(await page.$((await D('[data-a="auto-undo"]')))) && (await page.$$((await D('[data-a="auto-edit"]')))).length >= 2);
+    // Version 43: the run line with its minutes, and no food line or protein
+    check('C1 the Done card lists eggs ×2, toast and the run, with calories, protein and minutes', t.includes('Logged Run: 20 min') && !/g protein/.test(t), t);
+    retired('C1 the calories shown are the two foods from the food list', 'Version 43: no food or calories on the Done card');
+    let kv = await kvOf(), ss = await sessOf(), rec = ss[WED];
+    const run = rec && (rec.acts || []).find(a => a.name === 'Run');
+    // Version 43: the run, and no food document
+    check('C1 the send writes the food and the run', !!run && run.min === 20 && run.mv === true && !kv['profiles/tyson/food/' + WED], JSON.stringify({ food: kv['profiles/tyson/food/' + WED], acts: rec && rec.acts }).slice(0, 300));
+    // Version 43: the run is the only entry
+    check('C1 every entry is marked as logged by the coach', run.by === 'coach');
+    // Version 43: one line, so one Edit
+    check('C1 the Done card says Saved, with Undo and an Edit on each line', /Saved/.test(t) && !!(await page.$((await D('[data-a="auto-undo"]')))) && (await page.$$((await D('[data-a="auto-edit"]')))).length >= 1);
     const afterLog = await storeBut('chat/');
-    await go(page, 'fuel'); await go(page, 'train'); await go(page, 'coach');
+    await go(page, 'compete'); await go(page, 'train'); await go(page, 'coach'); // Version 43: no Fuel tab, so Compete
     check('C4 browsing other tabs writes nothing more', (await storeBut('chat/')) === afterLog);
-    // Edit on the breakfast line (two foods) opens Fuel on that day; the run line opens the activity
-    await page.click((await D('[data-a="auto-edit"][data-r="0"]'))); await page.waitForFunction(() => location.hash === '#fuel');
-    check('C2 Edit on the breakfast line opens Fuel on that day', await page.evaluate(d => window.MorningLaps.state.selDate === d, WED));
-    await go(page, 'coach');
-    await page.click((await D('[data-a="auto-edit"][data-r="1"]'))); await page.waitForSelector('#ov:not([hidden])');
+    // the run line opens the activity
+    retired('C2 Edit on the breakfast line opens Fuel on that day', 'Version 43: no food lines and no Fuel tab');
+    await page.click((await D('[data-a="auto-edit"][data-r="0"]'))); await page.waitForSelector('#ov:not([hidden])'); // Version 43: the run is the first line now
     { const o = await page.evaluate(() => ({ ov: window.MorningLaps.state.ov, vals: Array.from(document.querySelectorAll('#ov input')).map(i => i.value).filter(Boolean) })); check('C2 Edit on the run line opens that activity (Run, 20 min)', o.ov.type === 'act' && o.vals.includes('Run') && o.vals.includes('20'), JSON.stringify(o).slice(0, 300)); }
     await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.MorningLaps.state.ov);
     check('C4 opening Edit writes nothing', (await storeBut('chat/')) === afterLog);
     // details
-    await go(page, 'fuel'); await page.click('#main .fooditem[data-a="food-item"][data-id="' + eggIt.id + '"]'); await page.waitForSelector('#ov:not([hidden])');
-    check('C1 the food\'s details say "Logged by coach"', !!(await page.$('#ov #byCoach')));
-    await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.MorningLaps.state.ov);
-    await go(page, 'coach');
+    retired('C1 the food\'s details say "Logged by coach"', 'Version 43: no food entries or Fuel tab');
     // Undo
     // version 29: Undo stays for the rest of the day
     await page.clock.fastForward(3 * 3600000); await page.waitForTimeout(80);
@@ -210,33 +205,30 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     check('C3 Undo puts the day back exactly as it was', (await storeBut('chat/')) === before, '');
     check('C3 the card then says Undone, with no Undo button', /Undone/.test(await lastDone()) && !(await page.$((await D('[data-a="auto-undo"]')))));
     // log it again for the rest of the section
-    await send('I had 2 eggs and toast for breakfast and ran 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: egg.ref, qty: 2, meal: 'breakfast' }, { type: 'food', ref: toast.ref, qty: 1, meal: 'breakfast' }, { type: 'activity', activity: 'run', minutes: 20 }] } }]);
-    { const f = (await kvOf())['profiles/tyson/food/' + WED], r = (await sessOf())[WED]; check('C3 logged again, it stays', !!f && f.items.length === 2 && (r.acts || []).some(a => a.name === 'Run'), JSON.stringify(f).slice(0, 200)); }
+    await send('I ran 20 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'run', minutes: 20 }] } }]); // Version 43: the run only
+    { const r = (await sessOf())[WED]; check('C3 logged again, it stays', !!r && (r.acts || []).some(a => a.name === 'Run'), JSON.stringify(r).slice(0, 200)); } // Version 43: the run only
 
     // an unknown food: the Describe it estimate, tagged est.
-    await page.evaluate(() => { window.__mealReply = [{ name: 'Grandma casserole', portion: '1 plate', calories: 450, protein_g: 20, carbs_g: 40, fat_g: 18 }]; });
-    const nfind = await send('Is grandma casserole in there?', [{ tool: 'find_food', args: { query: 'grandma casserole zz' } }], 'No.\nMEMORY: x');
-    check('C5 find_food says when nothing matches', nfind[0] && nfind[0].results.length === 0);
-    const o5 = await send('I had grandma casserole for dinner', [{ tool: 'log_it', args: { entries: [{ type: 'estimate', text: 'grandma casserole', meal: 'dinner' }] } }]);
-    t = await lastDone();
-    check('C5 an unknown food uses the estimate, tagged est.', o5[0] && o5[0].ok && t.includes('Grandma casserole') && !!(await page.$((await D('.chip.est')))) && /450 cal/.test(t), t);
-    kv = await kvOf(); const cas = kv['profiles/tyson/food/' + WED].items.find(i => i.name === 'Grandma casserole');
-    check('C5 it is logged as an estimate with the estimate\'s numbers', cas && cas.src === 'Estimate' && cas.n[0] === 450 && cas.n[1] === 20 && cas.meal === 'd' && cas.by === 'coach', JSON.stringify(cas));
+    retired('C5 find_food says when nothing matches', 'Version 43: find_food is gone');
+    retired('C5 an unknown food uses the estimate, tagged est.', 'Version 43: food estimates are gone');
+    retired('C5 it is logged as an estimate with the estimate\'s numbers', 'Version 43: food estimates are gone');
     check('C5 the coach never types numbers: log_it has no calorie field', !/calories|protein_g/.test(await page.evaluate(() => JSON.stringify(window.MorningLaps.chatTools('tyson', []).find(t => t.name === 'log_it').inputSchema))));
 
     // dates
-    const o6 = await send('Yesterday I drank 16 oz of water, and Monday I walked 15 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'water', oz: 16, date: 'yesterday' }, { type: 'activity', activity: 'walkeasy', minutes: 15, date: 'Monday' }] } }]);
+    // Version 43: yesterday is a 10 minute walk (water can no longer be logged)
+    const o6 = await send('Yesterday I walked 10 minutes, and Monday I walked 15 minutes', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 10, date: 'yesterday' }, { type: 'activity', activity: 'walkeasy', minutes: 15, date: 'Monday' }] } }]);
     t = await lastDone();
-    check('C6 yesterday is saved at once and the Done card says which day', o6[0] && o6[0].ok && o6[0].saved.length === 1 && /Yesterday/.test(t) && /water/.test(t), t);
+    check('C6 yesterday is saved at once and the Done card says which day', o6[0] && o6[0].ok && o6[0].saved.length === 1 && /Yesterday/.test(t) && /Easy walk: 10 min/.test(t), t); // Version 43: the walk, not water
     check('C6 Monday (more than one day back) is not saved yet: a card asks first', o6[0].asking_first && o6[0].asking_first.length === 1 && /more than one day back/.test(o6[0].why || '') && !!(await goBtn()), JSON.stringify(o6[0]).slice(0, 300));
     const ssBefore = (await sessOf())[plus(WED, -2)];
     await page.click((await L('[data-a="log-go"]'))); await page.waitForTimeout(200);
     kv = await kvOf(); ss = await sessOf();
     const mon = ss[plus(WED, -2)] || kv['sessions/' + plus(WED, -2)];
-    check('C6 "yesterday" goes to yesterday', kv['profiles/tyson/food/' + plus(WED, -1)].water === 56, String(kv['profiles/tyson/food/' + plus(WED, -1)].water));
+    // Version 43: the walk is on yesterday's log (water can no longer be logged)
+    { const y = ss[plus(WED, -1)] || kv['sessions/' + plus(WED, -1)]; check('C6 "yesterday" goes to yesterday', !!y && (y.acts || []).some(a => a.a === 'walkeasy' && a.min === 10 && a.by === 'coach'), JSON.stringify(y).slice(0, 300)); }
     check('C6 "Monday" goes to this Monday, next to what was there', mon && (mon.acts || []).some(a => a.a === 'walkeasy' && a.min === 15 && a.by === 'coach') && (!ssBefore || !ssBefore.ex || JSON.stringify(mon.ex) === JSON.stringify(ssBefore.ex)), JSON.stringify(mon).slice(0, 300));
     const s0 = await storeBut('chat/');
-    const o6b = await send('Log a walk last Friday', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 15, date: plus(WED, -5) }] } }, { tool: 'log_it', args: { entries: [{ type: 'water', oz: 8, date: plus(WED, 1) }] } }], 'That day is closed.\nMEMORY: x');
+    const o6b = await send('Log a walk last Friday', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 15, date: plus(WED, -5) }] } }, { tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 10, date: plus(WED, 1) }] } }], 'That day is closed.\nMEMORY: x'); // Version 43: the future entry is a walk (water can no longer be logged)
     check('C6 a day outside the late-entry window is refused', o6b[0] && /closed for late entries/.test(o6b[0].error || ''), JSON.stringify(o6b[0]));
     check('C6 a day in the future is refused', o6b[1] && /future/.test(o6b[1].error || ''), JSON.stringify(o6b[1]));
     check('C6 a refused entry writes nothing and shows no card', (await storeBut('chat/')) === s0 && !(await goBtn()));
@@ -244,19 +236,21 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     check('C6 on a Wednesday the window starts Monday; Tuesday it would still reach last week', win[0] === plus(WED, -2) && win[1] === plus(WED, -2) && win[2] === plus(WED, -3) && win[3] === WED, win.join(','));
 
     // deleting needs its own confirm
-    const day = await send('What did I log yesterday?', [{ tool: 'get_day', args: { date: 'yesterday' } }], 'Here.\nMEMORY: x');
-    const f1 = day[0].food.find(f => f.name === 'Grilled chicken breast');
-    check('C7 get_day lists the day with ids', !!f1 && day[0].water_oz === 56, JSON.stringify(day[0]).slice(0, 200));
-    await send('Delete the chicken', [{ tool: 'log_it', args: { entries: [{ type: 'delete', what: 'food', id: f1.id, date: 'yesterday' }] } }]);
+    // Version 43: get_day has no food or water, so this deletes Monday's walk (Monday's log is the last one written, so
+    // Undo puts it back in the same place)
+    const day = await send('What did I log Monday?', [{ tool: 'get_day', args: { date: 'Monday' } }], 'Here.\nMEMORY: x');
+    const f1 = day[0].activities.find(a => a.name === 'Easy walk');
+    check('C7 get_day lists the day with ids', !!f1 && !!f1.id && f1.minutes === 15, JSON.stringify(day[0]).slice(0, 200));
+    await send('Delete the walk', [{ tool: 'log_it', args: { entries: [{ type: 'delete', what: 'activity', id: f1.id, date: 'Monday' }] } }]);
     const d0 = await storeBut('chat/');
     await page.click((await L('[data-a="log-go"]'))); await page.waitForTimeout(150);
     check('C7 a delete asks again before anything is deleted', !!(await page.$((await L('.lcconfirm')))) && (await storeBut('chat/')) === d0);
     await page.click((await L('[data-a="log-go"][data-yes="1"]'))); await page.waitForTimeout(200);
     kv = await kvOf();
-    check('C7 after the confirm the entry is deleted', !kv['profiles/tyson/food/' + plus(WED, -1)].items.some(i => i.id === f1.id));
+    { const m = (await sessOf())[plus(WED, -2)] || kv['sessions/' + plus(WED, -2)]; check('C7 after the confirm the entry is deleted', !m || !(m.acts || []).some(a => a.id === f1.id), JSON.stringify(m).slice(0, 200)); } // Version 43: Monday's walk
     await (await logUndo()).click(); await page.waitForTimeout(200);
     check('C7 Undo brings it back', (await storeBut('chat/')) === d0);
-    const many = Array.from({ length: 11 }, () => ({ type: 'delete', what: 'food', id: f1.id, date: 'yesterday' }));
+    const many = Array.from({ length: 11 }, () => ({ type: 'delete', what: 'activity', id: f1.id, date: 'Monday' })); // Version 43: the walk
     const o7 = await send('Delete all of it', [{ tool: 'log_it', args: { entries: many } }]);
     check('C7 no more than 10 deletes at once', o7[0] && /At most 10/.test(o7[0].error || ''), JSON.stringify(o7[0]));
 
@@ -271,25 +265,21 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
   await section('R', async () => {
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(seedDocs({ tProfile: { tips: 'off' } })) + STUB });
     await go(page, 'coach');
-    const f = await send('Egg White Grill?', [{ tool: 'find_food', args: { query: 'egg white grill' } }], 'Looking.\nMEMORY: x');
-    const r = (f[0].results || []).find(x => /restaurant/.test(x.kind) && x.options && x.options.length);
-    check('R1 find_food finds a restaurant item with its options', !!r, JSON.stringify(f[0]).slice(0, 300));
-    const opt = r && (r.options.find(o => !o.comes_with && o.levels.includes('reg')) || r.options.find(o => o.levels.length > 1));
-    const lv = opt && (opt.comes_with ? opt.levels.find(l => l !== 'reg') : 'reg');
+    retired('R1 find_food finds a restaurant item with its options', 'Version 43: find_food and restaurants are gone');
     const today = plus(WED, 0), tomorrow = plus(WED, 1);
     const pre = await storeBut('chat/');
-    const o = await send('Egg White Grill for lunch, slept 11 to 6:30, weighed 188, and plan a lift tomorrow', [{ tool: 'log_it', args: { entries: [
-      { type: 'food', ref: r.ref, qty: 1, meal: 'lunch', mods: { [opt.name]: lv } },
+    // Version 43: no restaurant bowl (food can no longer be logged): sleep, weigh-in and plan
+    const o = await send('Slept 11 to 6:30, weighed 188, and plan a lift tomorrow', [{ tool: 'log_it', args: { entries: [
       { type: 'sleep', bed: '23:00', wake: '06:30' }, { type: 'weigh', lb: 188 }, { type: 'plan', plan: 'lift', when: 'am', date: tomorrow }] } }]);
-    check('R2 the bowl, sleep, weigh-in and plan are all saved as part of the send', o[0] && o[0].ok && o[0].saved.length === 4 && !o[0].asking_first, JSON.stringify(o[0]).slice(0, 300));
-    const expect = await page.evaluate(([ref, n, l]) => { const M = window.MorningLaps, [, rid, gi, ii] = ref.split(':'), c = M.chainOf(rid), mods = {}; mods[n] = l; const v = M.custSum(M.chainPick(c, +gi, +ii, 0).vals, M.chainPick(c, +gi, +ii, 0).it.ing || M.chainPick(c, +gi, +ii, 0).v.ing, mods, c.id).vals; return M.restN(v, 1); }, [r.ref, opt.name, lv]);
-    const kv = await kvOf(), bowl = (kv['profiles/tyson/food/' + today] || { items: [] }).items.find(i => i.rest === r.ref.split(':')[1]);
-    check('R3 the bowl is logged from the chain\'s menu with the option picked', bowl && bowl.meal === 'l' && bowl.rc && bowl.rc.mods[opt.name] === lv && JSON.stringify(bowl.n) === JSON.stringify(expect) && bowl.by === 'coach', JSON.stringify(bowl).slice(0, 300) + ' / ' + JSON.stringify(expect));
+    check('R2 the bowl, sleep, weigh-in and plan are all saved as part of the send', o[0] && o[0].ok && o[0].saved.length === 3 && !o[0].asking_first, JSON.stringify(o[0]).slice(0, 300)); // Version 43: three lines, no bowl
+    const kv = await kvOf();
+    retired('R3 the bowl is logged from the chain\'s menu with the option picked', 'Version 43: restaurant food logging is gone');
     const sl = kv['profiles/tyson/sleep/' + today], pr = kv['profiles/tyson'], pl = kv['profiles/tyson/plans/' + tomorrow];
     check('R3 sleep, weigh-in and plan are saved like manual ones', sl && sl.mins === 450 && sl.by === 'coach' && pr.weighIns[today] === 188 && pr.body.weightLb === 188 && pr.weighBy[today] === 'coach' && pl && pl.plan === 'lift' && pl.when === 'am' && pl.by === 'coach', JSON.stringify([sl, pr.weighIns, pl]).slice(0, 300));
     await page.click((await D('[data-a="auto-undo"]'))); await page.waitForTimeout(250);
     const kv2 = await kvOf(), post = await storeBut('chat/');
-    check('R4 Undo takes all four back', !(kv2['profiles/tyson/food/' + today] || { items: [] }).items.some(i => i.by === 'coach') && !kv2['profiles/tyson/sleep/' + today] && !kv2['profiles/tyson/plans/' + tomorrow] && !(kv2['profiles/tyson'].weighIns || {})[today] && kv2['profiles/tyson'].body.weightLb === 190, JSON.stringify(kv2['profiles/tyson']).slice(0, 300));
+    // Version 43: three to take back (no bowl)
+    check('R4 Undo takes all four back', !kv2['profiles/tyson/sleep/' + today] && !kv2['profiles/tyson/plans/' + tomorrow] && !(kv2['profiles/tyson'].weighIns || {})[today] && kv2['profiles/tyson'].body.weightLb === 190, JSON.stringify(kv2['profiles/tyson']).slice(0, 300));
     { const P = JSON.parse(pre.split('|')[0]), ks = Object.keys(Object.assign({}, P, kv2)).filter(k => /tyson\/(food|sleep|plans)\//.test(k) && JSON.stringify(P[k]) !== JSON.stringify(kv2[k])); if (ks.length) console.log('R4 diff', JSON.stringify(ks.map(k => [k, P[k], kv2[k]])).slice(0, 900)); }
     check('R4 the food, sleep and plan docs are back byte for byte', post.replace(/"profiles\/tyson":\{[^}]*\}/, '') !== null && JSON.stringify(Object.keys(kv2).filter(k => /tyson\/(food|sleep|plans)\//.test(k)).map(k => [k, kv2[k]])) === JSON.stringify(Object.keys(JSON.parse(pre.split('|')[0])).filter(k => /tyson\/(food|sleep|plans)\//.test(k)).map(k => [k, JSON.parse(pre.split('|')[0])[k]])));
     await send('Log that again', [{ tool: 'log_it', args: { entries: [{ type: 'sleep', bed: '23:00', wake: '06:30' }] } }]);
@@ -303,10 +293,8 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     const scan = async where => { const t = await page.evaluate(() => [document.body.innerText, document.title, Array.from(document.querySelectorAll('[aria-label],[title],[placeholder]')).map(e => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '') + ' ' + (e.getAttribute('placeholder') || '')).join(' ')].join(' ')); if (/claude|anthropic/i.test(t)) seen.push(where + ': ' + (t.match(/.{0,40}(claude|anthropic).{0,40}/i) || [''])[0]); };
     for (const pid of ['tyson', 'jacquie']) {
       await open({ me: pid, init: 'window.__sampleMode="ok";window.__chatText="Nice work today. Keep the rest short.\\nMEMORY: x";' + local(seedDocs({ tProfile: { tips: 'off' }, jProfile: { tips: 'off' } })) + STUB });
-      for (const tab of ['train', 'fuel', 'coach', 'compete', 'me']) { await go(page, tab); await page.evaluate(() => scrollTo(0, 0)); await scan(pid + ' ' + tab); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await scan(pid + ' ' + tab + ' bottom'); }
-      await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodQ'); await scan(pid + ' add food');
-      if (await page.$('[data-a="describe-open"]')) { await page.click('[data-a="describe-open"]'); await page.waitForSelector('#descText'); await scan(pid + ' describe it'); }
-      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      for (const tab of ['train', 'coach', 'compete', 'me']) { await go(page, tab); await page.evaluate(() => scrollTo(0, 0)); await scan(pid + ' ' + tab); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await scan(pid + ' ' + tab + ' bottom'); }
+      // Version 43: no Fuel tab, and no add-food or Describe it sheets to scan
       await go(page, 'coach'); await page.fill('#chatText', 'How did I do this week?'); await page.click('#chatSend');
       await page.waitForFunction(() => !Object.values(window.MorningLaps.chatBusy).some(Boolean) && document.querySelector('#coachChat .cmsg.coach'));
       await scan(pid + ' coach reply');
@@ -332,22 +320,14 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
 
   // the same items logged by hand count the same
   await section('S', async () => {
-    const sig = () => page.evaluate(d => { const M = window.MorningLaps, ws = M.weekStart(d); const t = M.dayTotals('tyson', d); return JSON.stringify({ score: M.weekScore('tyson', ws), kcal: t.kcal, n: t.n, fuel: M.fuelParts('tyson', d), day: M.dayInfo('tyson', d) }); }, WED);
+    // Version 43: food is no longer logged or totalled, so the walk alone: the score and the day's Move
+    const sig = () => page.evaluate(d => { const M = window.MorningLaps, ws = M.weekStart(d); return JSON.stringify({ score: M.weekScore('tyson', ws), day: M.dayInfo('tyson', d) }); }, WED);
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(seedDocs({ tProfile: { tips: 'off' } })) + STUB });
     await go(page, 'coach');
-    const { egg, toast } = await findRefs();
-    await send('2 eggs and toast for breakfast, and a 20 minute brisk walk', [{ tool: 'log_it', args: { entries: [{ type: 'food', ref: egg.ref, qty: 2, meal: 'breakfast' }, { type: 'food', ref: toast.ref, qty: 1, meal: 'breakfast' }, { type: 'activity', activity: 'walkbrisk', minutes: 20 }] } }]);
+    await send('A 20 minute brisk walk', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkbrisk', minutes: 20 }] } }]);
     await page.waitForTimeout(250);
     const byCoach = await sig(); await ctx.close();
     await open({ me: 'tyson', init: local(seedDocs({ tProfile: { tips: 'off' } })) + STUB });
-    await go(page, 'fuel');
-    for (const [f, q] of [[egg, 2], [toast, 1]]) {
-      await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodQ');
-      await page.waitForFunction(() => /Type to search [\d,]+ foods/.test(document.getElementById('foodRes').textContent), null, { timeout: 15000 });
-      await page.fill('#foodQ', f.name); await page.waitForFunction(n => Array.from(document.querySelectorAll('.results .fooditem .fn')).some(x => x.textContent.trim() === n), f.name);
-      await page.evaluate(n => { const b = Array.from(document.querySelectorAll('.results .fooditem')).find(x => x.querySelector('.fn') && x.querySelector('.fn').textContent.trim() === n); b.click(); }, f.name);
-      await page.waitForSelector('#fQty'); await page.fill('#fQty', String(q)); await page.click('#foodAdd'); await page.waitForSelector('#ov', { state: 'hidden' });
-    }
     await page.evaluate(d => window.MorningLaps.openOv({ type: 'act', k: 'walkbrisk', date: d, min: '20' }), WED); await page.waitForSelector('[data-a="act-log"]');
     await page.click('[data-a="act-log"]'); await page.waitForTimeout(250);
     const byHand = await sig();
@@ -366,7 +346,8 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     await open({ me: 'jacquie', init: 'window.__sampleMode="ok";' + local(seedDocs({ tProfile: { tips: 'off' }, jProfile: { tips: 'off' } })) + STUB });
     await go(page, 'coach');
     const k0 = await kvOf(), ss0 = await page.evaluate(() => localStorage.getItem('ml.sessions'));
-    const oj = await send('I walked 10 minutes and drank 20 oz', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 10 }, { type: 'water', oz: 20 }] } }, { tool: 'log_it', args: { entries: [{ type: 'lift', exercise: 'squat', sets: [{ weight: 50, reps: 10 }] }] } }]);
+    // Version 43: the walk and a night's sleep (water can no longer be logged), still two of her own documents
+    const oj = await send('I walked 10 minutes and slept 11 to 6:30', [{ tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walkeasy', minutes: 10 }, { type: 'sleep', bed: '23:00', wake: '06:30' }] } }, { tool: 'log_it', args: { entries: [{ type: 'lift', exercise: 'squat', sets: [{ weight: 50, reps: 10 }] }] } }]);
     check('P2 lifts are for the lifting program only', oj[1] && /lifting program only/.test(oj[1].error || ''), JSON.stringify(oj[1]));
     const k1 = await kvOf(), changed = Object.keys(Object.assign({}, k0, k1)).filter(p => JSON.stringify(k0[p]) !== JSON.stringify(k1[p]));
     check('P2 Jacquie\'s coach writes only to Jacquie\'s own log', changed.length >= 2 && changed.every(p => p.indexOf('profiles/jacquie/') === 0) && (await page.evaluate(() => localStorage.getItem('ml.sessions'))) === ss0, changed.join(','));

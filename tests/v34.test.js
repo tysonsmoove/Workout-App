@@ -6,7 +6,9 @@
 // own. The coach is the test stub: it runs the page's own tool functions in the order a test scripts them.
 // Run: node tests/v34.test.js   (ML_ONLY=L runs just that section)
 const fs = require('fs');
-const { chromium, check, T, newPage, go, finish, fakeDb, capStub, pickDay, txt, has } = require('./helpers');
+const { chromium, check, retired, T, newPage, go, finish, fakeDb, capStub, pickDay, txt, has } = require('./helpers');
+// Version 43: Morning Laps tracks workouts only. The missed-meal nudge (G1, G2) is retired by name (retired()), and the
+// recap's stats row has only Move and Sleep.
 const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
 const { seedDocs, local, STUB, WED, at, plus } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, STUB, WED, at, plus };')(T, fakeDb, capStub);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -227,19 +229,10 @@ const r3 = (w, n) => ({ w, reps: [n, n, n] });
 
   /* --- G: gap prompts --- */
   await section('G', async () => {
-    const lunch = d => ({ v: 1, date: d, items: [{ id: 'l' + d, meal: 'l', name: 'Turkey sandwich', qty: 1, unit: 'serving', n: [450, 30, 40, 15] }], water: 32 });
-    const EVE = T('2026-12-10T00:15:00Z'); // 6:15 p.m. in Indianapolis on Wed Dec 9: lunch time has passed
-    await open({ me: 'tyson', time: EVE, init: seed(kv => ({ ['profiles/tyson/food/' + plus(WED, -2)]: lunch(plus(WED, -2)), ['profiles/tyson/food/' + plus(WED, -3)]: lunch(plus(WED, -3)) })) + STUB });
-    await go(page, 'fuel'); await page.click('[data-a="water"][data-oz="8"]'); await page.clock.fastForward(2700);
-    const t1 = await M(() => { const t = document.getElementById('toast'); return t.hidden ? '' : t.textContent; });
-    check('G1 after a log, a usual meal missing by the next meal\'s time gets one ask', t1.includes('No lunch logged. Did you eat? Tell me what and I\'ll add it.') && t1.includes('Tell Coach'), t1);
-    await page.clock.fastForward(10000);
-    await page.click('[data-a="water"][data-oz="8"]'); await page.clock.fastForward(2700);
-    const t2 = await M(() => { const t = document.getElementById('toast'); return t.hidden ? '' : t.textContent; });
-    check('G2 only once per meal per day', !t2.includes('No lunch logged'), t2);
-    const db = await kvAt('profiles/tyson/gaps');
-    check('G2 what was asked stays on this phone (nothing written to the log for it)', !db && !!(await M(() => localStorage.getItem('ml.gaps'))));
-    await ctx.close();
+    // Version 43: the food log is gone, and with it the missed-meal nudge after a log (and the water taps that set it off)
+    retired('G1 after a log, a usual meal missing by the next meal\'s time gets one ask', 'Version 43: food logging and the missed-meal nudge are gone');
+    retired('G2 only once per meal per day', 'Version 43: food logging and the missed-meal nudge are gone');
+    retired('G2 what was asked stays on this phone (nothing written to the log for it)', 'Version 43: the missed-meal nudge is gone (the morning hello is checked in G3)');
     // the morning hello asks about yesterday, once
     await open({ me: 'tyson', time: at(THU), init: seed() + STUB });
     const h = await M(() => [window.MorningLaps.helloText('tyson'), window.MorningLaps.helloText('tyson')]);
@@ -270,7 +263,8 @@ const r3 = (w, n) => ({ w, reps: [n, n, n] });
     const s0 = await snap(), a0 = await M(() => window.__asked.length);
     await pickDay(page, FRI); await page.waitForSelector('#recap');
     const r = await M(() => ({ title: document.getElementById('recapTitle').textContent, big: Array.from(document.querySelectorAll('#recapBig .rbig')).map(e => e.id), stats: Array.from(document.querySelectorAll('#recapStats .rstat')).map(e => e.id), comment: document.querySelector('#recapComment p').textContent, edit: !!document.getElementById('recapEdit'), take: !!document.getElementById('recapTakeBtn') }));
-    check('P1 a past day opens on its recap: title, big numbers, one row of stats, a coach comment, Edit and Coach\'s take', r.title === 'Legs' && same(r.big, ['recapSets', 'recapMin', 'recapVol']) && same(r.stats, ['recapMove', 'recapFuel', 'recapFood', 'recapProt', 'recapWater', 'recapSleep']) && r.comment.length > 10 && r.edit && r.take, JSON.stringify(r));
+    // Version 43: no Fuel, food, protein or water stats
+    check('P1 a past day opens on its recap: title, big numbers, one row of stats, a coach comment, Edit and Coach\'s take', r.title === 'Legs' && same(r.big, ['recapSets', 'recapMin', 'recapVol']) && same(r.stats, ['recapMove', 'recapSleep']) /* Version 43: no Fuel, food, protein or water stats */ && r.comment.length > 10 && r.edit && r.take, JSON.stringify(r));
     check('P1 showing the recap asked the coach nothing and wrote nothing', (await M(() => window.__asked.length)) === a0 && (await snap()) === s0);
     await M(() => { window.__mealReply = { take: 'Strong legs day. Same weights next time, one more rep.' }; });
     await page.click('#recapTakeBtn'); await page.waitForSelector('#recapTake');

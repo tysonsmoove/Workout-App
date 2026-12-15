@@ -1,0 +1,847 @@
+// Version 43 checks: Morning Laps tracks workouts only. Fuel, food and water logging are gone; the old food documents stay
+// in the account, untouched, read only for the backup and for the weeks still scored with the earlier rules; from the
+// week of Dec 21 a week is 100 points from workouts (Move 77 + Bonus 23).
+// Runs in WebKit as an iPhone 15 (Playwright's device profile: touch, real taps) and in Chromium (390 x 844, touch),
+// with fakeDb handing back deep-frozen data (helpers.js, version 38), every database call logged by a wrapper around
+// claude.use("db") (DBLOG below), and the sample and downloads abilities stubbed (helpers.js).
+//   T  four tabs, Train, Coach, Compete, Me, in that order; no Fuel anywhere; each tab opens by a real tap with the bar's
+//      highlight and the title on it, at least 44 px and inside the bar; #fuel (an old link, a phone left on Fuel, a
+//      page reloaded there) opens Train and the address becomes #train
+//   W  text search over every screen, for both people, with every old food shape in the account: Train (the check-in
+//      previews, the Add sheet and what it leads to, the lift sheet, every activity sheet, the day sheets, the month
+//      view, a past day's recap, the live workout from start to the saved screen), Program and its screens, History and
+//      an open day, Coach (Me, Team, what the coach knows, the Today pin, the workout preview), Compete (How it works,
+//      the score breakdown, what's on the line, the countdown), Me (Health, Workout, Backup, Reminders, Looks, a badge,
+//      who is using this phone, the Health import with an old shortcut's water line), the Sunday evening note and night
+//      list, last week's recap and the week-final pop-ups; every sheet's text is kept as it opens or changes (OVREC).
+//      Fails on food, fuel, calorie(s), kcal, protein, macro(s),
+//      carbs, meal(s) or water outside the phrases in STAYS; "active calories" / "active cal" pass with a NOTE line
+//      (a judgment call pending for Tyson); none of the old logs' names (Qx43 ...) may show anywhere
+//   N  foods.json and restaurants.json are never requested, and nothing beyond the page and the web font is fetched,
+//      over a whole session that visits every tab, makes a backup and opens the Health import
+//   L  the food family (FOOD_PATH in src/00-core.js) is never subscribed: no listener at startup, no collection
+//      listener; the only reads are single days of the weeks still scored with the earlier rules, each read once after
+//      the page is ready and let go; the backup reads the seven old collections once each, while it is made, and lets
+//      each go; a second backup reads nothing again; once every earlier-rules week is final nothing reads food at all
+//   O  old docs are harmless: every old food shape (Version 1 days, full items, water-only days, days without items,
+//      items without numbers, saved meals, shared foods, restaurants and chain fixes, meal preps) plus old profile fields
+//      (doctor targets, the water reminder, food badges): no page error, no console error, no safety banner, every tab
+//      draws for both people, every old doc byte-for-byte as it was with no write or delete to a food-family path, the
+//      writes this version makes keep the fields older versions read, and Download a backup and Copy backup still
+//      carry every one of them, preps too
+//   C  the coach: "I had a burger for lunch" gets one short reply (the AI is mocked to give the kind reply of
+//      COACH_STYLE in 78-chat.js), no Done card, log card or other card, and no write but the chat thread's own
+//      documents (the message, the reply, and the day's hello saved with the first message); log_it with a food, water,
+//      estimate, label, prep, drink or meal entry, a food or water edit or delete, or a food move is refused with
+//      LOG_KIND_ERR (87-coachlog.js) and nothing is written; no food tool in the list (no find_food, save_food), no tool
+//      description or schema offering food, calories, protein or Fuel, every tool description under 1024 bytes, the
+//      kind-reply rule in the prompt and none of the old logs
+//   S  scoring: a week before Dec 14 with a stored final result is frozen (a late entry moves nothing); the publish
+//      week (Dec 14 to 20) keeps the old rules (Move 50, Fuel and Water from the old food logged before publish, Bonus
+//      15), food saved later by an older phone adds nothing in the visit, Compete shows "This week keeps the rules it
+//      started with ..." and the "Starts Mon Dec 21" chip, and the week closes with those numbers; the week of Dec 21 is
+//      Move 77 (program 46 + 31, pick-your-own 77) + Bonus 23 (8 / 8 / 7), whole points, a full week reaches 100, even
+//      when an older phone locked it as scoring 2; How it works states the rule and "Weeks before Dec 21 kept the rules
+//      they were scored with."; both people, on both plans; the arithmetic is in the comments
+//   P  startup: goto to the first #main .card and to state.ready, 3 runs, the median printed and held under 4000 ms
+//      (WebKit) / 3000 ms (Chromium); the listeners opened at startup are fewer than Version 42's (27 against 34)
+// Run: node tests/v43.test.js   (ML_ONLY=W,S; ML_BROWSER=webkit or chromium; ML_STACK=1 prints a section's stack)
+const fs = require('fs');
+const { chromium, check, T, newPage, go, finish, fakeDb, capStub, pgOpen, pgClose, hiOpen, URL } = require('./helpers');
+const { webkit, devices } = require('playwright');
+const src = fs.readFileSync(__dirname + '/v26.test.js', 'utf8');
+const { seedDocs, acct, STUB, at, plus, lift, tread, act, day, SETS } = new Function('T', 'fakeDb', 'capStub', src.slice(src.indexOf('const plus ='), src.indexOf('const kv = (page, path)')) + ';return { seedDocs, local, acct, STUB, WED, at, plus, lift, tread, act, day, SETS, HP };')(T, fakeDb, capStub);
+
+const UID = 'u-v43';
+const TUE = '2026-12-15';                                  // the publish week (Dec 14 to 20), a Tuesday
+const pm = d => at(d).getTime() + 3.5 * 3600000;           // 15:30 in Indianapolis (at() is 12:00 EST)
+const SUN_EVE = T('2026-12-21T01:00:00Z').getTime();       // Sun Dec 20, 20:00 in Indianapolis: the Sunday note and the night list
+const WED3 = '2026-12-23', SUN3 = '2026-12-27';           // the first week scored 3
+const ORIGIN = URL.replace(/^(https?:\/\/[^/]+).*$/, '$1');
+// the food family, as src/00-core.js FOOD_PATH, plus the collections themselves
+const FOOD_RE = /^(foods|restaurants|preps)(\/[^/]+)?$|^profiles\/[a-z]+\/(food|meals)(\/[^/]+)?$/;
+const LOG_KIND_ERR = 'The app tracks workouts only now, so nothing about food or water can be logged. Log nothing for it: say once, briefly and kindly, that the app only tracks workouts now, and carry on with the workout side.';
+
+/* ---------- W: the words that must not show, and the text that stays ---------- */
+const BANNED_SRC = '\\b(food|foods|fuel|calorie|calories|kcal|protein|macros?|carbs|meal|meals|water)\\b';
+// Text that stays (Tyson's list): workout and recovery advice that happens to use one of the words. Matched exactly
+// (case and spacing aside) and taken out of a screen's text before the search; nothing else is allowed.
+const STAYS = [
+  'A short loop around the block after a meal. Ten minutes is plenty.',                                         // activity: walk after dinner (20-activities.js)
+  'Swim or water walking',                                                                                     // activity name
+  'Water takes weight off the joints. Walking laps in the shallow end counts.',                                // its description
+  'Warm water, about 90°F, and very gentle. Walk slow widths of the therapy pool. It counts as movement.',     // therapy pool
+  'Exercise in the pool. The water takes weight off the joints.',                                              // pool class
+  'Keep it to 10–15 minutes, drink water after, and get out if you feel dizzy or unwell. Skip it after drinking alcohol.', // sauna safety (HEAT_NOTE)
+  'Optional sauna or steam, 10 min. Drink water.',                                                             // check-in morning plan (62-ui-checkin.js)
+  'Sauna, steam or whirlpool, 10 min. Drink water.',                                                           // check-in heat stage
+  'Time. Step out, cool down and drink water.',                                                                // live heat stage done (65-workout.js)
+  'Water bottle'                                                                                               // night list default (67-plan.js)
+];
+// Allowed but reported: the Apple Health wording (72-ui-health.js "Active Calories", 80-ui-me.js "active calories",
+// 45-health.js "N active cal"). Whether it stays is a judgment call pending for Tyson, so each sighting prints a NOTE.
+const NOTE_SRC = '\\bactive cal(?:ories)?\\b';
+const LEFT = 'Qx43'; // every old food, meal, food, restaurant and prep name below starts with this
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+function scan(text) {
+  let s = String(text || '').replace(/\s+/g, ' ');
+  STAYS.forEach(p => { s = s.replace(new RegExp(reEsc(p), 'gi'), ' '); });
+  const notes = s.match(new RegExp(NOTE_SRC, 'gi')) || [];
+  s = s.replace(new RegExp(NOTE_SRC, 'gi'), ' ');
+  const hits = [], re = new RegExp(BANNED_SRC, 'gi'); let m;
+  while ((m = re.exec(s))) hits.push(s.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40).trim());
+  return { hits, notes, left: String(text || '').includes(LEFT) };
+}
+// What a screen says: what is drawn, the text of closed <details> (How it works and the set-up steps), and every
+// aria-label, placeholder and title. What sits in a text box (typed by the suite: the Health paste) is taken out again,
+// without touching the page (a style change inside a sheet would wake the sheet recorder below).
+function grabText() {
+  let body = document.body.innerText || '';
+  document.querySelectorAll('textarea, input').forEach(f => { const v = String(f.value || ''); if (v.length > 2) body = body.split(v).join('\n'); });
+  const parts = [body];
+  document.querySelectorAll('details:not([open])').forEach(d => parts.push(d.textContent || ''));
+  document.querySelectorAll('[aria-label],[placeholder],[title]').forEach(e => ['aria-label', 'placeholder', 'title'].forEach(a => { const v = e.getAttribute(a); if (v) parts.push(v); }));
+  return parts.join('\n');
+}
+
+/* ---------- init scripts ---------- */
+// every claude.use("db") call, logged: each onSnapshot (doc or collection, its path, whether the page was ready, the phase
+// the suite marked, and whether it was let go) and each set or delete
+function dbLog() {
+  const u0 = window.claude && window.claude.use; if (!u0) return;
+  const L = window.__dbLog = { subs: [], writes: [] };
+  const ph = () => window.__phase || '';
+  const rd = () => { try { return !!(window.MorningLaps && window.MorningLaps.state && window.MorningLaps.state.ready); } catch (e) { return false; } };
+  const watch = (kind, path, ref) => ({ onSnapshot: (fn, err) => {
+    const e = { kind, path, phase: ph(), ready: rd(), at: Date.now(), off: false, offPhase: '', snaps: 0 }; L.subs.push(e);
+    const un = ref.onSnapshot(s => { e.snaps++; return fn(s); }, err);
+    return () => { if (!e.off) { e.off = true; e.offPhase = ph(); } return typeof un === 'function' ? un() : undefined; };
+  } });
+  window.claude.use = async n => {
+    const r = await u0(n); if (n !== 'db' || !r) return r;
+    return {
+      doc: p => { const d = r.doc(p); return Object.assign(watch('doc', p, d), {
+        set: async x => { L.writes.push({ op: 'set', path: p, phase: ph(), at: Date.now() }); return d.set(x); },
+        delete: async () => { L.writes.push({ op: 'delete', path: p, phase: ph(), at: Date.now() }); return d.delete(); } }); },
+      collection: c => watch('col', c, r.collection(c))
+    };
+  };
+}
+const DBLOG = ';(' + dbLog.toString() + ')();';
+// console.error from the first line of the page on (the suite's own console watcher starts after the page has loaded)
+const CERR = ';window.__cerr=[];(()=>{const ce=console.error;console.error=function(...a){try{window.__cerr.push(a.map(x=>x&&x.message?x.message:String(x)).join(" "));}catch(e){}return ce.apply(this,a);};})();';
+// W: every sheet's text is kept as it opens or changes; celebration pop-ups (centered) are read, then closed, as
+// helpers.js's sweep does (window.__keepOv turns that sweep off)
+function ovRec() {
+  window.__keepOv = true; window.__ovTexts = []; const seen = new Set();
+  window.addEventListener('DOMContentLoaded', () => {
+    const ov = document.getElementById('ov'); if (!ov) return;
+    const sweep = () => {
+      if (ov.hidden) return;
+      let body = ov.innerText || '';
+      ov.querySelectorAll('textarea, input').forEach(f => { const v = String(f.value || ''); if (v.length > 2) body = body.split(v).join('\n'); }); // what was typed is not the app's text
+      const parts = [body];
+      ov.querySelectorAll('[aria-label],[placeholder],[title]').forEach(e => ['aria-label', 'placeholder', 'title'].forEach(a => { const v = e.getAttribute(a); if (v) parts.push(v); }));
+      const t = parts.join('\n');
+      if (t.trim() && !seen.has(t) && seen.size < 800) { seen.add(t); window.__ovTexts.push({ center: ov.classList.contains('center'), text: t }); }
+      if (!ov.classList.contains('center')) return;
+      const b = ov.querySelector('[data-a="ov-close"]'); if (b) b.click();
+    };
+    new MutationObserver(sweep).observe(ov, { childList: true, attributes: true, subtree: true, characterData: true });
+    sweep();
+  });
+}
+const OVREC = ';(' + ovRec.toString() + ')();';
+// Copy backup: the clipboard, kept where the suite can read it (if this view refuses the stand-in, the app's own
+// fallback shows the text in #backupText, which the suite reads instead)
+const CLIP = ';try{Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async t=>{window.__clip=String(t);},readText:async()=>window.__clip||""}});}catch(e){}';
+
+/* ---------- seeds ---------- */
+const OLD_T = { kcal: 2400, lo: 1920, hi: 2640, waterOz: 104, protein: 133 }, OLD_J = { kcal: 1800, lo: 1440, hi: 1980, waterOz: 80, protein: 105 };
+const wg = (ws, plan, goal, liftGoal, scoring, old) => Object.assign({ v: 1, ws, plan, goal, liftGoal, minMin: 10 }, old || {}, { scoring, lockedAt: ws + 'T13:00:00.000Z' });
+const S_RESULTS = { '2026-10-26': [55, 40], '2026-11-02': [60, 62], '2026-11-09': [70, 65], '2026-11-16': [58, 58], '2026-11-23': [64, 50], '2026-11-30': [61, 58] };
+const resultDoc = (ws, a, b) => ({ ws, tyson: a, jacquie: b, winner: a === b ? null : a > b ? 'tyson' : 'jacquie', played: true, final: true, teamWeek: false, closedAt: plus(ws, 9) + 'T12:00:00.000Z' });
+const resultsThrough = last => { const x = {}; for (let ws = '2026-10-26'; ws <= last; ws = plus(ws, 7)) { const r = S_RESULTS[ws] || [50, 45]; x['results/' + ws] = resultDoc(ws, r[0], r[1]); } return x; };
+const N14 = (kcal, p, fat, carbs) => [kcal, p, fat, carbs, 3, 6, 2, 0, 40, 520, 300, 80, 2.1, 0.4]; // the 14 numbers of a full item (NI order in 82-backup.js)
+// Every shape the food family was ever written in (docs/ARCHITECTURE.md, "Old shapes the readers accept" and the field
+// lists). Names start with Qx43, so a leftover anywhere on a screen is found.
+const OLD_DOCS = () => ({
+  // Version 1: no v, no meal, n is [cal, protein, carbs, fat]
+  'profiles/tyson/food/2026-12-09': { date: '2026-12-09', items: [{ id: 'o1', name: 'Qx43 turkey wrap', qty: 1, unit: 'wrap', n: [450, 32, 40, 14] }], water: 24 },
+  // every item field: USDA with grams, a restaurant item with its chain fix, a meal-prep serving, a label, an estimate
+  'profiles/tyson/food/2026-12-14': { v: 1, date: '2026-12-14', items: [
+    { id: 'o2', meal: 'b', name: 'Qx43 oatmeal', qty: 1.5, unit: 'cup', n: N14(300, 10, 6, 54), grams: 351, src: 'usda', sub: 'Oats, cooked', by: 'tyson' },
+    { id: 'o3', meal: 'l', name: 'Qx43 chicken sandwich', qty: 1, unit: 'sandwich', n: [440, 28, 19, 41], grams: null, src: 'rest', rest: 'chickfila', restName: 'Chick-fil-A', rc: { g: 'sandwiches', mods: { pickles: 'no' }, n: 'Chicken Sandwich', v: 'r' }, by: 'tyson' },
+    { id: 'o4', meal: 'd', name: 'Qx43 chili', qty: 1, unit: 'serving', n: [380, 30, 14, 28], src: 'prep', prep: 'p-zz1', by: 'tyson' },
+    { id: 'o5', meal: 's', name: 'Qx43 granola bar', qty: 1, unit: 'bar', n: [200, 20, 7, 22], src: 'label', by: 'jacquie' },
+    { id: 'o6', meal: 's', name: 'Qx43 apple', qty: 1, unit: 'medium', n: [95, 0.5, 0.3, 25], src: 'est' }
+  ], water: 88, updatedAt: '2026-12-14T23:00:00.000Z' },
+  // water only: no items at all
+  'profiles/tyson/food/2026-12-10': { v: 1, date: '2026-12-10', water: 64 },
+  // a day in a week that is final (when the suite stores its result): never read
+  'profiles/tyson/food/2026-11-20': { v: 1, date: '2026-11-20', items: [{ id: 'o7', meal: 'd', name: 'Qx43 pasta', qty: 2, unit: 'cup', n: [420, 15, 6, 80] }], water: 32 },
+  // items without numbers, and a null item; a day with items: null
+  'profiles/jacquie/food/2026-12-11': { v: 1, date: '2026-12-11', items: [{ id: 'j9', meal: 'l', name: 'Qx43 side salad' }, null, { id: 'j10', name: 'Qx43 soup', n: null }], water: 30 },
+  'profiles/jacquie/food/2026-12-15': { v: 1, date: '2026-12-15', items: null, water: 16 },
+  'profiles/jacquie/food/2026-12-14': { v: 1, date: '2026-12-14', items: [{ id: 'j11', meal: 'b', name: 'Qx43 yogurt bowl', qty: 1, unit: 'bowl', n: [310, 18, 8, 40], src: 'usda', sub: '', by: 'jacquie' }], water: 48 },
+  // saved meals: custom, a usual, and a restaurant order with a partial item
+  'profiles/tyson/meals/m-zz1': { v: 1, name: 'Qx43 usual breakfast', items: [{ name: 'Qx43 oatmeal', qty: 1, unit: 'cup', n: N14(200, 7, 4, 36), grams: null, src: 'usda', sub: 'Oats, cooked' }], custom: true, usual: true, createdAt: '2026-11-02T13:00:00.000Z', updatedAt: '2026-11-20T13:00:00.000Z' },
+  'profiles/tyson/meals/m-zz2': { v: 1, name: 'Qx43 drive-thru', items: [{ name: 'Qx43 chicken sandwich', qty: 1, unit: 'sandwich', n: [440, 28, 19, 41], grams: null, src: 'rest', sub: '', rest: 'chickfila', restName: 'Chick-fil-A', rc: { g: 'sandwiches', mods: { pickles: 'no' }, n: 'Chicken Sandwich', v: 'r' }, partial: 'bun' }], custom: false, usual: false, rest: 'chickfila', createdAt: '2026-11-10T18:00:00.000Z', updatedAt: '2026-11-10T18:00:00.000Z' },
+  'profiles/jacquie/meals/m-zz3': { v: 1, name: 'Qx43 lunch box', items: [{ name: 'Qx43 side salad', qty: 1, unit: 'bowl', n: [150, 4, 9, 12], grams: null, src: 'est', sub: '' }], custom: true, usual: false, createdAt: '2026-11-05T17:00:00.000Z', updatedAt: '2026-11-05T17:00:00.000Z' },
+  'profiles/jacquie/meals/m-zz4': { name: 'Qx43 tea and toast', items: [{ name: 'Qx43 toast', qty: 2, unit: 'slice', n: [160, 6] }] },
+  // a shared food, a restaurant with its checked items, a chain's fixes
+  'foods/fd-zz1': { name: 'Qx43 Greek yogurt', serving: '1 cup', n: N14(150, 20, 4, 8), src: 'label', by: 'jacquie', createdAt: '2026-11-01T12:00:00.000Z', updatedAt: '2026-11-01T12:00:00.000Z', updatedBy: 'jacquie' },
+  'restaurants/r-zz1': { v: 1, name: 'Qx43 Taqueria', city: 'Speedway', items: [{ id: 'ri1', n: 'Qx43 al pastor taco', serv: '1 taco', k: 210, p: 12, c: 18, f: 9, checked: true, by: 'tyson', at: '2026-11-12T19:00:00.000Z' }], createdBy: 'tyson', createdAt: '2026-11-12T19:00:00.000Z', updatedAt: '2026-11-12T19:00:00.000Z' },
+  'restaurants/fix-chickfila': { v: 1, chain: 'chickfila', fixes: { 'sandwiches/chicken': { k: 440, p: 28, c: 41, f: 19, na: 1400, by: 'tyson', at: '2026-11-10T18:00:00.000Z' } }, updatedAt: '2026-11-10T18:00:00.000Z' },
+  // meal preps: one shared with servings left, one used up and private
+  'preps/p-zz1': { v: 1, name: 'Qx43 chili', servings: 6, left: 3, per: { kcal: 380, p: 30, c: 28, f: 14 }, made: '2026-12-13', link: '', owner: 'tyson', shared: true, from: '', src: 'est', createdAt: '2026-12-13T22:00:00.000Z', updatedAt: '2026-12-14T23:00:00.000Z' },
+  'preps/p-zz2': { v: 1, name: 'Qx43 overnight oats', servings: 4, left: 0, per: { kcal: 320, p: 14, c: 48, f: 8 }, made: '2026-12-01', link: 'https://example.com/oats', owner: 'jacquie', shared: false, from: 'p-zz0', src: 'label', createdAt: '2026-12-01T12:00:00.000Z', updatedAt: '2026-12-05T12:00:00.000Z' }
+});
+const OLD_ITEM_NAMES = ['Qx43 turkey wrap', 'Qx43 oatmeal', 'Qx43 chicken sandwich', 'Qx43 chili', 'Qx43 granola bar', 'Qx43 apple', 'Qx43 side salad', 'Qx43 yogurt bowl'];
+// profile fields older versions wrote and read: doctor's targets, the afternoon water reminder, food badges, favorites
+const OLD_PROFILE_T = { doctor: { kcal: 2300, protein: 150, waterOz: 110 }, reminders: { morning: '06:30', water: '10:00' }, prepDays: 3, favorites: ['fd-zz1'], badges: { lift1: '2026-10-26', water1: '2026-11-03', fuel1: '2026-11-04', triple: '2026-11-05' } };
+const OLD_PROFILE_J = { doctor: { kcal: 1800, protein: 100, waterOz: 80 }, reminders: { morning: '07:15', water: '14:00' }, badges: { water1: '2026-11-03', fuel7: '2026-11-20' } };
+const WKS = ['shoulderpress', 'chestpress', 'seatedrow', 'cablelat', 'facepull', 'cablecurl', 'pushdown', 'latpull'];
+const NOTE_J = { v: 1, ws: '2026-12-21', well: 'Two easy walks and a chair yoga day last week.', fix: 'Midweek was quiet: one short walk on Wednesday would help.', ahead: 'Three walks this week, one of them on Saturday.', plan: {}, at: '2026-12-20T23:30:00.000Z' };
+const NOTE_REPLY = { well: 'A push day to start the week and steady treadmill work.', fix: 'Thursday was quiet: a short walk keeps the streak going.', ahead: 'Two lifts and a long walk this week.', plan: {} };
+// W, O, C, N, P: the base account plus every old shape, today's lift planned for Tyson, Health imports (one from an
+// older shortcut that also sent water) and last week's snapshots with their nutrition targets
+const wDocs = () => seedDocs({
+  tProfile: Object.assign({ tips: 'off', plan: 'program' }, OLD_PROFILE_T), jProfile: Object.assign({ tips: 'off' }, OLD_PROFILE_J),
+  settings: { goal: 4, liftGoal: 2, split: 'full' },
+  today: (kv, sessions) => {
+    sessions['2026-12-14'] = lift('2026-12-14', 'push', 3, SETS('push', 5));
+    return Object.assign(OLD_DOCS(), {
+      ['profiles/tyson/plans/' + TUE]: { date: TUE, plan: 'lift', v: 1, workout: WKS.map(key => ({ key, reps: null, sets: null, w: null })) },
+      'profiles/tyson/weekgoals/2026-12-07': wg('2026-12-07', 'program', 4, 2, 2, OLD_T), 'profiles/jacquie/weekgoals/2026-12-07': wg('2026-12-07', 'choice', 3, 3, 2, OLD_J),
+      'profiles/tyson/health/2026-12-14': { v: 1, date: '2026-12-14', steps: 8200, exercise: 41, active: 512, water: 64, importedAt: '2026-12-14T23:00:00.000Z' },
+      'profiles/jacquie/health/2026-12-14': { v: 1, date: '2026-12-14', steps: 6100, exercise: 25, active: 300, importedAt: '2026-12-14T23:00:00.000Z' },
+      'profiles/jacquie/sessions/2026-12-14': day('2026-12-14', [act('2026-12-14', 'walkeasy', 'Easy walk', 20)]),
+      'profiles/jacquie/notes/2026-12-21': NOTE_J
+    });
+  }
+});
+// L: the base account, every old shape, and final results through `last`
+const lDocs = last => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jProfile: { tips: 'off' }, settings: { goal: 4, liftGoal: 2 }, today: () => Object.assign(OLD_DOCS(), resultsThrough(last)) });
+// S: final results through Nov 30, last week's and this week's snapshots locked with scoring 2 and their targets, and
+// the food that still counts in the publish week (see the arithmetic at section S)
+const foodDay = (date, kcal, protein, water) => ({ v: 1, date, items: [{ id: 'sf-' + date, meal: 'l', name: 'Logged lunch', qty: 1, unit: 'serving', n: [kcal, protein, 0, 0] }], water });
+const sDocs = o => seedDocs({
+  tProfile: Object.assign({ tips: 'off', plan: 'program' }, o.t), jProfile: Object.assign({ tips: 'off', plan: 'choice', move: { goalDays: 3, minMinutes: 10, protect: [] } }, o.j),
+  settings: { goal: 4, liftGoal: 2 },
+  today: (kv, sessions) => {
+    const x = resultsThrough('2026-11-30');
+    x['profiles/tyson/food/2026-12-01'] = foodDay('2026-12-01', 2400, 150, 104); // inside a final week: never read, never counted
+    ['2026-12-07', '2026-12-14'].forEach(ws => { x['profiles/tyson/weekgoals/' + ws] = wg(ws, 'program', 4, 2, 2, OLD_T); x['profiles/jacquie/weekgoals/' + ws] = wg(ws, 'choice', 3, 3, 2, OLD_J); });
+    sessions['2026-12-14'] = lift('2026-12-14', 'push', 3, SETS('push', 5));
+    x['profiles/jacquie/sessions/2026-12-14'] = day('2026-12-14', [act('2026-12-14', 'walkeasy', 'Easy walk', 20)]);
+    x['profiles/tyson/food/2026-12-14'] = foodDay('2026-12-14', 2000, 140, 104);
+    x['profiles/tyson/food/2026-12-15'] = foodDay('2026-12-15', 1000, 50, 52);
+    x['profiles/jacquie/food/2026-12-14'] = foodDay('2026-12-14', 1500, 60, 40);
+    if (o.v3) {
+      sessions['2026-12-21'] = lift('2026-12-21', 'push', 3, SETS('push', 6));
+      sessions['2026-12-23'] = lift('2026-12-23', 'pull', 3, SETS('pull', 6));
+      sessions['2026-12-25'] = day('2026-12-25', [act('2026-12-25', 'walkeasy', 'Easy walk', 30)]);
+      sessions['2026-12-26'] = tread('2026-12-26', 3);
+      x['profiles/jacquie/sessions/2026-12-21'] = day('2026-12-21', [act('2026-12-21', 'walkeasy', 'Easy walk', 20)]);
+      x['profiles/jacquie/sessions/2026-12-26'] = day('2026-12-26', [act('2026-12-26', 'chairyoga', 'Chair yoga', 15)]);
+    }
+    return Object.assign(x, o.more ? o.more() : {});
+  }
+});
+const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE.test(p)).forEach(p => { out[p] = docs.kv[p]; }); return out; };
+
+(async () => {
+  const only = process.env.ML_ONLY ? process.env.ML_ONLY.split(',') : null;
+  const browsers = process.env.ML_BROWSER ? [process.env.ML_BROWSER] : ['webkit', 'chromium'];
+  for (const bn of browsers) {
+    const browser = await (bn === 'webkit' ? webkit : chromium).launch();
+    const B = bn === 'webkit' ? 'WK' : 'CR';
+    let ctx, page; const errors = [];
+    const watch = p => { p.on('console', m => { if (m.type() === 'error' && !/favicon/i.test(m.text())) errors.push(m.text()); }); p.on('pageerror', e => errors.push(e.message)); };
+    const ready = async () => { await page.waitForFunction(() => window.MorningLaps && window.MorningLaps.state.ready); await page.clock.fastForward(2500); };
+    const quiet = async () => { let last = '', same = 0; for (let k = 0; k < 60 && same < 3; k++) { await page.clock.fastForward(400); await page.waitForTimeout(40); const now = await page.evaluate(() => JSON.stringify(Object.keys(window.__store).sort().map(p => [p, window.__store[p]]))); same = now === last ? same + 1 : 0; last = now; } };
+    // one phone. o: time, me, docs (a seedDocs result), dl ('ok' or 'null'), uid (false: not signed in), rec (keep
+    // every sheet's text), pre / post (more init script, before the store / after the stubs)
+    const open = async o => {
+      if (ctx) { try { await ctx.close(); } catch (e) { /* already closed */ } ctx = null; }
+      errors.length = 0;
+      const pre = 'window.__dlMode=' + JSON.stringify(o.dl || 'ok') + ';' + (o.uid === false ? '' : 'window.__uid=' + JSON.stringify(UID) + ';') + CERR + (o.pre || '');
+      const init = acct(o.docs, pre) + STUB + DBLOG + (o.rec ? OVREC : '') + (o.post || '');
+      ({ ctx, page } = await newPage(browser, { time: o.time, me: o.me || 'tyson', device: bn === 'webkit' ? 'iPhone 15' : undefined, init }));
+      watch(page); await ready(); await quiet(); return page;
+    };
+    const section = async (tag, fn) => {
+      if (only && !only.includes(tag)) return;
+      try { await fn(); } catch (e) { if (process.env.ML_STACK) console.log(e.stack); check(B + ' ' + tag + ' ran to the end', false, String(e && e.message || e).split('\n')[0]); }
+      try { if (ctx) await ctx.close(); } catch (e) { /* already closed */ } ctx = null;
+    };
+    const M = (f, a) => page.evaluate(f, a);
+    const ff = async ms => { await page.clock.fastForward(ms); await page.waitForTimeout(80); };
+    // a real tap; true when the element was the one under the finger
+    const tap = async (sel, tries = 5) => {
+      try {
+        const loc = page.locator(sel).first(); await loc.waitFor({ state: 'visible', timeout: 5000 }); await loc.scrollIntoViewIfNeeded();
+        const b = await loc.boundingBox();
+        const top = b ? await M(([x, y, s]) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest(s)); }, [b.x + b.width / 2, b.y + b.height / 2, sel]) : false;
+        await loc.tap(); await page.waitForTimeout(120); await page.clock.fastForward(300); await page.waitForTimeout(60); return top;
+      } catch (e) {
+        if (tries > 1 && /not attached/.test(String(e && e.message))) { await page.waitForTimeout(150); return tap(sel, tries - 1); }
+        throw e;
+      }
+    };
+    // on the page and drawn (so a tap has something to land on)
+    const has = sel => M(s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel);
+    const closeAll = async () => { await M(() => { const L = window.MorningLaps; for (let n = 0; L.state.ov && n < 8; n++) L.closeOv(); }); await ff(250); };
+    const banners = () => M(() => { const e = document.getElementById('errBar'), f = document.getElementById('wmFail'); return { err: e && !e.hidden ? e.textContent : null, fail: f ? f.textContent : null, errs: window.MorningLaps.v37.errs.map(x => x.a + ': ' + x.msg) }; });
+    const allErrors = async () => errors.concat(await M(() => (window.__cerr || []).slice()));
+    const subs = () => M(() => JSON.parse(JSON.stringify(window.__dbLog.subs)));
+    const writes = () => M(() => JSON.parse(JSON.stringify(window.__dbLog.writes)));
+    const TAB_LIST = ['train', 'program', 'history', 'coach', 'compete', 'me'];
+
+    /* ---------- T: four tabs, no Fuel ---------- */
+    await section('T', async () => {
+      const P = B + ' T ';
+      await open({ time: pm(TUE), docs: wDocs() });
+      const TOP = ['train', 'coach', 'compete', 'me'], TITLE = { train: 'Train', coach: 'Coach', compete: 'Compete', me: 'Me' };
+      const bar = () => M(() => {
+        const nav = document.getElementById('tabs'), nr = nav.getBoundingClientRect(), main = document.getElementById('main');
+        return { i: nav.style.getPropertyValue('--i').trim(), on: Array.from(nav.querySelectorAll('a.on')).map(a => a.dataset.tab),
+          tabs: Array.from(nav.querySelectorAll('a[data-tab]')).map(a => { const r = a.getBoundingClientRect(); return { tab: a.dataset.tab, text: a.textContent.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'), w: r.width, h: r.height, l: r.left, r: r.right, t: r.top, b: r.bottom }; }),
+          nav: { l: nr.left, r: nr.right, t: nr.top, b: nr.bottom }, vw: innerWidth, vh: innerHeight, title: (document.getElementById('navTitle') || {}).textContent || '', big: (document.getElementById('pageTitle') || {}).textContent || null,
+          tab: window.MorningLaps.state.tab, hash: location.hash, main: !!(main && main.childElementCount) };
+      });
+      const b0 = await bar();
+      check(P + 'four tabs: Train, Coach, Compete, Me, in that order', JSON.stringify(b0.tabs.map(t => [t.tab, t.text, t.href])) === JSON.stringify(TOP.map(t => [t, TITLE[t], '#' + t])), JSON.stringify(b0.tabs.map(t => [t.tab, t.text, t.href])));
+      const fuel = await M(() => ({ els: Array.from(document.querySelectorAll('[data-tab="fuel"], a[href="#fuel"], [data-a*="fuel"], #fuel, [id^="fuel"]')).map(e => e.outerHTML.slice(0, 90)), word: /\bfuel\b/i.test(document.getElementById('tabs').innerText + ' ' + document.getElementById('tabs').innerHTML) }));
+      check(P + 'no Fuel tab, link, button or label', !fuel.els.length && !fuel.word, JSON.stringify(fuel));
+      // every tab by a real tap, ending on Me
+      for (const t of ['me', 'compete', 'coach', 'train', 'me']) {
+        const top = await tap('#tabs a[data-tab="' + t + '"]');
+        await page.waitForFunction(x => window.MorningLaps.state.tab === x && location.hash === '#' + x, t, { timeout: 5000 }).catch(() => {});
+        await ff(500); const b = await bar();
+        check(P + 'a tap on ' + TITLE[t] + ' opens it: the bar marks it (--i ' + TOP.indexOf(t) + '), the title says ' + TITLE[t] + ' and the page draws', top && b.tab === t && b.hash === '#' + t && b.i === String(TOP.indexOf(t)) && JSON.stringify(b.on) === JSON.stringify([t]) && b.title === TITLE[t] && b.main, JSON.stringify({ top, tab: b.tab, hash: b.hash, i: b.i, on: b.on, title: b.title, big: b.big, main: b.main }));
+      }
+      const b1 = await bar(), meet = (a, c) => a.l < c.r - 0.5 && c.l < a.r - 0.5 && a.t < c.b - 0.5 && c.t < a.b - 0.5;
+      const small = b1.tabs.filter(t => t.w < 44 || t.h < 44 || t.l < b1.nav.l - 1 || t.r > b1.nav.r + 1 || t.t < b1.nav.t - 1 || t.b > b1.nav.b + 1 || t.r > b1.vw || t.b > b1.vh);
+      const clash = b1.tabs.filter((t, i) => b1.tabs.some((u, j) => j !== i && meet(t, u)));
+      check(P + 'each of the four tabs is at least 44 x 44, inside the bar and the screen, and they do not overlap', !small.length && !clash.length, JSON.stringify({ small, clash, nav: b1.nav, vw: b1.vw, vh: b1.vh }));
+      // #fuel from Me: an old link, or a phone that was left on Fuel
+      await M(() => { location.hash = 'fuel'; });
+      await page.waitForFunction(() => window.MorningLaps.state.tab === 'train' && location.hash === '#train', null, { timeout: 5000 }).catch(() => {});
+      await ff(500); const bf = await bar();
+      check(P + '#fuel opens Train and the address becomes #train', bf.tab === 'train' && bf.hash === '#train' && JSON.stringify(bf.on) === '["train"]' && bf.title === 'Train' && bf.main && bf.i === '0', JSON.stringify(bf));
+      // a page opened at #fuel
+      await go(page, 'me'); await ff(300);
+      await M(() => history.replaceState(null, '', '#fuel'));
+      await page.reload(); await page.waitForSelector('#main .card'); await ready(); await ff(500);
+      const br = await bar();
+      check(P + 'a page loaded at #fuel lands on Train, with the address #train', br.tab === 'train' && br.hash === '#train' && JSON.stringify(br.on) === '["train"]' && br.title === 'Train' && br.main, JSON.stringify(br));
+      const er = await allErrors();
+      check(P + 'no errors', !er.length, er.join(' | '));
+    });
+
+    /* ---------- W: no food words on any screen ---------- */
+    await section('W', async () => {
+      const P = B + ' W ';
+      const PASTE = 'Steps: 6,012\nExercise: 35 min\nActive Calories: 512 kcal\nWater: 64 oz'; // an older shortcut's paste, water line and all
+      for (const pid of ['tyson', 'jacquie']) {
+        const texts = [], reached = {}, notes = [], errs = [], asked = [];
+        const grab = async screen => { texts.push({ screen, text: await M(grabText) }); return true; };
+        const step = async (name, fn) => { try { const r = await fn(); reached[name] = reached[name] || r !== false; } catch (e) { reached[name] = reached[name] || false; notes.push(name + ': ' + String(e && e.message || e).split('\n')[0]); } };
+        const endSession = async label => {
+          (await M(() => (window.__ovTexts || []).slice())).forEach((o, i) => texts.push({ screen: label + ' sheet ' + (i + 1) + (o.center ? ' (pop-up)' : ''), text: o.text }));
+          (await allErrors()).forEach(e => errs.push(label + ': ' + e));
+          const bn2 = await banners(); if (bn2.err || bn2.fail || bn2.errs.length) errs.push(label + ': banner ' + JSON.stringify(bn2));
+          (await M(() => (window.__asked || []).map(a => a.input).concat((window.__chatAsked || []).map(a => a.input + '\n' + (a.system || ''))))).forEach(x => asked.push(x));
+        };
+        // every activity sheet, and the day sheets, opened the way their buttons open them (openOv with the same fields)
+        const sheets = async label => {
+          const out = await M(() => {
+            const L = window.MorningLaps, d = L.state.selDate, me = L.state.pid, res = [];
+            const read = () => { const ov = document.getElementById('ov'); if (!ov || ov.hidden) return ''; return (ov.innerText || '') + '\n' + Array.from(ov.querySelectorAll('[aria-label],[placeholder],[title]')).map(e => [e.getAttribute('aria-label'), e.getAttribute('placeholder'), e.getAttribute('title')].filter(Boolean).join(' ')).join('\n'); };
+            const shut = () => { for (let n = 0; L.state.ov && n < 8; n++) L.closeOv(); };
+            const list = Object.keys(L.ACTS).map(k => ['activity ' + k, { type: 'act', k, date: d, min: String(L.ACTS[k].min), feel: null, hurt: false, note: '', name: '' }])
+              .concat([['heat', { type: 'heat', date: d }], ['hpextra', { type: 'hpextra', date: d }], ['restday', { type: 'restday', date: d }], ['hkinfo', { type: 'hkinfo', date: d }], ['sleep', { type: 'sleep', date: d }], ['pv', { type: 'pv', date: d }], ['night', { type: 'night', text: (L.nightList(me) || []).join('\n') }], ['who', { type: 'who' }], ['coachknow', { type: 'coachknow' }]]);
+            list.forEach(([name, o]) => { shut(); try { L.openOv(o); res.push([name, read()]); } catch (e) { res.push([name, 'OPEN FAILED ' + (e && e.message)]); } shut(); });
+            return res;
+          });
+          out.forEach(([name, t]) => texts.push({ screen: label + ' ' + name, text: t }));
+          const failed = out.filter(x => /^OPEN FAILED/.test(x[1])).map(x => x[0] + ': ' + x[1]);
+          if (failed.length) notes.push('sheets that did not open: ' + failed.join('; '));
+          return out.length > 10;
+        };
+        const live = async label => {
+          await go(page, 'train'); await ff(600);
+          let started = false;
+          if (await has('#planStart')) { await tap('#planStart'); started = true; }
+          else {
+            for (const v of await M(() => Array.from(document.querySelectorAll('#checkin [data-a="ci-pick"]')).map(b => b.dataset.v))) {
+              await tap('#checkin [data-a="ci-pick"][data-v="' + v + '"]'); await ff(400);
+              if (await has('#checkin [data-a="ci-start"]')) { await tap('#checkin [data-a="ci-start"]'); started = true; break; }
+              if (await has('#checkin [data-a="ci-back"]')) { await tap('#checkin [data-a="ci-back"]'); await ff(300); }
+            }
+          }
+          if (!started) return false;
+          await page.waitForFunction(() => !!window.MorningLaps.wmState(), null, { timeout: 8000 }); await ff(2500);
+          await grab(label + ' live: start');
+          if (await has('#wmStartSeq')) { await tap('#wmStartSeq'); await ff(1500); await grab(label + ' live: warm-up'); }
+          if (await M(() => { const w = window.MorningLaps.wmState(); return !!w && w.i < 0; }) && await has('.wm-nav [data-a="wm-next"]')) { await tap('.wm-nav [data-a="wm-next"]'); await ff(800); }
+          await grab(label + ' live: first exercise');
+          if (await has('#wmHowBtn')) { await tap('#wmHowBtn'); await ff(400); await grab(label + ' live: how to'); if (await has('#wmHowBtn')) await tap('#wmHowBtn'); }
+          if (await has('#wm [data-a="wm-swap"]')) { await tap('#wm [data-a="wm-swap"]'); await ff(400); await grab(label + ' live: swaps'); if (await has('#wm [data-a="wm-swap"]')) await tap('#wm [data-a="wm-swap"]'); }
+          if (await has('#wmLog')) { await tap('#wmLog'); await ff(400); await grab(label + ' live: rest'); }
+          if (await has('#wm [data-a="wm-quit"]')) { await tap('#wm [data-a="wm-quit"]'); await ff(300); await grab(label + ' live: leave?'); if (await has('#wmQuitBack')) { await tap('#wmQuitBack'); await ff(300); } }
+          if (await has('#wmFinish')) {
+            await tap('#wmFinish'); await ff(900); await grab(label + ' live: finish');
+            for (const k of await M(() => Array.from(document.querySelectorAll('#wm .wm-raterow[data-k]')).map(r => r.dataset.k))) { const s = '#wm .wm-raterow[data-k="' + k + '"] [data-a="wm-rate"][data-f="right"]'; if (await has(s)) await tap(s); }
+            if (await has('#wm [data-a="wm-thumb"][data-t="1"]')) await tap('#wm [data-a="wm-thumb"][data-t="1"]');
+            if (await has('#wmSave') && await M(() => !document.getElementById('wmSave').disabled)) { await tap('#wmSave'); await ff(1500); await grab(label + ' live: saved'); }
+            if (await has('#wmDoneBtn')) { await tap('#wmDoneBtn'); await ff(900); }
+          }
+          if (await M(() => !!window.MorningLaps.wmState())) { // not finished: leave it the way a person does
+            if (await has('#wm [data-a="wm-quit"]')) { await tap('#wm [data-a="wm-quit"]'); await ff(300); }
+            if (await has('#wm [data-a="wm-leave"]')) { await tap('#wm [data-a="wm-leave"]'); await ff(500); }
+          }
+          await grab(label + ' Train after the live workout');
+          return true;
+        };
+
+        // 1. Tuesday afternoon of the publish week: everything
+        await open({ time: pm(TUE), me: pid, docs: wDocs(), rec: true, post: 'window.__keepRecap=true;' });
+        await step('Train', () => grab('Tue Train'));
+        await step('check-in previews', async () => {
+          const vals = await M(() => Array.from(document.querySelectorAll('#checkin [data-a="ci-pick"]')).map(b => b.dataset.v));
+          for (const v of vals) {
+            await tap('#checkin [data-a="ci-pick"][data-v="' + v + '"]'); await ff(400); await grab('Tue check-in: ' + v);
+            if (await has('#ciExtra')) { await tap('#ciExtra'); await ff(400); await grab('Tue check-in extra: ' + v); await closeAll(); }
+            if (await has('#checkin [data-a="ci-back"]')) { await tap('#checkin [data-a="ci-back"]'); await ff(300); }
+          }
+          return vals.length > 0;
+        });
+        await step('Add sheet', async () => {
+          await tap('#addBtn'); await page.waitForSelector('#addGrid'); await grab('Tue Add');
+          for (const [b, n] of [['#addLift', 'Add > Lift'], ['#addCardio', 'Add > Cardio'], ['#addRecovery', 'Add > Recovery'], ['#addMore', 'Add > Something else']]) {
+            if (!(await has('#addGrid'))) { await closeAll(); await tap('#addBtn'); await page.waitForSelector('#addGrid'); }
+            if (await has(b)) { await tap(b); await ff(500); await grab('Tue ' + n); if (await has('#moreAll')) { await tap('#moreAll'); await ff(400); await grab('Tue ' + n + ' > every activity'); } }
+            await closeAll();
+          }
+          return true;
+        });
+        await step('sheets', () => sheets('Tue'));
+        await step('month view', async () => { if (!(await has('#monthBtn'))) return false; await tap('#monthBtn'); await ff(400); await grab('Tue month'); await closeAll(); return true; });
+        await step('a past day', async () => {
+          const sel = (await has('#dayStrip [data-date="2026-12-14"]')) ? '#dayStrip [data-date="2026-12-14"]' : '[data-date="2026-12-14"]';
+          if (!(await has(sel))) return false;
+          await tap(sel); await ff(600); await grab('Tue past day (recap)');
+          if (await has('#recapEdit')) { await tap('#recapEdit'); await ff(500); await grab('Tue past day (edit)'); await closeAll(); }
+          if (await has('#todayPill')) await tap('#todayPill'); else if (await has('[data-date="' + TUE + '"]')) await tap('[data-date="' + TUE + '"]');
+          await ff(400); return true;
+        });
+        await step('live workout', () => live('Tue'));
+        await step('Program', async () => {
+          await go(page, 'program'); await ff(600); await grab('Tue Program');
+          for (const k of ['guide', 'gym', 'morning', 'how', 'days', 'swaps', 'goals']) if (await has('[data-a="pg-open"][data-k="' + k + '"]')) { await pgOpen(page, k); await ff(400); await grab('Tue Program > ' + k); await pgClose(page); }
+          if (await has('#pgSplitBtn')) { await pgOpen(page, 'split'); await ff(400); await grab('Tue Program > split'); await pgClose(page); }
+          return true;
+        });
+        await step('History', async () => {
+          await go(page, 'history'); await ff(600); await grab('Tue History');
+          if (await has('details.hi > summary')) { await hiOpen(page, 'details.hi > summary'); await ff(600); await grab('Tue History > a day'); }
+          return true;
+        });
+        await step('Coach', async () => {
+          await go(page, 'coach'); await ff(900); await grab('Tue Coach');
+          if (await has('#coachSeg [data-v="team"]')) { await tap('#coachSeg [data-v="team"]'); await ff(500); await grab('Tue Coach > Team'); await tap('#coachSeg [data-v="me"]'); await ff(400); }
+          if (await has('[data-a="coach-know"]')) { await tap('[data-a="coach-know"]'); await ff(400); await grab('Tue Coach > what the coach knows'); await closeAll(); }
+          if (await has('#coachPinBtn')) { await tap('#coachPinBtn'); await ff(400); await grab('Tue Coach > Today'); }
+          if (await has('#coachPinOpen')) { await tap('#coachPinOpen'); await ff(500); await grab('Tue Coach > workout preview'); await closeAll(); }
+          return true;
+        });
+        await step('Compete', async () => {
+          await go(page, 'compete'); await ff(900); await grab('Tue Compete');
+          if (await has('details[data-dk="fair"] > summary')) { await tap('details[data-dk="fair"] > summary'); await ff(400); await grab('Tue Compete > How scoring stays fair'); }
+          if (await has('[data-a="stakes-edit"]')) { await tap('[data-a="stakes-edit"]'); await ff(400); await grab('Tue Compete > what is on the line'); }
+          if (await has('[data-a="cd-edit"]')) { await tap('[data-a="cd-edit"]'); await ff(400); await grab('Tue Compete > countdown'); if (await has('[data-a="cd-cancel"]')) await tap('[data-a="cd-cancel"]'); }
+          return true;
+        });
+        await step('Compete score breakdown', async () => { await go(page, 'compete'); await ff(400); return has('#main .mini'); });
+        await step('Me', async () => { await go(page, 'me'); await ff(900); await grab('Tue Me'); return true; });
+        for (const c of ['#healthCard', '#workoutCard', '#backupCard', '#remCard', '#lookCard']) await step('Me ' + c, () => has(c));
+        await step('Health import', async () => {
+          await tap('#healthCard [data-a="health"]'); await page.waitForSelector('#hkText'); await page.fill('#hkText', PASTE); await ff(600);
+          await grab('Tue Me > Import from Health (an old shortcut with a water line)'); await closeAll(); return true;
+        });
+        await step('badge', async () => { if (!(await has('[data-a="badge"]'))) return false; await tap('[data-a="badge"]'); await ff(400); await grab('Tue Me > a badge'); await closeAll(); return true; });
+        await step('who', async () => { if (!(await has('[data-a="who"]'))) return false; await tap('[data-a="who"]'); await ff(400); await grab('Tue Me > who is using this phone'); await closeAll(); return true; });
+        // Download a backup: three files, then the note the card shows (it reads the old logs to make the third)
+        await step('Backup', async () => { const n0 = await M(() => window.__saved.length); await tap('[data-a="backup-all"]'); await page.waitForFunction(n => window.__saved.length >= n + 3, n0, { timeout: 20000 }); await ff(800); await grab('Tue Me > Backup (after Download a backup)'); return has('#backupNote'); });
+        await endSession('Tue');
+
+        // 2. Sunday evening: the coach's Sunday note for the week ahead, the night list, last week's recap
+        await open({ time: SUN_EVE, me: pid, docs: wDocs(), rec: true, post: 'window.__keepRecap=true;' });
+        await step('night list', async () => { await go(page, 'train'); await ff(600); await grab('Sun Train'); return has('#night'); });
+        await step('Sunday note', async () => {
+          await go(page, 'coach'); await ff(900);
+          if (await has('#noteWrite')) { await M(r => { window.__mealReply = r; }, NOTE_REPLY); await tap('#noteWrite'); await page.waitForSelector('#noteLines', { timeout: 8000 }); await ff(400); }
+          await grab('Sun Coach (Sunday note)'); return has('#noteLines');
+        });
+        await step('week recap', async () => { await go(page, 'compete'); await ff(900); await grab('Sun Compete'); return has('#recapCard'); });
+        await step('Sun Me', async () => { await go(page, 'me'); await ff(600); await grab('Sun Me'); return true; });
+        await endSession('Sun');
+
+        // 3. Wednesday after: the publish week (old rules) is final; its pop-ups and recap
+        await open({ time: pm(WED3), me: pid, docs: wDocs(), rec: true, post: 'window.__keepRecap=true;' });
+        await step('Wed week final', async () => {
+          await go(page, 'compete'); await ff(900); await grab('Wed Compete');
+          if (await has('details[data-dk="fair"] > summary')) { await tap('details[data-dk="fair"] > summary'); await ff(300); await grab('Wed Compete > How scoring stays fair'); }
+          return has('#recapCard');
+        });
+        await step('Wed others', async () => { for (const t of ['train', 'history', 'coach', 'me']) { await go(page, t); await ff(700); await grab('Wed ' + t); } return true; });
+        await step('Wed sheets', () => sheets('Wed'));
+        await endSession('Wed');
+
+        // what was seen
+        const bad = [], noteSeen = new Set(), left = [];
+        texts.forEach(x => { const r = scan(x.text); r.hits.forEach(h => bad.push(x.screen + ': …' + h + '…')); r.notes.forEach(n => noteSeen.add('"' + n + '" on ' + x.screen)); if (r.left) left.push(x.screen); });
+        check(P + pid + ': no food, fuel, calorie, kcal, protein, macro, carbs, meal or water words on any screen or sheet (' + texts.length + ' read), outside the text that stays', texts.length > 40 && !bad.length, bad.length ? bad.slice(0, 14).join(' | ') + (bad.length > 14 ? ' … and ' + (bad.length - 14) + ' more' : '') : 'screens read: ' + texts.length);
+        check(P + pid + ': none of the old food logs, saved meals, shared foods, restaurants or meal preps shows anywhere', !left.length, left.join(', '));
+        if (noteSeen.size) console.log('NOTE ' + P + pid + ': Apple Health "active calories" wording seen (a judgment call pending for Tyson): ' + Array.from(noteSeen).slice(0, 8).join('; ') + (noteSeen.size > 8 ? ' … ' + noteSeen.size + ' in all' : ''));
+        const askLeft = asked.filter(x => x.includes(LEFT));
+        check(P + pid + ': nothing asked of Claude (the Sunday note, a day recap) carries the old food logs', !askLeft.length, askLeft.map(x => x.slice(0, 160)).join(' | '));
+        // every screen Tyson's list names was reached (Jacquie's live workout, from her pick-your-own check-in, is reported if not)
+        const must = ['Train', 'check-in previews', 'Add sheet', 'sheets', 'Program', 'History', 'Coach', 'Compete', 'Compete score breakdown', 'Me', 'Me #healthCard', 'Me #workoutCard', 'Me #backupCard', 'Me #remCard', 'Me #lookCard', 'Health import', 'Backup', 'Sunday note', 'week recap', 'Wed week final'].concat(pid === 'tyson' ? ['live workout'] : []);
+        const missed = must.filter(k => !reached[k]);
+        check(P + pid + ': every screen on the list was reached', !missed.length, 'not reached: ' + missed.join(', ') + (notes.length ? ' | ' + notes.join(' | ') : ''));
+        const extra = Object.keys(reached).filter(k => !reached[k] && !must.includes(k));
+        if (extra.length) console.log('NOTE ' + P + pid + ': not reached (optional): ' + extra.join(', ') + (notes.length ? ' | ' + notes.join(' | ') : ''));
+        check(P + pid + ': no page error, console error or safety banner on the way', !errs.length, errs.slice(0, 8).join(' | '));
+      }
+    });
+
+    /* ---------- N: no foods.json, no restaurants.json ---------- */
+    await section('N', async () => {
+      const P = B + ' N ';
+      await open({ time: pm(TUE), docs: wDocs() });
+      const reqs = []; page.on('request', r => reqs.push(r.url()));
+      await page.reload(); await page.waitForSelector('#main .card'); await ready(); await quiet();
+      for (const t of TAB_LIST) { await go(page, t); await ff(800); }
+      await go(page, 'me'); await ff(400);
+      await tap('[data-a="backup-all"]'); await page.waitForFunction(() => window.__saved.length >= 3, null, { timeout: 20000 });
+      await tap('#healthCard [data-a="health"]'); await ff(600); await closeAll();
+      await go(page, 'train'); await ff(600);
+      const lists = reqs.filter(u => /(^|\/)(foods|restaurants)\.json(\?|#|$)/i.test(u));
+      check(P + 'foods.json and restaurants.json are never requested, over a session that visits every tab and makes a backup', reqs.length > 0 && !lists.length, lists.join(' | ') || 'requests: ' + reqs.length);
+      const off = reqs.filter(u => !(u.indexOf(ORIGIN + '/') === 0 || /^(data|blob|about):/.test(u) || /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u)));
+      check(P + 'nothing is fetched beyond the page and the web font', !off.length, off.join(' | '));
+    });
+
+    /* ---------- L: the food family is never subscribed ---------- */
+    await section('L', async () => {
+      const P = B + ' L ';
+      const DAY_RE = /^profiles\/(tyson|jacquie)\/food\/(\d{4}-\d{2}-\d{2})$/;
+      // Tuesday of the publish week, results final through Nov 30: the weeks of Dec 7 and Dec 14 are still scored 2
+      await open({ time: pm(TUE), docs: lDocs('2026-11-30') });
+      const s1 = await subs(), fam = s1.filter(s => FOOD_RE.test(s.path));
+      check(P + 'nothing of the food family is subscribed at startup', !fam.some(s => !s.ready), JSON.stringify(fam.filter(s => !s.ready)));
+      check(P + 'no food-family collection is listened to', !fam.some(s => s.kind === 'col'), JSON.stringify(fam.filter(s => s.kind === 'col')));
+      const days = fam.filter(s => DAY_RE.test(s.path)), want = [];
+      ['tyson', 'jacquie'].forEach(p => { for (let d = '2026-12-07'; d <= TUE; d = plus(d, 1)) want.push('profiles/' + p + '/food/' + d); });
+      // 2 people x (Dec 7 to 13, plus Dec 14 and 15) = 18 single days, each once, after the page is ready, each let go
+      check(P + 'the only food reads are single days of the weeks still scored with the earlier rules (Dec 7 to today), each read once, after the page is ready, and let go',
+        JSON.stringify(days.map(s => s.path).sort()) === JSON.stringify(want.sort()) && days.every(s => s.ready && s.off && s.kind === 'doc'), JSON.stringify(days.map(s => [s.path, s.ready, s.off])));
+      check(P + 'no saved meal, shared food, restaurant or meal prep is read', !fam.some(s => !DAY_RE.test(s.path)), JSON.stringify(fam.filter(s => !DAY_RE.test(s.path))));
+      check(P + 'a day inside a final week (Nov 20) is never read', !s1.some(s => /\/food\/2026-11-20$/.test(s.path)), '');
+      for (const t of TAB_LIST) { await go(page, t); await ff(700); }
+      await M(() => { window.__remoteSet('profiles/tyson/food/2026-12-15', { v: 1, date: '2026-12-15', items: [{ id: 'n1', meal: 'd', name: 'Qx43 late dinner', qty: 1, unit: 'plate', n: [700, 40, 20, 60] }], water: 20 }); window.__remoteSet('profiles/jacquie/meals/m-new', { v: 1, name: 'Qx43 new meal', items: [] }); });
+      await ff(1200);
+      const s2 = await subs();
+      check(P + 'visiting every tab, and food saved by an older phone, opens no new food-family read', s2.filter(s => FOOD_RE.test(s.path)).length === fam.length, JSON.stringify(s2.slice(s1.length).filter(s => FOOD_RE.test(s.path))));
+      // the backup: the old collections, once each, while it is made
+      await go(page, 'me'); await ff(500);
+      await M(() => { window.__phase = 'backup'; });
+      await tap('[data-a="backup-all"]'); await page.waitForFunction(() => window.__saved.length >= 3, null, { timeout: 20000 }); await ff(600);
+      await M(() => { window.__phase = ''; });
+      const s3 = await subs(), bk = s3.slice(s2.length).filter(s => FOOD_RE.test(s.path));
+      const COLS = ['foods', 'preps', 'profiles/jacquie/food', 'profiles/jacquie/meals', 'profiles/tyson/food', 'profiles/tyson/meals', 'restaurants'];
+      check(P + 'the backup reads the seven old collections once each, while it is made, and lets each go',
+        JSON.stringify(bk.map(s => s.kind + ':' + s.path).sort()) === JSON.stringify(COLS.map(c => 'col:' + c)) && bk.every(s => s.off && s.phase === 'backup' && s.offPhase === 'backup'), JSON.stringify(bk.map(s => [s.kind, s.path, s.phase, s.off, s.offPhase])));
+      await tap('[data-a="backup-all"]'); await page.waitForFunction(() => window.__saved.length >= 6, null, { timeout: 20000 }); await ff(600);
+      const s4 = await subs();
+      check(P + 'a second backup in the same visit reads nothing again', s4.filter(s => FOOD_RE.test(s.path)).length === s3.filter(s => FOOD_RE.test(s.path)).length, JSON.stringify(s4.slice(s3.length)));
+      check(P + 'no food-family read is left open', s4.filter(s => FOOD_RE.test(s.path)).every(s => s.off), JSON.stringify(s4.filter(s => FOOD_RE.test(s.path) && !s.off)));
+      const w1 = (await writes()).filter(w => FOOD_RE.test(w.path));
+      check(P + 'nothing of the food family is written or deleted', !w1.length, JSON.stringify(w1));
+      // Jan 6: every week scored before version 3 is final, so nothing reads food at all (a backup still may)
+      await open({ time: T('2027-01-06T20:30:00Z').getTime(), docs: lDocs('2026-12-14') });
+      for (const t of TAB_LIST) { await go(page, t); await ff(600); }
+      const s5 = (await subs()).filter(s => FOOD_RE.test(s.path));
+      check(P + 'once every earlier-rules week is final, no food-family document or collection is read', !s5.length, JSON.stringify(s5.map(s => s.path)));
+      const er = await allErrors();
+      check(P + 'no errors', !er.length, er.join(' | '));
+    });
+
+    /* ---------- O: old docs are harmless ---------- */
+    await section('O', async () => {
+      const P = B + ' O ';
+      const docs = wDocs(), fam = famOf(docs);
+      for (const pid of ['tyson', 'jacquie']) {
+        await open({ time: pm(TUE), me: pid, docs });
+        const drew = [];
+        for (const t of TAB_LIST) { await go(page, t); await ff(700); drew.push([t, await M(() => ({ main: (document.getElementById('main') || {}).childElementCount || 0, title: (document.getElementById('navTitle') || {}).textContent || '' }))]); }
+        check(P + pid + ': every tab draws with every old food shape in the account', drew.every(([, r]) => r.main > 0 && r.title), JSON.stringify(drew));
+        const er = await allErrors(), ban = await banners();
+        check(P + pid + ': no page error, no console error, no safety banner', !er.length && !ban.err && !ban.fail && !ban.errs.length, JSON.stringify({ er, ban }));
+        const fw = (await writes()).filter(w => FOOD_RE.test(w.path));
+        check(P + pid + ': nothing is written to or deleted from a food-family path', !fw.length, JSON.stringify(fw));
+        const moved = await M(seed => Object.keys(seed).filter(p => JSON.stringify(window.__store[p]) !== JSON.stringify(seed[p])), fam);
+        check(P + pid + ': every old food-family document is byte-for-byte as it was (' + Object.keys(fam).length + ')', !moved.length, moved.join(', '));
+        // what this version does write keeps what older versions read (a cached older phone may open it next)
+        const kept = await M(p => { const s = window.__store, pr = s['profiles/' + p] || {}, w = s['profiles/' + p + '/weekgoals/2026-12-14'] || null; return { doctor: pr.doctor, rem: pr.reminders, badges: pr.badges, wg: w }; }, pid);
+        const oldB = pid === 'tyson' ? OLD_PROFILE_T : OLD_PROFILE_J, oldWg = pid === 'tyson' ? OLD_T : OLD_J;
+        check(P + pid + ': the profile keeps its old fields (doctor targets, the water reminder, food badges)', JSON.stringify(kept.doctor) === JSON.stringify(oldB.doctor) && kept.rem && kept.rem.water === oldB.reminders.water && Object.keys(oldB.badges).every(k => kept.badges && kept.badges[k] === oldB.badges[k]), JSON.stringify(kept));
+        check(P + pid + ': this week\'s new snapshot carries last week\'s nutrition targets for older versions, and is scored 2', !!kept.wg && Object.keys(oldWg).every(k => kept.wg[k] === oldWg[k]) && kept.wg.scoring === 2, JSON.stringify(kept.wg));
+        // Download a backup
+        await go(page, 'me'); await ff(500);
+        await tap('[data-a="backup-all"]'); await page.waitForFunction(() => window.__saved.length >= 3, null, { timeout: 20000 });
+        const files = await M(() => window.__saved.map(f => ({ filename: f.filename, data: f.data })));
+        const js = files.find(f => f.filename === 'morning-laps-backup-' + TUE + '.json'), csv = files.find(f => f.filename === 'morning-laps-old-logs-' + TUE + '.csv'), wcsv = files.find(f => f.filename === 'morning-laps-workouts-' + TUE + '.csv');
+        let bdocs = null; try { bdocs = JSON.parse(js.data).docs; } catch (e) { /* reported below */ }
+        const gone = Object.keys(fam).filter(p => !bdocs || JSON.stringify(bdocs[p]) !== JSON.stringify(fam[p]));
+        check(P + pid + ': Download a backup: three files, and the JSON holds every old food day, saved meal, shared food, restaurant and meal prep, exactly', !!(js && csv && wcsv && bdocs) && !gone.length, JSON.stringify({ files: files.map(f => f.filename), missing: gone }));
+        check(P + pid + ': the backup has the meal preps', !!bdocs && ['preps/p-zz1', 'preps/p-zz2'].every(p => p in bdocs), bdocs ? Object.keys(bdocs).filter(p => /^preps\//.test(p)).join(', ') : 'no backup');
+        check(P + pid + ': the old logs spreadsheet lists the old food items, for both people', !!csv && OLD_ITEM_NAMES.every(n => csv.data.includes(n)) && /Tyson/.test(csv.data) && /Jacquie/.test(csv.data), csv ? csv.data.slice(0, 300) : 'no file');
+      }
+      // Copy backup, where files cannot be saved
+      await open({ time: pm(TUE), docs, dl: 'null', pre: CLIP });
+      await go(page, 'me');
+      await page.waitForFunction(() => /\d+(\.\d)? (KB|MB)/.test((document.getElementById('backupSize') || {}).textContent || ''), null, { timeout: 20000 });
+      await tap('[data-a="backup-copy"]'); await ff(800);
+      const copied = await M(() => window.__clip || ((document.getElementById('backupText') || {}).value) || '');
+      let cdocs = null; try { cdocs = JSON.parse(copied).docs; } catch (e) { /* reported below */ }
+      const cgone = Object.keys(fam).filter(p => !cdocs || JSON.stringify(cdocs[p]) !== JSON.stringify(fam[p]));
+      check(P + 'Copy backup holds every old food-family document too, preps included', !!cdocs && !cgone.length, cdocs ? 'missing: ' + cgone.join(', ') : 'nothing copied: ' + copied.slice(0, 120));
+      const er = await allErrors();
+      check(P + 'Copy backup: no errors', !er.length, er.join(' | '));
+    });
+
+    /* ---------- C: the coach ---------- */
+    await section('C', async () => {
+      const P = B + ' C ';
+      await open({ time: pm(TUE), docs: wDocs() });
+      await go(page, 'coach'); await ff(900);
+      if (await has('#coachSeg [data-v="me"]')) { await tap('#coachSeg [data-v="me"]'); await ff(300); }
+      // WebKit sometimes drops the tap on Send (as in v41): the click is then made in the page
+      const sendTap = async n0 => { await tap('#chatSend'); await page.waitForTimeout(300); if ((await M(() => (window.__chatAsked || []).length)) <= n0 && bn === 'webkit') await M(() => document.getElementById('chatSend').click()); };
+      const send = async (text, script, reply) => {
+        await M(([s, r]) => { window.__chatScript = s; window.__chatText = r; window.__chatToolOut = null; }, [script, reply]);
+        const n0 = await M(() => (window.__chatAsked || []).length);
+        await page.fill('#chatText', text); await sendTap(n0);
+        await page.waitForFunction(n => (window.__chatAsked || []).length > n && window.__chatToolOut && !Object.values(window.MorningLaps.chatBusy).some(Boolean), n0, { timeout: 20000 });
+        await page.waitForTimeout(350); await ff(300); return M(() => window.__chatToolOut);
+      };
+      // the Done card and the log card are both .logcard; every other coach card is .ccard
+      const cards = () => M(() => ({ log: document.querySelectorAll('#main .logcard, #ov .logcard').length, any: document.querySelectorAll('#main .ccard, #ov .ccard').length }));
+      const REPLY = 'The app tracks workouts only now, so I won\'t log that. A short walk later would fit your day nicely.';
+      const CHAT = /^profiles\/tyson\/chat\/[^/]+$/, OWN = /^data\/users\/[^/]+\/(prefs|drafts)$/;
+      const c0 = await cards(), w0 = (await writes()).length;
+      await send('I had a burger for lunch', [], REPLY); await quiet();
+      const w1 = (await writes()).slice(w0), c1 = await cards();
+      const last = await M(() => { const b = Array.from(document.querySelectorAll('#main .cmsg.coach')).pop(); return b ? b.textContent.replace(/\s+/g, ' ').trim() : ''; });
+      check(P + '"I had a burger for lunch": one short reply, shown as the coach\'s last message', last.includes(REPLY), last);
+      check(P + 'no Done card, no log card and no other card', c1.log === 0 && c1.any === c0.any, 'before ' + JSON.stringify(c0) + ', after ' + JSON.stringify(c1));
+      // A chat turn writes, in the thread (profiles/tyson/chat/<id>): the message, the reply and, on the day's first
+      // message, the hello the Coach tab was showing (89-more.js helloFor: saved with the first reply). Nothing else, but
+      // this account's own private corner (data/users/<uid>/prefs or drafts) may be flushed meanwhile.
+      const chatPaths = Array.from(new Set(w1.filter(w => CHAT.test(w.path)).map(w => w.path)));
+      const other = w1.filter(w => !CHAT.test(w.path) && !OWN.test(w.path));
+      const tdocs = await M(ps => ps.map(p => window.__store[p] || null), chatPaths);
+      const mine = tdocs.filter(d => d && d.role === 'me'), replies = tdocs.filter(d => d && d.role === 'coach' && !d.hello), hellos = tdocs.filter(d => d && d.role === 'coach' && d.hello);
+      check(P + 'no database write but the chat thread: the message, the reply (and the day\'s hello, saved with the first message)',
+        !other.length && w1.every(w => w.op === 'set') && mine.length === 1 && mine[0].text === 'I had a burger for lunch' && replies.length === 1 && hellos.length <= 1 && chatPaths.length === mine.length + replies.length + hellos.length, JSON.stringify({ w1, roles: tdocs.map(d => d && (d.role + (d.hello ? ' hello' : ''))) }));
+      const acctW = w1.filter(w => OWN.test(w.path)); if (acctW.length) console.log('NOTE ' + P + 'the chat turn also wrote this account\'s own ' + acctW.map(w => w.path.split('/').pop()).join(', '));
+      const replyDoc = replies[0] || null;
+      check(P + 'the stored reply has the text and no cards', !!replyDoc && String(replyDoc.text || '').indexOf(REPLY) === 0 && !(replyDoc.cards && replyDoc.cards.length), JSON.stringify(replyDoc));
+      const call = await M(() => { const a = (window.__chatAsked || []).slice(-1)[0]; return a ? { input: a.input, system: a.system || '', tools: a.tools, defs: a.toolDefs.map(t => ({ name: t.name, bytes: new TextEncoder().encode(String(t.description || '')).length, text: String(t.description || '') + ' ' + JSON.stringify(t.inputSchema || {}) })) } : null; });
+      const foody = /food|meal|prep|water|drink|restaurant|menu|label|estimate|nutrition|calorie|protein|macro/i;
+      check(P + 'no food tool in the list (no find_food, save_food or the like)', !!call && !call.tools.some(n => foody.test(n)) && !call.tools.includes('find_food') && !call.tools.includes('save_food'), call ? call.tools.join(', ') : 'no call');
+      check(P + 'every tool description is under 1024 bytes, and there are at most 16 tools', !!call && call.defs.every(d => d.bytes < 1024) && call.defs.length <= 16, call ? JSON.stringify(call.defs.filter(d => d.bytes >= 900).map(d => [d.name, d.bytes])) + ' of ' + call.defs.length : 'no call');
+      // no tool offers food any more: look_up has no food, ideas or protein_target_days, change_setting no calories,
+      // protein or water reminder, show_button no menu or Fuel (decisions, "Coach"). "water" and "meal" are left out of
+      // this search on purpose: sauna advice and an after-meal walk are workout text that stays.
+      const toolFood = call ? call.defs.filter(d => /\b(food|foods|fuel|calorie|calories|kcal|protein|macros?|carbs|restaurants?|nutrition)\b/i.test(d.text)).map(d => d.name + ': ' + (d.text.match(/.{0,50}\b(food|foods|fuel|calorie|calories|kcal|protein|macros?|carbs|restaurants?|nutrition)\b.{0,50}/i) || [''])[0]) : ['no call'];
+      check(P + 'no tool description or input schema offers food, calories, protein or Fuel', !toolFood.length, toolFood.join(' | '));
+      check(P + 'the coach is told the app tracks workouts only', !!call && /tracks workouts only now/.test(call.system + '\n' + call.input), '');
+      check(P + 'none of the old food logs is in what the coach is sent', !!call && !(call.system + call.input).includes(LEFT), '');
+      // the AI tries to log food and water anyway
+      const E = (type, x) => ({ tool: 'log_it', args: { entries: [Object.assign({ type, date: 'today' }, x || {})] } });
+      const script = [E('food', { name: 'Burger', calories: 700, protein: 35 }), E('water', { oz: 16 }), E('estimate', { text: 'burger and fries' }), E('label', { name: 'Granola bar' }), E('prep', { prep: 'p-zz1', servings: 1 }), E('drink', { name: 'Latte' }), E('meal', { meal: 'm-zz1' }),
+        E('edit', { what: 'food', id: 'o3', date: '2026-12-14' }), E('edit', { what: 'water', date: '2026-12-14', oz: 40 }), E('delete', { what: 'food', id: 'o3', date: '2026-12-14' }), E('move', { id: 'o3', date: '2026-12-14', to: TUE }),
+        { tool: 'log_it', args: { entries: [{ type: 'activity', activity: 'walk', minutes: 20, date: 'today' }, { type: 'drink', name: 'Latte', date: 'today' }] } }];
+      const c2 = await cards(), w2 = (await writes()).length;
+      const outs = await send('Log my lunch: a burger and fries, and a big glass of water', script, 'The app tracks workouts only now, so I won\'t log that.');
+      await quiet();
+      check(P + 'log_it with food, water, an estimate, a label, a prep, a drink, a meal, a food or water edit, a food delete or a food move is refused with the one kind message', Array.isArray(outs) && outs.length === script.length && outs.every(o => o && o.error === LOG_KIND_ERR), JSON.stringify(outs));
+      const w3 = (await writes()).slice(w2);
+      check(P + 'nothing is written for them (no food, no session, no card): only the chat thread', !w3.some(w => FOOD_RE.test(w.path)) && w3.every(w => CHAT.test(w.path) || OWN.test(w.path)) && JSON.stringify(await cards()) === JSON.stringify(c2), JSON.stringify(w3));
+      const er = await allErrors();
+      check(P + 'no errors', !er.length, er.join(' | '));
+    });
+
+    /* ---------- S: scoring ---------- */
+    // Tue Dec 15, the publish week (scoring 2, locked in the week's own snapshots: Move 50 + Fuel 20 + Water 15 + Bonus 15).
+    // Tyson, lifting program, goal 4 activity days and 2 lift days: Mon Dec 14 push (a lift day, with 20 min treadmill).
+    //   Move  = 30 x min(1, 1/4) + 20 x min(1, 1/2)                                     = 7.5 + 10 = 17.5
+    //   Fuel  : Mon 2000 kcal inside 1920-2640 (1) and 140 g >= 0.9 x 133 = 119.7 (1): 0.7 + 0.3 = 1
+    //           Tue 1000 kcal < 0.5 x 2400 = 1200 (0), 50 g < 119.7 (0)                             = 0
+    //           20 x min(1, round(1 x 100) / 100 / 5)                                               = 4
+    //   Water : Mon 104 / 104 = 1, Tue 52 / 104 = 0.5: 15 x min(1, 1.5 / 5)                         = 4.5
+    //   Bonus : personal best 5 (minutes > 0, his Dec 7 week has none), variety 0 (push, treadmill), weekend 0 = 5
+    //   total = round(17.5 + 4 + 4.5 + 5) = 31. Shown: Move round(17.5) = 18, Bonus 5, Earlier rules 31 - 18 - 5 = 8
+    // Jacquie, pick-your-own, goal 3 days of 10 min or more: Mon Dec 14 easy walk 20 min.
+    //   Move  = 50 x min(1, 1/3)                                                         = 16.667
+    //   Fuel  : Mon 1500 kcal inside 1440-1980 (1), 60 g < 0.9 x 105 = 94.5 (0): 0.7; 20 x min(1, 0.7 / 5) = 2.8
+    //   Water : Mon 40 / 80 = 0.5: 15 x min(1, 0.5 / 5)                                             = 1.5
+    //   Bonus : personal best 5, variety 0, weekend 0                                               = 5
+    //   total = round(16.667 + 2.8 + 1.5 + 5) = round(25.967) = 26. Shown: Move 17, Bonus 5, Earlier rules 26 - 17 - 5 = 4
+    // Week of Dec 7 (provisional until Wed Dec 16, scoring 2): only the base seed's Dec 8 food. Tyson 280 kcal (0), 52 g (0),
+    //   water 40 / 104: 15 x 0.3846 / 5 = 1.15 -> 1. Jacquie 200 kcal (0), 30 g (0), water 20 / 80: 15 x 0.25 / 5 = 0.75 -> 1. 1-1.
+    // Sun Dec 27, the week of Dec 21 (scoring 3: Move 77 + Bonus 23, whole points, 100 for a full week).
+    // Tyson, program (goal 4, 2 lift days): Mon push and Wed pull (lift days), Fri easy walk 30, Sat treadmill 25.
+    //   Move  = 46 x min(1, 4/4) + 31 x min(1, 2/2) = 77
+    //   Bonus = 8 (more minutes than his Dec 14 week, one push day) + 8 (push, pull, treadmill, walk: 4 kinds) + 7 (Saturday) = 23
+    //   total = 100
+    // Jacquie, pick-your-own (goal 3 days of 10 min): Mon easy walk 20, Sat chair yoga 15. Her snapshot for the week was
+    //   locked as scoring 2 (a cached Version 42 phone): it is still scored 3.
+    //   Move  = 77 x min(1, 2/3) = 51.333 -> shown 51; Bonus = 8 (35 min > 20) + 0 (2 kinds) + 7 (Saturday) = 15
+    //   total = round(66.333) = 66
+    // Plans swapped for that week (Tyson pick-your-own, goal 3; Jacquie lifting program, goal 4 and 2 lift days):
+    //   Tyson   Move = 77 x min(1, 4/3) = 77, Bonus 23: 100
+    //   Jacquie Move = 46 x min(1, 2/4) + 31 x min(1, 0/2) = 23, Bonus 8 + 0 + 7 = 15: 38
+    // On Dec 27 both earlier-rules weeks are past Tuesday and close with their stored numbers: Dec 14 31-26 (Tyson), Dec 7 1-1.
+    await section('S', async () => {
+      const P = B + ' S ';
+      const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-6;
+      const comp = () => M(() => {
+        const q = s => document.querySelector(s), t = e => (e ? e.textContent.replace(/\s+/g, ' ').trim() : null), mini = q('#main .mini'), rows = [];
+        if (mini) { const k = Array.from(mini.children); for (let i = 3; i + 2 < k.length; i += 3) rows.push({ label: t(k[i]), a: t(k[i + 1].querySelector('b.num')), b: t(k[i + 2].querySelector('b.num')) }); }
+        const fair = Array.from(document.querySelectorAll('#fairRules li')).map(t);
+        return { my: t(q('#myPts')), their: t(q('#theirPts')), rows, fairNow: t(q('#fairNow')), fairEarlier: t(q('#fairEarlier')), fair, move: fair.find(x => /^Move, 77 points\./.test(x)) || '',
+          chips: Array.from(document.querySelectorAll('#fairRules .chip.accent')).map(t), wk: Object.fromEntries(Array.from(document.querySelectorAll('#seasonCard .wk[data-wk]')).map(e => [e.dataset.wk, t(e.querySelector('.num'))])), head: t(q('#recapHead')), state: t(q('#recapState')) };
+      });
+      const score = (p, ws) => M(([p, ws]) => { const s = window.MorningLaps.weekScore(p, ws); return JSON.parse(JSON.stringify(s)); }, [p, ws]);
+      // 1-2: the publish week, Tuesday, as Tyson
+      await open({ time: pm(TUE), docs: sDocs({}) });
+      await go(page, 'compete'); await ff(900);
+      const c = await comp(), ty = await score('tyson'), ja = await score('jacquie');
+      check(P + 'publish week: Tyson 31 (Move 17.5, Fuel 4, Water 4.5, Bonus 5), Jacquie 26 (Move 16.667, Fuel 2.8, Water 1.5, Bonus 5), from the old food on its own days',
+        ty.scoring === 2 && near(ty.move, 17.5) && near(ty.fuel, 4) && near(ty.water, 4.5) && ty.bonus === 5 && ty.total === 31 && ty.earlier === 8 &&
+        ja.scoring === 2 && near(ja.move, 50 / 3) && near(ja.fuel, 2.8) && near(ja.water, 1.5) && ja.bonus === 5 && ja.total === 26 && ja.earlier === 4, JSON.stringify({ ty, ja }));
+      check(P + 'publish week on Compete: 31 against 26; Move /50 18 and 17, Bonus /15 5 and 5, Earlier rules /35 8 and 4',
+        c.my === '31' && c.their === '26' && JSON.stringify(c.rows) === JSON.stringify([{ label: 'Move /50', a: '18', b: '17' }, { label: 'Bonus /15', a: '5', b: '5' }, { label: 'Earlier rules /35', a: '8', b: '4' }]), JSON.stringify(c.rows) + ' ' + c.my + '-' + c.their);
+      check(P + 'How it works: "This week keeps the rules it started with ..." and a "Starts Mon Dec 21" chip on each person\'s line',
+        c.fairNow === 'This week keeps the rules it started with: Move 50, Bonus 15 and Earlier rules 35. The rules below start Dec 21.' && c.chips.length === 2 && c.chips.every(x => x === 'Starts Mon Dec 21'), JSON.stringify({ now: c.fairNow, chips: c.chips }));
+      check(P + 'How it works: this week\'s rule, then the version 3 rule from Dec 21, for both people',
+        c.move.includes('Tyson, on the lifting program: 30 for activity days (goal 4 a week) plus 20 for lift days (goal 2 a week).') && c.move.includes('Tyson, on the lifting program: 46 for activity days (goal 4 a week) plus 31 for lift days (goal 2 a week).') &&
+        c.move.includes('Jacquie, on pick-your-own: 50 for active days of 10 minutes or more (goal 3 a week).') && c.move.includes('Jacquie, on pick-your-own: 77 for active days of 10 minutes or more (goal 3 a week).'), c.move);
+      check(P + 'How it works ends with "Weeks before Dec 21 kept the rules they were scored with."', c.fairEarlier === 'Weeks before Dec 21 kept the rules they were scored with.', c.fairEarlier);
+      check(P + 'How it works: 100 points from workouts, and the Bonus 23 rule (8 / 8 / 7) exactly',
+        c.fair.includes('100 points a week, all from your workouts.') && c.fair.includes('Bonus, 23 points. 8 for more active minutes than your own last week, 8 for three different kinds of activity, and 7 for moving on Saturday or Sunday. Watch minutes add time, not a new kind.'), JSON.stringify(c.fair));
+      // food saved now by a phone still on Version 42: nothing listens for it, so this visit's score does not move (the
+      // week reads its days again from the account when it closes; see 31-old-weeks.js readOldWeeks(true)). Had it been
+      // read: Tue 2000 kcal in range (1) and 140 g (1), water 104/104 = 1 -> Fuel 20 x 2/5 = 8, Water 15 x 2/5 = 6: 37.
+      await M(() => { window.__remoteSet('profiles/tyson/food/2026-12-15', { v: 1, date: '2026-12-15', items: [{ id: 'late', meal: 'd', name: 'Late dinner', qty: 1, unit: 'plate', n: [2000, 140, 0, 0] }], water: 104 }); });
+      await ff(800);
+      const tyLate = await score('tyson'), cLate = await comp();
+      check(P + 'food saved later by an older phone adds nothing in this visit: still 31', tyLate.total === 31 && near(tyLate.fuel, 4) && near(tyLate.water, 4.5) && cLate.my === '31', JSON.stringify({ total: tyLate.total, fuel: tyLate.fuel, water: tyLate.water, shown: cLate.my }));
+      // 1: a final week before Dec 14 is its stored number
+      const f30 = await score('tyson', '2026-11-30'), g30 = await score('jacquie', '2026-11-30'), live30 = await M(() => window.MorningLaps.scoreFacts(window.MorningLaps.weekFacts('tyson', '2026-11-30')).total);
+      check(P + 'the final week of Nov 30 is its stored result, 61-58 ("Tyson 61–58" in the season), not a recount (' + live30 + ')', f30.total === 61 && g30.total === 58 && c.wk['2026-11-30'] === 'Tyson 61–58' && c.wk['2026-11-16'] === 'Tie 58–58' && c.wk['2026-11-02'] === 'Jacquie 60–62', JSON.stringify(c.wk));
+      check(P + 'the week of Dec 7 is provisional at 1–1 (its old food still counts until it closes on Wednesday)', c.wk['2026-12-07'] === '1–1' && (await score('tyson', '2026-12-07')).total === 1 && (await score('jacquie', '2026-12-07')).total === 1, JSON.stringify(c.wk));
+      await M(() => { window.__remoteSet('profiles/jacquie/sessions/2026-12-03', { v: 2, date: '2026-12-03', kind: 'activity', acts: [{ id: 'a-late', a: 'walkeasy', name: 'Easy walk', min: 90, feel: 'good', hurt: false, note: '', mv: true, at: '2026-12-03T12:00:00Z' }], savedAt: '2026-12-15T20:00:00Z', updatedAt: '2026-12-15T20:00:00Z' }); });
+      await ff(800);
+      const c1 = await comp(), g30b = await score('jacquie', '2026-11-30');
+      check(P + 'a late entry in a final week moves nothing: still 61-58', g30b.total === 58 && c1.wk['2026-11-30'] === 'Tyson 61–58', JSON.stringify([g30b.total, c1.wk['2026-11-30']]));
+      const rw = (await writes()).filter(w => /^results\//.test(w.path));
+      check(P + 'no stored result is written on Tuesday (nothing has closed)', !rw.length, JSON.stringify(rw));
+      check(P + 'the food of a final week (Dec 1) is never read', !(await subs()).some(s => /\/food\/2026-12-01$/.test(s.path)), '');
+      // 3-5: the week of Dec 21, Sunday, as Tyson (Tyson program, Jacquie pick-your-own, her snapshot locked as scoring 2)
+      await open({ time: pm(SUN3), docs: sDocs({ v3: true, more: () => ({ 'profiles/jacquie/weekgoals/2026-12-21': wg('2026-12-21', 'choice', 3, 3, 2) }) }) });
+      await page.waitForFunction(() => window.__store['results/2026-12-14'] && window.__store['results/2026-12-07'], null, { timeout: 20000 }); await quiet();
+      await go(page, 'compete'); await ff(900);
+      const r14 = await M(() => window.__store['results/2026-12-14']), r07 = await M(() => window.__store['results/2026-12-07']);
+      check(P + 'the publish week closes with the numbers it was scored with: 31-26, Tyson; Dec 7 closes 1-1', r14 && r14.tyson === 31 && r14.jacquie === 26 && r14.winner === 'tyson' && r14.final === true && r07 && r07.tyson === 1 && r07.jacquie === 1 && r07.winner === null, JSON.stringify({ r14, r07 }));
+      const v = await comp(), t3 = await score('tyson'), j3 = await score('jacquie');
+      check(P + 'week of Dec 21: Tyson (program) 100 = Move 46 + 31 and Bonus 8 + 8 + 7; Jacquie (pick-your-own, locked as 2 by an older phone) 66 = Move 77 x 2/3 and Bonus 8 + 0 + 7',
+        t3.scoring === 3 && near(t3.move, 77) && t3.pb === 8 && t3.variety === 8 && t3.weekend === 7 && t3.bonus === 23 && t3.total === 100 && t3.earlier === 0 &&
+        j3.scoring === 3 && near(j3.move, 77 * 2 / 3) && j3.pb === 8 && j3.variety === 0 && j3.weekend === 7 && j3.total === 66 && j3.earlier === 0 && t3.fuel === 0 && t3.water === 0, JSON.stringify({ t3, j3 }));
+      check(P + 'week of Dec 21 on Compete: 100 against 66, Move /77 77 and 51, Bonus /23 23 and 15, no Earlier rules row, all whole numbers',
+        v.my === '100' && v.their === '66' && JSON.stringify(v.rows) === JSON.stringify([{ label: 'Move /77', a: '77', b: '51' }, { label: 'Bonus /23', a: '23', b: '15' }]) && [v.my, v.their].concat(...v.rows.map(r => [r.a, r.b])).every(x => /^\d+$/.test(x)), JSON.stringify(v.rows) + ' ' + v.my + '-' + v.their);
+      check(P + 'How it works shows the version 3 rule only: no "keeps the rules" line, no chip; "Weeks before Dec 21 kept the rules they were scored with."',
+        v.fairNow === null && !v.chips.length && v.fair.includes('100 points a week, all from your workouts.') && v.move.includes('Tyson, on the lifting program: 46 for activity days (goal 4 a week) plus 31 for lift days (goal 2 a week).') &&
+        v.move.includes('Jacquie, on pick-your-own: 77 for active days of 10 minutes or more (goal 3 a week).') && v.fairEarlier === 'Weeks before Dec 21 kept the rules they were scored with.', JSON.stringify({ now: v.fairNow, chips: v.chips, move: v.move, earlier: v.fairEarlier }));
+      check(P + 'the season shows the closed weeks: Dec 14 "Tyson 31–26", Dec 7 "Tie 1–1", Nov 30 still "Tyson 61–58"', v.wk['2026-12-14'] === 'Tyson 31–26' && v.wk['2026-12-07'] === 'Tie 1–1' && v.wk['2026-11-30'] === 'Tyson 61–58', JSON.stringify(v.wk));
+      const old = (await writes()).filter(w => /^results\/2026-1[01]-/.test(w.path)), keptR = await M(seed => Object.keys(seed).every(p => JSON.stringify(window.__store[p]) === JSON.stringify(seed[p])), resultsThrough('2026-11-30'));
+      check(P + 'the results stored before Dec 7 are never written again', !old.length && keptR, JSON.stringify(old));
+      // 5: plans swapped, as Jacquie
+      await open({ time: pm(SUN3), me: 'jacquie', docs: sDocs({ v3: true, t: { plan: 'choice', move: { goalDays: 3, minMinutes: 10, protect: [] } }, j: { plan: 'program' },
+        more: () => ({ 'profiles/tyson/weekgoals/2026-12-21': wg('2026-12-21', 'choice', 3, 3, 3), 'profiles/jacquie/weekgoals/2026-12-21': wg('2026-12-21', 'program', 4, 2, 3), 'profiles/jacquie/settings/program': { startDate: '2026-12-21', goal: 4, liftGoal: 2, maxed: {}, swaps: {}, split: 'full' } }) }) });
+      await go(page, 'compete'); await ff(900);
+      const x = await comp(), t4 = await score('tyson'), j4 = await score('jacquie');
+      check(P + 'plans swapped: Tyson (pick-your-own) 100 = Move 77 and Bonus 23; Jacquie (program) 38 = Move 46 x 2/4 + 31 x 0/2 and Bonus 8 + 0 + 7',
+        near(t4.move, 77) && t4.bonus === 23 && t4.total === 100 && near(j4.move, 23) && j4.bonus === 15 && j4.total === 38, JSON.stringify({ t4, j4 }));
+      check(P + 'plans swapped, on Jacquie\'s phone: 38 against 100, Move /77 23 and 77, Bonus /23 15 and 23',
+        x.my === '38' && x.their === '100' && JSON.stringify(x.rows) === JSON.stringify([{ label: 'Move /77', a: '23', b: '77' }, { label: 'Bonus /23', a: '15', b: '23' }]), JSON.stringify(x.rows) + ' ' + x.my + '-' + x.their);
+      check(P + 'plans swapped: How it works gives Tyson the pick-your-own rule and Jacquie the program rule',
+        x.move.includes('Tyson, on pick-your-own: 77 for active days of 10 minutes or more (goal 3 a week).') && x.move.includes('Jacquie, on the lifting program: 46 for activity days (goal 4 a week) plus 31 for lift days (goal 2 a week).') && !x.chips.length, x.move);
+      check(P + 'plans swapped: the publish week still closes 31-26 for Tyson (its own snapshots), shown on Jacquie\'s phone as "Tyson 26–31"', x.wk['2026-12-14'] === 'Tyson 26–31', JSON.stringify(x.wk));
+      const er = await allErrors();
+      check(P + 'no errors', !er.length, er.join(' | '));
+    });
+
+    /* ---------- P: startup ---------- */
+    // Listeners opened at startup, signed in (connect() in src/00-core.js; two private documents, prefs and drafts):
+    //   Version 42: per person 10 collections (sessions, food, health, weekgoals, meals, plans, notes, sleep, chat,
+    //               recaps) + 2 documents (settings, profile) = 12, x 2 people = 24; shared: 7 collections (foods,
+    //               results, iou, cheers, teamchat, restaurants, preps) + comp/settings = 8; + prefs and drafts = 2: 34
+    //   Version 43: per person 8 collections + 2 documents = 10, x 2 = 20; shared: 4 collections + comp/settings = 5;
+    //               + prefs and drafts = 2: 27
+    const V42_LISTENERS = 34;
+    const startupSubs = () => {
+      const L = ['doc:data/users/' + UID + '/prefs', 'doc:data/users/' + UID + '/drafts'];
+      ['tyson', 'jacquie'].forEach(p => { const pr = 'profiles/' + p; L.push('col:' + (p === 'tyson' ? 'sessions' : pr + '/sessions'));
+        ['health', 'weekgoals', 'plans', 'notes', 'sleep', 'chat', 'recaps'].forEach(c => L.push('col:' + pr + '/' + c));
+        L.push('doc:' + (p === 'tyson' ? 'settings/program' : pr + '/settings/program'), 'doc:' + pr); });
+      ['results', 'iou', 'cheers', 'teamchat'].forEach(c => L.push('col:' + c)); L.push('doc:comp/settings');
+      return L.sort();
+    };
+    await section('P', async () => {
+      const P = B + ' P ', bound = bn === 'webkit' ? 4000 : 3000, runs = [];
+      const init = acct(wDocs(), 'window.__dlMode="ok";window.__uid=' + JSON.stringify(UID) + ';' + CERR) + STUB + DBLOG;
+      for (let i = 0; i < 3; i++) {
+        const c = await browser.newContext(bn === 'webkit' ? Object.assign({}, devices['iPhone 15']) : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+        try {
+          const p = await c.newPage();
+          await p.clock.install({ time: pm(TUE) });
+          await p.addInitScript(() => { localStorage.setItem('ml.me', JSON.stringify('tyson')); });
+          await p.addInitScript(init);
+          const t0 = Date.now(); await p.goto(URL);
+          await p.waitForSelector('#main .card'); const card = Date.now() - t0;
+          await p.waitForFunction(() => window.MorningLaps && window.MorningLaps.state.ready); const rdy = Date.now() - t0;
+          const s = await p.evaluate(() => window.__dbLog.subs.filter(x => !x.ready).map(x => x.kind + ':' + x.path));
+          runs.push({ card, rdy, subs: s });
+        } finally { await c.close(); }
+      }
+      const med = k => runs.map(r => r[k]).sort((a, b) => a - b)[1];
+      console.log('NOTE ' + P + 'startup median of 3: first #main .card ' + med('card') + ' ms, state.ready ' + med('rdy') + ' ms (runs: ' + runs.map(r => r.card + '/' + r.rdy).join(', ') + '; bound ' + bound + ' ms)');
+      check(P + 'the first card shows within ' + bound + ' ms (median of 3)', med('card') < bound, med('card') + ' ms');
+      check(P + 'the page is ready within ' + bound + ' ms (median of 3)', med('rdy') < bound, med('rdy') + ' ms');
+      const s0 = runs[0].subs.slice().sort();
+      check(P + 'fewer listeners at startup than Version 42 (' + s0.length + ' against ' + V42_LISTENERS + '), none of them food', s0.length < V42_LISTENERS && !s0.some(x => FOOD_RE.test(x.slice(4))), s0.length + ': ' + s0.join(', '));
+      check(P + 'the startup listeners are exactly the 27 of Version 43', JSON.stringify(s0) === JSON.stringify(startupSubs()), 'extra: ' + s0.filter(x => !startupSubs().includes(x)).join(', ') + ' | missing: ' + startupSubs().filter(x => !s0.includes(x)).join(', '));
+    });
+
+    await browser.close();
+  }
+  process.exit(finish('v43') ? 1 : 0);
+})();

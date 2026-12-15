@@ -1,6 +1,6 @@
 // Me, everything except the look: the profile card and Switch, badges, gym, workout settings (rest timer, auto rest,
-// haptics, sound), sleep goal, coach style and tips, the passcode sheet, tab bar position, daily targets (body numbers,
-// doctor's numbers), weigh-ins, Apple Health, reminders, and workout style.
+// haptics, sound), sleep goal, coach style and tips, the passcode sheet, tab bar position, weigh-ins, Apple Health,
+// reminders, and workout style. (The daily targets steps, body numbers and doctor's numbers, were retired in Version 43.)
 // (Backup, the Dec 1 restore, the import banner and browser-only mode are in 15-me-backup.)
 const toastIs = (S, text) => S.waitFn(t => { const e = document.getElementById('toast'); return !!e && !e.hidden && e.textContent.indexOf(t) >= 0; }, text);
 // a toast leaves on the app's own clock: move the clock past it, so the next step never catches it half gone
@@ -111,49 +111,17 @@ module.exports = {
     await S.tap('[data-a="tabpos"][data-v="bottom"]'); await S.waitFor('html:not(.tabtop) [data-a="tabpos"][data-v="bottom"][aria-pressed="true"]');
     await S.step('tab-bar-bottom');
 
-    /* daily targets: body numbers */
-    await show(S, '#bodyCard h3');
-    await S.step('targets-card');
-    await S.tap('#bodyCard [data-a="form-set"][data-k="sex"][data-v="f"]'); await pressed(S, '#bodyCard [data-a="form-set"][data-v="f"]');
-    await S.step('targets-sex-female-unsaved');
-    await S.tap('#bodyCard [data-a="form-set"][data-k="sex"][data-v="m"]'); await pressed(S, '#bodyCard [data-a="form-set"][data-v="m"]');
-    await S.fill('#bodyCard input[data-k="age"]', '12');
-    await S.tap('[data-a="body-save"]'); await toastIs(S, 'The estimate is for adults');
-    await S.step('targets-age-refused');
-    await toastGone(S);
-    await S.fill('#bodyCard input[data-k="age"]', '35');
-    await S.fill('#bodyCard input[data-k="lb"]', '186');
-    await S.fill('#bodyCard input[data-k="ft"]', '5');
-    await S.fill('#bodyCard input[data-k="inch"]', '11');
-    await S.loc('#bodyCard select[data-k="activity"]').selectOption('mod');
-    await S.loc('#bodyCard select[data-k="pace"]').selectOption('lose05');
-    await show(S, '[data-a="body-save"]');
-    await S.step('targets-edited');
-    await S.tap('[data-a="body-save"]'); await toastIs(S, 'Targets set:'); await S.waitFor('#lockedTargets.banner');
-    await S.step('targets-saved');
-    await toastGone(S);
-    await show(S, '#bodyCard h3');
-    await S.step('targets-next-monday');
-
-    /* the doctor's numbers replace the estimate */
-    await S.fill('#bodyCard input[data-k="dkcal"]', '7000');
-    await S.tap('[data-a="body-save"]'); await toastIs(S, 'Doctor\'s calories: 800 to 6,000');
-    await S.step('doctor-calories-refused');
-    await toastGone(S);
-    await S.fill('#bodyCard input[data-k="dkcal"]', '2200');
-    await S.fill('#bodyCard input[data-k="dwater"]', '96');
-    await S.fill('#bodyCard input[data-k="dprotein"]', '150');
-    await S.tap('[data-a="body-save"]'); await toastIs(S, 'Targets set: 2,200 calories and 96 oz'); await S.waitFor('#bodyCard .chip.good');
-    await S.step('doctor-saved');
-    await toastGone(S);
-    await show(S, '#bodyCard h3');
-    await S.step('targets-from-doctor');
-    await S.fill('#bodyCard input[data-k="dkcal"]', '');
-    await S.fill('#bodyCard input[data-k="dwater"]', '');
-    await S.fill('#bodyCard input[data-k="dprotein"]', '');
-    await S.tap('[data-a="body-save"]'); await toastIs(S, 'Targets set:');
-    await S.step('doctor-cleared');
-    await toastGone(S);
+    /* daily targets: body numbers and the doctor's numbers (Version 43: the Daily targets card is gone) */
+    S.n++; // retired in Version 43: targets-card
+    S.n++; // retired in Version 43: targets-sex-female-unsaved
+    S.n++; // retired in Version 43: targets-age-refused
+    S.n++; // retired in Version 43: targets-edited
+    S.n++; // retired in Version 43: targets-saved
+    S.n++; // retired in Version 43: targets-next-monday
+    S.n++; // retired in Version 43: doctor-calories-refused
+    S.n++; // retired in Version 43: doctor-saved
+    S.n++; // retired in Version 43: targets-from-doctor
+    S.n++; // retired in Version 43: doctor-cleared
 
     /* weigh-ins */
     await show(S, '[data-a="weigh-save"]');
@@ -183,8 +151,8 @@ module.exports = {
     await show(S, '#remCard');
     await S.step('reminders-card');
     await S.fill('#remCard input[data-k="morning"]', '05:45');
-    await S.fill('#remCard input[data-k="water"]', '15:15');
-    await S.tap('[data-a="rem-save"]'); await toastIs(S, 'Steps updated: 5:45 AM on weekdays, water check at 3:15 PM.');
+    // Version 43 has no afternoon water check: its toast ends at "weekdays."; earlier versions add ", water check at ..."
+    await S.tap('[data-a="rem-save"]'); await toastIs(S, 'Steps updated: 5:45 AM on weekdays');
     await S.step('reminders-saved');
     await toastGone(S);
     await S.tap('#remCard summary'); await S.waitFor('#remCard details[open]');

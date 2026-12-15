@@ -1,7 +1,8 @@
 // Everything that interrupts a live workout: an iOS background reload on the warm-up screen and in the middle of an
 // exercise (the phone's storage wiped, the account keeps the draft), a plain reload, minimize to the pill and back,
-// other tabs while minimized (water on Fuel, Coach), eleven minutes in another app, "End early?" (back, keep it and
-// leave, resume from Today, save what's logged), and a second run that is discarded.
+// another tab while minimized (Coach; the Fuel tab and its water steps were retired in Version 43), eleven minutes in
+// another app, "End early?" (back, keep it and leave, resume from Today, save what's logged), and a second run that is
+// discarded.
 //
 // The clock is stopped after the page has loaded (see 07-live-full.js): time moves only with S.ff, so the elapsed
 // clock, the rest countdown and the pill are recorded as they are.
@@ -97,11 +98,8 @@ module.exports = {
     /* --- minimize in the middle of a rest; the app underneath --- */
     await S.tap('#wmMin'); await S.waitFn(() => !document.getElementById('wmPill').hidden); await T.ff(1600);
     await T.step('minimized-pill-on-train');
-    await tab('fuel'); await T.ff(600);
-    await T.step('fuel-with-the-pill');
-    await S.tap('#main [data-a="water"][data-oz="8"]'); await T.ff(1600);
-    await T.step('fuel-water-logged');
-    await T.ff(1500);                                          // the water message has gone
+    S.n++; // retired in Version 43: fuel-with-the-pill
+    S.n++; // retired in Version 43: fuel-water-logged
     await tab('coach'); await T.ff(600);
     await T.step('coach-with-the-pill');
     await tab('train'); await T.ff(600);

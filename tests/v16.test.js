@@ -4,7 +4,7 @@
 // Push / Pull / Legs history has weights on squat, latpull, inclinedb, dbrdl and seatedrow; Jacquie with her gym blank
 // or set to the Healthplex, one "Go easy on" area and one pain-flagged activity.
 // Run: node tests/v16.test.js   (ML_ONLY=C,W runs just those sections)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, score, finish, pgOpen } = require('./helpers');
+const { chromium, check, retired, results, T, newPage, val, txt, has, fill, go, score, finish, pgOpen } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const kvAll = page => page.evaluate(() => JSON.parse(localStorage.getItem('ml.kv') || '{}'));
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
@@ -229,19 +229,19 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('H the track walk logs its minutes, with laps and miles in the note', tr.a === 'hptrack' && tr.min === 32 && tr.note === '16 laps (2.0 mi)' && tr.mv === true, JSON.stringify(tr));
     // recovery rooms
     check('H after a workout is logged there is no page-level chip: the rooms are in Add, under Recovery', !(await has(page, '#heatChip')) && !(await txt(page, '#main')).includes('Sauna, steam or whirlpool after?'));
-    const min0 = await ML(page, () => window.MorningLaps.dayInfo('jacquie', '2026-12-09').minutes), water0 = (await kv(page, 'profiles/jacquie/food/' + WED) || { water: 0 }).water;
+    const min0 = await ML(page, () => window.MorningLaps.dayInfo('jacquie', '2026-12-09').minutes);
     await page.click('#addRecovery'); await page.waitForSelector('#cilogHeat');
     check('H Recovery lists the three rooms, with the safety line', same(await page.$$eval('#cilogHeat .seg button', els => els.map(e => e.textContent)), ['Dry sauna', 'Steam room', 'Whirlpool']) && (await txt(page, '#cilogHeat')).includes('Keep it to 10–15 minutes, drink water after, and get out if you feel dizzy or unwell. Skip it after drinking alcohol.'));
     await page.click('[data-a="ov-close"]'); await page.click('.act.hp[data-k="hpsauna"]'); await page.click('[data-hpback="hpsauna"] [data-a="act"]'); await page.waitForSelector('#actMin');
     check('H a recovery room defaults to 10 minutes', await val(page, '#actMin') === '10' && (await txt(page, '#heatNote')).startsWith('Keep it to 10–15 minutes'));
     for (let i = 0; i < 4; i++) await page.click('[data-a="act-min"][data-d="5"]');
     check('H and tops out at 20', await val(page, '#actMin') === '20');
-    await page.click('#actLog'); await page.waitForSelector('#toast:not([hidden]) [data-a="water-bottle"]');
+    // Version 43: the toast no longer offers water, so the save is awaited the way the track walk's is
+    await page.click('#actLog'); await page.waitForSelector('#ov', { state: 'hidden' });
     const sa = (await kv(page, 'profiles/jacquie/sessions/' + WED)).acts[1];
     check('H sauna minutes log as recovery and do not count toward active minutes', sa.a === 'hpsauna' && sa.min === 20 && sa.mv === false && (await ML(page, () => window.MorningLaps.dayInfo('jacquie', '2026-12-09').minutes)) === min0 && !(await has(page, '#heatChip')));
-    check('H right there it offers "+16.9 oz water"', (await txt(page, '#toast')).includes('+16.9 oz water'));
-    await page.click('#toast [data-a="water-bottle"]'); await page.waitForFunction(d => { const f = JSON.parse(localStorage.getItem('ml.kv'))['profiles/jacquie/food/' + d]; return f && f.water > 0; }, WED);
-    check('H the water button adds 16.9 oz', Math.abs((await kv(page, 'profiles/jacquie/food/' + WED)).water - water0 - 16.9) < 0.01);
+    retired('H right there it offers "+16.9 oz water"', 'Version 43: water logging is gone, so the toast has no water button');
+    retired('H the water button adds 16.9 oz', 'Version 43: water logging is gone');
     // classes and courts from the optional link
     await ctx.close(); await open({ me: 'jacquie', time: at(WED), init: local(seedDocs({ jGym: HP, jProfile: { move: { goalDays: 3, minMinutes: 10, protect: ['knee'] } } })) }); // the link sits in the check-in, before anything is logged
     await page.click('#ciExtra'); await page.waitForSelector('#hpExtra');
@@ -297,7 +297,8 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('M no Healthplex artwork is used: no images at all on the page', (await page.$$('#main img, #main picture, #wm img')).length === 0 && !/healthplex[^"']*\.(png|svg|jpg)/i.test(await page.content()));
     await go(page, 'program'); await pgOpen(page, 'morning');
     const plan = await page.evaluate(() => { const d = document.getElementById('morningPlan'); d.open = true; return d.textContent; });
-    check('M the morning plan is the Healthplex one for a full-body day', ['6:00', 'Up. Water, small bite.', '6:20', 'At the Healthplex. Warm-up 5–10 min.', '6:30', 'Full Body A (about 40 min, or 25 for express).', '7:15', 'Optional sauna or steam, 10 min. Drink water.', '7:35', 'Shower. Out the door by 8:15, at IMS by 9.', 'Weekdays the Healthplex opens at 5:15'].every(x => plan.includes(x)), plan);
+    // Version 43: the 6:00 row is "Up and dressed." (no water or food in the morning plan)
+    check('M the morning plan is the Healthplex one for a full-body day', ['6:00', 'Up and dressed.', '6:20', 'At the Healthplex. Warm-up 5–10 min.', '6:30', 'Full Body A (about 40 min, or 25 for express).', '7:15', 'Optional sauna or steam, 10 min. Drink water.', '7:35', 'Shower. Out the door by 8:15, at IMS by 9.', 'Weekdays the Healthplex opens at 5:15'].every(x => plan.includes(x)), plan);
     await go(page, 'train'); check('M the morning plan is no longer on Train', !(await has(page, '#morningPlan')));
     await page.click('[data-a="ci-pick"][data-v="tired"]'); await go(page, 'program'); await pgOpen(page, 'morning');
     const p2 = await page.evaluate(() => document.getElementById('morningPlan').textContent);
@@ -529,10 +530,10 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await page.click('#wmNext');
     const heat = await page.evaluate(() => ({ rooms: Array.from(document.querySelectorAll('#wmRooms button')).map(b => b.textContent), time: document.getElementById('wmStageTime').textContent, note: document.getElementById('wmHeatNote').textContent }));
     check('W then a sauna, steam or whirlpool timer, 10 minutes by default, with the safety line', same(heat.rooms, ['Dry sauna', 'Steam room', 'Whirlpool']) && heat.time === '10:00' && heat.note.startsWith('Keep it to 10–15 minutes'), JSON.stringify(heat));
-    await page.click('#wmRooms [data-k="hpsteam"]'); await page.click('#wmToggle'); await page.clock.fastForward(10 * 60000 + 600); await page.waitForSelector('#wmWater');
-    check('W the timer ends with the water reminder', (await txt(page, '#wmHeatOver')).includes('drink water') && (await txt(page, '#wmWater')) === '+16.9 oz water');
-    await page.click('#wmWater'); await page.waitForFunction(d => { const f = (JSON.parse(localStorage.getItem('ml.kv')) || {})['profiles/tyson/food/' + d]; return f && f.water > 16; }, WED);
-    check('W and its button adds 16.9 oz', Math.abs((await kv(page, 'profiles/tyson/food/' + WED)).water - 16.9) < 0.01 && await page.$eval('#wmWater', b => b.disabled));
+    await page.click('#wmRooms [data-k="hpsteam"]'); await page.click('#wmToggle'); await page.clock.fastForward(10 * 60000 + 600); await page.waitForSelector('#wmHeatOver');
+    // Version 43: the "drink water" advice stays; the +16.9 oz water button under it is gone
+    check('W the timer ends with the water reminder', (await txt(page, '#wmHeatOver')).includes('drink water') && !(await has(page, '#wmWater')));
+    retired('W and its button adds 16.9 oz', 'Version 43: water logging is gone, so the heat timer has no water button');
     await page.click('#wmFinish'); await waitView('finish'); await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');
     const rc = await ses(page, WED);
     check('W recovery logs the walk and stretch as one activity and the steam room as recovery', rc.acts.length === 2 && rc.acts[0].a === 'hppool' && rc.acts[0].name === 'Therapy pool walk + Stretch' && rc.acts[0].min === 11 && rc.acts[0].mv === true && rc.acts[1].a === 'hpsteam' && rc.acts[1].min === 10 && rc.acts[1].mv === false && rc.checkin === 'sore' && !(await has(page, '#wmHeat')), JSON.stringify(rc.acts));
@@ -606,7 +607,8 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     const begin = async () => { await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') { await fit('start'); await page.click('#wmStartSeq'); } await waitView('main'); };
     const leave = async () => { await page.click('[data-a="wm-quit"]'); await fit('quit'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' }); };
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); }
+      // Version 43: four tabs, Fuel is gone
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); }
       await go(page, 'train');
       if (who === 'tyson') {
         await page.click('[data-a="ci-pick"][data-v="strong"]'); await page.click('#ciStart'); await begin(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift');

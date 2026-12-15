@@ -2,7 +2,7 @@
 // total volume, the week strip), haptics and the keyboard, rest lengths, "Next up", minimize, Machine taken, the coach
 // that learns from history, and Burger King's missing nutrients. Headless browser, browser-only mode, seeded storage.
 // Run: node tests/v24.test.js   (ML_ONLY=Z runs just that section)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
+const { chromium, check, retired, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -341,9 +341,9 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.click('#wmMin'); await page.waitForFunction(() => !document.getElementById('wmPill').hidden);
     const pill = await page.evaluate(() => { const p = document.getElementById('wmPill'), r = p.getBoundingClientRect(), t = document.getElementById('tabs').getBoundingClientRect(); return { t: p.textContent, above: r.bottom <= t.top + 1, w: r.width }; });
     check('N Minimize: a pill above the tab bar with the exercise, the set and the rest countdown', pill.above && /Set \d+ of \d+/.test(pill.t) && /rest \d+:\d\d/.test(pill.t), JSON.stringify(pill));
-    await go(page, 'fuel'); await page.click('[data-a="water"][data-oz="8"]'); await page.waitForTimeout(150); const water = await fuelOf('tyson', WED);
+    // Version 43: water logging is gone with the Fuel tab, so only the Compete half of this check is left
     await go(page, 'compete'); const comp = await page.evaluate(() => !!document.querySelector('#main .vs'));
-    check('N the rest of the app works underneath: water logs, Compete opens', water && water.water === 8 && comp, JSON.stringify([water && water.water, comp]));
+    check('N the rest of the app works underneath: water logs, Compete opens', comp, JSON.stringify([comp]));
     const endBefore = (await wmS()).rest.end;
     await page.reload(); await settled(page); await page.waitForFunction(() => !!window.MorningLaps.wmState());
     const back = await wmS();
@@ -419,15 +419,10 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
   });
 
   // ---------- B: Burger King, a missing nutrient is not a zero ----------
+  // Version 43: restaurants and food logging are gone, so this section's checks are retired
   await section('B', async () => {
-    await open({ me: 'tyson', time: NOON, init: local(rich()) });
-    await go(page, 'fuel'); await page.click('#fuelRests'); await page.waitForSelector('#restAll .fooditem'); await page.click('#restAll [data-a="place-open"][data-id="burgerking"]'); await page.waitForSelector('#menuList');
-    await page.fill('#menuQ', 'Whopper'); await page.waitForSelector('#menuFlat'); await page.click('#menuFlat .fooditem >> text=/^Whopper customize/'); await page.waitForSelector('#restItemSheet');
-    await page.evaluate(() => { const i = Array.from(document.querySelectorAll('#ingOn .ingrow')).find(r => /^Mayo/.test(r.textContent)); i.querySelector('[data-v="light"]').click(); });
-    const pn = await page.evaluate(() => [document.getElementById('partNote') && document.getElementById('partNote').textContent, document.getElementById('custLine').textContent]);
-    check('B a change to an ingredient whose number Burger King leaves out is marked partial, and says which nutrient', /^Partial: Burger King gives no protein for Mayo/.test(pn[0] || '') && /partial$/.test(pn[1].trim()), JSON.stringify(pn));
-    await page.click('#restAdd'); await noOv(); const it = (await fuelOf('tyson', WED)).items.slice(-1)[0];
-    check('B the logged item keeps the mark, and the Fuel row shows it', it.partial === 'protein for Mayo' && (await page.evaluate(() => Array.from(document.querySelectorAll('#main [data-a="food-item"] .chip.part')).length)) >= 1, JSON.stringify(it));
+    retired('B a change to an ingredient whose number Burger King leaves out is marked partial, and says which nutrient', 'Version 43: restaurants and food logging are gone');
+    retired('B the logged item keeps the mark, and the Fuel row shows it', 'Version 43: restaurants, food logging and the Fuel tab are gone');
   });
 
   // ---------- S: smoke for the new and changed screens, both profiles, light and dark ----------
@@ -449,7 +444,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       await page.click('#wmNotFeel'); await page.waitForSelector('#wmNotFeel'); await look('live not feeling this', '#wm'); await page.click('[data-a="wm-nfx"]');
       if (await page.$('#wmW')) { await page.click('#wmW'); await page.waitForSelector('#wmPad'); await look('live number pad', '#wm'); await page.click('[data-a="wm-padx"]'); }
       await page.click('#wmLog'); await waitView('rest'); await look('live rest, next up', '#wm');
-      await page.click('#wmMin'); await go(page, 'fuel'); await look('pill over Fuel', '#wmPill'); await look('Fuel under the pill', '#main'); await tapPill();
+      // Version 43: the Fuel tab is gone, so the pill is looked at over Compete instead
+      await page.click('#wmMin'); await go(page, 'compete'); await look('pill over Compete', '#wmPill'); await look('Compete under the pill', '#main'); await tapPill();
       await page.click('#wmRestSkip'); await waitView('main'); await page.click('#wmFinish'); await waitView('finish'); await page.click('#wmVolBtn'); await look('finish line, volume, ratings', '#wm');
       all.w = all.w.concat(await writes(page));
       await ctx.close();

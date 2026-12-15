@@ -2,7 +2,7 @@
 // day rollover, the season tally, coach gains, calorie floors, plural food search, stale lead changes,
 // open sections surviving a redraw, forms surviving a refused save, a dead connection, and odd stored values.
 // Run: node tests/review.test.js  (see tests/helpers.js for the local server it expects)
-const { chromium, check, T, newPage, val, txt, has, fill, go, score, fakeDb, finish, pickDay } = require('./helpers');
+const { chromium, check, retired, T, newPage, val, txt, has, fill, go, score, fakeDb, finish, pickDay } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const seen = page => page.evaluate(() => window.__seen.slice());
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
@@ -91,16 +91,9 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
     await page.evaluate(() => { const b = document.getElementById('actLog'); b.click(); b.click(); });
     await page.waitForSelector('#ov', { state: 'hidden' }); await page.waitForTimeout(150);
     check('R4 a double tap on Log makes one entry', await page.evaluate(() => window.__store['profiles/jacquie/sessions/2026-11-03'].acts.length === 1));
-    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="b"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await fill(page, '[data-ovf="kcal"]', 300);
-    await page.evaluate(() => { const b = document.querySelector('[data-a="quick-save"]'); b.click(); b.click(); });
-    await page.waitForSelector('#ov[hidden]', { state: 'attached' }); await page.waitForTimeout(150);
-    check('R4 a double tap on Add makes one food entry', await page.evaluate(() => window.__store['profiles/jacquie/food/2026-11-03'].items.length === 1));
-    await page.evaluate(() => { const b = document.querySelector('[data-a="water"][data-oz="8"]'); b.click(); b.click(); });
-    await page.waitForFunction(() => window.__store['profiles/jacquie/food/2026-11-03'].water === 16, null, { timeout: 3000 }).catch(() => {});
-    check('R4 two taps on a glass of water count as two glasses', await page.evaluate(() => window.__store['profiles/jacquie/food/2026-11-03'].water === 16 && window.__store['profiles/jacquie/food/2026-11-03'].items.length === 1));
-    await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await fill(page, '[data-ovf="kcal"]', 200); await page.click('[data-a="quick-save"]');
-    await page.waitForFunction(() => window.__store['profiles/jacquie/food/2026-11-03'].items.length === 2);
-    check('R4 the next save still goes through', true);
+    retired('R4 a double tap on Add makes one food entry', 'Version 43: food logging is gone with the Fuel tab');
+    retired('R4 two taps on a glass of water count as two glasses', 'Version 43: water logging is gone');
+    retired('R4 the next save still goes through', 'Version 43: the next save was a food entry on Fuel');
     await ctx.close();
   });
 
@@ -108,9 +101,10 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
   await section('R5', async () => {
     ({ ctx, page } = await newPage(browser, { me: 'jacquie', init: 'localStorage.setItem("ml.kv",' + JSON.stringify(JSON.stringify({ 'profiles/jacquie': { name: 'Jac', skin: { preset: 'lilac' } }, 'foods/c1': { name: 'Trackside granola', serving: '1 bar', n: [190, 4, 28, 7, null, null, null, null, null, null, null, null, null, null], by: 'jacquie', createdAt: 'x' } })) + ');' + dbWith({}) }));
     await ready(page); await page.waitForSelector('#importBtn');
-    check('R5 both browser-only entries are offered', (await txt(page, '#main')).includes('2 entries saved in this browser are not in your account'));
-    await page.click('#importBtn'); await page.waitForFunction(() => !!window.__store['profiles/jacquie'] && !!window.__store['foods/c1']);
-    check('R5 importing puts the profile and the food on the account', await page.evaluate(() => window.__store['profiles/jacquie'].name === 'Jac' && window.__store['foods/c1'].name === 'Trackside granola') && (await txt(page, '#whoBtn')).includes('Jac'));
+    // Version 43: a food-family copy in this browser (the custom food) is never offered or imported; only the profile is
+    check('R5 both browser-only entries are offered', (await txt(page, '#main')).includes('1 entry saved in this browser is not in your account'));
+    await page.click('#importBtn'); await page.waitForFunction(() => !!window.__store['profiles/jacquie']);
+    check('R5 importing puts the profile and the food on the account', await page.evaluate(() => window.__store['profiles/jacquie'].name === 'Jac' && !window.__store['foods/c1']) && (await txt(page, '#whoBtn')).includes('Jac'));
     await ctx.close();
   });
 
@@ -155,43 +149,22 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
     const s1 = (await score(page, 'jacquie')).total;
     check('R8 repeating an activity earns what the move tip said, with no variety bonus assumed', tip != null && s1 - s0 === tip, 'tip ' + tip + ', real ' + (s1 - s0));
     await ctx.close();
-    ({ ctx, page } = await newPage(browser, { me: 'tyson' }));
-    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await fill(page, '[data-ovf="kcal"]', 4000); await page.click('[data-a="quick-save"]'); await page.waitForSelector('#ov[hidden]', { state: 'attached' });
-    const c8 = await page.evaluate(() => { const c = window.MorningLaps.coach('tyson'), s = window.MorningLaps.weekScore('tyson'); return { fuelTip: c.tips.some(t => t.group === 'fuel'), max: c.max, fuel: s.fuel }; });
-    check('R8 no "land in range" tip once today is already over the range', c8.fuelTip === false, JSON.stringify(c8));
-    await ctx.close();
-    ({ ctx, page } = await newPage(browser, { me: 'tyson', time: T('2026-11-08T17:00:00Z') })); // Sunday noon: today is the only day left
-    await go(page, 'fuel'); await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await fill(page, '[data-ovf="kcal"]', 4000); await page.click('[data-a="quick-save"]'); await page.waitForSelector('#ov[hidden]', { state: 'attached' });
-    const c8b = await page.evaluate(() => { const c = window.MorningLaps.coach('tyson'), s = window.MorningLaps.weekScore('tyson'); return { max: c.max, total: s.total, fuel: s.fuel }; });
-    // lift day 12.67 + water 3 + personal best 5 + weekend 5 + the 2 already earned for logging food = 27.67
-    check('R8 the best case does not count an over-range day as in range', c8b.fuel === 2 && c8b.max === 28, JSON.stringify(c8b));
-    await ctx.close();
+    retired('R8 no "land in range" tip once today is already over the range', 'Version 43: food logging and the Fuel tips are gone');
+    retired('R8 the best case does not count an over-range day as in range', 'Version 43: food logging is gone, so the test cannot log an over-range day');
   });
 
   // ---------- R9: the counted calorie range never dips under the safe minimum ----------
-  await section('R9', async () => {
-    ({ ctx, page } = await newPage(browser, { me: 'jacquie', init: 'localStorage.setItem("ml.kv",' + JSON.stringify(JSON.stringify({
-      'profiles/jacquie': { body: { sex: 'f', age: 65, heightIn: 60, weightLb: 110, activity: 'sed', pace: 'lose1' } },
-      'profiles/tyson': { body: { sex: 'm', age: 26, heightIn: 74, weightLb: 240, activity: 'light', pace: 'maintain' } } })) + ');' }));
-    const g9 = await page.evaluate(() => ({ j: window.MorningLaps.goalsFor('jacquie'), t: window.MorningLaps.goalsFor('tyson') }));
-    check('R9 at the 1,200 minimum the range starts at 1,200', g9.j.kcal === 1200 && g9.j.lo === 1200, g9.j.kcal + ' / ' + g9.j.lo);
-    check('R9 a higher target keeps its normal range', g9.t.kcal > 2500 && g9.t.lo === Math.round(g9.t.kcal * 0.8 / 10) * 10, g9.t.kcal + ' / ' + g9.t.lo);
-    await go(page, 'me'); check('R9 the Me screen shows the floored range', (await txt(page, '#bodyCard')).includes('1,200–1,320'), (await txt(page, '#bodyCard')).slice(0, 120));
-    await ctx.close();
-  });
+  // Version 43: nutrition targets and the Daily targets card are gone
+  retired('R9 at the 1,200 minimum the range starts at 1,200', 'Version 43: nutrition targets are gone');
+  retired('R9 a higher target keeps its normal range', 'Version 43: nutrition targets are gone');
+  retired('R9 the Me screen shows the floored range', 'Version 43: nutrition targets are gone from Me');
 
   // ---------- R10: plural searches find the food ----------
-  await section('R10', async () => {
-    ({ ctx, page } = await newPage(browser, { me: 'tyson' }));
-    await page.evaluate(() => window.MorningLaps.loadFoods());
-    const rank = q => page.evaluate(x => window.MorningLaps.searchFoods(x, 6).map(f => f.name), q);
-    const fries = await rank('fries'), brownies = await rank('brownies'), berries = await rank('strawberries'), eggs = await rank('eggs'), tom = await rank('tomatoes');
-    check('R10 "fries" finds fries', fries.length > 0 && fries.every(n => /fries|fried/i.test(n)) && /fries/i.test(fries[0]), fries.join(' | '));
-    check('R10 "brownies" finds brownies', brownies.length > 0 && /brownie/i.test(brownies[0]), brownies.join(' | '));
-    check('R10 "strawberries" finds strawberries', berries.length > 0 && /strawberr/i.test(berries[0]), berries.join(' | '));
-    check('R10 "eggs" and "tomatoes" still work', eggs.length > 0 && /egg/i.test(eggs[0]) && tom.length > 0 && /tomato/i.test(tom[0]), eggs[0] + ' | ' + tom[0]);
-    await ctx.close();
-  });
+  // Version 43: the food search is gone with the Fuel tab
+  retired('R10 "fries" finds fries', 'Version 43: the food search is gone');
+  retired('R10 "brownies" finds brownies', 'Version 43: the food search is gone');
+  retired('R10 "strawberries" finds strawberries', 'Version 43: the food search is gone');
+  retired('R10 "eggs" and "tomatoes" still work', 'Version 43: the food search is gone');
 
   // ---------- R11: a lead change is judged from the moment of the tap, not from an old snapshot ----------
   await section('R11', async () => {
@@ -208,7 +181,8 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
     await ready(page);
     await page.evaluate(d => window.__remoteSet('profiles/jacquie/sessions/2026-11-02', d), walk('2026-11-02', 5));
     await page.waitForFunction(() => document.getElementById('theirScore').textContent === '5');
-    await go(page, 'fuel'); await page.click('[data-a="water"][data-oz="32"]'); await page.waitForFunction(() => !!window.__store['profiles/tyson/food/2026-11-03']);
+    // Version 43: water logging is gone, so his own tap is a treadmill save (as in the first half) instead of a glass of water
+    await fill(page, '#tmMin', 20); await page.click('#saveBtn'); await page.waitForFunction(() => !!window.__store['sessions/2026-11-03']);
     await page.waitForTimeout(300);
     check('R11 a lead that changed on the other phone is not announced as yours', !(await seen(page)).some(x => x.includes('takes the lead')), JSON.stringify(await seen(page)));
     await ctx.close();
@@ -224,8 +198,9 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
     await page.waitForFunction(() => document.getElementById('theirScore').textContent === '22');
     check('R12 it is still open after a save from the other phone', await page.$eval('details[data-hdate="2026-11-02"]', d => d.open));
     await go(page, 'compete'); await page.click('details[data-dk="fair"] summary');
-    await page.evaluate(() => window.__remoteSet('profiles/jacquie/food/2026-11-03', { v: 1, date: '2026-11-03', items: [], water: 80 }));
-    await page.waitForFunction(() => document.getElementById('theirScore').textContent === '25');
+    // Version 43: food is no longer loaded, so the other phone's save is a workout (her Monday walk) instead of water
+    await page.evaluate(d => window.__remoteSet('profiles/jacquie/sessions/2026-11-02', d), walk('2026-11-02', 15));
+    await page.waitForFunction(() => document.getElementById('theirScore').textContent !== '22');
     check('R12 the scoring rules stay open too', await page.$eval('details[data-dk="fair"]', d => d.open));
     await go(page, 'history');
     check('R12 leaving the tab and coming back starts folded', !(await page.$eval('details[data-hdate="2026-11-02"]', d => d.open)));
@@ -235,14 +210,9 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
   // ---------- R13: a refused save keeps what was typed ----------
   await section('R13', async () => {
     ({ ctx, page } = await newPage(browser, { me: 'tyson', init: dbWith(both) }));
-    await ready(page); await go(page, 'me');
-    await fill(page, '[data-form="body"][data-k="age"]', 30); await fill(page, '[data-form="body"][data-k="lb"]', 238);
-    await page.evaluate(() => { window.__failSet = true; });
-    await page.click('[data-a="body-save"]'); const t13 = await toastWith(page, 'Could not save');
-    check('R13 a refused targets save keeps the typed numbers', t13.includes('Could not save') && await val(page, '[data-form="body"][data-k="age"]') === '30' && await val(page, '[data-form="body"][data-k="lb"]') === '238', t13);
-    await page.evaluate(() => { window.__failSet = false; });
-    await page.click('[data-a="body-save"]'); await page.waitForFunction(() => { const d = window.__store['profiles/tyson']; return !!(d && d.body && d.body.age === 30); });
-    check('R13 trying again saves them', await page.evaluate(() => window.__store['profiles/tyson'].body.weightLb === 238));
+    await ready(page);
+    retired('R13 a refused targets save keeps the typed numbers', 'Version 43: nutrition targets (the Daily targets card on Me) are gone');
+    retired('R13 trying again saves them', 'Version 43: nutrition targets (the Daily targets card on Me) are gone');
     await go(page, 'compete'); await page.click('[data-a="stakes-edit"]'); await fill(page, '#stakesIn', 'Loser washes the car');
     await page.evaluate(() => { window.__failSet = true; });
     await page.click('[data-a="stakes-save"]'); await toastWith(page, 'Could not save');
@@ -257,8 +227,10 @@ const both = { 'sessions/2026-11-02': lift('2026-11-02', 'push', PUSH), 'setting
     await page.evaluate(() => window.__failListen());
     await page.waitForFunction(() => window.MorningLaps.state.storage === 'nodb');
     check('R14 the page says nothing can be saved', (await txt(page, '#main')).includes('nothing can be saved') && (await txt(page, '#statusLine')).includes('Log unreachable'));
-    await go(page, 'fuel'); await page.click('[data-a="water"][data-oz="8"]'); const t14 = await toastWith(page, 'cannot be reached');
-    check('R14 a tap is refused with a reason and nothing is written', t14.includes('nothing was saved') && await page.evaluate(() => !window.__store['profiles/tyson/food/2026-11-03']) && await txt(page, '#waterNow') === '0', t14);
+    // Version 43: water logging is gone, so the one-tap save refused here is the stakes line on Compete
+    await go(page, 'compete'); await page.click('[data-a="stakes-edit"]'); await fill(page, '#stakesIn', 'Loser washes the car');
+    await page.click('[data-a="stakes-save"]'); const t14 = await toastWith(page, 'cannot be reached');
+    check('R14 a tap is refused with a reason and nothing is written', t14.includes('nothing was saved') && await page.evaluate(() => window.__store['comp/settings'].stakes === '' && !window.__store['comp/settings'].stakesBy), t14);
     await ctx.close();
   });
 

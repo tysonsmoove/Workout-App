@@ -4,6 +4,7 @@
 // Headless browser, browser-only mode, seeded storage: the same two profiles and six weeks of history as version 18.
 // Run: node tests/v19.test.js   (ML_ONLY=F,P runs just those sections)
 const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, pgOpen, pgClose } = require('./helpers');
+// Version 43: the Fuel tab is gone. The tab lists below no longer include it, and R leaves for Compete instead of Fuel.
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
 const ML = (page, fn, arg) => page.evaluate(fn, arg);
@@ -699,7 +700,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const startLive = async () => { await page.click('#ciStart'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main'); };
     const how = async name => { await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow'); await fit(name + ' how to'); await page.click('#wmHowBtn'); };
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || junk(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); screens.push(who + ' ' + tab); }
+      // Version 43: Fuel is gone
+      for (const tab of ['train', 'program', 'history', /* Version 43: Fuel is gone */ 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || junk(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); screens.push(who + ' ' + tab); }
       // every guide, from the library, by real taps
       await libOpen();
       for (const g of await page.$$eval('#guideLib .glgroup', ds => ds.map(d => d.dataset.group))) { await page.click('[data-group="' + g + '"] summary');
@@ -778,9 +780,10 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const f3 = await page.evaluate(() => ({ cls: document.activeElement.className, k: document.activeElement.dataset.k }));
     check('R closing a guide opened from the menu, after a swap, puts the focus on the swapped exercise\'s name', f3.cls === 'exname' && f3.k === 'dbrdl', JSON.stringify(f3));
     // leaving the tab with a guide open over the lift sheet closes both and unlocks the page
-    await page.click('.exname[data-k="squat"]'); await page.waitForSelector('#guideSheet'); await go(page, 'fuel');
+    // Version 43: the Fuel tab is gone, so the other tab is Compete
+    await page.click('.exname[data-k="squat"]'); await page.waitForSelector('#guideSheet'); await go(page, 'compete');
     const lv = await page.evaluate(() => ({ guide: window.MorningLaps.state.guide, gd: document.getElementById('gd').hidden, ov: window.MorningLaps.state.ov, lock: document.body.style.overflow, tab: window.MorningLaps.state.tab }));
-    check('R going to another tab closes the guide and the lift sheet under it, and the page scrolls again', lv.guide === null && lv.gd && !lv.ov && lv.lock === '' && lv.tab === 'fuel', JSON.stringify(lv));
+    check('R going to another tab closes the guide and the lift sheet under it, and the page scrolls again', lv.guide === null && lv.gd && !lv.ov && lv.lock === '' && lv.tab === 'compete', JSON.stringify(lv));
     await ctx.close();
     // Animations Off: a guide that was played by hand opens as a still again
     await open({ me: 'tyson', init: local(seedDocs({ tProfile: { motion: 'off' } })) });
@@ -830,7 +833,8 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const bad = [], wide = [];
     for (const [me, scheme] of [['tyson', 'light'], ['jacquie', 'dark']]) {
       await open({ me, scheme, init: local(seedDocs()) });
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); await page.waitForTimeout(60);
+      // Version 43: Fuel is gone
+      for (const tab of ['train', 'program', 'history', /* Version 43: Fuel is gone */ 'compete', 'me']) { await go(page, tab); await page.waitForTimeout(60);
         const t = await page.evaluate(() => ({ text: document.getElementById('main').textContent, w: document.documentElement.scrollWidth - innerWidth })); if (/undefined|NaN|\[object/.test(t.text)) bad.push(me + ':' + tab); if (t.w > 0) wide.push(me + ':' + tab + ':' + t.w); }
       await openLib('lifts', 'pecdeck'); const c = await page.evaluate(() => { const svg = document.querySelector('#guideSheet svg.figs'), cs = getComputedStyle(svg), body = getComputedStyle(svg.querySelector('.fgb')); return { bg: cs.backgroundColor, stroke: body.stroke, w: svg.getBoundingClientRect().width }; });
       if (c.bg === c.stroke || c.w < 300) bad.push(me + ':figure colors ' + JSON.stringify(c));

@@ -2,7 +2,9 @@
 // browser-only mode with seeded localStorage: two profiles, three weeks of history, Tyson in Phase 3.
 // "Carry" below means a fresh browser context opened later in time with the same storage, as a phone would be.
 // Run: node tests/v12.test.js  (see tests/helpers.js for the local server it expects)
-const { hiOpen, chromium, check, T, newPage, val, txt, has, fill, go, score, finish, pgOpen } = require('./helpers');
+// Version 43: Morning Laps tracks workouts only. Checks of nutrition targets, food logging, custom foods and the Fuel
+// tab are retired by name (retired()); the seeded food docs stay (old docs are harmless).
+const { hiOpen, chromium, check, retired, T, newPage, val, txt, has, fill, go, score, finish, pgOpen } = require('./helpers');
 require('./helpers').legacyDefault = true; // written before version 18: the lift log, the 7-day strip and the activity menu open in their sheets on demand
 const seen = page => page.evaluate(() => window.__seen.slice());
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
@@ -125,7 +127,8 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     await open({ me: 'jacquie', time: SAT, init: seed() });
     const before = await score(page, 'jacquie'), strip = await txt(page, '#actCount');
     const lock = await kv(page, 'profiles/jacquie/weekgoals/2026-11-16');
-    check('B2 opening the app locks this week\'s targets for both of you', lock && lock.goal === 3 && lock.plan === 'choice' && lock.minMin === 10 && lock.liftGoal === 3 && lock.kcal === 1900 && lock.lo === 1520 && lock.hi === 2090 && lock.waterOz === 76 && lock.protein === 105 && lock.scoring === 1 && !!(await kv(page, 'profiles/tyson/weekgoals/2026-11-16')), JSON.stringify(lock));
+    // Version 43: no nutrition targets are locked any more (a new snapshot only carries them over from an earlier one, and there is none here)
+    check('B2 opening the app locks this week\'s targets for both of you', lock && lock.goal === 3 && lock.plan === 'choice' && lock.minMin === 10 && lock.liftGoal === 3 && lock.kcal === undefined && lock.waterOz === undefined && lock.protein === undefined && lock.scoring === 1 && !!(await kv(page, 'profiles/tyson/weekgoals/2026-11-16')), JSON.stringify(lock));
     check('B2 start: Jacquie has 2 of 3 active days', strip === '2/3' && before.active === 2, strip + ' ' + before.total);
     await go(page, 'program'); await page.click('[data-a="move-goal"][data-v="2"]'); await page.waitForSelector('[data-lock="goal"]');
     const after = await score(page, 'jacquie');
@@ -134,11 +137,9 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     await page.click('[data-a="move-min"][data-v="30"]'); await page.waitForSelector('[data-lock="minMin"]');
     check('B2 raising the minutes that count does not move it either', (await score(page, 'jacquie')).total === before.total && (await txt(page, '[data-lock="minMin"]')).includes('Starts Mon Nov 23'));
     await go(page, 'me');
-    await fill(page, '[data-form="body"][data-k="lb"]', 200); await fill(page, '[data-form="body"][data-k="dwater"]', 40); await page.click('h1'); await page.click('[data-a="body-save"]'); await toastWith(page, 'Targets set');
-    const s3 = await score(page, 'jacquie');
-    check('B2 new body stats and a doctor\'s water number leave this week\'s Fuel and Water alone', s3.total === before.total && s3.fuel === before.fuel && s3.water === before.water, JSON.stringify([before.fuel, s3.fuel, before.water, s3.water]));
-    const lt = await txt(page, '#lockedTargets');
-    check('B2 Me shows this week\'s locked numbers next to the new ones', lt.includes('This week, locked') && lt.includes('1,900 calories') && lt.includes('76 oz') && lt.includes('Starts Mon Nov 23') && await txt(page, '#tWater') === '40 oz', lt);
+    // Version 43: the nutrition targets form (body stats, doctor's numbers) and its locked numbers on Me are gone
+    retired('B2 new body stats and a doctor\'s water number leave this week\'s Fuel and Water alone', 'Version 43: nutrition targets and their body form are gone');
+    retired('B2 Me shows this week\'s locked numbers next to the new ones', 'Version 43: nutrition targets are gone');
     await page.click('[data-a="plan-set"][data-v="program"]'); await page.waitForSelector('#planLock');
     check('B2 switching workout style does not move it, and says when scoring switches', (await score(page, 'jacquie')).total === before.total && (await txt(page, '#planLock')).includes('Starts Mon Nov 23') && (await txt(page, '#planLock')).includes('still scored as pick-your-own'), await txt(page, '#planLock'));
     await page.click('[data-a="plan-set"][data-v="choice"]'); await page.waitForFunction(() => !document.getElementById('planLock'));
@@ -146,21 +147,14 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     const next = await carry(page); await ctx.close();
     await open({ me: 'jacquie', time: MON, init: next });
     const g = await ML(page, () => ({ now: window.MorningLaps.weekGoals('jacquie', '2026-11-23'), was: window.MorningLaps.weekGoals('jacquie', '2026-11-16'), old: window.MorningLaps.weekScore('jacquie', '2026-11-16').total }));
-    check('B2 next week uses the new goal, minutes and targets', g.now.goal === 2 && g.now.minMin === 30 && g.now.waterOz === 40 && g.now.locked && await txt(page, '#actCount') === '0/2', JSON.stringify(g.now));
-    check('B2 and last week is still scored on its own locked goals', g.was.goal === 3 && g.was.minMin === 10 && g.was.waterOz === 76 && g.old === before.total, g.old + ' vs ' + before.total);
+    // Version 43: no water target any more
+    check('B2 next week uses the new goal, minutes and targets', g.now.goal === 2 && g.now.minMin === 30 /* Version 43: no water target any more */ && g.now.locked && await txt(page, '#actCount') === '0/2', JSON.stringify(g.now));
+    check('B2 and last week is still scored on its own locked goals', g.was.goal === 3 && g.was.minMin === 10 /* Version 43: no water target any more */ && g.old === before.total, g.old + ' vs ' + before.total);
     await ctx.close();
     // the one exception: a week locked on placeholder targets takes the first real ones right away
-    await open({ me: 'tyson', time: SAT, init: seed() });
-    const ph = await kv(page, 'profiles/tyson/weekgoals/2026-11-16');
-    await go(page, 'me');
-    await page.click('[data-a="form-set"][data-k="sex"][data-v="m"]'); await fill(page, '[data-form="body"][data-k="age"]', 26); await fill(page, '[data-form="body"][data-k="lb"]', 240); await fill(page, '[data-form="body"][data-k="ft"]', 6); await fill(page, '[data-form="body"][data-k="inch"]', 2);
-    await page.click('h1'); await page.click('[data-a="body-save"]'); await toastWith(page, 'Targets set');
-    await page.waitForFunction(() => (JSON.parse(localStorage.getItem('ml.kv')))['profiles/tyson/weekgoals/2026-11-16'].placeholder === false);
-    const real = await ML(page, () => ({ wk: window.MorningLaps.weekGoals('tyson', '2026-11-16'), live: window.MorningLaps.liveGoals('tyson') }));
-    check('B2 exception: locked on placeholders, Tyson\'s first real targets apply this week', ph.placeholder === true && ph.kcal === 2000 && real.live.kcal > 2500 && real.wk.kcal === real.live.kcal && real.wk.waterOz === real.live.waterOz && real.wk.protein === real.live.protein, JSON.stringify([ph.kcal, real.wk.kcal, real.live.kcal]));
-    await fill(page, '[data-form="body"][data-k="lb"]', 200); await page.click('h1'); await page.click('[data-a="body-save"]'); await toastWith(page, 'Starts');
-    const again = await ML(page, () => ({ wk: window.MorningLaps.weekGoals('tyson', '2026-11-16').kcal, live: window.MorningLaps.liveGoals('tyson').kcal }));
-    check('B2 exception is one time: the next change waits for Monday', again.wk === real.wk.kcal && again.live !== again.wk, JSON.stringify(again));
+    // Version 43: nutrition targets (and the placeholder rewrite) are gone
+    retired('B2 exception: locked on placeholders, Tyson\'s first real targets apply this week', 'Version 43: nutrition targets and the placeholder rewrite are gone');
+    retired('B2 exception is one time: the next change waits for Monday', 'Version 43: nutrition targets and the placeholder rewrite are gone');
   });
 
   // ---------- Bug 3: the winner is announced when the week is final ----------
@@ -287,7 +281,8 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     await go(page, 'train');
     const where = [];
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); if (/Anytime Fitness|Avon/.test(await page.evaluate(() => document.body.innerText + ' ' + document.getElementById('main').textContent))) where.push(who + ':' + tab); } }
+      // Version 43: Fuel is gone
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { /* Version 43: Fuel is gone */ await go(page, tab); if (/Anytime Fitness|Avon/.test(await page.evaluate(() => document.body.innerText + ' ' + document.getElementById('main').textContent))) where.push(who + ':' + tab); } }
     await go(page, 'train'); await page.click('.act[data-k="machines"]'); await page.waitForSelector('#actLog');
     const mach = await txt(page, '#ov');
     check('B7 nothing else on any tab, for either profile, says Anytime Fitness', where.length === 0, where.join(' '));
@@ -313,28 +308,14 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     check('B8 the new week starts with no stakes', (await txt(page, '#stakesLine')) === 'Add what\'s on the line this week' && !(await txt(page, '#main')).includes('On the line this week'), await txt(page, '#stakesLine'));
     check('B8 the final announcement names the stakes too', said.includes('Final · week of Nov 16') && said.includes(winner + ' won · ' + loser + ' owes: cooks Sunday dinner'), said);
     // custom foods
-    await go(page, 'fuel');
-    await page.click('[data-a="food-add"][data-meal="l"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-custom"]'); await page.waitForSelector('[data-a="custom-save"]');
-    await fill(page, '[data-ovf="name"]', 'Trackside chili'); await fill(page, '[data-ovf="kcal"]', 300); await fill(page, '[data-ovf="p"]', 20); await page.click('[data-a="custom-save"]'); await page.waitForSelector('#foodAdd');
-    await page.click('#foodAdd'); await page.waitForSelector('#ov[hidden]', { state: 'attached' });
-    const day = () => ML(page, () => { const t = window.MorningLaps.dayTotals('jacquie', '2026-11-25'); return { kcal: t.kcal, p: t.n[1], count: t.count }; });
-    const logged = await day();
-    check('B8 a custom food is created and logged', logged.kcal === 300 && logged.p === 20 && logged.count === 1);
-    const find = async q => { await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); await fill(page, '#foodQ', q); await page.waitForTimeout(250); return page.$$eval('#foodRes [data-a="food-pick"]', els => els.map(e => e.textContent)); };
-    const r1 = await find('trackside chili');
-    await page.click('#foodRes [data-a="food-pick"]'); await page.waitForSelector('[data-a="custom-edit"]');
-    check('B8 its detail sheet has Edit and Delete', r1.length >= 1 && r1[0].includes('Trackside chili') && await has(page, '[data-a="custom-del"]'));
-    await page.click('[data-a="custom-edit"]'); await page.waitForSelector('[data-a="custom-save"]');
-    check('B8 Edit opens the food with its numbers filled in', await val(page, '[data-ovf="kcal"]') === '300' && await val(page, '[data-ovf="p"]') === '20' && await val(page, '[data-ovf="name"]') === 'Trackside chili');
-    await fill(page, '[data-ovf="kcal"]', 420); await fill(page, '[data-ovf="name"]', 'Trackside chili, big bowl'); await page.click('[data-a="custom-save"]'); await toastWith(page, 'Food updated');
-    const foods = await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('ml.kv')); return Object.keys(k).filter(p => p.indexOf('foods/') === 0).map(p => k[p]); });
-    check('B8 the edit changes the saved food, not a copy', foods.length === 1 && foods[0].n[0] === 420 && foods[0].name === 'Trackside chili, big bowl' && !!foods[0].createdAt && !!foods[0].updatedAt);
-    check('B8 what was already logged keeps the nutrition it was logged with', JSON.stringify(await day()) === JSON.stringify(logged) && (await kv(page, 'profiles/jacquie/food/2026-11-25')).items[0].name === 'Trackside chili');
-    await page.click('[data-a="custom-del"]'); await page.click('[data-a="custom-del"]'); await toastWith(page, 'Removed');
-    await page.keyboard.press('Escape'); await page.waitForSelector('#ov[hidden]', { state: 'attached' });
-    const r2 = await find('trackside chili');
-    check('B8 Delete removes it from search, for either of you', r2.filter(x => x.includes('Trackside')).length === 0 && await page.evaluate(() => !Object.keys(JSON.parse(localStorage.getItem('ml.kv'))).some(p => p.indexOf('foods/') === 0)));
-    check('B8 and the past log is still unchanged', JSON.stringify(await day()) === JSON.stringify(logged));
+    // Version 43: custom foods and food logging are gone
+    retired('B8 a custom food is created and logged', 'Version 43: custom foods and food logging are gone');
+    retired('B8 its detail sheet has Edit and Delete', 'Version 43: custom foods and food logging are gone');
+    retired('B8 Edit opens the food with its numbers filled in', 'Version 43: custom foods and food logging are gone');
+    retired('B8 the edit changes the saved food, not a copy', 'Version 43: custom foods and food logging are gone');
+    retired('B8 what was already logged keeps the nutrition it was logged with', 'Version 43: custom foods and food logging are gone');
+    retired('B8 Delete removes it from search, for either of you', 'Version 43: custom foods and food logging are gone');
+    retired('B8 and the past log is still unchanged', 'Version 43: custom foods and food logging are gone');
   });
 
   // ---------- Feature A: the team score ----------
@@ -438,38 +419,26 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
   // ---------- Feature C: protein in the Fuel score ----------
   await section('FC', async () => {
     await open({ me: 'jacquie', time: SAT, init: seed({ tysonBody: true }) });
-    const sat = await ML(page, () => ({ f: window.MorningLaps.weekFacts('jacquie', '2026-11-16').scoring, fp: window.MorningLaps.fuelParts('jacquie', '2026-11-16'), s: window.MorningLaps.weekScore('jacquie', '2026-11-16') }));
-    check('FC this week keeps the old rule: a day in the calorie range is a full Fuel day', sat.f === 1 && sat.fp.cal === 1 && sat.fp.unit === 1 && sat.s.fuel === 4, JSON.stringify(sat.fp));
-    await go(page, 'compete');
-    check('FC "How scoring stays fair" explains the protein rule and when it starts', (await txt(page, '#fairRules')).includes('From the week of Mon Nov 23: each day counts 0.7 for landing in your calorie range') && (await txt(page, '#fairRules')).includes('plus 0.3 for reaching at least 90% of your own protein target') && (await txt(page, '#fairRules')).includes('A quick add with no protein entered counts as 0 g'));
-    await go(page, 'fuel'); await pickDate(page, '2026-11-16');
-    check('FC the Fuel tab shows protein as a progress line', (await txt(page, '#protLine')).includes('100 of 105 g protein'), await txt(page, '#protLine'));
+    // Version 43: nutrition targets, the Fuel tab, food logging and the protein rule's text are gone; the scoring version
+    // and last week's score are still checked (fuelParts is no longer part of the page's API)
+    const sat = await ML(page, () => ({ f: window.MorningLaps.weekFacts('jacquie', '2026-11-16').scoring, s: window.MorningLaps.weekScore('jacquie', '2026-11-16') }));
+    retired('FC this week keeps the old rule: a day in the calorie range is a full Fuel day', 'Version 43: nutrition targets (the calorie range) are gone');
+    retired('FC "How scoring stays fair" explains the protein rule and when it starts', 'Version 43: the Fuel rules are gone from How scoring stays fair');
+    retired('FC the Fuel tab shows protein as a progress line', 'Version 43: the Fuel tab is gone');
     const before = sat.s.total, next = await carry(page); await ctx.close();
     await open({ me: 'jacquie', time: MON, init: next });
     const lock = await kv(page, 'profiles/jacquie/weekgoals/2026-11-23'), tl = await kv(page, 'profiles/tyson/weekgoals/2026-11-23');
-    check('FC Monday\'s locked week carries scoring version 2 for both of you', lock.scoring === 2 && tl.scoring === 2 && lock.protein === 105 && tl.protein > 100, JSON.stringify([lock.scoring, tl.scoring, lock.protein, tl.protein]));
+    // Version 43: no protein target is locked any more
+    check('FC Monday\'s locked week carries scoring version 2 for both of you', lock.scoring === 2 && tl.scoring === 2, JSON.stringify([lock.scoring, tl.scoring, lock.protein, tl.protein]));
     check('FC last week is untouched: same rule, same score', (await ML(page, () => window.MorningLaps.weekScore('jacquie', '2026-11-16').total)) === before && (await ML(page, () => window.MorningLaps.weekFacts('jacquie', '2026-11-16').scoring)) === 1);
-    await go(page, 'fuel');
-    const quick = async (kcal, p) => { await page.click('[data-a="food-add"][data-meal="d"]'); await page.waitForSelector('#foodQ'); await page.click('[data-a="food-quick"]'); await fill(page, '[data-ovf="kcal"]', kcal); if (p != null) await fill(page, '[data-ovf="p"]', p); await page.click('[data-a="quick-save"]'); await page.waitForSelector('#ov[hidden]', { state: 'attached' }); };
-    await quick(1700);
-    const d1 = await ML(page, () => ({ fp: window.MorningLaps.fuelParts('jacquie', '2026-11-23'), s: window.MorningLaps.weekScore('jacquie', '2026-11-23') }));
-    check('FC in the calorie range with no protein entered: 0.7 of a day (a quick add counts as 0 g)', d1.fp.cal === 1 && d1.fp.prot === 0 && d1.fp.unit === 0.7 && Math.abs(d1.s.fuel - 2.8) < 1e-9, JSON.stringify(d1.fp) + ' fuel ' + d1.s.fuel);
-    check('FC the protein line reads "0 of 105 g protein"', (await txt(page, '#protLine')).includes('0 of 105 g protein') && (await txt(page, '#protLine')).includes('Reaching 95 g'), await txt(page, '#protLine'));
-    await quick(100, 77);
-    await go(page, 'compete');
-    const tip = await ML(page, () => { const t = window.MorningLaps.coach('jacquie').tips.find(x => x.group === 'protein'); return t ? { text: t.text, gain: t.gain } : null; });
-    const tipRow = await txt(page, '.tip[data-tip="protein"]').catch(() => '');
-    check('FC the coach has a protein tip with its point value', tip && tip.text === 'Eat 28 g more protein today' && tip.gain >= 1 && tipRow.includes('Eat 28 g more protein today') && tipRow.includes('+' + tip.gain), JSON.stringify(tip) + ' ' + tipRow);
-    const s0 = (await score(page, 'jacquie')).total;
-    await go(page, 'fuel'); await quick(0, 18);
-    const d2 = await ML(page, () => ({ fp: window.MorningLaps.fuelParts('jacquie', '2026-11-23'), s: window.MorningLaps.weekScore('jacquie', '2026-11-23') }));
-    check('FC reaching 90% of the target makes it a full Fuel day', d2.fp.prot === 1 && d2.fp.unit === 1 && d2.s.fuel === 4 && d2.s.total - s0 === tip.gain, JSON.stringify(d2.fp) + ' gained ' + (d2.s.total - s0));
-    check('FC and the protein line reads "95 of 105 g protein"', (await txt(page, '#protLine')).includes('95 of 105 g protein') && (await txt(page, '#protLine')).includes('counts today'), await txt(page, '#protLine'));
-    await switchTo(page, 'tyson'); await go(page, 'fuel'); await quick(2900, 10);
-    const ty = await ML(page, () => ({ fp: window.MorningLaps.fuelParts('tyson', '2026-11-23'), g: window.MorningLaps.weekGoals('tyson', '2026-11-23') }));
-    check('FC the same rule applies to Tyson, against his own target', ty.fp.cal === 1 && ty.fp.prot === 0 && ty.fp.unit === 0.7 && ty.g.protein === 168, JSON.stringify(ty.fp) + ' ' + ty.g.protein);
-    await go(page, 'compete');
-    check('FC from Monday the fair-scoring text states the rule as current', (await txt(page, '#fairRules')).includes('Fuel, 20 points. each day counts 0.7') === false && (await txt(page, '#fairRules')).includes('Fuel, 20 points. Each day counts 0.7'), (await txt(page, '#fairRules')).slice(300, 520));
+    // Version 43: food logging, protein and the Fuel rules are gone
+    retired('FC in the calorie range with no protein entered: 0.7 of a day (a quick add counts as 0 g)', 'Version 43: food logging and Fuel points are gone');
+    retired('FC the protein line reads "0 of 105 g protein"', 'Version 43: the Fuel tab and protein are gone');
+    retired('FC the coach has a protein tip with its point value', 'Version 43: food is no longer a way to gain points');
+    retired('FC reaching 90% of the target makes it a full Fuel day', 'Version 43: food logging and Fuel points are gone');
+    retired('FC and the protein line reads "95 of 105 g protein"', 'Version 43: the Fuel tab and protein are gone');
+    retired('FC the same rule applies to Tyson, against his own target', 'Version 43: food logging and nutrition targets are gone');
+    retired('FC from Monday the fair-scoring text states the rule as current', 'Version 43: the Fuel rules are gone from How scoring stays fair');
   });
 
   // ---------- Ground rules, and a smoke test of every tab for both profiles ----------
@@ -480,7 +449,8 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     const writes = await page.evaluate(() => { window.__w = 0; const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k) { if (k === 'ml.kv' || k === 'ml.sessions' || k === 'ml.settings') window.__w++; return set.apply(this, arguments); }; return true; });
     const bad = [];
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); } }
+      // Version 43: Fuel is gone
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { /* Version 43: Fuel is gone */ await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); } }
     await page.waitForTimeout(300);
     check('G smoke: every tab draws for both profiles, with nothing broken in the text', writes && bad.length === 0, bad.join(' '));
     check('G drawing the screens writes nothing to the store', await page.evaluate(() => window.__w === 0), 'writes: ' + (await page.evaluate(() => window.__w)));
@@ -496,7 +466,8 @@ const SAT = T('2026-11-21T17:00:00Z'), SUN = T('2026-11-22T17:00:00Z'), MON = T(
     await open({ me: 'jacquie', time: WED, init: seed({ tysonBody: true }) });
     const bad = [];
     for (const who of ['jacquie', 'tyson']) { if (who === 'tyson') await switchTo(page, 'tyson');
-      for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); if (/undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); } }
+      // Version 43: Fuel is gone
+      for (const tab of ['train', 'program', 'history', 'compete', 'me']) { /* Version 43: Fuel is gone */ await go(page, tab); if (/undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); } }
     check('G smoke on the first week of the new rules: every tab, both profiles', bad.length === 0, bad.join(' '));
     check('G no console errors there either', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   });

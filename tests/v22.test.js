@@ -2,7 +2,7 @@
 // frame whose bottom is cut off), the Chipotle builder's rules, the Customize sheet, the restaurants hub, and the
 // small fixes from review. Headless browser, browser-only mode, seeded storage.
 // Run: node tests/v22.test.js   (ML_ONLY=K runs just that section)
-const { chromium, check, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
+const { chromium, check, retired, results, T, newPage, val, txt, has, fill, go, finish, swipe, pickDay } = require('./helpers');
 const { wkPlan } = require('./helpers'); // version 35
 const kv = (page, path) => page.evaluate(p => (JSON.parse(localStorage.getItem('ml.kv') || '{}'))[p] || null, path);
 const ses = (page, d) => page.evaluate(x => (JSON.parse(localStorage.getItem('ml.sessions') || '{}'))[x] || null, d);
@@ -201,8 +201,9 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // version 33: it stays small after stopping, like iOS (version 22 opened it again within a second)
     check('K the bar shrinks on the way down, is full again on any scroll up, and stays small after stopping', same(sh, [true, false, true, true]), JSON.stringify(sh));
     await page.evaluate(() => new Promise(res => { scrollTo(0, 700); setTimeout(() => { scrollTo(0, 820); setTimeout(res, 60); }, 60); }));
-    const wasMini = await page.$eval('#tabs', n => n.classList.contains('mini')); await page.click('#tabs a[data-tab="fuel"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'fuel');
-    check('K a tap on the shrunk bar switches tabs on the first tap', wasMini && (await page.evaluate(() => window.MorningLaps.state.tab)) === 'fuel');
+    // Version 43: the Fuel tab is gone, so the tap goes to Compete
+    const wasMini = await page.$eval('#tabs', n => n.classList.contains('mini')); await page.click('#tabs a[data-tab="compete"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'compete');
+    check('K a tap on the shrunk bar switches tabs on the first tap', wasMini && (await page.evaluate(() => window.MorningLaps.state.tab)) === 'compete');
     await go(page, 'train'); await page.evaluate(() => { document.getElementById('main').insertAdjacentHTML('beforeend', '<div style="height:1600px"></div>'); });
     const topFull = await page.evaluate(() => new Promise(res => { const n = document.getElementById('tabs'); scrollTo(0, 200); setTimeout(() => { scrollTo(0, 300); setTimeout(() => { scrollTo(0, 0); setTimeout(() => res(n.classList.contains('mini')), 80); }, 60); }, 60); }));
     check('K and it is full size at the top of the page', topFull === false);
@@ -213,9 +214,11 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const tp = await page.evaluate(() => { const n = document.getElementById('tabs'), r = n.getBoundingClientRect(), h = document.getElementById('navbar').getBoundingClientRect(), /* version 26: the slim top bar */ m = document.getElementById('main').getBoundingClientRect(), cs = getComputedStyle(n);
       return { pos: cs.position, underHeader: r.top >= h.bottom - 1, aboveMain: r.bottom <= m.top + 1, glass: /blur/.test(cs.backdropFilter || cs.webkitBackdropFilter || ''), h: r.height, ls: localStorage.getItem('ml.tabpos'), prev: n.previousElementSibling.tagName, tabs: n.querySelectorAll('a').length, pad: parseFloat(getComputedStyle(document.querySelector('.wrap')).paddingBottom) }; });
     check('K Me has "Tab bar position: Bottom (default) / Top"', same(card, ['Bottom (default)*', 'Top']), JSON.stringify(card));
-    check('K Top puts the same glass capsule under the header, in the flow of the page, covering nothing', tp.pos === 'sticky' && tp.underHeader && tp.aboveMain && tp.glass && tp.h === 64 && tp.prev === 'HEADER' && tp.tabs === 5 /* version 26: Coach is a tab */ && tp.pad < 40, JSON.stringify(tp));
+    // Version 43: four tabs (Train, Coach, Compete, Me)
+    check('K Top puts the same glass capsule under the header, in the flow of the page, covering nothing', tp.pos === 'sticky' && tp.underHeader && tp.aboveMain && tp.glass && tp.h === 64 && tp.prev === 'HEADER' && tp.tabs === 4 /* version 26: Coach is a tab */ && tp.pad < 40, JSON.stringify(tp));
     check('K the choice is kept on this phone only: nothing was saved to the log', tp.ls === '"top"' && (await writes(page)).length === 0, JSON.stringify(await writes(page)));
-    await page.click('#tabs a[data-tab="fuel"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'fuel'); await page.reload(); await page.waitForSelector('#main .card');
+    // Version 43: the Fuel tab is gone, so Compete is the tab used from the top
+    await page.click('#tabs a[data-tab="compete"]'); await page.waitForFunction(() => window.MorningLaps.state.tab === 'compete'); await page.reload(); await page.waitForSelector('#main .card');
     const kept = await page.evaluate(() => { const n = document.getElementById('tabs'), r = n.getBoundingClientRect(), first = document.querySelector('#main > *').getBoundingClientRect(); return [document.documentElement.classList.contains('tabtop'), r.bottom <= first.top + 1, n.querySelector('a.on').dataset.tab]; });
     check('K it survives a reload, and the tabs still work from the top', kept[0] && kept[1], JSON.stringify(kept));
     await go(page, 'me'); await page.click('[data-a="tabpos"][data-v="bottom"]'); await page.waitForFunction(() => !document.documentElement.classList.contains('tabtop'));
@@ -241,16 +244,15 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
         steps.load = await where();
         await fr.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p2.waitForTimeout(900); steps.bottom = await where();
         steps.clear = await fr.evaluate(() => document.getElementById('main').getBoundingClientRect().bottom <= document.getElementById('tabs').getBoundingClientRect().top);
-        await fr.evaluate(() => { scrollTo(0, 0); location.hash = 'fuel'; }); await fr.waitForSelector('#fuelDay'); await fr.evaluate(() => document.querySelector('[data-a="food-add"]').click()); await fr.waitForSelector('#foodQ'); await fr.focus('#foodQ'); await p2.waitForTimeout(450); /* version 26: the sheet slides up in about a quarter second */
-        steps.sheet = await fr.evaluate(v => { const s = document.querySelector('#ov .ov').getBoundingClientRect(); return s.bottom <= v + 1 && getComputedStyle(document.getElementById('tabs')).visibility === 'hidden'; }, vis);
-        await fr.evaluate(() => document.activeElement.blur()); await p2.waitForTimeout(300); await fr.evaluate(() => { document.querySelector('#ov [data-a="ov-close"]').click(); }); await fr.waitForFunction(() => !window.MorningLaps.state.ov); await p2.waitForTimeout(2300);
-        steps.after = await where();
+        // Version 43: the food search (on Fuel) is gone, so its step (steps.sheet, steps.after) is no longer taken
+        await fr.evaluate(() => { scrollTo(0, 0); });
         await fr.click('#tabs a[data-tab="compete"]'); await fr.waitForFunction(() => window.MorningLaps.state.tab === 'compete'); steps.tapped = true;
         await fr.evaluate(() => { location.hash = 'train'; }); await fr.waitForSelector('#addBtn'); await fr.evaluate(() => document.getElementById('addBtn').click()); await fr.waitForSelector('#addGrid'); await fr.evaluate(() => { document.querySelector('#ov [data-a="ov-close"]').click(); }); await fr.waitForFunction(() => !window.MorningLaps.state.ov); await p2.waitForTimeout(500);
         steps.afterSheet = await where();
-        const ok = ['load', 'bottom', 'after', 'afterSheet'].every(k => steps[k].ih === 844 && steps[k].lift === cut && steps[k].tabs.length === 5 && steps[k].tabs.every(Boolean) && steps[k].bar[1] === vis - 12 && steps[k].shown === 'visible');
+        // Version 43: four tabs, and no food search step
+        const ok = ['load', 'bottom', 'afterSheet'].every(k => steps[k].ih === 844 && steps[k].lift === cut && steps[k].tabs.length === 4 && steps[k].tabs.every(Boolean) && steps[k].bar[1] === vis - 12 && steps[k].shown === 'visible');
         check(cut ? 'K in a cross-origin frame with its bottom 90 px cut off, every tab button is fully in view on load, at the bottom of the page, after the food search was focused and blurred, and after a sheet (' + who + ')'
-          : 'K the same frame with nothing cut off: the bar is 12 px from the bottom throughout (' + who + ')', ok && steps.clear && steps.sheet && steps.tapped && errs.length === 0, JSON.stringify([steps, errs.slice(0, 2)]));
+          : 'K the same frame with nothing cut off: the bar is 12 px from the bottom throughout (' + who + ')', ok && steps.clear && steps.tapped && errs.length === 0, JSON.stringify([steps, errs.slice(0, 2)]));
         if (cut && who === 'tyson') { await p2.setViewportSize({ width: 390, height: 844 }); await p2.evaluate(() => { document.getElementById('box').style.height = '844px'; }); await p2.waitForTimeout(600); const grown = await where();
           await p2.evaluate(() => { document.getElementById('box').style.height = '700px'; }); await p2.waitForTimeout(600); const cut2 = await fr.evaluate(() => { const n = document.getElementById('tabs').getBoundingClientRect(); return [window.MorningLaps.dock.lift, Math.round(n.bottom)]; });
           check('K when the visible part changes the bar follows: back down when all 844 px show, up again when 144 px are cut', grown.lift === 0 && grown.bar[1] === 832 && same(cut2, [144, 688]), JSON.stringify([grown, cut2])); }
@@ -260,7 +262,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // the keyboard: a visual viewport that is shorter than the frame, then one left shifted after the keyboard closed
     await open({ me: 'tyson', time: NOON, init: '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,l:{},addEventListener:function(t,f){(this.l[t]=this.l[t]||[]).push(f);},removeEventListener:function(){}};window.__vv=vv;try{Object.defineProperty(window,"visualViewport",{configurable:true,get:function(){return vv;}});}catch(e){}})();' + local(rich()) });
     const fire = () => page.evaluate(() => { (window.__vv.l.resize || []).forEach(f => f()); });
-    await go(page, 'fuel'); await page.evaluate(() => { window.__vv.height = 500; }); await fire();
+    // Version 43: the Fuel tab is gone, so Compete is the page under the shorter viewport
+    await go(page, 'compete'); await page.evaluate(() => { window.__vv.height = 500; }); await fire();
     const kb1 = await page.evaluate(() => { const n = document.getElementById('tabs').getBoundingClientRect(); return [window.MorningLaps.dock.lift, Math.round(n.bottom), document.documentElement.classList.contains('kbd')]; });
     check('K a shorter visual viewport lifts the bar by the difference', same(kb1, [344, 488, false]), JSON.stringify(kb1));
     await page.evaluate(() => { const i = document.createElement('input'); i.id = 'kbField'; i.type = 'text'; document.getElementById('main').prepend(i); i.focus(); }); await page.waitForTimeout(100);
@@ -325,8 +328,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await open({ me: 'tyson', time: M10, init: local(d1) }); await go(page, 'coach'); // version 26: the note is on the Coach tab
     check('F4 with open days the button is "Use this plan"', (await txt(page, '#noteUse')) === 'Use this plan' && !(await page.$eval('#noteUse', b => b.disabled)));
     // 7: the Fuel footer
-    await go(page, 'fuel');
-    check('F7 the Fuel footer credits the chains too', /Restaurant numbers: each chain's published nutrition, dated on its menu\./.test(await txt(page, '#main')) && /U\.S\. Department of Agriculture/.test(await txt(page, '#main')));
+    retired('F7 the Fuel footer credits the chains too', 'Version 43: the Fuel tab and its food sources footer are gone');
     await ctx.close();
     // 6: the provisional toast says which week it is about
     await open({ me: 'tyson', time: T('2026-12-07T15:00:00Z'), init: local(rich()) });
@@ -349,7 +351,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       const look = async (name, s) => { const o = await page.evaluate(q => { const e = document.querySelector(q); return e ? { w: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, e.scrollWidth - e.clientWidth), t: e.textContent, vw: innerWidth, vh: innerHeight, dark: getComputedStyle(document.documentElement).getPropertyValue('--dk').trim() } : null; }, s); const n = scheme + ' ' + name; if (!o) { all.bad.push('missing:' + n); return; } all.seen.push(n); if (o.w > 0 && !/strip$/.test(name)) all.wide.push(n + ':' + o.w); if (junk(o.t)) all.bad.push('text:' + n); if (o.vw !== 390 || o.vh !== 844) all.bad.push('size:' + n); if ((o.dark === '1') !== (scheme === 'dark')) all.bad.push('theme:' + n); };
       const sheet = async (name, fn, s) => { try { await fn(); await look(name, s || '#ov .ov'); } catch (e) { all.bad.push('open:' + scheme + ' ' + name + ' ' + String(e.message).split('\n')[0]); } if (await page.evaluate(() => !!window.MorningLaps.state.guide)) await page.click('#guideClose'); for (let i = 0; i < 4 && (await ovType()); i++) await page.evaluate(() => { const b = document.querySelector('#ov [data-a="ov-close"]'); if (b) b.click(); else document.getElementById('ov').click(); }); };
       for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
-        for (const tab of ['train', 'program', 'history', 'fuel', 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); }
+        for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); await look(who + ' ' + tab, '#main'); } // Version 43: Fuel is gone
         await go(page, 'train'); await look(who + ' planned row', '#planRow'); await look(who + ' week strip', '#dayStrip'); await look(who + ' tab bar', '#tabs'); await look(who + ' tomorrow', '#tomorrow');
         await sheet(who + ' month view', async () => { await page.click('#monthBtn'); await page.waitForSelector('#monthSheet'); });
         await sheet(who + ' Add', async () => { await page.click('#addBtn'); await page.waitForSelector('#addGrid'); });
@@ -364,27 +366,19 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
         await pickDay(page, SAT); await look(who + ' a day ahead', '#futureDay'); await page.click('#todayPill'); await page.waitForFunction(d => window.MorningLaps.state.selDate === d, WED);
         await go(page, 'program'); await sheet(who + ' plan sheet', async () => { await wkPlan(page, SAT); await page.waitForSelector('#planSheet'); });
         await go(page, 'me'); await look(who + ' sleep goal', '#sleepCard'); await look(who + ' tab bar position', '#tabPosCard');
-        await go(page, 'fuel'); await look(who + ' Fuel strip', '#fuelDay #dayStrip');
-        await sheet(who + ' Add food', async () => { await page.click('[data-a="food-add"]'); await page.waitForSelector('#foodQ'); await page.waitForFunction(() => window.MorningLaps.restDb.state === 'ready' && window.MorningLaps.foodCount() > 0); await page.fill('#foodQ', 'chicken sandwich'); await page.waitForSelector('#foodRestHits'); });
-        await sheet(who + ' Quick add', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="food-quick"]'); await page.waitForSelector('[data-a="quick-save"]'); });
-        await sheet(who + ' Describe it', async () => { await page.click('[data-a="food-add"]'); await page.click('[data-a="describe-open"]'); await page.waitForSelector('#descText'); });
-        await sheet(who + ' Restaurants', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.waitForSelector('#restAll .fooditem'); });
-        await sheet(who + ' a chain', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="culvers"]'); await page.waitForSelector('#restSheet .restgroup'); });
-        await sheet(who + ' a chain item', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="culvers"]'); await page.$eval('.restgroup', d => { d.open = true; }); await page.click('[data-a="rest-item"]'); await page.waitForSelector('#restAdd'); });
-        await sheet(who + ' a builder', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="qdoba"]'); await page.click('[data-a="rest-build"]'); await page.waitForSelector('#buildSheet'); });
-        await sheet(who + ' a place of ours', async () => { await page.click('[data-a="food-add"]'); await page.click('#foodRests'); await page.click('[data-a="place-open"][data-id="rbaz"]'); await page.waitForSelector('#restItems'); });
+        // Version 43: the Fuel strip and the food sheets (Add food, Quick add, Describe it, Restaurants, chains, builders, our places) are gone
       }
       all.w = all.w.concat(await writes(page));
       // the bar under the header, both profiles
       await go(page, 'me'); await page.click('[data-a="tabpos"][data-v="top"]'); await page.waitForFunction(() => document.documentElement.classList.contains('tabtop'));
-      for (const tab of ['train', 'fuel', 'compete', 'me']) { await page.evaluate(() => scrollTo(0, 0)); await page.click('#tabs a[data-tab="' + tab + '"]'); await page.waitForFunction(t => window.MorningLaps.state.tab === t || (t === 'train' && ['program', 'history'].includes(window.MorningLaps.state.tab)), tab); await look('bar on top, ' + tab, '#main'); } // version 26: Train opens the Train page you were last on
+      for (const tab of ['train', 'compete', 'me']) { await page.evaluate(() => scrollTo(0, 0)); /* Version 43: Fuel is gone */ await page.click('#tabs a[data-tab="' + tab + '"]'); await page.waitForFunction(t => window.MorningLaps.state.tab === t || (t === 'train' && ['program', 'history'].includes(window.MorningLaps.state.tab)), tab); await look('bar on top, ' + tab, '#main'); } // version 26: Train opens the Train page you were last on
       all.w = all.w.concat(await writes(page));
       await page.click('[data-a="tabpos"][data-v="bottom"]');
       // live mode
       await switchTo(page, 'tyson'); await go(page, 'train'); await page.click('#planStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await look('live lift from the planned row', '#wm');
       await ctx.close();
     }
-    check('S smoke: every tab, sheet, the planned row, the bar on top and live mode drew for both profiles at 390 × 844 in light and in dark (' + all.seen.length + ' screens)', all.bad.length === 0 && all.seen.length >= 130, all.bad.join(' ') + ' | ' + all.seen.length);
+    check('S smoke: every tab, sheet, the planned row, the bar on top and live mode drew for both profiles at 390 × 844 in light and in dark (' + all.seen.length + ' screens)', all.bad.length === 0 && all.seen.length >= 88 /* Version 43: 96 screens without Fuel (was 138 with it), with the same margin of 8 */, all.bad.join(' ') + ' | ' + all.seen.length);
     check('S nothing scrolls sideways', all.wide.length === 0, all.wide.join(' '));
     check('S nothing was written just from showing a screen', all.w.length === 0, JSON.stringify(all.w));
   });
