@@ -140,7 +140,7 @@ week's scoring.
 | V43-3 | Copy backup while the old logs could not all be read. | Copy, the backup sheet and the size line all say the backup is partial, the same as the file download. | none recorded | fixed |
 | V43-4 | Compete in the week Version 43 is published. | That week keeps the rules it started with (Move 50, Bonus 15, the rest under "Earlier rules"), and its Move line uses those numbers, not the new 77. The new rule shows as "Starts Mon Dec 21". | 14-compete fair rules | fixed |
 | V43-5 | Closing the publish week. | The week becomes final only from food days the account itself answered on or after the close day, never from this phone's cache. | none recorded | fixed |
-| V43-6 | Compete > How scoring stays fair in a week two or more before the new rules start (the lab's Dec 9). | Each person's Move line under "Move, 77 points." showed only this week's 30 + 20 or 50, because the new rule was shown only when next Monday already used it. The line now always ends with the new rule and the Monday it starts: next Monday, never before Dec 21. | 14-compete 032 | fixed |
+| V43-6 | Compete > How scoring stays fair in a week two or more before the new rules start (the lab's Dec 9). | Each person's Move line under "Move, 77 points." showed only this week's 30 + 20 or 50, because the new rule was shown only when next Monday already used it. The line now always ends with the new rule and "Starts Mon Dec 21"; a goal change made that week still shows first, from next Monday, under the rules then in force. | 14-compete 032 | fixed |
 
 
 ## The standing rule (Tyson, Dec 4)

@@ -82,7 +82,12 @@ module.exports = {
     const ff0 = S.ff; S.ff = async ms => { clock.now += ms; return ff0(ms); }; // the flow knows what time it is
     const reload = reloader(S, T, clock);
     // the tab bar shrinks to the current tab when the page is scrolled down: a tap opens it, then the tab is tapped
-    const tab = async t => { if (await S.M(() => document.getElementById('tabs').classList.contains('mini'))) { await S.tap('#tabs a.on'); await S.waitFn(() => !document.getElementById('tabs').classList.contains('mini')); await S.wait(350); } await S.tab(t); };
+    const tab = async t => { if (await S.M(() => document.getElementById('tabs').classList.contains('mini'))) { await S.tap('#tabs a.on'); await S.waitFn(() => !document.getElementById('tabs').classList.contains('mini')); await S.wait(350); }
+      await S.M(() => { if (!window.__syOn) { window.__syOn = true; window.addEventListener('scroll', () => { window.__sy = window.scrollY; }, { passive: true }); } window.__sy = window.scrollY; });
+      await S.tab(t); await S.waitFn(() => window.__sy === window.scrollY); };
+    // ^ with the clock held, wait until the browser has delivered the scroll event of the tab's own scroll (the chat opens
+    // at its newest message) before the flow moves the clock. The bar ignores the app's own scroll for 150 ms of the
+    // page's clock; WebKit once delivered that event after the next ff(600) and shrank the bar (Version 43 lab).
     // after a reload the workout is either back as the pill, or offered on Today ("Resume Workout")
     const back = async () => { const pill = await S.M(() => !document.getElementById('wmPill').hidden); await S.tap(pill ? '#wmPill' : '#wmResume'); await S.waitFn(() => !!window.MorningLaps.wmState() && !document.getElementById('wm').hidden); return pill; };
 

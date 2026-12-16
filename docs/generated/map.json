@@ -159,7 +159,7 @@
   {
    "file": "75-ui-compete.js",
    "lines": 133,
-   "bytes": 17326,
+   "bytes": 17463,
    "head": "Compete: the weekly race, and the team week you win together"
   },
   {
@@ -6592,7 +6592,7 @@
  "counts": {
   "modules": 48,
   "lines": 11909,
-  "bytes": 1153286,
+  "bytes": 1153423,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,
