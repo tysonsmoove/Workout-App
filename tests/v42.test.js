@@ -23,9 +23,12 @@
 //   E  an upload that fails: "Couldn't save the photo. Try again later." and the workout keeps working
 //   K  (Tyson, Dec 18) Log Set with the pill on: Log Set, the set circles and the steppers stay the same buttons when a
 //      set is logged, while the pill counts down (only its time changes), when it runs out, on −15 and on a stepper,
-//      and the screen stays where it is scrolled to, with the pill in view at its top; coming back from another app and
+//      and Log Set stays where it is on the screen (the screen scrolls by the pill that comes in above it), with the
+//      pill in view at its top; coming back from another app and
 //      other draws still draw the live screen new (Version 37); a photo that cannot be loaded still says so after Log
 //      Set; a coach tip after Log Set sits under the pill, not over −15, +15 and ×
+//   H  "How to" with the pill on: the screen moves up just far enough that the weight and reps controls sit under the
+//      pill and its band, never under them (the reveal used to put them at the very top, behind the pill)
 //   V  (Tyson, Dec 18) the preview sheet is drawn again only when what it shows changed: a save elsewhere leaves Start
 //      Workout the same button (the v39 smoke test's tap), a change to the plan is drawn
 //   L  (found adding the stair stepper) type the minutes, then one real tap on Log while the field still has focus: the
@@ -300,7 +303,7 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       await tap('#wmLog'); const s1 = await st(), k1 = await kept();
       check(P + 'Log Set with the pill on: Log Set, the set circles and the steppers are the same buttons after the tap', s1.rest && s1.rest.chip && s1.log === 'Log Set 2' && all(k1) && k1.n[0] > 1 && k1.n[1] >= 2, JSON.stringify([s1, k1]));
       const top1 = await M(() => document.querySelector('#wm .wm-body').scrollTop), y1 = (await rect('#wmLog')).t;
-      check(P + 'and the screen stays where it was scrolled to: Log Set moves down only by the pill that came in above it', scrolled.top > 0 && Math.abs(top1 - scrolled.top) <= 1 && y1 >= y0 && y1 - y0 <= 80, JSON.stringify([scrolled, top1, y0, y1]));
+      check(P + 'and Log Set stays where it was under the finger: the screen scrolls by the pill that came in above it (it used to move Log Set down, out from under the finger)', scrolled.top > 0 && Math.abs(y1 - y0) <= 1 && top1 - scrolled.top >= 30 && top1 - scrolled.top <= 80, JSON.stringify([scrolled, top1, y0, y1]));
       const pin = await M(() => { const c = document.getElementById('wmRestChip'), b = document.querySelector('#wm .wm-body'); if (!c) return null; const r = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), bt: Math.round(br.top), vh: innerHeight }; });
       check(P + 'and the pill stays in view at the top of the screen while it is scrolled down', !!pin && pin.t >= pin.bt - 1 && pin.t <= pin.bt + 8 && pin.b <= pin.vh, JSON.stringify(pin));
       // the countdown: only the pill's time (and the top strip's clock) changes
@@ -309,15 +312,17 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       const t0 = (await st()).chip.text; await ff(4000); const t1 = (await st()).chip.text, mm = await M(() => window.__km.slice());
       check(P + 'while the pill counts down only its time changes: nothing else on the live screen is touched (the how-to figure keeps playing its own frames, as always)', t0 !== t1 && /^Rest \d:\d\d/.test(t1) && !mm.length, JSON.stringify([t0, t1, mm.slice(0, 6)]));
       const left = (await st()).rest.left; await ff((left + 1) * 1000); await page.waitForTimeout(150);
-      const s2 = await st(), k2 = await kept(), top2 = await M(() => document.querySelector('#wm .wm-body').scrollTop);
+      const s2 = await st(), k2 = await kept(), y2 = (await rect('#wmLog')).t;
       check(P + 'the rest runs out: the green Go pill, and Log Set, the set circles and the steppers are still the same buttons', !s2.rest && s2.chip && /\bgo\b/.test(s2.chip.cls) && all(k2), JSON.stringify([s2, k2]));
-      check(P + 'and the screen has not moved', Math.abs(top2 - top1) <= 1, JSON.stringify([top1, top2]));
+      check(P + 'and Log Set has not moved on the screen', Math.abs(y2 - y1) <= 1, JSON.stringify([y1, y2]));
       await ff(6000); const s3 = await st(), k3 = await kept();
       check(P + 'and when Go turns into "Rest done … ago"', s3.chip && /^Rest done/.test(s3.chip.text) && all(k3), JSON.stringify([s3, k3]));
       await tap('#wmLog'); await tap('#wmRestChip [data-a="wm-restless"]'); const s4 = await st(), k4 = await kept();
       check(P + 'Log Set again, then −15 on the pill: still the same buttons', s4.rest && s4.log === 'Log Set 3' && all(k4), JSON.stringify([s4, k4]));
       const r0 = (await st()).r; await tap('#wm .wm-steps [data-a="wm-r"][data-d="1"]'); const s5 = await st(), k5 = await kept();
       check(P + 'a stepper tap: the reps go up, the same buttons', s5.r === r0 + 1 && all(k5), JSON.stringify([r0, s5.r, k5]));
+      const y5 = (await rect('#wmLog')).t; await tap('#wmRestChip [data-a="wm-restskip"]'); const s6x = await st(), k6x = await kept(), y6 = (await rect('#wmLog')).t;
+      check(P + '× on the pill: the rest ends, the same buttons, and Log Set stays where it was on the screen (the pill going no longer moves it up)', !s6x.rest && all(k6x) && Math.abs(y6 - y5) <= 1, JSON.stringify([s6x && s6x.chip, k6x, y5, y6]));
       await M(() => { window.__kb = document.querySelector('#wm .wm-body'); document.dispatchEvent(new Event('visibilitychange')); }); await ff(300);
       const fresh = await M(() => { const b = document.querySelector('#wm .wm-body'); return !!b && b !== window.__kb && !!document.getElementById('wmLog'); });
       check(P + 'coming back from another app still draws the live screen new (Version 37: a fresh scroll area)', fresh);
@@ -342,6 +347,23 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
         const tr = tb.getBoundingClientRect(), cr = c.getBoundingClientRect(), hit = Array.from(c.querySelectorAll('button')).map(x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === x || x.contains(e)); });
         return { tip: true, chip: true, tipTop: Math.round(tr.top), chipBottom: Math.round(cr.bottom), hit }; });
       check(P + 'a coach tip after Log Set shows under the pill, and −15, +15 and × are not under it', pushed !== false && tc.tip && tc.chip && tc.tipTop >= tc.chipBottom && tc.hit.length === 3 && tc.hit.every(Boolean), JSON.stringify([pushed, tc]));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
+    await section('H', async () => {
+      const P = B + ' H ';
+      await open({});
+      await startLive();
+      await M(() => { const b = document.querySelector('#wm .wm-body'); b.scrollTop = b.scrollHeight; }); await tap('#wmLog');
+      const s0 = await st();
+      await M(() => { document.querySelector('#wm .wm-body').scrollTop = 0; });
+      await tap('#wmHowBtn'); await ff(300);
+      const g = await M(() => { const b = document.querySelector('#wm .wm-body'), c = document.getElementById('wmRestChip'), s = document.querySelector('#wm .wm-steps'), h = document.getElementById('wmHow');
+        if (!b || !c || !s || !h) return { b: !!b, c: !!c, s: !!s, h: !!h };
+        const cr = c.getBoundingClientRect(), sr = s.getBoundingClientRect();
+        const hit = Array.from(s.querySelectorAll('button')).map(x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + 4); return !!e && (e === x || x.contains(e)); });
+        return { top: b.scrollTop, chipBottom: Math.round(cr.bottom), stepsTop: Math.round(sr.top), hit }; });
+      check(P + 'How to with the pill on: the weight and reps controls sit just under the pill and its band, not under them', !!(s0 && s0.rest && s0.rest.chip) && g.top > 0 && g.stepsTop >= g.chipBottom + 8 && g.stepsTop <= g.chipBottom + 30 && g.hit.length >= 2 && g.hit.every(Boolean), JSON.stringify([s0 && s0.rest, g]));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 

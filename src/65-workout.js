@@ -94,13 +94,15 @@ function wmDraw() {
   const scr = wm.view + ':' + wm.plan.kind + ':' + (wm.plan.kind === 'lift' ? wm.i + ':' + ((wmSlots()[wm.i] || {}).key || '') : wm.si);
   const html = (wm.plan.kind === 'lift' ? (wm.view === 'rest' && wm.rest ? wmRestHTML() : wmLiftHTML()) : wmStageHTML()) + (wm.pad ? padHTML() : '');
   // Version 42: Log Set and the small pill's rest (it runs out, −15, Skip) ask for the same lift screen to be changed in
-  // place (wm.keep): only what changed is changed, and the screen stays where it is scrolled to (the pill sticks to the
-  // top, so it stays in view). Log Set, the set circles and the steppers stay the same buttons, so a tap that lands while
-  // the screen is drawn again is never lost; the pill coming in above them moves them down by its height. Every other
-  // draw (another exercise, another view, coming back from another app) is drawn new, as before.
+  // place (wm.keep): only what changed is changed, and the screen stays where it is (the pill sticks to the top, so it
+  // stays in view). Log Set, the set circles and the steppers stay the same buttons, so a tap that lands while the screen
+  // is drawn again is never lost; and when the pill comes in above them (or goes, or changes size) the screen scrolls by
+  // as much, so Log Set stays under the finger instead of moving down, out from under it or behind the buttons at the
+  // bottom. Every other draw (another exercise, another view, coming back from another app) is drawn new, as before.
   const same = keep && wm.plan.kind === 'lift' && wm.view === 'main' && wmEl.dataset.scr === scr;
-  if (same) wmMorph(wmEl, html); else wmEl.innerHTML = html;
-  wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wmEl.querySelector('#wmHow') || wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top) b2.scrollTop = top;
+  if (same) { const at = () => { const l = wmEl.querySelector('#wmLog'); return l ? l.getBoundingClientRect().top : null; }, y0 = at(); wmMorph(wmEl, html); const y1 = at(), b1 = wmEl.querySelector('.wm-body'); if (b1 && y0 != null && y1 != null && y1 !== y0) b1.scrollTop += y1 - y0; }
+  else wmEl.innerHTML = html;
+  wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wmEl.querySelector('#wmHow') || wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top && !same) b2.scrollTop = top;
   figKick();
 }
 // Version 42: the same lift screen changed in place, not drawn new (Log Set, and the small pill's rest)
@@ -141,7 +143,8 @@ const wmHowHTML = (key, open) => '<button type="button" class="wm-btn sm wm-howb
 function wmHowReveal(anchor) {
   const c = $('#wmHow'), b = wmEl.querySelector('.wm-body'), a = anchor && wmEl.querySelector(anchor); if (!c || !b) return;
   const br = b.getBoundingClientRect(), r = c.getBoundingClientRect(); if (r.top < br.top + br.height * 0.5) return;
-  b.scrollTop += Math.max(0, (a ? a.getBoundingClientRect().top : r.top - 56) - br.top - 6);
+  const chip = b.querySelector('#wmRestChip'), under = chip ? chip.offsetHeight + 8 : 0; // Version 42: below the rest pill, which sticks to the top on its band
+  b.scrollTop += Math.max(0, (a ? a.getBoundingClientRect().top : r.top - 56) - br.top - 6 - under);
 }
 ACT['wm-howto'] = el => { const k = el.dataset.k; wm.howKey = wm.howKey === k ? null : k; wmDraw(); if (wm.howKey) wmHowReveal(wm.plan.kind === 'lift' ? (wmEl.querySelector('.wm-steps') ? '.wm-steps' : '#wmPips') : '#wmStretchName'); };
 // Finish numbers count up once, in Subtle only (Full has its flag and burst; Off shows them still).
