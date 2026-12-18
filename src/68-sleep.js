@@ -59,7 +59,7 @@ ACT['sleep-open'] = el => { const date = el.dataset.day; if (!validIso(date) || 
 function sleepTyped(k, v) { // a time typed to the minute in the sheet: the total and Save follow without a redraw
   const o = state.ov; if (!o || o.type !== 'sleep' || !hmValid(v)) return;
   const f = Object.assign({}, sleepForm(me(), o.date)); f[k] = v; state.sleepForm = f;
-  const mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960, t = $('#sxTotal'), b = $('#sxSave'); if (t) t.textContent = ok ? hmText(mins) : ''; if (b) b.disabled = !ok;
+  const mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960, t = $('#sxTotal'), b = $('#sxSave'); const tt = ok ? hmText(mins) : ''; if (t && t.textContent !== tt) t.textContent = tt; if (b) b.disabled = !ok; // version 42: unchanged text is left alone (see refreshCilog)
 }
 const sleepDate = () => (state.ov && state.ov.type === 'sleep' ? state.ov.date : state.selDate);
 function sleepRedraw(sel) { if (state.ov && state.ov.type === 'sleep') { renderOv(); const b = sel && $('#ov ' + sel); if (b) b.focus({ preventScroll: true }); } else render(sel); }

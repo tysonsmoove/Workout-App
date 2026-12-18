@@ -41,6 +41,14 @@ function tipPump() {
   tip.shown.push({ text: t.text, live: !!t.live, lvl: t.lvl || 'some', ex: t.ex || null, at: new Date().toISOString() }); tip.shown = tip.shown.slice(-20);
   tipDraw();
 }
+// under the title bar: the live top bar in live mode, the glass navbar elsewhere
+// the live top bar is measured by layout, not on screen, so a zoom still running does not move the bubble (#wm sits at the top of the screen)
+// Version 42: in live mode, under the rest pill too while it shows (it sticks to the top of the lift screen), so −15, +15 and × stay tappable
+function tipTop() {
+  const wt = wm && !wm.mini ? $('#wm .wm-top') : null, chip = wt && $('#wmRestChip');
+  const top = wt ? wt.offsetTop + wt.offsetHeight + (chip ? 4 + chip.offsetHeight : 0) : ($('.navbar') ? Math.max(0, $('.navbar').getBoundingClientRect().bottom) : 0);
+  return Math.round(Math.max(top, 0) + 6);
+}
 function tipDraw() {
   let el = $('#tipb');
   const t = tip.cur;
@@ -48,11 +56,7 @@ function tipDraw() {
   if (!el) { el = document.createElement('div'); el.id = 'tipb'; el.className = 'tipb'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); tipTouch(el); }
   el.innerHTML = '<button type="button" class="tip-main" id="tipMain" data-a="tip-open" aria-label="Coach tip: ' + esc(t.text) + '. Tap to open the chat."><span class="tip-ic" aria-hidden="true">' + icon('whistle') + '</span><span class="tip-t" id="tipText">' + esc(t.text) + '</span></button>' +
     (t.acts && t.acts.length ? '<div class="tip-acts">' + t.acts.map((a, i) => '<button type="button" class="small' + (i === 0 && a.label !== 'Not now' ? ' tint' : ' quiet') + '" data-a="tip-act" data-i="' + i + '">' + esc(a.label) + '</button>').join('') + '</div>' : '');
-  // under the title bar: the live top bar in live mode, the glass navbar elsewhere
-  // the live top bar is measured by layout, not on screen, so a zoom still running does not move the bubble (#wm sits at the top of the screen)
-  const wt = wm && !wm.mini ? $('#wm .wm-top') : null;
-  const top = wt ? wt.offsetTop + wt.offsetHeight : ($('.navbar') ? Math.max(0, $('.navbar').getBoundingClientRect().bottom) : 0);
-  el.style.top = Math.round(Math.max(top, 0) + 6) + 'px';
+  el.style.top = tipTop() + 'px';
   el.classList.toggle('live', !!(wm && !wm.mini));
   el.hidden = false; el.style.transform = ''; el.style.opacity = '';
   el.classList.remove('in'); void el.offsetWidth; if (motionOf() !== 'off') el.classList.add('in');
@@ -65,7 +69,7 @@ function tipHide() {
 }
 // a tip already showing goes the moment a sheet, the guide, the number pad, the keyboard or the passcode screen comes up: it never sits on top of one
 if (window.MutationObserver) {
-  const tipWatch = new MutationObserver(() => { if (tip.cur && tipHeld()) tipHide(); });
+  const tipWatch = new MutationObserver(() => { if (!tip.cur) return; if (tipHeld()) tipHide(); else { const el = $('#tipb'), t = tipTop() + 'px'; if (el && !el.hidden && el.style.top !== t) el.style.top = t; } }); // Version 42: and it moves under the rest pill when the pill comes or goes
   ['ov', 'gd', 'wm'].forEach(id => { const el = document.getElementById(id); if (el) tipWatch.observe(el, { childList: true, subtree: id === 'wm', attributes: true, attributeFilter: ['hidden', 'class'] }); });
   tipWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   tipWatch.observe(document.body, { childList: true }); // the passcode screen is added to the body

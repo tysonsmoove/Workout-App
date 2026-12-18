@@ -77,7 +77,7 @@ function restChipHTML() {
   if (wm.restDone && Date.now() - wm.restDone < 15 * 60000) return '<div class="wm-chip done" id="wmRestChip"><span>Rest done <b class="num" id="wmChipTime">' + wmTime(Date.now() - wm.restDone) + '</b> ago</span></div>';
   return '';
 }
-ACT['wm-restless'] = () => { restNudge(-15); wmRestTick(); if (wm.view === 'main') wmDraw(); };
+ACT['wm-restless'] = () => { restNudge(-15); wmRestTick(); if (wm.view === 'main') wmDrawKeep(); };
 
 /* --- minimize: a glass pill above the tab bar; the app works underneath --- */
 const wmFull = () => !!(wm && !wm.mini);
