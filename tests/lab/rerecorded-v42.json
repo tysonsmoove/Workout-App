@@ -1,7 +1,7 @@
 {
  "name": "Version 42",
- "ref": "e81ec5a",
- "note": "Steps and writes Version 42 changed on purpose. Each listed step is compared with Version 42's own recording (made from ref); every other step with the layers before it (Version 41, then the Version 40 oracle). Kinds: what changed, and on how many steps per engine. Flows 07-live-full, 08-live-interrupts and 15-me test the full rest screen, so they choose Full screen under Me > Workout (workout.restView, which versions before 42 do not read); 18-live-resume part 3 ends the rest with the pill's x where earlier versions tap Skip. The machine photo in the live workout needs the assets ability, which the lab world does not have, so no step shows it: tests/v42.test.js covers it in both engines.",
+ "ref": "f0a6273",
+ "note": "Steps and writes Version 42 changed on purpose. Each listed step is compared with Version 42's own recording (made from ref); every other step with the layers before it (Version 41, then the Version 40 oracle). Kinds: what changed, and on how many steps per engine. Flows 07-live-full, 08-live-interrupts and 15-me test the full rest screen, so they choose Full screen under Me > Workout (workout.restView, which versions before 42 do not read); 18-live-resume part 3 ends the rest with the pill's x where earlier versions tap Skip. The machine photo in the live workout needs the assets ability, which the lab world does not have, so no step shows it: tests/v42.test.js covers it in both engines. The ref is the published Version 42 page (f0a6273); the first list (made from e81ec5a) is kept whole, and the steps the final page changes are added (the last kinds). Flows 07, 08 and 18 wait for a card's slide-in before tapping Log Set (the screen keeps its scroll across Log Set now, so a tap during the slide left a scroll that depended on the machine's load); every recording is made with the same flows.",
  "kinds": [
   {
    "name": "Me > Workout: the Rest timer row (Small pill, the default); \"After an exercise's last set\" shows only with Full screen",
@@ -19,12 +19,37 @@
    "chromium": 1
   },
   {
-   "name": "Live workout: the rest pill's x redraws the exercise screen, so the set's check mark (faded out at 1.2 s) is no longer in the markup",
+   "name": "Live workout: after the rest pill's x, the set's check mark (it fades out at 1.2 s) is no longer in the markup",
    "webkit": 1,
    "chromium": 1
+  },
+  {
+   "name": "Add > Cardio (or the check-in's Log it): the first tap on \"Log 20 min\" straight from the laps field logs; WebKit dropped that tap before, and flow 05 tapped again (V42-5, T2). WebKit only",
+   "webkit": 2,
+   "chromium": 0
+  },
+  {
+   "name": "After that cardio log, the logged activity was made 300 ms sooner on the lab's clock, so its id differs in the markup (data-id, data-row, data-oitem); nothing on screen changes. WebKit only",
+   "webkit": 27,
+   "chromium": 0
+  },
+  {
+   "name": "Live workout: Log Set and the rest pill no longer draw the lift screen again: Log Set stays where it is on the screen (the screen scrolls by the pill that comes in above it, or goes), and the pill sticks to the top of the lift screen on a square band of the screen's own color (V42-2)",
+   "webkit": 7,
+   "chromium": 7
+  },
+  {
+   "name": "Live workout: \"How to\" with the pill on moves the screen up only so far that the weight and reps controls sit under the pill and its band (V42-6)",
+   "webkit": 1,
+   "chromium": 1
+  },
+  {
+   "name": "Live workout: a coach tip sits under the rest pill while the pill shows, and moves when the pill or the live screen goes, to sit under the top bar of the screen showing (V42-4)",
+   "webkit": 4,
+   "chromium": 4
   }
  ],
- "writes_note": "18-live-resume part 2: the draft written after two sets keeps the running rest pill (wm.rest with chip: true) instead of no rest, because the rest pill is not skipped there.",
+ "writes_note": "18-live-resume part 2: the draft written after two sets keeps the running rest pill (wm.rest with chip: true) instead of no rest, because the rest pill is not skipped there. 05-activities-rest world 1, WebKit: the cardio log is written on the first tap, so its write carries the step before the tap (cardio-log-track-walk-20-min-12-laps) instead of cardio-log-button-tapped-once, and the activity's id (made 300 ms sooner) differs in the later writes that carry it.",
  "webkit": {
   "steps": {
    "01-first-launch": {
@@ -238,10 +263,59 @@
    },
    "18-live-resume": {
     "2": [
-     "001-two-sets-logged"
+     "001-two-sets-logged",
+     "002-lift-left-resume-offered"
     ],
     "3": [
      "001-live-one-set-logged"
+    ]
+   },
+   "05-activities-rest": {
+    "1": [
+     "013-cardio-log-button-tapped-once",
+     "014-cardio-logged-row-and-day-line",
+     "031-activity-logged",
+     "032-something-else-with-a-favorite",
+     "033-surprise-me",
+     "034-activity-edit-sheet",
+     "035-activity-updated",
+     "036-activity-removed-undo-offered",
+     "037-activity-put-back",
+     "038-month-sheet",
+     "040-health-paste-box",
+     "041-health-paste-preview",
+     "042-health-imported",
+     "043-health-same-paste-again-preview",
+     "044-health-second-import-changes-nothing",
+     "045-tyson-train-before-jacquie",
+     "046-tyson-sees-jacquie-today"
+    ],
+    "2": [
+     "001-jacquie-train",
+     "002-jacquie-checkin-feeling-good",
+     "003-jacquie-checkin-not-today",
+     "004-jacquie-add-sheet",
+     "005-jacquie-activity-menu",
+     "006-jacquie-chair-yoga-sheet",
+     "007-jacquie-first-activity-lead",
+     "008-jacquie-first-activity-logged",
+     "009-jacquie-whole-menu-go-easy-flags",
+     "010-jacquie-brisk-walk-loads-a-protected-area",
+     "011-jacquie-something-hurt",
+     "012-jacquie-second-activity-pain-noted"
+    ]
+   },
+   "07-live-full": {
+    "1": [
+     "010-set-2-heavier-fewer-reps",
+     "018-set-2-updated-9-reps",
+     "019-how-to-open",
+     "021-lift-2-lighter-10-reps",
+     "039-last-set-of-the-last-lift"
+    ],
+    "2": [
+     "003-end-early-nothing-logged",
+     "004-left-nothing-kept"
     ]
    }
   },
@@ -249,6 +323,15 @@
    "18-live-resume": {
     "2": [
      27
+    ]
+   },
+   "05-activities-rest": {
+    "1": [
+     25,
+     29,
+     30,
+     31,
+     32
     ]
    }
   }
@@ -466,10 +549,24 @@
    },
    "18-live-resume": {
     "2": [
-     "001-two-sets-logged"
+     "001-two-sets-logged",
+     "002-lift-left-resume-offered"
     ],
     "3": [
      "001-live-one-set-logged"
+    ]
+   },
+   "07-live-full": {
+    "1": [
+     "010-set-2-heavier-fewer-reps",
+     "018-set-2-updated-9-reps",
+     "019-how-to-open",
+     "021-lift-2-lighter-10-reps",
+     "039-last-set-of-the-last-lift"
+    ],
+    "2": [
+     "003-end-early-nothing-logged",
+     "004-left-nothing-kept"
     ]
    }
   },
