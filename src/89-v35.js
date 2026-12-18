@@ -285,11 +285,12 @@ function pvRow(date, p) {
   return { key, base: p.base, addon: !!p.addon, n, reps, w, rx: n + ' × ' + reps + (ex.bw ? ' · bodyweight' : ' @ ' + fmtW(key, w)), equip: ex.equip, why };
 }
 let pvCur = null; // the list on screen, so an edit changes exactly what was shown
+let pvDrawn = ''; // Version 42: the preview sheet as last drawn, so a redraw that would draw the same sheet is skipped
 function pvTitle(date, v) { const w = dayWorkout(me(), date); return w && w.kind === v.kind ? w.title : (v.express ? 'Express ' : '') + DAYS[v.kind].name + (planNoWords(me(), date).length && !/\bno\b/.test(DAYS[v.kind].name) ? ' · no ' + listAnd(planNoWords(me(), date)) : ''); }
 OV.pv = {
   html: o => {
     const date = o.date, v = pvPlan(date); pvCur = v;
-    if (!v) return '<div class="ov" role="dialog" aria-modal="true" aria-label="Workout preview" id="pvSheet">' + ovHead('Workout', rel(date)) + '<p id="pvNone">No lift on this day.</p><div class="row"><button type="button" class="primary" data-a="ov-close">Done</button></div></div>';
+    if (!v) return pvDrawn = '<div class="ov" role="dialog" aria-modal="true" aria-label="Workout preview" id="pvSheet">' + ovHead('Workout', rel(date)) + '<p id="pvNone">No lift on this day.</p><div class="row"><button type="button" class="primary" data-a="ov-close">Done</button></div></div>';
     const rows = v.slots.filter(p => EX[p.key]).map(p => pvRow(date, p)), keys = rows.map(r => r.key), today = date === todayIso(), edit = !v.locked && pvDayOk(me(), date), open = state.pvEdit && state.pvEdit.date === date ? state.pvEdit.i : -1;
     const warm = DAYS[v.kind].full ? '5–10 easy minutes on the track, treadmill or bike, enough to feel warm.' : 'Treadmill · Fitness+, ' + TREAD_MIN[phaseOf(date)] + ' min.';
     let h = '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Workout preview" id="pvSheet">' + ovHead(esc(pvTitle(date, v)), (today ? 'Today' : esc(dayLong30(date) + ' · ' + nice(date))) + ' · about ' + estMin30(keys, date) + ' min') + '<div class="pvbody" data-scroll>';
@@ -310,7 +311,7 @@ OV.pv = {
     if (edit) h += '<p class="tiny muted" id="pvNote">Tap an exercise for how to do it. Changes save to ' + (today ? 'today\'s' : 'this day\'s') + ' plan right away, with Undo.</p>';
     h += (today && edit ? '<button type="button" class="quiet pvlogit" id="pvLogIt" data-a="pv-log">Log it instead</button>' : '') + '</div><div class="row pvacts">' + (edit ? '<button type="button" class="second" id="pvAsk" data-a="pv-ask">Ask the coach</button>' : '') + '<button type="button" class="second" id="pvPlan" data-a="pv-plan">' + (today ? 'Change today\'s plan' : 'Plan for this day') + '</button>' +
       (today && edit ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Start Workout</button>' : today && v.locked === 'live' ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Back to the workout</button>' : '<button type="button" class="primary" data-a="ov-close">Done</button>') + '</div></div>';
-    return h;
+    return pvDrawn = h;
   },
   after: () => pvDragWire()
 };
@@ -448,5 +449,9 @@ render = function (focusSel) {
   const o = state.ov; if (!o || !['pg', 'pgsplit', 'pv'].includes(o.type) || (typeof wmFull === 'function' && wmFull())) return;
   if (o.type !== 'pv' && state.tab !== 'program') { state.ovQ = state.ovQ.filter(x => !['pg', 'pgsplit'].includes(x.type)); closeOv(); return; } // another tab: the Program tab's screens close
   const a = document.activeElement; if (a && a.id === 'glQ') return; // typing in the guide's search: it filters in place
+  // Version 42: the preview sheet is drawn again only when what it shows changed. Every save, on this phone or the other,
+  // redraws the page; after a fresh start the app locks past weeks one at a time, and each lock redrew the open sheet
+  // (about once a second), so a tap on Start Workout could land on a button that had just been replaced.
+  if (o.type === 'pv' && $('#pvSheet')) { const was = pvDrawn; if (OV.pv.html(o) === was) return; }
   renderOv();
 };

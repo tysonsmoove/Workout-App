@@ -78,6 +78,7 @@ function wmTopHTML(laps, cur, frac) {
 const wmFlag = (cls, checkered) => '<svg class="wm-flag ' + cls + '" viewBox="0 0 120 100" aria-hidden="true"><defs><pattern id="wmChk" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#15181C"/><rect x="10" y="10" width="10" height="10" fill="#15181C"/></pattern></defs>' +
   '<line x1="14" y1="6" x2="14" y2="96" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="wm-wave"><path d="M16 10 C40 0 60 22 84 12 S112 8 112 14 V60 C100 52 84 66 60 56 S34 50 16 58 Z" fill="' + (checkered ? 'url(#wmChk)' : '#1E9E5A') + '" stroke="currentColor" stroke-width="2"/></g></svg>';
 function wmDraw() {
+  const keep = !!(wm && wm.keep); if (wm) wm.keep = false; // Version 42: wmDrawKeep's ask is for this draw only, whatever happens below
   if (wm && wm.plan.kind === 'lift' && wm.view !== 'start') wmSeat(); // version 33: the same exercise, whatever changed
   if (!wm) return;
   wmEl.dataset.view = wm.view; wmEl.dataset.kind = wm.plan.kind;
@@ -88,11 +89,49 @@ function wmDraw() {
   if (wm.view === 'quit') { wmEl.innerHTML = wmQuitHTML(); return; }
   if (wm.view === 'finish') { wmEl.innerHTML = (motionOf() === 'full' ? '' : '<div class="wm-stripe" id="wmStripe" aria-hidden="true"></div>') + (wm.plan.kind === 'lift' ? wmLiftFinishHTML() : wmStagesFinishHTML()); wmCountUp(); return; }
   // every screen keeps its own place: back from a rest, an exercise with "How to" open is where it was left
-  const scr = wm.view + ':' + wm.plan.kind + ':' + (wm.plan.kind === 'lift' ? wm.i + ':' + ((wmSlots()[wm.i] || {}).key || '') : wm.si);
+  // (Version 42: a resumed rest screen is named as the rest screen it is, so the lift screen after it is drawn new)
   if (wm.resumeRest && wm.rest && wm.view === 'main') { wm.resumeRest = false; wm.view = 'rest'; }
-  wmEl.innerHTML = (wm.plan.kind === 'lift' ? (wm.view === 'rest' && wm.rest ? wmRestHTML() : wmLiftHTML()) : wmStageHTML()) + (wm.pad ? padHTML() : '');
+  const scr = wm.view + ':' + wm.plan.kind + ':' + (wm.plan.kind === 'lift' ? wm.i + ':' + ((wmSlots()[wm.i] || {}).key || '') : wm.si);
+  const html = (wm.plan.kind === 'lift' ? (wm.view === 'rest' && wm.rest ? wmRestHTML() : wmLiftHTML()) : wmStageHTML()) + (wm.pad ? padHTML() : '');
+  // Version 42: Log Set and the small pill's rest (it runs out, −15, Skip) ask for the same lift screen to be changed in
+  // place (wm.keep): only what changed is changed, and the screen stays where it is scrolled to (the pill sticks to the
+  // top, so it stays in view). Log Set, the set circles and the steppers stay the same buttons, so a tap that lands while
+  // the screen is drawn again is never lost; the pill coming in above them moves them down by its height. Every other
+  // draw (another exercise, another view, coming back from another app) is drawn new, as before.
+  const same = keep && wm.plan.kind === 'lift' && wm.view === 'main' && wmEl.dataset.scr === scr;
+  if (same) wmMorph(wmEl, html); else wmEl.innerHTML = html;
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wmEl.querySelector('#wmHow') || wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top) b2.scrollTop = top;
   figKick();
+}
+// Version 42: the same lift screen changed in place, not drawn new (Log Set, and the small pill's rest)
+function wmDrawKeep() { if (wm) wm.keep = true; wmDraw(); }
+// Version 42: puts html into el by changing only what differs. Elements with an id are matched by id, the others by
+// place and tag; attributes and text are updated in place, so an element that is still there stays the same element.
+function wmMorph(el, html) { const t = document.createElement('template'); t.innerHTML = html; wmMorphKids(el, t.content); }
+function wmMorphKids(from, to) {
+  const ids = new Set(); for (let c = to.firstElementChild; c; c = c.nextElementSibling) if (c.id) ids.add(c.id);
+  let fc = from.firstChild;
+  for (let tc = to.firstChild; tc;) {
+    const next = tc.nextSibling;
+    // gone from the new screen, or a "could not be shown" line a photo's failed load added (the photo is drawn new below)
+    while (fc && fc.nodeType === 1 && ((fc.id && !ids.has(fc.id)) || fc.classList.contains('gphotomiss'))) { const n = fc.nextSibling; fc.remove(); fc = n; }
+    let m = null;
+    if (tc.nodeType === 1 && tc.id) { for (let x = fc; x; x = x.nextSibling) if (x.nodeType === 1 && x.id === tc.id) { if (x.nodeName === tc.nodeName) m = x; break; } }
+    else if (fc && fc.nodeType === tc.nodeType && fc.nodeName === tc.nodeName && !(fc.nodeType === 1 && fc.id)) m = fc;
+    // a photo hidden because it did not load is drawn new, as before: it tries again, and says so again if it fails
+    if (m && m.nodeName === 'IMG' && m.hidden && !tc.hasAttribute('hidden')) { if (m === fc) fc = fc.nextSibling; m.remove(); m = null; }
+    if (m) { if (m === fc) fc = fc.nextSibling; else from.insertBefore(m, fc); wmMorphNode(m, tc); }
+    else from.insertBefore(tc, fc); // new on this screen
+    tc = next;
+  }
+  while (fc) { const n = fc.nextSibling; fc.remove(); fc = n; }
+}
+function wmMorphNode(a, b) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  Array.from(a.attributes).forEach(x => { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); });
+  Array.from(b.attributes).forEach(x => { if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+  if (a.nodeName === 'INPUT') { if (a.value !== b.value) a.value = b.value; if (a.checked !== b.checked) a.checked = b.checked; }
+  wmMorphKids(a, b);
 }
 // "How to" under the logging controls: the full card opens below them, so nothing above it moves
 const wmHowHTML = (key, open) => '<button type="button" class="wm-btn sm wm-howbtn" id="wmHowBtn" data-a="wm-howto" data-k="' + key + '" aria-expanded="' + !!open + '" aria-controls="wmHow">' + (open ? 'Hide how to' : 'How to') + '</button>' +
@@ -277,15 +316,15 @@ ACT['wm-log'] = el => {
   const slots = wmSlots(), p = slots[wm.i], s = wmSets(p), editing = wm.edit != null, i = editing ? wm.edit : s.next; if (i < 0) return;
   wmWrite(i, String(wm.r)); wm.err = ''; state.wmLogs = (state.wmLogs || 0) + 1; wm.justSet = p.key + ':' + i; wm.restOf = { key: p.key, reps: wmSets(p).reps, i };
   const r = el.getBoundingClientRect(); burst({ count: 16, x: (r.left + r.width / 2) / window.innerWidth, y: r.top / window.innerHeight }); // a small burst, in this person's style
-  if (editing) { wmLoadEx(); wmDraw(); return; }
+  if (editing) { wmLoadEx(); wmDrawKeep(); return; }
   const after = wmSets(p), last = after.next < 0, nextSlot = last ? slots.slice(wm.i + 1).find(x => wmSets(x).next >= 0) : null;
   blurField(); wm.restDone = null;
-  if (last && !nextSlot) { wm.rest = null; restStore(); wmLoadEx(); wmDraw(); return; } // the last set of the last lift: no rest, straight to Finish
+  if (last && !nextSlot) { wm.rest = null; restStore(); wmLoadEx(); wmDrawKeep(); return; } // the last set of the last lift: no rest, straight to Finish
   const w = wkSet(wm.pid), to = last ? slots.indexOf(nextSlot) : wm.i;
   if (last && parkedWaiting()) wm.parkAsk = true;
-  if (!w.auto) { wm.rest = null; wm.restKey = p.key; if (last) { wm.i = to; wmLoadEx(); } wmDraw(); return; }
+  if (!w.auto) { wm.rest = null; wm.restKey = p.key; if (last) { wm.i = to; wmLoadEx(); } wmDrawKeep(); return; }
   // version 42: the small pill by default: stay on the exercise screen (or move to the next lift) with the next set ready
-  if (w.restView !== 'full' || (last && w.after !== 'rest')) { restBegin(p.key, to, true); wm.i = to; wmLoadEx(); wmDraw(); return; }
+  if (w.restView !== 'full' || (last && w.after !== 'rest')) { restBegin(p.key, to, true); wm.i = to; wmLoadEx(); wmDrawKeep(); return; }
   restBegin(p.key, to, false); wm.view = 'rest'; wmDraw();
 };
 ACT['wm-del'] = () => { if (wm.edit == null) return; wmWrite(wm.edit, ''); wmLoadEx(); wmDraw(); };
@@ -308,7 +347,7 @@ function wmRestEnd(timeUp) {
   if (!wm || !wm.rest) return;
   const r = wm.rest; wm.rest = null; wm.restDone = timeUp ? r.end : null; wm.justSet = null; wm.restOf = null; restStore();
   if (wm.view === 'rest') { if (!(r.toKey && wmGoKey(r.toKey))) wm.i = r.to; wm.view = 'main'; wmLoadEx(); }
-  if (!wm.mini) wmDraw(); else wmPillDraw();
+  if (!wm.mini) wmDrawKeep(); else wmPillDraw();
 }
 ACT['wm-restadd'] = () => { restNudge(15); wmRestTick(); };
 ACT['wm-restskip'] = () => { if (wm.rest) { wm.rest.skipped = true; wmRestEnd(false); } };

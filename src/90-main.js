@@ -188,7 +188,7 @@ function onOvInput(e) {
   else if (o.type === 'cilog') refreshCilog(); // labels follow the typing
   else if (o.type === 'more' && key === 'q') { if (typed) refreshMore(); }
   else if (o.type === 'act' && key === 'laps') { const l = $('#lapMiles'); if (l) l.textContent = lapLine(el.value); }
-  else if (o.type === 'act' && key === 'min') { const b = $('#actLog'), min = Math.round(Number(el.value)); if (b) { b.disabled = !(min > 0); b.textContent = (o.id ? 'Update ' : 'Log ') + (min > 0 ? min + ' min' : ''); } }
+  else if (o.type === 'act' && key === 'min') { const b = $('#actLog'), min = Math.round(Number(el.value)), t = (o.id ? 'Update ' : 'Log ') + (min > 0 ? min + ' min' : ''); if (b) { b.disabled = !(min > 0); if (b.textContent !== t) b.textContent = t; } } // version 42: the same text is left alone (see refreshCilog)
 }
 ovRoot.addEventListener('input', onOvInput);
 ovRoot.addEventListener('change', onOvInput);

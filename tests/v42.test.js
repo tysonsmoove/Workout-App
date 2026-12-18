@@ -21,6 +21,16 @@
 //   J  Jacquie's live screen does not show Tyson's photo; a swap shows the new exercise's photo state
 //   N  no assets ability: no Add photo tile, the figure alone as before, no error
 //   E  an upload that fails: "Couldn't save the photo. Try again later." and the workout keeps working
+//   K  (Tyson, Dec 18) Log Set with the pill on: Log Set, the set circles and the steppers stay the same buttons when a
+//      set is logged, while the pill counts down (only its time changes), when it runs out, on −15 and on a stepper,
+//      and the screen stays where it is scrolled to, with the pill in view at its top; coming back from another app and
+//      other draws still draw the live screen new (Version 37); a photo that cannot be loaded still says so after Log
+//      Set; a coach tip after Log Set sits under the pill, not over −15, +15 and ×
+//   V  (Tyson, Dec 18) the preview sheet is drawn again only when what it shows changed: a save elsewhere leaves Start
+//      Workout the same button (the v39 smoke test's tap), a change to the plan is drawn
+//   L  (found adding the stair stepper) type the minutes, then one real tap on Log while the field still has focus: the
+//      cardio sheet (Add > Cardio) and an activity's sheet (Add > Something else) both save and close; before the fix,
+//      leaving the field rewrote Log's text during the tap and WebKit dropped it (Log did nothing until tapped again)
 // Run: node tests/v42.test.js   (ML_ONLY=A,P; ML_BROWSER=webkit or chromium)
 const fs = require('fs');
 const { chromium, check, T, newPage, go, finish, fakeDb, capStub } = require('./helpers');
@@ -184,8 +194,11 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       await ff(4000); const end = (await st()).rest.end;
       await iosReload(); const s2 = await resume();
       check(P + 'Full screen: a reload mid-rest brings the full rest screen back', s2 && s2.view === 'rest' && s2.full && s2.rest && Math.abs(s2.rest.end - end) <= 1000, JSON.stringify([end, s2]));
+      await M(() => { window.__rb = document.querySelector('#wm .wm-body'); });
       await tap('#wmStartNow'); const s3 = await st();
       check(P + 'Start Now ends it, as before', s3.view === 'main' && !s3.rest && s3.log === 'Log Set 2', JSON.stringify(s3));
+      const lb = await M(() => { const b = document.querySelector('#wm .wm-body'); return { fresh: !!b && b !== window.__rb, cls: b ? b.className : '' }; });
+      check(P + 'after a resumed rest screen the lift screen is drawn new, not made from the rest screen (Version 42)', lb.fresh && !/wm-restv|wm-center/.test(lb.cls), JSON.stringify(lb));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
@@ -272,7 +285,106 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
+    await section('K', async () => {
+      const P = B + ' K ';
+      await open({});
+      await startLive();
+      const mark = () => M(() => { window.__kp = { log: document.getElementById('wmLog'), pips: Array.from(document.querySelectorAll('#wmPips .wm-pip')), steps: Array.from(document.querySelectorAll('#wm .wm-steps button')) }; });
+      const kept = () => M(() => { const k = window.__kp, pips = Array.from(document.querySelectorAll('#wmPips .wm-pip')), steps = Array.from(document.querySelectorAll('#wm .wm-steps button'));
+        return { log: !!k.log && k.log.isConnected && k.log === document.getElementById('wmLog'), pips: pips.length === k.pips.length && pips.every((p, i) => p === k.pips[i]), steps: steps.length === k.steps.length && steps.every((p, i) => p === k.steps[i]), n: [pips.length, steps.length] }; });
+      const all = k => k.log && k.pips && k.steps;
+      // scrolled down to Log Set, as at the gym: the screen stays where it is (it used to jump back to its top)
+      const scrolled = await M(() => { const b = document.querySelector('#wm .wm-body'); b.scrollTop = b.scrollHeight; return { top: b.scrollTop, max: b.scrollHeight - b.clientHeight }; });
+      await mark();
+      const y0 = (await rect('#wmLog')).t;
+      await tap('#wmLog'); const s1 = await st(), k1 = await kept();
+      check(P + 'Log Set with the pill on: Log Set, the set circles and the steppers are the same buttons after the tap', s1.rest && s1.rest.chip && s1.log === 'Log Set 2' && all(k1) && k1.n[0] > 1 && k1.n[1] >= 2, JSON.stringify([s1, k1]));
+      const top1 = await M(() => document.querySelector('#wm .wm-body').scrollTop), y1 = (await rect('#wmLog')).t;
+      check(P + 'and the screen stays where it was scrolled to: Log Set moves down only by the pill that came in above it', scrolled.top > 0 && Math.abs(top1 - scrolled.top) <= 1 && y1 >= y0 && y1 - y0 <= 80, JSON.stringify([scrolled, top1, y0, y1]));
+      const pin = await M(() => { const c = document.getElementById('wmRestChip'), b = document.querySelector('#wm .wm-body'); if (!c) return null; const r = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), bt: Math.round(br.top), vh: innerHeight }; });
+      check(P + 'and the pill stays in view at the top of the screen while it is scrolled down', !!pin && pin.t >= pin.bt - 1 && pin.t <= pin.bt + 8 && pin.b <= pin.vh, JSON.stringify(pin));
+      // the countdown: only the pill's time (and the top strip's clock) changes
+      await page.waitForTimeout(600);
+      await M(() => { window.__km = []; new MutationObserver(ms => ms.forEach(m => { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (t && !t.closest('#wmRestChip, .wm-top, .fig')) window.__km.push((t.id || t.getAttribute('class') || t.nodeName) + ':' + m.type + (m.attributeName ? ':' + m.attributeName : '')); })).observe(document.getElementById('wm'), { subtree: true, childList: true, attributes: true, characterData: true }); });
+      const t0 = (await st()).chip.text; await ff(4000); const t1 = (await st()).chip.text, mm = await M(() => window.__km.slice());
+      check(P + 'while the pill counts down only its time changes: nothing else on the live screen is touched (the how-to figure keeps playing its own frames, as always)', t0 !== t1 && /^Rest \d:\d\d/.test(t1) && !mm.length, JSON.stringify([t0, t1, mm.slice(0, 6)]));
+      const left = (await st()).rest.left; await ff((left + 1) * 1000); await page.waitForTimeout(150);
+      const s2 = await st(), k2 = await kept(), top2 = await M(() => document.querySelector('#wm .wm-body').scrollTop);
+      check(P + 'the rest runs out: the green Go pill, and Log Set, the set circles and the steppers are still the same buttons', !s2.rest && s2.chip && /\bgo\b/.test(s2.chip.cls) && all(k2), JSON.stringify([s2, k2]));
+      check(P + 'and the screen has not moved', Math.abs(top2 - top1) <= 1, JSON.stringify([top1, top2]));
+      await ff(6000); const s3 = await st(), k3 = await kept();
+      check(P + 'and when Go turns into "Rest done … ago"', s3.chip && /^Rest done/.test(s3.chip.text) && all(k3), JSON.stringify([s3, k3]));
+      await tap('#wmLog'); await tap('#wmRestChip [data-a="wm-restless"]'); const s4 = await st(), k4 = await kept();
+      check(P + 'Log Set again, then −15 on the pill: still the same buttons', s4.rest && s4.log === 'Log Set 3' && all(k4), JSON.stringify([s4, k4]));
+      const r0 = (await st()).r; await tap('#wm .wm-steps [data-a="wm-r"][data-d="1"]'); const s5 = await st(), k5 = await kept();
+      check(P + 'a stepper tap: the reps go up, the same buttons', s5.r === r0 + 1 && all(k5), JSON.stringify([r0, s5.r, k5]));
+      await M(() => { window.__kb = document.querySelector('#wm .wm-body'); document.dispatchEvent(new Event('visibilitychange')); }); await ff(300);
+      const fresh = await M(() => { const b = document.querySelector('#wm .wm-body'); return !!b && b !== window.__kb && !!document.getElementById('wmLog'); });
+      check(P + 'coming back from another app still draws the live screen new (Version 37: a fresh scroll area)', fresh);
+      await M(() => { window.__kb = document.querySelector('#wm .wm-body'); }); await tap('#wm .wm-nav [data-a="wm-prev"]'); await tap('#wm .wm-nav [data-a="wm-next"]');
+      check(P + 'another draw (Back, then Next lift) draws the screen new, as before', await M(() => { const b = document.querySelector('#wm .wm-body'); return !!b && b !== window.__kb; }));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+      // a photo that does not load: the screen changed in place still says so (it used to lose the line and show an empty tile)
+      await ctx.close(); ctx = null;
+      await open({ t: { gear: { [WK[0]]: { photo: 'f'.repeat(32), note: 'Seat 4' } } } });
+      await page.route('**/_blob/**', r => r.fulfill({ status: 200, contentType: 'image/jpeg', body: 'gone' }));
+      await startLive(); await page.waitForSelector('#wmPhotoTile .gphotomiss', { timeout: 5000 }).catch(() => {});
+      const ph = () => M(() => ({ miss: document.querySelectorAll('#wm .gphotomiss').length, imgs: Array.from(document.querySelectorAll('#wm img.gphoto')).map(i => i.hidden) }));
+      const ph0 = await ph(); await tap('#wmLog'); await page.waitForSelector('#wmPhotoTile .gphotomiss', { timeout: 5000 }).catch(() => {}); const ph1 = await ph(), s6 = await st();
+      check(P + 'a photo that cannot be loaded: after Log Set it still says "could not be shown", not an empty tile', s6.log === 'Log Set 2' && ph0.miss === 1 && ph1.miss === 1 && ph1.imgs.length === 1 && ph1.imgs[0] === true, JSON.stringify([ph0, ph1, s6.log]));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+      // a coach tip right after Log Set (a new best) sits under the pill, so −15, +15 and × are still what a tap lands on
+      await ctx.close(); ctx = null;
+      await open({ t: { tips: 'some' } }); await startLive(); await ff(8000);
+      await M(() => { const b = document.querySelector('#wm .wm-body'); b.scrollTop = b.scrollHeight; }); await tap('#wmLog');
+      const pushed = await M(() => window.MorningLaps.tipPush({ live: true, lvl: 'some', text: 'New best on Shoulder press machine: 150 lb. Previous best 145 lb.' })); await ff(400);
+      const tc = await M(() => { const tb = document.getElementById('tipb'), c = document.getElementById('wmRestChip'); if (!tb || tb.hidden || !c) return { tip: !!tb && !tb.hidden, chip: !!c };
+        const tr = tb.getBoundingClientRect(), cr = c.getBoundingClientRect(), hit = Array.from(c.querySelectorAll('button')).map(x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === x || x.contains(e)); });
+        return { tip: true, chip: true, tipTop: Math.round(tr.top), chipBottom: Math.round(cr.bottom), hit }; });
+      check(P + 'a coach tip after Log Set shows under the pill, and −15, +15 and × are not under it', pushed !== false && tc.tip && tc.chip && tc.tipTop >= tc.chipBottom && tc.hit.length === 3 && tc.hit.every(Boolean), JSON.stringify([pushed, tc]));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
+    await section('V', async () => {
+      const P = B + ' V ';
+      await open({});
+      await go(page, 'train'); await ff(600); await tap('#planRowTitle'); await page.waitForSelector('#pvSheet'); await ff(400);
+      await M(() => { window.__pvs = document.getElementById('pvStart'); });
+      await M(() => window.__remoteSet('lab/ping', { n: 1 })); await ff(300); await M(() => window.__remoteSet('lab/ping', { n: 2 })); await ff(300);
+      const same = await M(() => !!window.__pvs && window.__pvs.isConnected && document.getElementById('pvStart') === window.__pvs);
+      check(P + 'a save that changes nothing on the open preview sheet leaves it alone: Start Workout is the same button', same);
+      const n0 = await M(() => document.querySelectorAll('#pvList .pvrow').length);
+      await M(p => { const d = JSON.parse(JSON.stringify(window.__store[p])); d.workout = d.workout.slice(0, -1); window.__remoteSet(p, d); }, 'profiles/tyson/plans/' + WED); await ff(300);
+      const n1 = await M(() => document.querySelectorAll('#pvList .pvrow').length);
+      check(P + 'a change the preview shows is drawn: the plan with one exercise fewer', n0 === WK.length && n1 === WK.length - 1, JSON.stringify([n0, n1]));
+      await tap('#pvStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState());
+      check(P + 'Start Workout starts the live workout', !!(await st()));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
     check(B + ' no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+    await section('L', async () => {
+      const P = B + ' L ';
+      await open({});
+      const acts = k => M(([d, k]) => JSON.parse(JSON.stringify(((window.__store['sessions/' + d] || {}).acts || []).filter(a => a.a === k))), [WED, k]);
+      const saved = async k => { let a = []; for (let n = 0; n < 15 && !a.length; n++) { await ff(400); a = await acts(k); } return a; };
+      await go(page, 'train'); await ff(600);
+      await tap('#addBtn'); await page.waitForSelector('#addGrid');
+      if (await M(() => !!document.querySelector('#modeSwitch [data-v="log"][aria-pressed="false"]'))) { await tap('#modeSwitch [data-v="log"]'); await ff(600); }
+      await tap('#addCardio'); await page.waitForSelector('#cilogMin0');
+      await tap('#cilogOpts0 [data-v="elliptical"]'); await page.fill('#cilogMin0', '20'); await ff(200);
+      const f1 = await M(() => document.activeElement && document.activeElement.id);
+      await tap('#cilogSave'); const a1 = await saved('elliptical'), ov1 = await M(() => window.MorningLaps.state.ov && window.MorningLaps.state.ov.type);
+      check(P + 'Add > Cardio: minutes typed, then one tap on Log (the field still focused) saves it and closes the sheet', f1 === 'cilogMin0' && a1.length === 1 && a1[0].min === 20 && !ov1, JSON.stringify({ f1, a1, ov1 }));
+      await tap('#addBtn'); await page.waitForSelector('#addGrid'); await tap('#addMore'); await page.waitForSelector('#moreCats');
+      await tap('#moreCats [data-cat="walk"]'); await tap('[data-a="act"][data-k="walkeasy"]'); await page.waitForSelector('#actLog');
+      await page.fill('#actMin', '25'); await ff(200);
+      const f2 = await M(() => document.activeElement && document.activeElement.id);
+      await tap('#actLog'); const a2 = await saved('walkeasy'), ov2 = await M(() => window.MorningLaps.state.ov && window.MorningLaps.state.ov.type);
+      check(P + 'an activity\'s sheet: minutes typed, then one tap on Log saves it and closes the sheet', f2 === 'actMin' && a2.length === 1 && a2[0].min === 25 && !ov2, JSON.stringify({ f2, a2, ov2 }));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
     await browser.close();
   }
   process.exit(finish('v42') ? 1 : 0);

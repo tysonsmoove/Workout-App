@@ -1,7 +1,7 @@
 {
  "name": "Version 40",
  "ref": "8ec048a",
- "note": "Findings of Version 40 (8ec048a), counted per control: kind | screen | action | value | id. The tap check fails only on findings that are new or more frequent than this.",
+ "note": "Findings of Version 40 (8ec048a), counted per control: kind | screen | action | value | id. The tap check fails only on findings that are new or more frequent than this. Version 42 adds four (Tyson, Dec 18): Me > Workout > Rest timer, \"Small pill\" and \"Full screen\", two of each, the same whole-screen redraw (S8 in docs/DELIBERATE-FIXES.md) as the other choices on that card; Fable's rebuild fixes them with the rest.",
  "webkit": {
   "covered | sheet:fooditem|tyson | custom-del |  | ": 2,
   "covered | tab:history/day|tyson | hist-back |  | ": 2,
@@ -392,7 +392,9 @@
   "replaced | tab:me|tyson | wk-rest |  | ": 2,
   "replaced | tab:me|tyson | wk-set | 0 | ": 2,
   "replaced | tab:me|tyson | wk-set | 1 | ": 2,
+  "replaced | tab:me|tyson | wk-set | full | ": 2,
   "replaced | tab:me|tyson | wk-set | next | ": 2,
+  "replaced | tab:me|tyson | wk-set | pill | ": 2,
   "replaced | tab:me|tyson | wk-set | rest | ": 2,
   "replaced | tab:train|jacquie | cheer |  | ": 2,
   "replaced | tab:train|jacquie | ci-pick | good | ": 2,
@@ -834,7 +836,9 @@
   "replaced | tab:me|tyson | wk-rest |  | ": 2,
   "replaced | tab:me|tyson | wk-set | 0 | ": 2,
   "replaced | tab:me|tyson | wk-set | 1 | ": 2,
+  "replaced | tab:me|tyson | wk-set | full | ": 2,
   "replaced | tab:me|tyson | wk-set | next | ": 2,
+  "replaced | tab:me|tyson | wk-set | pill | ": 2,
   "replaced | tab:me|tyson | wk-set | rest | ": 2,
   "replaced | tab:train|jacquie | cheer |  | ": 2,
   "replaced | tab:train|jacquie | ci-pick | good | ": 2,

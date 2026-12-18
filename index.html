@@ -428,7 +428,7 @@ textarea.plaintext { font-family: var(--body); min-height: 88px; }
 .wm-car { position: absolute; top: 0; left: max(0px, calc(var(--p) - 26px)); z-index: 1; display: block; height: 26px; }
 .wm-end { position: absolute; right: 0; top: 0; bottom: 0; width: 12px; border-radius: 0 13px 13px 0; background: conic-gradient(var(--fg) 25%, var(--card) 0 50%, var(--fg) 0 75%, var(--card) 0) 0 0 / 8px 8px; opacity: .55; }
 .wm-clock { font-family: var(--display); font-size: 1.25rem; font-weight: 700; min-width: 3em; text-align: right; flex: none; }
-.wm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 12px; display: grid; gap: 8px; align-content: start; max-width: 560px; width: 100%; margin: 0 auto; }
+.wm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 12px; display: grid; gap: 8px; align-content: start; max-width: 560px; width: 100%; margin: 0 auto; overflow-anchor: none; } /* version 42: a screen changed in place stays where it is scrolled to, the same in every engine and Safari version (scroll anchoring off) */
 .wm-body.wm-center { justify-items: center; text-align: center; align-content: center; align-content: safe center; gap: 12px; } /* version 39: safe: a finish screen taller than the phone starts at its top instead of overflowing upward, out of reach */
 .wm-body h2 { font-size: 1.75rem; }
 .wm-body h3 { font-size: 1.375rem; }
@@ -927,6 +927,7 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .wm-chip { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--fg); color: var(--bg); align-self: start; justify-self: start; font-size: .875rem; }
 .wm-chip .wm-btn { min-height: 34px; padding: 2px 10px; background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 35%, transparent); }
 .wm-chip.done { background: var(--good-soft); color: var(--fg); padding-right: 12px; }
+#wmRestChip { position: sticky; top: 0; z-index: 2; } /* version 42: the rest pill stays in view while the lift screen is scrolled down to Log Set */
 .wm-taken { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .wm-taken .wm-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
 .wm-pad { position: absolute; inset: 0; z-index: 3; background: rgba(8, 10, 14, .5); display: flex; align-items: flex-end; }
@@ -6633,7 +6634,9 @@ const cilogLabel = o => { const m = cilogMin(o); return m > 0 ? 'Log ' + m + ' m
 function refreshCilog() { // typing patches the labels in place, so the keyboard stays up
   const o = state.ov; if (!o || o.type !== 'cilog') return;
   o.parts.forEach((p, i) => { const el = document.getElementById('cilogDist' + i), kind = partKind(o['k' + i]); if (el && kind !== 'timer') el.textContent = distLine(kind, o['laps' + i]); });
-  const b = $('#cilogSave'); if (b) b.textContent = cilogLabel(o);
+  // Version 42: only when the words change. Leaving the minutes field by tapping Log fires "change" during that tap, and
+  // writing the button's text then (even the same text) made WebKit drop the tap: Log did nothing until tapped again.
+  const b = $('#cilogSave'), t = cilogLabel(o); if (b && b.textContent !== t) b.textContent = t;
 }
 OV.cilog = {
   html: o => {
@@ -7141,6 +7144,7 @@ function wmTopHTML(laps, cur, frac) {
 const wmFlag = (cls, checkered) => '<svg class="wm-flag ' + cls + '" viewBox="0 0 120 100" aria-hidden="true"><defs><pattern id="wmChk" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#15181C"/><rect x="10" y="10" width="10" height="10" fill="#15181C"/></pattern></defs>' +
   '<line x1="14" y1="6" x2="14" y2="96" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="wm-wave"><path d="M16 10 C40 0 60 22 84 12 S112 8 112 14 V60 C100 52 84 66 60 56 S34 50 16 58 Z" fill="' + (checkered ? 'url(#wmChk)' : '#1E9E5A') + '" stroke="currentColor" stroke-width="2"/></g></svg>';
 function wmDraw() {
+  const keep = !!(wm && wm.keep); if (wm) wm.keep = false; // Version 42: wmDrawKeep's ask is for this draw only, whatever happens below
   if (wm && wm.plan.kind === 'lift' && wm.view !== 'start') wmSeat(); // version 33: the same exercise, whatever changed
   if (!wm) return;
   wmEl.dataset.view = wm.view; wmEl.dataset.kind = wm.plan.kind;
@@ -7151,11 +7155,49 @@ function wmDraw() {
   if (wm.view === 'quit') { wmEl.innerHTML = wmQuitHTML(); return; }
   if (wm.view === 'finish') { wmEl.innerHTML = (motionOf() === 'full' ? '' : '<div class="wm-stripe" id="wmStripe" aria-hidden="true"></div>') + (wm.plan.kind === 'lift' ? wmLiftFinishHTML() : wmStagesFinishHTML()); wmCountUp(); return; }
   // every screen keeps its own place: back from a rest, an exercise with "How to" open is where it was left
-  const scr = wm.view + ':' + wm.plan.kind + ':' + (wm.plan.kind === 'lift' ? wm.i + ':' + ((wmSlots()[wm.i] || {}).key || '') : wm.si);
+  // (Version 42: a resumed rest screen is named as the rest screen it is, so the lift screen after it is drawn new)
   if (wm.resumeRest && wm.rest && wm.view === 'main') { wm.resumeRest = false; wm.view = 'rest'; }
-  wmEl.innerHTML = (wm.plan.kind === 'lift' ? (wm.view === 'rest' && wm.rest ? wmRestHTML() : wmLiftHTML()) : wmStageHTML()) + (wm.pad ? padHTML() : '');
+  const scr = wm.view + ':' + wm.plan.kind + ':' + (wm.plan.kind === 'lift' ? wm.i + ':' + ((wmSlots()[wm.i] || {}).key || '') : wm.si);
+  const html = (wm.plan.kind === 'lift' ? (wm.view === 'rest' && wm.rest ? wmRestHTML() : wmLiftHTML()) : wmStageHTML()) + (wm.pad ? padHTML() : '');
+  // Version 42: Log Set and the small pill's rest (it runs out, −15, Skip) ask for the same lift screen to be changed in
+  // place (wm.keep): only what changed is changed, and the screen stays where it is scrolled to (the pill sticks to the
+  // top, so it stays in view). Log Set, the set circles and the steppers stay the same buttons, so a tap that lands while
+  // the screen is drawn again is never lost; the pill coming in above them moves them down by its height. Every other
+  // draw (another exercise, another view, coming back from another app) is drawn new, as before.
+  const same = keep && wm.plan.kind === 'lift' && wm.view === 'main' && wmEl.dataset.scr === scr;
+  if (same) wmMorph(wmEl, html); else wmEl.innerHTML = html;
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wmEl.querySelector('#wmHow') || wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top) b2.scrollTop = top;
   figKick();
+}
+// Version 42: the same lift screen changed in place, not drawn new (Log Set, and the small pill's rest)
+function wmDrawKeep() { if (wm) wm.keep = true; wmDraw(); }
+// Version 42: puts html into el by changing only what differs. Elements with an id are matched by id, the others by
+// place and tag; attributes and text are updated in place, so an element that is still there stays the same element.
+function wmMorph(el, html) { const t = document.createElement('template'); t.innerHTML = html; wmMorphKids(el, t.content); }
+function wmMorphKids(from, to) {
+  const ids = new Set(); for (let c = to.firstElementChild; c; c = c.nextElementSibling) if (c.id) ids.add(c.id);
+  let fc = from.firstChild;
+  for (let tc = to.firstChild; tc;) {
+    const next = tc.nextSibling;
+    // gone from the new screen, or a "could not be shown" line a photo's failed load added (the photo is drawn new below)
+    while (fc && fc.nodeType === 1 && ((fc.id && !ids.has(fc.id)) || fc.classList.contains('gphotomiss'))) { const n = fc.nextSibling; fc.remove(); fc = n; }
+    let m = null;
+    if (tc.nodeType === 1 && tc.id) { for (let x = fc; x; x = x.nextSibling) if (x.nodeType === 1 && x.id === tc.id) { if (x.nodeName === tc.nodeName) m = x; break; } }
+    else if (fc && fc.nodeType === tc.nodeType && fc.nodeName === tc.nodeName && !(fc.nodeType === 1 && fc.id)) m = fc;
+    // a photo hidden because it did not load is drawn new, as before: it tries again, and says so again if it fails
+    if (m && m.nodeName === 'IMG' && m.hidden && !tc.hasAttribute('hidden')) { if (m === fc) fc = fc.nextSibling; m.remove(); m = null; }
+    if (m) { if (m === fc) fc = fc.nextSibling; else from.insertBefore(m, fc); wmMorphNode(m, tc); }
+    else from.insertBefore(tc, fc); // new on this screen
+    tc = next;
+  }
+  while (fc) { const n = fc.nextSibling; fc.remove(); fc = n; }
+}
+function wmMorphNode(a, b) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  Array.from(a.attributes).forEach(x => { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); });
+  Array.from(b.attributes).forEach(x => { if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value); });
+  if (a.nodeName === 'INPUT') { if (a.value !== b.value) a.value = b.value; if (a.checked !== b.checked) a.checked = b.checked; }
+  wmMorphKids(a, b);
 }
 // "How to" under the logging controls: the full card opens below them, so nothing above it moves
 const wmHowHTML = (key, open) => '<button type="button" class="wm-btn sm wm-howbtn" id="wmHowBtn" data-a="wm-howto" data-k="' + key + '" aria-expanded="' + !!open + '" aria-controls="wmHow">' + (open ? 'Hide how to' : 'How to') + '</button>' +
@@ -7340,15 +7382,15 @@ ACT['wm-log'] = el => {
   const slots = wmSlots(), p = slots[wm.i], s = wmSets(p), editing = wm.edit != null, i = editing ? wm.edit : s.next; if (i < 0) return;
   wmWrite(i, String(wm.r)); wm.err = ''; state.wmLogs = (state.wmLogs || 0) + 1; wm.justSet = p.key + ':' + i; wm.restOf = { key: p.key, reps: wmSets(p).reps, i };
   const r = el.getBoundingClientRect(); burst({ count: 16, x: (r.left + r.width / 2) / window.innerWidth, y: r.top / window.innerHeight }); // a small burst, in this person's style
-  if (editing) { wmLoadEx(); wmDraw(); return; }
+  if (editing) { wmLoadEx(); wmDrawKeep(); return; }
   const after = wmSets(p), last = after.next < 0, nextSlot = last ? slots.slice(wm.i + 1).find(x => wmSets(x).next >= 0) : null;
   blurField(); wm.restDone = null;
-  if (last && !nextSlot) { wm.rest = null; restStore(); wmLoadEx(); wmDraw(); return; } // the last set of the last lift: no rest, straight to Finish
+  if (last && !nextSlot) { wm.rest = null; restStore(); wmLoadEx(); wmDrawKeep(); return; } // the last set of the last lift: no rest, straight to Finish
   const w = wkSet(wm.pid), to = last ? slots.indexOf(nextSlot) : wm.i;
   if (last && parkedWaiting()) wm.parkAsk = true;
-  if (!w.auto) { wm.rest = null; wm.restKey = p.key; if (last) { wm.i = to; wmLoadEx(); } wmDraw(); return; }
+  if (!w.auto) { wm.rest = null; wm.restKey = p.key; if (last) { wm.i = to; wmLoadEx(); } wmDrawKeep(); return; }
   // version 42: the small pill by default: stay on the exercise screen (or move to the next lift) with the next set ready
-  if (w.restView !== 'full' || (last && w.after !== 'rest')) { restBegin(p.key, to, true); wm.i = to; wmLoadEx(); wmDraw(); return; }
+  if (w.restView !== 'full' || (last && w.after !== 'rest')) { restBegin(p.key, to, true); wm.i = to; wmLoadEx(); wmDrawKeep(); return; }
   restBegin(p.key, to, false); wm.view = 'rest'; wmDraw();
 };
 ACT['wm-del'] = () => { if (wm.edit == null) return; wmWrite(wm.edit, ''); wmLoadEx(); wmDraw(); };
@@ -7371,7 +7413,7 @@ function wmRestEnd(timeUp) {
   if (!wm || !wm.rest) return;
   const r = wm.rest; wm.rest = null; wm.restDone = timeUp ? r.end : null; wm.justSet = null; wm.restOf = null; restStore();
   if (wm.view === 'rest') { if (!(r.toKey && wmGoKey(r.toKey))) wm.i = r.to; wm.view = 'main'; wmLoadEx(); }
-  if (!wm.mini) wmDraw(); else wmPillDraw();
+  if (!wm.mini) wmDrawKeep(); else wmPillDraw();
 }
 ACT['wm-restadd'] = () => { restNudge(15); wmRestTick(); };
 ACT['wm-restskip'] = () => { if (wm.rest) { wm.rest.skipped = true; wmRestEnd(false); } };
@@ -8263,7 +8305,7 @@ ACT['sleep-open'] = el => { const date = el.dataset.day; if (!validIso(date) || 
 function sleepTyped(k, v) { // a time typed to the minute in the sheet: the total and Save follow without a redraw
   const o = state.ov; if (!o || o.type !== 'sleep' || !hmValid(v)) return;
   const f = Object.assign({}, sleepForm(me(), o.date)); f[k] = v; state.sleepForm = f;
-  const mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960, t = $('#sxTotal'), b = $('#sxSave'); if (t) t.textContent = ok ? hmText(mins) : ''; if (b) b.disabled = !ok;
+  const mins = sleepSpan(f.bed, f.wake), ok = mins > 0 && mins <= 960, t = $('#sxTotal'), b = $('#sxSave'); const tt = ok ? hmText(mins) : ''; if (t && t.textContent !== tt) t.textContent = tt; if (b) b.disabled = !ok; // version 42: unchanged text is left alone (see refreshCilog)
 }
 const sleepDate = () => (state.ov && state.ov.type === 'sleep' ? state.ov.date : state.selDate);
 function sleepRedraw(sel) { if (state.ov && state.ov.type === 'sleep') { renderOv(); const b = sel && $('#ov ' + sel); if (b) b.focus({ preventScroll: true }); } else render(sel); }
@@ -8987,7 +9029,7 @@ function restChipHTML() {
   if (wm.restDone && Date.now() - wm.restDone < 15 * 60000) return '<div class="wm-chip done" id="wmRestChip"><span>Rest done <b class="num" id="wmChipTime">' + wmTime(Date.now() - wm.restDone) + '</b> ago</span></div>';
   return '';
 }
-ACT['wm-restless'] = () => { restNudge(-15); wmRestTick(); if (wm.view === 'main') wmDraw(); };
+ACT['wm-restless'] = () => { restNudge(-15); wmRestTick(); if (wm.view === 'main') wmDrawKeep(); };
 
 /* --- minimize: a glass pill above the tab bar; the app works underneath --- */
 const wmFull = () => !!(wm && !wm.mini);
@@ -11499,6 +11541,14 @@ function tipPump() {
   tip.shown.push({ text: t.text, live: !!t.live, lvl: t.lvl || 'some', ex: t.ex || null, at: new Date().toISOString() }); tip.shown = tip.shown.slice(-20);
   tipDraw();
 }
+// under the title bar: the live top bar in live mode, the glass navbar elsewhere
+// the live top bar is measured by layout, not on screen, so a zoom still running does not move the bubble (#wm sits at the top of the screen)
+// Version 42: in live mode, under the rest pill too while it shows (it sticks to the top of the lift screen), so −15, +15 and × stay tappable
+function tipTop() {
+  const wt = wm && !wm.mini ? $('#wm .wm-top') : null, chip = wt && $('#wmRestChip');
+  const top = wt ? wt.offsetTop + wt.offsetHeight + (chip ? 4 + chip.offsetHeight : 0) : ($('.navbar') ? Math.max(0, $('.navbar').getBoundingClientRect().bottom) : 0);
+  return Math.round(Math.max(top, 0) + 6);
+}
 function tipDraw() {
   let el = $('#tipb');
   const t = tip.cur;
@@ -11506,11 +11556,7 @@ function tipDraw() {
   if (!el) { el = document.createElement('div'); el.id = 'tipb'; el.className = 'tipb'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); tipTouch(el); }
   el.innerHTML = '<button type="button" class="tip-main" id="tipMain" data-a="tip-open" aria-label="Coach tip: ' + esc(t.text) + '. Tap to open the chat."><span class="tip-ic" aria-hidden="true">' + icon('whistle') + '</span><span class="tip-t" id="tipText">' + esc(t.text) + '</span></button>' +
     (t.acts && t.acts.length ? '<div class="tip-acts">' + t.acts.map((a, i) => '<button type="button" class="small' + (i === 0 && a.label !== 'Not now' ? ' tint' : ' quiet') + '" data-a="tip-act" data-i="' + i + '">' + esc(a.label) + '</button>').join('') + '</div>' : '');
-  // under the title bar: the live top bar in live mode, the glass navbar elsewhere
-  // the live top bar is measured by layout, not on screen, so a zoom still running does not move the bubble (#wm sits at the top of the screen)
-  const wt = wm && !wm.mini ? $('#wm .wm-top') : null;
-  const top = wt ? wt.offsetTop + wt.offsetHeight : ($('.navbar') ? Math.max(0, $('.navbar').getBoundingClientRect().bottom) : 0);
-  el.style.top = Math.round(Math.max(top, 0) + 6) + 'px';
+  el.style.top = tipTop() + 'px';
   el.classList.toggle('live', !!(wm && !wm.mini));
   el.hidden = false; el.style.transform = ''; el.style.opacity = '';
   el.classList.remove('in'); void el.offsetWidth; if (motionOf() !== 'off') el.classList.add('in');
@@ -11523,7 +11569,7 @@ function tipHide() {
 }
 // a tip already showing goes the moment a sheet, the guide, the number pad, the keyboard or the passcode screen comes up: it never sits on top of one
 if (window.MutationObserver) {
-  const tipWatch = new MutationObserver(() => { if (tip.cur && tipHeld()) tipHide(); });
+  const tipWatch = new MutationObserver(() => { if (!tip.cur) return; if (tipHeld()) tipHide(); else { const el = $('#tipb'), t = tipTop() + 'px'; if (el && !el.hidden && el.style.top !== t) el.style.top = t; } }); // Version 42: and it moves under the rest pill when the pill comes or goes
   ['ov', 'gd', 'wm'].forEach(id => { const el = document.getElementById(id); if (el) tipWatch.observe(el, { childList: true, subtree: id === 'wm', attributes: true, attributeFilter: ['hidden', 'class'] }); });
   tipWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   tipWatch.observe(document.body, { childList: true }); // the passcode screen is added to the body
@@ -14985,11 +15031,12 @@ function pvRow(date, p) {
   return { key, base: p.base, addon: !!p.addon, n, reps, w, rx: n + ' × ' + reps + (ex.bw ? ' · bodyweight' : ' @ ' + fmtW(key, w)), equip: ex.equip, why };
 }
 let pvCur = null; // the list on screen, so an edit changes exactly what was shown
+let pvDrawn = ''; // Version 42: the preview sheet as last drawn, so a redraw that would draw the same sheet is skipped
 function pvTitle(date, v) { const w = dayWorkout(me(), date); return w && w.kind === v.kind ? w.title : (v.express ? 'Express ' : '') + DAYS[v.kind].name + (planNoWords(me(), date).length && !/\bno\b/.test(DAYS[v.kind].name) ? ' · no ' + listAnd(planNoWords(me(), date)) : ''); }
 OV.pv = {
   html: o => {
     const date = o.date, v = pvPlan(date); pvCur = v;
-    if (!v) return '<div class="ov" role="dialog" aria-modal="true" aria-label="Workout preview" id="pvSheet">' + ovHead('Workout', rel(date)) + '<p id="pvNone">No lift on this day.</p><div class="row"><button type="button" class="primary" data-a="ov-close">Done</button></div></div>';
+    if (!v) return pvDrawn = '<div class="ov" role="dialog" aria-modal="true" aria-label="Workout preview" id="pvSheet">' + ovHead('Workout', rel(date)) + '<p id="pvNone">No lift on this day.</p><div class="row"><button type="button" class="primary" data-a="ov-close">Done</button></div></div>';
     const rows = v.slots.filter(p => EX[p.key]).map(p => pvRow(date, p)), keys = rows.map(r => r.key), today = date === todayIso(), edit = !v.locked && pvDayOk(me(), date), open = state.pvEdit && state.pvEdit.date === date ? state.pvEdit.i : -1;
     const warm = DAYS[v.kind].full ? '5–10 easy minutes on the track, treadmill or bike, enough to feel warm.' : 'Treadmill · Fitness+, ' + TREAD_MIN[phaseOf(date)] + ' min.';
     let h = '<div class="ov tall" role="dialog" aria-modal="true" aria-label="Workout preview" id="pvSheet">' + ovHead(esc(pvTitle(date, v)), (today ? 'Today' : esc(dayLong30(date) + ' · ' + nice(date))) + ' · about ' + estMin30(keys, date) + ' min') + '<div class="pvbody" data-scroll>';
@@ -15010,7 +15057,7 @@ OV.pv = {
     if (edit) h += '<p class="tiny muted" id="pvNote">Tap an exercise for how to do it. Changes save to ' + (today ? 'today\'s' : 'this day\'s') + ' plan right away, with Undo.</p>';
     h += (today && edit ? '<button type="button" class="quiet pvlogit" id="pvLogIt" data-a="pv-log">Log it instead</button>' : '') + '</div><div class="row pvacts">' + (edit ? '<button type="button" class="second" id="pvAsk" data-a="pv-ask">Ask the coach</button>' : '') + '<button type="button" class="second" id="pvPlan" data-a="pv-plan">' + (today ? 'Change today\'s plan' : 'Plan for this day') + '</button>' +
       (today && edit ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Start Workout</button>' : today && v.locked === 'live' ? '<button type="button" class="primary" id="pvStart" data-a="pv-start">Back to the workout</button>' : '<button type="button" class="primary" data-a="ov-close">Done</button>') + '</div></div>';
-    return h;
+    return pvDrawn = h;
   },
   after: () => pvDragWire()
 };
@@ -15148,6 +15195,10 @@ render = function (focusSel) {
   const o = state.ov; if (!o || !['pg', 'pgsplit', 'pv'].includes(o.type) || (typeof wmFull === 'function' && wmFull())) return;
   if (o.type !== 'pv' && state.tab !== 'program') { state.ovQ = state.ovQ.filter(x => !['pg', 'pgsplit'].includes(x.type)); closeOv(); return; } // another tab: the Program tab's screens close
   const a = document.activeElement; if (a && a.id === 'glQ') return; // typing in the guide's search: it filters in place
+  // Version 42: the preview sheet is drawn again only when what it shows changed. Every save, on this phone or the other,
+  // redraws the page; after a fresh start the app locks past weeks one at a time, and each lock redrew the open sheet
+  // (about once a second), so a tap on Start Workout could land on a button that had just been replaced.
+  if (o.type === 'pv' && $('#pvSheet')) { const was = pvDrawn; if (OV.pv.html(o) === was) return; }
   renderOv();
 };
 
@@ -15987,7 +16038,7 @@ function onOvInput(e) {
   else if (o.type === 'cilog') refreshCilog(); // labels follow the typing
   else if (o.type === 'more' && key === 'q') { if (typed) refreshMore(); }
   else if (o.type === 'act' && key === 'laps') { const l = $('#lapMiles'); if (l) l.textContent = lapLine(el.value); }
-  else if (o.type === 'act' && key === 'min') { const b = $('#actLog'), min = Math.round(Number(el.value)); if (b) { b.disabled = !(min > 0); b.textContent = (o.id ? 'Update ' : 'Log ') + (min > 0 ? min + ' min' : ''); } }
+  else if (o.type === 'act' && key === 'min') { const b = $('#actLog'), min = Math.round(Number(el.value)), t = (o.id ? 'Update ' : 'Log ') + (min > 0 ? min + ' min' : ''); if (b) { b.disabled = !(min > 0); if (b.textContent !== t) b.textContent = t; } } // version 42: the same text is left alone (see refreshCilog)
 }
 ovRoot.addEventListener('input', onOvInput);
 ovRoot.addEventListener('change', onOvInput);

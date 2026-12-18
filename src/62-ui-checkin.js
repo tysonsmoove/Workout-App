@@ -255,7 +255,9 @@ const cilogLabel = o => { const m = cilogMin(o); return m > 0 ? 'Log ' + m + ' m
 function refreshCilog() { // typing patches the labels in place, so the keyboard stays up
   const o = state.ov; if (!o || o.type !== 'cilog') return;
   o.parts.forEach((p, i) => { const el = document.getElementById('cilogDist' + i), kind = partKind(o['k' + i]); if (el && kind !== 'timer') el.textContent = distLine(kind, o['laps' + i]); });
-  const b = $('#cilogSave'); if (b) b.textContent = cilogLabel(o);
+  // Version 42: only when the words change. Leaving the minutes field by tapping Log fires "change" during that tap, and
+  // writing the button's text then (even the same text) made WebKit drop the tap: Log did nothing until tapped again.
+  const b = $('#cilogSave'), t = cilogLabel(o); if (b && b.textContent !== t) b.textContent = t;
 }
 OV.cilog = {
   html: o => {
