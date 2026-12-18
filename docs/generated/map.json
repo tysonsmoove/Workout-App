@@ -201,7 +201,7 @@
   {
    "file": "84-tips.js",
    "lines": 217,
-   "bytes": 17458,
+   "bytes": 17495,
    "head": "Version 26: coach tips that pop up while you train and log"
   },
   {
@@ -6592,7 +6592,7 @@
  "counts": {
   "modules": 48,
   "lines": 11964,
-  "bytes": 1159781,
+  "bytes": 1159818,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,

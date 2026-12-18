@@ -54,6 +54,7 @@
 //      Jacquie finds "Stair stepper, easy" under Easy cardio (10 min, gentle, the stairs icon, "Go easy" for her
 //      knees when she protects them) and logs it; a live stair stepper runs as a timer; the coach's Healthplex line and
 //      its activity list name it, and every tool description stays under 1024 bytes
+//   V  a coach tip's label (read by VoiceOver) has one period before "Tap to open the chat", not two (V43-8)
 //   P  startup: goto to the first #main .card and to state.ready, 3 runs, the median printed and held under 4000 ms
 //      (WebKit) / 3000 ms (Chromium), the web font answered locally; the listeners opened at startup are fewer than Version 42's (27 against 34)
 // Run: node tests/v43.test.js   (ML_ONLY=W,S; ML_BROWSER=webkit or chromium; ML_STACK=1 prints a section's stack)
@@ -983,6 +984,16 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       await tap('#actLog'); const a2 = await waitAct('jacquie', TUE);
       check(P + 'Jacquie: it saves as stairstep, "Stair stepper, easy", 10 min, with the fields older versions read (name, min, mv)', a2.length === 1 && a2[0].name === 'Stair stepper, easy' && a2[0].min === 10 && a2[0].mv === true && typeof a2[0].id === 'string', JSON.stringify(a2));
       er = await allErrors(); check(P + 'Jacquie: no errors', !er.length, er.join(' | '));
+    });
+
+    await section('V', async () => {
+      const P = B + ' V ';
+      await open({ time: pm(TUE), docs: sDocs({ t: { tips: 'some' } }) });
+      const lab = async text => { await M(t => { const b = document.getElementById('tipb'); if (b) b.hidden = true; window.MorningLaps.tipPush({ lvl: 'some', text: t }); }, text); await ff(400);
+        return M(() => { const b = document.getElementById('tipMain'); return b && !document.getElementById('tipb').hidden ? b.getAttribute('aria-label') : null; }); };
+      const a1 = await lab('That counts: 3 of 5 active days this week.');
+      check(P + 'a coach tip that ends in a period is read with one period before "Tap to open the chat"', a1 === 'Coach tip: That counts: 3 of 5 active days this week. Tap to open the chat.', JSON.stringify(a1));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
     await section('P', async () => {

@@ -54,7 +54,7 @@ function tipDraw() {
   const t = tip.cur;
   if (!t) { if (el) { el.hidden = true; el.innerHTML = ''; } return; }
   if (!el) { el = document.createElement('div'); el.id = 'tipb'; el.className = 'tipb'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); tipTouch(el); }
-  el.innerHTML = '<button type="button" class="tip-main" id="tipMain" data-a="tip-open" aria-label="Coach tip: ' + esc(t.text) + '. Tap to open the chat."><span class="tip-ic" aria-hidden="true">' + icon('whistle') + '</span><span class="tip-t" id="tipText">' + esc(t.text) + '</span></button>' +
+  el.innerHTML = '<button type="button" class="tip-main" id="tipMain" data-a="tip-open" aria-label="Coach tip: ' + esc(t.text) + (/[.!?]$/.test(t.text) ? ' ' : '. ') + 'Tap to open the chat."><span class="tip-ic" aria-hidden="true">' + icon('whistle') + '</span><span class="tip-t" id="tipText">' + esc(t.text) + '</span></button>' +
     (t.acts && t.acts.length ? '<div class="tip-acts">' + t.acts.map((a, i) => '<button type="button" class="small' + (i === 0 && a.label !== 'Not now' ? ' tint' : ' quiet') + '" data-a="tip-act" data-i="' + i + '">' + esc(a.label) + '</button>').join('') + '</div>' : '');
   el.style.top = tipTop() + 'px';
   el.classList.toggle('live', !!(wm && !wm.mini));
