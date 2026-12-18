@@ -233,3 +233,17 @@ replaced | tab:fuel|tyson | prep-undo |  |  (2)
 replaced | tab:me|tyson | body-save |  |  (2)
 replaced | tab:me|tyson | form-set | f |  (2)
 replaced | tab:me|tyson | form-set | m |  (2)
+
+# Dec 18: the baseline made again from a full audit of Version 40 under the Version 43 lab; these entries of that audit were dropped (controls Version 43 removed)
+
+## webkit (3)
+
+replaced | tab:me|tyson | body-save |  |  (2)
+replaced | tab:me|tyson | form-set | f |  (2)
+replaced | tab:me|tyson | form-set | m |  (2)
+
+## chromium (3)
+
+replaced | tab:me|tyson | body-save |  |  (2)
+replaced | tab:me|tyson | form-set | f |  (2)
+replaced | tab:me|tyson | form-set | m |  (2)
