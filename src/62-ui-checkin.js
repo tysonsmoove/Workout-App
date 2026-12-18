@@ -53,7 +53,7 @@ function hpMorningHTML(kind) { // on the Program tab: today's plan
   const t = todayIso(), wkend = isWeekend(t), pick = state.ci && state.ci.date === t ? state.ci.choice : (state.sessions[t] && state.sessions[t].checkin) || null, row = (a, b) => '<span class="t num">' + a + '</span><span>' + b + '</span>';
   let rows, title = 'Morning plan · at IMS by 9';
   // version 43: workouts only; the sauna rows keep their safety advice
-  if (pick === 'tired') rows = row('6:00', 'Up and dressed.') + row('6:20', 'At the Healthplex. Easy cardio, 20 to 30 min: track, treadmill, bike, elliptical or the lap pool.') + row('7:00', 'Optional sauna or steam, 10 min. Drink water.') + row('7:20', 'Shower. Out the door by 8:15, at IMS by 9.');
+  if (pick === 'tired') rows = row('6:00', 'Up and dressed.') + row('6:20', 'At the Healthplex. Easy cardio, 20 to 30 min: track, treadmill, bike, elliptical, stair stepper or the lap pool.') + row('7:00', 'Optional sauna or steam, 10 min. Drink water.') + row('7:20', 'Shower. Out the door by 8:15, at IMS by 9.');
   else if (pick === 'sore') rows = row('6:00', 'Up and dressed.') + row('6:20', 'At the Healthplex. 10 easy minutes on the track or in the therapy pool, then stretch.') + row('6:40', 'Sauna, steam or whirlpool, 10 min. Drink water.') + row('7:00', 'Shower. Out the door by 8:15, at IMS by 9.');
   else if (pick === 'rest' || kind === 'rest') rows = row('6:30', 'Up and dressed, no gym today.') + row('8:15', 'Out the door, at IMS by 9.');
   else rows = row('6:00', 'Up and dressed.') + row('6:20', 'At the Healthplex. Warm-up 5–10 min.') + row('6:30', (DAYS[kind] ? DAYS[kind].name : 'Lift') + ' (about ' + (pick === 'short' ? '25 min, express' : '40 min, or 25 for express') + ').') +
@@ -126,7 +126,7 @@ function checkinSuggest(pid, date) {
   return isWeekend(date) ? { choice: 'tired', why: 'A weekend: keep it easy.' } : { choice: 'strong', why: 'A weekday: a good day for the full lift.' };
 }
 // Cardio a lifting profile can pick when tired: [activity key or 'treadmill', label].
-const cardioOptions = pid => atHealthplex(pid) ? [['hptrack', 'Track walk'], ['hprun', 'Track run/walk'], ['treadmill', 'Treadmill (Fitness+)'], ['bike', 'Bike'], ['elliptical', 'Elliptical'], ['hpswim', 'Lap swim']] : [['treadmill', 'Treadmill (Fitness+)'], ['bike', 'Bike'], ['elliptical', 'Elliptical'], ['walkbrisk', 'Brisk walk']];
+const cardioOptions = pid => atHealthplex(pid) ? [['hptrack', 'Track walk'], ['hprun', 'Track run/walk'], ['treadmill', 'Treadmill (Fitness+)'], ['bike', 'Bike'], ['elliptical', 'Elliptical'], ['stairstep', 'Stair stepper'], ['hpswim', 'Lap swim']] : [['treadmill', 'Treadmill (Fitness+)'], ['bike', 'Bike'], ['elliptical', 'Elliptical'], ['stairstep', 'Stair stepper'], ['walkbrisk', 'Brisk walk']];
 // A pick-your-own check-in choice as stages (for live mode) and as parts (for the "Log it" sheet).
 // `blocked`: the choice has a part with no safe option. `note`: a safe stand-in was used.
 function ciStages(pid, choice, opt) {

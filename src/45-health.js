@@ -83,7 +83,7 @@ function healthStatsText(v) {
   const bits = [];
   if (isNum(v.steps)) bits.push(commas(v.steps) + ' steps');
   if (isNum(v.exercise)) bits.push(v.exercise + ' exercise min');
-  if (isNum(v.active)) bits.push(commas(v.active) + ' active cal');
+  if (isNum(v.active)) bits.push(commas(v.active) + ' Active Energy'); // version 43 (Tyson, Dec 18): Apple's own name
   if (isNum(v.distance)) bits.push(v.distance + ' mi');
   return bits.join(' · ');
 }

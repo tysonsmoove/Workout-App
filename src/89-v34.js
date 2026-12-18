@@ -106,15 +106,16 @@ function weekWith(pid, date, doc) {
   return { minutes: f.minutes, score: f.total };
 }
 const dayLine34 = rec => { const n = normalize(rec); return savedSets(n) + ' sets · ' + savedLiftMin(rec, n) + ' min · ' + commas(volumeOf(rec.ex).total) + ' lb'; };
+const dec1Score = (x, y) => x === y ? '' : ' · score ' + x + ' → ' + y; // version 43 (Tyson, Dec 18): no score part when it cannot move (a final week keeps its stored score)
 function dec1CardHTML(pid, date) {
   if (date !== DEC1 || pid !== 'tyson') return '';
   const done = state.dec1Done;
-  if (done) return '<div class="banner good" id="dec1Done"><b>Dec 1 restored</b><span class="tiny">' + esc(done.line) + '</span><span class="tiny">This week: Move ' + done.before.minutes + ' → ' + done.after.minutes + ' min · score ' + done.before.score + ' → ' + done.after.score + '.</span></div>';
+  if (done) return '<div class="banner good" id="dec1Done"><b>Dec 1 restored</b><span class="tiny">' + esc(done.line) + '</span><span class="tiny">This week: Move ' + done.before.minutes + ' → ' + done.after.minutes + ' min' + dec1Score(done.before.score, done.after.score) + '.</span></div>';
   const rec = dec1Broken(); if (!rec) return '';
   const fix = dec1Fixed(rec), b = weekWith(pid, date, rec), a = weekWith(pid, date, fix);
   return '<div class="banner" id="dec1Card"><b>Restore Dec 1</b><span class="tiny">A live session opened on this saved day added a second leg-raise set and saved 1 minute.</span>' +
     '<span class="tiny" id="dec1Before">Now: ' + esc(dayLine34(rec)) + '</span><span class="tiny" id="dec1After">Restored: ' + esc(dayLine34(fix)) + '</span>' +
-    '<span class="tiny" id="dec1Week">This week: Move ' + b.minutes + ' → ' + a.minutes + ' min · score ' + b.score + ' → ' + a.score + '.</span>' +
+    '<span class="tiny" id="dec1Week">This week: Move ' + b.minutes + ' → ' + a.minutes + ' min' + dec1Score(b.score, a.score) + '.</span>' +
     '<div class="row"><button type="button" class="small primary" id="dec1Restore" data-a="dec1-restore">Restore Dec 1</button></div></div>';
 }
 ACT['dec1-restore'] = async () => {

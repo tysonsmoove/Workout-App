@@ -23,6 +23,7 @@ const ACTS = {
   swim:       { name: 'Swim or water walking', cat: 'cardio', icon: '🏊', min: 20, impact: 1, stress: ['shoulder'], desc: 'Water takes weight off the joints. Walking laps in the shallow end counts.' },
   bike:       { name: 'Stationary bike', cat: 'cardio', icon: '🚴', min: 15, impact: 2, stress: ['back'], desc: 'Easy spin. Raise the seat until your knee keeps a slight bend at the bottom.' },
   elliptical: { name: 'Elliptical, easy', cat: 'cardio', icon: '🌀', min: 15, impact: 2, stress: ['ankle', 'hip'], desc: 'Low resistance, smooth stride, feet stay on the pedals so there is no pounding.' },
+  stairstep:  { name: 'Stair stepper, easy', cat: 'cardio', icon: '🪜', min: 10, impact: 2, stress: ['knee', 'hip', 'ankle'], desc: 'A low level and short, steady steps. Stand tall with your hands light on the rails, not leaning on them.' }, // version 43: Tyson, Dec 18 (the Healthplex has one)
   row:        { name: 'Rowing machine, easy', cat: 'cardio', icon: '🚣', min: 10, impact: 2, stress: ['back', 'knee'], desc: 'Legs, then lean, then arms. Keep the pace relaxed and the back long.' },
   dance:      { name: 'Dance', cat: 'cardio', icon: '💃', min: 15, impact: 2, stress: ['knee', 'ankle'], desc: 'A Fitness+ dance session or three songs in the kitchen. Keep jumps out of it.' },
   bwbasics:   { name: 'Bodyweight basics', cat: 'strength', icon: '🧍', min: 10, impact: 2, stress: ['knee', 'wrist'], desc: 'Sit-to-stand from a chair, wall push-ups, glute bridges, standing calf raises. Two rounds of 8 to 10.' },

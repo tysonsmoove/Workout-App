@@ -161,8 +161,8 @@ ACT['draft-discard'] = () => { const date = state.selDate; if (!state.drafts[dat
 // Cardio for the picker. A lifting profile keeps its list; a pick-your-own profile gets the gentle equivalents, safest first.
 function addCardioOptions(pid) {
   if (P(pid).plan === 'program') return cardioOptions(pid);
-  const keys = atHealthplex(pid) ? ['hptrack', 'hprun', 'walktread', 'hpbike', 'elliptical', 'hpswim'] : ['walktread', 'recbike', 'bike', 'elliptical', 'walkbrisk'];
-  const label = { hptrack: 'Track walk', hprun: 'Track run/walk', walktread: 'Treadmill walk', hpbike: 'Bike', recbike: 'Recumbent bike', bike: 'Stationary bike', elliptical: 'Elliptical', hpswim: 'Lap swim', walkbrisk: 'Brisk walk' };
+  const keys = atHealthplex(pid) ? ['hptrack', 'hprun', 'walktread', 'hpbike', 'elliptical', 'stairstep', 'hpswim'] : ['walktread', 'recbike', 'bike', 'elliptical', 'stairstep', 'walkbrisk'];
+  const label = { hptrack: 'Track walk', hprun: 'Track run/walk', walktread: 'Treadmill walk', hpbike: 'Bike', recbike: 'Recumbent bike', bike: 'Stationary bike', elliptical: 'Elliptical', stairstep: 'Stair stepper', hpswim: 'Lap swim', walkbrisk: 'Brisk walk' };
   return keys.map((k, i) => ({ k, i, safe: safeAct(pid, k) ? 0 : 1 })).sort((a, b) => (a.safe - b.safe) || (a.i - b.i)).map(x => [x.k, label[x.k]]);
 }
 const cardioStage = k => k === 'treadmill' ? { type: 'timer', act: 'treadmill', name: 'Treadmill (Fitness+)', min: 25 } : stageFor(k, 25);
@@ -194,7 +194,7 @@ OV.add = {
     const liftSub = n && n.kind === 'strength' ? 'Open the saved ' + (n.day ? DAYS[n.day].name : 'lift') : DAYS[liftKindFor(date)].name + ' next';
     h += '<div class="addgrid" id="addGrid">' +
       (program ? big('addLift', 'add-lift', icon('lift'), 'Lift', esc(liftSub)) : big('addLift', 'add-lift', icon('lift'), 'Machine circuit', 'Logged as minutes')) +
-      big('addCardio', 'add-cardio', icon('cardio'), 'Cardio', hp ? 'Track, treadmill, bike, elliptical, lap swim' : 'Treadmill, bike, elliptical, walk') +
+      big('addCardio', 'add-cardio', icon('cardio'), 'Cardio', hp ? 'Track, treadmill, bike, elliptical, stepper, lap swim' : 'Treadmill, bike, elliptical, stepper, walk') +
       big('addRecovery', 'add-recovery', icon('recovery'), 'Recovery', hp ? 'Stretch, sauna, steam or whirlpool' : 'Stretch') +
       big('addMore', 'add-more', icon('more'), 'Something else', hp ? 'Walks, stretches, everyday moves, classes' : 'Walks, stretches, everyday moves') + '</div>' +
       '<div class="row addfoot">' + healthButton() + '</div></div>'; // version 34: no "Log a rest day": a day with nothing logged is one

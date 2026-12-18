@@ -129,7 +129,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('C picking a choice and backing out writes nothing, not even a draft', (await writes(page)).length === 0 && (await all(page)) === before);
     await page.click('[data-a="ci-pick"][data-v="tired"]');
     const opts = await page.$$eval('#ciOpts button', els => els.map(e => e.textContent));
-    check('C "tired" offers the track, treadmill, bike, elliptical and the lap pool', same(opts, ['Track walk', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Lap swim']), JSON.stringify(opts));
+    check('C "tired" offers the track, treadmill, bike, elliptical, stair stepper (Version 43) and the lap pool', same(opts, ['Track walk', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Stair stepper', 'Lap swim']), JSON.stringify(opts));
     await page.click('[data-a="ci-back"]');
     // an express session through workout mode: saved with the check-in, counted as a lift day, shown in History
     const sc0 = await score(page, 'tyson');

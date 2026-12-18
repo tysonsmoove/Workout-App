@@ -11,7 +11,7 @@ const HEALTHPLEX_FACTS = [
   'Indoor track: 1/8 mile, so 8 laps make a mile.',
   'Lap pool: 6 lanes, 25 yards, about 80°F. Therapy pool: warm, about 90°F, for gentle walking.',
   'Sauna, steam room and whirlpool: recovery, 10 to 15 minutes, water after, skip after alcohol. They log as recovery, not active minutes.',
-  'Machines, cable stations, dumbbells, benches, a squat rack and barbells; treadmills, bikes, ellipticals, rowing machines.',
+  'Machines, cable stations, dumbbells, benches, a squat rack and barbells; treadmills, bikes, ellipticals, stair steppers, rowing machines.',
   'Group classes (BodyPump, indoor cycling, HIIT, Zumba, yoga, Pilates, aquatic fitness; Pilates Reformer has an extra fee): always optional, never needed for a goal, some cost extra.'
 ].join('\n');
 const CHAT_CHIPS = { me: ['What should I do today?', 'A machine is taken', 'I\'m sore', 'Make tomorrow easier', 'How am I doing this month?'], team: ['Plan a partner day at the Healthplex', 'How are we doing this week?', 'Something easy we can do together'] };

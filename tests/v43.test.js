@@ -15,8 +15,9 @@
 //      who is using this phone, the Health import with an old shortcut's water line), the Sunday evening note and night
 //      list, last week's recap and the week-final pop-ups; every sheet's text is kept as it opens or changes (OVREC).
 //      Fails on food, fuel, calorie(s), kcal, protein, macro(s),
-//      carbs, meal(s) or water outside the phrases in STAYS; "active calories" / "active cal" pass with a NOTE line
-//      (a judgment call pending for Tyson); none of the old logs' names (Qx43 ...) may show anywhere
+//      carbs, meal(s) or water outside the phrases in STAYS, and on "active calories" / "active cal" (Apple Health's
+//      exercise energy is called Active Energy, Apple's own name: Tyson, Dec 18); none of the old logs' names (Qx43 ...)
+//      may show anywhere
 //   N  foods.json and restaurants.json are never requested, and nothing beyond the page and the web font is fetched,
 //      over a whole session that visits every tab, makes a backup and opens the Health import
 //   L  the food family (FOOD_PATH in src/00-core.js) is never subscribed: no listener at startup, no collection
@@ -48,6 +49,11 @@
 //      when an older phone locked it as scoring 2; Move 77 fills the Move score (the team week reads it); the snapshot it
 //      locks is scored 3 and carries the earlier nutrition targets; How it works states the rule and "Weeks before Dec 21 kept the rules
 //      they were scored with."; both people, on both plans; the arithmetic is in the comments
+//   U  the stair stepper (Tyson, Dec 18; the Healthplex has one): in Add > Cardio for both people, after the elliptical,
+//      and the Cardio tile names it; Tyson logs one from the Cardio sheet and it saves as stairstep with its name;
+//      Jacquie finds "Stair stepper, easy" under Easy cardio (10 min, gentle, the stairs icon, "Go easy" for her
+//      knees when she protects them) and logs it; a live stair stepper runs as a timer; the coach's Healthplex line and
+//      its activity list name it, and every tool description stays under 1024 bytes
 //   P  startup: goto to the first #main .card and to state.ready, 3 runs, the median printed and held under 4000 ms
 //      (WebKit) / 3000 ms (Chromium), the web font answered locally; the listeners opened at startup are fewer than Version 42's (27 against 34)
 // Run: node tests/v43.test.js   (ML_ONLY=W,S; ML_BROWSER=webkit or chromium; ML_STACK=1 prints a section's stack)
@@ -83,19 +89,17 @@ const STAYS = [
   'Time. Step out, cool down and drink water.',                                                                // live heat stage done (65-workout.js)
   'Water bottle'                                                                                               // night list default (67-plan.js)
 ];
-// Allowed but reported: the Apple Health wording (72-ui-health.js "Active Calories", 80-ui-me.js "active calories",
-// 45-health.js "N active cal"). Whether it stays is a judgment call pending for Tyson, so each sighting prints a NOTE.
-const NOTE_SRC = '\\bactive cal(?:ories)?\\b';
+// Apple Health's exercise energy goes by Apple's own name, Active Energy (Tyson, Dec 18): "active cal" or "active
+// calories" anywhere is a hit like the words above.
+const OLD_SRC = '\\bactive cal(?:ories)?\\b';
 const LEFT = 'Qx43'; // every old food, meal, food, restaurant and prep name below starts with this
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
 function scan(text) {
   let s = String(text || '').replace(/\s+/g, ' ');
   STAYS.forEach(p => { s = s.replace(new RegExp(reEsc(p), 'gi'), ' '); });
-  const notes = s.match(new RegExp(NOTE_SRC, 'gi')) || [];
-  s = s.replace(new RegExp(NOTE_SRC, 'gi'), ' ');
-  const hits = [], re = new RegExp(BANNED_SRC, 'gi'); let m;
+  const hits = [], re = new RegExp(OLD_SRC + '|' + BANNED_SRC, 'gi'); let m;
   while ((m = re.exec(s))) hits.push(s.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40).trim());
-  return { hits, notes, left: String(text || '').includes(LEFT) };
+  return { hits, left: String(text || '').includes(LEFT) };
 }
 // What a screen says: what is drawn, the text of closed <details> (How it works and the set-up steps), and every
 // aria-label, placeholder and title. What sits in a text box (typed by the suite: the Health paste) is taken out again,
@@ -539,11 +543,10 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
         await endSession('Wed');
 
         // what was seen
-        const bad = [], noteSeen = new Set(), left = [];
-        texts.forEach(x => { const r = scan(x.text); r.hits.forEach(h => bad.push(x.screen + ': …' + h + '…')); r.notes.forEach(n => noteSeen.add('"' + n + '" on ' + x.screen)); if (r.left) left.push(x.screen); });
-        check(P + pid + ': no food, fuel, calorie, kcal, protein, macro, carbs, meal or water words on any screen or sheet (' + texts.length + ' read), outside the text that stays', texts.length > 40 && !bad.length, bad.length ? bad.slice(0, 14).join(' | ') + (bad.length > 14 ? ' … and ' + (bad.length - 14) + ' more' : '') : 'screens read: ' + texts.length);
+        const bad = [], left = [];
+        texts.forEach(x => { const r = scan(x.text); r.hits.forEach(h => bad.push(x.screen + ': …' + h + '…')); if (r.left) left.push(x.screen); });
+        check(P + pid + ': no food, fuel, calorie (active calories included), kcal, protein, macro, carbs, meal or water words on any screen or sheet (' + texts.length + ' read), outside the text that stays', texts.length > 40 && !bad.length, bad.length ? bad.slice(0, 14).join(' | ') + (bad.length > 14 ? ' … and ' + (bad.length - 14) + ' more' : '') : 'screens read: ' + texts.length);
         check(P + pid + ': none of the old food logs, saved meals, shared foods, restaurants or meal preps shows anywhere', !left.length, left.join(', '));
-        if (noteSeen.size) console.log('NOTE ' + P + pid + ': Apple Health "active calories" wording seen (a judgment call pending for Tyson): ' + Array.from(noteSeen).slice(0, 8).join('; ') + (noteSeen.size > 8 ? ' … ' + noteSeen.size + ' in all' : ''));
         const askLeft = asked.filter(x => x.includes(LEFT));
         check(P + pid + ': nothing asked of Claude (the Sunday note, a day recap) carries the old food logs', !askLeft.length, askLeft.map(x => x.slice(0, 160)).join(' | '));
         // every screen Tyson's list names was reached (Jacquie's live workout, from her pick-your-own check-in, is reported if not)
@@ -829,7 +832,7 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       check(P + 'publish week on Compete: 31 against 26; Move /50 18 and 17, Bonus /15 5 and 5, Earlier rules /35 8 and 4',
         c.my === '31' && c.their === '26' && JSON.stringify(c.rows) === JSON.stringify([{ label: 'Move /50', a: '18', b: '17' }, { label: 'Bonus /15', a: '5', b: '5' }, { label: 'Earlier rules /35', a: '8', b: '4' }]), JSON.stringify(c.rows) + ' ' + c.my + '-' + c.their);
       check(P + 'How it works: "This week keeps the rules it started with ..." and a "Starts Mon Dec 21" chip on each person\'s line',
-        c.fairNow === 'This week keeps the rules it started with: Move 50, Bonus 15 and Earlier rules 35. The rules below start Dec 21.' && c.chips.length === 2 && c.chips.every(x => x === 'Starts Mon Dec 21'), JSON.stringify({ now: c.fairNow, chips: c.chips }));
+        c.fairNow === 'This week keeps the rules it started with: Move 50 and Bonus 15. Earlier rules points already earned this week still count; no new ones can be added. The rules below start Dec 21.' && c.chips.length === 2 && c.chips.every(x => x === 'Starts Mon Dec 21'), JSON.stringify({ now: c.fairNow, chips: c.chips }));
       check(P + 'How it works: this week\'s rule, then the version 3 rule from Dec 21, for both people',
         c.move.includes('Tyson, on the lifting program: 30 for activity days (goal 4 a week) plus 20 for lift days (goal 2 a week).') && c.move.includes('Tyson, on the lifting program: 46 for activity days (goal 4 a week) plus 31 for lift days (goal 2 a week).') &&
         c.move.includes('Jacquie, on pick-your-own: 50 for active days of 10 minutes or more (goal 3 a week).') && c.move.includes('Jacquie, on pick-your-own: 77 for active days of 10 minutes or more (goal 3 a week).'), c.move);
@@ -862,6 +865,10 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       check(P + 'Dec 9, two weeks before: each Move line ends with "Starts Mon Dec 21" and the version 3 rule (46 + 31, 77)',
         e9.chips.length === 2 && e9.chips.every(x => x === 'Starts Mon Dec 21') && e9.move.includes('Tyson, on the lifting program: 30 for activity days') &&
         e9.move.includes('Tyson, on the lifting program: 46 for activity days (goal 4 a week) plus 31 for lift days (goal 2 a week).') && e9.move.includes('Jacquie, on pick-your-own: 77 for active days of 10 minutes or more (goal 3 a week).'), JSON.stringify({ chips: e9.chips, move: e9.move }));
+      // Tyson, Dec 18: an earlier-rules week shows the Earlier rules row even when nobody has points in it, so the rows add up to 100
+      const t9 = await score('tyson'), j9 = await score('jacquie');
+      check(P + 'Dec 9 (an earlier-rules week) on Compete: Move /50, Bonus /15 and Earlier rules /35, the last with each person\'s earlier points (' + t9.earlier + ', ' + j9.earlier + ')',
+        JSON.stringify(e9.rows.map(r => r.label)) === JSON.stringify(['Move /50', 'Bonus /15', 'Earlier rules /35']) && e9.rows[2].a === String(t9.earlier) && e9.rows[2].b === String(j9.earlier), JSON.stringify(e9.rows));
       // 3-5: the week of Dec 21, Sunday, as Tyson (Tyson program, Jacquie pick-your-own, her snapshot locked as scoring 2)
       await open({ time: pm(SUN3), docs: sDocs({ v3: true, more: () => ({ 'profiles/jacquie/weekgoals/2026-12-21': wg('2026-12-21', 'choice', 3, 3, 2) }) }) });
       await page.waitForFunction(() => window.__store['results/2026-12-14'] && window.__store['results/2026-12-07'], null, { timeout: 20000 }); await quiet();
@@ -922,6 +929,62 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       ['results', 'iou', 'cheers', 'teamchat'].forEach(c => L.push('col:' + c)); L.push('doc:comp/settings');
       return L.sort();
     };
+    /* ---------- U: the stair stepper ---------- */
+    await section('U', async () => {
+      const P = B + ' U ';
+      const tile = () => M(() => { const t = document.querySelector('#addCardio .tr-t .tiny'), lh = parseFloat(getComputedStyle(t).lineHeight) || 16, g = document.getElementById('addCardio').getBoundingClientRect();
+        return { text: t.textContent, lines: Math.round(t.getBoundingClientRect().height / lh), clip: t.scrollWidth > t.clientWidth + 1, w: Math.round(g.width), h: Math.round(g.height), fits: document.querySelector('#ov .ov').scrollHeight <= document.querySelector('#ov .ov').clientHeight + 1 }; });
+      // Tyson's days are at sessions/<date> (the first profile's path, Version 1), Jacquie's at profiles/jacquie/sessions/<date>
+      const acts = (pid, d) => M(([pid, d]) => { const x = window.__store[(pid === 'tyson' ? '' : 'profiles/' + pid + '/') + 'sessions/' + d]; return JSON.parse(JSON.stringify(((x && x.acts) || []).filter(a => a.a === 'stairstep'))); }, [pid, d]);
+      const waitAct = async (pid, d) => { let a = []; for (let k = 0; k < 20 && !a.length; k++) { await ff(400); a = await acts(pid, d); } return a; };
+      // Tyson: lifting program, Healthplex
+      await open({ time: pm(TUE), docs: wDocs() });
+      await tap('#addBtn'); await page.waitForSelector('#addGrid');
+      const t0 = await tile();
+      check(P + 'Tyson: the Cardio tile names the stepper ("' + t0.text + '") and the sheet still fits', /stepper/.test(t0.text) && /lap swim/.test(t0.text) && !t0.clip && t0.w >= 160 && t0.h >= 84 && t0.fits, JSON.stringify(t0));
+      await tap('#addCardio'); await page.waitForSelector('#cilogOpts0');
+      const optsT = await page.$$eval('#cilogOpts0 button', els => els.map(e => e.textContent));
+      check(P + 'Tyson: Add > Cardio offers the stair stepper after the elliptical', JSON.stringify(optsT) === JSON.stringify(['Track walk', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Stair stepper', 'Lap swim']), JSON.stringify(optsT));
+      await tap('#cilogOpts0 [data-v="stairstep"]');
+      await page.fill('#cilogMin0', '20'); await ff(200);
+      await tap('#cilogSave'); const a1 = await waitAct('tyson', TUE);
+      check(P + 'Tyson: a logged stair stepper saves as stairstep, "Stair stepper, easy", 20 min, counting as movement', a1.length === 1 && a1[0].name === 'Stair stepper, easy' && a1[0].min === 20 && a1[0].mv === true, JSON.stringify(a1));
+      // the coach: its Healthplex line, the activity list it logs from, and tool sizes
+      const co = await M(() => { const L = window.MorningLaps, p = L.chatPrompt('tyson', []), enc = x => new TextEncoder().encode(String(x || '')).length;
+        return { hp: /treadmills, bikes, ellipticals, stair steppers, rowing machines\./.test(p), list: p.includes('stairstep (Stair stepper, easy)'), max: Math.max(...['tyson', 'jacquie', 'team'].flatMap(w => L.chatTools(w, []).map(t => enc(t.description)))) }; });
+      check(P + 'the coach knows the Healthplex has stair steppers and can log one by its key; every tool description is under 1024 bytes (largest ' + co.max + ')', co.hp && co.list && co.max < 1024, JSON.stringify(co));
+      let er = await allErrors(); check(P + 'Tyson: no errors', !er.length, er.join(' | '));
+      // Jacquie: pick-your-own, Healthplex, going easy on her knees
+      const jd = wDocs(); jd.kv['profiles/jacquie'] = Object.assign({}, jd.kv['profiles/jacquie'], { move: Object.assign({}, (jd.kv['profiles/jacquie'] || {}).move, { protect: ['knee'] }) });
+      await open({ time: pm(TUE), me: 'jacquie', docs: jd });
+      await tap('#addBtn'); await page.waitForSelector('#addGrid');
+      const t1 = await tile();
+      check(P + 'Jacquie: the Cardio tile names the stepper too and the sheet still fits', /stepper/.test(t1.text) && !t1.clip && t1.fits, JSON.stringify(t1));
+      await tap('#addCardio'); await page.waitForSelector('#cilogOpts0');
+      const optsJ = await page.$$eval('#cilogOpts0 button', els => els.map(e => e.textContent));
+      check(P + 'Jacquie: Add > Cardio offers the stair stepper, after the ones that spare her knees', JSON.stringify(optsJ) === JSON.stringify(['Track walk', 'Treadmill walk', 'Bike', 'Elliptical', 'Lap swim', 'Track run/walk', 'Stair stepper']), JSON.stringify(optsJ));
+      // Start Live: the same list, and the stepper runs as a timer
+      await tap('[data-a="cilog-back"]'); await page.waitForSelector('#addGrid'); await tap('#modeSwitch [data-v="live"]'); await ff(600);
+      await tap('#addCardio'); await page.waitForSelector('#addCardioList');
+      const optsL = await page.$$eval('#addCardioList .fn', els => els.map(e => e.textContent));
+      check(P + 'Jacquie: in Start Live, Add > Cardio lists it the same way', JSON.stringify(optsL) === JSON.stringify(optsJ), JSON.stringify(optsL));
+      await tap('[data-a="add-cardio-live"][data-k="stairstep"]'); await page.waitForSelector('#wm:not([hidden])'); await ff(600);
+      const w = await M(() => ({ title: (document.querySelector('#wm .wm-top') || {}).textContent || '', body: (document.querySelector('#wm .wm-body') || {}).textContent || '' }));
+      check(P + 'Jacquie: a live stair stepper runs as a timer named "Stair stepper, easy"', /Stair stepper, easy/.test(w.title + w.body), JSON.stringify(w).slice(0, 300));
+      await tap('#wm [data-a="wm-quit"]'); if (await has('#wmQuitDrop')) { await tap('#wmQuitDrop'); if (await has('#wmQuitDrop')) await tap('#wmQuitDrop'); } else await tap('#wmQuitKeep'); await ff(600); await closeAll();
+      await go(page, 'train'); await ff(300);
+      await tap('#addBtn'); await page.waitForSelector('#addGrid'); await tap('#addMore'); await page.waitForSelector('#moreCats');
+      await tap('#moreCats [data-cat="cardio"]'); await page.waitForSelector('[data-a="act"][data-k="stairstep"]');
+      const b = await M(() => { const e = document.querySelector('[data-a="act"][data-k="stairstep"]'), d = e.querySelector('.ai path'); return { name: e.querySelector('.an').textContent, meta: e.querySelector('.am').textContent, warn: (e.querySelector('.aw') || {}).textContent || '', icon: d ? d.getAttribute('d') : '' }; });
+      check(P + 'Jacquie: Easy cardio lists "Stair stepper, easy", 10 min, gentle, with the stairs icon and "Go easy: knees"', b.name === 'Stair stepper, easy' && b.meta === '10 min · gentle' && /knees/.test(b.warn) && b.icon === 'M4 19h4v-4h4v-4h4V7h4', JSON.stringify(b));
+      await tap('[data-a="act"][data-k="stairstep"]'); await page.waitForSelector('#actLog');
+      const sh = await M(() => ({ min: document.getElementById('actMin').value, text: document.querySelector('#ov .ov').textContent }));
+      check(P + 'Jacquie: its sheet starts at 10 minutes and says how to do it easy', sh.min === '10' && /hands light on the rails/.test(sh.text), JSON.stringify(sh).slice(0, 300));
+      await tap('#actLog'); const a2 = await waitAct('jacquie', TUE);
+      check(P + 'Jacquie: it saves as stairstep, "Stair stepper, easy", 10 min, with the fields older versions read (name, min, mv)', a2.length === 1 && a2[0].name === 'Stair stepper, easy' && a2[0].min === 10 && a2[0].mv === true && typeof a2[0].id === 'string', JSON.stringify(a2));
+      er = await allErrors(); check(P + 'Jacquie: no errors', !er.length, er.join(' | '));
+    });
+
     await section('P', async () => {
       const P = B + ' P ', bound = bn === 'webkit' ? 4000 : 3000, runs = [];
       const init = acct(wDocs(), 'window.__dlMode="ok";window.__uid=' + JSON.stringify(UID) + ';' + CERR) + STUB + DBLOG;

@@ -9,7 +9,7 @@ function shortcutStepsHTML() {
     '<li>On your iPhone open the <b>Shortcuts</b> app, tap <b>+</b>, and rename the new shortcut <b>Laps Health</b>.</li>' +
     find('Exercise Minutes', 'exercise', total) +
     find('Steps', 'steps', total) +
-    find('Active Calories', 'active', total + ' Some iOS versions call it Active Energy.') +
+    find('Active Energy', 'active', total) + // version 43 (Tyson, Dec 18): Apple's own name
     find('Weight', 'weight', 'Leave Group by alone. Set <b>Sort by</b> to <b>Start Date</b>, <b>Order</b> to <b>Latest First</b>, turn <b>Limit</b> on and get <b>1</b> item. Set <b>Unit</b> to lb.') +
     '<li>Add <b>Format Date</b>. Date: <b>Current Date</b>. Date Format: <b>Custom</b>. Format String: <code>yyyy-MM-dd</code></li>' +
     '<li>Add <b>Text</b> and type these five lines. After each colon insert the matching variable from the bar above the keyboard: Formatted Date first, then your four named variables.<pre class="code">date:\nexercise:\nsteps:\nactive:\nweight:</pre>Tap each of the four health variables once it is in place and choose <b>Value</b>, so only the number is copied.</li>' +

@@ -55,7 +55,7 @@ function renderCompete() {
   const cat = (label, key, max) => '<span class="muted">' + label + ' <span class="tiny">/' + max + '</span></span>' + cell(pid, A, key, max) + cell(other, B, key, max);
   const tick = v => v ? '✓' : '–';
   // version 43: Move and Bonus; a week scored under the earlier rules adds one row with the points those rules gave it
-  h += '<section class="card stack"><div class="mini"><span></span><b>' + esc(pa.name) + '</b><b>' + esc(pb.name) + '</b>' + cat('Move', 'move', A.moveMax) + cat('Bonus', 'bonus', A.bonusMax) + (A.earlier || B.earlier ? cat('Earlier rules', 'earlier', 35) : '') + '</div>' +
+  h += '<section class="card stack"><div class="mini"><span></span><b>' + esc(pa.name) + '</b><b>' + esc(pb.name) + '</b>' + cat('Move', 'move', A.moveMax) + cat('Bonus', 'bonus', A.bonusMax) + (A.scoring < 3 || B.scoring < 3 || A.earlier || B.earlier ? cat('Earlier rules', 'earlier', 35) : '') /* version 43 (Tyson, Dec 18): an earlier-rules week shows the row at 0 too, so the rows add up to 100 */ + '</div>' +
     '<p class="tiny muted">You: ' + A.active + ' of ' + ga.goal + ' active days' + (ga.plan === 'program' ? ', ' + A.lifts + ' of ' + ga.liftGoal + ' lift days' : '') + ', ' + A.minutes + ' min. Bonus: personal best ' + tick(A.pb) + ' · variety ' + tick(A.variety) + ' · weekend ' + tick(A.weekend) + '.</p>' +
     '<p class="tiny muted">Together this week: ' + (A.active + B.active) + ' active days.</p></section>';
 
@@ -83,7 +83,7 @@ function renderCompete() {
 
   // version 43: the scoring 3 rule, exactly: 100 points, all from workouts
   h += '<details class="card plain" data-dk="fair"><summary>How scoring stays fair</summary><ul class="rules" id="fairRules" style="margin-top:8px">' +
-    (ga.scoring < 3 ? '<li id="fairNow">This week keeps the rules it started with: Move 50, Bonus 15 and Earlier rules 35. The rules below start ' + shortDate(RULES_V3_FROM) + '.</li>' : '') + // version 43: the week Version 43 arrived in
+    (ga.scoring < 3 ? '<li id="fairNow">This week keeps the rules it started with: Move 50 and Bonus 15. Earlier rules points already earned this week still count; no new ones can be added. The rules below start ' + shortDate(RULES_V3_FROM) + '.</li>' : '') + // version 43: the week Version 43 arrived in
     '<li><b>100 points a week, all from your workouts.</b></li>' +
     '<li><b>Move, 77 points.</b> Your share of your own weekly goal, so a short walk that completes a day is worth as much as a lift day.<br>' + fairLine('tyson') + '<br>' + fairLine('jacquie') + '</li>' +
     '<li><b>Bonus, 23 points.</b> 8 for more active minutes than your own last week, 8 for three different kinds of activity, and 7 for moving on Saturday or Sunday. Watch minutes add time, not a new kind.</li>' +

@@ -291,7 +291,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     // Cardio: the same picker as the Log it cardio sheet
     await tap('#addCardio'); await page.waitForSelector('#cilogSave');
     const cs = await page.evaluate(() => ({ opts: Array.from(document.querySelectorAll('#cilogOpts0 button')).map(b => b.textContent + (b.classList.contains('on') ? '*' : '')), min: document.getElementById('cilogMin0').value, laps: !!document.getElementById('cilogLaps0'), head: document.querySelector('#ov .ov-head h2').textContent }));
-    check('A Cardio is the Log it cardio sheet: track, track run/walk, treadmill, bike, elliptical, lap swim, minutes and laps', same(cs.opts, ['Track walk*', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Lap swim']) && cs.min === '25' && cs.laps && cs.head === 'Cardio', JSON.stringify(cs));
+    check('A Cardio is the Log it cardio sheet: track, track run/walk, treadmill, bike, elliptical, stair stepper (Version 43), lap swim, minutes and laps', same(cs.opts, ['Track walk*', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Stair stepper', 'Lap swim']) && cs.min === '25' && cs.laps && cs.head === 'Cardio', JSON.stringify(cs));
     await page.click('#cilogOpts0 [data-v="hpswim"]');
     check('A (the pool asks for lengths)', (await txt(page, '[data-part="0"] label:nth-child(2)')).startsWith('Lengths (25 yards each)'));
     await page.click('[data-a="cilog-back"]'); await page.waitForSelector('#addGrid');
@@ -328,7 +328,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('A with Go live on, Lift starts a live lift instead of the sheet', l1.kind === 'lift' && l1.day === 'fba' && !l1.ov && !l1.sheet, JSON.stringify(l1));
     await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
     await tap('#addBtn'); await page.waitForSelector('#addGrid'); await tap('#addCardio'); await page.waitForSelector('#addCardioList');
-    check('A Cardio asks which one, in the same sheet', same(await page.$$eval('#addCardioList .fn', els => els.map(e => e.textContent)), ['Track walk', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Lap swim']) && (await ovType()) === 'add');
+    check('A Cardio asks which one, in the same sheet', same(await page.$$eval('#addCardioList .fn', els => els.map(e => e.textContent)), ['Track walk', 'Track run/walk', 'Treadmill (Fitness+)', 'Bike', 'Elliptical', 'Stair stepper', 'Lap swim']) && (await ovType()) === 'add');
     await page.click('[data-a="add-cardio-live"][data-k="hptrack"]'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main');
     const l2 = await page.evaluate(() => { const w = window.MorningLaps.wmState(); return { kind: w.plan.kind, stages: w.plan.stages.map(s => s.type + ':' + s.act), felt: w.plan.felt, lap: !!document.getElementById('wmLap') }; });
     check('A then starts the live session: a track walk counts laps', l2.kind === 'stages' && same(l2.stages, ['laps:hptrack']) && l2.felt === null && l2.lap, JSON.stringify(l2));
@@ -364,7 +364,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await tap('#actLog'); await savedAct('jacquie', 1);
     await page.clock.fastForward(1500); await tap('#addBtn'); await tap('#addCardio'); await page.waitForSelector('#cilogSave');
     const jc = await page.$$eval('#cilogOpts0 button', els => els.map(b => b.textContent + (b.classList.contains('on') ? '*' : '')));
-    check('J her Cardio picker has the same kinds, in their gentle versions', same(jc, ['Track walk*', 'Track run/walk', 'Treadmill walk', 'Bike', 'Elliptical', 'Lap swim']), JSON.stringify(jc));
+    check('J her Cardio picker has the same kinds, in their gentle versions', same(jc, ['Track walk*', 'Track run/walk', 'Treadmill walk', 'Bike', 'Elliptical', 'Stair stepper', 'Lap swim']), JSON.stringify(jc));
     await fill(page, '#cilogLaps0', 8); await fill(page, '#cilogMin0', 20); await tap('#cilogSave'); await savedAct('jacquie', 2);
     const jr = await rows(), jh = await pageH(), rec = await kv(page, 'profiles/jacquie/sessions/' + WED);
     check('J two activities are two rows, and her Train is no taller than 1,300 px: ' + jh, same(jr, ['Light machine circuit | 15 min', 'Track walk | 20 min · 1.0 mi']) && jh <= 1300 && (await inView('#addBtn')) && rec.acts.length === 2 && !rec.checkin, JSON.stringify([jr, jh]));

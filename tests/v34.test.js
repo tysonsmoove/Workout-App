@@ -161,7 +161,7 @@ const r3 = (w, n) => ({ w, reps: [n, n, n] });
     const s0 = await snap(), r0 = await ses(DEC1);
     await pickDay(page, DEC1); await page.waitForSelector('#dec1Card');
     const card = await M(() => ['#dec1Before', '#dec1After', '#dec1Week'].map(s => document.querySelector(s).textContent));
-    check('D1 the Dec 1 card shows before and after: sets, minutes, volume, and this week\'s Move minutes and score', /^Now: 15 sets · /.test(card[0]) && /^Restored: 14 sets · 37 min · /.test(card[1]) && /This week: Move \d+ → \d+ min · score [\d.]+ → [\d.]+\./.test(card[2]), JSON.stringify(card));
+    check('D1 the Dec 1 card shows before and after: sets, minutes, volume, and this week\'s Move minutes and score', /^Now: 15 sets · /.test(card[0]) && /^Restored: 14 sets · 37 min · /.test(card[1]) && /This week: Move \d+ → \d+ min(?: · score ([\d.]+) → ([\d.]+))?\.$/.test(card[2]) && (m => !m || !m[1] || m[1] !== m[2])(card[2].match(/score ([\d.]+) → ([\d.]+)/)) /* Version 43 (Tyson, Dec 18): no score part when it cannot move */, JSON.stringify(card));
     await go(page, 'history'); await go(page, 'train'); await pickDay(page, plus(DEC1, 1)); await pickDay(page, DEC1);
     check('D2 opening the day and browsing wrote nothing', (await snap()) === s0);
     await page.click('#dec1Restore'); await page.waitForSelector('#dec1Done');

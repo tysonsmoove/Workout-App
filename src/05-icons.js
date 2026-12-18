@@ -52,7 +52,7 @@ const ACT_ICON = {
   chairyoga: 'stretch', necksh: 'stretch', hipsback: 'stretch', foamroll: 'recovery', yoga: 'mind',
   recbike: 'bike', swim: 'pool', bike: 'bike', elliptical: 'cardio', row: 'row', dance: 'dance',
   bwbasics: 'strong', bands: 'strong', machines: 'lift', lightdb: 'lift', corebasics: 'core', pilates: 'core', balance: 'stretch',
-  taichi: 'mind', mindful: 'mind', breathe: 'mind', yard: 'home', clean: 'home', stairs: 'stairs', outing: 'walk', other: 'edit',
+  taichi: 'mind', mindful: 'mind', breathe: 'mind', yard: 'home', clean: 'home', stairs: 'stairs', stairstep: 'stairs', outing: 'walk', other: 'edit',
   hptrack: 'track', hprun: 'track', hpswim: 'pool', hppool: 'pool', hpbike: 'bike', hpcircuit: 'lift', hpbball: 'ball', hpcourt: 'ball',
   hpbodypump: 'group', hpcycle: 'group', hphiit: 'group', hpzumba: 'group', hpyoga: 'group', hppilates: 'group', hpaqua: 'group', hpreformer: 'core',
   hpsauna: 'sauna', hpsteam: 'sauna', hpwhirl: 'pool'
