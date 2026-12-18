@@ -36,6 +36,10 @@ function tools(S, W) {
   T.name = () => S.M(() => { const e = document.querySelector('#wm #wmName'); return e ? e.textContent : ''; });
   // Log Set: the tap, then whatever the app shows next (the rest screen, the next exercise, or "All sets logged")
   T.log = async () => {
+    // Version 42: not while a card is still sliding in. The screen keeps its scroll across Log Set now, so where a tap
+    // during the slide left it (the tap scrolls Log Set into view, and that depends on the slide's progress) would show
+    // in later steps; before, the next draw went back to the top.
+    await T.calm();
     const before = await S.M(() => document.querySelectorAll('#wm .wm-pip.on').length + '|' + window.MorningLaps.wmState().i + '|' + window.MorningLaps.wmState().view);
     await S.tap('#wmLog');
     await S.waitFn(b => { const w = window.MorningLaps.wmState(); return !!w && (document.querySelectorAll('#wm .wm-pip.on').length + '|' + w.i + '|' + w.view) !== b; }, before);
