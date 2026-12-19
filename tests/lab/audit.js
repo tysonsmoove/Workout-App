@@ -11,6 +11,8 @@
 //     a control that only grows or shrinks, or hides itself, has not moved            (moved)
 //   - not have the element under the finger replaced between touch and click         (midtap)
 //   - if it did not navigate: leave the tapped element in the page, not a new copy   (replaced)
+// Before each tap the control is scrolled into view and the page settles. A control the page then puts back off the
+// screen (a day in a week the strip is not showing) is scrolled into view again and tapped at once.
 //
 // A flow is replayed as many times as needed: one replay audits one screen (a tap that leaves the screen is undone
 // with Close / Back / the tab bar when that is possible; when it is not, the next replay carries on).
@@ -65,7 +67,12 @@ function pageShow(i) { const el = document.querySelector('[data-lab-i="' + i + '
 // arm the watchers for one tap; returns nothing. window.__labTap collects what happened.
 function pageArm(i) {
   const el = document.querySelector('[data-lab-i="' + i + '"]'); if (!el) return null;
-  const r = el.getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 1);
+  let r = el.getBoundingClientRect();
+  // the page put it back off the screen while it settled (the week strip returns to its week unless a finger moved it):
+  // bring it into view again and tap it straight away, as a person who just swiped there would
+  const off = q => q.left + q.width / 2 < 0 || q.left + q.width / 2 > innerWidth || q.top + q.height / 2 < 0 || q.top + q.height / 2 > innerHeight;
+  if (off(r)) { el.scrollIntoView({ block: 'center', inline: 'nearest' }); r = el.getBoundingClientRect(); }
+  const x = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 1);
   const top = document.elementFromPoint(x, y);
   if (!top || !(el === top || el.contains(top) || top.contains(el))) return { covered: (top ? top.tagName + '#' + top.id + '.' + String(top.className).slice(0, 40) : 'nothing') };
   const scrollers = [{ el: null, top: window.scrollY, left: window.scrollX, name: 'window' }];
