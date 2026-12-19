@@ -1,6 +1,6 @@
 # Version 43: re-recorded and retired lab steps
 
-Generated from `tests/lab/rerecorded-v43.json` (Version 43, ref b70893e) and the flows. Each listed step is compared with
+Generated from `tests/lab/rerecorded-v43.json` (Version 43, ref 0f462c6) and the flows. Each listed step is compared with
 Version 43's own recording; every other step with the layers before it (Version 42, Version 41, the Version 40 oracle).
 The kinds below say why each step differs; every text difference sits in one of them.
 
@@ -36,6 +36,7 @@ Steps listed: 698 in WebKit, 698 in Chromium.
 - 1 / 1: Compete > How scoring stays fair: the version 3 rule, and the line for the week the change arrives in says earlier-rules points already earned still count and no new ones can be added (Tyson, Dec 18)
 - 1 / 1: Compete > How scoring stays fair: each Move line ends with the version 3 rule and "Starts Mon Dec 21" (V43-6)
 - 1 / 1: Compete > How scoring stays fair: the version 3 rule (100 points from workouts, Move 77, Bonus 23) and the line for the week the change arrives in
+- 1 / 1: Me > Tab bar position > Top: with the page scrolled, the bar sticks below the header instead of under it (V43-12)
 
 ## Re-recorded steps
 
