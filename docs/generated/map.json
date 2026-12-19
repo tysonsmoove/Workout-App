@@ -110,8 +110,8 @@
   },
   {
    "file": "65-workout.js",
-   "lines": 548,
-   "bytes": 61791,
+   "lines": 555,
+   "bytes": 62240,
    "head": "Workout mode: a full-screen, guided session"
   },
   {
@@ -356,7 +356,7 @@
    "name": "wmLoadEx",
    "base": {
     "file": "65-workout.js",
-    "line": 250,
+    "line": 257,
     "kind": "function"
    },
    "steps": [
@@ -373,7 +373,7 @@
    "name": "wmRestEnd",
    "base": {
     "file": "65-workout.js",
-    "line": 349,
+    "line": 356,
     "kind": "function"
    },
    "steps": [
@@ -438,7 +438,7 @@
    "name": "wmRestTick",
    "base": {
     "file": "65-workout.js",
-    "line": 341,
+    "line": 348,
     "kind": "function"
    },
    "steps": [
@@ -455,7 +455,7 @@
    "name": "wmCountUp",
    "base": {
     "file": "65-workout.js",
-    "line": 151,
+    "line": 158,
     "kind": "function"
    },
    "steps": [
@@ -2019,7 +2019,7 @@
    {
     "key": "wm-howto",
     "file": "65-workout.js",
-    "line": 149,
+    "line": 156,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2027,7 +2027,7 @@
    {
     "key": "wm-quit",
     "file": "65-workout.js",
-    "line": 175,
+    "line": 182,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2035,7 +2035,7 @@
    {
     "key": "wm-unquit",
     "file": "65-workout.js",
-    "line": 176,
+    "line": 183,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2043,7 +2043,7 @@
    {
     "key": "wm-leave",
     "file": "65-workout.js",
-    "line": 177,
+    "line": 184,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2051,7 +2051,7 @@
    {
     "key": "wm-drop",
     "file": "65-workout.js",
-    "line": 179,
+    "line": 186,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2059,7 +2059,7 @@
    {
     "key": "wm-warm",
     "file": "65-workout.js",
-    "line": 304,
+    "line": 311,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2067,7 +2067,7 @@
    {
     "key": "wm-warmlog",
     "file": "65-workout.js",
-    "line": 305,
+    "line": 312,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2075,7 +2075,7 @@
    {
     "key": "wm-w",
     "file": "65-workout.js",
-    "line": 306,
+    "line": 313,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2083,7 +2083,7 @@
    {
     "key": "wm-r",
     "file": "65-workout.js",
-    "line": 307,
+    "line": 314,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2091,7 +2091,7 @@
    {
     "key": "wm-pip",
     "file": "65-workout.js",
-    "line": 308,
+    "line": 315,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2099,7 +2099,7 @@
    {
     "key": "wm-editx",
     "file": "65-workout.js",
-    "line": 309,
+    "line": 316,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2107,7 +2107,7 @@
    {
     "key": "wm-log",
     "file": "65-workout.js",
-    "line": 318,
+    "line": 325,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2115,7 +2115,7 @@
    {
     "key": "wm-del",
     "file": "65-workout.js",
-    "line": 333,
+    "line": 340,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2123,7 +2123,7 @@
    {
     "key": "wm-swap",
     "file": "65-workout.js",
-    "line": 334,
+    "line": 341,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2131,7 +2131,7 @@
    {
     "key": "wm-swapto",
     "file": "65-workout.js",
-    "line": 335,
+    "line": 342,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2139,7 +2139,7 @@
    {
     "key": "wm-notgym",
     "file": "65-workout.js",
-    "line": 336,
+    "line": 343,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2147,7 +2147,7 @@
    {
     "key": "wm-prev",
     "file": "65-workout.js",
-    "line": 337,
+    "line": 344,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2155,7 +2155,7 @@
    {
     "key": "wm-next",
     "file": "65-workout.js",
-    "line": 338,
+    "line": 345,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2163,7 +2163,7 @@
    {
     "key": "wm-restadd",
     "file": "65-workout.js",
-    "line": 355,
+    "line": 362,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2171,7 +2171,7 @@
    {
     "key": "wm-restskip",
     "file": "65-workout.js",
-    "line": 356,
+    "line": 363,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2179,7 +2179,7 @@
    {
     "key": "wm-vol",
     "file": "65-workout.js",
-    "line": 385,
+    "line": 392,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2187,7 +2187,7 @@
    {
     "key": "wm-fmin",
     "file": "65-workout.js",
-    "line": 392,
+    "line": 399,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2195,7 +2195,7 @@
    {
     "key": "wm-finish",
     "file": "65-workout.js",
-    "line": 393,
+    "line": 400,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2203,7 +2203,7 @@
    {
     "key": "wm-unfinish",
     "file": "65-workout.js",
-    "line": 394,
+    "line": 401,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2211,7 +2211,7 @@
    {
     "key": "wm-save",
     "file": "65-workout.js",
-    "line": 395,
+    "line": 402,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2219,7 +2219,7 @@
    {
     "key": "wm-done",
     "file": "65-workout.js",
-    "line": 405,
+    "line": 412,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2227,7 +2227,7 @@
    {
     "key": "wm-heat",
     "file": "65-workout.js",
-    "line": 406,
+    "line": 413,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2235,7 +2235,7 @@
    {
     "key": "wm-toggle",
     "file": "65-workout.js",
-    "line": 477,
+    "line": 484,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2243,7 +2243,7 @@
    {
     "key": "wm-lap",
     "file": "65-workout.js",
-    "line": 478,
+    "line": 485,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2251,7 +2251,7 @@
    {
     "key": "wm-lapundo",
     "file": "65-workout.js",
-    "line": 479,
+    "line": 486,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2259,7 +2259,7 @@
    {
     "key": "wm-station",
     "file": "65-workout.js",
-    "line": 480,
+    "line": 487,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2267,7 +2267,7 @@
    {
     "key": "wm-sthow",
     "file": "65-workout.js",
-    "line": 481,
+    "line": 488,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2275,7 +2275,7 @@
    {
     "key": "wm-iv",
     "file": "65-workout.js",
-    "line": 483,
+    "line": 490,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2283,7 +2283,7 @@
    {
     "key": "wm-stretchnext",
     "file": "65-workout.js",
-    "line": 484,
+    "line": 491,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2291,7 +2291,7 @@
    {
     "key": "wm-room",
     "file": "65-workout.js",
-    "line": 485,
+    "line": 492,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2299,7 +2299,7 @@
    {
     "key": "wm-heatmin",
     "file": "65-workout.js",
-    "line": 486,
+    "line": 493,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2307,7 +2307,7 @@
    {
     "key": "wm-sprev",
     "file": "65-workout.js",
-    "line": 487,
+    "line": 494,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2315,7 +2315,7 @@
    {
     "key": "wm-snext",
     "file": "65-workout.js",
-    "line": 488,
+    "line": 495,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2323,7 +2323,7 @@
    {
     "key": "wm-sfinish",
     "file": "65-workout.js",
-    "line": 518,
+    "line": 525,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2331,7 +2331,7 @@
    {
     "key": "wm-stagelog",
     "file": "65-workout.js",
-    "line": 531,
+    "line": 538,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4061,7 +4061,7 @@
      {
       "key": "wm-log",
       "file": "65-workout.js",
-      "line": 318,
+      "line": 325,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4090,7 +4090,7 @@
      {
       "key": "wm-swapto",
       "file": "65-workout.js",
-      "line": 335,
+      "line": 342,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4111,7 +4111,7 @@
      {
       "key": "wm-finish",
       "file": "65-workout.js",
-      "line": 393,
+      "line": 400,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4566,35 +4566,35 @@
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 177,
+   "line": 184,
    "in": "ACT['wm-leave']"
   },
   {
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 181,
+   "line": 188,
    "in": "ACT['wm-drop']"
   },
   {
    "fn": "lsGet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 410,
+   "line": 417,
    "in": "wmStagesInit"
   },
   {
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 414,
+   "line": 421,
    "in": "wmStore"
   },
   {
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 546,
+   "line": 553,
    "in": "ACT['wm-stagelog']"
   },
   {
@@ -5009,7 +5009,7 @@
    "kind": "setInterval",
    "ms": "30",
    "file": "65-workout.js",
-   "line": 156,
+   "line": 163,
    "in": "wmCountUp"
   },
   {
@@ -5368,7 +5368,7 @@
    "target": "wmEl",
    "event": "'input'",
    "file": "65-workout.js",
-   "line": 524,
+   "line": 531,
    "in": "(top level)"
   },
   {
@@ -6591,8 +6591,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 11964,
-  "bytes": 1159818,
+  "lines": 11971,
+  "bytes": 1160267,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,

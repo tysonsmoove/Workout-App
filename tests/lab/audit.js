@@ -4,6 +4,11 @@
 //   - not throw, reject, log console.error or raise the safety banner               (tripwire)
 //   - do something: navigate, open something, change the screen or write             (dead)
 //   - if it did not navigate: leave every scroll position where it was, within 1 px  (scroll)
+//     A scrolling area that holds the tapped control may scroll when that keeps the control where it was on the
+//     screen, within 1 px (content came or went above it: Log Set under the rest pill). Not for a control that is
+//     fixed or sticky (it stays put while the content under it jumps). Tyson, Dec 19.
+//   - if it did not navigate and nothing scrolled: leave the tapped control where it was on the screen, within 1 px;
+//     a control that only grows or shrinks, or hides itself, has not moved            (moved)
 //   - not have the element under the finger replaced between touch and click         (midtap)
 //   - if it did not navigate: leave the tapped element in the page, not a new copy   (replaced)
 //
@@ -55,16 +60,17 @@ function pageLook() {
   }));
   return { sig, layer, controls: out };
 }
+// bring the control to the middle of the screen; the page's own scroll handlers run before pageArm measures anything
+function pageShow(i) { const el = document.querySelector('[data-lab-i="' + i + '"]'); if (el) el.scrollIntoView({ block: 'center', inline: 'nearest' }); return !!el; }
 // arm the watchers for one tap; returns nothing. window.__labTap collects what happened.
 function pageArm(i) {
   const el = document.querySelector('[data-lab-i="' + i + '"]'); if (!el) return null;
-  el.scrollIntoView({ block: 'center', inline: 'nearest' });
   const r = el.getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 1);
   const top = document.elementFromPoint(x, y);
   if (!top || !(el === top || el.contains(top) || top.contains(el))) return { covered: (top ? top.tagName + '#' + top.id + '.' + String(top.className).slice(0, 40) : 'nothing') };
   const scrollers = [{ el: null, top: window.scrollY, left: window.scrollX, name: 'window' }];
   document.querySelectorAll('#main *, #ov *, #gd *, #wm *').forEach(s => { if ((s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) && /(auto|scroll)/.test(getComputedStyle(s).overflowY + getComputedStyle(s).overflowX)) scrollers.push({ el: s, top: s.scrollTop, left: s.scrollLeft, name: s.tagName.toLowerCase() + (s.id ? '#' + s.id : '') + (s.className ? '.' + String(s.className).split(' ')[0] : '') }); });
-  const T = window.__labTap = { el, top, scrollers, touchTarget: null, clickTarget: null, touchConnectedAtClick: null, clicked: false, muts: 0, x, y };
+  const T = window.__labTap = { el, top, scrollers, r0: { t: r.top, b: r.bottom, l: r.left, r: r.right }, touchTarget: null, clickTarget: null, touchConnectedAtClick: null, clicked: false, muts: 0, x, y };
   const once = (type, fn) => { const h = e => { document.removeEventListener(type, h, true); fn(e); }; document.addEventListener(type, h, true); T['off_' + type] = () => document.removeEventListener(type, h, true); };
   once('touchstart', e => { T.touchTarget = e.target; });
   once('click', e => { T.clicked = true; T.clickTarget = e.target; T.touchConnectedAtClick = T.touchTarget ? T.touchTarget.isConnected : null; });
@@ -76,8 +82,19 @@ function pageAfter() {
   const T = window.__labTap; if (!T) return null;
   if (T.mo) T.mo.disconnect(); ['touchstart', 'click'].forEach(k => T['off_' + k] && T['off_' + k]());
   const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const scroll = T.scrollers.map(s => s.el ? (s.el.isConnected ? { name: s.name, dy: s.el.scrollTop - s.top, dx: s.el.scrollLeft - s.left } : { name: s.name, gone: true }) : { name: 'window', dy: window.scrollY - s.top, dx: window.scrollX - s.left, clamped: window.scrollY < s.top && window.scrollY >= maxY - 1 });
-  const r = { clicked: T.clicked, sameTarget: !T.clicked || !T.touchTarget || T.clickTarget === T.touchTarget || T.touchTarget.contains(T.clickTarget) || (T.clickTarget && T.clickTarget.contains(T.touchTarget)), touchConnectedAtClick: T.touchConnectedAtClick, elConnected: T.el.isConnected, muts: T.muts, scroll, htmlChanged: T.html !== document.body.innerHTML.length + ':' + (document.activeElement ? document.activeElement.tagName + document.activeElement.id : '') };
+  // how far the tapped control moved on the screen: a move of the whole box (both edges the same way), not a change of size
+  const shift = (a0, b0, a1, b1) => { const da = a1 - a0, db = b1 - b0; return da * db > 0 ? Math.sign(da) * Math.min(Math.abs(da), Math.abs(db)) : 0; };
+  // a control that hid itself (display: none) has no box: it went, it did not move
+  let moved = null, kept = false;
+  if (T.el.isConnected && T.el.getClientRects().length) {
+    const r1 = T.el.getBoundingClientRect(); moved = { dy: shift(T.r0.t, T.r0.b, r1.top, r1.bottom), dx: shift(T.r0.l, T.r0.r, r1.left, r1.right) };
+    const still = (a0, b0, a1, b1) => Math.min(Math.abs(a1 - a0), Math.abs(b1 - b0)) <= 1; // an edge on each axis stayed where it was (a control that grew while the area scrolled did not)
+    kept = still(T.r0.t, T.r0.b, r1.top, r1.bottom) && still(T.r0.l, T.r0.r, r1.left, r1.right);
+  }
+  // the control scrolls with this area: it is inside it, with nothing fixed or sticky in between (that would stay put while the area scrolls)
+  const rides = area => { if (area && !area.contains(T.el)) return false; for (let a = T.el; a && a !== area && a !== document.documentElement; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky') return false; } return true; };
+  const scroll = T.scrollers.map(s => s.el ? (s.el.isConnected ? { name: s.name, dy: s.el.scrollTop - s.top, dx: s.el.scrollLeft - s.left, keptInPlace: kept && rides(s.el) } : { name: s.name, gone: true }) : { name: 'window', dy: window.scrollY - s.top, dx: window.scrollX - s.left, clamped: window.scrollY < s.top && window.scrollY >= maxY - 1, keptInPlace: kept && rides(null) });
+  const r = { moved, clicked: T.clicked, sameTarget: !T.clicked || !T.touchTarget || T.clickTarget === T.touchTarget || T.touchTarget.contains(T.clickTarget) || (T.clickTarget && T.clickTarget.contains(T.touchTarget)), touchConnectedAtClick: T.touchConnectedAtClick, elConnected: T.el.isConnected, muts: T.muts, scroll, htmlChanged: T.html !== document.body.innerHTML.length + ':' + (document.activeElement ? document.activeElement.tagName + document.activeElement.id : '') };
   window.__labTap = null; return r;
 }
 
@@ -93,6 +110,7 @@ async function auditScreen(S, reg, findings, where) {
     const c = todo[0]; reg[keyOf(c)] = (reg[keyOf(c)] || 0) + 1; did++;
     const what = { flow: where.flow, step: where.step, screen: home, action: c.a, value: c.val, id: c.id, text: c.text };
     const writes0 = S.W.writes.length; await S.pageTrips();
+    await S.page.evaluate(pageShow, c.i).catch(() => null); await S.settle(); // a scroll's handlers can change the page (the Coach pin folds): not the tap's doing
     let arm = await S.page.evaluate(pageArm, c.i).catch(() => null);
     if (!arm) { L = await look(); if (!L || L.sig !== home) return { did, left: true }; continue; }
     if (arm.covered) { await S.wait(450); await S.settle(); arm = await S.page.evaluate(pageArm, c.i).catch(() => null); if (!arm) continue; }
@@ -111,8 +129,10 @@ async function auditScreen(S, reg, findings, where) {
       if (after.clicked && (after.touchConnectedAtClick === false || !after.sameTarget)) findings.push(Object.assign({ kind: 'midtap', detail: 'the element under the finger was replaced between touch and click' }, what));
       if (!navigated) {
         const retab = (c.tag === 'a' && c.on) || c.a === 'chat-jump' || c.a === 'chat-send'; // the current tab tapped again goes to the top, and the chat goes to its newest message: both on purpose
-        const moved = after.scroll.filter(s => !s.gone && !s.clamped && !(retab && s.name === 'window') && (Math.abs(s.dy) > 1 || Math.abs(s.dx) > 1));
+        const scrolled = after.scroll.filter(s => !s.gone && !s.clamped && !(retab && s.name === 'window') && (Math.abs(s.dy) > 1 || Math.abs(s.dx) > 1));
+        const moved = scrolled.filter(s => !s.keptInPlace); // a scroll that kept the tapped control where it was on the screen is not one
         if (moved.length) findings.push(Object.assign({ kind: 'scroll', detail: moved.map(s => s.name + ' moved ' + Math.round(s.dy) + ' px' + (s.dx ? ' / ' + Math.round(s.dx) + ' px across' : '')).join('; ') }, what));
+        else if (!after.scroll.some(s => !s.gone && (Math.abs(s.dy) > 1 || Math.abs(s.dx) > 1)) && after.moved && (Math.abs(after.moved.dy) > 1 || Math.abs(after.moved.dx) > 1)) findings.push(Object.assign({ kind: 'moved', detail: 'the tapped control moved on the screen: ' + [Math.abs(after.moved.dy) > 1 ? Math.round(after.moved.dy) + ' px' : '', Math.abs(after.moved.dx) > 1 ? Math.round(after.moved.dx) + ' px across' : ''].filter(Boolean).join(' / ') }, what));
         if (!after.elConnected) findings.push(Object.assign({ kind: 'replaced', detail: 'the tapped element was taken out of the page (a redraw made a new copy, or the row was removed)' }, what));
         const gone = after.scroll.filter(s => s.gone); if (gone.length && after.elConnected) findings.push(Object.assign({ kind: 'replaced', detail: 'a scrolling area was rebuilt: ' + gone.map(s => s.name).join(', ') }, what));
       }
@@ -178,7 +198,7 @@ async function main(a) {
     const baseFile = a.baseline && fs.existsSync(a.baseline) ? JSON.parse(fs.readFileSync(a.baseline, 'utf8')) : null, base = baseFile ? baseFile[engine] || {} : null;
     const over = overBaseline(findings, base).map(f => Object.assign({ overBaseline: true }, f)), overBy = {}; over.forEach(f => { overBy[f.kind] = (overBy[f.kind] || 0) + 1; });
     result[engine] = { taps: rows.reduce((n, r) => n + r.taps, 0), controls: Object.keys(reg).length, findings, by, over, overBy, baseline: baseFile ? baseFile.name : null, rows };
-    console.log('\ntap audit (' + engine + '): ' + result[engine].taps + ' taps on ' + result[engine].controls + ' kinds of control; tripwire ' + (by.tripwire || 0) + ', dead ' + (by.dead || 0) + ', scroll ' + (by.scroll || 0) + ', midtap ' + (by.midtap || 0) + ', replaced ' + (by.replaced || 0) + ', covered ' + (by.covered || 0) + (by.incomplete ? ', NOT COMPLETE in ' + by.incomplete + ' flow(s)' : ''));
+    console.log('\ntap audit (' + engine + '): ' + result[engine].taps + ' taps on ' + result[engine].controls + ' kinds of control; tripwire ' + (by.tripwire || 0) + ', dead ' + (by.dead || 0) + ', scroll ' + (by.scroll || 0) + ', moved ' + (by.moved || 0) + ', midtap ' + (by.midtap || 0) + ', replaced ' + (by.replaced || 0) + ', covered ' + (by.covered || 0) + (by.incomplete ? ', NOT COMPLETE in ' + by.incomplete + ' flow(s)' : ''));
     if (baseFile) { console.log('  over the ' + baseFile.name + ' baseline: ' + (over.length ? JSON.stringify(overBy) : 'none') + ' (the other ' + (findings.filter(f => !f.allowed).length - over.length) + ' are in the baseline)'); over.forEach(f => console.log('  NEW ' + f.kind + ' | ' + f.screen + ' | ' + f.action + ' | ' + f.value + ' | ' + f.id + ' | ' + f.text + ' @ ' + f.flow + ' ' + f.step + ' :: ' + f.detail)); }
   }
   await K.closeBrowsers();

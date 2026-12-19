@@ -29,6 +29,10 @@
 //      Set; a coach tip after Log Set sits under the pill, not over −15, +15 and ×
 //   H  "How to" with the pill on: the screen moves up just far enough that the weight and reps controls sit under the
 //      pill and its band, never under them (the reveal used to put them at the very top, behind the pill)
+//   G  (Tyson, Dec 19) only the running pill and the green Go stick to the top: "Rest done … ago" stays in its place
+//      and scrolls away, so the lift's name shows again at Log Set; Log Set stays where it is on the screen when Go
+//      turns into "Rest done … ago" and when that goes after 15 minutes; How to with "Rest done … ago" puts the weight
+//      and reps controls at the top (no room left for a pill that is not there)
 //   V  (Tyson, Dec 18) the preview sheet is drawn again only when what it shows changed: a save elsewhere leaves Start
 //      Workout the same button (the v39 smoke test's tap), a change to the plan is drawn
 //   L  (found adding the stair stepper) type the minutes, then one real tap on Log while the field still has focus: the
@@ -364,6 +368,51 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
         const hit = Array.from(s.querySelectorAll('button')).map(x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + 4); return !!e && (e === x || x.contains(e)); });
         return { top: b.scrollTop, chipBottom: Math.round(cr.bottom), stepsTop: Math.round(sr.top), hit }; });
       check(P + 'How to with the pill on: the weight and reps controls sit just under the pill and its band, not under them', !!(s0 && s0.rest && s0.rest.chip) && g.top > 0 && g.stepsTop >= g.chipBottom + 8 && g.stepsTop <= g.chipBottom + 30 && g.hit.length >= 2 && g.hit.every(Boolean), JSON.stringify([s0 && s0.rest, g]));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
+    await section('G', async () => {
+      const P = B + ' G ';
+      await open({});
+      await startLive();
+      const pos = () => M(() => { const c = document.getElementById('wmRestChip'), b = document.querySelector('#wm .wm-body'); if (!c || !b) return null; const r = c.getBoundingClientRect(), br = b.getBoundingClientRect();
+        return { cls: c.className, pos: getComputedStyle(c).position, t: Math.round(r.top), b: Math.round(r.bottom), bt: Math.round(br.top), scroll: b.scrollTop }; });
+      // scrolled down to Log Set, as at the gym
+      await M(() => document.getElementById('wmLog').scrollIntoView({ block: 'center' })); await tap('#wmLog');
+      const p1 = await pos();
+      check(P + 'the running pill sticks to the top while the screen is scrolled down to Log Set', !!p1 && p1.pos === 'sticky' && p1.t >= p1.bt - 1 && p1.t <= p1.bt + 8 && p1.scroll > 0, JSON.stringify(p1));
+      const left = (await st()).rest.left; await ff((left + 1) * 1000); await page.waitForTimeout(150);
+      // not at the very bottom: there a shorter screen pulls the scroll back on its own, so a move would not show
+      const room = await M(() => { const b = document.querySelector('#wm .wm-body'); document.getElementById('wmLog').scrollIntoView({ block: 'center' }); b.scrollTop = Math.min(b.scrollTop, b.scrollHeight - b.clientHeight - 60); return Math.round(b.getBoundingClientRect().bottom); });
+      const p2 = await pos(), y2 = (await rect('#wmLog')).t;
+      check(P + 'the green Go sticks to the top too', !!p2 && /\bgo\b/.test(p2.cls) && p2.pos === 'sticky' && p2.t >= p2.bt - 1 && p2.t <= p2.bt + 8 && y2 > p2.b && y2 + 20 < room, JSON.stringify([p2, y2, room]));
+      await ff(6000); await page.waitForTimeout(100);
+      const p3 = await pos(), y3 = (await rect('#wmLog')).t, s3 = await st();
+      check(P + '"Rest done … ago" stays in its place above the figure: it scrolls away with the screen instead of sticking to the top', !!p3 && s3.chip && /^Rest done/.test(s3.chip.text) && p3.pos !== 'sticky' && p3.pos !== 'fixed' && p3.b <= p3.bt, JSON.stringify([p3, s3 && s3.chip]));
+      check(P + 'and Log Set has not moved on the screen when Go turned into "Rest done … ago"', Math.abs(y3 - y2) <= 1, JSON.stringify([y2, y3]));
+      // the lift's name right at the top of the screen, where a stuck chip and its band would sit: it shows, and can be read
+      const name = await M(() => { const n = document.getElementById('wmName'), b = document.querySelector('#wm .wm-body'); if (!n || !b) return null; const s0 = b.scrollTop;
+        b.scrollTop += n.getBoundingClientRect().top - b.getBoundingClientRect().top - 12; const r = n.getBoundingClientRect(), br = b.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 40), y = r.top + Math.min(r.height / 2, 14), e = document.elementFromPoint(x, y);
+        const out = { top: Math.round(r.top - br.top), atEnd: b.scrollTop >= b.scrollHeight - b.clientHeight - 1, hit: !!e && (e === n || n.contains(e)), by: e ? (e.id || e.className) : null }; b.scrollTop = s0; return out; });
+      check(P + "and with the lift's name scrolled to the top of the screen (as far as the screen scrolls), nothing covers it (the stuck chip and its band did)", !!name && name.top >= 8 && (name.top <= 16 || name.atEnd) && name.hit, JSON.stringify(name));
+      // the chip goes after 15 minutes: Log Set must stay put, so the screen needs room to scroll back by the chip and its gap
+      const back = await M(() => { const b = document.querySelector('#wm .wm-body'), c = document.getElementById('wmRestChip'); return { scroll: b.scrollTop, need: c ? c.offsetHeight + 8 : null }; });
+      await ff(15 * 60000); await page.waitForTimeout(150);
+      const s4 = await st(), y4 = (await rect('#wmLog')).t;
+      check(P + 'after 15 minutes "Rest done … ago" goes, and Log Set stays where it was on the screen', !!s4 && !s4.chip && back.need > 0 && back.scroll >= back.need && Math.abs(y4 - y3) <= 1, JSON.stringify([s4 && s4.chip, back, y3, y4]));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+      // How to with "Rest done … ago" on: the controls go to the top, with no gap left for a pill that is not stuck there
+      await ctx.close(); ctx = null;
+      await open({}); await startLive();
+      await M(() => document.getElementById('wmLog').scrollIntoView({ block: 'center' })); await tap('#wmLog');
+      const l2 = (await st()).rest.left; await ff((l2 + 1) * 1000); await ff(6000); await page.waitForTimeout(100);
+      const s5 = await st();
+      await M(() => { document.querySelector('#wm .wm-body').scrollTop = 0; });
+      await tap('#wmHowBtn'); await ff(300);
+      const g = await M(() => { const b = document.querySelector('#wm .wm-body'), s = document.querySelector('#wm .wm-steps'); if (!b || !s || !document.getElementById('wmHow')) return null;
+        const br = b.getBoundingClientRect(), sr = s.getBoundingClientRect(), hit = Array.from(s.querySelectorAll('button')).map(x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + 4); return !!e && (e === x || x.contains(e)); });
+        return { top: b.scrollTop, bodyTop: Math.round(br.top), stepsTop: Math.round(sr.top), hit }; });
+      check(P + 'How to with "Rest done … ago": the weight and reps controls sit at the top of the screen, and can be tapped', !!(s5 && s5.chip && /^Rest done/.test(s5.chip.text)) && !!g && g.top > 0 && g.stepsTop >= g.bodyTop && g.stepsTop <= g.bodyTop + 16 && g.hit.length >= 2 && g.hit.every(Boolean), JSON.stringify([s5 && s5.chip, g]));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
