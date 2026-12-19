@@ -104,12 +104,17 @@ Status: `found` (in Version 40, not yet fixed), `fixed` (in the rebuild, steps l
 
 ## Taps that move the page (found by the tap auditor; clear bugs under the standing rule)
 
-The auditor taps every control the flows reach (1,315 taps in WebKit on Version 40) and checks that a tap which
-stays on the screen leaves every scroll position where it was. These do not. All are fixed by Phase 3 (a tap updates
-the screen in place); the auditor is the check, in both engines. Since Version 42 (Tyson, Dec 19) a scroll that keeps
-the tapped control where it was on the screen is not a finding (content came or went above it, and the screen scrolled
-by as much: Log Set under the rest pill), and a tapped control that moves on the screen without any scroll is one
-(`moved`). The baseline (`tests/lab/audit-baseline.json`) was made again from Version 40 with that check, Dec 19.
+The auditor taps every control the flows reach (on Version 40, Dec 19: 1,563 taps in each engine with all the flows
+together, and about 4,800 in each engine one flow at a time) and checks that a tap which stays on the screen leaves
+every scroll position where it was, is not covered by something else and does not move. These do not. All but S15 are
+fixed by Phase 3 (a tap updates the screen in place); the auditor is the check, in both engines. S15 is meant (Version
+33): it stays in the baseline until Tyson decides whether the check should leave the small tab bar's opening alone.
+Since Version 42 (Tyson, Dec 19) a scroll that keeps the tapped control where it was on the screen is not a finding
+(content came or went above it, and the screen scrolled by as much: Log Set under the rest pill), and a tapped control
+that moves on the screen without any scroll is one (`moved`). The baseline (`tests/lab/audit-baseline.json`) was made
+again from Version 40 with that check, Dec 19, from audits of all the flows together and of one flow at a time: the
+flows share the taps, so a control is tapped by whichever flow reaches it first, and one run can miss what Version 40
+does on another flow's screen. A count is the most seen in any one of those audits.
 
 | # | Tap | What Version 40 does | Step |
 |---|---|---|---|
@@ -118,12 +123,17 @@ by as much: Log Set under the rest pill), and a tapped control that moves on the
 | S3 | Restore Dec 1 (Train, the Dec 1 card) | The page jumps 226 px. | 15-me-backup `dec1-card` |
 | S4 | "Session options" (lift sheet) | Opening it moves the sheet's list 87 px. | 04-lift-log `lift-sheet-open` |
 | S5 | "Past preps" (Meal Preps sheet) | Opening it moves the sheet 278 px. | 11-meal-preps `preps-sheet` |
-| S6 | "Set up the shortcut, once per iPhone" (Health import) | Opening it moves the sheet 66 px. | 15-me `health-import-sheet` |
+| S6 | "Set up the shortcut, once per iPhone" (Health import) | Closing the steps again (the second tap) moves the sheet 66 px: the sheet gets shorter and its scroll is cut back. | 05-activities-rest `health-paste-box` |
 | S7 | A menu group in a restaurant (Fuel) | Opening it moves the sheet 4 px. | 10-fuel-snap-restaurants `chain-menu` |
-| S8 | Any of 646 taps | The tapped control is thrown away and drawn again (a whole-screen redraw). Nothing visible on its own, but it is what loses a scroll position, the keyboard and the pressed look. | every flow |
+| S8 | About 760 taps in one audit of all the flows together; the Dec 19 baseline counts 1,021 in WebKit and 1,018 in Chromium, not counting Version 42's four | The tapped control is thrown away and drawn again (a whole-screen redraw). Nothing visible on its own, but it is what loses a scroll position, the keyboard and the pressed look. | every flow |
 | S9 | "Delete this food" right after saving a food | The "saved" toast sits on top of the button for a few seconds: the tap lands on the toast. | 10-fuel-snap-restaurants `snap-label-food-saved` |
 | S10 | "Total volume (weight × reps)" on the finish screen (live workout) | The finish screen is centred top to bottom: opening the breakdown under the button moves the button up 58 px. Found by the Dec 19 check (`moved`). | 08-live-interrupts `ended-early-saved` |
-| S11 | "Set up the shortcut, once per iPhone" (Health import sheet) | The sheet grows up from the bottom of the screen: opening the steps moves the line up 225 px. Found by the Dec 19 check (`moved`); S6 is the same line where the sheet scrolls. | 05-activities-rest `health-paste-box` |
+| S11 | "Set up the shortcut, once per iPhone" (Health import sheet) | The sheet grows up from the bottom of the screen: opening the steps moves the line up 225 px. Found by the Dec 19 check (`moved`); S6 is the second tap on the same line, which closes the steps again. | 05-activities-rest `health-paste-box` |
+| S12 | "History" (the back button on a day in History) | The button sits under the top bar: the tap lands on the bar (the same fault as E1). In the baseline since Dec 8 without a line here. | 03-train-nav `history-day`, 12-coach-chat `open-history-day` |
+| S13 | "Add that night's sleep" (Train) while the workout is down to its pill | The workout pill sits on top of the line: the tap lands on the pill. Found by an audit of one flow at a time (Dec 19). | 08-live-interrupts `reloaded-on-the-warm-up` |
+| S14 | "Edit" on the recap card, and "👏 Cheered · take back" (Jacquie's Train), just after a message | The message sits on top of the button for a few seconds: the tap lands on the message (as S9). Found by audits of one flow at a time (Dec 19). | 15-me-backup `dec1-card`, 16-jacquie-day `train` |
+| S15 | The tab in the small tab bar beside the workout pill (Fuel) | A tap opens the full tab bar, as meant since Version 33, so the tab moves 72 px sideways to its place in the bar. Meant, not a fault: listed because the Dec 19 check counts it (`moved`), and not fixed by Phase 3 unless Tyson says so. Found by an audit of one flow at a time (Dec 19). | 08-live-interrupts `fuel-with-the-pill` |
+| S16 | The Classic and Soft looks (Me), in Chromium only | The page moves 4 to 32 px when the look changes; in WebKit it stays where it was (a difference between the engines). Tyson's Me since Dec 8 without a line here; Jacquie's Soft found by an audit of one flow at a time (Dec 19). | 02-lock `me-passcode-off`, 15-me-looks `look-card`, 16-jacquie-day `me-peony` |
 
 ## Version 42 (found by the lab; clear bugs under the standing rule)
 

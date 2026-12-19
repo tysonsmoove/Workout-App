@@ -11,19 +11,27 @@
 //     a control that only grows or shrinks, or hides itself, has not moved            (moved)
 //   - not have the element under the finger replaced between touch and click         (midtap)
 //   - if it did not navigate: leave the tapped element in the page, not a new copy   (replaced)
-// Before each tap the control is scrolled into view and the page settles. A control the page then puts back off the
-// screen (a day in a week the strip is not showing) is scrolled into view again and tapped at once.
+// Before each tap the control is scrolled into view and the page settles. A control whose centre is then off the
+// screen (the week strip goes back to its week unless a finger moved it) is scrolled into view again and tapped at
+// once, without a settle, as every control was before Dec 19. Known gaps: that tap races the strip's 90 ms return to
+// its week, and nothing checks that the finger landed on the control rather than on what the strip put there (both as
+// before Dec 19); since the Dec 19 settle, a control clipped by a scrolling area while its centre is on the screen is
+// not scrolled again.
 //
 // A flow is replayed as many times as needed: one replay audits one screen (a tap that leaves the screen is undone
 // with Close / Back / the tab bar when that is possible; when it is not, the next replay carries on).
 // Controls are audited once per kind of screen (layer + action + value), at most CAP times for rows of a list.
+// All the flows of one run share that count (side by side with -j, or one after another), so a control is audited by
+// whichever flow reaches it first, and which one that is can change from run to run. The baseline is therefore made
+// from audits of all the flows together and of one flow at a time.
 //
 // Usage: node tests/lab/audit.js [--engine webkit|chromium|both] [-j N] [--out FILE.json] [--max-replays N] [flow ...]
 //
 // The baseline (tests/lab/audit-baseline.json): the findings of the reference version (Version 40), counted per control
 // (kind | screen | action | value | id). The audit fails only on findings that are new or more frequent than that
 // baseline; the ones Version 40 already has are listed as "in the baseline" and do not fail.
-// Make it from a full audit of the reference version: node tests/lab/audit.js --make-baseline OUT --from AUDIT.json --name N --ref REF
+// Make it from audits of the reference version: node tests/lab/audit.js --make-baseline OUT --from AUDIT.json ... --name N --ref REF
+// (each --from adds an audit; a count is the most seen in any one of them: see makeBaseline)
 const fs = require('fs'), path = require('path');
 const K = require('./kit');
 const CAP = 2;
@@ -63,6 +71,7 @@ function pageLook() {
   return { sig, layer, controls: out };
 }
 // bring the control to the middle of the screen; the page's own scroll handlers run before pageArm measures anything
+// (except for a control pageArm has to scroll into view again: see the header)
 function pageShow(i) { const el = document.querySelector('[data-lab-i="' + i + '"]'); if (el) el.scrollIntoView({ block: 'center', inline: 'nearest' }); return !!el; }
 // arm the watchers for one tap; returns nothing. window.__labTap collects what happened.
 function pageArm(i) {
@@ -192,7 +201,16 @@ function overBaseline(findings, base) {
 }
 function makeBaseline(a) {
   const out = { name: a.bname, ref: a.bref, note: 'Findings of ' + a.bname + ' (' + a.bref + '), counted per control: kind | screen | action | value | id. The tap check fails only on findings that are new or more frequent than this.' };
-  a.from.forEach(file => { const j = JSON.parse(fs.readFileSync(file, 'utf8')); Object.keys(j).forEach(e => { const m = countKeys(j[e].findings); out[e] = Object.keys(m).sort().reduce((o, k) => { o[k] = m[k]; return o; }, {}); }); });
+  // Several audits make one baseline: a count is the most seen in any one of them (an audit of all the flows together,
+  // or of one flow at a time with its own count of taps), so every count is one a real run of the reference version
+  // showed. Counts are not added up across audits: the taps on a control are shared by its kinds of finding, both
+  // profiles and the flows, and a later tap can depend on an earlier one by the same flow (open, then close).
+  const most = {};
+  a.from.forEach(file => { const j = JSON.parse(fs.readFileSync(file, 'utf8')); Object.keys(j).forEach(e => {
+    const m = countKeys(j[e].findings), t = most[e] = most[e] || {};
+    Object.keys(m).forEach(k => { t[k] = Math.max(t[k] || 0, m[k]); });
+  }); });
+  Object.keys(most).forEach(e => { out[e] = Object.keys(most[e]).sort().reduce((o, k) => { o[k] = most[e][k]; return o; }, {}); });
   fs.writeFileSync(a.makeBaseline, JSON.stringify(out, null, 1) + '\n'); console.log('baseline written: ' + a.makeBaseline);
 }
 async function main(a) {
