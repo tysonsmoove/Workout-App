@@ -108,7 +108,8 @@ ACT['chat-jump'] = () => { state.chatJumpDot = false; chatScroll(); chatJumpShow
 function coachTitleTap(e) {
   if (state.tab !== 'coach' || (e.target.closest && e.target.closest('button'))) return;
   const l = $('#chatList'), nb = $('#navbar'), pin = $('#coachPin'); if (!l) return;
-  const off = (nb ? nb.getBoundingClientRect().height : 0) + (pin ? pin.getBoundingClientRect().height : 0) + 8;
+  const tb = document.documentElement.classList.contains('tabtop') ? $('#tabs') : null; // Version 43 (V43-12): in Top mode the bar sits between the header and the pin
+  const off = (tb ? Math.max(0, tb.getBoundingClientRect().bottom) + 2 : (nb ? nb.getBoundingClientRect().height : 0)) + (pin ? pin.getBoundingClientRect().height : 0) + 8;
   window.scrollTo(0, Math.max(0, window.scrollY + l.getBoundingClientRect().top - off));
 }
 window.addEventListener('scroll', () => { if (state.tab === 'coach') { coachPinFold(); chatJumpShow(); } }, { passive: true });

@@ -1050,6 +1050,11 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       try {
         ctx = await browser.newContext(bn === 'webkit' ? Object.assign({}, devices['iPhone 15']) : { viewport: { width: 393, height: 659 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
         page = await ctx.newPage(); watch(page);
+        // this section's own record of the errors, with the error's name (Playwright cuts WebKit's message at "http:" and
+        // keeps the start in the name) and whether live mode had been asked for yet
+        const bErr = []; let liveAsked = false;
+        page.on('pageerror', e => bErr.push({ live: liveAsked, s: (e.name || '') + ': ' + e.message }));
+        page.on('console', m => { if (m.type() === 'error' && !/favicon/i.test(m.text())) bErr.push({ live: liveAsked, s: 'console: ' + m.text() }); });
         await page.clock.install({ time: T('2026-12-19T19:21:00Z') }); // Sat Dec 19, 2:21 pm in Indianapolis, as in Tyson's screenshot
         // every frame: this phone is Tyson's, and "another app" is faked (a test cannot hide the page): visibilityState
         // turns hidden, then visible again, each with its visibilitychange
@@ -1079,7 +1084,7 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           for (let i = 0; i < 100 && !fr(); i++) await wait(100);
           await fr().waitForFunction(() => !window.__before && window.MorningLaps && window.MorningLaps.state.ready && !!document.querySelector('#main > *'), null, { timeout: 20000 });
           await fr().evaluate(() => { const L = window.MorningLaps; for (let n = 0; L.state.ov && n < 8; n++) L.closeOv(); }); // a pop-up steps the bar aside on purpose
-          await wait(100); // the bar is checked from here: docked within 800 ms of the app being ready
+          await wait(100); // the bar is looked at from 100 ms after the app is ready, and must be docked within 800 ms more (bar())
         };
         const host = (f, a) => page.evaluate(f, a);
         // Where the bar is on the screen, and whether a finger on each of its buttons reaches it: inside the part of the
@@ -1185,11 +1190,12 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
         // Top (Me > Tab bar position, the way out if the bottom bar misbehaves) with a live workout made small: the pill,
         // the way back into the workout, sits at the bottom of what shows and answers a tap (V43-11: in Top mode it was not
         // lifted, so the header's cut hid it)
-        const tapIn = async sel => { // a real tap at the element's place on the screen; false when it is not drawn
+        const tapIn = async sel => { // a real tap at the element's place on the screen; false when it is not drawn or not under the finger there
           const r = await fr().evaluate(q => { const e = document.querySelector(q); if (!e || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, sel);
           if (!r) return false; await wait(200);
-          const r2 = await fr().evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, sel);
-          const h = await host(() => { const b = document.getElementById('app').getBoundingClientRect(); return { x: b.left, y: b.top }; });
+          const r2 = await fr().evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, at = document.elementFromPoint(x, y); return { x, y, hit: !!(at && (at === e || e.contains(at))) }; }, sel);
+          const h = await host(p => { const b = document.getElementById('app').getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight, x = b.left + p.x, y = b.top + p.y, e = x >= 0 && y >= 0 && y < vh ? document.elementFromPoint(x, y) : null; return { x: b.left, y: b.top, hit: e ? e.id : null }; }, r2);
+          if (!r2.hit || h.hit !== 'app') return false;
           await page.touchscreen.tap(h.x + r2.x, h.y + r2.y); await wait(400); return true;
         };
         await tapTab('me');
@@ -1200,7 +1206,14 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           const o = await look(), sy = await fr().evaluate(() => Math.round(window.scrollY));
           check(P + 'Top: with Me scrolled down, the bar shows under the header and each of its buttons is under the finger', o.f.shown && o.f.tabs.length >= 4 && o.top >= 0 && !o.miss.length && sy > 200, JSON.stringify({ top: o.top, bottom: o.bottom, scrollY: sy, miss: o.miss }));
         }
+        { // Coach scrolled down in Top: the coach's pin sticks below the bar, not over it (V43-12)
+          await tapTab('coach');
+          await fr().evaluate(() => window.scrollTo(0, 99999)); await wait(400);
+          const o = await look(), c = await fr().evaluate(() => { const p = document.getElementById('coachPin'), b = p && p.getClientRects().length ? p.getBoundingClientRect() : null; return { sy: Math.round(window.scrollY), pin: b ? { top: Math.round(b.top), bottom: Math.round(b.bottom) } : null, bar: Math.round(document.getElementById('tabs').getBoundingClientRect().bottom) }; });
+          check(P + 'Top: with Coach scrolled down, the bar shows under the header, each of its buttons is under the finger, and the coach\'s pin sits below it', o.f.shown && o.f.tabs.length >= 4 && o.top >= 0 && !o.miss.length && c.sy > 100 && !!c.pin && c.pin.top >= c.bar - 1, JSON.stringify({ top: o.top, bottom: o.bottom, miss: o.miss, coach: c }));
+        }
         await tapTab('train');
+        liveAsked = true; // from here live mode asks for the wake lock and full screen
         check(P + 'Top: Start Workout on the plain day is drawn and tapped', await tapIn('#planStart'), '');
         if (await fr().evaluate(() => !!document.querySelector('#pvStart'))) await tapIn('#pvStart');
         for (let k = 0; k < 30 && !(await fr().evaluate(() => !!window.MorningLaps.wmState())); k++) await wait(100);
@@ -1219,10 +1232,12 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           check(P + 'Top: a real tap on the pill opens the live workout again', open, String(open));
         }
         // live mode asks for the screen wake lock and full screen; this host's frame grants neither, and the browser says so
-        // (WebKit as a page error, Chromium in the console) though the app catches both (src/65-workout.js): those notices
-        // alone are not the app's errors
-        const own = errors.filter(e => !/^(\/127\.0\.0\.1:\d+'\.|Permissions? policy)/i.test(e) && !/Permission policy '(ScreenWakeLock|Fullscreen)'/i.test(e));
+        // (WebKit as a page error, Chromium in the console) though the app catches both (src/65-workout.js): those two
+        // notices, once live mode was asked for, are not the app's errors; anything else is
+        const notice = e => e.live && (/^Permission policy '(ScreenWakeLock|Fullscreen)' check failed for document with origin 'http: \/127\.0\.0\.1:\d+'\.$/.test(e.s) || /^console: Permissions policy violation: (screen-wake-lock|fullscreen) is not allowed in this document\.$/.test(e.s));
+        const own = bErr.filter(e => !notice(e)).map(e => e.s);
         check(P + 'no errors (the browser\'s notices about the wake lock and full screen this host does not grant aside)', !own.length, own.join(' | ')); errors.length = 0;
+        console.log('NOTE ' + P + 'notices set aside: ' + JSON.stringify(Array.from(new Set(bErr.filter(notice).map(e => e.s)))));
       } finally { srv.close(); }
     });
 

@@ -47,6 +47,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(12px + env(safe-area-inset-top, 0px)); scroll-padding-bottom: calc(var(--bar-h) + var(--lift, 0px) + 40px + env(safe-area-inset-bottom, 0px)); }
+html.tabtop { scroll-padding-top: calc(52px + var(--bar-h) + 8px + env(safe-area-inset-top, 0px)); } /* Version 43 (V43-12): in Top mode a card scrolled to lands below the tab bar, not under it */
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: .9375rem; line-height: 1.4; margin: 0; }
 :root[data-backdrop="dots"] body { background-image: radial-gradient(circle, hsl(var(--ah) var(--as) var(--al) / .14) 1.5px, transparent 1.7px); background-size: 18px 18px; }
 :root[data-backdrop="stripes"] body { background-image: repeating-linear-gradient(135deg, hsl(var(--ah) var(--as) var(--al) / .07) 0 12px, transparent 12px 24px); }
@@ -1243,6 +1244,7 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .typingl .dots i { width: 5px; height: 5px; }
 /* today's plan: a slim bar pinned under the title bar; a tap opens the full card under it */
 .cpin { min-width: 0; position: sticky; top: calc(48px + env(safe-area-inset-top, 0px)); z-index: 11; padding: 4px 0 6px; background: var(--bg); box-shadow: -16px 0 0 var(--bg), 16px 0 0 var(--bg); } /* the side shadows cover the gutters without widening the page */
+.tabtop .cpin { top: calc(52px + var(--bar-h) + 2px + env(safe-area-inset-top, 0px)); } /* Version 43 (V43-12): in Top mode the coach pin sticks below the tab bar, or it covered the bar once Coach scrolled */
 .cpin-bar { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px 4px 12px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 .5px var(--line); }
 .cpin-t { flex: 1 1 0; width: 0; min-width: 0; display: flex; align-items: center; gap: 6px; background: none; padding: 0; min-height: 40px; text-align: left; font: inherit; font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cpin-t #coachPinText { overflow: hidden; text-overflow: ellipsis; }

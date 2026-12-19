@@ -46,7 +46,8 @@ function tipPump() {
 // Version 42: in live mode, under the rest pill too while it shows (it sticks to the top of the lift screen), so −15, +15 and × stay tappable
 function tipTop() {
   const wt = wm && !wm.mini ? $('#wm .wm-top') : null, chip = wt && $('#wmRestChip');
-  const top = wt ? wt.offsetTop + wt.offsetHeight + (chip ? 4 + chip.offsetHeight : 0) : ($('.navbar') ? Math.max(0, $('.navbar').getBoundingClientRect().bottom) : 0);
+  const tb = document.documentElement.classList.contains('tabtop') ? $('#tabs') : null; // Version 43 (V43-12): in Top mode, under the tab bar (it sits below the header)
+  const top = wt ? wt.offsetTop + wt.offsetHeight + (chip ? 4 + chip.offsetHeight : 0) : Math.max($('.navbar') ? Math.max(0, $('.navbar').getBoundingClientRect().bottom) : 0, tb ? tb.getBoundingClientRect().bottom : 0);
   return Math.round(Math.max(top, 0) + 6);
 }
 function tipDraw() {

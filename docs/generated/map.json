@@ -170,8 +170,8 @@
   },
   {
    "file": "79-coachtab.js",
-   "lines": 147,
-   "bytes": 15464,
+   "lines": 148,
+   "bytes": 15692,
    "head": "Version 26: the Coach tab"
   },
   {
@@ -200,8 +200,8 @@
   },
   {
    "file": "84-tips.js",
-   "lines": 217,
-   "bytes": 17495,
+   "lines": 218,
+   "bytes": 17717,
    "head": "Version 26: coach tips that pop up while you train and log"
   },
   {
@@ -301,7 +301,7 @@
     {
      "name": "wmGo",
      "file": "84-tips.js",
-     "line": 131,
+     "line": 132,
      "saved": "_wmGo",
      "note": "(section) Never when coming back to a workout already going."
     }
@@ -318,7 +318,7 @@
     {
      "name": "wmOpen",
      "file": "84-tips.js",
-     "line": 133,
+     "line": 134,
      "saved": "_wmOpen",
      "note": "(section) Never when coming back to a workout already going."
     },
@@ -363,7 +363,7 @@
     {
      "name": "wmLoadEx",
      "file": "84-tips.js",
-     "line": 161,
+     "line": 162,
      "saved": "_wmLoadEx",
      "note": "an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
     }
@@ -380,7 +380,7 @@
     {
      "name": "wmRestEnd",
      "file": "84-tips.js",
-     "line": 163,
+     "line": 164,
      "saved": "_wmRestEnd",
      "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
     },
@@ -404,7 +404,7 @@
     {
      "name": "logActivity",
      "file": "84-tips.js",
-     "line": 186,
+     "line": 187,
      "saved": "_logActivity",
      "note": "--- logging tips ---"
     }
@@ -421,7 +421,7 @@
     {
      "name": "wmDraw",
      "file": "84-tips.js",
-     "line": 216,
+     "line": 217,
      "saved": "_wmDrawV29",
      "note": "Version 29: the start tip waits for the first exercise's screen (after the warm-up is logged or skipped)"
     },
@@ -1177,7 +1177,7 @@
    "name": "coachTipsHTML",
    "base": {
     "file": "84-tips.js",
-    "line": 101,
+    "line": 102,
     "kind": "function"
    },
    "steps": [
@@ -2963,7 +2963,7 @@
    {
     "key": "coach-seg",
     "file": "79-coachtab.js",
-    "line": 132,
+    "line": 133,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3283,7 +3283,7 @@
    {
     "key": "tip-x",
     "file": "84-tips.js",
-    "line": 85,
+    "line": 86,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3291,7 +3291,7 @@
    {
     "key": "tip-open",
     "file": "84-tips.js",
-    "line": 87,
+    "line": 88,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3299,7 +3299,7 @@
    {
     "key": "tip-act",
     "file": "84-tips.js",
-    "line": 94,
+    "line": 95,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3307,7 +3307,7 @@
    {
     "key": "tips-set",
     "file": "84-tips.js",
-    "line": 107,
+    "line": 108,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3315,7 +3315,7 @@
    {
     "key": "wm-log",
     "file": "84-tips.js",
-    "line": 135,
+    "line": 136,
     "how": "assign",
     "saved": "_wmLog",
     "note": "(section) Never when coming back to a workout already going."
@@ -3323,7 +3323,7 @@
    {
     "key": "wm-taken",
     "file": "84-tips.js",
-    "line": 170,
+    "line": 171,
     "how": "assign",
     "saved": "_wmTaken",
     "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
@@ -3331,7 +3331,7 @@
    {
     "key": "wm-finish",
     "file": "84-tips.js",
-    "line": 177,
+    "line": 178,
     "how": "assign",
     "saved": "_wmFinish",
     "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
@@ -3339,7 +3339,7 @@
    {
     "key": "sleep-save",
     "file": "84-tips.js",
-    "line": 195,
+    "line": 196,
     "how": "assign",
     "saved": "_sleepSave",
     "note": "(section) logging tips ---"
@@ -4069,7 +4069,7 @@
      {
       "key": "wm-log",
       "file": "84-tips.js",
-      "line": 135,
+      "line": 136,
       "how": "assign",
       "saved": "_wmLog",
       "note": "(section) Never when coming back to a workout already going."
@@ -4119,7 +4119,7 @@
      {
       "key": "wm-finish",
       "file": "84-tips.js",
-      "line": 177,
+      "line": 178,
       "how": "assign",
       "saved": "_wmFinish",
       "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
@@ -4161,7 +4161,7 @@
      {
       "key": "sleep-save",
       "file": "84-tips.js",
-      "line": 195,
+      "line": 196,
       "how": "assign",
       "saved": "_sleepSave",
       "note": "(section) logging tips ---"
@@ -4211,7 +4211,7 @@
      {
       "key": "wm-taken",
       "file": "84-tips.js",
-      "line": 170,
+      "line": 171,
       "how": "assign",
       "saved": "_wmTaken",
       "note": "(section) an applied \"+5 lb next set\" holds through the rest, which reloads the steppers"
@@ -5058,7 +5058,7 @@
    "kind": "setInterval",
    "ms": "30000",
    "file": "79-coachtab.js",
-   "line": 119,
+   "line": 120,
    "in": "(top level)"
   },
   {
@@ -5086,28 +5086,28 @@
    "kind": "setTimeout",
    "ms": "TIP_MS + (t.acts && t.acts.length ? 2000",
    "file": "84-tips.js",
-   "line": 63,
+   "line": 64,
    "in": "tipDraw"
   },
   {
    "kind": "setTimeout",
    "ms": "400",
    "file": "84-tips.js",
-   "line": 68,
+   "line": 69,
    "in": "tipHide"
   },
   {
    "kind": "setTimeout",
    "ms": "400",
    "file": "84-tips.js",
-   "line": 133,
+   "line": 134,
    "in": "wmOpen"
   },
   {
    "kind": "setTimeout",
    "ms": "250",
    "file": "84-tips.js",
-   "line": 216,
+   "line": 217,
    "in": "wmDraw"
   },
   {
@@ -5438,20 +5438,6 @@
    "target": "window",
    "event": "'scroll'",
    "file": "79-coachtab.js",
-   "line": 114,
-   "in": "(top level)"
-  },
-  {
-   "target": "nb",
-   "event": "'click'",
-   "file": "79-coachtab.js",
-   "line": 115,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "document",
-   "event": "'DOMContentLoaded'",
-   "file": "79-coachtab.js",
    "line": 115,
    "in": "(top level)"
   },
@@ -5460,20 +5446,34 @@
    "event": "'click'",
    "file": "79-coachtab.js",
    "line": 116,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "document",
+   "event": "'DOMContentLoaded'",
+   "file": "79-coachtab.js",
+   "line": 116,
+   "in": "(top level)"
+  },
+  {
+   "target": "nb",
+   "event": "'click'",
+   "file": "79-coachtab.js",
+   "line": 117,
    "in": "(top level)"
   },
   {
    "target": "t",
    "event": "'input'",
    "file": "79-coachtab.js",
-   "line": 130,
+   "line": 131,
    "in": "coachAfter"
   },
   {
    "target": "document",
    "event": "'pointerdown'",
    "file": "79-coachtab.js",
-   "line": 134,
+   "line": 135,
    "in": "(top level)"
   },
   {
@@ -5536,28 +5536,28 @@
    "target": "el",
    "event": "'touchstart'",
    "file": "84-tips.js",
-   "line": 80,
+   "line": 81,
    "in": "tipTouch"
   },
   {
    "target": "el",
    "event": "'touchmove'",
    "file": "84-tips.js",
-   "line": 81,
+   "line": 82,
    "in": "tipTouch"
   },
   {
    "target": "el",
    "event": "'touchend'",
    "file": "84-tips.js",
-   "line": 83,
+   "line": 84,
    "in": "tipTouch"
   },
   {
    "target": "el",
    "event": "'touchcancel'",
    "file": "84-tips.js",
-   "line": 83,
+   "line": 84,
    "in": "tipTouch"
   },
   {
@@ -6038,7 +6038,7 @@
   {
    "kind": "MutationObserver",
    "file": "84-tips.js",
-   "line": 72,
+   "line": 73,
    "in": ""
   }
  ],
@@ -6388,7 +6388,7 @@
    "fn": "write",
    "path": "chatPath(pid, uid())",
    "file": "84-tips.js",
-   "line": 91,
+   "line": 92,
    "in": "ACT['tip-open']"
   },
   {
@@ -6597,8 +6597,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 11996,
-  "bytes": 1162638,
+  "lines": 11998,
+  "bytes": 1163088,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,
