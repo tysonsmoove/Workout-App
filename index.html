@@ -928,6 +928,7 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .wm-chip .wm-btn { min-height: 34px; padding: 2px 10px; background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 35%, transparent); }
 .wm-chip.done { background: var(--good-soft); color: var(--fg); padding-right: 12px; }
 #wmRestChip { position: sticky; top: 0; z-index: 2; box-shadow: 0 0 0 8px var(--bg), -50px 0 0 8px var(--bg), -100px 0 0 8px var(--bg), 100px 0 0 8px var(--bg), 200px 0 0 8px var(--bg), 300px 0 0 8px var(--bg), 400px 0 0 8px var(--bg), 500px 0 0 8px var(--bg); } /* version 42: the rest pill stays in view while the lift screen is scrolled down to Log Set, on a band of the screen's own color, so what scrolls under it is hidden, never showing around it (the shadows fill the row to both sides, so the band's ends are square and nothing peeks around them; they stay inside the 8 px gaps) */
+#wmRestChip.done:not(.go) { position: static; box-shadow: none; } /* version 42 (Tyson, Dec 19): only the running pill and the green Go stick to the top; "Rest done … ago" stays in its place above the figure and scrolls away with it, so the lift's name shows again while the screen is scrolled down to Log Set */
 .wm-taken { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .wm-taken .wm-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
 .wm-pad { position: absolute; inset: 0; z-index: 3; background: rgba(8, 10, 14, .5); display: flex; align-items: flex-end; }
@@ -7166,13 +7167,20 @@ function wmDraw() {
   // as much, so Log Set stays under the finger instead of moving down, out from under it or behind the buttons at the
   // bottom. Every other draw (another exercise, another view, coming back from another app) is drawn new, as before.
   const same = keep && wm.plan.kind === 'lift' && wm.view === 'main' && wmEl.dataset.scr === scr;
-  if (same) { const at = () => { const l = wmEl.querySelector('#wmLog'); return l ? l.getBoundingClientRect().top : null; }, y0 = at(); wmMorph(wmEl, html); const y1 = at(), b1 = wmEl.querySelector('.wm-body'); if (b1 && y0 != null && y1 != null && y1 !== y0) b1.scrollTop += y1 - y0; }
+  if (same) wmKeepLog(() => wmMorph(wmEl, html));
   else wmEl.innerHTML = html;
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wmEl.querySelector('#wmHow') || wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top && !same) b2.scrollTop = top;
   figKick();
 }
 // Version 42: the same lift screen changed in place, not drawn new (Log Set, and the small pill's rest)
 function wmDrawKeep() { if (wm) wm.keep = true; wmDraw(); }
+// Version 42: runs change() and keeps Log Set where it was on the screen: when something above it came, went or changed
+// size (the rest pill, the green Go, "Rest done … ago"), the lift screen scrolls by as much.
+function wmKeepLog(change) {
+  const at = () => { const l = wmEl && wmEl.querySelector('#wmLog'); return l ? l.getBoundingClientRect().top : null; }, y0 = at();
+  change();
+  const y1 = at(), b = wmEl && wmEl.querySelector('.wm-body'); if (b && y0 != null && y1 != null && y1 !== y0) b.scrollTop += y1 - y0;
+}
 // Version 42: puts html into el by changing only what differs. Elements with an id are matched by id, the others by
 // place and tag; attributes and text are updated in place, so an element that is still there stays the same element.
 function wmMorph(el, html) { const t = document.createElement('template'); t.innerHTML = html; wmMorphKids(el, t.content); }
@@ -7209,7 +7217,7 @@ const wmHowHTML = (key, open) => '<button type="button" class="wm-btn sm wm-howb
 function wmHowReveal(anchor) {
   const c = $('#wmHow'), b = wmEl.querySelector('.wm-body'), a = anchor && wmEl.querySelector(anchor); if (!c || !b) return;
   const br = b.getBoundingClientRect(), r = c.getBoundingClientRect(); if (r.top < br.top + br.height * 0.5) return;
-  const chip = b.querySelector('#wmRestChip'), under = chip ? chip.offsetHeight + 8 : 0; // Version 42: below the rest pill, which sticks to the top on its band
+  const chip = b.querySelector('#wmRestChip'), under = chip && getComputedStyle(chip).position === 'sticky' ? chip.offsetHeight + 8 : 0; // Version 42: below the rest pill, which sticks to the top on its band ("Rest done … ago" does not stick)
   b.scrollTop += Math.max(0, (a ? a.getBoundingClientRect().top : r.top - 56) - br.top - 6 - under);
 }
 ACT['wm-howto'] = el => { const k = el.dataset.k; wm.howKey = wm.howKey === k ? null : k; wmDraw(); if (wm.howKey) wmHowReveal(wm.plan.kind === 'lift' ? (wmEl.querySelector('.wm-steps') ? '.wm-steps' : '#wmPips') : '#wmStretchName'); };
@@ -7407,7 +7415,7 @@ function wmRestHTML() { return liveRestHTML(); }
 function wmRestTick() {
   const r = wm.rest; if (!r) { if (wm.restDone) { // version 42: the green Go turns into "Rest done … ago" after 5 s, and goes after 15 min, without a redraw
     const c = $('#wmRestChip'), age = Date.now() - wm.restDone, want = age < 5000 ? 'go' : age < 15 * 60000 ? 'done' : '';
-    if (c && (want === '' || (want === 'done' && c.classList.contains('go')))) { if (want) c.outerHTML = restChipHTML(); else c.remove(); } else wmPatch('wmChipTime', wmTime(age)); } return; }
+    if (c && (want === '' || (want === 'done' && c.classList.contains('go')))) wmKeepLog(() => { if (want) c.outerHTML = restChipHTML(); else c.remove(); }); else wmPatch('wmChipTime', wmTime(age)); } return; } // Log Set stays put when the chip changes size or goes
   const left = r.end - Date.now(), fg = $('#wmRingFg');
   wmPatch('wmRestTime', wmTime(left + 999)); wmPatch('wmChipTime', wmTime(left + 999)); if (fg) fg.setAttribute('stroke-dashoffset', (339.3 * clamp(1 - left / (r.total * 1000), 0, 1)).toFixed(1));
   if (restMarks(r)) wmRestEnd(true);
