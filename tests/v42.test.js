@@ -347,6 +347,8 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       await open({ t: { tips: 'some' } }); await startLive(); await ff(8000);
       await M(() => { const b = document.querySelector('#wm .wm-body'); b.scrollTop = b.scrollHeight; }); await tap('#wmLog');
       const pushed = await M(() => window.MorningLaps.tipPush({ live: true, lvl: 'some', text: 'New best on Shoulder press machine: 150 lb. Previous best 145 lb.' })); await ff(400);
+      // the tip slides in from 14 px higher (tipIn, 0.32 s of real time, which the fake clock does not move): measure where it comes to rest
+      await M(() => { const tb = document.getElementById('tipb'); return tb ? Promise.all(tb.getAnimations().map(a => a.finished)).then(() => true) : false; });
       const tc = await M(() => { const tb = document.getElementById('tipb'), c = document.getElementById('wmRestChip'); if (!tb || tb.hidden || !c) return { tip: !!tb && !tb.hidden, chip: !!c };
         const tr = tb.getBoundingClientRect(), cr = c.getBoundingClientRect(), hit = Array.from(c.querySelectorAll('button')).map(x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === x || x.contains(e)); });
         return { tip: true, chip: true, tipTop: Math.round(tr.top), chipBottom: Math.round(cr.bottom), hit }; });

@@ -206,7 +206,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
   // ---------- 3: Healthplex activities ----------
   await section('H', async () => {
     await open({ me: 'jacquie', time: at(WED), init: local(seedDocs()) });
-    check('H with another gym (or none) there is no Healthplex category and no check-in', !(await has(page, '[data-a="filter"][data-cat="healthplex"]')) && !(await has(page, '.act.hp')) && !(await has(page, '#checkin')) && (await page.$$('.acts .act')).length === 35, String((await page.$$('.acts .act')).length));
+    check('H with another gym (or none) there is no Healthplex category and no check-in (36 activities: Version 43 adds the stair stepper)', !(await has(page, '[data-a="filter"][data-cat="healthplex"]')) && !(await has(page, '.act.hp')) && !(await has(page, '#checkin')) && (await page.$$('.acts .act')).length === 36, String((await page.$$('.acts .act')).length));
     await ctx.close();
     await open({ me: 'jacquie', time: at(WED), init: local(seedDocs({ jGym: HP, jProfile: { move: { goalDays: 3, minMinutes: 10, protect: ['knee'] } } })) });
     await page.click('[data-a="filter"][data-cat="healthplex"]');
