@@ -1210,7 +1210,20 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           await tapTab('coach');
           await fr().evaluate(() => window.scrollTo(0, 99999)); await wait(400);
           const o = await look(), c = await fr().evaluate(() => { const p = document.getElementById('coachPin'), b = p && p.getClientRects().length ? p.getBoundingClientRect() : null; return { sy: Math.round(window.scrollY), pin: b ? { top: Math.round(b.top), bottom: Math.round(b.bottom) } : null, bar: Math.round(document.getElementById('tabs').getBoundingClientRect().bottom) }; });
-          check(P + 'Top: with Coach scrolled down, the bar shows under the header, each of its buttons is under the finger, and the coach\'s pin sits below it', o.f.shown && o.f.tabs.length >= 4 && o.top >= 0 && !o.miss.length && c.sy > 100 && !!c.pin && c.pin.top >= c.bar - 1, JSON.stringify({ top: o.top, bottom: o.bottom, miss: o.miss, coach: c }));
+          // the pin is stuck (the page scrolled past it) right below the bar: 2 px under its bottom edge
+          check(P + 'Top: with Coach scrolled down, the bar shows under the header, each of its buttons is under the finger, and the coach\'s pin sticks just below it', o.f.shown && o.f.tabs.length >= 4 && o.top >= 0 && !o.miss.length && !!c.pin && Math.abs(c.pin.top - (c.bar + 2)) <= 1, JSON.stringify({ top: o.top, bottom: o.bottom, miss: o.miss, coach: c }));
+          // typing to the coach in Top mode: the bar is not drawn, and the pin moves up under the header (no empty band)
+          const bx = await fr().evaluate(() => { const b = document.getElementById('chatText'), r = b && b.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+          if (!bx) check(P + 'Top: the coach\'s text box is drawn', false, '');
+          else {
+            const h0 = await host(() => document.getElementById('app').getBoundingClientRect().top);
+            await page.touchscreen.tap(bx.x, h0 + bx.y); await wait(400);
+            const k = await fr().evaluate(() => { const p = document.getElementById('coachPin'), nb = document.querySelector('header.navbar'); return { typing: document.activeElement && document.activeElement.id, kbd: document.documentElement.classList.contains('kbd'), sy: Math.round(window.scrollY), pin: p && p.getClientRects().length ? Math.round(p.getBoundingClientRect().top) : null, head: nb ? Math.round(nb.getBoundingClientRect().bottom) : null }; });
+            check(P + 'Top: typing to the coach, the pin sticks right under the header', k.typing === 'chatText' && k.kbd && k.pin !== null && Math.abs(k.pin - k.head) <= 1, JSON.stringify(k));
+            await fr().evaluate(() => document.activeElement && document.activeElement.blur()); await wait(400);
+            const o2 = await look();
+            check(P + 'Top: the keyboard closed, the bar is back under the header and each of its buttons is under the finger', o2.f.shown && o2.f.tabs.length >= 4 && o2.top >= 0 && !o2.miss.length, JSON.stringify({ top: o2.top, miss: o2.miss }));
+          }
         }
         await tapTab('train');
         liveAsked = true; // from here live mode asks for the wake lock and full screen

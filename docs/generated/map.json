@@ -171,7 +171,7 @@
   {
    "file": "79-coachtab.js",
    "lines": 148,
-   "bytes": 15692,
+   "bytes": 15770,
    "head": "Version 26: the Coach tab"
   },
   {
@@ -6598,7 +6598,7 @@
  "counts": {
   "modules": 48,
   "lines": 11998,
-  "bytes": 1163088,
+  "bytes": 1163166,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,
