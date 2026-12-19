@@ -109,7 +109,7 @@ stays on the screen leaves every scroll position where it was. These do not. All
 the screen in place); the auditor is the check, in both engines. Since Version 42 (Tyson, Dec 19) a scroll that keeps
 the tapped control where it was on the screen is not a finding (content came or went above it, and the screen scrolled
 by as much: Log Set under the rest pill), and a tapped control that moves on the screen without any scroll is one
-(`moved`).
+(`moved`). The baseline (`tests/lab/audit-baseline.json`) was made again from Version 40 with that check, Dec 19.
 
 | # | Tap | What Version 40 does | Step |
 |---|---|---|---|
@@ -122,6 +122,8 @@ by as much: Log Set under the rest pill), and a tapped control that moves on the
 | S7 | A menu group in a restaurant (Fuel) | Opening it moves the sheet 4 px. | 10-fuel-snap-restaurants `chain-menu` |
 | S8 | Any of 646 taps | The tapped control is thrown away and drawn again (a whole-screen redraw). Nothing visible on its own, but it is what loses a scroll position, the keyboard and the pressed look. | every flow |
 | S9 | "Delete this food" right after saving a food | The "saved" toast sits on top of the button for a few seconds: the tap lands on the toast. | 10-fuel-snap-restaurants `snap-label-food-saved` |
+| S10 | "Total volume (weight × reps)" on the finish screen (live workout) | The finish screen is centred top to bottom: opening the breakdown under the button moves the button up 58 px. Found by the Dec 19 check (`moved`). | 08-live-interrupts `ended-early-saved` |
+| S11 | "Set up the shortcut, once per iPhone" (Health import sheet) | The sheet grows up from the bottom of the screen: opening the steps moves the line up 225 px. Found by the Dec 19 check (`moved`); S6 is the same line where the sheet scrolls. | 05-activities-rest `health-paste-box` |
 
 ## Version 42 (found by the lab; clear bugs under the standing rule)
 

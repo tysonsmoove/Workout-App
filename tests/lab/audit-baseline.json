@@ -1,10 +1,12 @@
 {
  "name": "Version 40",
  "ref": "8ec048a",
- "note": "Findings of Version 40 (8ec048a), counted per control: kind | screen | action | value | id. The tap check fails only on findings that are new or more frequent than this. Version 42 adds four (Tyson, Dec 18): Me > Workout > Rest timer, \"Small pill\" and \"Full screen\", two of each, the same whole-screen redraw (S8 in docs/DELIBERATE-FIXES.md) as the other choices on that card; Fable's rebuild fixes them with the rest.",
+ "note": "Findings of Version 40 (8ec048a), counted per control: kind | screen | action | value | id. The tap check fails only on findings that are new or more frequent than this. Made again Dec 19 with the Dec 19 tap check (Tyson: a scroll that keeps the tapped control in place is not a finding; a tapped control that moves without a scroll is). The audit runs flows side by side and a control is audited only by the first flow that reaches it, so one audit can miss a control another reaches: a count is the most seen in the Dec 17 and Dec 19 audits of Version 40, scroll and moved from Dec 19 only (the only difference: \"Brisk walk\" on the first-launch check-in, the same redraw as the other options there). Version 42 adds four (Tyson, Dec 18): Me > Workout > Rest timer, \"Small pill\" and \"Full screen\", two of each, the same whole-screen redraw (S8 in docs/DELIBERATE-FIXES.md) as the other choices on that card; Fable's rebuild fixes them with the rest.",
  "webkit": {
   "covered | sheet:fooditem|tyson | custom-del |  | ": 2,
   "covered | tab:history/day|tyson | hist-back |  | ": 2,
+  "moved | live:finish/warm|tyson | wm-vol |  | wmVolBtn": 1,
+  "moved | sheet:health|tyson | summary |  | ": 1,
   "replaced | guide|tyson | guide-open | dbshoulder | ": 2,
   "replaced | guide|tyson | guide-open | goblet | ": 2,
   "replaced | guide|tyson | guide-open | legpress | ": 2,
@@ -450,6 +452,7 @@
  "chromium": {
   "covered | sheet:fooditem|tyson | custom-del |  | ": 2,
   "covered | tab:history/day|tyson | hist-back |  | ": 2,
+  "moved | sheet:health|tyson | summary |  | ": 1,
   "replaced | guide|tyson | guide-open | dbshoulder | ": 2,
   "replaced | guide|tyson | guide-open | goblet | ": 2,
   "replaced | guide|tyson | guide-open | legpress | ": 2,
