@@ -6719,9 +6719,21 @@ function dockChatKeep() {
 }
 // The sentinel is asked again: an IntersectionObserver only speaks when a threshold is crossed.
 function dockLook() {
-  const s = document.getElementById('dockSentinel');
-  if (dock.io && s) { dock.io.unobserve(s); dock.io.observe(s); }
+  dockReask(true);
   dockNow();
+}
+// Version 43: the sentinel asked again, and the bar too unless its own observer is the one asking (that would never stop
+// while it is clipped); each answers with a fresh entry
+function dockReask(bar) {
+  const s = document.getElementById('dockSentinel'), nav = bar && document.getElementById('tabs');
+  if (dock.io && s) { dock.io.unobserve(s); dock.io.observe(s); }
+  if (dock.barIo && nav) { dock.barIo.unobserve(nav); dock.barIo.observe(nav); }
+}
+// Version 43: the bar is meant to be on screen: at the bottom, no keyboard, not stepped aside for a sheet or live mode
+function dockBarShown() {
+  const nav = document.getElementById('tabs'), root = document.documentElement; if (!nav) return false;
+  const cs = getComputedStyle(nav), r = nav.getBoundingClientRect();
+  return !root.classList.contains('tabtop') && !root.classList.contains('kbd') && cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 0;
 }
 // After the keyboard closes iOS can leave the visual viewport offset. A scroll to where the page already is makes it
 // settle. Looked at a few times over two seconds, because the keyboard takes its time to leave.
@@ -6739,6 +6751,12 @@ function dockStart() {
     const steps = []; for (let i = 0; i <= 100; i++) steps.push(i / 100);
     dock.io = new IntersectionObserver(es => { const e = es[es.length - 1]; dock.ioBottom = e && e.isIntersecting && e.intersectionRect.height > 0 ? e.intersectionRect.bottom : NaN; dockNow(); }, { threshold: steps });
     dock.io.observe(s);
+    // Version 43: the bar itself is watched too. A host can move a frame that is taller than the screen without the
+    // sentinel's share on screen crossing a threshold (it slides, the share stays the same) and without any event in the
+    // frame, so the sentinel said nothing and the bar stayed where the old measure put it, below (or above) the screen.
+    // The bar is small, so any clipping of it crosses one of its thresholds at once, and the sentinel is asked again.
+    const bar = document.getElementById('tabs');
+    if (bar) { dock.barIo = new IntersectionObserver(es => { const e = es[es.length - 1]; dock.barSeen = e ? e.intersectionRatio : NaN; if (e && e.intersectionRatio < 0.99 && dockBarShown()) { dockReask(false); dockNow(); } }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99, 1] }); dock.barIo.observe(bar); }
   }
   ['scroll', 'resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, dockLook, { passive: true }));
   if (window.visualViewport) ['resize', 'scroll'].forEach(ev => window.visualViewport.addEventListener(ev, dockLook, { passive: true }));
@@ -6777,12 +6795,16 @@ function dockSeen() {
 // The safety net: if the bar's bottom edge has sat below the visible bottom for more than a second, whatever the reason
 // (an event that never came, a lift left over from before), the lift is worked out again from scratch and the sentinel
 // is asked again. The bar is never left there. It also keeps the "Bar check" line in Me up to date.
+// Version 43: every tick also asks the sentinel again (an observer asked again always answers with a fresh entry), so a
+// measure the frame was never told is out of date lasts at most one tick: the guard used to check the bar against the
+// same old measure that had put it there, and found nothing wrong.
 function dockGuard() {
   if (document.visibilityState === 'hidden') { dock.over = 0; return; }
-  const nav = document.getElementById('tabs'), root = document.documentElement, seen = dockSeen(), line = document.getElementById('barCheck');
+  dockReask(true);
+  const nav = document.getElementById('tabs'), seen = dockSeen(), line = document.getElementById('barCheck');
   if (line) { const t = 'Bar check: frame ' + window.innerHeight + ', visible ' + seen + ', lift ' + dock.lift + (dock.fixes ? ', fixed ' + dock.fixes + (dock.fixes === 1 ? ' time' : ' times') : ''); if (line.textContent !== t) line.textContent = t; }
-  const cs = nav && getComputedStyle(nav), r = nav && nav.getBoundingClientRect();
-  if (!nav || root.classList.contains('tabtop') || root.classList.contains('kbd') || cs.display === 'none' || cs.visibility === 'hidden' || !(r.height > 0) || r.bottom <= seen + 1) { dock.over = 0; return; }
+  const r = nav && nav.getBoundingClientRect();
+  if (!dockBarShown() || (r.bottom <= seen + 1 && !(dock.barSeen < 0.99))) { dock.over = 0; return; }
   if (!dock.over) { dock.over = Date.now(); return; }
   if (Date.now() - dock.over < 1000) return;
   dock.over = 0; dock.fixes = (dock.fixes || 0) + 1;

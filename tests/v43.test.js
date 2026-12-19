@@ -55,6 +55,13 @@
 //      knees when she protects them) and logs it; a live stair stepper runs as a timer; the coach's Healthplex line and
 //      its activity list name it, and every tool description stays under 1024 bytes
 //   V  a coach tip's label (read by VoiceOver) has one period before "Tap to open the chat", not two (V43-8)
+//   B  the tab bar inside the artifact viewer (V43-9; Tyson's iPhone, Sat Dec 19: the bar was below the screen and could not be
+//      tapped): the app in a frame from another site under a 98 px header, as the Claude app draws it, at iPhone 15 size,
+//      Sat 2:21 pm, Train > Log with the check-in. On each tab (reached by a real tap on the bar), after the page scrolls
+//      down and up, the host scrolls a 1600 px frame (to the end first, then back), the same with no header, a return from
+//      another app with the header gone and then back, turning sideways and back, and a reload; then a tap in the coach's
+//      text box and the keyboard closing: the whole bar sits at the bottom of what shows (12 px above it), inside the
+//      screen, and the host's and the frame's hit tests at each button's centre land on that button, within 800 ms
 //   P  startup: goto to the first #main .card and to state.ready, 3 runs, the median printed and held under 4000 ms
 //      (WebKit) / 3000 ms (Chromium), the web font answered locally; the listeners opened at startup are fewer than Version 42's (27 against 34)
 // Run: node tests/v43.test.js   (ML_ONLY=W,S; ML_BROWSER=webkit or chromium; ML_STACK=1 prints a section's stack)
@@ -994,6 +1001,153 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       const a1 = await lab('That counts: 3 of 5 active days this week.');
       check(P + 'a coach tip that ends in a period is read with one period before "Tap to open the chat"', a1 === 'Coach tip: That counts: 3 of 5 active days this week. Tap to open the chat.', JSON.stringify(a1));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
+    /* ---------- B: the tab bar stays on screen and tappable inside the artifact viewer (V43-9) ---------- */
+    await section('B', async () => {
+      const P = B + ' B ', http = require('http'), HEAD = 98, KBD = 336;
+      // The host, as the Claude app draws it: the artifact viewer's header (98 px) above a frame of the app, from another
+      // site, as tall as the screen, so the frame's bottom is 98 px below the screen. body.tall makes the frame 1600 px
+      // and lets the host scroll it (the frame itself is never told: no scroll or resize event reaches it).
+      const hostHTML = '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' +
+        'html,body{margin:0;height:100%}body{overflow:hidden}body.tall{overflow:auto}header{height:' + HEAD + 'px;background:#ddd;overflow:hidden;font:16px system-ui}' +
+        'iframe{display:block;width:100%;height:100vh;border:0}body.kbd iframe{height:calc(100vh - ' + KBD + 'px)}body.tall iframe{height:1600px}</style></head>' +
+        '<body><header id="h">Artifact viewer</header><iframe id="app" src="' + URL + '"></iframe></body></html>';
+      const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(hostHTML); });
+      await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
+      try {
+        ctx = await browser.newContext(bn === 'webkit' ? Object.assign({}, devices['iPhone 15']) : { viewport: { width: 393, height: 659 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+        page = await ctx.newPage(); watch(page);
+        await page.clock.install({ time: T('2026-12-19T19:21:00Z') }); // Sat Dec 19, 2:21 pm in Indianapolis, as in Tyson's screenshot
+        // every frame: this phone is Tyson's, and "another app" is faked (a test cannot hide the page): visibilityState
+        // turns hidden, then visible again, each with its visibilitychange
+        await page.addInitScript(() => {
+          if (!localStorage.getItem('ml.me')) localStorage.setItem('ml.me', JSON.stringify('tyson'));
+          let vis = 'visible';
+          Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => vis });
+          Object.defineProperty(document, 'hidden', { configurable: true, get: () => vis === 'hidden' });
+          window.__setVis = v => { vis = v; document.dispatchEvent(new Event('visibilitychange')); };
+          // a pop-up in the middle of the screen (a week's final result) covers the bar on purpose: closed as it opens, as
+          // helpers.newPage does for every suite
+          window.addEventListener('DOMContentLoaded', () => {
+            const ov = document.getElementById('ov'); if (!ov) return;
+            const sweep = () => { const b = ov.classList.contains('center') && ov.querySelector('[data-a="ov-close"]'); if (b) b.click(); };
+            new MutationObserver(sweep).observe(ov, { childList: true, attributes: true }); sweep();
+          });
+        });
+        await page.addInitScript(acct(sDocs({}), 'window.__dlMode="ok";window.__uid=' + JSON.stringify(UID) + ';' + CERR) + STUB + DBLOG);
+        await page.goto('http://localhost:' + srv.address().port + '/');
+        const fr = () => page.frames().find(f => f.url().startsWith(ORIGIN));
+        const wait = ms => page.waitForTimeout(ms);
+        const loaded = async () => {
+          for (let i = 0; i < 100 && !fr(); i++) await wait(100);
+          await fr().waitForFunction(() => !window.__before && window.MorningLaps && window.MorningLaps.state.ready && !!document.querySelector('#main > *'), null, { timeout: 20000 });
+          await fr().evaluate(() => { const L = window.MorningLaps; for (let n = 0; L.state.ov && n < 8; n++) L.closeOv(); }); // a pop-up steps the bar aside on purpose
+          await wait(800);
+        };
+        const host = (f, a) => page.evaluate(f, a);
+        // Where the bar is on the screen, and whether a finger on each of its buttons reaches it: inside the part of the
+        // screen that shows, the host's own hit test lands on the frame, and the frame's lands on that button.
+        const look = async () => {
+          const f = await fr().evaluate(() => {
+            const nav = document.getElementById('tabs'), r = nav.getBoundingClientRect(), cs = getComputedStyle(nav);
+            const tabs = Array.from(nav.querySelectorAll('a[data-tab]')).filter(a => a.getClientRects().length).map(a => { const b = a.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, e = document.elementFromPoint(x, y), hit = e && e.closest('a[data-tab]'); return { tab: a.dataset.tab, x, y, hit: hit ? hit.dataset.tab : e ? e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') : null }; });
+            return { top: r.top, bottom: r.bottom, shown: cs.visibility === 'visible' && cs.display !== 'none' && r.height > 0, mini: nav.classList.contains('mini'), lift: window.MorningLaps.dock.lift, tab: window.MorningLaps.state.tab, tabs };
+          });
+          const h = await host(pts => { const fr = document.getElementById('app').getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight, vw = window.visualViewport ? visualViewport.width : innerWidth;
+            return { fy: fr.top, fx: fr.left, vh, vw, hits: pts.map(p => { const x = fr.left + p.x, y = fr.top + p.y, e = x >= 0 && y >= 0 && x < vw && y < vh ? document.elementFromPoint(x, y) : null; return e ? (e.id || e.tagName.toLowerCase()) : null; }) }; }, f.tabs.map(t => ({ x: t.x, y: t.y })));
+          const top = Math.round(h.fy + f.top), bottom = Math.round(h.fy + f.bottom), miss = f.tabs.filter((t, i) => h.hits[i] !== 'app' || t.hit !== t.tab).map((t, i) => t.tab + ' (' + h.hits[f.tabs.indexOf(t)] + '/' + t.hit + ')');
+          // docked: its bottom edge 12 px above the bottom of what shows (the page's own gap; a test has no home indicator)
+          const ok = f.shown && f.tabs.length >= 4 && top >= 0 && bottom <= Math.round(h.vh) && Math.abs(bottom - (h.vh - 12)) <= 2 && !miss.length;
+          return { ok, top, bottom, visible: Math.round(h.vh), lift: f.lift, mini: f.mini, tab: f.tab, miss, f, h };
+        };
+        // the bar is docked and every button answers within 800 ms of the event (the dock looks again at once, and its guard
+        // asks again every quarter second: Version 43 takes at most about 400 ms here; Version 42 took up to a second, and in
+        // most of these layouts never came back)
+        const bar = async (label, ms = 800) => {
+          const t0 = Date.now(); let o = await look();
+          while (!o.ok && Date.now() - t0 < ms) { await wait(100); o = await look(); }
+          check(P + label + ': the whole bar is at the bottom of the visible part of the screen and each of its buttons is under the finger', o.ok,
+            JSON.stringify({ top: o.top, bottom: o.bottom, visible: o.visible, lift: o.lift, mini: o.mini, tab: o.tab, miss: o.miss, after: Date.now() - t0 + ' ms' }));
+          return o;
+        };
+        // a real tap on a bar button, at its place on the screen: the tab opens
+        const tapTab = async tab => {
+          const o = await look(), i = o.f.tabs.findIndex(t => t.tab === tab), t = o.f.tabs[i];
+          if (!t) { check(P + 'the ' + tab + ' button is drawn', false, JSON.stringify(o.f.tabs)); return; }
+          await page.touchscreen.tap(o.h.fx + t.x, o.h.fy + t.y); let now = null;
+          for (let k = 0; k < 30; k++) { await wait(100); now = await fr().evaluate(() => window.MorningLaps.state.tab); if (now === tab) break; }
+          check(P + 'a real tap on ' + tab + ' in the bar opens ' + tab, now === tab, String(now));
+          await wait(500);
+        };
+        const away = async (headTo, label) => { // to another app and back; the host lays itself out again meanwhile
+          await fr().evaluate(() => window.__setVis('hidden')); await wait(300);
+          await host(px => { document.getElementById('h').style.height = px + 'px'; }, headTo); await wait(600);
+          await fr().evaluate(() => { window.__setVis('visible'); window.dispatchEvent(new Event('focus')); });
+          await bar(label);
+        };
+
+        await loaded();
+        const first = await bar('first load (Sat 2:21 pm, Train)');
+        const onLog = await fr().evaluate(() => ({ tab: window.MorningLaps.state.tab, checkin: !!document.getElementById('checkin') }));
+        check(P + 'the first screen is Train with the check-in showing, as in the screenshot', onLog.tab === 'train' && onLog.checkin, JSON.stringify(onLog));
+        check(P + 'the frame is cut ' + HEAD + ' px at the bottom by the header and the bar is lifted by that much', first.lift === HEAD, String(first.lift));
+
+        for (const tab of ['train', 'coach', 'compete', 'me']) {
+          const T_ = tab[0].toUpperCase() + tab.slice(1) + ': ';
+          if (tab !== 'train') await tapTab(tab);
+          await bar(T_ + 'opened');
+          // scrolling the page: the bar shrinks going down and opens again at the top
+          await fr().evaluate(() => window.scrollTo(0, 99999)); await wait(400); await bar(T_ + 'scrolled down');
+          await fr().evaluate(() => window.scrollTo(0, 0)); await wait(400); await bar(T_ + 'scrolled back up');
+          // the host scrolls a frame taller than the screen (the frame is never told)
+          await host(() => { document.body.classList.add('tall'); }); await wait(400); await bar(T_ + 'tall frame');
+          // (to the end first: from there on the frame covers the whole screen, so the share of it on screen stays the same
+          // while it slides back, and Version 42's measure never heard of it; its bar went below the screen)
+          await host(() => window.scrollTo(0, 99999)); await wait(150); await bar(T_ + 'host scrolled to the end');
+          await host(() => window.scrollTo(0, 500)); await wait(150); await bar(T_ + 'host scrolled back to 500 px');
+          await host(() => window.scrollTo(0, 200)); await wait(150); await bar(T_ + 'host scrolled back to 200 px');
+          await host(() => window.scrollTo(0, 0)); await wait(150); await bar(T_ + 'host scrolled back to the top');
+          await host(() => { document.body.classList.remove('tall'); }); await wait(400); await bar(T_ + 'frame back to the screen\'s height');
+          // the same with the header out of the way: the frame starts at the top of the screen and its share on screen
+          // never changes as it slides, so the sentinel has nothing to say at all
+          await host(() => { document.getElementById('h').style.height = '0px'; document.body.classList.add('tall'); }); await wait(400); await bar(T_ + 'no header, tall frame');
+          await host(() => window.scrollTo(0, 500)); await wait(150); await bar(T_ + 'no header, host scrolled 500 px');
+          await host(() => window.scrollTo(0, 99999)); await wait(150); await bar(T_ + 'no header, host scrolled to the end');
+          await host(() => window.scrollTo(0, 300)); await wait(150); await bar(T_ + 'no header, host scrolled back to 300 px');
+          await host(() => window.scrollTo(0, 0)); await wait(150); await bar(T_ + 'no header, host scrolled back to the top');
+          await host(px => { document.getElementById('h').style.height = px + 'px'; document.body.classList.remove('tall'); }, HEAD); await wait(400); await bar(T_ + 'the header back, the frame back to the screen\'s height');
+          // back from another app, the header gone meanwhile, and then back again
+          await away(0, T_ + 'back from another app, the header gone');
+          await away(HEAD, T_ + 'back from another app, the header back');
+          // turned sideways and back
+          await page.setViewportSize({ width: 852, height: 393 }); await wait(500); await bar(T_ + 'turned sideways');
+          await page.setViewportSize({ width: 393, height: 659 }); await wait(500); await bar(T_ + 'turned back upright');
+          // a reload of the frame, on this tab
+          await fr().evaluate(() => { window.__before = 1; setTimeout(() => location.reload(), 0); });
+          await wait(300);
+          await loaded();
+          const t = await fr().evaluate(() => window.MorningLaps.state.tab);
+          check(P + T_ + 'a reload keeps the tab', t === tab, String(t));
+          await bar(T_ + 'reloaded');
+        }
+        // the keyboard: a tap in the coach's text box, the host shrinks the frame for the keyboard, then the keyboard closes
+        await tapTab('coach');
+        const box = await fr().evaluate(() => { const b = document.getElementById('chatText'), r = b && b.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+        if (!box) check(P + 'the coach\'s text box is drawn', false, '');
+        else {
+          const h0 = await host(() => document.getElementById('app').getBoundingClientRect().top);
+          await page.touchscreen.tap(box.x, h0 + box.y); await wait(300);
+          const typing = await fr().evaluate(() => document.activeElement && document.activeElement.id);
+          check(P + 'a tap in the coach\'s text box puts the cursor there', typing === 'chatText', String(typing));
+          await host(() => { document.body.classList.add('kbd'); }); await wait(600);
+          await fr().evaluate(() => document.activeElement && document.activeElement.blur()); await wait(100);
+          await host(() => { document.body.classList.remove('kbd'); }); await wait(300);
+          await bar('Coach: the keyboard closed');
+          await tapTab('train'); await bar('Train: after the keyboard');
+        }
+        check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+      } finally { srv.close(); }
     });
 
     await section('P', async () => {
