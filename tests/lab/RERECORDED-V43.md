@@ -1,6 +1,6 @@
 # Version 43: re-recorded and retired lab steps
 
-Generated from `tests/lab/rerecorded-v43.json` (Version 43, ref 49c7e13) and the flows. Each listed step is compared with
+Generated from `tests/lab/rerecorded-v43.json` (Version 43, ref b70893e) and the flows. Each listed step is compared with
 Version 43's own recording; every other step with the layers before it (Version 42, Version 41, the Version 40 oracle).
 The kinds below say why each step differs; every text difference sits in one of them.
 
