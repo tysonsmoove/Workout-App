@@ -1093,7 +1093,8 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           const f = await fr().evaluate(() => {
             const nav = document.getElementById('tabs'), r = nav.getBoundingClientRect(), cs = getComputedStyle(nav);
             const tabs = Array.from(nav.querySelectorAll('a[data-tab]')).filter(a => a.getClientRects().length).map(a => { const b = a.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, e = document.elementFromPoint(x, y), hit = e && e.closest('a[data-tab]'); return { tab: a.dataset.tab, x, y, hit: hit ? hit.dataset.tab : e ? e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') : null }; });
-            return { top: r.top, bottom: r.bottom, shown: cs.visibility === 'visible' && cs.display !== 'none' && r.height > 0, mini: nav.classList.contains('mini'), lift: window.MorningLaps.dock.lift, tab: window.MorningLaps.state.tab, tabs };
+            const ae = document.activeElement, d = window.MorningLaps.dock;
+            return { top: r.top, bottom: r.bottom, shown: cs.visibility === 'visible' && cs.display !== 'none' && r.height > 0, mini: nav.classList.contains('mini'), lift: d.lift, tab: window.MorningLaps.state.tab, tabs, kbd: document.documentElement.classList.contains('kbd'), active: ae && ae !== document.body ? (ae.id || ae.tagName.toLowerCase()) : null, held: !!(d.down || d.tap) };
           });
           const h = await host(pts => { const fr = document.getElementById('app').getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight, vw = window.visualViewport ? visualViewport.width : innerWidth;
             return { fy: fr.top, fx: fr.left, vh, vw, hits: pts.map(p => { const x = fr.left + p.x, y = fr.top + p.y, e = x >= 0 && y >= 0 && x < vw && y < vh ? document.elementFromPoint(x, y) : null; return e ? (e.id || e.tagName.toLowerCase()) : null; }) }; }, f.tabs.map(t => ({ x: t.x, y: t.y })));
@@ -1109,7 +1110,7 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           const t0 = Date.now(); let o = await look();
           while (!o.ok && Date.now() - t0 < ms) { await wait(100); o = await look(); }
           check(P + label + ': the whole bar is at the bottom of the visible part of the screen and each of its buttons is under the finger', o.ok,
-            JSON.stringify({ top: o.top, bottom: o.bottom, visible: o.visible, lift: o.lift, mini: o.mini, tab: o.tab, miss: o.miss, after: Date.now() - t0 + ' ms' }));
+            JSON.stringify({ top: o.top, bottom: o.bottom, visible: o.visible, lift: o.lift, mini: o.mini, tab: o.tab, miss: o.miss, kbd: o.f.kbd, active: o.f.active, held: o.f.held, after: Date.now() - t0 + ' ms' }));
           return o;
         };
         // a real tap on a bar button, at its place on the screen: the tab opens
@@ -1220,6 +1221,17 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
             await page.touchscreen.tap(bx.x, h0 + bx.y); await wait(400);
             const k = await fr().evaluate(() => { const p = document.getElementById('coachPin'), nb = document.querySelector('header.navbar'); return { typing: document.activeElement && document.activeElement.id, kbd: document.documentElement.classList.contains('kbd'), sy: Math.round(window.scrollY), pin: p && p.getClientRects().length ? Math.round(p.getBoundingClientRect().top) : null, head: nb ? Math.round(nb.getBoundingClientRect().bottom) : null }; });
             check(P + 'Top: typing to the coach, the pin sticks right under the header', k.typing === 'chatText' && k.kbd && k.pin !== null && Math.abs(k.pin - k.head) <= 1, JSON.stringify(k));
+            // a real tap on the pin's button while typing: the field lets go of the keyboard on the way down, and the pin
+            // must stay under the finger until the tap lands (the bar coming back moves the pin's place in Top mode)
+            const pb = await fr().evaluate(() => { const b = document.getElementById('coachPinBtn'), r = b && b.getBoundingClientRect(); window.__ev = [];
+              ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'focusout', 'mouseup', 'click'].forEach(t => document.addEventListener(t, e => { const p = document.getElementById('coachPin'); window.__ev.push(t + '@' + (document.documentElement.classList.contains('kbd') ? 'kbd' : '-') + ':' + (p ? Math.round(p.getBoundingClientRect().top) : '') + (t === 'click' ? '>' + (e.target.id || e.target.className || e.target.tagName) : '')); }, true));
+              return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, open: !!window.MorningLaps.state.coachPinOpen } : null; });
+            if (!pb) check(P + 'Top: the pin\'s button is drawn', false, '');
+            else {
+              await page.touchscreen.tap(pb.x, h0 + pb.y); await wait(600);
+              const p2 = await fr().evaluate(() => ({ open: !!window.MorningLaps.state.coachPinOpen, ev: window.__ev }));
+              check(P + 'Top: typing to the coach, a real tap on the pin\'s button lands on it (the pin stays under the finger)', p2.open !== pb.open, JSON.stringify(p2));
+            }
             await fr().evaluate(() => document.activeElement && document.activeElement.blur()); await wait(400);
             const o2 = await look();
             check(P + 'Top: the keyboard closed, the bar is back under the header and each of its buttons is under the finger', o2.f.shown && o2.f.tabs.length >= 4 && o2.top >= 0 && !o2.miss.length, JSON.stringify({ top: o2.top, miss: o2.miss }));

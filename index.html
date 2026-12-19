@@ -6699,7 +6699,7 @@ function dockOffset(m) {
   const bottom = seen.length ? Math.min.apply(null, seen) : h;
   return Math.max(0, Math.round(h - Math.min(bottom, h)));
 }
-const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, pend: false, t: [] };
+const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, pend: false, tap: false, upAt: 0, t: [] };
 // Version 27: a text field with focus means the keyboard is up, whatever the viewport says. In the Claude app the whole
 // frame shrinks for the keyboard (the visual viewport never looks shorter than the frame), so measuring alone missed it
 // and the bar sat between the text box and the keyboard. Now focus alone hides the bar, and the bar's own lift (--lift)
@@ -6709,7 +6709,7 @@ const KBD_TYPES = ['', 'text', 'search', 'email', 'url', 'tel', 'password', 'num
 const isField = el => !!(el && el.matches && (el.matches('textarea, [contenteditable=""], [contenteditable="true"]') || (el.tagName === 'INPUT' && KBD_TYPES.includes(String(el.getAttribute('type') || '').toLowerCase()))));
 const dockField = () => isField(document.activeElement);
 function dockNow() {
-  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = dockField() || (dock.down && root.classList.contains('kbd')); // held while a finger is down
+  const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = !!(dockField() || ((dock.down || dock.tap) && root.classList.contains('kbd'))); // held while a finger is down
   root.classList.toggle('kbd', typing);
   if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
   if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
@@ -6771,9 +6771,19 @@ function dockStart() {
   // waits for the finger to lift (and the tap to land), so the button is still under it when the click is decided.
   const blurDone = () => { dockLook(); dockSettle(); };
   document.addEventListener('pointerdown', () => { dock.down = true; }, true);
-  const up = () => { if (!dock.down) return; dock.down = false; if (dock.pend) { dock.pend = false; setTimeout(blurDone, 0); } }; // after the click lands
+  const up = e => { if (e && e.type === 'pointerup' && e.pointerType !== 'mouse') dock.upAt = Date.now(); /* a finger or a pen */ if (!dock.down) return; dock.down = false; if (dock.pend) { dock.pend = false; setTimeout(blurDone, 0); } }; // after the click lands
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
-  document.addEventListener('focusout', e => { if (isField(e.relatedTarget)) return; if (dock.down && isField(e.target)) dock.pend = true; else blurDone(); });
+  // Version 43 (V43-13): a finger's tap sends its mouse events after the finger lifts (pointerup, then mousedown, where the
+  // field lets go, mouseup, click), so the hold above never saw it: the layout changed between mousedown and the click,
+  // and in Top mode the coach's pin moved out from under the finger. A field let go of just after a finger lifted waits
+  // for that tap's click (or 400 ms, if none comes) the same way.
+  const tapDone = () => { if (!dock.tap) return; dock.tap = false; document.removeEventListener('click', tapDone, true); setTimeout(blurDone, 0); };
+  document.addEventListener('focusout', e => {
+    if (isField(e.relatedTarget)) return;
+    if (dock.down && isField(e.target)) dock.pend = true;
+    else if (isField(e.target) && Date.now() - (dock.upAt || 0) < 600) { if (!dock.tap) { dock.tap = true; document.addEventListener('click', tapDone, true); setTimeout(tapDone, 400); } }
+    else blurDone();
+  });
   window.addEventListener('resize', dockChatKeep, { passive: true });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', dockChatKeep, { passive: true });
   // a sheet opening or closing: the two overlay roots and live mode change their hidden attribute
