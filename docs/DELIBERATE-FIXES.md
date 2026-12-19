@@ -114,7 +114,10 @@ Since Version 42 (Tyson, Dec 19) a scroll that keeps the tapped control where it
 that moves on the screen without any scroll is one (`moved`). The baseline (`tests/lab/audit-baseline.json`) was made
 again from Version 40 with that check, Dec 19, from audits of all the flows together and of one flow at a time: the
 flows share the taps, so a control is tapped by whichever flow reaches it first, and one run can miss what Version 40
-does on another flow's screen. A count is the most seen in any one of those audits.
+does on another flow's screen. A count is the most seen in any one of those audits. Version 43 uses the same
+baseline less its 126 entries for the controls Version 43 removed (the Fuel tab and its sheets, the nutrition targets
+form: `tests/lab/retired/baseline-v43.txt`). S8 there counts 788 in WebKit and 785 in Chromium, not counting
+Version 42's four.
 
 | # | Tap | What Version 40 does | Step |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 {
  "name": "Version 43",
- "ref": "4e3adab",
+ "ref": "2bf936f",
  "note": "Steps and writes Version 43 changed on purpose: the app tracks workouts only (no Fuel tab, food, water or nutrition targets) and scores weeks from Dec 21 on the version 3 rule. Each listed step is compared with Version 43's own recording (made from ref); every other step with the layers before it (Version 42, Version 41, then the Version 40 oracle). Kinds: what changed, and on how many steps per engine (a step can carry several). Retired with the food screens: flows 09-fuel-log, 10-meal-preps and 11-fuel-coach (tests/lab/retired/), 05-activities-rest Jacquie 013-jacquie-yesterday-recap, 12-coach-chat 014-done-saved-food and the food steps of 15-me (their step numbers are kept, so every other id is unchanged). The lab world locks no food targets for its weeks, so its Fuel and Water points are 0 in Version 43 (Version 40 to 42 used live targets): the real account has its weeks locked with targets and scores the same as Version 42 (tests/v43.test.js S).",
  "kinds": [
   {
@@ -10,8 +10,13 @@
   },
   {
    "name": "Tab bar: four tabs, Fuel removed",
-   "webkit": 328,
+   "webkit": 329,
    "chromium": 328
+  },
+  {
+   "name": "Me > Apple Health: the shortcut copies no water, and says \"Active Energy\", Apple's own name, in place of \"active calories\" (Tyson, Dec 18)",
+   "webkit": 160,
+   "chromium": 160
   },
   {
    "name": "Me > Badges: food and water badges hidden",
@@ -20,11 +25,6 @@
   },
   {
    "name": "Me: no Daily targets card",
-   "webkit": 154,
-   "chromium": 154
-  },
-  {
-   "name": "Me > Apple Health card: the shortcut copies no water",
    "webkit": 154,
    "chromium": 154
   },
@@ -44,7 +44,7 @@
    "chromium": 53
   },
   {
-   "name": "Compete: no Fuel and Water rows",
+   "name": "Compete: an Earlier rules row (/35) in place of the Fuel and Water rows, shown at 0 too, so the rows add up to 100 (Tyson, Dec 18)",
    "webkit": 41,
    "chromium": 41
   },
@@ -64,9 +64,19 @@
    "chromium": 30
   },
   {
+   "name": "Compete: no Fuel and Water rows",
+   "webkit": 18,
+   "chromium": 18
+  },
+  {
    "name": "Recap: no food, water or calories",
    "webkit": 15,
    "chromium": 15
+  },
+  {
+   "name": "Stair stepper: a new easy cardio choice (V43-7; Tyson, Dec 18)",
+   "webkit": 13,
+   "chromium": 13
   },
   {
    "name": "Hello after a day with nothing logged: it asks about the day, and the push moves to the first excuse reply (food no longer logs a day; judgment call 1)",
@@ -94,6 +104,11 @@
    "chromium": 3
   },
   {
+   "name": "Dec 1 restore card: no score part when the score cannot move (Tyson, Dec 18)",
+   "webkit": 3,
+   "chromium": 3
+  },
+  {
    "name": "Import banner: browser-only food entries not counted or imported",
    "webkit": 3,
    "chromium": 3
@@ -114,12 +129,17 @@
    "chromium": 1
   },
   {
-   "name": "Compete > How scoring stays fair: the version 3 rule (100 points from workouts, Move 77, Bonus 23) and the line for the week the change arrives in",
+   "name": "Compete > How scoring stays fair: the version 3 rule, and the line for the week the change arrives in says earlier-rules points already earned still count and no new ones can be added (Tyson, Dec 18)",
    "webkit": 1,
    "chromium": 1
   },
   {
    "name": "Compete > How scoring stays fair: each Move line ends with the version 3 rule and \"Starts Mon Dec 21\" (V43-6)",
+   "webkit": 1,
+   "chromium": 1
+  },
+  {
+   "name": "Compete > How scoring stays fair: the version 3 rule (100 points from workouts, Move 77, Bonus 23) and the line for the week the change arrives in",
    "webkit": 1,
    "chromium": 1
   }
