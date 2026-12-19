@@ -105,7 +105,7 @@
   {
    "file": "64-dock.js",
    "lines": 151,
-   "bytes": 12528,
+   "bytes": 12533,
    "head": "Version 22: keeping the tab bar on the part of the screen that can be seen"
   },
   {
@@ -6598,7 +6598,7 @@
  "counts": {
   "modules": 48,
   "lines": 11996,
-  "bytes": 1162633,
+  "bytes": 1162638,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,

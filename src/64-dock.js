@@ -76,7 +76,7 @@ function dockStart() {
     // frame, so the sentinel said nothing and the bar stayed where the old measure put it, below (or above) the screen.
     // The bar is small, so any clipping of it crosses one of its thresholds at once, and the sentinel is asked again.
     const bar = document.getElementById('tabs');
-    if (bar) { dock.barIo = new IntersectionObserver(es => { const e = es[es.length - 1]; dock.barSeen = e ? e.intersectionRatio : NaN; if (e && e.intersectionRatio < 0.99 && dockBarShown()) { dockReask(false); dockNow(); } }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99, 1] }); dock.barIo.observe(bar); }
+    if (bar) { dock.barIo = new IntersectionObserver(es => { const e = es[es.length - 1]; if (e && e.intersectionRatio < 0.99 && dockBarShown()) { dockReask(false); dockNow(); } }, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99, 1] }); dock.barIo.observe(bar); }
   }
   ['scroll', 'resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, dockLook, { passive: true }));
   if (window.visualViewport) ['resize', 'scroll'].forEach(ev => window.visualViewport.addEventListener(ev, dockLook, { passive: true }));
@@ -124,7 +124,7 @@ function dockGuard() {
   const nav = document.getElementById('tabs'), seen = dockSeen(), line = document.getElementById('barCheck');
   if (line) { const t = 'Bar check: frame ' + window.innerHeight + ', visible ' + seen + ', lift ' + dock.lift + (dock.fixes ? ', fixed ' + dock.fixes + (dock.fixes === 1 ? ' time' : ' times') : ''); if (line.textContent !== t) line.textContent = t; }
   const r = nav && nav.getBoundingClientRect();
-  if (!dockBarShown() || (r.bottom <= seen + 1 && !(dock.barSeen < 0.99))) { dock.over = 0; return; }
+  if (!dockBarShown() || r.bottom <= seen + 1) { dock.over = 0; return; } // a clip no lift can cure (the host cuts the frame at the side) is left alone
   if (!dock.over) { dock.over = Date.now(); return; }
   if (Date.now() - dock.over < 1000) return;
   dock.over = 0; dock.fixes = (dock.fixes || 0) + 1;

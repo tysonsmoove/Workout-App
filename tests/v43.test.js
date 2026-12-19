@@ -64,7 +64,11 @@
 //      down and up, the host scrolls a 1600 px frame (to the end first, then back), the same with no header, a return from
 //      another app with the header gone and then back, turning sideways and back, and a reload; then a tap in the coach's
 //      text box and the keyboard closing: the whole bar sits at the bottom of what shows (12 px above it), inside the
-//      screen, and the host's and the frame's hit tests at each button's centre land on that button, within 800 ms
+//      screen, and the host's and the frame's hit tests at each button's centre land on that button, within 800 ms (of
+//      the app being ready, after a load or reload). While the page counts as hidden its observers say nothing, as on the
+//      iPhone, so only the way back can put the bar right. Then Top (Me > Tab bar position): with Me scrolled down the bar
+//      shows below the header and every button answers (V43-12); and with a live workout made small, the pill sits at the
+//      bottom of what shows and a real tap on it opens the workout (V43-11)
 //   P  startup: goto to the first #main .card and to state.ready, 3 runs, the median printed and held under 4000 ms
 //      (WebKit) / 3000 ms (Chromium), the web font answered locally; the listeners opened at startup are fewer than Version 42's (27 against 34)
 // Run: node tests/v43.test.js   (ML_ONLY=W,S; ML_BROWSER=webkit or chromium; ML_STACK=1 prints a section's stack)
@@ -1033,7 +1037,7 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
 
     /* ---------- B: the tab bar stays on screen and tappable inside the artifact viewer (V43-9) ---------- */
     await section('B', async () => {
-      const P = B + ' B ', http = require('http'), HEAD = 98, KBD = 336;
+      const P = B + ' B ', http = require('http'), HEAD = 98, KBD = 336; errors.length = 0;
       // The host, as the Claude app draws it: the artifact viewer's header (98 px) above a frame of the app, from another
       // site, as tall as the screen, so the frame's bottom is 98 px below the screen. body.tall makes the frame 1600 px
       // and lets the host scroll it (the frame itself is never told: no scroll or resize event reaches it).
@@ -1055,6 +1059,10 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => vis });
           Object.defineProperty(document, 'hidden', { configurable: true, get: () => vis === 'hidden' });
           window.__setVis = v => { vis = v; document.dispatchEvent(new Event('visibilitychange')); };
+          // as on the iPhone, an observer says nothing while the page is hidden, and what it would have said is lost
+          // (src/64-dock.js, Version 32): only the way back (the page turning visible, the guard) can put the bar right
+          const IO = window.IntersectionObserver;
+          if (IO) window.IntersectionObserver = class extends IO { constructor(cb, o) { super((es, ob) => { if (vis !== 'hidden') cb(es, ob); }, o); } };
           // a pop-up in the middle of the screen (a week's final result) covers the bar on purpose: closed as it opens, as
           // helpers.newPage does for every suite
           window.addEventListener('DOMContentLoaded', () => {
@@ -1071,7 +1079,7 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           for (let i = 0; i < 100 && !fr(); i++) await wait(100);
           await fr().waitForFunction(() => !window.__before && window.MorningLaps && window.MorningLaps.state.ready && !!document.querySelector('#main > *'), null, { timeout: 20000 });
           await fr().evaluate(() => { const L = window.MorningLaps; for (let n = 0; L.state.ov && n < 8; n++) L.closeOv(); }); // a pop-up steps the bar aside on purpose
-          await wait(800);
+          await wait(100); // the bar is checked from here: docked within 800 ms of the app being ready
         };
         const host = (f, a) => page.evaluate(f, a);
         // Where the bar is on the screen, and whether a finger on each of its buttons reaches it: inside the part of the
@@ -1174,7 +1182,47 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           await bar('Coach: the keyboard closed');
           await tapTab('train'); await bar('Train: after the keyboard');
         }
-        check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+        // Top (Me > Tab bar position, the way out if the bottom bar misbehaves) with a live workout made small: the pill,
+        // the way back into the workout, sits at the bottom of what shows and answers a tap (V43-11: in Top mode it was not
+        // lifted, so the header's cut hid it)
+        const tapIn = async sel => { // a real tap at the element's place on the screen; false when it is not drawn
+          const r = await fr().evaluate(q => { const e = document.querySelector(q); if (!e || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, sel);
+          if (!r) return false; await wait(200);
+          const r2 = await fr().evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, sel);
+          const h = await host(() => { const b = document.getElementById('app').getBoundingClientRect(); return { x: b.left, y: b.top }; });
+          await page.touchscreen.tap(h.x + r2.x, h.y + r2.y); await wait(400); return true;
+        };
+        await tapTab('me');
+        check(P + 'Top: Me > Tab bar position > Top is drawn and tapped', await tapIn('[data-a="tabpos"][data-v="top"]'), '');
+        const topOn = await fr().evaluate(() => document.documentElement.classList.contains('tabtop'));
+        check(P + 'Top: the bar moves under the title', topOn, String(topOn));
+        { // scrolled down Me in Top: every button under the finger (V43-12: the header covered the bar once the page scrolled)
+          const o = await look(), sy = await fr().evaluate(() => Math.round(window.scrollY));
+          check(P + 'Top: with Me scrolled down, the bar shows under the header and each of its buttons is under the finger', o.f.shown && o.f.tabs.length >= 4 && o.top >= 0 && !o.miss.length && sy > 200, JSON.stringify({ top: o.top, bottom: o.bottom, scrollY: sy, miss: o.miss }));
+        }
+        await tapTab('train');
+        check(P + 'Top: Start Workout on the plain day is drawn and tapped', await tapIn('#planStart'), '');
+        if (await fr().evaluate(() => !!document.querySelector('#pvStart'))) await tapIn('#pvStart');
+        for (let k = 0; k < 30 && !(await fr().evaluate(() => !!window.MorningLaps.wmState())); k++) await wait(100);
+        if (await fr().evaluate(() => !!document.querySelector('#wmStartSeq'))) await tapIn('#wmStartSeq');
+        await wait(600);
+        check(P + 'Top: live mode is made small with its button', await tapIn('#wmMin'), '');
+        await wait(600);
+        const pill = await fr().evaluate(() => { const p = document.getElementById('wmPill'), b = p && !p.hidden && p.getBoundingClientRect(); if (!b) return null; const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { top: b.top, bottom: b.bottom, x: b.left + b.width / 2, y: b.top + b.height / 2, hit: !!(e && e.closest('#wmPill')), mini: !!(window.MorningLaps.wmState() || {}).mini, lift: window.MorningLaps.dock.lift }; });
+        if (!pill) check(P + 'Top: the live pill shows', false, '');
+        else {
+          const ph = await host(p => { const fr = document.getElementById('app').getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight, x = fr.left + p.x, y = fr.top + p.y, e = y < vh ? document.elementFromPoint(x, y) : null; return { fy: fr.top, vh, hit: e ? e.id : null }; }, pill);
+          const top = Math.round(ph.fy + pill.top), bottom = Math.round(ph.fy + pill.bottom);
+          check(P + 'Top: the live pill is at the bottom of what shows and under the finger', pill.mini && top >= 0 && bottom <= Math.round(ph.vh) && bottom >= Math.round(ph.vh) - 40 && pill.hit && ph.hit === 'app', JSON.stringify({ top, bottom, visible: Math.round(ph.vh), lift: pill.lift, hit: pill.hit, host: ph.hit }));
+          await page.touchscreen.tap(Math.round(pill.x), Math.round(ph.fy + pill.y)); await wait(600);
+          const open = await fr().evaluate(() => { const w = window.MorningLaps.wmState(); return !!w && !w.mini; });
+          check(P + 'Top: a real tap on the pill opens the live workout again', open, String(open));
+        }
+        // live mode asks for the screen wake lock and full screen; this host's frame grants neither, and the browser says so
+        // (WebKit as a page error, Chromium in the console) though the app catches both (src/65-workout.js): those notices
+        // alone are not the app's errors
+        const own = errors.filter(e => !/^(\/127\.0\.0\.1:\d+'\.|Permissions? policy)/i.test(e) && !/Permission policy '(ScreenWakeLock|Fullscreen)'/i.test(e));
+        check(P + 'no errors (the browser\'s notices about the wake lock and full screen this host does not grant aside)', !own.length, own.join(' | ')); errors.length = 0;
       } finally { srv.close(); }
     });
 

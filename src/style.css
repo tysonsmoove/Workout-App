@@ -794,7 +794,7 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .wm { bottom: var(--lift, 0px); height: auto; }
 .kbd .tabbar, .kbd .todaypill { visibility: hidden; opacity: 0; pointer-events: none; }
 /* the bar under the header instead: the same capsule, in the flow of the page, so it covers nothing */
-.tabtop .tabbar { position: sticky; top: calc(6px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: auto; width: 100%; max-width: none; margin: 4px 0 2px; z-index: 6; }
+.tabtop .tabbar { position: sticky; top: calc(52px + env(safe-area-inset-top, 0px)); bottom: auto; left: auto; right: auto; width: 100%; max-width: none; margin: 4px 0 2px; z-index: 6; } /* Version 43 (V43-12): it sticks below the header (48 px, sticky above it), which covered it once the page scrolled */
 .tabtop .wrap { padding-bottom: calc(var(--lift, 0px) + 20px + env(safe-area-inset-bottom, 0px)); }
 .tabtop .toast { bottom: calc(var(--lift, 0px) + 20px + env(safe-area-inset-bottom, 0px)); }
 .tabtop .todaypill { bottom: calc(var(--lift, 0px) + 16px + env(safe-area-inset-bottom, 0px)); }
@@ -847,7 +847,7 @@ button.stv { border: 0; background: transparent; padding: 0; min-height: 36px; b
 .wmpill .wp-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9375rem; }
 .wmpill .wp-t span { font-size: .8125rem; color: var(--muted); }
 .wmpill .wp-up { font-size: 1.125rem; color: var(--muted); }
-.tabtop .wmpill { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.tabtop .wmpill { bottom: calc(var(--lift, 0px) + 16px + env(safe-area-inset-bottom, 0px)); } /* Version 43 (V43-11): lifted like the rest, or the header's cut hid it in Top mode */
 .wkrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid var(--line); }
 .wkrow > span { display: grid; min-width: 0; flex: 1 1 160px; }
 .stepper.sm { grid-template-columns: 40px 64px 40px; gap: 4px; }
@@ -1092,7 +1092,7 @@ button.quiet { background: var(--accent-soft); color: var(--accent); padding: 6p
 :root:has(#wmPill:not([hidden])) .tabbar.mini { width: 56px; height: 52px; margin: 0; right: auto; left: max(calc(14px + env(safe-area-inset-left, 0px)), calc(50% - 250px)); grid-template-columns: 1fr; padding: 4px; }
 :root:has(#wmPill:not([hidden])) .tabbar.mini a:not(.on), :root:has(#wmPill:not([hidden])) .tabbar.mini .tb-bub { display: none; }
 :root:has(.tabbar.mini) #wmPill:not([hidden]) { bottom: calc(var(--lift, 0px) + 12px + env(safe-area-inset-bottom, 0px)); left: calc(max(calc(14px + env(safe-area-inset-left, 0px)), calc(50% - 250px)) + 64px); right: auto; margin: 0; width: calc(min(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), 500px) - 64px); min-height: 52px; }
-.tabtop #wmPill { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.tabtop #wmPill { bottom: calc(var(--lift, 0px) + 16px + env(safe-area-inset-bottom, 0px)); } /* Version 43 (V43-11): lifted like the rest, or the header's cut hid it in Top mode */
 :root:has(#wmPill:not([hidden])) .composer { bottom: calc(var(--bar-h) + var(--lift, 0px) + 80px + env(safe-area-inset-bottom, 0px)); }
 :root:has(#wmPill:not([hidden])).kbd .composer { bottom: calc(var(--lift, 0px) + 6px); }
 :root:has(#wmPill:not([hidden])) main[data-tab="coach"] { padding-bottom: 164px; }

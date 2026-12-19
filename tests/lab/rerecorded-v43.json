@@ -142,6 +142,11 @@
    "name": "Compete > How scoring stays fair: the version 3 rule (100 points from workouts, Move 77, Bonus 23) and the line for the week the change arrives in",
    "webkit": 1,
    "chromium": 1
+  },
+  {
+   "name": "Me > Tab bar position > Top: with the page scrolled, the bar sticks below the header instead of under it (V43-12)",
+   "webkit": 1,
+   "chromium": 1
   }
  ],
  "writes_note": "Every weekgoals snapshot Version 43 writes in the lab world has no kcal, lo, hi, waterOz, protein or placeholder, because no earlier snapshot exists to carry them from (Versions 40 to 42 read such a snapshot with their live targets). Stored badges are kept; the fuel1 badge is no longer earned, so new badge lists lack it. Food is never written: 05-activities-rest world 1 (the Health paste) and 15-me-backup world 3 (the browser-only food entry) make one write fewer, so those worlds are listed whole (\"all\"). Chat hellos and results carry the score numbers above; 17-midnight-week world 2 closes the week of Dec 7 at 19-17 (was 20-17); 13-coach-memory-push moves the push from the hello to the first excuse reply.",
