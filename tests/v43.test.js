@@ -55,6 +55,9 @@
 //      knees when she protects them) and logs it; a live stair stepper runs as a timer; the coach's Healthplex line and
 //      its activity list name it, and every tool description stays under 1024 bytes
 //   V  a coach tip's label (read by VoiceOver) has one period before "Tap to open the chat", not two (V43-8)
+//   M  the app's own scroll never shrinks the tab bar (V43-10): back on Me, which opens at its place 900 px down, with the
+//      phone busy for 600 ms before the scroll event lands, the bar stays full size; scrolling on down by hand still
+//      shrinks it and scrolling up brings it back
 //   B  the tab bar inside the artifact viewer (V43-9; Tyson's iPhone, Sat Dec 19: the bar was below the screen and could not be
 //      tapped): the app in a frame from another site under a 98 px header, as the Claude app draws it, at iPhone 15 size,
 //      Sat 2:21 pm, Train > Log with the check-in. On each tab (reached by a real tap on the bar), after the page scrolls
@@ -1000,6 +1003,31 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
         return M(() => { const b = document.getElementById('tipMain'); return b && !document.getElementById('tipb').hidden ? b.getAttribute('aria-label') : null; }); };
       const a1 = await lab('That counts: 3 of 5 active days this week.');
       check(P + 'a coach tip that ends in a period is read with one period before "Tap to open the chat"', a1 === 'Coach tip: That counts: 3 of 5 active days this week. Tap to open the chat.', JSON.stringify(a1));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
+    /* ---------- M: the app's own scroll never shrinks the tab bar, however late its scroll event comes (V43-10) ---------- */
+    await section('M', async () => {
+      const P = B + ' M ';
+      await open({ time: pm(TUE), docs: sDocs({}) });
+      const mini = () => M(() => document.getElementById('tabs').classList.contains('mini'));
+      const y = () => M(() => Math.round(window.scrollY));
+      await go(page, 'me'); await ff(300);
+      await M(() => window.scrollTo(0, 900)); await page.waitForTimeout(300);
+      check(P + 'scrolling Me down by hand shrinks the bar', await mini() && await y() === 900, JSON.stringify([await mini(), await y()]));
+      await go(page, 'train'); await ff(300);
+      await M(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+      check(P + 'Train at the top: the bar is full size', !(await mini()), String(await mini()));
+      // back to Me: the app puts the page back at its place (900); the phone stays busy for 600 ms before the scroll event
+      // lands (a long tab still drawing; Version 42 shrank the bar here, and the lab's clock jump did the same: 15-me-looks 048)
+      const busy = await M(() => { location.hash = 'me'; window.dispatchEvent(new HashChangeEvent('hashchange')); const t0 = Date.now(); let n = 0; while (Date.now() - t0 < 600 && n < 3e8) n++; return Date.now() - t0; });
+      await page.waitForTimeout(400);
+      const back = { busy, y: await y(), mini: await mini(), tab: await M(() => window.MorningLaps.state.tab) };
+      check(P + 'Me opens at its place (900) with the bar full size, though the scroll event came 600 ms late', back.tab === 'me' && back.y === 900 && !back.mini && busy >= 600, JSON.stringify(back));
+      await M(() => window.scrollTo(0, 1200)); await page.waitForTimeout(300);
+      check(P + 'scrolling on down by hand after that still shrinks the bar', await mini(), String(await mini()));
+      await M(() => window.scrollTo(0, 1100)); await page.waitForTimeout(300);
+      check(P + 'scrolling up brings it back', !(await mini()), String(await mini()));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 

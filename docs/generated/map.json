@@ -98,8 +98,8 @@
   },
   {
    "file": "63-nav.js",
-   "lines": 236,
-   "bytes": 20261,
+   "lines": 239,
+   "bytes": 20804,
    "head": "Version 21: the week strip, the month view, day swipes, the tab bar, sheet gestures"
   },
   {
@@ -4946,7 +4946,7 @@
    "kind": "setTimeout",
    "ms": "200",
    "file": "63-nav.js",
-   "line": 182,
+   "line": 185,
    "in": "sheetBack"
   },
   {
@@ -5256,35 +5256,35 @@
    "target": "window",
    "event": "'scroll'",
    "file": "63-nav.js",
-   "line": 163,
+   "line": 166,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchstart'",
    "file": "63-nav.js",
-   "line": 183,
+   "line": 186,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchmove'",
    "file": "63-nav.js",
-   "line": 201,
+   "line": 204,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchend'",
    "file": "63-nav.js",
-   "line": 222,
+   "line": 225,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchcancel'",
    "file": "63-nav.js",
-   "line": 235,
+   "line": 238,
    "in": "(top level)"
   },
   {
@@ -6597,8 +6597,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 11993,
-  "bytes": 1162090,
+  "lines": 11996,
+  "bytes": 1162633,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,
