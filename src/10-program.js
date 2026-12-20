@@ -540,7 +540,7 @@ async function removeRecord(date) {
   const next = acts.length ? { v: SCHEMA, date, kind: 'activity', acts, savedAt: had.savedAt || now, updatedAt: now } : null;
   applyDoc(path, next); render();
   try { if (next) await put(path, next); else await del(path); offerUndo(next ? 'Removed the ' + (n.kind === 'strength' ? 'lift' : 'treadmill entry') + '. Your activities for ' + nice(date) + ' are kept' : 'Removed', path, had); }
-  catch (e) { applyDoc(path, had); toast('Could not remove ' + nice(date) + '. Try again.'); render(); }
+  catch (e) { if (!unsaved[path]) applyDoc(path, had); toast('Could not remove ' + nice(date) + '. Try again.'); render(); } // V43-14: not over a later save still on its way
   settle();
 }
 async function saveSettings(patch) {

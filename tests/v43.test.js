@@ -1039,6 +1039,28 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
         return { during, after, later: (s.data.tyson.profile || {}).zzMark, stored: (window.__store['profiles/tyson'] || {}).zzMark };
       });
       check(P + 'a profile being saved keeps this phone\'s copy when the store\'s older one comes first', d.during === 7 && d.after === 7 && d.later === 7 && d.stored === 7, JSON.stringify(d));
+      // a refused save overlapping a later save of the same document: the later one is what shows once it lands (the
+      // refused one's put-back must not cover it)
+      const o = await M(async () => {
+        const L = window.MorningLaps, s = L.state, path = 'profiles/tyson/notes/zzover', has = () => ((s.data.tyson.notes || {}).zzover || {}).text || null;
+        window.__failSet = true;
+        const px = L.write(path, { v: 1, text: 'X' }).then(r => { window.__failSet = false; return r; }); // refused; the next set is let through
+        const py = L.put(path, { v: 1, text: 'Y' }).then(() => 'ok', () => 'refused');
+        const rx = await px, ry = await py; // read at once: a snapshot from any later save would cover a wrong screen
+        return { x: rx, y: ry, shown: has(), stored: (window.__store[path] || {}).text || null };
+      });
+      check(P + 'a refused save followed by a later save of the same note: the later one shows and is stored', o.x === false && o.y === 'ok' && o.shown === 'Y' && o.stored === 'Y', JSON.stringify(o));
+      // the other phone saves the same document just after this phone's save reached the store: its copy shows once this
+      // phone's save finishes (it is the newer one; held back while saving, it must not be lost)
+      const j = await M(async () => {
+        const L = window.MorningLaps, s = L.state, path = 'profiles/jacquie/notes/zzboth', st = window.__store; let val, armed = true;
+        Object.defineProperty(st, path, { configurable: true, enumerable: true, get: () => val, set: v => { val = v; if (armed) { armed = false; queueMicrotask(() => window.__remoteSet(path, { v: 1, text: 'from Jacquie\'s phone' })); } } });
+        await L.put(path, { v: 1, text: 'from this phone' });
+        const shown = ((s.data.jacquie.notes || {}).zzboth || {}).text || null;
+        delete st[path]; st[path] = val; // a plain value again
+        return { shown, stored: (val || {}).text || null };
+      });
+      check(P + 'the other phone\'s save landing just after this phone\'s shows once this phone\'s save finishes', j.shown === 'from Jacquie\'s phone' && j.stored === 'from Jacquie\'s phone', JSON.stringify(j));
       // a change from the other phone, with nothing of this phone's being saved, still shows
       const r = await M(() => { window.__remoteSet('profiles/tyson/chat/zzremote', { v: 1, role: 'me', text: 'from the other phone', at: new Date().toISOString() }); return !!(window.MorningLaps.state.data.tyson.chat || {}).zzremote; });
       check(P + 'a document from the other phone still shows at once', r, String(r));

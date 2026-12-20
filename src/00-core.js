@@ -204,10 +204,21 @@ function queueWrite(key, fn) { writeQ[key] = (writeQ[key] || Promise.resolve()).
 // Version 43 (V43-14): the documents this phone changed whose save has not finished. A snapshot sent for another save can
 // come before one of them reaches the store; it would put the store's older copy on the screen (a coach's reply vanished
 // for a moment after the memory notes saved). Until its own save finishes, a snapshot keeps this phone's copy of it.
-// (A refused save is put back by write().)
-const unsaved = {};
-const holdUnsaved = path => { unsaved[path] = (unsaved[path] || 0) + 1; };
-const dropUnsaved = path => { if (unsaved[path] > 1) unsaved[path]--; else delete unsaved[path]; };
+// What a snapshot said meanwhile is not lost: once the store has sent back what this phone saved, a later, different copy
+// (the other phone saved the same document after it) is put on the screen when the save finishes. A refused save is put
+// back by write() only when no later save of the same document is still on its way.
+const unsaved = {}; // path -> { n: saves on their way, sent: what the latest one sent, echo: the store sent it back, after: a later copy }
+const canonOf = v => JSON.stringify(v == null ? null : v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x));
+const holdUnsaved = (path, doc) => { const u = unsaved[path] = unsaved[path] || { n: 0 }; u.n++; u.sent = canonOf(doc); u.echo = false; u.after = null; };
+function seenUnsaved(path, doc) { // a snapshot's copy of a document this phone is still saving
+  const u = unsaved[path]; if (!u) return;
+  if (canonOf(doc) === u.sent) { u.echo = true; u.after = null; } else if (u.echo) u.after = { doc };
+}
+function dropUnsaved(path) {
+  const u = unsaved[path]; if (!u) return; if (--u.n > 0) return;
+  delete unsaved[path];
+  if (u.after) { applyDoc(path, u.after.doc); render(); }
+}
 const PATH = {
   sessions: pid => pid === 'tyson' ? 'sessions' : 'profiles/' + pid + '/sessions',   // Tyson's log keeps its original location
   session: (pid, d) => PATH.sessions(pid) + '/' + d,
@@ -288,7 +299,7 @@ function replaceCol(colPath, entries) {
   if (!host) return;
   const m = {}; entries.forEach(e => { m[e[0]] = e[1]; });
   const pre = colPath + '/', cur = host[field] || {}; // V43-14: this phone's copy of a document still being saved stays
-  Object.keys(unsaved).forEach(p => { if (p.startsWith(pre) && p.indexOf('/', pre.length) < 0) { const id = p.slice(pre.length); if (id in cur) m[id] = cur[id]; else delete m[id]; } });
+  Object.keys(unsaved).forEach(p => { if (p.startsWith(pre) && p.indexOf('/', pre.length) < 0) { const id = p.slice(pre.length); seenUnsaved(p, id in m ? m[id] : null); if (id in cur) m[id] = cur[id]; else delete m[id]; } });
   host[field] = m; bump();
 }
 function localPut(path, doc) {
@@ -319,14 +330,14 @@ async function put(path, doc) {
   if (!state.ready) throw NOT_READY;
   dropUndo(path); applyDoc(path, doc);
   if (!db) { localPut(path, doc); return 'local'; }
-  holdUnsaved(path);
+  holdUnsaved(path, doc);
   try { await queueWrite(path, () => db.doc(path).set(dbCopy(doc))); return 'synced'; } catch (e) { noteWriteError(e); throw e; } finally { dropUnsaved(path); }
 }
 async function del(path) {
   if (!state.ready) throw NOT_READY;
   dropUndo(path); applyDoc(path, null);
   if (!db) { localPut(path, null); return; }
-  holdUnsaved(path);
+  holdUnsaved(path, null);
   try { await queueWrite(path, () => db.doc(path).delete()); } catch (e) { noteWriteError(e); throw e; } finally { dropUnsaved(path); }
 }
 // write: for small one-tap saves. Puts the previous value back and says so when the store refuses.
@@ -335,7 +346,7 @@ async function write(path, doc) {
   try { if (doc == null) await del(path); else await put(path, doc); return true; }
   catch (e) {
     if (e && e.code === 'not_ready') { toast(state.storage === 'nodb' ? 'Your log cannot be reached right now, so nothing was saved.' : 'Still loading your log. Try again in a moment.', 3200); return false; }
-    applyDoc(path, prev);
+    if (!unsaved[path]) applyDoc(path, prev); // V43-14: a later save of this document still on its way shows what it saves
     toast(state.cantWrite ? 'This account can view the log but not save to it.' : 'Could not save. Check your connection and try again.', 3400);
     render(); return false;
   }
@@ -537,7 +548,8 @@ async function connect() {
   const subDoc = path => {
     need.add(path);
     db.doc(path).onSnapshot(snap => {
-      if (!unsaved[path]) applyDoc(path, snap.exists ? dbCopy(snap.data()) : null); // V43-14: not over this phone's copy while it is being saved
+      const sd = snap.exists ? dbCopy(snap.data()) : null;
+      if (!unsaved[path]) applyDoc(path, sd); else seenUnsaved(path, sd); // V43-14: not over this phone's copy while it is being saved
       (state.gotDoc = state.gotDoc || {})[path] = true;
       if (path === PATH.profile(me())) applySkin();
       if (!snap.metadata.fromCache) got(path); render();
