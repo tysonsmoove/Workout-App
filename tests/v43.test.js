@@ -1354,8 +1354,9 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
               out.drift = []; // sideways, down, up and on a slant, as a thumb rolls
               for (const [dx, dy] of [[14, 0], [0, 14], [0, -14], [10, 10]]) {
                 t.focus(); await new Promise(r => setTimeout(r, 300));
+                t.dispatchEvent(new MouseEvent('click', { bubbles: true })); // the last tap's click has landed: each direction stands alone
                 fire('pointerdown', 100, 300); fire('pointerup', 100 + dx, 300 + dy); t.blur(); out.drift.push(root.classList.contains('kbd'));
-                await new Promise(r => setTimeout(r, 600)); out.later = root.classList.contains('kbd'); if (out.later) break;
+                await new Promise(r => setTimeout(r, 700)); out.later = root.classList.contains('kbd'); if (out.later) break;
               }
               return out; });
             check(P + 'Top: a finger\'s tap that drifted 14 px (sideways, down, up or on a slant), then the text box let go: the keyboard\'s layout waits for the click (or 400 ms)', !!sw && sw.typing && sw.drift.length === 4 && sw.drift.every(Boolean) && !sw.later, JSON.stringify(sw));

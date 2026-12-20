@@ -173,6 +173,7 @@ function capStub() {
     (window.__chatAsked = window.__chatAsked || []).push({ input: String(input), tools: opts.tools.map(t => t.name), toolDefs: opts.tools.map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })) /* the lab compares these between builds */, system: opts.system, cache: opts.cache, images: opts.images ? Array.from(opts.images).map(b => ({ type: b.type, size: b.size })) : [] }); // version 31: a photo sent with the message
     if (window.__sampleMode === 'declined') throw { code: 'not_granted', message: 'the viewer said no' };
     if (window.__sampleMode === 'rate') throw { code: 'rate_limited', message: 'slow down' };
+    if (window.__sampleMode === 'badimage' && opts.images && opts.images.length) throw { code: 'invalid_request', message: 'the image could not be read' }; // version 43: a failure the photo itself causes
     // version 27: the contract's rules for page tools, checked the way the service does: one bad tool fails the whole call
     const descMax = window.__toolDescMax || 1024, enc = x => new TextEncoder().encode(String(x)).length, names = new Set();
     for (const t of opts.tools) {

@@ -172,7 +172,20 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     await page.click('#chatBusyNote [data-a="chat-again"]');
     await page.waitForFunction(n => (window.__chatAsked || []).length > n && !Object.values(window.MorningLaps.chatBusy).some(Boolean), na); await page.waitForTimeout(350);
     const again = { imgs: (await lastAsked()).images.length, chip: !!(await page.$('#chatPhotoChip')) };
-    check('P10 a photo whose call failed comes back (its chip shows again) and Ask again sends it; then it is gone', failed.imgs === 1 && failed.chip && again.imgs === 1 && !again.chip, JSON.stringify({ failed, again }));
+    check('P10 a photo whose call was turned away (busy) comes back (its chip shows again) and Ask again sends it; then it is gone', failed.imgs === 1 && failed.chip && again.imgs === 1 && !again.chip, JSON.stringify({ failed, again }));
+    // ... but not after a failure the photo itself may cause: Ask again then goes without it and gets an answer
+    await page.setInputFiles('#chatPhoto', await photo(600, 800)); await page.waitForSelector('#chatPhotoChip');
+    await M(() => { window.__sampleMode = 'badimage'; });
+    const nb = await M(() => (window.__chatAsked || []).length);
+    await page.fill('#chatText', 'and this one'); await page.click('#chatSend');
+    await page.waitForFunction(n => (window.__chatAsked || []).length > n && !Object.values(window.MorningLaps.chatBusy).some(Boolean) && !!document.getElementById('chatFail'), nb); await page.waitForTimeout(300);
+    const bad = { imgs: (await lastAsked()).images.length, chip: !!(await page.$('#chatPhotoChip')) };
+    await M(() => { window.__sampleMode = 'ok'; window.__chatScript = []; window.__chatText = 'Looks like a lat pulldown.\nMEMORY: x'; window.__chatToolOut = null; });
+    const nb2 = await M(() => (window.__chatAsked || []).length);
+    await page.click('#chatFail [data-a="chat-again"]');
+    await page.waitForFunction(n => (window.__chatAsked || []).length > n && !Object.values(window.MorningLaps.chatBusy).some(Boolean), nb2); await page.waitForTimeout(350);
+    const ok2 = { imgs: (await lastAsked()).images.length, answered: !(await page.$('#chatFail')) };
+    check('P11 after a failure the photo may have caused, it does not come back and Ask again is answered without it', bad.imgs === 1 && !bad.chip && ok2.imgs === 0 && ok2.answered, JSON.stringify({ bad, ok2 }));
   });
 
   /* --- C: check-ins and pain notes --- */

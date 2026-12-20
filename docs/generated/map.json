@@ -165,7 +165,7 @@
   {
    "file": "78-chat.js",
    "lines": 311,
-   "bytes": 37127,
+   "bytes": 37311,
    "head": "Version 25: talk to the coach (text only)"
   },
   {
@@ -6626,7 +6626,7 @@
  "counts": {
   "modules": 48,
   "lines": 12052,
-  "bytes": 1168676,
+  "bytes": 1168860,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,
