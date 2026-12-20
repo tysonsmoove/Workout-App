@@ -1010,6 +1010,41 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
+    /* ---------- D: a snapshot sent for another save never takes back what this phone is still saving (V43-14) ---------- */
+    await section('D', async () => {
+      const P = B + ' D ';
+      await open({ time: pm(TUE), docs: sDocs({}) });
+      // a coach's reply being saved (the store has it 20 ms later), and a save of something else landing first: every
+      // listener gets a snapshot, and the chat's has no reply yet (Version 42 took the reply off the screen until its own
+      // save landed: the reply bubble vanished for a moment after the memory notes saved)
+      const c = await M(async () => {
+        const L = window.MorningLaps, s = L.state, path = 'profiles/tyson/chat/zzheld', has = () => !!(s.data.tyson.chat || {}).zzheld;
+        const p = L.put(path, { v: 1, role: 'coach', text: 'Held reply', at: new Date().toISOString() });
+        const before = has();
+        window.__remoteSet('profiles/jacquie/notes/zzother', { v: 1, text: 'another save' });
+        const during = has(), inStore = !!window.__store[path];
+        await p; const after = has(), stored = !!window.__store[path];
+        window.__remoteSet('profiles/jacquie/notes/zzother2', { v: 1, text: 'one more' });
+        return { before, during, inStoreDuring: inStore, after, stored, later: has() };
+      });
+      check(P + 'a chat message being saved stays on the phone when a snapshot without it comes first, and stays after its save', c.before && !c.inStoreDuring && c.during && c.after && c.stored && c.later, JSON.stringify(c));
+      // the same for one document (the profile): the store's older copy does not replace it while it is being saved
+      const d = await M(async () => {
+        const L = window.MorningLaps, s = L.state, cur = JSON.parse(JSON.stringify(s.data.tyson.profile || {}));
+        const p = L.put('profiles/tyson', Object.assign(cur, { zzMark: 7 }));
+        window.__remoteSet('profiles/jacquie/notes/zzother3', { v: 1, text: 'another save' });
+        const during = (s.data.tyson.profile || {}).zzMark;
+        await p; const after = (s.data.tyson.profile || {}).zzMark;
+        window.__remoteSet('profiles/jacquie/notes/zzother4', { v: 1, text: 'one more' });
+        return { during, after, later: (s.data.tyson.profile || {}).zzMark, stored: (window.__store['profiles/tyson'] || {}).zzMark };
+      });
+      check(P + 'a profile being saved keeps this phone\'s copy when the store\'s older one comes first', d.during === 7 && d.after === 7 && d.later === 7 && d.stored === 7, JSON.stringify(d));
+      // a change from the other phone, with nothing of this phone's being saved, still shows
+      const r = await M(() => { window.__remoteSet('profiles/tyson/chat/zzremote', { v: 1, role: 'me', text: 'from the other phone', at: new Date().toISOString() }); return !!(window.MorningLaps.state.data.tyson.chat || {}).zzremote; });
+      check(P + 'a document from the other phone still shows at once', r, String(r));
+      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
+    });
+
     /* ---------- M: the app's own scroll never shrinks the tab bar, however late its scroll event comes (V43-10) ---------- */
     await section('M', async () => {
       const P = B + ' M ';

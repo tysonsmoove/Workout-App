@@ -1662,6 +1662,13 @@ function avatarHTML(pid, cls) { const p = P(pid); return '<span class="av ' + (c
 let db = null;
 const writeQ = {};
 function queueWrite(key, fn) { writeQ[key] = (writeQ[key] || Promise.resolve()).then(fn, fn); return writeQ[key]; }
+// Version 43 (V43-14): the documents this phone changed whose save has not finished. A snapshot sent for another save can
+// come before one of them reaches the store; it would put the store's older copy on the screen (a coach's reply vanished
+// for a moment after the memory notes saved). Until its own save finishes, a snapshot keeps this phone's copy of it.
+// (A refused save is put back by write().)
+const unsaved = {};
+const holdUnsaved = path => { unsaved[path] = (unsaved[path] || 0) + 1; };
+const dropUnsaved = path => { if (unsaved[path] > 1) unsaved[path]--; else delete unsaved[path]; };
 const PATH = {
   sessions: pid => pid === 'tyson' ? 'sessions' : 'profiles/' + pid + '/sessions',   // Tyson's log keeps its original location
   session: (pid, d) => PATH.sessions(pid) + '/' + d,
@@ -1740,7 +1747,10 @@ function replaceCol(colPath, entries) {
   else if (colPath === 'preps') { host = state; field = 'preps'; }
   else if (s[0] === 'profiles' && state.data[s[1]] && (s[2] === 'sessions' || s[2] === 'food' || s[2] === 'health' || s[2] === 'weekgoals' || s[2] === 'meals' || s[2] === 'plans' || s[2] === 'notes' || s[2] === 'sleep' || s[2] === 'chat' || s[2] === 'recaps')) { host = state.data[s[1]]; field = s[2]; }
   if (!host) return;
-  const m = {}; entries.forEach(e => { m[e[0]] = e[1]; }); host[field] = m; bump();
+  const m = {}; entries.forEach(e => { m[e[0]] = e[1]; });
+  const pre = colPath + '/', cur = host[field] || {}; // V43-14: this phone's copy of a document still being saved stays
+  Object.keys(unsaved).forEach(p => { if (p.startsWith(pre) && p.indexOf('/', pre.length) < 0) { const id = p.slice(pre.length); if (id in cur) m[id] = cur[id]; else delete m[id]; } });
+  host[field] = m; bump();
 }
 function localPut(path, doc) {
   if (path.indexOf('sessions/') === 0) { const m = lsGet('ml.sessions', {}); if (doc == null) delete m[path.slice(9)]; else m[path.slice(9)] = doc; lsSet('ml.sessions', m); }
@@ -1770,13 +1780,15 @@ async function put(path, doc) {
   if (!state.ready) throw NOT_READY;
   dropUndo(path); applyDoc(path, doc);
   if (!db) { localPut(path, doc); return 'local'; }
-  try { await queueWrite(path, () => db.doc(path).set(dbCopy(doc))); return 'synced'; } catch (e) { noteWriteError(e); throw e; }
+  holdUnsaved(path);
+  try { await queueWrite(path, () => db.doc(path).set(dbCopy(doc))); return 'synced'; } catch (e) { noteWriteError(e); throw e; } finally { dropUnsaved(path); }
 }
 async function del(path) {
   if (!state.ready) throw NOT_READY;
   dropUndo(path); applyDoc(path, null);
   if (!db) { localPut(path, null); return; }
-  try { await queueWrite(path, () => db.doc(path).delete()); } catch (e) { noteWriteError(e); throw e; }
+  holdUnsaved(path);
+  try { await queueWrite(path, () => db.doc(path).delete()); } catch (e) { noteWriteError(e); throw e; } finally { dropUnsaved(path); }
 }
 // write: for small one-tap saves. Puts the previous value back and says so when the store refuses.
 async function write(path, doc) {
@@ -1986,7 +1998,8 @@ async function connect() {
   const subDoc = path => {
     need.add(path);
     db.doc(path).onSnapshot(snap => {
-      applyDoc(path, snap.exists ? dbCopy(snap.data()) : null); (state.gotDoc = state.gotDoc || {})[path] = true;
+      if (!unsaved[path]) applyDoc(path, snap.exists ? dbCopy(snap.data()) : null); // V43-14: not over this phone's copy while it is being saved
+      (state.gotDoc = state.gotDoc || {})[path] = true;
       if (path === PATH.profile(me())) applySkin();
       if (!snap.metadata.fromCache) got(path); render();
     }, fail);

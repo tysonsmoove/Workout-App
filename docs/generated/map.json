@@ -2,8 +2,8 @@
  "modules": [
   {
    "file": "00-core.js",
-   "lines": 546,
-   "bytes": 41299,
+   "lines": 559,
+   "bytes": 42402,
    "head": "Dates (calendar math in UTC, \"today\" in Indianapolis)"
   },
   {
@@ -4356,98 +4356,98 @@
    "fn": "lsGet",
    "key": "'ml.sessions'",
    "file": "00-core.js",
-   "line": 285,
+   "line": 295,
    "in": "localPut"
   },
   {
    "fn": "lsSet",
    "key": "'ml.sessions'",
    "file": "00-core.js",
-   "line": 285,
+   "line": 295,
    "in": "localPut"
   },
   {
    "fn": "lsSet",
    "key": "'ml.settings'",
    "file": "00-core.js",
-   "line": 286,
+   "line": 296,
    "in": "localPut"
   },
   {
    "fn": "lsGet",
    "key": "'ml.kv'",
    "file": "00-core.js",
-   "line": 287,
+   "line": 297,
    "in": "localPut"
   },
   {
    "fn": "lsSet",
    "key": "'ml.kv'",
    "file": "00-core.js",
-   "line": 287,
+   "line": 297,
    "in": "localPut"
   },
   {
    "fn": "lsGet",
    "key": "'ml.sessions'",
    "file": "00-core.js",
-   "line": 290,
+   "line": 300,
    "in": "localDocs"
   },
   {
    "fn": "lsGet",
    "key": "'ml.settings'",
    "file": "00-core.js",
-   "line": 292,
+   "line": 302,
    "in": "localDocs"
   },
   {
    "fn": "lsGet",
    "key": "'ml.kv'",
    "file": "00-core.js",
-   "line": 293,
+   "line": 303,
    "in": "localDocs"
   },
   {
    "fn": "lsGet",
    "key": "k",
    "file": "00-core.js",
-   "line": 392,
+   "line": 404,
    "in": "prefGet"
   },
   {
    "fn": "lsSet",
    "key": "k",
    "file": "00-core.js",
-   "line": 394,
+   "line": 406,
    "in": "prefSet"
   },
   {
    "fn": "lsSet",
    "key": "pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid",
    "file": "00-core.js",
-   "line": 418,
+   "line": 430,
    "in": "(anonymous)"
   },
   {
    "fn": "lsSet",
    "key": "'ml.ui'",
    "file": "00-core.js",
-   "line": 421,
+   "line": 433,
    "in": "persistDrafts"
   },
   {
    "fn": "lsGet",
    "key": "pid === 'tyson' ? 'ml.drafts' : 'ml.drafts.' + pid",
    "file": "00-core.js",
-   "line": 500,
+   "line": 512,
    "in": "(anonymous)"
   },
   {
    "fn": "lsGet",
    "key": "'ml.ui'",
    "file": "00-core.js",
-   "line": 501,
+   "line": 513,
    "in": "connect"
   },
   {
@@ -4827,28 +4827,28 @@
    "kind": "setTimeout",
    "ms": "300",
    "file": "00-core.js",
-   "line": 397,
+   "line": 409,
    "in": "prefSet"
   },
   {
    "kind": "setTimeout",
    "ms": "1500",
    "file": "00-core.js",
-   "line": 420,
+   "line": 432,
    "in": "persistDrafts"
   },
   {
    "kind": "setTimeout",
    "ms": "10000",
    "file": "00-core.js",
-   "line": 453,
+   "line": 465,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "10000",
    "file": "00-core.js",
-   "line": 503,
+   "line": 515,
    "in": "connect"
   },
   {
@@ -6067,25 +6067,25 @@
   {
    "target": "ref",
    "file": "00-core.js",
-   "line": 454,
+   "line": 466,
    "in": "(anonymous)"
   },
   {
    "target": "db.collection(colPath)",
    "file": "00-core.js",
-   "line": 519,
+   "line": 531,
    "in": "subCol"
   },
   {
    "target": "db.doc(path)",
    "file": "00-core.js",
-   "line": 527,
+   "line": 539,
    "in": "subDoc"
   },
   {
    "target": "db.doc(path)",
    "file": "00-core.js",
-   "line": 536,
+   "line": 549,
    "in": "subOwn"
   }
  ],
@@ -6094,91 +6094,91 @@
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 312,
+   "line": 323,
    "in": "(anonymous)"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 318,
+   "line": 330,
    "in": "(anonymous)"
   },
   {
    "fn": "del",
    "path": "path",
    "file": "00-core.js",
-   "line": 323,
+   "line": 335,
    "in": "write"
   },
   {
    "fn": "put",
    "path": "path",
    "file": "00-core.js",
-   "line": 323,
+   "line": 335,
    "in": "write"
   },
   {
    "fn": "write",
    "path": "PATH.profile(pid)",
    "file": "00-core.js",
-   "line": 335,
+   "line": 347,
    "in": "saveProfile"
   },
   {
    "fn": "db.doc",
    "path": "acctPath",
    "file": "00-core.js",
-   "line": 403,
+   "line": 415,
    "in": "(anonymous)"
   },
   {
    "fn": "db.doc",
    "path": "acctDraftsPath",
    "file": "00-core.js",
-   "line": 411,
+   "line": 423,
    "in": "(anonymous)"
   },
   {
    "fn": "put",
    "path": "p",
    "file": "00-core.js",
-   "line": 438,
+   "line": 450,
    "in": "importLocal"
   },
   {
    "fn": "db.doc",
    "path": "PATH.food(pid, d)",
    "file": "00-core.js",
-   "line": 470,
+   "line": 482,
    "in": "(anonymous)"
   },
   {
    "fn": "db.collection",
    "path": "c[0]",
    "file": "00-core.js",
-   "line": 495,
+   "line": 507,
    "in": "(anonymous)"
   },
   {
    "fn": "db.collection",
    "path": "colPath",
    "file": "00-core.js",
-   "line": 519,
+   "line": 531,
    "in": "subCol"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 527,
+   "line": 539,
    "in": "subDoc"
   },
   {
    "fn": "db.doc",
    "path": "path",
    "file": "00-core.js",
-   "line": 536,
+   "line": 549,
    "in": "subOwn"
   },
   {
@@ -6618,8 +6618,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12008,
-  "bytes": 1164099,
+  "lines": 12021,
+  "bytes": 1165202,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,
