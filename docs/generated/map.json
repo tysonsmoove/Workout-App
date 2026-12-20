@@ -104,8 +104,8 @@
   },
   {
    "file": "64-dock.js",
-   "lines": 161,
-   "bytes": 13466,
+   "lines": 165,
+   "bytes": 13995,
    "head": "Version 22: keeping the tab bar on the part of the screen that can be seen"
   },
   {
@@ -1987,7 +1987,7 @@
    {
     "key": "tabpos",
     "file": "64-dock.js",
-    "line": 160,
+    "line": 164,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4538,14 +4538,14 @@
    "fn": "lsGet",
    "key": "'ml.tabpos'",
    "file": "64-dock.js",
-   "line": 145,
+   "line": 149,
    "in": "tabPos"
   },
   {
    "fn": "lsSet",
    "key": "'ml.tabpos'",
    "file": "64-dock.js",
-   "line": 160,
+   "line": 164,
    "in": "ACT.tabpos"
   },
   {
@@ -4974,35 +4974,35 @@
    "kind": "setTimeout",
    "ms": "0",
    "file": "64-dock.js",
-   "line": 95,
+   "line": 99,
    "in": "tapDone"
   },
   {
    "kind": "setTimeout",
    "ms": "400",
    "file": "64-dock.js",
-   "line": 99,
+   "line": 103,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "64-dock.js",
-   "line": 105,
+   "line": 109,
    "in": "(anonymous)"
   },
   {
    "kind": "setInterval",
    "ms": "250",
    "file": "64-dock.js",
-   "line": 111,
+   "line": 115,
    "in": "dockStart"
   },
   {
    "kind": "setInterval",
    "ms": "1000",
    "file": "64-dock.js",
-   "line": 116,
+   "line": 120,
    "in": "dockWake"
   },
   {
@@ -5347,42 +5347,49 @@
    "target": "document",
    "event": "'click'",
    "file": "64-dock.js",
-   "line": 99,
+   "line": 98,
+   "in": "dockStart"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "64-dock.js",
+   "line": 103,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'focusout'",
    "file": "64-dock.js",
-   "line": 96,
+   "line": 100,
    "in": "dockStart"
   },
   {
    "target": "window",
    "event": "'resize'",
    "file": "64-dock.js",
-   "line": 102,
+   "line": 106,
    "in": "dockStart"
   },
   {
    "target": "window.visualViewport",
    "event": "'resize'",
    "file": "64-dock.js",
-   "line": 103,
+   "line": 107,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'visibilitychange'",
    "file": "64-dock.js",
-   "line": 109,
+   "line": 113,
    "in": "dockStart"
   },
   {
    "target": "window",
    "event": "'focus'",
    "file": "64-dock.js",
-   "line": 110,
+   "line": 114,
    "in": "dockStart"
   },
   {
@@ -6053,7 +6060,7 @@
   {
    "kind": "MutationObserver",
    "file": "64-dock.js",
-   "line": 105,
+   "line": 109,
    "in": "dockStart"
   },
   {
@@ -6618,8 +6625,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12043,
-  "bytes": 1167319,
+  "lines": 12047,
+  "bytes": 1167848,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,
@@ -6629,7 +6636,7 @@
   "ovOverrides": 0,
   "sheetMethodWraps": 2,
   "timers": 58,
-  "listeners": 116,
+  "listeners": 117,
   "observers": 4,
   "snapshots": 4
  }

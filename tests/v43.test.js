@@ -1328,6 +1328,15 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
               const p2 = await fr().evaluate(() => ({ open: !!window.MorningLaps.state.coachPinOpen, ev: window.__ev }));
               check(P + 'Top: typing to the coach, a real tap on the pin\'s button lands on it (the pin stays under the finger)', p2.open !== pb.open, JSON.stringify(p2));
             }
+            // the text box let go of by the app, not by a tap, just after a finger tapped into it (Send clears and redraws it as
+            // its click runs): nothing is waiting for a click, so the keyboard's layout ends at once (V43-15: Version 43 held
+            // it 400 ms, the bar came back after the chat had scrolled to its end, and a coach's reply then did not scroll into view)
+            const bx2 = await fr().evaluate(() => { const b = document.getElementById('chatText'), r = b && b.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+            if (bx2) {
+              await page.touchscreen.tap(bx2.x, h0 + bx2.y); await wait(100);
+              const q = await fr().evaluate(() => { const was = { typing: document.activeElement && document.activeElement.id, kbd: document.documentElement.classList.contains('kbd') }; document.activeElement.blur(); return Object.assign(was, { kbdAfter: document.documentElement.classList.contains('kbd') }); });
+              check(P + 'Top: the app lets go of the text box just after a finger tapped into it: the keyboard\'s layout ends at once', q.typing === 'chatText' && q.kbd && !q.kbdAfter, JSON.stringify(q));
+            } else check(P + 'Top: the coach\'s text box is drawn again', false, '');
             await fr().evaluate(() => document.activeElement && document.activeElement.blur()); await wait(400);
             const o2 = await look();
             check(P + 'Top: the keyboard closed, the bar is back under the header and each of its buttons is under the finger', o2.f.shown && o2.f.tabs.length >= 4 && o2.top >= 0 && !o2.miss.length, JSON.stringify({ top: o2.top, miss: o2.miss }));
