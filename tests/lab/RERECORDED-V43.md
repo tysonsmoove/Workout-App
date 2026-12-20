@@ -31,6 +31,7 @@ Steps listed: 698 in WebKit, 698 in Chromium.
 - 3 / 3: Dec 1 restore card: no score part when the score cannot move (Tyson, Dec 18)
 - 3 / 3: Import banner: browser-only food entries not counted or imported
 - 3 / 3: Compete and the week result: no fuel icon
+- 3 / 0: WebKit only: in Coach (12-coach-chat 045 and 046, 13-coach-memory-push Jacquie 002), after Send by a mouse click the text box has let go, and the keyboard layout now ends at the tab bar fix's next quarter-second check (V43-9, V43-22), so the coach's suggestion chips show, as they always did in Chromium
 - 2 / 2: Me > Health shortcut steps: no water sample, five lines
 - 1 / 1: Morning plan wording: "Up and dressed." (no water)
 - 1 / 1: Compete > How scoring stays fair: the version 3 rule, and the line for the week the change arrives in says earlier-rules points already earned still count and no new ones can be added (Tyson, Dec 18)
@@ -136,5 +137,5 @@ Write worlds: 01-first-launch world 1: #0, #1; 02-lock world 1: #0, #1, #2, #3, 
 - 14-compete: gain-tip-opens-fuel
 - 15-me-looks: look-a-fuel, look-b-fuel
 - 15-me: targets-card, targets-sex-female-unsaved, targets-age-refused, targets-edited, targets-saved, targets-next-monday, doctor-calories-refused, doctor-saved, targets-from-doctor, doctor-cleared
-- 16-jacquie-day: the, fuel, water-8-oz, water-bottle, add-food-sheet, food-search-banana, banana-sheet, banana-added-to-lunch, copy-from-yesterday, fuel-after-food, tyson-logs-12-oz-water
+- 16-jacquie-day: fuel, water-8-oz, water-bottle, add-food-sheet, food-search-banana, banana-sheet, banana-added-to-lunch, copy-from-yesterday, fuel-after-food, tyson-logs-12-oz-water
 - 17-midnight-week: a-fuel-2358, a-water-before-midnight, a-fuel-after-midnight, a-water-after-midnight

@@ -119,6 +119,11 @@
    "chromium": 3
   },
   {
+   "name": "WebKit only: in Coach (12-coach-chat 045 and 046, 13-coach-memory-push Jacquie 002), after Send by a mouse click the text box has let go, and the keyboard layout now ends at the tab bar fix's next quarter-second check (V43-9, V43-22), so the coach's suggestion chips show, as they always did in Chromium",
+   "webkit": 3,
+   "chromium": 0
+  },
+  {
    "name": "Me > Health shortcut steps: no water sample, five lines",
    "webkit": 2,
    "chromium": 2
