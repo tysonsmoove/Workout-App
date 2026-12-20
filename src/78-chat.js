@@ -234,6 +234,7 @@ async function chatAsk(who) {
         await new Promise(res => setTimeout(res, CHAT_RETRY_MS)); state.chatLive = null; continue;
       }
       chatBusy[who] = false; state.chatLive = null;
+      if (photo && !chatPhoto) chatPhoto = { who, blob: photo }; // Version 43 (V43-21): a photo whose call failed waits again (its chip back), for Ask again or the next message; it was lost, and Ask again told the coach about a photo it never got
       if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
       else { state.chatNote = code === 'rate_limited' ? 'busy' : 'failed'; state.chatWhy = chatWhy(e, retried); }
       chatRedraw(); return; // the person taps Ask again for anything else

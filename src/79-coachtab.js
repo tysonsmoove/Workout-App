@@ -123,7 +123,8 @@ function coachChatPatch() {
   const who = coachWho(), box = $('#coachChat'); if (!box || box.dataset.who !== who) { render(); return; }
   if (chatOff()) { render(); return; }
   const l = $('#chatList'); if (l) l.innerHTML = chatListInner(who);
-  const pc = $('#chatPhotoChip'); if (pc && !chatPhotoChip(who)) pc.remove(); // V43-16: a photo sent with a message takes its "Photo added" chip with it
+  const pc = $('#chatPhotoChip'), pch = chatPhotoChip(who); // V43-16: a photo sent with a message takes its "Photo added" chip with it; V43-21: one whose call failed brings it back
+  if (pc && !pch) pc.remove(); else if (!pc && pch) { const ci = $('#composer .chatin'); if (ci) ci.insertAdjacentHTML('beforebegin', pch); }
   const busy = !!chatBusy[who]; document.querySelectorAll('#chatChips button').forEach(b => { b.disabled = busy; }); const sb = $('#chatSend'); if (sb) sb.disabled = busy;
 }
 function coachAfter() {

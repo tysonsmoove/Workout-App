@@ -159,6 +159,20 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     const back = !!(await page.$('#chatPhotoChip'));
     const meImgs = back ? (await send('', []), (await lastAsked()).images.length) : -1; // no chip, no photo: an empty message would not send
     check('P9 a Team message neither takes nor drops a photo waiting for the Me chat; it goes with the next Me message', teamImgs === 0 && back && meImgs === 1, JSON.stringify({ teamImgs, back, meImgs }));
+    // Version 43 (V43-21): a photo whose call failed is not lost: its chip comes back, and Ask again sends it (the coach was
+    // told about a photo it never got)
+    await page.setInputFiles('#chatPhoto', await photo(600, 800)); await page.waitForSelector('#chatPhotoChip');
+    await M(() => { window.__sampleMode = 'rate'; });
+    const nf = await M(() => (window.__chatAsked || []).length);
+    await page.fill('#chatText', 'what is this'); await page.click('#chatSend');
+    await page.waitForFunction(n => (window.__chatAsked || []).length > n && !Object.values(window.MorningLaps.chatBusy).some(Boolean) && !!document.getElementById('chatBusyNote'), nf); await page.waitForTimeout(300);
+    const failed = { imgs: (await lastAsked()).images.length, chip: !!(await page.$('#chatPhotoChip')) };
+    await M(() => { window.__sampleMode = 'ok'; window.__chatScript = []; window.__chatText = 'A cable row.\nMEMORY: x'; window.__chatToolOut = null; });
+    const na = await M(() => (window.__chatAsked || []).length);
+    await page.click('#chatBusyNote [data-a="chat-again"]');
+    await page.waitForFunction(n => (window.__chatAsked || []).length > n && !Object.values(window.MorningLaps.chatBusy).some(Boolean), na); await page.waitForTimeout(350);
+    const again = { imgs: (await lastAsked()).images.length, chip: !!(await page.$('#chatPhotoChip')) };
+    check('P10 a photo whose call failed comes back (its chip shows again) and Ask again sends it; then it is gone', failed.imgs === 1 && failed.chip && again.imgs === 1 && !again.chip, JSON.stringify({ failed, again }));
   });
 
   /* --- C: check-ins and pain notes --- */

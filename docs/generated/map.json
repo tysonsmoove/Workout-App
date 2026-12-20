@@ -164,14 +164,14 @@
   },
   {
    "file": "78-chat.js",
-   "lines": 310,
-   "bytes": 36879,
+   "lines": 311,
+   "bytes": 37127,
    "head": "Version 25: talk to the coach (text only)"
   },
   {
    "file": "79-coachtab.js",
-   "lines": 149,
-   "bytes": 15924,
+   "lines": 150,
+   "bytes": 16094,
    "head": "Version 26: the Coach tab"
   },
   {
@@ -2915,7 +2915,7 @@
    {
     "key": "chat-send",
     "file": "78-chat.js",
-    "line": 260,
+    "line": 261,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2923,7 +2923,7 @@
    {
     "key": "chat-again",
     "file": "78-chat.js",
-    "line": 269,
+    "line": 270,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2931,7 +2931,7 @@
    {
     "key": "chat-apply",
     "file": "78-chat.js",
-    "line": 271,
+    "line": 272,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2939,7 +2939,7 @@
    {
     "key": "chat-open",
     "file": "78-chat.js",
-    "line": 305,
+    "line": 306,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2963,7 +2963,7 @@
    {
     "key": "coach-seg",
     "file": "79-coachtab.js",
-    "line": 134,
+    "line": 135,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3981,7 +3981,7 @@
    {
     "key": "chat",
     "file": "78-chat.js",
-    "line": 292,
+    "line": 293,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4266,7 +4266,7 @@
      {
       "key": "chat-send",
       "file": "78-chat.js",
-      "line": 260,
+      "line": 261,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4287,7 +4287,7 @@
      {
       "key": "chat-apply",
       "file": "78-chat.js",
-      "line": 271,
+      "line": 272,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5494,14 +5494,14 @@
    "target": "t",
    "event": "'input'",
    "file": "79-coachtab.js",
-   "line": 132,
+   "line": 133,
    "in": "coachAfter"
   },
   {
    "target": "document",
    "event": "'pointerdown'",
    "file": "79-coachtab.js",
-   "line": 136,
+   "line": 137,
    "in": "(top level)"
   },
   {
@@ -6395,21 +6395,21 @@
    "fn": "write",
    "path": "chatPath(who, id)",
    "file": "78-chat.js",
-   "line": 254,
+   "line": 255,
    "in": "chatAsk"
   },
   {
    "fn": "write",
    "path": "chatPath(who, uid())",
    "file": "78-chat.js",
-   "line": 266,
+   "line": 267,
    "in": "ACT['chat-send']"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "78-chat.js",
-   "line": 284,
+   "line": 285,
    "in": "ACT['chat-apply']"
   },
   {
@@ -6625,8 +6625,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12050,
-  "bytes": 1168258,
+  "lines": 12052,
+  "bytes": 1168676,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,

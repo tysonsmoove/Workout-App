@@ -1351,10 +1351,14 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
               const fire = (type, x, y) => t.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
               const out = {};
               t.focus(); await new Promise(r => setTimeout(r, 300)); out.typing = root.classList.contains('kbd');
-              fire('pointerdown', 100, 300); fire('pointerup', 114, 300); t.blur(); out.drift = root.classList.contains('kbd');
-              await new Promise(r => setTimeout(r, 600)); out.later = root.classList.contains('kbd');
+              out.drift = []; // sideways, down, up and on a slant, as a thumb rolls
+              for (const [dx, dy] of [[14, 0], [0, 14], [0, -14], [10, 10]]) {
+                t.focus(); await new Promise(r => setTimeout(r, 300));
+                fire('pointerdown', 100, 300); fire('pointerup', 100 + dx, 300 + dy); t.blur(); out.drift.push(root.classList.contains('kbd'));
+                await new Promise(r => setTimeout(r, 600)); out.later = root.classList.contains('kbd'); if (out.later) break;
+              }
               return out; });
-            check(P + 'Top: a finger\'s tap that drifted 14 px, then the text box let go: the keyboard\'s layout waits for the click (or 400 ms)', !!sw && sw.typing && sw.drift && !sw.later, JSON.stringify(sw));
+            check(P + 'Top: a finger\'s tap that drifted 14 px (sideways, down, up or on a slant), then the text box let go: the keyboard\'s layout waits for the click (or 400 ms)', !!sw && sw.typing && sw.drift.length === 4 && sw.drift.every(Boolean) && !sw.later, JSON.stringify(sw));
             await fr().evaluate(() => document.activeElement && document.activeElement.blur()); await wait(400);
             const o2 = await look();
             check(P + 'Top: the keyboard closed, the bar is back under the header and each of its buttons is under the finger', o2.f.shown && o2.f.tabs.length >= 4 && o2.top >= 0 && !o2.miss.length, JSON.stringify({ top: o2.top, miss: o2.miss }));
