@@ -1044,12 +1044,35 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
       const o = await M(async () => {
         const L = window.MorningLaps, s = L.state, path = 'profiles/tyson/notes/zzover', has = () => ((s.data.tyson.notes || {}).zzover || {}).text || null;
         window.__failSet = true;
-        const px = L.write(path, { v: 1, text: 'X' }).then(r => { window.__failSet = false; return r; }); // refused; the next set is let through
+        let atX = null;
+        const px = L.write(path, { v: 1, text: 'X' }).then(r => { window.__failSet = false; atX = { shown: has(), stored: (window.__store[path] || {}).text || null }; return r; }); // refused; the next set is let through
         const py = L.put(path, { v: 1, text: 'Y' }).then(() => 'ok', () => 'refused');
         const rx = await px, ry = await py; // read at once: a snapshot from any later save would cover a wrong screen
-        return { x: rx, y: ry, shown: has(), stored: (window.__store[path] || {}).text || null };
+        return { x: rx, y: ry, atX, shown: has(), stored: (window.__store[path] || {}).text || null };
       });
-      check(P + 'a refused save followed by a later save of the same note: the later one shows and is stored', o.x === false && o.y === 'ok' && o.shown === 'Y' && o.stored === 'Y', JSON.stringify(o));
+      // atX: read the moment the refused save is put back, with Y not stored yet (a put-back over Y would show here)
+      check(P + 'a refused save followed by a later save of the same note: the later one shows and is stored', o.x === false && o.y === 'ok' && o.atX && o.atX.shown === 'Y' && o.atX.stored === null && o.shown === 'Y' && o.stored === 'Y', JSON.stringify(o));
+      // two saves of one setting, the second refused: the first one, which the store has, shows (Version 43 before this
+      // check kept the refused one on the screen while the toast said it was not saved)
+      const t = await M(async () => {
+        const L = window.MorningLaps, s = L.state, path = 'profiles/tyson/notes/zztwo', has = () => ((s.data.tyson.notes || {}).zztwo || {}).text || null;
+        const pa = L.put(path, { v: 1, text: 'A' }).then(() => { window.__failSet = true; return 'ok'; }, () => 'refused'); // A lands; B is refused
+        const pb = L.put(path, { v: 1, text: 'B' }).then(() => 'ok', () => 'refused');
+        const ra = await pa, rb = await pb; window.__failSet = false;
+        return { a: ra, b: rb, shown: has(), stored: (window.__store[path] || {}).text || null };
+      });
+      check(P + 'two saves of one note, the second refused: the first one, which is stored, shows', t.a === 'ok' && t.b === 'refused' && t.shown === 'A' && t.stored === 'A', JSON.stringify(t));
+      // the store's copy is not what this phone sent (the other phone's save merged in): the store's copy shows once the
+      // save finishes, so a later save from this phone builds on it
+      const g = await M(async () => {
+        const L = window.MorningLaps, s = L.state, path = 'profiles/jacquie/notes/zzmerged', st = window.__store; let val;
+        Object.defineProperty(st, path, { configurable: true, enumerable: true, get: () => val, set: v => { val = Object.assign({}, v, { countdown: 'from Jacquie\'s phone' }); } });
+        await L.put(path, { v: 1, text: 'from this phone' });
+        const n = (s.data.jacquie.notes || {}).zzmerged || {};
+        delete st[path]; st[path] = val; // a plain value again
+        return { text: n.text || null, countdown: n.countdown || null, stored: (val || {}).countdown || null };
+      });
+      check(P + 'the store\'s copy differs from what was sent: it shows once the save finishes', g.text === 'from this phone' && g.countdown === 'from Jacquie\'s phone' && g.stored === 'from Jacquie\'s phone', JSON.stringify(g));
       // the other phone saves the same document just after this phone's save reached the store: its copy shows once this
       // phone's save finishes (it is the newer one; held back while saving, it must not be lost)
       const j = await M(async () => {
@@ -1061,6 +1084,22 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
         return { shown, stored: (val || {}).text || null };
       });
       check(P + 'the other phone\'s save landing just after this phone\'s shows once this phone\'s save finishes', j.shown === 'from Jacquie\'s phone' && j.stored === 'from Jacquie\'s phone', JSON.stringify(j));
+      // a one-tap save refused while the other phone saved the same note: the other phone's copy, which is stored, shows
+      // (not this phone's older one put back); then a second refused save with nothing from the store meanwhile is put back
+      // to that copy
+      const h = await M(async () => {
+        const L = window.MorningLaps, s = L.state, path = 'profiles/tyson/notes/zzrefq', has = () => ((s.data.tyson.notes || {}).zzrefq || {}).text || null, kept = () => (window.__store[path] || {}).text || null;
+        try {
+          await L.put(path, { v: 1, text: 'P' });
+          window.__failSet = true;
+          const px = L.write(path, { v: 1, text: 'X' });
+          window.__remoteSet(path, { v: 1, text: 'Q' }); // lands while this phone's save is on its way
+          const first = { x: await px, shown: has(), stored: kept() };
+          const ry = await L.write(path, { v: 1, text: 'Y' });
+          return { first, y: ry, shown: has(), stored: kept() };
+        } finally { window.__failSet = false; }
+      });
+      check(P + 'a refused save while the other phone saved the same note: its copy shows, and a second refused save goes back to it', h.first.x === false && h.first.shown === 'Q' && h.first.stored === 'Q' && h.y === false && h.shown === 'Q' && h.stored === 'Q', JSON.stringify(h));
       // a change from the other phone, with nothing of this phone's being saved, still shows
       const r = await M(() => { window.__remoteSet('profiles/tyson/chat/zzremote', { v: 1, role: 'me', text: 'from the other phone', at: new Date().toISOString() }); return !!(window.MorningLaps.state.data.tyson.chat || {}).zzremote; });
       check(P + 'a document from the other phone still shows at once', r, String(r));

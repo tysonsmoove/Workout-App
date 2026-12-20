@@ -205,17 +205,28 @@ function queueWrite(key, fn) { writeQ[key] = (writeQ[key] || Promise.resolve()).
 // come before one of them reaches the store; it would put the store's older copy on the screen (a coach's reply vanished
 // for a moment after the memory notes saved). So a snapshot keeps this phone's copy of it until the store sends back what
 // this phone's latest save of it sent: from then on (saves of one document go one at a time, in order) every copy is that
-// one or newer, the other phone's included, and shows at once. A refused save is put back by write() only when no later
-// save of the same document is still on its way.
-const unsaved = {}; // path -> { n: saves on their way, sent: what the latest one sent (null: unknown), echo: the store sent it back }
+// one or newer, the other phone's included, and shows at once. A copy held back is kept, not dropped: if the store never
+// sent the latest save back (it was refused, or the store's copy differs, the other phone's save merged in), the last copy
+// the store sent shows when the saves finish. A refused save is put back by write() only when no later save of the same
+// document is still on its way and no copy from the store was shown instead.
+const unsaved = {}; // path -> { n: saves on their way, sent: what the latest one sent (null: unknown), echo: the store sent it back, held: { doc }: the store's last copy held back }
+const shownAtDrop = {}; // path -> true: the saves of it finished by showing the store's copy (write() puts nothing back)
 const canonOf = v => { try { return canon(v); } catch (e) { return null; } }; // canon: src/50-fx.js (sorted keys); null if it cannot be written out
-const holdUnsaved = (path, doc) => { const c = canonOf(doc), u = unsaved[path] = unsaved[path] || { n: 0 }; u.n++; u.sent = c; u.echo = false; };
-const dropUnsaved = path => { const u = unsaved[path]; if (u && --u.n <= 0) delete unsaved[path]; };
+const holdUnsaved = (path, doc) => { const c = canonOf(doc), u = unsaved[path] = unsaved[path] || { n: 0, held: null }; u.n++; u.sent = c; u.echo = false; delete shownAtDrop[path]; };
+function dropUnsaved(path) {
+  const u = unsaved[path]; if (!u || --u.n > 0) return;
+  delete unsaved[path];
+  if (u.echo || !u.held || state.storage === 'nodb') return; // a dead listener: no newer copy is coming, keep this phone's
+  shownAtDrop[path] = true; applyDoc(path, u.held.doc); // the store's copy, newer than this phone's
+  if (path === PATH.profile(me())) applySkin();
+  render();
+}
 // a snapshot's copy of a document: true while it must not show (this phone is saving it and the store has not sent back
-// the latest save yet)
+// the latest save yet); a copy held back is kept for dropUnsaved
 function heldBack(path, doc) {
   const u = unsaved[path]; if (!u) return false;
   if (!u.echo && u.sent !== null && canonOf(doc) === u.sent) u.echo = true;
+  u.held = u.echo ? null : { doc };
   return !u.echo;
 }
 const PATH = {
@@ -345,7 +356,7 @@ async function write(path, doc) {
   try { if (doc == null) await del(path); else await put(path, doc); return true; }
   catch (e) {
     if (e && e.code === 'not_ready') { toast(state.storage === 'nodb' ? 'Your log cannot be reached right now, so nothing was saved.' : 'Still loading your log. Try again in a moment.', 3200); return false; }
-    if (!unsaved[path]) applyDoc(path, prev); // V43-14: a later save of this document still on its way shows what it saves
+    if (!unsaved[path] && !shownAtDrop[path]) applyDoc(path, prev); // V43-14: a later save of this document still on its way shows what it saves, and the store's copy beats this phone's old one
     toast(state.cantWrite ? 'This account can view the log but not save to it.' : 'Could not save. Check your connection and try again.', 3400);
     render(); return false;
   }
