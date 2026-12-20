@@ -386,5 +386,5 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
 
   check('no page errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   await browser.close();
-  finish('v29');
+  process.exit(finish('v29') ? 1 : 0);
 })();

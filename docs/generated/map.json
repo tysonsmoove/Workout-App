@@ -104,8 +104,8 @@
   },
   {
    "file": "64-dock.js",
-   "lines": 165,
-   "bytes": 13995,
+   "lines": 167,
+   "bytes": 14419,
    "head": "Version 22: keeping the tab bar on the part of the screen that can be seen"
   },
   {
@@ -170,8 +170,8 @@
   },
   {
    "file": "79-coachtab.js",
-   "lines": 148,
-   "bytes": 15770,
+   "lines": 149,
+   "bytes": 15924,
    "head": "Version 26: the Coach tab"
   },
   {
@@ -1987,7 +1987,7 @@
    {
     "key": "tabpos",
     "file": "64-dock.js",
-    "line": 164,
+    "line": 166,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2963,7 +2963,7 @@
    {
     "key": "coach-seg",
     "file": "79-coachtab.js",
-    "line": 133,
+    "line": 134,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4538,14 +4538,14 @@
    "fn": "lsGet",
    "key": "'ml.tabpos'",
    "file": "64-dock.js",
-   "line": 149,
+   "line": 151,
    "in": "tabPos"
   },
   {
    "fn": "lsSet",
    "key": "'ml.tabpos'",
    "file": "64-dock.js",
-   "line": 164,
+   "line": 166,
    "in": "ACT.tabpos"
   },
   {
@@ -4974,35 +4974,35 @@
    "kind": "setTimeout",
    "ms": "0",
    "file": "64-dock.js",
-   "line": 99,
+   "line": 101,
    "in": "tapDone"
   },
   {
    "kind": "setTimeout",
    "ms": "400",
    "file": "64-dock.js",
-   "line": 103,
+   "line": 105,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "64-dock.js",
-   "line": 109,
+   "line": 111,
    "in": "(anonymous)"
   },
   {
    "kind": "setInterval",
    "ms": "250",
    "file": "64-dock.js",
-   "line": 115,
+   "line": 117,
    "in": "dockStart"
   },
   {
    "kind": "setInterval",
    "ms": "1000",
    "file": "64-dock.js",
-   "line": 120,
+   "line": 122,
    "in": "dockWake"
   },
   {
@@ -5347,49 +5347,49 @@
    "target": "document",
    "event": "'click'",
    "file": "64-dock.js",
-   "line": 98,
+   "line": 100,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "64-dock.js",
-   "line": 103,
+   "line": 105,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'focusout'",
    "file": "64-dock.js",
-   "line": 100,
+   "line": 102,
    "in": "dockStart"
   },
   {
    "target": "window",
    "event": "'resize'",
    "file": "64-dock.js",
-   "line": 106,
+   "line": 108,
    "in": "dockStart"
   },
   {
    "target": "window.visualViewport",
    "event": "'resize'",
    "file": "64-dock.js",
-   "line": 107,
+   "line": 109,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'visibilitychange'",
    "file": "64-dock.js",
-   "line": 113,
+   "line": 115,
    "in": "dockStart"
   },
   {
    "target": "window",
    "event": "'focus'",
    "file": "64-dock.js",
-   "line": 114,
+   "line": 116,
    "in": "dockStart"
   },
   {
@@ -5494,14 +5494,14 @@
    "target": "t",
    "event": "'input'",
    "file": "79-coachtab.js",
-   "line": 131,
+   "line": 132,
    "in": "coachAfter"
   },
   {
    "target": "document",
    "event": "'pointerdown'",
    "file": "79-coachtab.js",
-   "line": 135,
+   "line": 136,
    "in": "(top level)"
   },
   {
@@ -6060,7 +6060,7 @@
   {
    "kind": "MutationObserver",
    "file": "64-dock.js",
-   "line": 109,
+   "line": 111,
    "in": "dockStart"
   },
   {
@@ -6625,8 +6625,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12047,
-  "bytes": 1167848,
+  "lines": 12050,
+  "bytes": 1168426,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,

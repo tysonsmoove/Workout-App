@@ -339,5 +339,5 @@ const withChat = (o, pid) => Object.assign({ tProfile: { tips: 'off' }, jProfile
   console.log('console errors:', consoleErrors.length ? consoleErrors.slice(0, 5) : 'none');
   check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   await browser.close();
-  finish('v28');
+  process.exit(finish('v28') ? 1 : 0);
 })();

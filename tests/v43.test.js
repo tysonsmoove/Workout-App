@@ -1309,6 +1309,12 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           const o = await look(), c = await fr().evaluate(() => { const p = document.getElementById('coachPin'), b = p && p.getClientRects().length ? p.getBoundingClientRect() : null; return { sy: Math.round(window.scrollY), pin: b ? { top: Math.round(b.top), bottom: Math.round(b.bottom) } : null, bar: Math.round(document.getElementById('tabs').getBoundingClientRect().bottom) }; });
           // the pin is stuck (the page scrolled past it) right below the bar: 2 px under its bottom edge
           check(P + 'Top: with Coach scrolled down, the bar shows under the header, each of its buttons is under the finger, and the coach\'s pin sticks just below it', o.f.shown && o.f.tabs.length >= 4 && o.top >= 0 && !o.miss.length && !!c.pin && Math.abs(c.pin.top - (c.bar + 2)) <= 1, JSON.stringify({ top: o.top, bottom: o.bottom, miss: o.miss, coach: c }));
+          // Top mode, not typing: the composer sits where the bar would be at the bottom (no empty band a bar's height under it),
+          // and the newest message, scrolled to, still ends above it (V43-19: it floated a bar's height up, an empty band under it)
+          const cm = await fr().evaluate(() => { const c = document.getElementById('composer'), l = document.getElementById('chatList'), last = l && l.lastElementChild; if (!c || !last) return null;
+            const r = c.getBoundingClientRect(), m = last.getBoundingClientRect(), lift = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lift')) || 0;
+            return { under: Math.round(innerHeight - r.bottom - lift), top: Math.round(r.top), last: Math.round(m.bottom), lift: Math.round(lift) }; });
+          check(P + 'Top: the coach\'s composer sits at the bottom with no empty band under it, and the newest message ends above it', !!cm && cm.under >= 0 && cm.under <= 24 && cm.last <= cm.top, JSON.stringify(cm));
           // typing to the coach in Top mode: the bar is not drawn, and the pin moves up under the header (no empty band)
           const bx = await fr().evaluate(() => { const b = document.getElementById('chatText'), r = b && b.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
           if (!bx) check(P + 'Top: the coach\'s text box is drawn', false, '');
@@ -1337,6 +1343,20 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
               const q = await fr().evaluate(() => { const was = { typing: document.activeElement && document.activeElement.id, kbd: document.documentElement.classList.contains('kbd') }; document.activeElement.blur(); return Object.assign(was, { kbdAfter: document.documentElement.classList.contains('kbd') }); });
               check(P + 'Top: the app lets go of the text box just after a finger tapped into it: the keyboard\'s layout ends at once', q.typing === 'chatText' && q.kbd && !q.kbdAfter, JSON.stringify(q));
             } else check(P + 'Top: the coach\'s text box is drawn again', false, '');
+            // a finger that moved (a sheet swiped closed, a scroll) gets no click, so a text box let go of just after it is not
+            // waiting for one: the keyboard's layout ends at once (V43-18: Version 43 held it 400 ms, which Chromium showed after
+            // a sheet was swiped closed with a field in use). A finger that did not move still holds it until its click lands.
+            const sw = await fr().evaluate(async () => {
+              const t = document.getElementById('chatText'), root = document.documentElement; if (!t) return null;
+              const fire = (type, x, y) => t.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
+              const out = {};
+              t.focus(); await new Promise(r => setTimeout(r, 300)); out.typing = root.classList.contains('kbd');
+              fire('pointerdown', 100, 300); fire('pointerup', 100, 420); t.blur(); out.swipe = root.classList.contains('kbd');
+              t.focus(); await new Promise(r => setTimeout(r, 300));
+              fire('pointerdown', 100, 300); fire('pointerup', 102, 301); t.blur(); out.tap = root.classList.contains('kbd');
+              await new Promise(r => setTimeout(r, 600)); out.later = root.classList.contains('kbd');
+              return out; });
+            check(P + 'Top: a finger that moved (a swipe) and then the text box let go: the keyboard\'s layout ends at once; after a tap it waits for the click (or 400 ms)', !!sw && sw.typing && !sw.swipe && sw.tap && !sw.later, JSON.stringify(sw));
             await fr().evaluate(() => document.activeElement && document.activeElement.blur()); await wait(400);
             const o2 = await look();
             check(P + 'Top: the keyboard closed, the bar is back under the header and each of its buttons is under the finger', o2.f.shown && o2.f.tabs.length >= 4 && o2.top >= 0 && !o2.miss.length, JSON.stringify({ top: o2.top, miss: o2.miss }));

@@ -11,12 +11,15 @@ function run(f) {
   return new Promise(res => {
     const t = Date.now(), out = fs.createWriteStream(path.join(logDir, f + '.log'));
     const p = spawn(process.execPath, [path.join(__dirname, f)], { env: process.env });
-    let tail = ''; const on = d => { out.write(d); tail = (tail + d).slice(-4000); };
+    let text = ''; const on = d => { out.write(d); text += d; };
     p.stdout.on('data', on); p.stderr.on('data', on);
     const kill = setTimeout(() => p.kill('SIGKILL'), Number(process.env.ML_SUITE_MS) || 45 * 60000);
-    p.on('exit', code => { clearTimeout(kill); out.end(); const m = /(\d+) checks, (\d+) failed/.exec(tail.split('\n').reverse().find(l => /checks, \d+ failed/.test(l)) || '');
-      // a suite that reports a failed check fails, even if it ended with exit code 0 (some suites only print the count)
-      if (code === 0 && m && Number(m[2]) > 0) code = 1;
+    p.on('close', code => { clearTimeout(kill); out.end(); // 'close': after the suite's last output has been read
+      // the count is the suite's own last "<label>: N checks, M failed" line, found in all of its output (Version 43 lists
+      // retired checks after it, which once pushed it out of a 4000-character tail and hid v31's failed check)
+      const m = /(\d+) checks, (\d+) failed/.exec(text.split('\n').reverse().find(l => /^[^\s-].*: \d+ checks, \d+ failed/.test(l)) || '');
+      // a suite that reports a failed check fails, even if it ended with exit code 0; so does one whose count is missing
+      if (code === 0 && (!m || Number(m[2]) > 0)) code = 1;
       res({ f, code, checks: m ? Number(m[1]) : 0, failed: m ? Number(m[2]) : -1, s: Math.round((Date.now() - t) / 1000) }); });
   });
 }

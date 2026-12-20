@@ -208,5 +208,5 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
 
   check('no page errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   await browser.close();
-  finish('v32');
+  process.exit(finish('v32') ? 1 : 0);
 })();

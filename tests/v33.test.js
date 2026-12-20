@@ -276,5 +276,5 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   check('no page errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   await browser.close();
-  finish('v33');
+  process.exit(finish('v33') ? 1 : 0);
 })();

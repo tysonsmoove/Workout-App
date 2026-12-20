@@ -225,5 +225,5 @@ const lockFor = code => { const salt = crypto.randomBytes(16).toString('base64')
 
   check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 5).join(' | '));
   await browser.close();
-  finish('v30');
+  process.exit(finish('v30') ? 1 : 0);
 })();

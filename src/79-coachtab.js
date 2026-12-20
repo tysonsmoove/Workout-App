@@ -123,6 +123,7 @@ function coachChatPatch() {
   const who = coachWho(), box = $('#coachChat'); if (!box || box.dataset.who !== who) { render(); return; }
   if (chatOff()) { render(); return; }
   const l = $('#chatList'); if (l) l.innerHTML = chatListInner(who);
+  const pc = $('#chatPhotoChip'); if (pc && !chatPhotoChip(who)) pc.remove(); // V43-16: a photo sent with a message takes its "Photo added" chip with it
   const busy = !!chatBusy[who]; document.querySelectorAll('#chatChips button').forEach(b => { b.disabled = busy; }); const sb = $('#chatSend'); if (sb) sb.disabled = busy;
 }
 function coachAfter() {

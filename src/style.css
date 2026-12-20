@@ -1265,6 +1265,13 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 .chatjump .jdot[hidden] { display: none; }
 .kbd .chatjump { bottom: calc(var(--klift, 0px) + 6px + 72px); }
 :root:has(#wmPill:not([hidden])) .chatjump { bottom: calc(var(--bar-h) + var(--lift, 0px) + 80px + env(safe-area-inset-bottom, 0px) + 122px); }
+/* Version 43 (V43-19): in Top mode no bar sits under the composer, so it sits where the bar would (and the jump button above it); it
+   floated a bar's height up, with an empty band below it */
+.tabtop:not(.kbd) .composer { bottom: calc(var(--lift, 0px) + 12px + env(safe-area-inset-bottom, 0px)); }
+.tabtop:not(.kbd) .composer::before { bottom: calc(-1 * (var(--lift, 0px) + 12px + env(safe-area-inset-bottom, 0px))); }
+:root:has(#wmPill:not([hidden])).tabtop:not(.kbd) .composer { bottom: calc(var(--lift, 0px) + 76px + env(safe-area-inset-bottom, 0px)); }
+.tabtop:not(.kbd) .chatjump { bottom: calc(var(--lift, 0px) + 12px + env(safe-area-inset-bottom, 0px) + 122px); }
+:root:has(#wmPill:not([hidden])).tabtop:not(.kbd) .chatjump { bottom: calc(var(--lift, 0px) + 76px + env(safe-area-inset-bottom, 0px) + 122px); }
 /* "Memory updated" under a reply that saved a note */
 .memtag { align-self: flex-start; margin: 2px 0 6px 6px; padding: 2px 8px; min-height: 28px; border-radius: 8px; background: var(--soft); color: var(--muted); font-weight: 600; }
 .memtag.undone { background: none; padding-left: 2px; }

@@ -179,5 +179,5 @@ const VV = '(function(){var vv={offsetTop:0,height:innerHeight,width:innerWidth,
 
   check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   await browser.close();
-  finish('version 27 checks');
+  process.exit(finish('version 27 checks') ? 1 : 0);
 })();

@@ -306,5 +306,5 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
 
   check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
   await browser.close();
-  finish('v31');
+  process.exit(finish('v31') ? 1 : 0);
 })();
