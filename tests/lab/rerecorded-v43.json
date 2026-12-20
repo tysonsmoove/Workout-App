@@ -1,6 +1,6 @@
 {
  "name": "Version 43",
- "ref": "0ae850a",
+ "ref": "4f908b0",
  "note": "Steps and writes Version 43 changed on purpose: the app tracks workouts only (no Fuel tab, food, water or nutrition targets) and scores weeks from Dec 21 on the version 3 rule. Each listed step is compared with Version 43's own recording (made from ref); every other step with the layers before it (Version 42, Version 41, then the Version 40 oracle). Kinds: what changed, and on how many steps per engine (a step can carry several). Retired with the food screens: flows 09-fuel-log, 10-meal-preps and 11-fuel-coach (tests/lab/retired/), 05-activities-rest Jacquie 013-jacquie-yesterday-recap, 12-coach-chat 014-done-saved-food and the food steps of 15-me (their step numbers are kept, so every other id is unchanged). The lab world locks no food targets for its weeks, so its Fuel and Water points are 0 in Version 43 (Version 40 to 42 used live targets): the real account has its weeks locked with targets and scores the same as Version 42 (tests/v43.test.js S).",
  "kinds": [
   {
