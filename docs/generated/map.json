@@ -164,8 +164,8 @@
   },
   {
    "file": "78-chat.js",
-   "lines": 311,
-   "bytes": 37311,
+   "lines": 312,
+   "bytes": 37471,
    "head": "Version 25: talk to the coach (text only)"
   },
   {
@@ -2915,7 +2915,7 @@
    {
     "key": "chat-send",
     "file": "78-chat.js",
-    "line": 261,
+    "line": 262,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2923,7 +2923,7 @@
    {
     "key": "chat-again",
     "file": "78-chat.js",
-    "line": 270,
+    "line": 271,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2931,7 +2931,7 @@
    {
     "key": "chat-apply",
     "file": "78-chat.js",
-    "line": 272,
+    "line": 273,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2939,7 +2939,7 @@
    {
     "key": "chat-open",
     "file": "78-chat.js",
-    "line": 306,
+    "line": 307,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3981,7 +3981,7 @@
    {
     "key": "chat",
     "file": "78-chat.js",
-    "line": 293,
+    "line": 294,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4266,7 +4266,7 @@
      {
       "key": "chat-send",
       "file": "78-chat.js",
-      "line": 261,
+      "line": 262,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4287,7 +4287,7 @@
      {
       "key": "chat-apply",
       "file": "78-chat.js",
-      "line": 272,
+      "line": 273,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -5051,7 +5051,7 @@
    "kind": "setTimeout",
    "ms": "CHAT_RETRY_MS",
    "file": "78-chat.js",
-   "line": 234,
+   "line": 235,
    "in": "(anonymous)"
   },
   {
@@ -6395,21 +6395,21 @@
    "fn": "write",
    "path": "chatPath(who, id)",
    "file": "78-chat.js",
-   "line": 255,
+   "line": 256,
    "in": "chatAsk"
   },
   {
    "fn": "write",
    "path": "chatPath(who, uid())",
    "file": "78-chat.js",
-   "line": 267,
+   "line": 268,
    "in": "ACT['chat-send']"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "78-chat.js",
-   "line": 285,
+   "line": 286,
    "in": "ACT['chat-apply']"
   },
   {
@@ -6625,8 +6625,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12052,
-  "bytes": 1168860,
+  "lines": 12053,
+  "bytes": 1169020,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,

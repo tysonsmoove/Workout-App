@@ -184,7 +184,7 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     const nb2 = await M(() => (window.__chatAsked || []).length);
     await page.click('#chatFail [data-a="chat-again"]');
     await page.waitForFunction(n => (window.__chatAsked || []).length > n && !Object.values(window.MorningLaps.chatBusy).some(Boolean), nb2); await page.waitForTimeout(350);
-    const ok2 = { imgs: (await lastAsked()).images.length, answered: !(await page.$('#chatFail')) };
+    const ok2 = { imgs: (await lastAsked()).images.length, answered: await M(() => { const c = window.MorningLaps.chatToday('tyson').filter(m => m.role === 'coach').slice(-1)[0]; return !!c && /lat pulldown/.test(c.text) && !document.getElementById('chatFail') && !document.getElementById('chatBusyNote'); }) };
     check('P11 after a failure the photo may have caused, it does not come back and Ask again is answered without it', bad.imgs === 1 && !bad.chip && ok2.imgs === 0 && ok2.answered, JSON.stringify({ bad, ok2 }));
   });
 

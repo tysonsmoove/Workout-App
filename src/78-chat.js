@@ -202,6 +202,7 @@ function toolsWatch(list, errs) {
   } }));
 }
 const CHAT_WHY = { rate_limited: 'too many requests right now (rate limited)', upstream_error: 'the connection dropped or the service timed out', invalid_request: 'the app sent a request the service refused', transform_error: 'the app sent a request the service refused', prompt_too_large: 'the conversation was too long to send', refused: 'the coach declined this message', empty_completion: 'the coach sent back nothing', session_expired: 'you need to sign in again', tools_unavailable: 'this view can\'t run the coach\'s lookups', queue_overflow: 'too many requests at once', cancelled: 'it was stopped' };
+const CHAT_KEEP_PHOTO = ['rate_limited', 'upstream_error', 'queue_overflow', 'session_expired', 'tools_unavailable', 'cancelled']; // V43-21: failures a photo cannot cause
 function chatWhy(e, retried) {
   const code = (e && e.code) || 'unknown';
   let t = (CHAT_WHY[code] || 'an unexpected error') + ' (' + code + ')';
@@ -234,7 +235,7 @@ async function chatAsk(who) {
         await new Promise(res => setTimeout(res, CHAT_RETRY_MS)); state.chatLive = null; continue;
       }
       chatBusy[who] = false; state.chatLive = null;
-      if (photo && !chatPhoto && (code === 'rate_limited' || code === 'upstream_error')) chatPhoto = { who, blob: photo }; // Version 43 (V43-21): a photo whose call was turned away for now (busy, a dropped connection) waits again, chip and all, for Ask again or the next message (it was lost, and Ask again told the coach about a photo it never got); after any other failure, which the photo itself may cause, it is not sent again
+      if (photo && !chatPhoto && CHAT_KEEP_PHOTO.includes(code)) chatPhoto = { who, blob: photo }; // Version 43 (V43-21): a photo whose call failed for a reason it cannot cause (busy, a dropped connection, signed out...) waits again, chip and all, for Ask again or the next message (it was lost, and Ask again told the coach about a photo it never got); after a failure the photo itself may cause, it is not sent again
       if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
       else { state.chatNote = code === 'rate_limited' ? 'busy' : 'failed'; state.chatWhy = chatWhy(e, retried); }
       chatRedraw(); return; // the person taps Ask again for anything else
