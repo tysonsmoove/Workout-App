@@ -104,8 +104,8 @@
   },
   {
    "file": "64-dock.js",
-   "lines": 167,
-   "bytes": 14419,
+   "lines": 165,
+   "bytes": 13995,
    "head": "Version 22: keeping the tab bar on the part of the screen that can be seen"
   },
   {
@@ -164,8 +164,8 @@
   },
   {
    "file": "78-chat.js",
-   "lines": 308,
-   "bytes": 36623,
+   "lines": 310,
+   "bytes": 36879,
    "head": "Version 25: talk to the coach (text only)"
   },
   {
@@ -1987,7 +1987,7 @@
    {
     "key": "tabpos",
     "file": "64-dock.js",
-    "line": 166,
+    "line": 164,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2915,7 +2915,7 @@
    {
     "key": "chat-send",
     "file": "78-chat.js",
-    "line": 258,
+    "line": 260,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2923,7 +2923,7 @@
    {
     "key": "chat-again",
     "file": "78-chat.js",
-    "line": 267,
+    "line": 269,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2931,7 +2931,7 @@
    {
     "key": "chat-apply",
     "file": "78-chat.js",
-    "line": 269,
+    "line": 271,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2939,7 +2939,7 @@
    {
     "key": "chat-open",
     "file": "78-chat.js",
-    "line": 303,
+    "line": 305,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3981,7 +3981,7 @@
    {
     "key": "chat",
     "file": "78-chat.js",
-    "line": 290,
+    "line": 292,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4266,7 +4266,7 @@
      {
       "key": "chat-send",
       "file": "78-chat.js",
-      "line": 258,
+      "line": 260,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4287,7 +4287,7 @@
      {
       "key": "chat-apply",
       "file": "78-chat.js",
-      "line": 269,
+      "line": 271,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4538,14 +4538,14 @@
    "fn": "lsGet",
    "key": "'ml.tabpos'",
    "file": "64-dock.js",
-   "line": 151,
+   "line": 149,
    "in": "tabPos"
   },
   {
    "fn": "lsSet",
    "key": "'ml.tabpos'",
    "file": "64-dock.js",
-   "line": 166,
+   "line": 164,
    "in": "ACT.tabpos"
   },
   {
@@ -4974,35 +4974,35 @@
    "kind": "setTimeout",
    "ms": "0",
    "file": "64-dock.js",
-   "line": 101,
+   "line": 99,
    "in": "tapDone"
   },
   {
    "kind": "setTimeout",
    "ms": "400",
    "file": "64-dock.js",
-   "line": 105,
+   "line": 103,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "64-dock.js",
-   "line": 111,
+   "line": 109,
    "in": "(anonymous)"
   },
   {
    "kind": "setInterval",
    "ms": "250",
    "file": "64-dock.js",
-   "line": 117,
+   "line": 115,
    "in": "dockStart"
   },
   {
    "kind": "setInterval",
    "ms": "1000",
    "file": "64-dock.js",
-   "line": 122,
+   "line": 120,
    "in": "dockWake"
   },
   {
@@ -5051,7 +5051,7 @@
    "kind": "setTimeout",
    "ms": "CHAT_RETRY_MS",
    "file": "78-chat.js",
-   "line": 232,
+   "line": 234,
    "in": "(anonymous)"
   },
   {
@@ -5347,49 +5347,49 @@
    "target": "document",
    "event": "'click'",
    "file": "64-dock.js",
-   "line": 100,
+   "line": 98,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "64-dock.js",
-   "line": 105,
+   "line": 103,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'focusout'",
    "file": "64-dock.js",
-   "line": 102,
+   "line": 100,
    "in": "dockStart"
   },
   {
    "target": "window",
    "event": "'resize'",
    "file": "64-dock.js",
-   "line": 108,
+   "line": 106,
    "in": "dockStart"
   },
   {
    "target": "window.visualViewport",
    "event": "'resize'",
    "file": "64-dock.js",
-   "line": 109,
+   "line": 107,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'visibilitychange'",
    "file": "64-dock.js",
-   "line": 115,
+   "line": 113,
    "in": "dockStart"
   },
   {
    "target": "window",
    "event": "'focus'",
    "file": "64-dock.js",
-   "line": 116,
+   "line": 114,
    "in": "dockStart"
   },
   {
@@ -6060,7 +6060,7 @@
   {
    "kind": "MutationObserver",
    "file": "64-dock.js",
-   "line": 111,
+   "line": 109,
    "in": "dockStart"
   },
   {
@@ -6395,21 +6395,21 @@
    "fn": "write",
    "path": "chatPath(who, id)",
    "file": "78-chat.js",
-   "line": 252,
+   "line": 254,
    "in": "chatAsk"
   },
   {
    "fn": "write",
    "path": "chatPath(who, uid())",
    "file": "78-chat.js",
-   "line": 264,
+   "line": 266,
    "in": "ACT['chat-send']"
   },
   {
    "fn": "write",
    "path": "path",
    "file": "78-chat.js",
-   "line": 282,
+   "line": 284,
    "in": "ACT['chat-apply']"
   },
   {
@@ -6626,7 +6626,7 @@
  "counts": {
   "modules": 48,
   "lines": 12050,
-  "bytes": 1168426,
+  "bytes": 1168258,
   "functionReassignments": 81,
   "chains": 52,
   "redeclaredFunctions": 0,

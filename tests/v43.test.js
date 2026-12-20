@@ -1343,20 +1343,18 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
               const q = await fr().evaluate(() => { const was = { typing: document.activeElement && document.activeElement.id, kbd: document.documentElement.classList.contains('kbd') }; document.activeElement.blur(); return Object.assign(was, { kbdAfter: document.documentElement.classList.contains('kbd') }); });
               check(P + 'Top: the app lets go of the text box just after a finger tapped into it: the keyboard\'s layout ends at once', q.typing === 'chatText' && q.kbd && !q.kbdAfter, JSON.stringify(q));
             } else check(P + 'Top: the coach\'s text box is drawn again', false, '');
-            // a finger that moved (a sheet swiped closed, a scroll) gets no click, so a text box let go of just after it is not
-            // waiting for one: the keyboard's layout ends at once (V43-18: Version 43 held it 400 ms, which Chromium showed after
-            // a sheet was swiped closed with a field in use). A finger that did not move still holds it until its click lands.
+            // a finger's tap that drifts a little before it lifts still gets its click (Chromium allows about 15 px, iOS more), so
+            // the text box let go of just after it still waits for that click (V43-13). V43-18 tried to tell a tap from a swipe
+            // by 10 px and was withdrawn: such a tap then missed its button again.
             const sw = await fr().evaluate(async () => {
               const t = document.getElementById('chatText'), root = document.documentElement; if (!t) return null;
               const fire = (type, x, y) => t.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
               const out = {};
               t.focus(); await new Promise(r => setTimeout(r, 300)); out.typing = root.classList.contains('kbd');
-              fire('pointerdown', 100, 300); fire('pointerup', 100, 420); t.blur(); out.swipe = root.classList.contains('kbd');
-              t.focus(); await new Promise(r => setTimeout(r, 300));
-              fire('pointerdown', 100, 300); fire('pointerup', 102, 301); t.blur(); out.tap = root.classList.contains('kbd');
+              fire('pointerdown', 100, 300); fire('pointerup', 114, 300); t.blur(); out.drift = root.classList.contains('kbd');
               await new Promise(r => setTimeout(r, 600)); out.later = root.classList.contains('kbd');
               return out; });
-            check(P + 'Top: a finger that moved (a swipe) and then the text box let go: the keyboard\'s layout ends at once; after a tap it waits for the click (or 400 ms)', !!sw && sw.typing && !sw.swipe && sw.tap && !sw.later, JSON.stringify(sw));
+            check(P + 'Top: a finger\'s tap that drifted 14 px, then the text box let go: the keyboard\'s layout waits for the click (or 400 ms)', !!sw && sw.typing && sw.drift && !sw.later, JSON.stringify(sw));
             await fr().evaluate(() => document.activeElement && document.activeElement.blur()); await wait(400);
             const o2 = await look();
             check(P + 'Top: the keyboard closed, the bar is back under the header and each of its buttons is under the finger', o2.f.shown && o2.f.tabs.length >= 4 && o2.top >= 0 && !o2.miss.length, JSON.stringify({ top: o2.top, miss: o2.miss }));

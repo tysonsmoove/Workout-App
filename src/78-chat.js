@@ -213,10 +213,12 @@ const chatNowLine = () => { const d = new Date(); return 'Right now it is ' + no
 async function chatAsk(who) {
   if (chatBusy[who]) return;
   if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
+  const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; if (photo) chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
+  // Version 43 (V43-20): taken before the first redraw, so its "Photo added" chip goes as the coach starts on it (it stayed
+  // until the reply landed); and only this chat's photo, so a Team message no longer drops one waiting for the Me chat
   chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
   const msgs = chatMsgs(who); let cards = [], text = '', retried = false, errs = [], dropped = [];
   logDayNow = who === 'team' ? null : chatDayOf((msgs.filter(m => m.role === 'me').slice(-1)[0] || {}).text || ''); // version 41: the day this message is about
-  const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
   for (;;) {
     cards = []; errs = []; if (photo) cards.photo = photo;
     try {

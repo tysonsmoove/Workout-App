@@ -6741,7 +6741,7 @@ function dockOffset(m) {
   const bottom = seen.length ? Math.min.apply(null, seen) : h;
   return Math.max(0, Math.round(h - Math.min(bottom, h)));
 }
-const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, at: null, pend: false, tap: false, upAt: 0, tapOpen: false, t: [] };
+const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, pend: false, tap: false, upAt: 0, tapOpen: false, t: [] };
 // Version 27: a text field with focus means the keyboard is up, whatever the viewport says. In the Claude app the whole
 // frame shrinks for the keyboard (the visual viewport never looks shorter than the frame), so measuring alone missed it
 // and the bar sat between the text box and the keyboard. Now focus alone hides the bar, and the bar's own lift (--lift)
@@ -6812,8 +6812,8 @@ function dockStart() {
   // focusin on the new field looks again. A tap on a button while typing blurs the field on the way down: the layout
   // waits for the finger to lift (and the tap to land), so the button is still under it when the click is decided.
   const blurDone = () => { dockLook(); dockSettle(); };
-  document.addEventListener('pointerdown', e => { dock.down = true; dock.at = [e.clientX, e.clientY]; }, true);
-  const up = e => { if (e && e.type === 'pointerup' && e.pointerType !== 'mouse' && dock.at && Math.abs(e.clientX - dock.at[0]) < 10 && Math.abs(e.clientY - dock.at[1]) < 10) { dock.upAt = Date.now(); dock.tapOpen = true; } /* a finger or a pen that did not move: a tap, its click is still to come (a swipe gets none) */ if (!dock.down) return; dock.down = false; if (dock.pend) { dock.pend = false; setTimeout(blurDone, 0); } }; // after the click lands
+  document.addEventListener('pointerdown', () => { dock.down = true; }, true);
+  const up = e => { if (e && e.type === 'pointerup' && e.pointerType !== 'mouse') { dock.upAt = Date.now(); dock.tapOpen = true; } /* a finger or a pen; its click is still to come */ if (!dock.down) return; dock.down = false; if (dock.pend) { dock.pend = false; setTimeout(blurDone, 0); } }; // after the click lands
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   // Version 43 (V43-13): a finger's tap sends its mouse events after the finger lifts (pointerup, then mousedown, where the
   // field lets go, mouseup, click), so the hold above never saw it: the layout changed between mousedown and the click,
@@ -6822,8 +6822,6 @@ function dockStart() {
   // Version 43 (V43-15): only while that tap's click is still to come. A field let go of after the click (Send clears and
   // redraws the text box as its click runs) is not waiting for anything: held, the bar came back 400 ms later, after the
   // chat had scrolled to its end, so a coach's reply that landed next was not near the end and did not scroll into view.
-  // Version 43 (V43-18): and only after a tap. A finger that moved (a sheet swiped closed, a scroll) gets no click, so a
-  // field let go of then is not waiting for one: held, Chromium kept the bar hidden 400 ms after a sheet swiped closed.
   document.addEventListener('click', () => { dock.tapOpen = false; }, true);
   const tapDone = () => { if (!dock.tap) return; dock.tap = false; document.removeEventListener('click', tapDone, true); setTimeout(blurDone, 0); };
   document.addEventListener('focusout', e => {
@@ -9197,10 +9195,12 @@ const chatNowLine = () => { const d = new Date(); return 'Right now it is ' + no
 async function chatAsk(who) {
   if (chatBusy[who]) return;
   if (!caps.sample) { state.chatNote = 'off'; chatRedraw(); return; }
+  const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; if (photo) chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
+  // Version 43 (V43-20): taken before the first redraw, so its "Photo added" chip goes as the coach starts on it (it stayed
+  // until the reply landed); and only this chat's photo, so a Team message no longer drops one waiting for the Me chat
   chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
   const msgs = chatMsgs(who); let cards = [], text = '', retried = false, errs = [], dropped = [];
   logDayNow = who === 'team' ? null : chatDayOf((msgs.filter(m => m.role === 'me').slice(-1)[0] || {}).text || ''); // version 41: the day this message is about
-  const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
   for (;;) {
     cards = []; errs = []; if (photo) cards.photo = photo;
     try {

@@ -139,6 +139,26 @@ const PLATE = [{ name: 'Grilled salmon', portion: 'about 6 oz', calories: 350, p
     check('P6 the coach is told how to read a label, a plate, a menu and a machine', /A gym machine:/.test(ask.input) && /Food, a drink or a label/.test(ask.input) && !/A nutrition label:/.test(ask.input), '');
     const later = await send('thanks', []);
     check('P7 the next message carries no photo', (await lastAsked()).images.length === 0 && Array.isArray(later), '');
+    // Version 43 (V43-20): the chip goes as soon as the coach starts on the photo (it said "Sent with your next message"
+    // until the reply landed), and a message in Team neither takes nor drops a photo waiting for the Me chat
+    await page.setInputFiles('#chatPhoto', await photo(600, 800)); await page.waitForSelector('#chatPhotoChip');
+    await page.click('#chatText'); await page.fill('#chatText', 'what machine is this');
+    await M(() => { window.__chatHold = true; window.__chatScript = []; window.__chatText = 'A leg press.\nMEMORY: x'; window.__chatToolOut = null; });
+    await page.click('#chatSend');
+    await page.waitForFunction(() => Object.values(window.MorningLaps.chatBusy).some(Boolean)); await page.waitForTimeout(500);
+    const mid = await M(() => ({ busy: Object.values(window.MorningLaps.chatBusy).some(Boolean), chip: !!document.getElementById('chatPhotoChip'), focus: document.activeElement && document.activeElement.id }));
+    await M(() => window.__chatRelease && window.__chatRelease());
+    await page.waitForFunction(() => !Object.values(window.MorningLaps.chatBusy).some(Boolean)); await page.waitForTimeout(350);
+    check('P8 while the coach works on a photo, its "Photo added" chip is already gone (the photo is in the call)', mid.busy && !mid.chip && (await lastAsked()).images.length === 1, JSON.stringify(mid));
+    await M(() => document.activeElement && document.activeElement.blur());
+    await page.setInputFiles('#chatPhoto', await photo(600, 800)); await page.waitForSelector('#chatPhotoChip');
+    await page.click('[data-a="coach-seg"][data-v="team"]'); await page.waitForFunction(() => document.getElementById('coachChat') && document.getElementById('coachChat').dataset.who === 'team');
+    await send('walk tonight?', [], 'Sure.\nMEMORY: x');
+    const teamImgs = (await lastAsked()).images.length;
+    await page.click('[data-a="coach-seg"][data-v="me"]'); await page.waitForFunction(() => document.getElementById('coachChat') && document.getElementById('coachChat').dataset.who !== 'team'); await page.waitForTimeout(300);
+    const back = !!(await page.$('#chatPhotoChip'));
+    const meImgs = back ? (await send('', []), (await lastAsked()).images.length) : -1; // no chip, no photo: an empty message would not send
+    check('P9 a Team message neither takes nor drops a photo waiting for the Me chat; it goes with the next Me message', teamImgs === 0 && back && meImgs === 1, JSON.stringify({ teamImgs, back, meImgs }));
   });
 
   /* --- C: check-ins and pain notes --- */
