@@ -17,6 +17,11 @@
       "name": "Version 43",
       "ref": "d09f2c2",
       "list": "rerecorded-v43.json"
+    },
+    {
+      "name": "Version 44",
+      "ref": "8de83b3",
+      "list": "rerecorded-v44.json"
     }
   ]
 }
