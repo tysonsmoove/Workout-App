@@ -441,9 +441,9 @@ const famOf = docs => { const out = {}; Object.keys(docs.kv).filter(p => FOOD_RE
           if (await has('#wmStartSeq')) { await tap('#wmStartSeq'); await ff(1500); await grab(label + ' live: warm-up'); }
           if (await M(() => { const w = window.MorningLaps.wmState(); return !!w && w.i < 0; }) && await has('.wm-nav [data-a="wm-next"]')) { await tap('.wm-nav [data-a="wm-next"]'); await ff(800); }
           await grab(label + ' live: first exercise');
-          if (await has('#wmHowBtn')) { await tap('#wmHowBtn'); await ff(400); await grab(label + ' live: how to'); if (await has('#wmHowBtn')) await tap('#wmHowBtn'); }
-          if (await has('#wm [data-a="wm-swap"]')) { await tap('#wm [data-a="wm-swap"]'); await ff(400); await grab(label + ' live: swaps'); if (await has('#wm [data-a="wm-swap"]')) await tap('#wm [data-a="wm-swap"]'); }
-          if (await has('#wmLog')) { await tap('#wmLog'); await ff(400); await grab(label + ' live: rest'); }
+          if (await has('#wmHowBtn')) { await tap('#wmHowBtn'); await ff(400); await grab(label + ' live: how to'); if (await has('#wmHowSheetX')) await tap('#wmHowSheetX'); }
+          if (await has('#wm [data-a="wm-swap"]')) { await tap('#wm [data-a="wm-swap"]'); await ff(400); await grab(label + ' live: swaps'); if (await has('#wmChangeSheetX')) await tap('#wmChangeSheetX'); }
+          if (await has('#wmLog')) { await tap('#wmLog'); await ff(400); await grab(label + ' live: rest'); if (await has('#wmRestSkip')) { await tap('#wmRestSkip'); await ff(400); } }
           if (await has('#wm [data-a="wm-quit"]')) { await tap('#wm [data-a="wm-quit"]'); await ff(300); await grab(label + ' live: leave?'); if (await has('#wmQuitBack')) { await tap('#wmQuitBack'); await ff(300); } }
           if (await has('#wmFinish')) {
             await tap('#wmFinish'); await ff(900); await grab(label + ' live: finish');

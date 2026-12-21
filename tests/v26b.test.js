@@ -49,8 +49,8 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     await liveLift(); await logSet();
     let s0 = await wmS(), b = await best(); const before = await store();
     check('W1 a set is logged and the exercise has a swap to offer', !!b && reps(await draftOf(WED), s0.key).length === 1, JSON.stringify(s0));
-    await page.click('#wmTaken'); await page.waitForSelector('#wmTakenBox');
-    await page.click('[data-a="wm-takeswap"][data-to="' + b.to + '"]'); await page.waitForTimeout(100);
+    await page.click('#wmChange'); await page.waitForSelector('#wmChangeSheet');
+    await page.click('#wmSwaps [data-to="' + b.to + '"]'); await page.waitForTimeout(100);
     let s1 = await wmS(), d1 = await draftOf(WED);
     check('W1 Taken: the swapped-in exercise is on screen at once', s1.key === b.to && s1.view === 'main', JSON.stringify(s1));
     check('W1 the set already logged stays as it was', reps(d1, b.from).length === 1 && d1.cut && d1.cut[b.from] === 1, JSON.stringify(d1.ex[b.from]));
@@ -65,7 +65,7 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     let s2 = await wmS(), d2 = await draftOf(WED);
     check('W2 Undo: the old exercise is back on screen with its set, and the swap is gone', s2.key === b.from && s2.keys.join() === s0.keys.join() && reps(d2, b.from).length === 1 && !(d2.cut && d2.cut[b.from]) && !(d2.split || []).length, JSON.stringify(s2));
     // 3. Undo only lasts 10 seconds
-    await page.click('#wmTaken'); await page.waitForSelector('#wmTakenBox'); await page.click('[data-a="wm-takeswap"][data-to="' + b.to + '"]'); await page.waitForTimeout(50);
+    await page.click('#wmChange'); await page.waitForSelector('#wmChangeSheet'); await page.click('#wmSwaps [data-to="' + b.to + '"]'); await page.waitForTimeout(50);
     await page.clock.fastForward(10600);
     check('W3 after 10 seconds Undo is gone', !(await undoBtn()) && (await wmS()).key === b.to);
     // log a set of the new exercise, then minimize, lock, come back
@@ -103,18 +103,19 @@ const DBKEYS = ['ml.kv', 'ml.sessions', 'ml.settings'];
     check('W6 the lift log shows both exercises after the save', shown.includes(b.from) && shown.includes(b.to), shown.join(','));
     await ctx.close(); ctx = null;
 
-    // 7. The tip's "Do it"
+    // 7. The coach's best swap
     await open({ me: 'tyson', init: local(seedDocs({ tProfile: { tips: 'some' } })) + STUB });
     await liveLift(); await page.waitForTimeout(200); await page.evaluate(() => { window.MorningLaps.tip.cur = null; }); await logSet();
     b = await best(); const before7 = await store();
-    await page.click('#wmTaken'); await page.waitForSelector('#wmTakenBox');
-    await page.waitForFunction(() => { const t = document.getElementById('tipb'); return t && !t.hidden && /Best swap/.test(t.textContent); }, null, { timeout: 4000 });
-    await page.click('#tipb [data-a="tip-act"][data-i="0"]'); await page.waitForTimeout(100);
+    await page.click('#wmChange'); await page.waitForSelector('#wmChangeSheet');
+    // version 45: no "Best swap" bubble over the sheet: the sheet itself lists the coach's best swap first
+    check('W7 the coach\'s best swap is the first one in Change, and no bubble covers it', (await page.$eval('#wmSwaps [data-to]', e => e.dataset.to)) === b.to && !(await page.evaluate(() => { const t = document.getElementById('tipb'); return !!t && !t.hidden && /Best swap/.test(t.textContent); })));
+    await page.click('#wmSwaps [data-to]'); await page.waitForTimeout(100);
     const s7 = await wmS(), d7 = await draftOf(WED);
-    check('W7 the tip\'s Do it swaps the exercise in progress', s7.key === b.to && reps(d7, b.from).length === 1 && d7.cut[b.from] === 1, JSON.stringify(s7));
+    check('W7 a tap on it swaps the exercise in progress', s7.key === b.to && reps(d7, b.from).length === 1 && d7.cut[b.from] === 1, JSON.stringify(s7));
     check('W7 nothing written, and Undo is offered', (await store()) === before7 && !!(await undoBtn()));
     await (await undoBtn()).click(); await page.waitForTimeout(80);
-    check('W7 Undo after Do it', (await wmS()).key === b.from);
+    check('W7 Undo after it', (await wmS()).key === b.from);
     await ctx.close(); ctx = null;
 
     // 8. Apply in the coach chat, opened from the workout

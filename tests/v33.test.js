@@ -244,7 +244,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await step('tab: train', () => go(page, 'train'));
     await step('expand', async () => { await page.click('#wmPill'); await page.waitForTimeout(250); });
     let s = await st();
-    await step('taken: swap', async () => { await tap('wm-taken'); const b = await page.$('[data-a="wm-takeswap"]'); if (b) { await b.click(); await page.waitForTimeout(200); } else { const x = await page.$('[data-a="wm-takenx"]'); if (x) await x.click(); } });
+    await step('taken: swap', async () => { await tap('wm-swap'); const b = await page.$('#wmSwaps [data-a="wm-swapto"]'); if (b) { await b.click(); await page.waitForTimeout(200); } else { const x = await page.$('#wmChangeSheetX'); if (x) await x.click(); } }); // version 45: the Change button
     await step('exercise 2', doExercise);
     s = await st();
     const park = s.key;

@@ -79,7 +79,7 @@ async function expectScreen(S, what, want) {
   const bad = Object.keys(want).filter(k => got[k] !== want[k]);
   if (bad.length) throw new Error(what + ': expected ' + JSON.stringify(want) + ', got ' + JSON.stringify(got));
 }
-const liftScreen = S => S.M(() => ({ name: (document.querySelector('#wm #wmName') || {}).textContent || null, sets: Array.from(document.querySelectorAll('#wm #wmPips .wm-pip')).map(p => (p.classList.contains('on') ? p.textContent : '-')).join('/'), w: (document.getElementById('wmW') || {}).textContent || null, log: (document.getElementById('wmLog') || {}).textContent || null }));
+const liftScreen = S => S.M(() => ({ name: (document.querySelector('#wm #wmName') || {}).textContent || null, sets: Array.from(document.querySelectorAll('#wm #wmPips .wm-pip')).map(p => (p.classList.contains('on') ? (p.querySelector('b') || p).textContent.replace(/^.*× /, '').replace(/ reps$/, '') : '-')).join('/'), w: (document.getElementById('wmW') || {}).textContent || null, log: (document.getElementById('wmLog') || {}).textContent || null }));
 
 module.exports = {
   name: '18-live-resume',
@@ -133,7 +133,7 @@ module.exports = {
     } else await T.step('wiped-no-resume-offered');           // Version 40: a timed session lives on the phone only (ml.wm)
 
     /* --- 2. the lift: two sets, leave, reload, Resume --- */
-    const B = await boot(K.seed({ docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } })), S2 = B.S, T2 = B.T;
+    const B = await boot(K.seed({ tProfile: { workout: { restView: 'pill' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } })), S2 = B.S, T2 = B.T;
     await S2.tap('#planStart'); await S2.waitFn(() => !!window.MorningLaps.wmState() && !document.getElementById('wm').hidden); await T2.ff(1600);
     await S2.tap('#wmWarmLog'); await S2.waitFn(() => window.MorningLaps.wmState().i === 0); await T2.ff(1600);
     await T2.log(); await T2.skipRest(); await T2.log(); await T2.skipRest(); await T2.ff(1600);
@@ -156,10 +156,11 @@ module.exports = {
     await T2.step('set-3-logged-after-resume');
 
     /* --- 3. a live lift (never left) and a reload: the pill, every time --- */
-    const C = await boot(K.seed({ docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } })), S3 = C.S, T3 = C.T;
+    const C = await boot(K.seed({ tProfile: { workout: { restView: 'pill' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } })), S3 = C.S, T3 = C.T;
     await S3.tap('#planStart'); await S3.waitFn(() => !!window.MorningLaps.wmState() && !document.getElementById('wm').hidden); await T3.ff(1600);
     await S3.tap('#wmWarmLog'); await S3.waitFn(() => window.MorningLaps.wmState().i === 0); await T3.ff(1600);
-    // Version 42: the rest after a set is the small pill on the exercise screen by default. This part is about the
+    // Version 42: the rest after a set is the small pill on the exercise screen by default (picked in this account's
+    // settings since Version 45, where the full screen is the default; versions before 42 have no such setting). This part is about the
     // workout coming back after a reload, not the rest, so the rest is ended the same way on every version: Skip on the
     // rest screen (before Version 42), or the pill's × (Version 42).
     await T3.log(); await T3.skipRest();

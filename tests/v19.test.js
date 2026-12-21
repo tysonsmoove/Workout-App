@@ -365,25 +365,26 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await pick('strong'); await page.click('#ciStart'); await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') await page.click('#wmStartSeq'); await waitView('main');
     await page.click('#wmWarmLog'); await page.waitForSelector('#wmLog');
     const lay = () => page.evaluate(() => { const body = document.querySelector('#wm .wm-body'), y = id => { const e = document.getElementById(id); return e ? Math.round(e.getBoundingClientRect().top + body.scrollTop - body.getBoundingClientRect().top) : null; }, bot = id => { const e = document.getElementById(id); return Math.round(e.getBoundingClientRect().bottom + body.scrollTop - body.getBoundingClientRect().top); };
-      return { first: body.firstElementChild.id, fig: document.querySelector('#wmDemo .fig').dataset.fig, compact: document.querySelector('#wmDemo .fig').classList.contains('compact'), demoBottom: bot('wmDemo'), name: y('wmName'), pips: y('wmPips'), w: y('wmW'), log: y('wmLog'), logBottom: bot('wmLog'), how: y('wmHowBtn'), card: y('wmHow'), scroll: body.scrollTop, fits: document.getElementById('wmLog').getBoundingClientRect().bottom <= document.querySelector('.wm-nav').getBoundingClientRect().top, vis: document.getElementById('wmLog').getBoundingClientRect().top >= body.getBoundingClientRect().top, myset: (document.querySelector('#wm .myset') || {}).textContent || '', expanded: document.getElementById('wmHowBtn').getAttribute('aria-expanded') }; });
+      return { first: body.firstElementChild.id, fig: document.querySelector('#wmDemo .fig').dataset.fig, compact: document.querySelector('#wmDemo .fig').classList.contains('stage'), demoBottom: bot('wmDemo'), name: y('wmName'), pips: y('wmPips'), w: y('wmW'), log: y('wmLog'), logBottom: bot('wmLog'), how: y('wmHowBtn'), card: document.getElementById('wmHow') ? 1 : null, scroll: body.scrollTop, fits: document.getElementById('wmLog').getBoundingClientRect().bottom <= document.querySelector('.wm-nav').getBoundingClientRect().top, myset: (document.querySelector('#wm .myset') || {}).textContent || '' }; });
     const l0 = await lay();
     check('W live: the demo of this exact lift sits at the top of the screen, above the name and the logging controls', l0.first === 'wmDemo' && l0.fig === 'squat' && l0.compact && l0.demoBottom <= l0.name && l0.name < l0.pips && l0.pips < l0.log, JSON.stringify(l0));
-    check('W live: everything needed to log a set fits on the first screen, with "How to" closed under the Log button', l0.fits && l0.scroll === 0 && l0.card === null && l0.how >= l0.logBottom && l0.expanded === 'false', JSON.stringify(l0));
-    check('W live: my settings show in one line under the exercise name', l0.myset === 'My settings: Rack 2 · hooks at 14' && (await page.evaluate(() => { const m = document.querySelector('#wm .myset'), n = document.getElementById('wmName'); return m.previousElementSibling === n && m.getBoundingClientRect().height < 26; })), l0.myset);
+    check('W live: everything needed to log a set fits on the first screen, with "How to" on the picture and its card closed', l0.fits && l0.scroll === 0 && l0.card === null && l0.how < l0.demoBottom, JSON.stringify(l0));
+    check('W live: my settings show in one line under the exercise name', l0.myset === 'My settings: Rack 2 · hooks at 14' && (await page.evaluate(() => { const m = document.querySelector('#wm .myset'); return m.previousElementSibling.id === 'wmLast' && m.getBoundingClientRect().height < 26; })), l0.myset);
     const f0 = await svgOf('#wmDemo'); await page.clock.runFor(600); check('W live: the demo plays', (await svgOf('#wmDemo')) !== f0);
     await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow');
     const l1 = await lay();
-    check('W "How to" opens the full card below the logging controls: not one of them moves down', l1.card > l1.logBottom && l1.pips === l0.pips && l1.w === l0.w && l1.log === l0.log && l1.name === l0.name && l1.demoBottom === l0.demoBottom && l1.expanded === 'true', JSON.stringify([l0, l1]));
-    check('W the Log button is still on screen with the card open', l1.vis, JSON.stringify(l1));
+    check('W "How to" opens the full card as a sheet over the screen: nothing under it moves (version 45)', l1.card && await has(page, '#wmHowSheet [role="dialog"]') && l1.pips === l0.pips && l1.w === l0.w && l1.log === l0.log && l1.name === l0.name && l1.demoBottom === l0.demoBottom, JSON.stringify([l0, l1]));
+    check('W the sheet has the figure with its controls, and closes on a tap outside', await has(page, '#wmHowSheet .fig[data-fig="squat"] .figplay') && await page.evaluate(() => { document.querySelector('#wmHowSheet .wm-sheetbg').click(); return !document.getElementById('wmHow'); }));
+    await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow');
     const cardSecs = await page.$$eval('#wmHow .gsec h4', els => els.map(e => e.textContent));
     check('W the card in live mode is the full one, with My settings and a one-tap swap', same(cardSecs, ['Equipment', 'My settings', 'Set up', 'Do it', 'Breathe', 'Feel it in', 'Common mistakes', 'Easier and harder']) && same(await page.$$eval('#wmHow [data-a="guide-swap"]', els => els.map(e => e.dataset.to)), ['goblet']) && (await page.$eval('#wmHow .gsetin', e => e.value)) === 'Rack 2 · hooks at 14', JSON.stringify(cardSecs));
-    await page.click('#wmLog'); await waitView('rest'); await page.click('#wmRestSkip'); await waitView('main');
-    const l2 = await lay();
-    check('W a set logged with the card open is logged, and the card is still open in the same place', (await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'].ex.squat.reps[0])) === '10' && l2.card === l1.card && l2.log === l1.log && l2.scroll === l1.scroll, JSON.stringify([l1.scroll, l2.scroll, l2.card]));
+    await page.click('#wmHowSheetX'); await page.click('#wmLog'); await waitView('rest'); await page.click('#wmRestSkip'); await waitView('main');
+    check('W a set logged after closing the card is logged, and the card stays closed', (await page.evaluate(() => JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'].ex.squat.reps[0])) === '10' && (await lay()).card === null);
+    await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow');
     await page.click('#wmHow [data-a="guide-swap"]');
-    const sw = await page.evaluate(() => ({ name: document.getElementById('wmName').textContent, fig: document.querySelector('#wmDemo .fig').dataset.fig, card: document.querySelector('#wmHow .gcard').dataset.guide, draft: JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'].swaps, toast: document.getElementById('toast').textContent }));
-    check('W "Swap to it" in live mode swaps this workout\'s lift: the name, the demo and the card all change', /^Goblet squat/.test(sw.name) && sw.fig === 'goblet' && sw.card === 'goblet' && same(sw.draft, { squat: 'goblet' }) && /Swapped to Goblet squat/.test(sw.toast), JSON.stringify(sw));
-    await page.click('#wmHowBtn'); check('W "Hide how to" closes the card', !(await has(page, '#wmHow')) && (await txt(page, '#wmHowBtn')) === 'How to');
+    const sw = await page.evaluate(() => ({ name: document.getElementById('wmName').textContent, fig: document.querySelector('#wmDemo .fig').dataset.fig, card: !!document.getElementById('wmHow'), draft: JSON.parse(localStorage.getItem('ml.drafts'))['2026-12-09'].swaps, toast: document.getElementById('toast').textContent }));
+    check('W "Swap to it" in live mode swaps this workout\'s lift: the name and the demo change, and the sheet closes on the new lift', /^Goblet squat/.test(sw.name) && sw.fig === 'goblet' && sw.card === false && same(sw.draft, { squat: 'goblet' }) && /Swapped to Goblet squat/.test(sw.toast), JSON.stringify(sw));
+    await page.click('#wmHowBtn'); check('W its own card opens from there, and × closes it', (await page.$eval('#wmHow .gcard', c => c.dataset.guide)) === 'goblet' && await page.evaluate(() => { document.getElementById('wmHowSheetX').click(); return !document.getElementById('wmHow'); }));
     await page.click('#wmNext'); const nx = await lay();
     check('W the next lift has its own demo, and its card starts closed', nx.fig === 'dbbench' && nx.card === null && nx.first === 'wmDemo', JSON.stringify(nx));
     check('W live demos and cards save nothing by themselves: only the set went into the draft', (await writes(page)).length === 0 && (await ses(page, WED)) === null, JSON.stringify(await writes(page)));
@@ -391,7 +392,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     // Jacquie: the machine circuit and its stations
     await open({ me: 'jacquie', init: local(seedDocs({ jProfile: { gear: { st_row: { note: 'Seat 3 · chest pad 2' } }, move: { goalDays: 3, minMinutes: 10, protect: ['shoulder'] } } })) });
     await pick('good'); await page.click('#ciStart'); await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') await page.click('#wmStartSeq'); await waitView('main');
-    check('W a lap screen has no exercise demo', !(await has(page, '#wmDemo')));
+    check('W a lap screen shows the walk (version 45)', (await page.$eval('#wmDemo .fig', f => f.dataset.fig)) === 'walk');
     for (let i = 0; i < 6; i++) await page.click('#wmLap');
     await page.clock.fastForward(10 * 60000); await page.click('#wmNext'); await page.waitForSelector('#wmStations');
     const c0 = await page.evaluate(() => ({ first: document.querySelector('#wm .wm-body').firstElementChild.id, fig: document.querySelector('#wmDemo .fig').dataset.fig, rows: Array.from(document.querySelectorAll('#wmStations .wm-strow')).map(r => r.querySelector('[data-a="wm-station"] span').firstChild.textContent + '|' + (r.querySelector('.myset') ? r.querySelector('.myset').textContent : '') + '|' + r.querySelector('[data-a="wm-sthow"]').textContent), top: document.querySelector('#wm .wm-body').scrollTop }));
@@ -401,11 +402,12 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('W tapping a machine counts a set as before, and the demo follows to that machine', (await page.$eval('#wmDemo .fig', f => f.dataset.fig)) === 'st_row' && (await txt(page, '#wmStations .wm-strow:nth-child(2) b.num')) === '1 set');
     const y0 = await page.evaluate(() => document.getElementById('wmStations').getBoundingClientRect().top + document.querySelector('#wm .wm-body').scrollTop);
     await page.click('#wmStations [data-a="wm-sthow"][data-k="2"]'); await page.waitForSelector('#wmHow');
-    const c1 = await page.evaluate(() => { const body = document.querySelector('#wm .wm-body'); return { card: document.querySelector('#wmHow .gcard').dataset.guide, fig: document.querySelector('#wmDemo .fig').dataset.fig, easy: (document.querySelector('#wmHow .geasy') || {}).textContent || '', below: document.getElementById('wmHow').getBoundingClientRect().top >= document.getElementById('wmStations').getBoundingClientRect().bottom, y: document.getElementById('wmStations').getBoundingClientRect().top + body.scrollTop, pressed: document.querySelector('[data-a="wm-sthow"][data-k="2"]').getAttribute('aria-expanded'), sets: document.querySelector('#wmStations .wm-strow:nth-child(3) b.num').textContent, stVis: document.getElementById('wmStations').getBoundingClientRect().top >= body.getBoundingClientRect().top - 1 }; });
-    check('W "How to" on the chest press opens its card under the list of machines, which does not move, and counts no set', c1.card === 'st_chest' && c1.fig === 'st_chest' && c1.below && Math.abs(c1.y - y0) < 1 && c1.pressed === 'true' && c1.sets === '0 sets' && c1.stVis, JSON.stringify(c1));
+    const c1 = await page.evaluate(() => { const body = document.querySelector('#wm .wm-body'); return { card: document.querySelector('#wmHow .gcard').dataset.guide, fig: document.querySelector('#wmDemo .fig').dataset.fig, easy: (document.querySelector('#wmHow .geasy') || {}).textContent || '', below: !!document.querySelector('#wmHowSheet #wmHow'), y: document.getElementById('wmStations').getBoundingClientRect().top + body.scrollTop, sets: document.querySelector('#wmStations .wm-strow:nth-child(3) b.num').textContent }; });
+    check('W "How to" on the chest press opens its card as a sheet over the list of machines, which does not move, and counts no set', c1.card === 'st_chest' && c1.fig === 'st_chest' && c1.below && Math.abs(c1.y - y0) < 1 && c1.sets === '0 sets', JSON.stringify(c1));
     check('W her "Go easy on your shoulders" note is on the chest press card', /^Go easy on your shoulders\./.test(c1.easy), c1.easy);
+    await page.click('#wmHowSheetX');
     for (const k of [0, 0, 2, 3]) await page.click('#wmStations .wm-strow:nth-child(' + (k + 1) + ') [data-a="wm-station"]');
-    check('W with a card open, tapping another machine moves the card and the demo to it', (await page.$eval('#wmHow .gcard', c => c.dataset.guide)) === 'st_latpull' && (await page.$eval('#wmDemo .fig', f => f.dataset.fig)) === 'st_latpull');
+    check('W tapping another machine moves the demo to it, with the card closed', !(await has(page, '#wmHow')) && (await page.$eval('#wmDemo .fig', f => f.dataset.fig)) === 'st_latpull');
     await page.clock.fastForward(15 * 60000); await page.click('#wmFinish'); await waitView('finish'); await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');
     const jr = strip(await kv(page, 'profiles/jacquie/sessions/' + WED));
     check('W the guided session saves the very same record as before: one activity with her check-in', same(jr, Object.assign({}, GOLD['j.good.checkin'], { acts: [Object.assign({}, GOLD['j.good.checkin'].acts[0], { note: GOLD['j.good.checkin'].acts[0].note + ': leg press 2, seated row 1, chest press 1, lat pulldown 1' })] })), JSON.stringify(jr));
@@ -417,10 +419,10 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.click('#wmNext'); await page.waitForSelector('#wmStretchName');
     const seen = [];
     for (let i = 0; i < 8; i++) { seen.push(await page.evaluate(() => [document.getElementById('wmStretchName').textContent, document.querySelector('#wmDemo .fig').dataset.fig, document.querySelector('#wm .wm-body').firstElementChild.id, !!document.getElementById('wmHowBtn')])); if (i === 2) { await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow'); }
-      if (i === 2) seen[2].push(await page.$eval('#wmHow .gcard', c => c.dataset.guide), await page.$$eval('#wmHow .gsec h4', els => els.map(e => e.textContent).includes('My settings'))); await page.click('#wmStretchNext'); }
+      if (i === 2) seen[2].push(await page.$eval('#wmHow .gcard', c => c.dataset.guide), await page.$$eval('#wmHow .gsec h4', els => els.map(e => e.textContent).includes('My settings'))); if (i === 2) await page.click('#wmHowSheetX'); await page.click('#wmStretchNext'); }
     const want = await page.evaluate(() => window.MorningLaps.STRETCHES.map(s => [s.name, s.g]));
     check('W each of the 8 stretches has its own demo at the top and its own "How to"', seen.length === 8 && seen.every((s, i) => s[0] === want[i][0] && s[1] === want[i][1] && s[2] === 'wmDemo' && s[3]), JSON.stringify(seen));
-    check('W a stretch card has no My settings, and closes when the next stretch starts', seen[2][4] === 'sx_calf' && seen[2][5] === false && !(await has(page, '#wmHow')), JSON.stringify(seen[2]));
+    check('W a stretch card has no My settings, and stays closed when the next stretch starts', seen[2][4] === 'sx_calf' && seen[2][5] === false && !(await has(page, '#wmHow')), JSON.stringify(seen[2]));
   });
 
   // ---------- G: the Exercise guide library ----------
@@ -701,7 +703,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const shut = async () => { await page.evaluate(() => { const b = document.querySelector('#ov [data-a="ov-close"]'); if (b) b.click(); }); await noOv(); };
     const leave = async () => { await page.click('[data-a="wm-quit"]'); await fit('quit'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' }); };
     const startLive = async () => { await page.click('#ciStart'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main'); };
-    const how = async name => { await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow'); await fit(name + ' how to'); await page.click('#wmHowBtn'); };
+    const how = async name => { await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow'); await fit(name + ' how to'); if (await has(page, '#wmHowSheet .figview')) { await page.click('#wmHowSheet .figview'); await fit(name + ', front view'); } await page.click('#wmHowSheetX'); };
     for (const who of ['tyson', 'jacquie']) { if (who === 'jacquie') await switchTo(page, 'jacquie');
       // Version 43: Fuel is gone
       for (const tab of ['train', 'program', 'history', /* Version 43: Fuel is gone */ 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || junk(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); screens.push(who + ' ' + tab); }
@@ -727,7 +729,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         await page.click('.exname[data-k="latpull"]'); await guide('lift sheet guide, from the name'); await page.click('#guideSheet .figplay'); await page.click('#guideSheet .figplay'); await page.keyboard.press('Escape'); await page.waitForSelector('#guideSheet', { state: 'detached' });
         await page.evaluate(() => { const d = document.querySelector('.ls-body details.sessopts'); d.open = true; }); await sheet('lift sheet, session options');
         await page.evaluate(() => { const st = window.MorningLaps.state; delete st.drafts[st.selDate]; }); await shut();
-        await pick('strong'); await startLive(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await how('lift'); await page.click('#wm .figview'); await fit('lift, front view'); await page.click('#wm .figview'); await page.click('[data-a="wm-swap"]'); await fit('swap'); await page.click('[data-a="wm-swap"]');
+        await pick('strong'); await startLive(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await how('lift'); await page.click('#wmChange'); await fit('swap'); await page.click('#wmChangeSheetX');
         await page.click('#wmFinish'); await waitView('finish'); await fit('lift finish'); await page.click('[data-a="wm-unfinish"]'); await leave();
         await page.evaluate(() => { const st = window.MorningLaps.state; delete st.drafts[st.selDate]; localStorage.removeItem('ml.drafts'); }); await go(page, 'program'); await go(page, 'train');
         for (const [c, o, n] of [['tired', 'hptrack', 'laps'], ['tired', 'hpswim', 'lengths'], ['tired', 'treadmill', 'timer'], ['sore', 'hptrack', 'recovery']]) {
@@ -741,7 +743,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         await page.click('#addBtn'); await page.click('#addLift'); await page.waitForSelector('#actLog'); await sheet('her machine circuit'); await shut();
         await pick('good'); await page.click('#ciLog'); await page.waitForSelector('#cilogSave'); await sheet('her log sheet'); await shut();
         await startLive(); await fit('her laps'); await page.click('#wmNext'); await fit('circuit');
-        for (let k = 0; k < 4; k++) { await page.click('#wmStations [data-a="wm-sthow"][data-k="' + k + '"]'); await page.waitForSelector('#wmHow'); await fit('circuit how to ' + k); await page.click('#wmStations [data-a="wm-sthow"][data-k="' + k + '"]'); }
+        for (let k = 0; k < 4; k++) { await page.click('#wmStations [data-a="wm-sthow"][data-k="' + k + '"]'); await page.waitForSelector('#wmHow'); await fit('circuit how to ' + k); await page.click('#wmHowSheetX'); }
         await page.click('#wmFinish'); await waitView('finish'); await fit('her finish'); await page.click('[data-a="wm-unfinish"]'); await leave();
         await page.evaluate(() => localStorage.removeItem('ml.wm')); await go(page, 'program'); await go(page, 'train');
         await pick('sore'); await startLive(); await fit('her stretch'); await how('her stretch'); await page.click('#wmNext'); await fit('her heat'); await leave();
@@ -794,17 +796,15 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const st = await page.evaluate(() => ({ paused: window.MorningLaps.figSt.gd.paused, marks: document.querySelectorAll('#guideSheet svg.figs .fgm').length }));
     check('R with Animations off, a guide played by hand opens as a still of the key position the next time', st.paused && st.marks === 2, JSON.stringify(st));
     await ctx.close();
-    // live mode: a screen with "How to" open is where it was left after the End early screen and after Finish
+    // live mode: How to is a sheet over the screen (version 45), scrolled on its own; a redraw under it leaves it there
     await open({ me: 'tyson', init: local(seedDocs({ tProfile: { trainMode: 'live' } })) });
     await pick('strong'); await page.click('#ciStart'); await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') await page.click('#wmStartSeq'); await waitView('main');
     await page.click('#wmWarmLog'); await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow');
-    await page.evaluate(() => { document.querySelector('#wm .wm-body').scrollTop = 640; }); const top0 = await page.evaluate(() => document.querySelector('#wm .wm-body').scrollTop);
-    await page.click('[data-a="wm-quit"]'); await page.waitForSelector('#wmQuitBack'); await page.click('#wmQuitBack'); await page.waitForSelector('#wmHow');
-    const top1 = await page.evaluate(() => document.querySelector('#wm .wm-body').scrollTop);
-    await page.click('#wmFinish'); await waitView('finish'); await page.click('[data-a="wm-unfinish"]'); await page.waitForSelector('#wmHow');
-    const top2 = await page.evaluate(() => document.querySelector('#wm .wm-body').scrollTop);
-    check('R back from "End early?" and back from Finish, the lift with How to open is at the place it was left', top0 > 500 && top1 === top0 && top2 === top0, JSON.stringify([top0, top1, top2]));
-    await page.click('#wmHow .gsetin'); await page.keyboard.type('Rack 2'); await page.evaluate(() => window.MorningLaps.wmState() && document.querySelector('[data-a="fig-view"]') && document.querySelector('#wm .figview').click());
+    const sheetTop = () => page.evaluate(() => document.querySelector('#wmHowSheet .wm-sheetin').scrollTop);
+    await page.evaluate(() => { document.querySelector('#wmHowSheet .wm-sheetin').scrollTop = 420; }); const top0 = await sheetTop();
+    await page.evaluate(() => window.MorningLaps.wmDraw()); const top1 = await sheetTop();
+    check('R a redraw leaves the open How to sheet at the place it was scrolled to', top0 > 300 && top1 === top0, JSON.stringify([top0, top1]));
+    await page.click('#wmHow .gsetin'); await page.keyboard.type('Rack 2'); await page.evaluate(() => window.MorningLaps.wmState() && document.querySelector('#wmHowSheet .figview').click());
     await page.click('#wmHow .gsetin'); await page.keyboard.press('End'); await page.keyboard.type(' · hooks 14'); await page.click('#wmHow [data-a="guide-set-save"]'); await page.waitForFunction(() => (((JSON.parse(localStorage.getItem('ml.kv'))['profiles/tyson'] || {}).gear || {}).squat || {}).note === 'Rack 2 · hooks 14');
     check('R in live mode a settings line typed across a redraw is saved whole', (await txt(page, '#wm .myset')) === 'My settings: Rack 2 · hooks 14');
   });

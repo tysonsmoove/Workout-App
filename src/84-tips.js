@@ -10,9 +10,9 @@ const tip = { q: [], cur: null, hideT: 0, holdT: 0, swiped: 0, shown: [] };
 const tipDayKey = pid => 'ml.tipday';
 function tipDayCount(pid) { const m = lsGet(tipDayKey(pid), {}), r = m[pid]; return r && r.d === todayIso() ? r.n : 0; }
 function tipDayBump(pid) { const m = lsGet(tipDayKey(pid), {}); m[pid] = { d: todayIso(), n: tipDayCount(pid) + 1 }; lsSet(tipDayKey(pid), m); }
-// held while something else needs the screen: a sheet, the number pad, the passcode screen, the start lights, the keyboard, the New PR badge
+// held while something else needs the screen: a sheet (How to and Change in the live workout too, version 45), the number pad, the passcode screen, the start lights, the keyboard, the New PR badge
 const tipWarm = () => !!(wm && !wm.mini && wm.plan.kind === 'lift' && wm.view === 'main' && wm.i < 0); // version 29: the warm-up screen
-const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
+const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && !wm.mini && document.querySelector('#wm .wm-sheet')) || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
 // t: { text, lvl: 'some'|'more', live: true when part of a live workout, ex: exercise key or null, acts: [{ label, run }], fin: the finish tip }
 function tipPush(t) {
   const pid = me(); if (!pid || !t || !t.text) return false;
@@ -164,13 +164,6 @@ wmRestEnd = function (timeUp) {
   if (!timeUp || !wm || wm.view !== 'main' || wm.plan.kind !== 'lift') return;
   const p = wmSlots()[wm.i]; if (!p) return; const s = wmSets(p); if (s.next < 0) return; const sp = specFor(p.key, wm.date);
   tipPush({ live: true, lvl: 'more', ex: p.key, text: 'Rest done. Set ' + (s.next + 1) + ' of ' + EX[p.key].name + ': ' + (EX[p.key].bw ? '' : wm.w + ' lb × ') + repsOf41(sp) + '.' });
-};
-const _wmTaken = ACT['wm-taken'];
-ACT['wm-taken'] = el => {
-  _wmTaken(el); if (!wm) return; const p = wmSlots()[wm.i]; if (!p || p.key !== el.dataset.k) return;
-  const o = coachSwaps(wm.pid, wmSlots(), p)[0]; if (!o) return;
-  tipPush({ live: true, lvl: 'some', ex: 'taken:' + p.key, text: 'Best swap for ' + EX[p.key].name + ': ' + EX[o.key].name + (EX[o.key].bw ? ', bodyweight.' : o.w != null ? ', ' + o.w + ' lb last time.' : '.'),
-    acts: [{ label: 'Do it', run: () => { if (wm && wmSlots()[wm.i] && wmSlots()[wm.i].base === p.base) ACT['wm-takeswap']({ dataset: { base: p.base, to: o.key } }); } }, notNow] });
 };
 const _wmFinish = ACT['wm-finish'];
 ACT['wm-finish'] = () => {

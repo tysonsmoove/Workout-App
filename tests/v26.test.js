@@ -248,7 +248,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     await ctx.close();
     // a new PR in Full: banner, car and flags; never in the way of a tap, and gone on the next touch
     // Version 42 made the small rest pill the default; the ring checks below need the full rest screen, so Tyson has chosen
-    // Full screen under Me > Workout (workout.restView). Versions before 42 do not read it.
+    // Full screen under Me > Workout (workout.restView). Versions before 42 do not read it; from version 45 it is the default.
     const docs = seedDocs({ tProfile: { motion: 'full', tips: 'off', workout: { restView: 'full' } } });
     await open({ me: 'tyson', init: local(docs) });
     await liveLift(); await startSeq(); await toLift();
@@ -265,9 +265,10 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
     if (s.view === 'rest') {
       const left = await page.evaluate(() => window.MorningLaps.wmState().rest.end - Date.now());
       await page.clock.fastForward(Math.max(0, left - 2500)); await page.waitForTimeout(30);
-      check('D the rest ring pulses in its last 3 seconds', await page.evaluate(() => !!document.querySelector('#wmRing.last3')));
-      await page.clock.fastForward(3000); await waitView('main');
-      check('D at zero a green Go chip shows', await page.evaluate(() => { const c = document.querySelector('#wmRestChip.go'); return !!c && c.textContent.includes('Go'); }));
+      check('D the rest screen turns yellow for its last seconds: "Get set" (version 45)', await page.evaluate(() => document.getElementById('wm').dataset.rest === 'soon' && document.getElementById('wmRestWord').textContent === 'Get set'));
+      await page.clock.fastForward(3000); await page.waitForFunction(() => document.getElementById('wm').dataset.rest === 'go');
+      check('D at zero it turns green, says GO and waits for the tap (version 45)', await page.evaluate(() => document.getElementById('wmRestTime').textContent === 'GO' && !!document.getElementById('wmRestSkip')) && (await wmS()).view === 'rest');
+      await skipRest(); check('D the tap starts the set', (await wmS()).view === 'main');
     } else check('D the rest screen came up for the ring checks', false, JSON.stringify(s));
   });
 

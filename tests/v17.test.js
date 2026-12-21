@@ -326,15 +326,15 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     let sets = 0, pip = null;
     for (const [k, n] of FULLA) {
       for (let i = 0; i < n; i++) { await page.click('#wmLog'); sets++;
-        if (await wmv() === 'rest') { if (!pip) pip = await page.evaluate(() => { const p = document.querySelector('#wmRestPips .wm-pip.new'), cs = p ? getComputedStyle(p) : null; return cs ? [cs.animationName, parseFloat(cs.animationDuration), document.querySelectorAll('#wmRestPips .wm-pip.on').length, !!document.getElementById('wmRing')] : null; }); await page.click('#wmRestSkip'); await waitView('main'); } }
+        if (await wmv() === 'rest') { if (!pip) pip = await page.evaluate(() => { return [document.getElementById('wmRestSet').textContent, !!document.getElementById('wmRing')]; }); await page.click('#wmRestSkip'); await waitView('main'); } }
     }
     check('A Subtle: logging 15 sets and tapping three check-in cards fires zero particle bursts', sets === 15 && same(await fxn(), { burst: 0, milestone: 0 }), JSON.stringify([sets, await fxn()]));
-    check('A Subtle: a logged set fills its pip with a 150 ms color change, and the rest timer starts', !!pip && pip[0] === 'pipPop' && pip[1] >= 0.15 && pip[1] <= 0.25 && pip[2] === 1 /* version 26: the dot pops and a check draws, still within 150 to 250 ms */ && pip[3] === true, JSON.stringify(pip));
+    check('A Subtle: a logged set is named on the rest screen, and the rest timer starts', !!pip && /^Set 1 logged: \d+ lb × \d+$/.test(pip[0]) && pip[1] === true, JSON.stringify(pip)); // version 45: the rest screen has no dots; it says the set
     await page.click('#wmFinish'); await waitView('finish');
     const fin0 = await page.evaluate(() => ({ stripe: !!document.getElementById('wmStripe'), flag: !!document.querySelector('#wm .wm-flag'), sh: Math.round(document.getElementById('wmStripe').getBoundingClientRect().height), top: Math.round(document.getElementById('wmStripe').getBoundingClientRect().top), first: Array.from(document.querySelectorAll('#wmSummary [data-count]')).map(e => e.textContent), odo: Array.from(document.querySelectorAll('#wmSummary [data-count]')).map(e => e.classList.contains('odo')) }));
     await page.waitForFunction(() => Array.from(document.querySelectorAll('#wmSummary [data-count]')).every(e => e.textContent === Number(e.dataset.count).toLocaleString('en-US')));
     const fin1 = await page.$$eval('#wmSummary [data-count]', els => els.map(e => e.textContent));
-    check('A Subtle: the finish screen has a thin checkered stripe along the top instead of the flag', fin0.stripe && !fin0.flag && fin0.sh <= 10 && fin0.top === 0, JSON.stringify(fin0));
+    check('A Subtle: the finish screen has the checkered band along the top, and no waving flag', fin0.stripe && !fin0.flag && fin0.sh === 24 && fin0.top === 0, JSON.stringify(fin0));
     /* version 26: the count is drawn by the stylesheet over the final number (an odometer), so the text is final all along */
     check('A Subtle: the numbers count up once', fin0.odo.some(Boolean) && same(fin0.first, fin1) && same(fin1, ['15', (await page.evaluate(() => Number(document.querySelectorAll('#wmSummary [data-count]')[1].dataset.count).toLocaleString('en-US')))]) /* version 24: minutes are the live clock, with − and +, not a counted-up estimate */ && fin1[1] !== '0', JSON.stringify([fin0.first, fin0.odo, fin1]));
     await page.click('[data-a="wm-unfinish"]'); await page.click('#wmFinish'); await waitView('finish');
@@ -380,11 +380,11 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const fpv = await page.evaluate(() => [getComputedStyle(document.getElementById('ciPreview')).animationName, getComputedStyle(document.querySelector('#checkin .cic.sel')).animationName]);
     await page.click('#ciStart'); await page.waitForSelector('#wmStartSeq');
     const fz = await page.evaluate(() => [getComputedStyle(document.getElementById('wm')).animationName, document.querySelectorAll('.wm-lights i').length]);
-    await page.click('#wmStartSeq'); await page.click('#wmWarmLog'); await page.click('#wmLog'); const fullRestPips = await has(page, '#wmRestPips'); await page.click('#wmRestSkip');
+    await page.click('#wmStartSeq'); await page.click('#wmWarmLog'); await page.click('#wmLog'); await page.click('#wmRestSkip');
     const fb = await fxn();
     await page.click('#wmFinish'); await waitView('finish');
     const ff = await page.evaluate(() => [!!document.querySelector('#wm .wm-flag.chk'), !!document.getElementById('wmStripe'), window.MorningLaps.state.fxn.burst, window.MorningLaps.state.fxn.milestone]);
-    check('A Full behaves as before: bursts on a pick and on a logged set, start lights, zoom, flag and burst at the finish', same(fpv, ['ciGrow', 'ciLift']) && same(fz, ['wmZoom', 3]) && fb.burst === 3 && same(ff, [true, false, 4, 0]) /* version 26: the first set is a new best (150 over 145 lb), and Full waves the flags for it */ && fullRestPips === false, JSON.stringify([fpv, fz, fb, ff, fullRestPips]));
+    check('A Full behaves as before: bursts on a pick and on a logged set, start lights, zoom, flag and burst at the finish', same(fpv, ['ciGrow', 'ciLift']) && same(fz, ['wmZoom', 3]) && fb.burst === 3 && same(ff, [true, true, 4, 0]) /* version 26: the first set is a new best (150 over 145 lb), and Full waves the flags for it; version 45: the checkered band shows with every setting */, JSON.stringify([fpv, fz, fb, ff]));
     await ctx.close();
     // Off, and the phone's reduce-motion setting
     for (const [name, opts] of [['Off', { init: local(seedDocs({ tProfile: { motion: 'off' } })) }], ['reduced motion', { reducedMotion: 'reduce', init: local(seedDocs({ tProfile: { motion: 'full' } })) }]]) {

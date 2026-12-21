@@ -49,6 +49,11 @@ function tools(S, W) {
   };
   // out of a rest screen with Skip, when one is showing
   T.skipRest = async sel => { if ((await T.wm()).view === 'rest') { await S.tap(sel || '#wmRestSkip'); await T.view('main'); } };
+  // Version 45: at zero the full rest screen turns green and waits for the tap; before, it went back to the lift by itself
+  T.restOver = () => S.waitFn(() => { const w = window.MorningLaps.wmState(); return !!w && (w.view === 'main' || document.getElementById('wm').dataset.rest === 'go'); });
+  // Version 45: How to, and Change (one button for Swap, Taken and Not feeling this), are sheets with a ×; before, the
+  // same button closed what it opened
+  T.shut = async (x, btn, gone) => { await S.tap(await S.has(x) ? x : btn); await S.waitFn(q => !document.querySelector(q), gone); };
   // the number pad: type a value, Done
   T.pad = async (field, digits) => {
     await S.tap(field); await S.waitFor('#wmPad');
@@ -61,13 +66,15 @@ function tools(S, W) {
 // Version 42 made the small rest pill the default. This flow tests the full rest screen (the ring, +15 s, Skip, Start
 // now, the countdown), so Tyson has chosen Full screen under Me > Workout (workout.restView). Versions before 42 do not
 // read that setting, so every version runs this flow the same way; the pill is covered by 18-live-resume and v42.test.js.
+// Version 45 made "Full rest screen" the start after an exercise's last set too; this flow keeps "Go to next exercise"
+// (workout.after), and 08-live-interrupts has the rest screen before the next lift.
 module.exports = {
   name: '07-live-full',
   timeout: 300,
   async run(L) {
     const K = L.K, T0 = K.at(K.WED, '19:30').getTime();
     // Wednesday, a lift planned for today (the plan sheet's "Lift"), the program's Full Body A
-    const W = L.world(K.seed({ tProfile: { workout: { restView: 'full' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } }));
+    const W = L.world(K.seed({ tProfile: { workout: { restView: 'full', after: 'next' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } }));
     const S = await L.open(W, { who: 'tyson', time: K.at(K.WED, '19:30') });
     const T = tools(S, W);
     await T.quiet(); await T.greetings(); await T.quiet();
@@ -96,8 +103,9 @@ module.exports = {
     await T.step('rest-plus-15');
     await S.tap('#wmRestLess'); await T.ff(80000);
     await T.step('rest-last-seconds');
-    await T.ff(8000); await T.view('main');                   // the countdown runs out on its own: set 2 slides in
+    await T.ff(8000); await T.restOver();                     // the countdown runs out on its own: set 2 slides in (version 45: green, GO, until it is tapped)
     await T.step('rest-over-go-set-2');
+    await T.skipRest();
     await S.tap('#wm [data-a="wm-w"][data-d="1"]'); await S.tap('#wm [data-a="wm-r"][data-d="-1"]'); await S.tap('#wm [data-a="wm-r"][data-d="-1"]');
     await T.step('set-2-heavier-fewer-reps');
     await T.log(); await T.view('rest'); await T.ff(1600);
@@ -124,26 +132,28 @@ module.exports = {
     /* --- lift 2, the dumbbell bench: How to, the figure, three sets --- */
     await S.tap('#wmHowBtn'); await S.waitFor('#wmHow');
     await T.step('how-to-open');
-    await S.tap('#wmDemo [data-a="fig-play"]'); await S.waitFn(() => document.querySelector('#wmDemo [data-a="fig-play"]').getAttribute('aria-pressed') === 'false');
+    const play = (await S.has('#wmHowSheet') ? '#wmHowSheet' : '#wmDemo') + ' [data-a="fig-play"]'; // version 45: the figure's controls are in the sheet
+    await S.tap(play); await S.waitFn(q => document.querySelector(q).getAttribute('aria-pressed') === 'false', play);
     await T.step('figure-paused');
-    await S.tap('#wmDemo [data-a="fig-play"]');
-    await S.tap('#wmHowBtn'); await S.waitFn(() => !document.getElementById('wmHow'));
+    await S.tap(play);
+    await T.shut('#wmHowSheetX', '#wmHowBtn', '#wmHow');
     await S.tap('#wm [data-a="wm-w"][data-d="-1"]'); await S.tap('#wm [data-a="wm-r"][data-d="1"]'); await S.tap('#wm [data-a="wm-r"][data-d="1"]');
     await T.step('lift-2-lighter-10-reps');
     await T.log(); await T.view('rest'); await T.ff(1600);
     await T.step('lift-2-set-1-rest');
-    await S.tap('#wmStartNow'); await T.view('main');
-    await T.log(); await T.view('rest'); await T.ff(91000); await T.view('main'); // a full rest
+    const start = await S.has('#wmStartNow') ? '#wmStartNow' : '#wmRestSkip'; // version 45: one button ends a rest
+    await S.tap(start); await T.view('main');
+    await T.log(); await T.view('rest'); await T.ff(91000); await T.restOver(); await T.skipRest(); // a full rest
     await T.step('lift-2-set-3-after-full-rest');
     await T.log(); await S.waitFn(() => window.MorningLaps.wmState().i === 2); await T.ff(1600);
     await T.step('lift-3-lat-pulldown');
 
     /* --- lift 3, the lat pulldown: the machine is taken --- */
     await S.tap('#wmRestChip [data-a="wm-restskip"]'); await S.waitFn(() => !document.getElementById('wmRestChip'));
-    await S.tap('#wmTaken'); await S.waitFor('#wmTakenBox');
+    if (await S.has('#wmTaken')) { await S.tap('#wmTaken'); await S.waitFor('#wmTakenBox'); } else { await S.tap('#wmChange'); await S.waitFor('#wmChangeSheet'); }
     await T.ff(600);
     await T.step('taken-swap-or-come-back');
-    await S.tap('#wmComeBack'); await S.waitFn(() => !document.getElementById('wmTakenBox')); await T.ff(1600);
+    await S.tap('#wmComeBack'); await S.waitFn(() => !document.querySelector('#wmTakenBox, #wmChangeSheet')); await T.ff(1600);
     await T.step('come-back-to-it-next-lift');
 
     /* --- the shoulder press: Swap from the live screen, Undo, swap again --- */
@@ -151,7 +161,7 @@ module.exports = {
     await T.step('swap-list');
     await S.tap('#wmSwaps [data-a="wm-swapto"]'); await S.waitFor('#toast.act:not([hidden])'); await T.ff(1600);
     await T.step('swapped-undo-under-the-tip');             // the coach's tip from "Taken" is still up, on top of the Undo message
-    await S.tap('#tipb [data-a="tip-act"][data-i="1"]'); await S.waitFn(() => document.getElementById('tipb').hidden);
+    if (await S.M(() => { const t = document.getElementById('tipb'); return !!t && !t.hidden; })) { await S.tap('#tipb [data-a="tip-act"][data-i="1"]'); await S.waitFn(() => document.getElementById('tipb').hidden); } // version 45: no tip, the sheet lists the best swap first
     await T.step('swapped-with-undo');
     await S.tap('#toast [data-a="swap-undo"]'); await S.waitFn(() => /undone/.test(document.getElementById('toast').textContent)); await T.ff(1600);
     await T.step('swap-undone');
@@ -163,11 +173,11 @@ module.exports = {
     await T.step('parked-machine-open-now');
 
     /* --- "Still taken": a swap for now --- */
-    await S.tap('#wmParkAsk [data-a="wm-parkstill"]'); await S.waitFor('#wmTakenBox'); await T.ff(9000);
+    await S.tap('#wmParkAsk [data-a="wm-parkstill"]'); await S.waitFor('#wmTakenBox, #wmChangeSheet'); await T.ff(9000);
     await T.step('still-taken-skip-or-swap');
-    await S.tap('#wmTakenBox [data-a="wm-takeswap"]'); await S.waitFn(() => !document.getElementById('wmTakenBox')); await T.ff(11000);
+    await S.tap('#wm [data-a="wm-takeswap"]'); await S.waitFn(() => !document.querySelector('#wmTakenBox, #wmChangeSheet')); await T.ff(11000);
     await T.step('taken-swapped-for-now');
-    await T.log(); await T.skipRest('#wmStartNow'); await T.log(); await T.skipRest(); await T.log(); await T.ff(1600);
+    await T.log(); await T.skipRest(start); await T.log(); await T.skipRest(); await T.log(); await T.ff(1600);
     await T.step('after-the-swapped-lift');
 
     /* --- the leg curl is skipped; leg raises (bodyweight); the coach's extra lift --- */
@@ -176,9 +186,10 @@ module.exports = {
     await S.tap('#wm [data-a="wm-r"][data-d="1"]'); await T.log(); await T.skipRest();
     await T.log(); await S.waitFn(() => /calf/i.test(document.querySelector('#wm #wmName').textContent)); await T.ff(1600);
     await T.step('last-lift-the-extra-one');
-    await S.tap('#wmNotFeel'); await S.waitFor('#wm .wm-taken#wmNotFeel');
+    if (await S.has('#wmChange')) { await S.tap('#wmChange'); await S.waitFor('#wmChangeSheet'); await S.tap('#wmNotFeel'); await S.waitFor('#wmTellCoach'); }
+    else { await S.tap('#wmNotFeel'); await S.waitFor('#wm .wm-taken#wmNotFeel'); }
     await T.step('not-feeling-this');
-    await S.tap('#wm [data-a="wm-nfx"]'); await S.waitFn(() => !document.querySelector('#wm .wm-taken'));
+    await S.tap('#wm [data-a="wm-nfx"]'); if (await S.has('#wmChangeSheetX')) await S.tap('#wmChangeSheetX'); await S.waitFn(() => !document.querySelector('#wm .wm-taken, #wmChangeSheet'));
     await T.log(); await T.skipRest(); await T.log(); await T.skipRest(); await T.log(); await S.waitFor('#wmDone'); await T.ff(1600);
     await T.step('last-set-of-the-last-lift');
 
@@ -215,7 +226,7 @@ module.exports = {
     await T.step('yesterday-recap');
 
     /* --- a second, short run: the warm-up skipped, then out again with nothing logged --- */
-    const W2 = L.world(K.seed({ tProfile: { workout: { restView: 'full' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } }));
+    const W2 = L.world(K.seed({ tProfile: { workout: { restView: 'full', after: 'next' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } }));
     const S2 = await L.open(W2, { who: 'tyson', time: K.at(K.WED, '19:30') });
     const T2 = tools(S2, W2);
     await T2.quiet(); await T2.greetings(); await T2.quiet();

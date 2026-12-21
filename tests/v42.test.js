@@ -1,9 +1,10 @@
-// Version 42 checks: the rest timer is the small pill by default, and this person's machine photo sits next to the
-// how-to figure in the live workout, with Add photo (the camera) mid-workout.
+// Version 42 checks: the rest timer as the small pill, and this person's machine photo in the live workout, with Add photo
+// (the camera) mid-workout. Version 45: the pill is a choice (rest fills the screen by default), the photo is a small tile
+// beside How to on the picture, and How to and Change are sheets over the screen.
 // Runs in WebKit as an iPhone 15 (Playwright's device profile: touch, real taps) and in Chromium (390 x 844, touch),
 // with fakeDb handing back deep-frozen data (helpers.js, version 38) and the assets ability stubbed (helpers.js).
-//   S  Me > Workout: "Rest timer: Small pill / Full screen"; a profile saved before this version has no setting and
-//      gets Small pill; "After an exercise's last set" only shows with Full screen (the pill always moves on)
+//   S  Me > Workout: "Rest timer: Full screen / Small pill"; a profile with no choice gets Full screen (version 45);
+//      "After an exercise's last set" only shows with Full screen (the pill always moves on)
 //   A  Log Set: the pill on the exercise screen, never the full rest screen; the next set is selected with its weight
 //      and reps filled in; −15, +15 and × (ends the rest, like Skip); a rest that runs out: the green "Go · Rest done"
 //      pill, the end buzz (haptics), then "Rest done … ago"; the last set of a lift moves to the next lift with the pill
@@ -11,9 +12,9 @@
 //      circles or the weight and reps controls
 //   T  a swap, then Log Set while "Swapped to …  Undo" still shows: the message sits under the pill, never on its
 //      −15, +15 or ×, and both can be tapped (found by the tap auditor)
-//   F  Full screen (picked in Me > Workout): Log Set opens today's full rest screen (Next up, the ring, −15 / +15 /
-//      Skip, Start Now), and a reload mid-rest brings that screen back
-//   P  a stored photo: the figure and the photo as two even tiles side by side, My settings under the photo, tap for
+//   F  Full screen (nothing picked): Log Set opens the full rest screen (the oval, what is next, −15 / +15 / Start), and a
+//      reload mid-rest brings that screen back
+//   P  a stored photo: a small tile beside How to on the picture, My settings under the last-time line, tap for
 //      full screen with Replace and ×, no Delete in live mode; Replace stores the new photo and deletes the old one
 //   U  no photo: "Add photo" (the camera, capture="environment") during a rest: "Saving…" while it uploads, the rest
 //      keeps counting and the workout keeps working; the photo shows in the live screen and in the Exercise Guide card,
@@ -27,12 +28,10 @@
 //      pill in view at its top; coming back from another app and
 //      other draws still draw the live screen new (Version 37); a photo that cannot be loaded still says so after Log
 //      Set; a coach tip after Log Set sits under the pill, not over −15, +15 and ×
-//   H  "How to" with the pill on: the screen moves up just far enough that the weight and reps controls sit under the
-//      pill and its band, never under them (the reveal used to put them at the very top, behind the pill)
+//   H  "How to" with the pill on: a sheet over the screen; closed, the pill and the controls are where they were
 //   G  (Tyson, Dec 19) only the running pill and the green Go stick to the top: "Rest done … ago" stays in its place
 //      and scrolls away, so the lift's name shows again at Log Set; Log Set stays where it is on the screen when Go
-//      turns into "Rest done … ago" and when that goes after 15 minutes; How to with "Rest done … ago" puts the weight
-//      and reps controls at the top (no room left for a pill that is not there)
+//      turns into "Rest done … ago" and when that goes after 15 minutes (on a short screen, where the lift screen scrolls)
 //   V  (Tyson, Dec 18) the preview sheet is drawn again only when what it shows changed: a save elsewhere leaves Start
 //      Workout the same button (the v39 smoke test's tap), a change to the plan is drawn
 //   L  (found adding the stair stepper) type the minutes, then one real tap on Log while the field still has focus: the
@@ -50,7 +49,8 @@ const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQV
 const PH0 = 'ph0000000001', JPH = 'jph000000001';
 const plan = () => ({ date: WED, plan: 'lift', v: 1, workout: WK.map(key => ({ key, reps: null, sets: null, w: null })) });
 // the account: Tyson (and Jacquie, when asked) on the program with today's lift planned
-const docs = o => seedDocs({ tProfile: Object.assign({ tips: 'off', plan: 'program' }, o.t), jProfile: Object.assign({ tips: 'off' }, o.j), settings: { goal: 4, liftGoal: 2, split: 'full', startDate: '2026-11-03' },
+// Version 45: rest fills the screen unless the person picked Small pill, so these checks pick it (o.rest: null leaves it unset)
+const docs = o => seedDocs({ tProfile: Object.assign({ tips: 'off', plan: 'program' }, o.rest === null ? {} : { workout: { restView: 'pill' } }, o.t), jProfile: Object.assign({ tips: 'off' }, o.j), settings: { goal: 4, liftGoal: 2, split: 'full', startDate: '2026-11-03' },
   today: () => Object.assign({ ['profiles/tyson/plans/' + WED]: plan() }, o.jPlan ? { ['profiles/jacquie/plans/' + WED]: plan() } : {}) });
 // an upload that takes window.__upDelay ms of the page's clock, so "Saving…" can be seen while the rest counts down
 const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;window.claude.use=async n=>{const r=await u0(n);if(n!=="assets"||!r)return r;const up=r.upload;return Object.assign({},r,{upload:async(b,o)=>{if(window.__upDelay)await new Promise(z=>setTimeout(z,window.__upDelay));return up(b,o);}});};})();';
@@ -127,13 +127,13 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
 
     await section('S', async () => {
       const P = B + ' S ';
-      await open({});
+      await open({ rest: null });
       const c = await meCard();
-      check(P + 'Me > Workout has "Rest timer: Small pill / Full screen"; a profile from before this version gets Small pill', c && JSON.stringify(c.on) === '["Small pill:true","Full screen:false"]' && !(await workoutOf('tyson')).restView, JSON.stringify(c));
-      check(P + 'with Small pill, "After an exercise\'s last set" is not offered (the pill always moves on to the next lift)', c && !c.after, JSON.stringify(c));
-      await tap('#wkRestView [data-v="full"]'); await ff(800);
+      check(P + 'Me > Workout has "Rest timer: Full screen / Small pill"; a profile with no choice gets Full screen (version 45)', c && JSON.stringify(c.on) === '["Full screen:true","Small pill:false"]' && !(await workoutOf('tyson')).restView, JSON.stringify(c));
+      check(P + 'with Full screen, "After an exercise\'s last set" is offered', c && c.after, JSON.stringify(c));
+      await tap('#wkRestView [data-v="pill"]'); await ff(800);
       const c2 = await meCard();
-      check(P + 'Full screen is saved on the profile and brings back "After an exercise\'s last set"', (await workoutOf('tyson')).restView === 'full' && JSON.stringify(c2.on) === '["Small pill:false","Full screen:true"]' && c2.after, JSON.stringify([c2, await workoutOf('tyson')]));
+      check(P + 'Small pill is saved on the profile, and "After an exercise\'s last set" goes (the pill always moves on to the next lift)', (await workoutOf('tyson')).restView === 'pill' && JSON.stringify(c2.on) === '["Full screen:false","Small pill:true"]' && !c2.after, JSON.stringify([c2, await workoutOf('tyson')]));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
@@ -144,7 +144,7 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       check(P + 'the live workout is on the first lift', s0 && s0.view === 'main' && s0.i === 0 && !s0.rest, JSON.stringify(s0));
       await tap('#wmLog'); await page.waitForTimeout(200);
       const s1 = await st(), x1 = await sets(key);
-      check(P + 'Log Set: the pill on the exercise screen, not the full rest screen', s1.view === 'main' && !s1.full && s1.rest && s1.rest.chip && s1.rest.left > 20 && /^Rest \d:\d\d/.test(s1.chip && s1.chip.text) && !(await page.$('#wmStartNow')), JSON.stringify(s1));
+      check(P + 'Log Set: the pill on the exercise screen, not the full rest screen', s1.view === 'main' && !s1.full && s1.rest && s1.rest.chip && s1.rest.left > 20 && /^Rest \d:\d\d/.test(s1.chip && s1.chip.text) && !(await page.$('#wmRestSkip')), JSON.stringify(s1));
       check(P + 'the next set is selected, with the weight and reps filled in from set 1', s1.next === '1' && s1.log === 'Log Set 2' && x1 && x1.reps[0] != null && Number(x1.reps[0]) === s1.r && s1.w != null && String(s1.w) === String((x1.ws && x1.ws[0] !== '' && x1.ws[0] != null) ? x1.ws[0] : x1.w) && (await txt('#wmW')) === String(s1.w) && (await txt('#wmR')) === String(s1.r), JSON.stringify([s1, x1]));
       check(P + 'the pill never overlaps Log Set, the set circles or the weight and reps controls', JSON.stringify(await overlaps()) === '[]', JSON.stringify(await overlaps()));
       await tap('#wmRestChip [data-a="wm-restless"]'); const s2 = await st();
@@ -192,18 +192,17 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
 
     await section('F', async () => {
       const P = B + ' F ';
-      await open({});
-      await meCard(); await tap('#wkRestView [data-v="full"]'); await ff(800);
+      await open({ rest: null });
       const s0 = await startLive();
       await tap('#wmLog'); await page.waitForTimeout(200); const s1 = await st();
-      const v = await M(() => ({ next: !!document.getElementById('wmNextUp'), ring: !!document.getElementById('wmRing'), btns: Array.from(document.querySelectorAll('#wm .wm-restbtns button')).map(b => b.textContent), now: (document.getElementById('wmStartNow') || {}).textContent, pill: !!document.getElementById('wmRestChip') }));
-      check(P + 'Full screen: Log Set opens today\'s rest screen (Next up, the ring, −15 / +15 / Skip, Start Now)', s0.i === 0 && s1.view === 'rest' && s1.full && s1.rest && !s1.rest.chip && v.next && v.ring && JSON.stringify(v.btns) === '["−15","+15","Skip"]' && v.now === 'Start Now' && !v.pill, JSON.stringify([s1, v]));
+      const v = await M(() => ({ next: !!document.getElementById('wmNextUp'), ring: !!document.getElementById('wmRing'), btns: Array.from(document.querySelectorAll('#wm .wm-nav.rest button')).map(b => b.textContent), pill: !!document.getElementById('wmRestChip') }));
+      check(P + 'nothing picked: Log Set opens the full rest screen (the oval, what is next, −15 / +15 / Start Set 2)', s0.i === 0 && s1.view === 'rest' && s1.full && s1.rest && !s1.rest.chip && v.next && v.ring && JSON.stringify(v.btns) === '["−15","+15","Start Set 2"]' && !v.pill, JSON.stringify([s1, v]));
       await ff(4000); const end = (await st()).rest.end;
       await iosReload(); const s2 = await resume();
       check(P + 'Full screen: a reload mid-rest brings the full rest screen back', s2 && s2.view === 'rest' && s2.full && s2.rest && Math.abs(s2.rest.end - end) <= 1000, JSON.stringify([end, s2]));
       await M(() => { window.__rb = document.querySelector('#wm .wm-body'); });
-      await tap('#wmStartNow'); const s3 = await st();
-      check(P + 'Start Now ends it, as before', s3.view === 'main' && !s3.rest && s3.log === 'Log Set 2', JSON.stringify(s3));
+      await tap('#wmRestSkip'); const s3 = await st();
+      check(P + 'Start Set 2 ends it', s3.view === 'main' && !s3.rest && s3.log === 'Log Set 2', JSON.stringify(s3));
       const lb = await M(() => { const b = document.querySelector('#wm .wm-body'); return { fresh: !!b && b !== window.__rb, cls: b ? b.className : '' }; });
       check(P + 'after a resumed rest screen the lift screen is drawn new, not made from the rest screen (Version 42)', lb.fresh && !/wm-restv|wm-center/.test(lb.cls), JSON.stringify(lb));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
@@ -214,10 +213,9 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       await open({ t: { gear: { [WK[0]]: { photo: PH0, note: 'Seat 4 · Pin 7' } } } });
       await startLive(); await ff(600);
       const L = await M(() => { const R = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom) }; };
-        return { two: !!document.querySelector('#wmDemo.two'), fig: R('#wmDemo .figs'), ph: R('#wmPhotoTile'), img: (document.querySelector('#wmPhotoTile img') || {}).getAttribute ? document.querySelector('#wmPhotoTile img').getAttribute('src') : null, note: R('#wmPhotoNote'), noteText: (document.getElementById('wmPhotoNote') || {}).textContent, cues: R('#wmDemo .figlegend'), under: !!document.querySelector('#wm h2 + .myset'), vw: innerWidth }; });
-      check(P + 'the figure and the photo are two even tiles side by side, figure left, photo right', L.two && L.fig && L.ph && Math.abs(L.fig.t - L.ph.t) <= 2 && Math.abs(L.fig.w - L.ph.w) <= 2 && Math.abs(L.fig.h - L.ph.h) <= 2 && L.fig.l < L.ph.l && L.fig.l + L.fig.w <= L.ph.l && L.img === '/_blob/' + PH0, JSON.stringify(L));
-      check(P + 'the cues sit under the tiles', L.cues && L.cues.t >= L.fig.b, JSON.stringify(L));
-      check(P + 'My settings is one short line under the photo ("Seat 4 · Pin 7"), not again under the name', L.noteText === 'Seat 4 · Pin 7' && L.note.t >= L.ph.b && L.note.h <= 24 && !L.under, JSON.stringify(L));
+        return { fig: R('#wmDemo .figs'), demo: R('#wmDemo'), ph: R('#wmPhotoTile'), how: R('#wmHowBtn'), img: (document.querySelector('#wmPhotoTile img') || {}).getAttribute ? document.querySelector('#wmPhotoTile img').getAttribute('src') : null, note: R('#wm .myset'), noteText: (document.querySelector('#wm .myset') || {}).textContent, last: R('#wmLast'), notes: document.querySelectorAll('#wm .myset').length, vw: innerWidth }; });
+      check(P + 'the photo is a small tile beside How to, on the picture, at least 44 px, and never over the figure (version 45)', L.ph && L.how && L.ph.w >= 44 && L.ph.h >= 44 && L.ph.l >= L.how.l + L.how.w && Math.abs(L.ph.t + L.ph.h / 2 - L.how.t - L.how.h / 2) <= 2 && L.ph.b <= L.demo.b && L.ph.l + L.ph.w <= L.fig.l + 1 && L.img === '/_blob/' + PH0, JSON.stringify(L));
+      check(P + 'My settings is one short line under last time\'s sets, once', L.noteText === 'My settings: Seat 4 · Pin 7' && L.notes === 1 && L.note.t >= L.last.b - 1 && L.note.h <= 26, JSON.stringify(L));
       await tap('#wmPhotoTile');
       const F = await M(() => { const f = document.getElementById('wmPhotoFull'); if (!f) return null; const r = f.getBoundingClientRect(), x = document.getElementById('wmPhotoX').getBoundingClientRect(); return { cover: r.width >= innerWidth - 1 && r.height >= innerHeight - 1, src: f.querySelector('img').getAttribute('src'), replace: !!document.getElementById('wmPhotoReplace'), del: !!document.querySelector('#wm [data-a="guide-photo-del"]'), x: Math.round(x.height) }; });
       check(P + 'a tap shows the photo full screen, with Replace and × (no Delete in live mode)', F && F.cover && F.src === '/_blob/' + PH0 && F.replace && !F.del && F.x >= 44, JSON.stringify(F));
@@ -234,15 +232,15 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       const P = B + ' U ';
       await open({});
       await startLive();
-      const a = await M(() => { const t = document.getElementById('wmPhotoAdd'), i = t && t.querySelector('input'); return t ? { text: t.querySelector('b').textContent + ' · ' + t.querySelector('span').textContent, icon: !!t.querySelector('svg.ic'), cap: i.getAttribute('capture'), acc: i.getAttribute('accept'), two: !!document.querySelector('#wmDemo.two') } : null; });
-      check(P + 'no photo yet: the right tile is "Add photo · Snap this machine", the camera, capture="environment"', a && a.text === 'Add photo · Snap this machine' && a.icon && a.cap === 'environment' && a.acc === 'image/*' && a.two, JSON.stringify(a));
+      const a = await M(() => { const t = document.getElementById('wmPhotoAdd'), i = t && t.querySelector('input'); return t ? { label: i.getAttribute('aria-label'), icon: !!t.querySelector('svg.ic'), cap: i.getAttribute('capture'), acc: i.getAttribute('accept'), h: Math.round(t.getBoundingClientRect().height) } : null; });
+      check(P + 'no photo yet: a camera tile beside How to ("Add photo: snap this machine"), capture="environment"', a && a.label === 'Add photo: snap this machine' && a.icon && a.cap === 'environment' && a.acc === 'image/*' && a.h >= 44, JSON.stringify(a));
       await tap('#wmLog'); const s1 = await st();
       await M(() => { window.__upDelay = 5000; });
       await page.setInputFiles('#wmPhotoAdd input', await photo(2400, 1800));
-      await page.waitForSelector('#wmPhotoTile.busy'); const busy = await txt('#wmPhotoTile');
+      await page.waitForSelector('#wmPhotoTile.busy'); const busy = await page.getAttribute('#wmPhotoTile', 'aria-label');
       await ff(2000); const s2 = await st();
       await tap('[data-a="wm-r"][data-d="1"]'); const s3 = await st();
-      check(P + 'while it uploads: "Saving…", the rest keeps counting and the workout keeps working', busy === 'Saving…' && s1.rest && s2.rest && s2.rest.left <= s1.rest.left - 2 && /^Rest /.test(s2.chip.text) && s3.r === s2.r + 1 && !!(await page.$('#wmPhotoTile.busy')), JSON.stringify([busy, s1.rest, s2.rest, s2.r, s3.r]));
+      check(P + 'while it uploads: the tile says it is saving, the rest keeps counting and the workout keeps working', busy === 'Saving the photo' && s1.rest && s2.rest && s2.rest.left <= s1.rest.left - 2 && /^Rest /.test(s2.chip.text) && s3.r === s2.r + 1 && !!(await page.$('#wmPhotoTile.busy')), JSON.stringify([busy, s1.rest, s2.rest, s2.r, s3.r]));
       await ff(4000); await page.waitForFunction(k => { const g = (window.__store['profiles/tyson'] || {}).gear || {}; return g[k] && g[k].photo; }, WK[0]); await ff(400);
       const id = await M(() => window.__assetUp[0]), g = await gearOf('tyson'), jg = await gearOf('jacquie'), up = await M(i => window.__assets[i], id);
       const img = await M(() => (document.querySelector('#wmPhotoTile img') || {}).getAttribute ? document.querySelector('#wmPhotoTile img').getAttribute('src') : null);
@@ -257,7 +255,7 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
     await section('J', async () => {
       const P = B + ' J ';
       await open({ me: 'jacquie', t: { gear: { [WK[0]]: { photo: PH0, note: 'Seat 4' } } }, j: { plan: 'program' }, jPlan: true });
-      const s = await startLive(), js = await M(() => ({ img: !!document.querySelector('#wmPhotoTile img'), add: !!document.getElementById('wmPhotoAdd'), pid: (document.querySelector('#wmPhotoAdd input') || { dataset: {} }).dataset.pid, note: !!document.getElementById('wmPhotoNote'), any: Array.from(document.querySelectorAll('#wm img')).map(i => i.getAttribute('src')).join(',') }));
+      const s = await startLive(), js = await M(() => ({ img: !!document.querySelector('#wmPhotoTile img'), add: !!document.getElementById('wmPhotoAdd'), pid: (document.querySelector('#wmPhotoAdd input') || { dataset: {} }).dataset.pid, note: !!document.querySelector('#wm .myset'), any: Array.from(document.querySelectorAll('#wm img')).map(i => i.getAttribute('src')).join(',') }));
       check(P + 'Jacquie\'s live screen: her own Add photo, not Tyson\'s photo or settings', s && s.i === 0 && !js.img && js.add && js.pid === 'jacquie' && !js.note && !/_blob/.test(js.any), JSON.stringify([s, js]));
       await ctx.close(); ctx = null;
       await open({ t: { gear: { [WK[0]]: { photo: PH0 } } } });
@@ -274,8 +272,8 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       const P = B + ' N ';
       await open({ assets: 'null' });
       await startLive(); await ff(600);
-      const n = await M(() => ({ add: !!document.getElementById('wmPhotoAdd'), tile: !!document.getElementById('wmPhotoTile'), two: !!document.querySelector('#wmDemo.two'), fig: !!document.querySelector('#wmDemo .fig.compact') }));
-      check(P + 'no assets ability: no Add photo tile, the figure alone as before', !n.add && !n.tile && !n.two && n.fig, JSON.stringify(n));
+      const n = await M(() => ({ add: !!document.getElementById('wmPhotoAdd'), tile: !!document.getElementById('wmPhotoTile'), how: !!document.getElementById('wmHowBtn'), fig: !!document.querySelector('#wmDemo .fig.stage') }));
+      check(P + 'no assets ability: no Add photo tile, the figure and How to as before', !n.add && !n.tile && n.how && n.fig, JSON.stringify(n));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
@@ -307,9 +305,9 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       await tap('#wmLog'); const s1 = await st(), k1 = await kept();
       check(P + 'Log Set with the pill on: Log Set, the set circles and the steppers are the same buttons after the tap', s1.rest && s1.rest.chip && s1.log === 'Log Set 2' && all(k1) && k1.n[0] > 1 && k1.n[1] >= 2, JSON.stringify([s1, k1]));
       const top1 = await M(() => document.querySelector('#wm .wm-body').scrollTop), y1 = (await rect('#wmLog')).t;
-      check(P + 'and Log Set stays where it was under the finger: the screen scrolls by the pill that came in above it (it used to move Log Set down, out from under the finger)', scrolled.top > 0 && Math.abs(y1 - y0) <= 1 && top1 - scrolled.top >= 30 && top1 - scrolled.top <= 80, JSON.stringify([scrolled, top1, y0, y1]));
+      check(P + 'and Log Set stays where it was under the finger: the picture gives up the pill\'s height, or the screen scrolls by it (it used to move Log Set down, out from under the finger)', Math.abs(y1 - y0) <= 1, JSON.stringify([scrolled, top1, y0, y1]));
       const pin = await M(() => { const c = document.getElementById('wmRestChip'), b = document.querySelector('#wm .wm-body'); if (!c) return null; const r = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), bt: Math.round(br.top), vh: innerHeight }; });
-      check(P + 'and the pill stays in view at the top of the screen while it is scrolled down', !!pin && pin.t >= pin.bt - 1 && pin.t <= pin.bt + 8 && pin.b <= pin.vh, JSON.stringify(pin));
+      check(P + 'and the pill is in view at the top of the screen', !!pin && pin.t >= pin.bt - 1 && pin.t <= pin.bt + 14 && pin.b <= pin.vh, JSON.stringify(pin));
       // the countdown: only the pill's time (and the top strip's clock) changes
       await page.waitForTimeout(600);
       await M(() => { window.__km = []; new MutationObserver(ms => ms.forEach(m => { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (t && !t.closest('#wmRestChip, .wm-top, .fig')) window.__km.push((t.id || t.getAttribute('class') || t.nodeName) + ':' + m.type + (m.attributeName ? ':' + m.attributeName : '')); })).observe(document.getElementById('wm'), { subtree: true, childList: true, attributes: true, characterData: true }); });
@@ -362,20 +360,18 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       await startLive();
       await M(() => { const b = document.querySelector('#wm .wm-body'); b.scrollTop = b.scrollHeight; }); await tap('#wmLog');
       const s0 = await st();
-      await M(() => { document.querySelector('#wm .wm-body').scrollTop = 0; });
-      await tap('#wmHowBtn'); await ff(300);
-      const g = await M(() => { const b = document.querySelector('#wm .wm-body'), c = document.getElementById('wmRestChip'), s = document.querySelector('#wm .wm-steps'), h = document.getElementById('wmHow');
-        if (!b || !c || !s || !h) return { b: !!b, c: !!c, s: !!s, h: !!h };
-        const cr = c.getBoundingClientRect(), sr = s.getBoundingClientRect();
-        const hit = Array.from(s.querySelectorAll('button')).map(x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + 4); return !!e && (e === x || x.contains(e)); });
-        return { top: b.scrollTop, chipBottom: Math.round(cr.bottom), stepsTop: Math.round(sr.top), hit }; });
-      check(P + 'How to with the pill on: the weight and reps controls sit just under the pill and its band, not under them', !!(s0 && s0.rest && s0.rest.chip) && g.top > 0 && g.stepsTop >= g.chipBottom + 8 && g.stepsTop <= g.chipBottom + 30 && g.hit.length >= 2 && g.hit.every(Boolean), JSON.stringify([s0 && s0.rest, g]));
+      const at = () => M(() => ['wmRestChip', 'wmLog', 'wmW', 'wmR'].map(id => { const e = document.getElementById(id); return e ? Math.round(e.getBoundingClientRect().top) : null; }));
+      const y0 = await at(); await tap('#wmHowBtn'); await ff(300);
+      const g = await M(() => { const s = document.querySelector('#wmHowSheet .wm-sheetin'), c = document.getElementById('wmRestChip'); if (!s || !c) return null; const cr = c.getBoundingClientRect(), e = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2); return { card: !!s.querySelector('#wmHow'), over: !!(e && e.closest('.wm-sheet')), bottom: Math.round(s.getBoundingClientRect().bottom), vh: innerHeight }; });
+      const y1 = await at(); await tap('#wmHowSheetX'); const y2 = await at(), s1 = await st();
+      check(P + 'How to with the pill on: the card is a sheet over the screen, nothing under it moves, and closed the pill is still counting', !!(s0 && s0.rest && s0.rest.chip) && !!g && g.card && g.over && Math.abs(g.bottom - g.vh) <= 1 && y0.every(v => v != null) && JSON.stringify(y0) === JSON.stringify(y1) && JSON.stringify(y0) === JSON.stringify(y2) && s1.rest && s1.rest.chip, JSON.stringify([g, y0, y1, y2]));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 
     await section('G', async () => {
       const P = B + ' G ';
       await open({});
+      await page.setViewportSize({ width: 390, height: 480 }); // version 45: the lift screen only scrolls when it is this short
       await startLive();
       const pos = () => M(() => { const c = document.getElementById('wmRestChip'), b = document.querySelector('#wm .wm-body'); if (!c || !b) return null; const r = c.getBoundingClientRect(), br = b.getBoundingClientRect();
         return { cls: c.className, pos: getComputedStyle(c).position, t: Math.round(r.top), b: Math.round(r.bottom), bt: Math.round(br.top), scroll: b.scrollTop }; });
@@ -402,19 +398,6 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       await ff(15 * 60000); await page.waitForTimeout(150);
       const s4 = await st(), y4 = (await rect('#wmLog')).t;
       check(P + 'after 15 minutes "Rest done … ago" goes, and Log Set stays where it was on the screen', !!s4 && !s4.chip && back.need > 0 && back.scroll >= back.need && Math.abs(y4 - y3) <= 1, JSON.stringify([s4 && s4.chip, back, y3, y4]));
-      check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
-      // How to with "Rest done … ago" on: the controls go to the top, with no gap left for a pill that is not stuck there
-      await ctx.close(); ctx = null;
-      await open({}); await startLive();
-      await M(() => document.getElementById('wmLog').scrollIntoView({ block: 'center' })); await tap('#wmLog');
-      const l2 = (await st()).rest.left; await ff((l2 + 1) * 1000); await ff(6000); await page.waitForTimeout(100);
-      const s5 = await st();
-      await M(() => { document.querySelector('#wm .wm-body').scrollTop = 0; });
-      await tap('#wmHowBtn'); await ff(300);
-      const g = await M(() => { const b = document.querySelector('#wm .wm-body'), s = document.querySelector('#wm .wm-steps'); if (!b || !s || !document.getElementById('wmHow')) return null;
-        const br = b.getBoundingClientRect(), sr = s.getBoundingClientRect(), hit = Array.from(s.querySelectorAll('button')).map(x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + 4); return !!e && (e === x || x.contains(e)); });
-        return { top: b.scrollTop, bodyTop: Math.round(br.top), stepsTop: Math.round(sr.top), hit }; });
-      check(P + 'How to with "Rest done … ago": the weight and reps controls sit at the top of the screen, and can be tapped', !!(s5 && s5.chip && /^Rest done/.test(s5.chip.text)) && !!g && g.top > 0 && g.stepsTop >= g.bodyTop && g.stepsTop <= g.bodyTop + 16 && g.hit.length >= 2 && g.hit.every(Boolean), JSON.stringify([s5 && s5.chip, g]));
       check(P + 'no errors', !errors.length, errors.join(' | ')); errors.length = 0;
     });
 

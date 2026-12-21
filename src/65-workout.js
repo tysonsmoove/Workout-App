@@ -101,7 +101,9 @@ function wmDraw() {
   // is drawn again is never lost; and when the pill comes in above them (or goes, or changes size) the screen scrolls by
   // as much, so Log Set stays under the finger instead of moving down, out from under it or behind the buttons at the
   // bottom. Every other draw (another exercise, another view, coming back from another app) is drawn new, as before.
-  const same = keep && wm.view === 'main' && wmEl.dataset.scr === scr; // version 45: a sheet that opens or closes over the screen, too
+  // Version 45: the same for a sheet that opens, changes or closes over the screen (whatever asked for the draw, an open
+  // sheet stays where it was scrolled), and for the answers on the rest screen.
+  const same = (keep || !!wmEl.querySelector('.wm-sheet')) && wmEl.dataset.scr === scr;
   if (same) wmKeepLog(() => wmMorph(wmEl, html));
   else wmEl.innerHTML = html;
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top && !same) b2.scrollTop = top;

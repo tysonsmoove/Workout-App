@@ -1151,8 +1151,8 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 @keyframes prIn { from { transform: translateY(-24px) scale(.85); opacity: 0; } }
 .prcar { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 170px); left: 0; animation: carZoom .9s cubic-bezier(.5, 0, .3, 1) .1s both; }
 @keyframes carZoom { from { transform: translateX(-60px) scale(.9); } to { transform: translateX(110vw) scale(1.1); } }
-.wm-ring.last3 { animation: ringPulse 1s ease-in-out infinite; }
-:root[data-motion="subtle"] .wm-ring.last3 { animation: ringPulseS 1s ease-in-out infinite; }
+.wm[data-rest="soon"] .wm-oval.last3 b { animation: ringPulse 1s ease-in-out infinite; }
+:root[data-motion="subtle"] .wm[data-rest="soon"] .wm-oval.last3 b { animation: ringPulseS 1s ease-in-out infinite; }
 @keyframes ringPulse { 50% { transform: scale(1.06); } }
 @keyframes ringPulseS { 50% { opacity: .7; } }
 .wm-chip.go { background: var(--good); color: #fff; }
@@ -1393,7 +1393,7 @@ button.trow > * { pointer-events: none; }
 .wm-phototile.add:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wm-phototile.busy { color: var(--muted); }
 .wm-photofull { position: fixed; inset: 0; z-index: 5; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #000; color: #fff; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
-.wm-photofull img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.wm-photofull img { display: block; width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; border-radius: 0; background: none; object-fit: contain; }
 .wm-photobar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 10px 16px; }
 .wm-photobar .filebtn { min-height: 44px; }
 .wm-photobar .wm-btn { min-width: 44px; min-height: 44px; font-size: 1.375rem; color: #fff; background: transparent; border-color: rgba(255, 255, 255, .4); }
@@ -1404,8 +1404,13 @@ button.trow > * { pointer-events: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fk1: 64%; --fk2: 34%; --fk3: 26%; --fk4: 20%; --fk5: 48%; --fk6: 92%; --fk7: 30%; } }
 /* the exercise screen: the figure takes whatever height is left, so Log Set is on the first screen */
 .wm-liftv { display: flex; flex-direction: column; gap: 0; padding: 0; }
-.wm-lift { flex: none; padding: 10px 16px; display: grid; gap: 10px; }
+.wm-lift { flex: none; padding: 10px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.wm-liftv > .wm-chip { flex: none; margin: 0 16px 8px; }
+/* "… open now?" on a short screen: the picture makes room, so Log Set stays in view */
+@media (max-height: 780px) { .wm-liftv:has(#wmParkAsk) .wm-demo { display: none; } }
 .wm-liftv .wm-demo { flex: 1 1 200px; min-height: 124px; display: grid; }
+/* a small phone: a lower picture and no reason line, so Log Set is still on the first screen */
+@media (max-height: 640px) { .wm-liftv .wm-demo { min-height: 76px; } .wm-liftv .wm-why { display: none; } .wm-lift { gap: 8px; padding: 5px 16px; } }
 /* a timed session with a figure: the figure gives up its height first, so the lap button and the timer stay on the first screen */
 .wm-center.wm-hasdemo { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; } .wm-hasdemo > * { flex: none; }
 .wm-hasdemo .wm-demo { flex: 1 1 124px; min-height: 124px; max-height: 260px; display: grid; border-radius: 14px; overflow: hidden; }
@@ -1418,8 +1423,9 @@ button.trow > * { pointer-events: none; }
 .stage .figlegend span.on b { background: none; color: inherit; }
 /* a short picture drops the second cue, then both: never half a line. "How to" has them all */
 .wm-demo { container-type: size; }
-@container (max-height: 200px) { .stage .figlegend span:nth-child(n+2) { display: none; } }
-@container (max-height: 156px) { .stage .figlegend { display: none; } }
+@container (max-height: 200px) { .stage .figlegend span:nth-child(n+2), .stage .more { display: none; } }
+@container (max-height: 104px) { .stage .figmus { display: none; } }
+@container (max-height: 156px) { .stage .figlegend, .stage .fgm, .stage .fgmt { display: none; } }
 .wm-hasdemo .wm-target { font-size: 1rem; } .wm-hasdemo .wm-cue { font-size: .9375rem; }
 .figunder { margin-top: auto; display: flex; gap: 6px; flex: none; }
 .figtap { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; }
@@ -1433,7 +1439,7 @@ button.trow > * { pointer-events: none; }
 /* sheets over the live screen */
 .wm-sheet { position: absolute; inset: 0; z-index: 4; display: flex; align-items: flex-end; justify-content: center; }
 .wm-sheetbg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: rgba(8, 10, 14, .5); }
-.wm-sheetin { position: relative; width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 12px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--card); }
+.wm-sheetin { position: relative; width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--card); }
 :root:not([data-motion="off"]) .wm-sheetin { animation: mlRise .22s ease-out both; }
 .wm-sheethead { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .wm-sheethead h2 { font-size: 1.5rem; }
 .wm-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1462,6 +1468,8 @@ button.trow > * { pointer-events: none; }
 .wm-nextup { flex: none; display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--card); text-align: left; } .wm-nextup b { display: block; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; } .wm-nextup span { display: block; font-size: .875rem; color: var(--muted); } .wm-nextup .wm-btn { background: var(--soft); } .wm[data-rest="go"] .wm-nextup .wm-btn { background: #0f7a45; }
 .wm-restv .banner { background: var(--card); color: var(--fg); border-color: var(--line); }
 .wm-nav.rest .wm-btn { flex: 1; min-height: 54px; } .wm-nav.rest .on { flex: 2; color: #15181c; font-family: var(--display); font-size: 1.3125rem; font-weight: 700; }
+/* a coach tip over the live workout is solid: there is always text or a figure under it */
+.wm:not([hidden]) ~ .tipb, body:has(.wm:not([hidden])) .tipb { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* the finish */
 .wm-stripe { height: 24px; flex: none; background: conic-gradient(var(--fg) 25%, var(--card) 0 50%, var(--fg) 0 75%, var(--card) 0) 0 0 / 24px 24px; }
 .wm-finv { position: relative; overflow-x: hidden; gap: 12px; }

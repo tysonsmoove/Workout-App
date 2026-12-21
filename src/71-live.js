@@ -96,8 +96,8 @@ function restBump(o) {
 const lbStep = d => (d > 0 ? '+' : '−') + Math.abs(d) + ' lb';
 ACT['wm-felt'] = el => { if (!wm || !wm.rest) return; const o = restSet(); if (!o) return; const was = feltOf(o.p.key)[o.i];
   if (wm.bump && wm.bump.from != null) wm.bump = null; // another answer takes back the step the last one added
-  feltSet(o.p.key, o.i, was === el.dataset.f ? null : el.dataset.f); restStore(); wmDraw(); };
-ACT['wm-bump'] = () => { if (!wm || !wm.rest) return; const b = restBump(restSet()); if (!b) return; wm.bump = b.on ? null : { key: b.key, i: b.i, w: b.to, from: b.from }; restStore(); wmDraw(); };
+  feltSet(o.p.key, o.i, was === el.dataset.f ? null : el.dataset.f); restStore(); wmDrawKeep(); };
+ACT['wm-bump'] = () => { if (!wm || !wm.rest) return; const b = restBump(restSet()); if (!b) return; wm.bump = b.on ? null : { key: b.key, i: b.i, w: b.to, from: b.from }; restStore(); wmDrawKeep(); };
 
 /* --- the rest screen (version 45): a lap of the oval, how the set felt, and what is next --- */
 // It fills the screen in its own dark colors. At 10 seconds it turns yellow, at zero green, and it waits there: the set
@@ -118,12 +118,12 @@ function liveRestHTML() {
     (o ? '<div class="wm-felt" id="wmFelt"><div><b>How was that set?</b><button type="button" class="wm-btn sm" id="wmAsk" data-a="chat-open" data-who="me">Ask the coach</button></div><div class="wm-feltrow" role="group" aria-label="How was that set?">' + Object.keys(FELT).map(k => '<button type="button" class="wm-btn" data-a="wm-felt" data-f="' + k + '" aria-pressed="' + (f === k) + '">' + FELT[k] + '</button>').join('') + '</div></div>' : '') +
     (p ? nextUpHTML(p, same, o) : '') +
     (ask ? '<div class="banner" id="restAsk"><span>Make ' + restWord(ask) + ' your rest for ' + esc(EX[wm.rest.key].name.toLowerCase()) + '? You set it that way the last three times.</span><div class="row"><button type="button" class="small" data-a="rest-adopt" data-k="' + wm.rest.key + '" data-v="' + ask + '" data-yes="1">Yes</button><button type="button" class="quiet" data-a="rest-adopt" data-k="' + wm.rest.key + '" data-v="' + ask + '" data-yes="0">No</button></div></div>' : '') +
-    '</div><div class="wm-nav rest"><button type="button" class="wm-btn" id="wmRestLess" data-a="wm-restless" aria-label="15 seconds less">−15</button><button type="button" class="wm-btn" id="wmRestAdd" data-a="wm-restadd" aria-label="15 seconds more">+15</button><button type="button" class="wm-btn on" id="wmStartNow" data-a="wm-restskip">' + (same ? 'Start Set ' + ((n.next < 0 ? 0 : n.next) + 1) : 'Next Lift') + '</button></div>';
+    '</div><div class="wm-nav rest"><button type="button" class="wm-btn" id="wmRestLess" data-a="wm-restless" aria-label="15 seconds less">−15</button><button type="button" class="wm-btn" id="wmRestAdd" data-a="wm-restadd" aria-label="15 seconds more">+15</button><button type="button" class="wm-btn on" id="wmRestSkip" data-a="wm-restskip">' + (same ? 'Start Set ' + ((n.next < 0 ? 0 : n.next) + 1) : 'Next Lift') + '</button></div>';
 }
 // the clock, the car and the colors: painted by the timer, never a redraw
 function restPaint() {
   const r = wm && wm.rest, box = $('#wmRing'), lap = $('#wmRingFg'); if (!r || !box || !lap) return;
-  const ms = r.end - Date.now(), left = Math.max(0, Math.ceil(ms / 1000)), f = clamp(1 - ms / 1000 / r.total, 0, 1), start = ($('#wmStartNow') || {}).textContent || 'Next Lift';
+  const ms = r.end - Date.now(), left = Math.max(0, Math.ceil(ms / 1000)), f = clamp(1 - ms / 1000 / r.total, 0, 1), start = ($('#wmRestSkip') || {}).textContent || 'Next Lift';
   wmEl.dataset.rest = left > 10 ? '' : left ? 'soon' : 'go';
   lap.setAttribute('stroke-dasharray', f.toFixed(4) + ' 2');
   try { const q = lap.getPointAtLength(lap.getTotalLength() * f); $('#wmLapCar').setAttribute('transform', 'translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ')'); } catch (e) { /* not laid out yet */ }
@@ -177,7 +177,7 @@ function changeHTML(p) {
   const pick = (a, k) => '<button type="button" class="wm-opt" data-a="' + a + '" data-base="' + p.base + '" data-to="' + k + '">' + fgThumb(k) + '<b>' + esc(EX[k].name) + '</b><span>' + (k === p.base ? 'the planned one' : lastW(k)) + '</span></button>', grid = (a, list) => '<div class="wm-opts" id="wmSwaps">' + list.map(k => pick(a, k)).join('') + '</div>';
   const row = (id, a, extra, t, sub) => '<button type="button" class="wm-row" id="' + id + '" data-a="' + a + '"' + extra + '><b>' + t + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>';
   if (wm.nfOpen) { const any = wmLiftAny(), kind = wmKind(), other = rotation(wm.pid).filter(k => k !== kind), ez = GUIDE[key] && GUIDE[key].easier && GUIDE[key].easier.k, soft = k => (k === ez ? 0 : eqOf(k) === 'machine' ? 1 : eqOf(k) === 'cable' ? 2 : 3), gentle = best.concat(ez && all.includes(ez) && !best.includes(ez) ? [ez] : []).sort((a, b) => soft(a) - soft(b)).slice(0, 3);
-    return wmSheetHTML('wmChangeSheet', 'Something feels off', '<p class="muted">Stop if it is a sharp pain. ' + (gentle.length ? 'These work the same muscles, the gentlest first.' : 'Nothing else here works the same muscles.') + '</p>' + (gentle.length ? grid('wm-nfswap', gentle) : '') +
+    return wmSheetHTML('wmChangeSheet', 'Something feels off', '<p class="muted">Stop if it is a sharp pain. ' + (gentle.length ? 'You can swap to one of these, the gentlest first.' : 'Nothing else here works the same muscles.') + '</p>' + (gentle.length ? grid('wm-nfswap', gentle) : '') +
       '<div class="wm-rows">' + row('wmTellCoach', 'chat-open', ' data-who="me"', 'Tell the coach what hurts', 'It remembers, and plans around it') + '</div>' +
       '<div class="eyebrow">A different session today</div>' + (any ? '<p class="tiny muted">Sets are logged already: finish or save those first.</p>' : '<div class="wm-rows">' + other.map(k => row('wmDay-' + k, 'wm-nfday', ' data-k="' + k + '"', esc(DAYS[k].name) + ' instead', '')).join('') +
         row('wmNfShort', 'wm-nfplan', ' data-c="short"', 'Express: three lifts', '') + row('wmNfTired', 'wm-nfplan', ' data-c="tired"', 'Cardio: track or pool', '') + row('wmNfSore', 'wm-nfplan', ' data-c="sore"', 'Recovery: stretch and heat', '') + '</div>') + '<button type="button" class="wm-btn sm" id="wmNfBack" data-a="wm-nfx">‹ Back</button>'); }

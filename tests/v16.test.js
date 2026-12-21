@@ -398,37 +398,36 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     // the warm-up, then a lift screen
     await page.evaluate(() => { window.__mut = 0; new MutationObserver(m => { window.__mut += m.length; }).observe(document.getElementById('main'), { childList: true, subtree: true, attributes: true, characterData: true }); });
     await page.click('#wmWarmLog');
-    const lift1 = await page.evaluate(() => ({ name: document.getElementById('wmName').textContent, target: document.getElementById('wmTarget').textContent, last: document.getElementById('wmLast').textContent, demo: !!document.querySelector('#wmDemo .fig[data-fig="squat"] svg.figs'), cues: document.querySelectorAll('#wmDemo .figlegend span').length, how: !!document.getElementById('wmHowBtn') && !document.getElementById('wmHow'), equip: document.getElementById('wmEquip').textContent, pips: document.querySelectorAll('#wmPips .wm-pip').length, w: document.getElementById('wmW').textContent, r: document.getElementById('wmR').textContent, log: document.getElementById('wmLog').textContent, laps: document.querySelectorAll('.wm-lapmark').length, eyebrow: document.querySelector('#wm .eyebrow').textContent, clock: document.getElementById('wmClock').textContent }));
+    const lift1 = await page.evaluate(() => ({ name: document.getElementById('wmName').textContent, target: document.getElementById('wmTarget').textContent, last: document.getElementById('wmLast').textContent, demo: !!document.querySelector('#wmDemo .fig[data-fig="squat"] svg.figs'), cues: document.querySelectorAll('#wmDemo .figlegend span').length, how: !!document.getElementById('wmHowBtn') && !document.getElementById('wmHow'), strip: document.getElementById('wmStrip').getAttribute('aria-label'), pips: document.querySelectorAll('#wmPips .wm-pip').length, w: document.getElementById('wmW').textContent, r: document.getElementById('wmR').textContent, log: document.getElementById('wmLog').textContent, laps: Array.from(document.querySelectorAll('#wmStrip .wm-lap')).map(e => Number(e.style.getPropertyValue('--f'))), clock: document.getElementById('wmClock').textContent }));
     // Version 25: six program lifts plus the coach's one extra for a weak spot (calves), which always comes last
-    check('W a lift screen: name, target, last time', lift1.name === 'Barbell back squat' && lift1.target === '3 × 6–10 · 150 lb' && lift1.last.includes('Fri Dec 4: 145 lb × 10 / 10 / 10') && lift1.eyebrow === 'Lift 1 of 7 · Full Body A', JSON.stringify(lift1));
-    check('W the demo of this exact lift with its two markers, a How to button with the card closed, and the equipment', lift1.demo && lift1.cues === 2 && lift1.how && lift1.equip.includes('Squat rack'), JSON.stringify(lift1));
+    check('W a lift screen: name, target, last time', lift1.name === 'Barbell back squat' && lift1.target === '3 × 6–10 · 150 lb' && lift1.last.includes('Fri Dec 4: 145 lb × 10 / 10 / 10') && lift1.strip === 'Lap 2 of 8', JSON.stringify(lift1)); // version 45: the strip says where in the workout it is, the warm-up being the first lap
+    check('W the demo of this exact lift with its two markers, a How to button with the card closed (version 45: the equipment is in How to)', lift1.demo && lift1.cues === 2 && lift1.how, JSON.stringify(lift1));
     check('W big steppers pre-filled from the suggestion and last time, and a "Log set" button', lift1.w === '150' && lift1.r === '10' && lift1.log === 'Log Set 1' && lift1.pips === 3);
-    check('W a race-track strip with one lap per exercise, and the elapsed time', lift1.laps === 7 && /^\d+:\d\d$/.test(lift1.clock) && await has(page, '#wmCar .av'));
+    check('W a race-track strip with a lap for the warm-up (filled: it is logged) and one per exercise, and the elapsed time', same(lift1.laps, [1, 0, 0, 0, 0, 0, 0, 0]) && /^\d+:\d\d$/.test(lift1.clock) && await has(page, '#wmStrip .wm-end'), JSON.stringify(lift1.laps));
     const sizes = await page.evaluate(() => Array.from(document.querySelectorAll('#wm button')).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), b.textContent.slice(0, 12)]; }).filter(x => x[0] < 44 || x[1] < 44));
     check('W every button is at least 44 px', sizes.length === 0, JSON.stringify(sizes));
     await page.click('#wm [data-a="wm-w"][data-d="1"]');
     check('W the weight stepper moves by the exercise\'s own step (10 lb for the squat)', (await txt(page, '#wmW')) === '160');
     await page.click('#wm [data-a="wm-w"][data-d="-1"]'); await stepTo('wmR', 'wm-r', 8);
-    const car0 = await page.evaluate(() => document.getElementById('wmCar').getBoundingClientRect().left);
-    await page.click('#wmLog'); await waitView('rest');
+        await page.click('#wmLog'); await waitView('rest');
     const rest = await page.evaluate(() => ({ ring: !!document.querySelector('#wmRing #wmRingFg'), time: document.getElementById('wmRestTime').textContent, next: document.getElementById('wmNextUp').textContent, add: !!document.getElementById('wmRestAdd'), skip: !!document.getElementById('wmRestSkip') }));
-    check('W logging a set starts the rest timer as a big ring, with +15 s and Skip, and a preview of what is next', rest.ring && rest.time === '1:30' && rest.add && rest.skip && rest.next.includes('Barbell back squat') && rest.next.includes('Set 2 of 3'), JSON.stringify(rest));
+    check('W logging a set starts the rest timer as a big ring, with +15 s and Skip, and a preview of what is next', rest.ring && rest.time === '1:30' && rest.add && rest.skip && rest.next.includes('Next, set 2 of 3') && rest.next.includes('150 lb × 8'), JSON.stringify(rest));
     await page.click('#wmRestAdd');
     check('W +15 s adds 15 seconds', (await txt(page, '#wmRestTime')) === '1:45');
     await page.clock.fastForward(30000); await page.waitForFunction(() => document.getElementById('wmRestTime') && document.getElementById('wmRestTime').textContent === '1:15');
-    check('W the ring counts down', Number(await page.$eval('#wmRingFg', c => c.getAttribute('stroke-dashoffset'))) > 50);
+    check('W the ring counts down', Math.abs(parseFloat(await page.$eval('#wmRingFg', c => c.getAttribute('stroke-dasharray'))) - 30 / 105) < 0.02);
     await page.click('#wmRestSkip'); await waitView('main');
-    const after1 = await page.evaluate(() => ({ pips: Array.from(document.querySelectorAll('#wmPips .wm-pip')).map(p => p.className.includes(' on') ? p.textContent : '-'), log: document.getElementById('wmLog').textContent, car: document.getElementById('wmCar').getBoundingClientRect().left }));
-    check('W each logged set fills a pip, and the avatar moves along the track', same(after1.pips, ['8', '-', '-']) && after1.log === 'Log Set 2' && after1.car > car0, JSON.stringify(after1));
+    const after1 = await page.evaluate(() => ({ pips: Array.from(document.querySelectorAll('#wmPips .wm-pip')).map(p => p.className.includes(' on') ? p.querySelector('b').textContent : '-'), log: document.getElementById('wmLog').textContent, lap: document.querySelectorAll('#wmStrip .wm-lap')[1].style.getPropertyValue('--f') }));
+    check('W each logged set fills its tile with the weight and reps, and a third of this lift\'s lap', same(after1.pips, ['150 × 8', '-', '-']) && after1.log === 'Log Set 2' && after1.lap === '0.333', JSON.stringify(after1));
     await logSets([8, 7]);
     check('W after the last set it rests, then moves to the next lift', (await txt(page, '#wmName')) === 'Dumbbell bench press' && (await txt(page, '#wmTarget')) === '3 × 8–12 · 30 lb each hand');
     // tap a pip to edit or delete
     await page.click('[data-a="wm-prev"]'); await page.click('#wmPips [data-i="2"]');
     check('W tapping a pip opens that set to change or delete', (await txt(page, '#wmLog')) === 'Update Set 3' && (await txt(page, '#wmR')) === '7' && await has(page, '#wmDel'));
     await stepTo('wmR', 'wm-r', 9); await page.click('#wmLog');
-    check('W an edited set is updated in place', same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.textContent)), ['8', '8', '9']) && (await txt(page, '#wmDone')).includes('All 3 sets logged'));
+    check('W an edited set is updated in place', same(await page.$$eval('#wmPips .wm-pip b', els => els.map(p => p.textContent)), ['150 × 8', '150 × 8', '150 × 9']) && (await txt(page, '#wmDone')).includes('All 3 sets logged'));
     await page.click('#wmPips [data-i="2"]'); await page.click('#wmDel');
-    check('W a deleted set is unlogged again', same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.textContent : '-')), ['8', '8', '-']) && (await txt(page, '#wmLog')) === 'Log Set 3');
+    check('W a deleted set is unlogged again', same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.querySelector('b').textContent : '-')), ['150 × 8', '150 × 8', '-']) && (await txt(page, '#wmLog')) === 'Log Set 3');
     await logSets([8]);
     check('W nothing re-renders the page behind it while tapping and logging', (await page.evaluate(() => window.__mut)) === 0, String(await page.evaluate(() => window.__mut)));
     // leave and resume
@@ -444,20 +443,20 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await page.click('#wmResume'); await waitView('main');
     check('W resuming after a reload keeps every set and opens on the next unfinished lift, with no start sequence', (await txt(page, '#wmName')) === 'Dumbbell bench press' && !(await has(page, '#wmStartSeq')));
     await page.click('[data-a="wm-prev"]');
-    check('W (the squat still shows its three sets)', same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.textContent)), ['8', '8', '8']));
+    check('W (the squat still shows its three sets)', same(await page.$$eval('#wmPips .wm-pip b', els => els.map(p => p.textContent)), ['150 × 8', '150 × 8', '150 × 8']));
     await page.click('#wmNext');
     // swap inside workout mode
     await page.click('[data-a="wm-swap"]'); await page.waitForSelector('#wmSwaps');
-    check('W Swap lists the stand-ins', same(await page.$$eval('#wmSwaps button', els => els.map(b => b.textContent)), ['Chest press machine']));
-    await page.click('#wmSwaps button');
+    check('W Change lists the stand-ins', (await page.$$eval('#wmSwaps button b', els => els.map(b => b.textContent))).includes('Chest press machine'));
+    await page.click('#wmSwaps button[data-to="chestpress"]');
     check('W a swap changes this lift, with its own suggestion', (await txt(page, '#wmName')).startsWith('Chest press machine') && (await txt(page, '#wmName')).includes('swapped') && (await txt(page, '#wmTarget')).includes('100 lb'), await txt(page, '#wmTarget'));
     await page.click('[data-a="wm-swap"]'); await page.click('#wmSwaps button[data-to="dbbench"]');
     await logSets([10, 10, 10]);
     // finish: the same save, the same credit
     const sc0 = await score(page, 'tyson');
     await page.click('#wmFinish'); await waitView('finish');
-    const fin = await page.evaluate(() => ({ flag: !!document.querySelector('#wm .wm-flag.chk'), sum: document.getElementById('wmSummary').textContent, ups: (document.getElementById('wmUps') || {}).textContent || '', save: !!document.getElementById('wmSave') }));
-    check('W the finish: a checkered flag and a summary of sets, pounds lifted, increases and minutes', fin.flag && fin.sum.includes('Sets6') && fin.sum.includes('Total volume (weight × reps)' + (150 * 24 + 30 * 2 * 30).toLocaleString('en-US') + ' lb') && /Minutes · from the live clock−\d+\+/.test(fin.sum) && fin.sum.includes('Counts as a lift day') && fin.ups.includes('Barbell back squat 145 → 150 lb') && fin.save, JSON.stringify(fin));
+    const fin = await page.evaluate(() => ({ flag: !!document.querySelector('#wm .wm-flag.chk'), sum: document.getElementById('wmSummary').textContent, ups: document.querySelector('#wmRate .wm-raterow[data-k="squat"]').textContent, counts: document.getElementById('wmCounts').textContent, min: document.getElementById('wmMinLabel').textContent + '|' + document.getElementById('wmFinMin').textContent, save: !!document.getElementById('wmSave') }));
+    check('W the finish: a checkered flag and a summary of sets, pounds lifted, increases and minutes', fin.flag && fin.sum.includes('6sets') && fin.sum.includes((150 * 24 + 30 * 2 * 30).toLocaleString('en-US') + 'lb moved') && /^Minutes from the live clock\|\d+$/.test(fin.min) && fin.counts.startsWith('Counts as a lift day') && fin.ups.includes('Barbell back squat') && fin.ups.includes('Up 5 lb from last time') && fin.save, JSON.stringify(fin));
     await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');
     const rec = await ses(page, WED), sc1 = await score(page, 'tyson'), pts = await txt(page, '#wmPoints');
     check('W a finished lift gets lift-day credit exactly as a normal save would', rec.kind === 'strength' && rec.qualifies === true && rec.day === 'fba' && sc1.lifts === sc0.lifts + 1 && sc1.total > sc0.total && !(await page.evaluate(() => (JSON.parse(localStorage.getItem('ml.drafts') || '{}'))['2026-12-09'])), JSON.stringify([rec.qualifies, sc0.lifts, sc1.lifts]));
@@ -477,8 +476,8 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     // "Not at my gym" from inside, and End early: save what's logged
     await open({ me: 'tyson', time: at(WED), init: seed() });
     await page.click('#wmStart'); await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') await page.click('#wmStartSeq'); await waitView('main');
-    await page.click('[data-a="wm-next"]'); await page.click('#wmNotGym'); await page.waitForFunction(() => document.getElementById('wmName').textContent.startsWith('Leg press machine'));
-    check('W "Not at my gym" inside workout mode swaps the default and keeps the slot', (await settings(page)).swaps.squat === 'legpress' && (await txt(page, '#wm .eyebrow')) === 'Lift 1 of 7 · Full Body A');
+    await page.click('[data-a="wm-next"]'); await page.click('#wmChange'); await page.click('#wmNotGym'); await page.waitForFunction(() => document.getElementById('wmName').textContent.startsWith('Leg press machine'));
+    check('W "My gym doesn\'t have it" under Change swaps the default and keeps the slot', (await settings(page)).swaps.squat === 'legpress' && (await page.getAttribute('#wmStrip', 'aria-label')) === 'Lap 2 of 8');
     await logSets([10]); await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitSave'); await page.waitForSelector('#wmDoneBtn');
     const part = await ses(page, WED);
     check('W "End early, save what\'s logged" follows the normal partial rules', part.kind === 'strength' && part.qualifies === false && part.complete === false && same(part.ex.legpress.reps, [10, null, null]) && !part.checkin, JSON.stringify(part.ex));
@@ -487,7 +486,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await open({ me: 'tyson', time: at(WED), init: seed() });
     await watchWrites(page);
     await page.click('[data-a="ci-pick"][data-v="tired"]'); await page.click('#ciStart'); await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') await page.click('#wmStartSeq'); await waitView('main');
-    check('W the track screen: a big timer and a tap-per-lap counter', (await txt(page, '#wmName')) === 'Track walk' && (await txt(page, '#wmStageTime')) === '0:00' && (await txt(page, '#wmLap')) === 'Lap done' && (await txt(page, '#wmMiles')) === '0.0');
+    check('W the track screen: a big timer and a tap-per-lap counter', (await txt(page, '#wmName')) === 'Track walk' && (await txt(page, '#wmStageTime')) === '0:00' && (await txt(page, '#wmLap')) === 'Lap Done' && (await txt(page, '#wmMiles')) === '0.0');
     for (let i = 0; i < 8; i++) await page.click('#wmLap');
     await page.clock.fastForward(16 * 60000);
     for (let i = 0; i < 8; i++) await page.click('#wmLap');

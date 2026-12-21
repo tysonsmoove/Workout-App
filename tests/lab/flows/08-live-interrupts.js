@@ -46,6 +46,11 @@ function tools(S, W) {
   };
   // out of a rest screen with Skip, when one is showing
   T.skipRest = async sel => { if ((await T.wm()).view === 'rest') { await S.tap(sel || '#wmRestSkip'); await T.view('main'); } };
+  // Version 45: at zero the full rest screen turns green and waits for the tap; before, it went back to the lift by itself
+  T.restOver = () => S.waitFn(() => { const w = window.MorningLaps.wmState(); return !!w && (w.view === 'main' || document.getElementById('wm').dataset.rest === 'go'); });
+  // Version 45: How to, and Change (one button for Swap, Taken and Not feeling this), are sheets with a ×; before, the
+  // same button closed what it opened
+  T.shut = async (x, btn, gone) => { await S.tap(await S.has(x) ? x : btn); await S.waitFn(q => !document.querySelector(q), gone); };
   // the number pad: type a value, Done
   T.pad = async (field, digits) => {
     await S.tap(field); await S.waitFor('#wmPad');
@@ -72,12 +77,13 @@ function reloader(S, T, clock) {
 // Version 42 made the small rest pill the default. This flow tests the full rest screen (the ring, +15 s, Skip, Start
 // now, the countdown), so Tyson has chosen Full screen under Me > Workout (workout.restView). Versions before 42 do not
 // read that setting, so every version runs this flow the same way; the pill is covered by 18-live-resume and v42.test.js.
+// The rest screen before the next lift (workout.after 'rest', what version 45 starts with) is chosen here for every version.
 module.exports = {
   name: '08-live-interrupts',
   timeout: 300,
   async run(L) {
     const K = L.K, T0 = K.at(K.WED, '19:30').getTime();
-    const seed = () => K.seed({ tProfile: { workout: { restView: 'full' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } });
+    const seed = () => K.seed({ tProfile: { workout: { restView: 'full', after: 'rest' } }, docs: { ['profiles/tyson/plans/' + K.WED]: { v: 1, date: K.WED, plan: 'lift', at: K.at(K.WED, '12:00').toISOString() } } });
     const W = L.world(seed());
     const S = await L.open(W, { who: 'tyson', time: K.at(K.WED, '19:30') });
     const T = tools(S, W), clock = { now: T0 + 180000 };
@@ -117,8 +123,9 @@ module.exports = {
     await tab('train'); await T.ff(600);
     await S.tap('#wmPill'); await S.waitFn(() => !document.getElementById('wm').hidden);
     await T.step('restored-from-the-pill');
-    await T.ff(100000); await T.view('main');                 // the rest runs out
+    await T.ff(100000); await T.restOver();                   // the rest runs out (version 45: it waits on green for the tap)
     await T.step('rest-over-back-on-the-lift');
+    await T.skipRest();
 
     /* --- eleven minutes in another app, then every button --- */
     await S.away(11 * 60000); await T.drain();
@@ -130,7 +137,7 @@ module.exports = {
     await S.tap('#wmRestSkip'); await T.view('main');
     await S.tap('#wm [data-a="wm-swap"]'); await S.waitFor('#wmSwaps');
     await T.step('swap-list-after-away');
-    await S.tap('#wm [data-a="wm-swap"]'); await S.waitFn(() => !document.getElementById('wmSwaps'));
+    await T.shut('#wmChangeSheetX', '#wm [data-a="wm-swap"]', '#wmSwaps');
     await S.tap('#wmNext'); await S.waitFn(() => window.MorningLaps.wmState().i === 1);
     await T.step('skipped-ahead-after-away');
     await S.tap('#wm [data-a="wm-prev"]'); await S.waitFn(() => window.MorningLaps.wmState().i === 0); await T.ff(1600);
@@ -140,14 +147,15 @@ module.exports = {
     await T.step('reloaded-mid-exercise');
     await back();
     await T.step('mid-exercise-back-after-reload');
-    await T.log(); await S.waitFn(() => window.MorningLaps.wmState().i === 1); await T.ff(1600);
-    await T.step('set-3-logged-after-reload');
+    await T.log(); await T.view('rest'); await T.ff(1600);
+    await T.step('set-3-logged-after-reload');                // the rest screen before the next lift
 
     /* --- a plain reload (the phone kept its storage) --- */
     await reload();
     await T.step('reloaded-storage-kept');
     await back();
     await T.step('back-after-plain-reload');
+    await T.skipRest(); await S.waitFn(() => window.MorningLaps.wmState().i === 1);
     await T.log(); await T.view('rest'); await T.ff(1600);
 
     /* --- End early? --- */

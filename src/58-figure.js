@@ -188,7 +188,7 @@ function fgFrame(key, view, pos, marks, asp) {
   fgBehind = ''; const eq = v.eq ? v.eq(J, at.pose) : {}, feet = front ? J.cx : (J.F.heel[0] + J.F.toe[0] + J.F2.heel[0] + J.F2.toe[0]) / 4;
   let h = EQ.floor((feet + J.M[0]) / 2) + (eq.back || '') + fgBehind + (front ? fgBodyFront(J, mus, at.k) : fgBodySide(J, mus, at.k, key === 'sx_calf')) + (eq.front || ''); // the calf stretch works the leg that is behind
   if (marks) (v.marks || []).forEach((m, i) => { if (fgNum(m, 'k', fgNum(v, 'still', 1)) !== at.rest) return; const c0 = typeof m.j === 'function' ? m.j(J) : J[m.j], c = [c0[0] + (m.dx || 0), c0[1] + (m.dy || 0)];
-    h += fgDot(c, fg2(R), 'fgm') + '<text class="fgmt" style="font-size:' + fg2(R * 1.4) + 'px" x="' + fg2(c[0]) + '" y="' + fg2(c[1] + R * 0.5) + '" text-anchor="middle">' + (i + 1) + '</text>'; });
+    h += fgDot(c, fg2(R), 'fgm' + (i ? ' more' : '')) + '<text class="fgmt' + (i ? ' more' : '') + '" style="font-size:' + fg2(R * 1.4) + 'px" x="' + fg2(c[0]) + '" y="' + fg2(c[1] + R * 0.5) + '" text-anchor="middle">' + (i + 1) + '</text>'; });
   return h;
 }
 const FG_ASP = 1.34; // the box's shape when nothing else is asked for (about 4 by 3)

@@ -1156,8 +1156,8 @@ html.locked .tabbar, html.locked #wmPill, html.locked .todaypill, html.locked .c
 @keyframes prIn { from { transform: translateY(-24px) scale(.85); opacity: 0; } }
 .prcar { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 170px); left: 0; animation: carZoom .9s cubic-bezier(.5, 0, .3, 1) .1s both; }
 @keyframes carZoom { from { transform: translateX(-60px) scale(.9); } to { transform: translateX(110vw) scale(1.1); } }
-.wm-ring.last3 { animation: ringPulse 1s ease-in-out infinite; }
-:root[data-motion="subtle"] .wm-ring.last3 { animation: ringPulseS 1s ease-in-out infinite; }
+.wm[data-rest="soon"] .wm-oval.last3 b { animation: ringPulse 1s ease-in-out infinite; }
+:root[data-motion="subtle"] .wm[data-rest="soon"] .wm-oval.last3 b { animation: ringPulseS 1s ease-in-out infinite; }
 @keyframes ringPulse { 50% { transform: scale(1.06); } }
 @keyframes ringPulseS { 50% { opacity: .7; } }
 .wm-chip.go { background: var(--good); color: #fff; }
@@ -1398,7 +1398,7 @@ button.trow > * { pointer-events: none; }
 .wm-phototile.add:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wm-phototile.busy { color: var(--muted); }
 .wm-photofull { position: fixed; inset: 0; z-index: 5; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #000; color: #fff; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
-.wm-photofull img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.wm-photofull img { display: block; width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; border-radius: 0; background: none; object-fit: contain; }
 .wm-photobar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 10px 16px; }
 .wm-photobar .filebtn { min-height: 44px; }
 .wm-photobar .wm-btn { min-width: 44px; min-height: 44px; font-size: 1.375rem; color: #fff; background: transparent; border-color: rgba(255, 255, 255, .4); }
@@ -1409,8 +1409,13 @@ button.trow > * { pointer-events: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fk1: 64%; --fk2: 34%; --fk3: 26%; --fk4: 20%; --fk5: 48%; --fk6: 92%; --fk7: 30%; } }
 /* the exercise screen: the figure takes whatever height is left, so Log Set is on the first screen */
 .wm-liftv { display: flex; flex-direction: column; gap: 0; padding: 0; }
-.wm-lift { flex: none; padding: 10px 16px; display: grid; gap: 10px; }
+.wm-lift { flex: none; padding: 10px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.wm-liftv > .wm-chip { flex: none; margin: 0 16px 8px; }
+/* "… open now?" on a short screen: the picture makes room, so Log Set stays in view */
+@media (max-height: 780px) { .wm-liftv:has(#wmParkAsk) .wm-demo { display: none; } }
 .wm-liftv .wm-demo { flex: 1 1 200px; min-height: 124px; display: grid; }
+/* a small phone: a lower picture and no reason line, so Log Set is still on the first screen */
+@media (max-height: 640px) { .wm-liftv .wm-demo { min-height: 76px; } .wm-liftv .wm-why { display: none; } .wm-lift { gap: 8px; padding: 5px 16px; } }
 /* a timed session with a figure: the figure gives up its height first, so the lap button and the timer stay on the first screen */
 .wm-center.wm-hasdemo { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; } .wm-hasdemo > * { flex: none; }
 .wm-hasdemo .wm-demo { flex: 1 1 124px; min-height: 124px; max-height: 260px; display: grid; border-radius: 14px; overflow: hidden; }
@@ -1423,8 +1428,9 @@ button.trow > * { pointer-events: none; }
 .stage .figlegend span.on b { background: none; color: inherit; }
 /* a short picture drops the second cue, then both: never half a line. "How to" has them all */
 .wm-demo { container-type: size; }
-@container (max-height: 200px) { .stage .figlegend span:nth-child(n+2) { display: none; } }
-@container (max-height: 156px) { .stage .figlegend { display: none; } }
+@container (max-height: 200px) { .stage .figlegend span:nth-child(n+2), .stage .more { display: none; } }
+@container (max-height: 104px) { .stage .figmus { display: none; } }
+@container (max-height: 156px) { .stage .figlegend, .stage .fgm, .stage .fgmt { display: none; } }
 .wm-hasdemo .wm-target { font-size: 1rem; } .wm-hasdemo .wm-cue { font-size: .9375rem; }
 .figunder { margin-top: auto; display: flex; gap: 6px; flex: none; }
 .figtap { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; }
@@ -1438,7 +1444,7 @@ button.trow > * { pointer-events: none; }
 /* sheets over the live screen */
 .wm-sheet { position: absolute; inset: 0; z-index: 4; display: flex; align-items: flex-end; justify-content: center; }
 .wm-sheetbg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: rgba(8, 10, 14, .5); }
-.wm-sheetin { position: relative; width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 12px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--card); }
+.wm-sheetin { position: relative; width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--card); }
 :root:not([data-motion="off"]) .wm-sheetin { animation: mlRise .22s ease-out both; }
 .wm-sheethead { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .wm-sheethead h2 { font-size: 1.5rem; }
 .wm-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1467,6 +1473,8 @@ button.trow > * { pointer-events: none; }
 .wm-nextup { flex: none; display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--card); text-align: left; } .wm-nextup b { display: block; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; } .wm-nextup span { display: block; font-size: .875rem; color: var(--muted); } .wm-nextup .wm-btn { background: var(--soft); } .wm[data-rest="go"] .wm-nextup .wm-btn { background: #0f7a45; }
 .wm-restv .banner { background: var(--card); color: var(--fg); border-color: var(--line); }
 .wm-nav.rest .wm-btn { flex: 1; min-height: 54px; } .wm-nav.rest .on { flex: 2; color: #15181c; font-family: var(--display); font-size: 1.3125rem; font-weight: 700; }
+/* a coach tip over the live workout is solid: there is always text or a figure under it */
+.wm:not([hidden]) ~ .tipb, body:has(.wm:not([hidden])) .tipb { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* the finish */
 .wm-stripe { height: 24px; flex: none; background: conic-gradient(var(--fg) 25%, var(--card) 0 50%, var(--fg) 0 75%, var(--card) 0) 0 0 / 24px 24px; }
 .wm-finv { position: relative; overflow-x: hidden; gap: 12px; }
@@ -3914,7 +3922,7 @@ function fgFrame(key, view, pos, marks, asp) {
   fgBehind = ''; const eq = v.eq ? v.eq(J, at.pose) : {}, feet = front ? J.cx : (J.F.heel[0] + J.F.toe[0] + J.F2.heel[0] + J.F2.toe[0]) / 4;
   let h = EQ.floor((feet + J.M[0]) / 2) + (eq.back || '') + fgBehind + (front ? fgBodyFront(J, mus, at.k) : fgBodySide(J, mus, at.k, key === 'sx_calf')) + (eq.front || ''); // the calf stretch works the leg that is behind
   if (marks) (v.marks || []).forEach((m, i) => { if (fgNum(m, 'k', fgNum(v, 'still', 1)) !== at.rest) return; const c0 = typeof m.j === 'function' ? m.j(J) : J[m.j], c = [c0[0] + (m.dx || 0), c0[1] + (m.dy || 0)];
-    h += fgDot(c, fg2(R), 'fgm') + '<text class="fgmt" style="font-size:' + fg2(R * 1.4) + 'px" x="' + fg2(c[0]) + '" y="' + fg2(c[1] + R * 0.5) + '" text-anchor="middle">' + (i + 1) + '</text>'; });
+    h += fgDot(c, fg2(R), 'fgm' + (i ? ' more' : '')) + '<text class="fgmt' + (i ? ' more' : '') + '" style="font-size:' + fg2(R * 1.4) + 'px" x="' + fg2(c[0]) + '" y="' + fg2(c[1] + R * 0.5) + '" text-anchor="middle">' + (i + 1) + '</text>'; });
   return h;
 }
 const FG_ASP = 1.34; // the box's shape when nothing else is asked for (about 4 by 3)
@@ -7161,7 +7169,9 @@ function wmDraw() {
   // is drawn again is never lost; and when the pill comes in above them (or goes, or changes size) the screen scrolls by
   // as much, so Log Set stays under the finger instead of moving down, out from under it or behind the buttons at the
   // bottom. Every other draw (another exercise, another view, coming back from another app) is drawn new, as before.
-  const same = keep && wm.view === 'main' && wmEl.dataset.scr === scr; // version 45: a sheet that opens or closes over the screen, too
+  // Version 45: the same for a sheet that opens, changes or closes over the screen (whatever asked for the draw, an open
+  // sheet stays where it was scrolled), and for the answers on the rest screen.
+  const same = (keep || !!wmEl.querySelector('.wm-sheet')) && wmEl.dataset.scr === scr;
   if (same) wmKeepLog(() => wmMorph(wmEl, html));
   else wmEl.innerHTML = html;
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top && !same) b2.scrollTop = top;
@@ -8812,8 +8822,8 @@ function restBump(o) {
 const lbStep = d => (d > 0 ? '+' : '−') + Math.abs(d) + ' lb';
 ACT['wm-felt'] = el => { if (!wm || !wm.rest) return; const o = restSet(); if (!o) return; const was = feltOf(o.p.key)[o.i];
   if (wm.bump && wm.bump.from != null) wm.bump = null; // another answer takes back the step the last one added
-  feltSet(o.p.key, o.i, was === el.dataset.f ? null : el.dataset.f); restStore(); wmDraw(); };
-ACT['wm-bump'] = () => { if (!wm || !wm.rest) return; const b = restBump(restSet()); if (!b) return; wm.bump = b.on ? null : { key: b.key, i: b.i, w: b.to, from: b.from }; restStore(); wmDraw(); };
+  feltSet(o.p.key, o.i, was === el.dataset.f ? null : el.dataset.f); restStore(); wmDrawKeep(); };
+ACT['wm-bump'] = () => { if (!wm || !wm.rest) return; const b = restBump(restSet()); if (!b) return; wm.bump = b.on ? null : { key: b.key, i: b.i, w: b.to, from: b.from }; restStore(); wmDrawKeep(); };
 
 /* --- the rest screen (version 45): a lap of the oval, how the set felt, and what is next --- */
 // It fills the screen in its own dark colors. At 10 seconds it turns yellow, at zero green, and it waits there: the set
@@ -8834,12 +8844,12 @@ function liveRestHTML() {
     (o ? '<div class="wm-felt" id="wmFelt"><div><b>How was that set?</b><button type="button" class="wm-btn sm" id="wmAsk" data-a="chat-open" data-who="me">Ask the coach</button></div><div class="wm-feltrow" role="group" aria-label="How was that set?">' + Object.keys(FELT).map(k => '<button type="button" class="wm-btn" data-a="wm-felt" data-f="' + k + '" aria-pressed="' + (f === k) + '">' + FELT[k] + '</button>').join('') + '</div></div>' : '') +
     (p ? nextUpHTML(p, same, o) : '') +
     (ask ? '<div class="banner" id="restAsk"><span>Make ' + restWord(ask) + ' your rest for ' + esc(EX[wm.rest.key].name.toLowerCase()) + '? You set it that way the last three times.</span><div class="row"><button type="button" class="small" data-a="rest-adopt" data-k="' + wm.rest.key + '" data-v="' + ask + '" data-yes="1">Yes</button><button type="button" class="quiet" data-a="rest-adopt" data-k="' + wm.rest.key + '" data-v="' + ask + '" data-yes="0">No</button></div></div>' : '') +
-    '</div><div class="wm-nav rest"><button type="button" class="wm-btn" id="wmRestLess" data-a="wm-restless" aria-label="15 seconds less">−15</button><button type="button" class="wm-btn" id="wmRestAdd" data-a="wm-restadd" aria-label="15 seconds more">+15</button><button type="button" class="wm-btn on" id="wmStartNow" data-a="wm-restskip">' + (same ? 'Start Set ' + ((n.next < 0 ? 0 : n.next) + 1) : 'Next Lift') + '</button></div>';
+    '</div><div class="wm-nav rest"><button type="button" class="wm-btn" id="wmRestLess" data-a="wm-restless" aria-label="15 seconds less">−15</button><button type="button" class="wm-btn" id="wmRestAdd" data-a="wm-restadd" aria-label="15 seconds more">+15</button><button type="button" class="wm-btn on" id="wmRestSkip" data-a="wm-restskip">' + (same ? 'Start Set ' + ((n.next < 0 ? 0 : n.next) + 1) : 'Next Lift') + '</button></div>';
 }
 // the clock, the car and the colors: painted by the timer, never a redraw
 function restPaint() {
   const r = wm && wm.rest, box = $('#wmRing'), lap = $('#wmRingFg'); if (!r || !box || !lap) return;
-  const ms = r.end - Date.now(), left = Math.max(0, Math.ceil(ms / 1000)), f = clamp(1 - ms / 1000 / r.total, 0, 1), start = ($('#wmStartNow') || {}).textContent || 'Next Lift';
+  const ms = r.end - Date.now(), left = Math.max(0, Math.ceil(ms / 1000)), f = clamp(1 - ms / 1000 / r.total, 0, 1), start = ($('#wmRestSkip') || {}).textContent || 'Next Lift';
   wmEl.dataset.rest = left > 10 ? '' : left ? 'soon' : 'go';
   lap.setAttribute('stroke-dasharray', f.toFixed(4) + ' 2');
   try { const q = lap.getPointAtLength(lap.getTotalLength() * f); $('#wmLapCar').setAttribute('transform', 'translate(' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ')'); } catch (e) { /* not laid out yet */ }
@@ -8893,7 +8903,7 @@ function changeHTML(p) {
   const pick = (a, k) => '<button type="button" class="wm-opt" data-a="' + a + '" data-base="' + p.base + '" data-to="' + k + '">' + fgThumb(k) + '<b>' + esc(EX[k].name) + '</b><span>' + (k === p.base ? 'the planned one' : lastW(k)) + '</span></button>', grid = (a, list) => '<div class="wm-opts" id="wmSwaps">' + list.map(k => pick(a, k)).join('') + '</div>';
   const row = (id, a, extra, t, sub) => '<button type="button" class="wm-row" id="' + id + '" data-a="' + a + '"' + extra + '><b>' + t + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>';
   if (wm.nfOpen) { const any = wmLiftAny(), kind = wmKind(), other = rotation(wm.pid).filter(k => k !== kind), ez = GUIDE[key] && GUIDE[key].easier && GUIDE[key].easier.k, soft = k => (k === ez ? 0 : eqOf(k) === 'machine' ? 1 : eqOf(k) === 'cable' ? 2 : 3), gentle = best.concat(ez && all.includes(ez) && !best.includes(ez) ? [ez] : []).sort((a, b) => soft(a) - soft(b)).slice(0, 3);
-    return wmSheetHTML('wmChangeSheet', 'Something feels off', '<p class="muted">Stop if it is a sharp pain. ' + (gentle.length ? 'These work the same muscles, the gentlest first.' : 'Nothing else here works the same muscles.') + '</p>' + (gentle.length ? grid('wm-nfswap', gentle) : '') +
+    return wmSheetHTML('wmChangeSheet', 'Something feels off', '<p class="muted">Stop if it is a sharp pain. ' + (gentle.length ? 'You can swap to one of these, the gentlest first.' : 'Nothing else here works the same muscles.') + '</p>' + (gentle.length ? grid('wm-nfswap', gentle) : '') +
       '<div class="wm-rows">' + row('wmTellCoach', 'chat-open', ' data-who="me"', 'Tell the coach what hurts', 'It remembers, and plans around it') + '</div>' +
       '<div class="eyebrow">A different session today</div>' + (any ? '<p class="tiny muted">Sets are logged already: finish or save those first.</p>' : '<div class="wm-rows">' + other.map(k => row('wmDay-' + k, 'wm-nfday', ' data-k="' + k + '"', esc(DAYS[k].name) + ' instead', '')).join('') +
         row('wmNfShort', 'wm-nfplan', ' data-c="short"', 'Express: three lifts', '') + row('wmNfTired', 'wm-nfplan', ' data-c="tired"', 'Cardio: track or pool', '') + row('wmNfSore', 'wm-nfplan', ' data-c="sore"', 'Recovery: stretch and heat', '') + '</div>') + '<button type="button" class="wm-btn sm" id="wmNfBack" data-a="wm-nfx">‹ Back</button>'); }
@@ -10345,9 +10355,9 @@ const tip = { q: [], cur: null, hideT: 0, holdT: 0, swiped: 0, shown: [] };
 const tipDayKey = pid => 'ml.tipday';
 function tipDayCount(pid) { const m = lsGet(tipDayKey(pid), {}), r = m[pid]; return r && r.d === todayIso() ? r.n : 0; }
 function tipDayBump(pid) { const m = lsGet(tipDayKey(pid), {}); m[pid] = { d: todayIso(), n: tipDayCount(pid) + 1 }; lsSet(tipDayKey(pid), m); }
-// held while something else needs the screen: a sheet, the number pad, the passcode screen, the start lights, the keyboard, the New PR badge
+// held while something else needs the screen: a sheet (How to and Change in the live workout too, version 45), the number pad, the passcode screen, the start lights, the keyboard, the New PR badge
 const tipWarm = () => !!(wm && !wm.mini && wm.plan.kind === 'lift' && wm.view === 'main' && wm.i < 0); // version 29: the warm-up screen
-const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
+const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && !wm.mini && document.querySelector('#wm .wm-sheet')) || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
 // t: { text, lvl: 'some'|'more', live: true when part of a live workout, ex: exercise key or null, acts: [{ label, run }], fin: the finish tip }
 function tipPush(t) {
   const pid = me(); if (!pid || !t || !t.text) return false;
@@ -10499,13 +10509,6 @@ wmRestEnd = function (timeUp) {
   if (!timeUp || !wm || wm.view !== 'main' || wm.plan.kind !== 'lift') return;
   const p = wmSlots()[wm.i]; if (!p) return; const s = wmSets(p); if (s.next < 0) return; const sp = specFor(p.key, wm.date);
   tipPush({ live: true, lvl: 'more', ex: p.key, text: 'Rest done. Set ' + (s.next + 1) + ' of ' + EX[p.key].name + ': ' + (EX[p.key].bw ? '' : wm.w + ' lb × ') + repsOf41(sp) + '.' });
-};
-const _wmTaken = ACT['wm-taken'];
-ACT['wm-taken'] = el => {
-  _wmTaken(el); if (!wm) return; const p = wmSlots()[wm.i]; if (!p || p.key !== el.dataset.k) return;
-  const o = coachSwaps(wm.pid, wmSlots(), p)[0]; if (!o) return;
-  tipPush({ live: true, lvl: 'some', ex: 'taken:' + p.key, text: 'Best swap for ' + EX[p.key].name + ': ' + EX[o.key].name + (EX[o.key].bw ? ', bodyweight.' : o.w != null ? ', ' + o.w + ' lb last time.' : '.'),
-    acts: [{ label: 'Do it', run: () => { if (wm && wmSlots()[wm.i] && wmSlots()[wm.i].base === p.base) ACT['wm-takeswap']({ dataset: { base: p.base, to: o.key } }); } }, notNow] });
 };
 const _wmFinish = ACT['wm-finish'];
 ACT['wm-finish'] = () => {
@@ -13930,7 +13933,7 @@ function route() {
   if (then === 'lift' && tab === 'train' && P(me()).plan === 'program' && lifted(state.sessions[state.selDate])) openLift();
   if (then === 'add' && tab === 'train' && !isFuture(state.selDate)) openOv({ type: 'add', date: state.selDate }); // version 34: History's Add a workout
 }
-window.MorningLaps = { v37, v38, chatDayOf, textDays, clipWords, deepWritable, draftsThaw, dbCopy, wmBail, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, write, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31Weeks, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, weekScore, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, badgesFor, compWeeks, parseHealthPaste,
+window.MorningLaps = { v37, v38, chatDayOf, textDays, clipWords, deepWritable, draftsThaw, dbCopy, wmBail, wmDraw: (...a) => wmDraw(...a), platesOf, pushVerdict, closeOv, pvPlan, pvDayOk, pvNextDays, idleDays, planNoWords, noOut, savePlan: (...a) => savePlan(...a), moveOffer, planOn, autoRestDates, draftDiffers, fixKeys, swapAlternatives, planWorkoutFor, styleOf, recapFacts, yesterdayGaps, dec1Broken, statsFor, badgesFor, coachNext, useWHidden, parseDraft, seedFromRecord, put, write, coachLineText, chatPrompt, chatContext, ciFrom, painNotes, v31Weeks, cheerId, primaryMus, moveOf: k => MOVE_OF[k], smartToday, dayWorkout, screensNow, movedTo, weekSets30, isRemembered, acctRemMap, render, draft, liveContext, helloText, autoState, memCaught, chatToday, msgDay, exactBlock, weekNumLines, memNotes, memCap, memNotesBlock, memTool, coachPinText, chatNearEnd, toolsCheck, chatNowLine, wmSlots: () => (wm ? wmSlots() : []), daySwap, swapSlot, swapCut, logDate, logEarliest, logGetDay, weekScore, caps, openOv, fxLog, fxMem, tip, tipPush, tipsLevel, tipHeld, tipBest, hintLeaks, lockNeeded, coachRotations, chatContext, chatPrompt, chatTools, chatMsgs, chatBusy, coachAddon, coachCheckinOpt, coachClass, coachWhyOf, swapDir, slotRun, restAsk, coachInc, _applyRemote: (path, doc) => { applyDoc(path, doc); render(); }, volumeOf, coachLearn, coachRx, coachNext, coachPick, coachSwaps, coachOrder, coachEq, setPattern, restLen, restCat, wkSet, eqOf, liveOrder, weekStart, weekLabel, planFor, noteOneName, dockOffset, dock, tabPos, sleepOn, sleepGoal, sleepPatterns, sleepNudge, hmText, dayDot, stripWeeks, tabOn, gxWorst, gxHsl, GLASS, dayMin, dayMax, state, P, weekScore, coach, badgesFor, compWeeks, parseHealthPaste,
   EX, DAYS, normalize, dayInfo, weekFacts, scoreFacts, weekGoals, liveGoals, plannedFor, planSlots, swapOptions, defaultSwapOption, alts, teamStats, stakesFor, phaseFor, restT,
   caps, backupDocs, workoutsCsv, foodCsv, canon,
   ACTS, specFor, splitOf, rotation, nextDayKey, deloadWeeks, checkinSuggest, ciPreview, atHealthplex, lapMiles, wmState: () => wm, wmResumable, motionOf, milestone, modeOf, plannedFor, liftOpen, openLift, todayRows, FIG, FIG_ALIAS, GUIDE, fgSVG, fgDef, fgViewOf, fgKeyPos, fgAt, fgSolve, fgFrontSolve, figSt, quickActs, addCardioOptions, planOn, planText, planShort, planChips, planOpts, planAct, weekMath, ciFrom, patternsFor, noteWeek, noteFacts, notePrompt, noteOf, cheerId, dayItems, together, hourNow, nightList, PATH, STRETCHES, CIRCUIT, GD_STATIONS, MM_NAME, gdName, gdKind, gearOf, guideOpen, guideClose, guideGroups, guideCardHTML, mmHTML, figHTML,

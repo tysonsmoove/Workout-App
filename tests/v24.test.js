@@ -334,9 +334,10 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     const name0 = await page.evaluate(() => { const w = window.MorningLaps.wmState(); return document.getElementById('wmName').textContent; });
     await page.click('#wmLog'); await waitView('rest');
     const nu = await page.evaluate(() => ({ t: document.getElementById('wmNextUp').textContent, first: document.querySelector('#wm .wm-body').firstElementChild.id, ring: document.getElementById('wmRing').getBoundingClientRect().width }));
-    check('R/N the rest screen leads with "Next up": the next set, the exercise, weight × reps; the timer is smaller', nu.first === 'wmNextUp' && /^Next upSet 2 of \d+ · /.test(nu.t) && nu.t.includes(name0.replace(/ (swapped|if there's time)$/, '')) && / × \d+$/.test(nu.t) && nu.ring <= 120, JSON.stringify(nu));
-    await page.click('#wmStartNow'); await waitView('main');
+    check('R/N the rest screen (version 45): the countdown inside the oval, then the next set with its weight × reps', nu.first !== 'wmNextUp' && /^Next, set 2 of \d+\d+(\.\d)? lb( each)? × \d+/.test(nu.t) && nu.ring >= 300, JSON.stringify(nu));
+    await page.click('#wmRestSkip'); await waitView('main');
     // the last set of an exercise: straight to the next exercise, with a small countdown
+    await page.click('#wmMin'); await go(page, 'me'); await page.click('[data-a="wk-set"][data-k="after"][data-v="next"]'); await page.waitForFunction(() => window.MorningLaps.wkSet().after === 'next'); await tapPill(); // version 45: the full rest screen is what a person starts with here too
     let guard = 0; while (guard++ < 8) { const s = await page.evaluate(() => { const b = document.getElementById('wmLog'); return b ? b.textContent : ''; }); await page.click('#wmLog'); await page.waitForTimeout(60); const w = await wmS(); if (w.view === 'rest') { await page.click('#wmRestSkip'); await waitView('main'); } else break; }
     const after = await page.evaluate(() => ({ chip: !!document.getElementById('wmRestChip'), name: document.getElementById('wmName').textContent, rest: window.MorningLaps.wmState().rest }));
     check('N after an exercise\'s last set it goes straight to the next exercise, with a small rest countdown', after.chip && after.rest && after.rest.chip && after.name !== name0, JSON.stringify(after));
@@ -363,26 +364,27 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('N coming back after the rest ran out: "Rest done 0:40 ago"', /^Rest done 0:4\d ago$/.test(done), done);
     // setting: full rest screen after an exercise's last set
     await page.click('#wmMin'); await go(page, 'me'); await page.click('[data-a="wk-set"][data-k="after"][data-v="rest"]'); await page.waitForFunction(() => window.MorningLaps.wkSet().after === 'rest'); await tapPill();
-    guard = 0; while (guard++ < 8) { await page.click('#wmLog'); await page.waitForTimeout(60); const w = await wmS(); const nx = await page.evaluate(() => { const e = document.getElementById('wmNextUp'); return e ? e.textContent : ''; }); if (w.view === 'rest' && /^Next (machine|exercise)/.test(nx)) break; if (w.view === 'rest') { await page.click('#wmRestSkip'); await waitView('main'); } }
+    guard = 0; while (guard++ < 8) { await page.click('#wmLog'); await page.waitForTimeout(60); const w = await wmS(); const nx = await page.evaluate(() => { const e = document.getElementById('wmNextUp'); return e ? e.textContent : ''; }); if (w.view === 'rest' && /^Next (machine|lift)/.test(nx)) break; if (w.view === 'rest') { await page.click('#wmRestSkip'); await waitView('main'); } }
     const nx = await page.evaluate(() => ({ t: document.getElementById('wmNextUp').textContent, taken: !!document.getElementById('wmNextTaken') }));
-    check('N "Full rest screen": after the last set, "Next machine" (or exercise) with equipment, weight × reps, a how-to line and Taken?', /^Next (machine|exercise)/.test(nx.t) && / × \d+–\d+ · \d+ sets/.test(nx.t) && nx.taken, JSON.stringify(nx));
+    check('N "Full rest screen": after the last set, "Next machine" (or lift) with its sets × reps, its weight and Taken?', /^Next (machine|lift)/.test(nx.t) && /\d × \d+–\d+, \d+/.test(nx.t) && nx.taken, JSON.stringify(nx));
   });
 
   // ---------- T: machine taken ----------
   await section('T', async () => {
     await open({ me: 'tyson', time: NOON, init: local(noDay(rich(), WED)) });
     await liveLift(); await toLift();
-    const k0 = await page.evaluate(() => { const w = window.MorningLaps.wmState(); return document.getElementById('wmTaken').dataset.k; });
-    await page.click('#wmTaken'); await page.waitForSelector('#wmTakenBox');
-    const opts = await page.$$eval('#wmTakenBox [data-a="wm-takeswap"]', a => a.map(b => [b.dataset.to, b.querySelector('.tiny').textContent]));
+    const cur = () => page.evaluate(() => { const M = window.MorningLaps; return M.wmSlots()[M.wmState().i].key; });
+    // version 45: one Change button. Its stand-ins, then "The machine is taken", "Something hurts or feels off" and the rest
+    const k0 = await cur(); await page.click('#wmChange'); await page.waitForSelector('#wmChangeSheet');
+    const opts = await page.$$eval('#wmSwaps [data-a="wm-swapto"]', a => a.map(b => [b.dataset.to, b.querySelector('span').textContent]));
     const done = await page.evaluate(ks => ks.map(k => window.MorningLaps.state.data.tyson.sessions && Object.values(window.MorningLaps.state.data.tyson.sessions).filter(r => r.ex && r.ex[k]).length), opts.map(o => o[0]));
-    check('T Taken offers 2 or 3 swaps for the same muscles, ones done before first, each with a weight or "Pick a starting weight"', opts.length >= 1 && opts.length <= 3 && opts.every(o => /lb (each )?last time|Pick a starting weight|bodyweight/.test(o[1])) && done.every((n, i) => i === 0 || n <= done[i - 1] || done[i - 1] > 0), JSON.stringify([opts, done]));
-    await page.click('#wmComeBack'); const after = await page.evaluate(() => ({ name: document.getElementById('wmTaken').dataset.k, park: window.MorningLaps.state.drafts[window.MorningLaps.state.selDate].park }));
-    check('T "Come back to it" moves it later in today\'s order', after.name !== k0 && same(after.park, [k0]), JSON.stringify(after));
+    check('T Change offers up to 3 swaps for the same muscles, ones done before first, each with the last weight or "new for you"', opts.length >= 1 && opts.length <= 3 && opts.every(o => /lb (each )?last time|new for you|bodyweight/.test(o[1])) && done.every((n, i) => i === 0 || n <= done[i - 1] || done[i - 1] > 0), JSON.stringify([opts, done]));
+    await page.click('#wmComeBack'); const after = { name: await cur(), park: await page.evaluate(() => window.MorningLaps.state.drafts[window.MorningLaps.state.selDate].park) };
+    check('T "The machine is taken" goes to the next lift and moves this one later in today\'s order', after.name !== k0 && same(after.park, [k0]), JSON.stringify(after));
     let guard = 0; while (guard++ < 8 && !(await page.$('#wmParkAsk'))) { await page.click('#wmLog'); await page.waitForTimeout(60); const w = await wmS(); if (w.view === 'rest') { await page.click('#wmRestSkip'); await waitView('main'); } }
     const askT = await page.evaluate(() => { const a = document.getElementById('wmParkAsk'); return a ? a.textContent : ''; });
     check('T when the exercise ends and a parked one waits: "… open now?" with Do it now and Still taken', /open now\?Do it nowStill taken$/.test(askT), askT);
-    await page.click('#wmParkAsk [data-a="wm-parknow"]'); const now = await page.evaluate(() => document.getElementById('wmTaken').dataset.k);
+    await page.click('#wmParkAsk [data-a="wm-parknow"]'); const now = await cur();
     check('T Do it now goes to it', now === k0, now);
     await finishSave(); const r = await ses(page, WED);
     check('T each Taken tap is saved with the session: exercise and time', Array.isArray(r.taken) && r.taken.length === 1 && r.taken[0].ex === k0 && /T\d\d:\d\d/.test(r.taken[0].at), JSON.stringify(r.taken));
@@ -449,8 +451,8 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
       }
       await switchTo(page, 'tyson'); await watchWrites(page);
       await liveLift(); await toLift(); await look('live exercise', '#wm');
-      await page.click('#wmTaken'); await page.waitForSelector('#wmTakenBox'); await look('live taken', '#wm'); await page.click('[data-a="wm-takenx"]');
-      await page.click('#wmNotFeel'); await page.waitForSelector('#wmNotFeel'); await look('live not feeling this', '#wm'); await page.click('[data-a="wm-nfx"]');
+      await page.click('#wmChange'); await page.waitForSelector('#wmChangeSheet'); await look('live change', '#wm');
+      await page.click('#wmNotFeel'); await page.waitForSelector('#wmTellCoach'); await look('live something feels off', '#wm'); await page.click('#wmNfBack'); await page.click('#wmChangeSheetX');
       if (await page.$('#wmW')) { await page.click('#wmW'); await page.waitForSelector('#wmPad'); await look('live number pad', '#wm'); await page.click('[data-a="wm-padx"]'); }
       await page.click('#wmLog'); await waitView('rest'); await look('live rest, next up', '#wm');
       // Version 43: the Fuel tab is gone, so the pill is looked at over Compete instead
