@@ -5,10 +5,10 @@ Steps and writes Version 44 changed on purpose (docs/DELIBERATE-FIXES.md, "Versi
 | What changed | WebKit steps | Chromium steps |
 |---|---|---|
 | A muscle in the plural reads as one: "Calves are under their weekly sets", "Quads are ..., so they come early" (V44-12). The sentence is saved with the workout as the reason for the extra exercise | 18 | 18 |
-| Live, a lift done for the first time starts at the top of its rep range, the number its card says to reach (12, not 8), and the reps, sets and total volume that follow from it (V44-15) | 28 | 28 |
-| Live, a logged set opened again shows the weight it was done at (160 lb, not the last set's 152.5), so changing its reps keeps it, and the finish line, the volume, "Up from last time", the new best and the recap that follow from it (V44-14) | 10 | 10 |
+| Live, a lift done for the first time starts at the top of its rep range, the number its card says to reach (12, not 8), and the reps, sets and total volume that follow from it (V44-13) | 28 | 28 |
+| Live, a logged set opened again shows the weight it was done at (160 lb, not the last set's 152.5), so changing its reps keeps it, and the finish line, the volume, "Up from last time", the new best and the recap that follow from it (V44-15) | 10 | 10 |
 | The coach opened during a lift suggests questions about the lift on screen (Coach upgrades) | 1 | 1 |
-| The coach's "too many requests" note also names the usage limit (V44-11) | 1 | 1 |
+| The coach's "too many requests" note also names the usage limit (Coach upgrades) | 1 | 1 |
 | What the coach is sent: a change that was undone is called undone, not applied (V44-9), and one line on what a weekday means in a plan (V44-6) | 27 | 27 |
 
 ## Steps

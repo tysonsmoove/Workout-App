@@ -236,6 +236,7 @@ and Chromium. The lab steps that read differently because of these fixes are in 
 | The model | Whatever the default is | A named model at medium effort (`COACH_MODEL` in `src/78-chat.js`). If a view cannot use it, the default answers, with no error | C1 |
 | What the coach is told during a lift (`liveContext` in `src/89-v34.js`) | The exercise, how many sets are done, what is left | Also the weight and reps of every set, the target, the next set as the screen shows it, the rest left, last time's sets, the minutes so far, and each remaining exercise's target. "Nothing logged yet" is no longer said during a workout | D3 to D8; v29 L1 |
 | Suggested questions during a lift (`CHAT_CHIPS`) | The everyday ones ("What should I do today?") | About the lift on screen: before its first set, between sets, once it is done, and on the warm-up | D1, D2, D5, D9, D11 |
+| The note after "too many requests" (`CHAT_WHY`) | Says to try again in a minute | Also says what else it can be: the person's own Claude usage limit, which has to reset first. The new model uses more of it | lab 12-coach-chat 038 |
 | A photo that could not be sent (V43-L6) | The coach is told a photo came with the message | It is told that it never saw it | C4 |
 
 ## The standing rule (Tyson, Dec 4)
