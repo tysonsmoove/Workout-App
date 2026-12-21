@@ -1432,7 +1432,7 @@ button.trow > * { pointer-events: none; }
 .figtap .figs { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; background: none; overflow: visible; }
 .wm-phototile { flex: none; } .wm-phototile.add .ic { width: 22px; height: 22px; color: var(--accent); }
 .wm-head { display: flex; align-items: center; gap: 10px; } .wm-head > div { flex: 1; min-width: 0; }
-.wm-head h2 { font-size: 1.6875rem; line-height: 1.05; } .wm-head .wm-target { font-size: 1rem; } .wm-head .wm-btn { flex: none; min-height: 44px; padding: 8px 14px; } .wm-head .myset { font-size: .875rem; }
+.wm-head h2 { font-size: 1.6875rem; line-height: 1.05; } .wm-head .wm-target { font-size: 1rem; } .wm-head .wm-btn { flex: none; min-height: 44px; padding: 8px 14px; } .wm-lift > .myset { font-size: .875rem; margin-top: -8px; }
 .wm-why { display: flex; gap: 8px; align-items: center; font-size: .875rem; line-height: 1.3; } .wm-why .ic { flex: none; width: 22px; height: 22px; color: var(--accent); }
 .wm-nav.quiet { justify-content: space-between; gap: 4px; padding-top: 2px; } .wm-nav.quiet .wm-btn { flex: 0 1 auto; min-height: 44px; padding: 6px 4px; border-color: transparent; background: none; color: var(--muted); font-size: .9375rem; white-space: nowrap; } .wm-nav.quiet .hot { color: var(--accent); }
 .wm-nav.fin .wm-log { flex: 2; min-height: 56px; } .wm-nav.fin .wm-btn { flex: 1; }

@@ -22,7 +22,8 @@ const plan = d => ({ v: 1, date: d, plan: 'lift', at: K.at(d, '12:00').toISOStri
 // one phone on the lab's account. o: docs (object, or a function of the seed's sessions), who, day, hh, W, live ('lift' or 'warm')
 async function phone(engine, o) {
   o = o || {}; const day = o.day || WED, extra = o.docs;
-  const W = o.W || K.world(K.seed({ settings: o.settings, tProfile: o.tProfile, jProfile: o.jProfile, docs: s => Object.assign(o.noPlan ? {} : { ['profiles/tyson/plans/' + day]: plan(day) }, typeof extra === 'function' ? extra(s) : extra || {}) }));
+  const W = o.W || K.world(K.seed({ settings: o.settings, tProfile: Object.assign({ workout: { restView: 'pill' } }, o.tProfile), jProfile: Object.assign({ workout: { restView: 'pill' } }, o.jProfile), // version 45 made the full-screen rest the default; these checks use the small pill
+    docs: s => Object.assign(o.noPlan ? {} : { ['profiles/tyson/plans/' + day]: plan(day) }, typeof extra === 'function' ? extra(s) : extra || {}) }));
   const S = await K.open(engine, W, { who: o.who || 'tyson', time: K.at(day, o.hh || '19:30'), url: URL, shots: false, timeout: 15000 });
   const h = { S, W };
   h.ff = async ms => { await S.ff(ms); await S.wait(110); };

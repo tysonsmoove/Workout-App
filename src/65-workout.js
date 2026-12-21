@@ -308,8 +308,8 @@ function wmLiftHTML() {
     (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') +
     '<div class="wm-head"><div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' +
     '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + repsOf41(sp) + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
-    '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc(fmtSets(key, sg.last)) : 'First time.') + '</p>' + mySetLine(wm.pid, key) + '</div>' +
-    '<button type="button" class="wm-btn" id="wmChange" data-a="wm-swap" aria-haspopup="dialog">Change</button></div>' +
+    '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc(fmtSets(key, sg.last)) : 'First time.') + '</p></div>' +
+    '<button type="button" class="wm-btn" id="wmChange" data-a="wm-swap" aria-haspopup="dialog">Change</button></div>' + mySetLine(wm.pid, key) +
     (!ex.bw && !sg.last && (key !== p.base || p.split) && s.done === 0 ? '<p class="banner" id="wmPickW">Pick a starting weight: set it below before your first set.</p>' : '') +
     (why ? '<p class="wm-why" id="wmWhy">' + icon('whistle') + '<span>' + esc(why) + '</span></p>' : '') +
     '<div class="wm-pips" id="wmPips" role="group" aria-label="Sets" style="--n:' + Math.min(4, s.n) + '">' + s.reps.map((r, i) => '<button type="button" class="wm-pip' + (r != null ? ' on' : '') + (wm.justSet === p.key + ':' + i ? ' new' : '') + (wm.edit === i ? ' edit' : '') + (i === s.next && !editing ? ' next' : '') + '" data-a="wm-pip" data-i="' + i + '"' + (r == null ? ' disabled' : '') +

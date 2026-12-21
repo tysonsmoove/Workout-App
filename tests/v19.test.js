@@ -369,7 +369,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     const l0 = await lay();
     check('W live: the demo of this exact lift sits at the top of the screen, above the name and the logging controls', l0.first === 'wmDemo' && l0.fig === 'squat' && l0.compact && l0.demoBottom <= l0.name && l0.name < l0.pips && l0.pips < l0.log, JSON.stringify(l0));
     check('W live: everything needed to log a set fits on the first screen, with "How to" on the picture and its card closed', l0.fits && l0.scroll === 0 && l0.card === null && l0.how < l0.demoBottom, JSON.stringify(l0));
-    check('W live: my settings show in one line under the exercise name', l0.myset === 'My settings: Rack 2 · hooks at 14' && (await page.evaluate(() => { const m = document.querySelector('#wm .myset'); return m.previousElementSibling.id === 'wmLast' && m.getBoundingClientRect().height < 26; })), l0.myset);
+    check('W live: my settings show in one line under the exercise name', l0.myset === 'My settings: Rack 2 · hooks at 14' && (await page.evaluate(() => { const m = document.querySelector('#wm .myset'); return m.previousElementSibling.classList.contains('wm-head') && m.getBoundingClientRect().height < 26 && m.scrollWidth <= m.clientWidth; })), l0.myset);
     const f0 = await svgOf('#wmDemo'); await page.clock.runFor(600); check('W live: the demo plays', (await svgOf('#wmDemo')) !== f0);
     await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow');
     const l1 = await lay();
