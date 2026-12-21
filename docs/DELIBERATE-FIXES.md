@@ -278,3 +278,36 @@ options.
 - v16 "resuming keeps the laps and the time", run alone on a quiet machine (load about 1): Version 40 passed 3 of 3
   and the folded build passed 3 of 3 (163 checks each). The one failure seen earlier was on a machine at load 11.
   The same case is a permanent check in both engines: flow 18-live-resume.
+
+## Version 45 (the live workout look Tyson approved on Dec 21: "yes to all")
+
+The preview he said yes to is the reference. What the app stores is unchanged except for one new optional field on a
+workout, `setRate` (how each set felt); older versions ignore it. The checks named here are in `tests/v45.test.js`, in
+WebKit and Chromium, unless another file is named.
+
+### Changed on purpose
+
+| What | Before | Now | Checks |
+|---|---|---|---|
+| Rest (`liveRestHTML` in `src/71-live.js`) | A small pill over the exercise screen, and it ended by itself | It fills the screen: the time, the lap, how the set felt, the next set. Yellow for the last 10 seconds, green at zero, and it waits there until tapped. It also shows after an exercise's last set, with the next lift. The pill is still in Me > Workout for whoever wants it, and anyone who chose a rest view before keeps it | A1 to A16, H1, H2 |
+| How a set felt (`setRate`) | One rating per exercise, asked on the finish screen | Easy, Right or Hard after each set. Easy (or the top of the reps) offers one step up, Hard one step down, for the next set only, and only when tapped. The finish screen's rating starts from the last set's answer. The coach is told | B1 to B16 |
+| One Change button (`changeHTML` in `src/71-live.js`) | Four buttons on the lift: Swap, Taken, Not feeling this, Not at my gym | One button and one sheet with all four, plus Skip it today | C1 to C15 |
+| The plates (`platesOf` in `src/71-live.js`) | Nothing | What goes on each side of a 45 lb bar, under the weight, for barbell lifts | D1 to D4 |
+| The figures (`src/58-figure.js`, `src/59-figures.js`) | Small, in a card. No figure for the treadmill, the bike, the stair stepper or the track | Bigger, with the working muscles named and lit. All four have one | E1 to E6; v19 W |
+| The machine photo (`livePhotoHTML` in `src/66-guide.js`) | A large tile next to the figure | A small tile beside How to; a tap still opens it full screen | F1 to F6; v42 S |
+| Log Set | Could be below the fold with a note, a photo and a tip on the screen | In view on every lift, on a small phone too | G1 |
+| The finish screen (`rateHTML` in `src/71-live.js`) | A list of names | A card per lift: its picture, its sets, what went up | I1 to I3 |
+| The "Best swap for ..." tip on Taken (`src/84-tips.js`) | A bubble over the swap list, made by replacing the `wm-taken` action | Gone: the coach's best swap is the first one in the Change sheet | v26b W7 |
+
+### Bugs fixed on the way
+
+| # | Where | What Version 44 does | What it should do | Status |
+|---|---|---|---|---|
+| V45-1 | A coach tip over the live workout (`.tipb` in `src/style.css`) | The bubble is see-through, so its text overlaps the text under it. | Solid. | fixed; G3 |
+| V45-2 | The machine photo, full screen (`.wm-photofull` in `src/style.css`) | Held to 260 px at the top of the screen. | It fills the screen. | fixed; F5 |
+
+### Found, left for Tyson
+
+| # | Where | What it does | The question |
+|---|---|---|---|
+| V45-L1 | Change on the standing calf raise (`alt` in `src/10-program.js`) | Its only swap is a goblet squat, which works the quads, not the calves. "My gym doesn't have it" puts the goblet squat in every future workout. | Which calf exercise should it offer instead? |
