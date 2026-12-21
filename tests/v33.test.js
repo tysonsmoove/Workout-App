@@ -149,15 +149,20 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await ask();
     const cards = await M(() => document.querySelectorAll('#chatSheet .donecard [data-a="auto-undo"]').length);
     check('U0 each change has its own Undo', cards >= 3, String(cards));
+    const logged = () => M(() => { const X = window.MorningLaps, w = X.wmState(), e = (X.state.drafts[w.date] || {}).ex || {}, o = {}; Object.keys(e).sort().forEach(k => { const r = (e[k].reps || []).filter(x => x !== '' && x != null); if (r.length) o[k] = r.map(Number); }); return o; });
+    const done0 = await logged(); let keptAll = []; check('U0b two exercises have sets logged before the Undos', Object.keys(done0).length === 2, JSON.stringify(done0));
     for (let k = 2; k >= 0; k--) {
       await M(n => { const b = document.querySelectorAll('#chatSheet .donecard [data-a="auto-undo"]')[n]; if (b) b.click(); }, k);
       await page.waitForTimeout(500);
       const yes = await page.$('#chatSheet [data-a="auto-undo"][data-yes]'); if (yes) { await yes.click(); await page.waitForTimeout(500); }
       const u = await st();
-      check('U' + (3 - k) + ' Undo change ' + (k + 1) + ': list and place from before it', agree(u) && same(u.keys, snaps[k].keys) && u.key === snaps[k].key, JSON.stringify([snaps[k].key, u.key, snaps[k].keys, u.keys]));
+      // Version 44 (V44-25): sets logged after a change are never thrown away by its Undo. An exercise only that change
+      // brought in, with sets logged since, stays in the list with its sets; everything else is as it was before
+      const done = await logged(), kept = Object.keys(done).filter(x => !snaps[k].keys.includes(x)); keptAll = kept;
+      check('U' + (3 - k) + ' Undo change ' + (k + 1) + ': list and place from before it' + (kept.length ? ', plus what was logged since' : ''), agree(u) && same(u.keys.filter(x => !kept.includes(x)), snaps[k].keys) && kept.every(x => u.keys.includes(x)) && same(done, done0) && (u.key === snaps[k].key || kept.includes(u.key)), JSON.stringify([snaps[k].key, u.key, snaps[k].keys, u.keys, done0, done]));
     }
     const uk = await st();
-    check('U4 after every Undo the workout is the one first started, and the "never use" setting is gone', same(uk.keys, s0.keys) && !(await M(k => (window.MorningLaps.state.settings.swaps || {})[k], nv)), JSON.stringify(uk.keys));
+    check('U4 after every Undo the workout is the one first started plus the one exercise done since, and the "never use" setting is gone', keptAll.length === 1 && same(uk.keys.filter(x => !keptAll.includes(x)), s0.keys) && !(await M(k => (window.MorningLaps.state.settings.swaps || {})[k], nv)), JSON.stringify(uk.keys));
   });
 
   /* --- R and F: reload mid-workout; Finish saves the list shown --- */

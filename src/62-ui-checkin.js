@@ -274,10 +274,16 @@ ACT['cilog-opt'] = el => { const o = state.ov; o['k' + el.dataset.i] = el.datase
 ACT['cilog-room'] = el => { state.ov.room = el.dataset.k; renderOv(); };
 // Treadmill minutes from a sheet or a live session. A day that already holds lifts keeps them: the minutes go in that
 // lift day's treadmill field instead of turning the day into a treadmill day. Returns true when the lifts were kept.
+// Version 44: minutes the day already has (a run saved earlier, or the warm-up of a live lift not saved yet) stay, and
+// these are added to them.
 function treadmillDraft(date, min, felt) {
   const d = draft(date), lifting = !!DAYS[kindFor(date, d)] && Object.keys(d.ex).some(k => d.ex[k].reps.some(r => r !== '' && r != null));
   if (!lifting) d.kindSel = 'cardio';
-  d.tm.minutes = String(min); if (lifting) d.tm.solo = true; /* next to lifts: a run of its own, not their warm-up */ if (felt && !(lifting && d.checkin)) d.checkin = felt; d.recovered = false; persistDrafts();
+  const rec = state.sessions[date], old = rec && rec.treadmill && isNum(rec.treadmill.minutes) ? rec.treadmill : null;
+  if (!isNum(d.tmWarm)) d.tmWarm = d.liveTm ? Math.max(0, Math.round(Number(d.tm.minutes)) || 0) : 0; // kept, so a second try after a failed save adds it once
+  if (old && !d.tm.title) d.tm.title = old.title || '';
+  if (old && rec.liveTm) d.tmOut = old.minutes; // the saved warm-up was inside the lift's clock: it is counted with the run now, not twice and not lost
+  d.tm.minutes = String(min + (old ? old.minutes : 0) + d.tmWarm); d.liveTm = false; if (lifting) d.tm.solo = true; /* next to lifts: a run of its own, not their warm-up */ if (felt && !(lifting && d.checkin)) d.checkin = felt; d.recovered = false; persistDrafts();
   return lifting;
 }
 ACT['cilog-save'] = async () => {

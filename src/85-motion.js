@@ -51,7 +51,7 @@ ACT['wm-log'] = el => {
   if (!wm || !p || editing) return;
   const pip = $('#wm .wm-pip.new');
   fxPipFill(pip);
-  if (best != null && (ex.bw ? r > best : (ex.inc < 0 ? w < best : w > best)) && !(wm.fxPr && wm.fxPr[key])) {
+  if (best != null && r > 0 && (ex.bw ? r > best : (ex.inc < 0 ? w < best : w > best)) && !(wm.fxPr && wm.fxPr[key])) {
     wm.fxPr = Object.assign({}, wm.fxPr, { [key]: 1 });
     if (fxOverlay('<div class="prb"><b>New PR</b><span>' + esc(ex.name) + ' · ' + esc(ex.bw ? r + ' reps' : w + ' lb') + '</span></div>' + (fxFull() ? '<span class="prcar">' + avatarHTML(wm.pid, 'sm') + '</span>' : ''), 'prfx' + (fxFull() ? ' full' : ''), 1700) && fxFull()) burst({ kind: 'flags', count: 36, y: 0.3 });
   }

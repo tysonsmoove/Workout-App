@@ -21,6 +21,8 @@ const MOVE_MUS = { press: ['chest', 'triceps', 'shoulders'], fly: ['chest'], ohp
   rear: ['shoulders', 'back'], squat: ['quads', 'glutes'], quad: ['quads'], single: ['quads', 'glutes'], hinge: ['hamstrings', 'glutes'], hamcurl: ['hamstrings'], calf: ['calves'], core: ['core'] };
 // weekly hard-set targets: modest, for two or three lift days a week
 const MUS_TARGET = { chest: 6, back: 8, shoulders: 6, biceps: 4, triceps: 4, quads: 6, hamstrings: 4, glutes: 4, calves: 3, core: 4 };
+// Version 44 (V44-12): "Calves are under their weekly sets", "Chest is under its weekly sets"
+const musMany = m => /s$/.test(MUS_NAME[m]), musUnder = m => MUS_NAME[m] + (musMany(m) ? ' are under their' : ' is under its');
 const MUS_NAME = { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', core: 'Core' };
 const PUSH_M = ['chest', 'shoulders', 'triceps'], PULL_M = ['back', 'biceps'], LOWER_M = ['quads', 'hamstrings', 'glutes', 'calves'];
 // the smallest step each kind of equipment allows: 5 lb dumbbells, 5 lb on a barbell, one plate on a stack
@@ -43,7 +45,7 @@ function coachLearn(pid) {
   return cached('coach:' + pid, () => {
     const recs = recordsOf(pid), fix = fixOf(pid), t = todayIso(), from28 = addDays(t, -28);
     const out = { pid, lifts: 0, acts: 0, eq: {}, away: {}, pattern: {}, trend: {}, mus: {}, weak: [], balance: null, reps: { above: 0, inrange: 0, below: 0 }, skips: {}, swaps: {}, len: null,
-      days: [0, 0, 0, 0, 0, 0, 0], hours: {}, onTired: {}, onShort: {}, byCheckin: {}, busy: [], rate: {}, out: {}, easy: {}, actsBy: {}, fix };
+      days: [0, 0, 0, 0, 0, 0, 0], hours: {}, onTired: {}, onShort: {}, byCheckin: {}, busy: [], rate: {}, out: {}, actsBy: {}, fix };
     const lens = [], patterns = {}, e1 = {}, takenAt = {};
     recs.forEach(r => {
       const n = r.n, rec = r.rec, ex = n.ex, keys = n.keys;
@@ -69,8 +71,8 @@ function coachLearn(pid) {
         x.n++; x.min += a.min; if (a.feel === 'good' || a.feel === 'great') x.good++; if (a.hurt) x.hurt++; if (r.date > x.last) x.last = r.date; x.days[dow(r.date)]++; const h = hourOf(a.at); if (h != null) x.hours[h] = (x.hours[h] || 0) + 1; });
       (Array.isArray(rec.taken) ? rec.taken : []).forEach(x => { if (!x || !EX[x.ex]) return; const h = hourOf(x.at); if (h == null) return; (takenAt[x.ex] = takenAt[x.ex] || []).push(h); });
       const rate = rec.rate && typeof rec.rate === 'object' ? rec.rate : {};
-      Object.keys(rate).forEach(k => { const v = rate[k] || {}; if (!EX[k]) return; const o = out.rate[k] = out.rate[k] || { down: [], up: 0, last: null };
-        if (v.t === -1) o.down.push(r.date); if (v.t === 1) o.up++; if (v.f) o.last = { f: v.f, date: r.date }; });
+      Object.keys(rate).forEach(k => { const v = rate[k] || {}; if (!EX[k]) return; const o = out.rate[k] = out.rate[k] || { down: [], up: 0 };
+        if (v.t === -1) o.down.push(r.date); if (v.t === 1) o.up++; });
     });
     // weekly sets, as a 4-week average, against each muscle's target; the furthest under are the weak spots
     Object.keys(MUS_TARGET).forEach(m => { out.mus[m] = Math.round(((out.mus[m] || 0) / 4) * 10) / 10; });
@@ -84,8 +86,8 @@ function coachLearn(pid) {
     // machines found taken two or more times around the same time of day (within an hour)
     Object.keys(takenAt).forEach(k => { const hs = takenAt[k]; hs.forEach(h => { const n = hs.filter(x => Math.abs(x - h) <= 1).length; if (n >= 2 && !out.busy.some(b => b.key === k && Math.abs(b.hour - h) <= 1)) out.busy.push({ key: k, hour: h, n }); }); });
     Object.keys(fix.busy || {}).forEach(k => { if (fix.busy[k] === false) out.busy = out.busy.filter(b => b.key !== k); });
-    // two thumbs-down: left out for four weeks from the second; "too easy" last time: up a step next time
-    Object.keys(out.rate).forEach(k => { const o = out.rate[k]; if (o.down.length >= 2) { const until = addDays(o.down[o.down.length - 1], 28); if (until > t) out.out[k] = until; } if (o.last && o.last.f === 'easy') out.easy[k] = o.last.date; });
+    // two thumbs-down: left out for four weeks from the second
+    Object.keys(out.rate).forEach(k => { const o = out.rate[k]; if (o.down.length >= 2) { const until = addDays(o.down[o.down.length - 1], 28); if (until > t) out.out[k] = until; } });
     return out;
   });
 }
@@ -170,7 +172,7 @@ function coachAddon(pid, slots) {
     const opts = Object.keys(EX).filter(k => !EX[k].bw && (MOVE_MUS[MOVE_OF[k]] || [])[0] === m && !have.includes(k) && !coachOut(pid, k));
     const dir = swapDir(pid), pref = k => (dir && dir.to === 'machine' ? !FREE.includes(eqOf(k)) : FREE.includes(eqOf(k))) ? 1 : 0;
     const k = opts.sort((a, b) => pref(b) - pref(a) || recordsOf(pid).filter(r => r.n.ex[b]).length - recordsOf(pid).filter(r => r.n.ex[a]).length)[0];
-    if (k) return { key: k, why: MUS_NAME[m] + ' is under its weekly sets (' + L.mus[m] + ' of ' + MUS_TARGET[m] + '), so one extra: ' + EX[k].name + '.' };
+    if (k) return { key: k, why: musUnder(m) + ' weekly sets (' + L.mus[m] + ' of ' + MUS_TARGET[m] + '), so one extra: ' + EX[k].name + '.' };
   }
   return null;
 }
@@ -205,11 +207,10 @@ function coachRx(pid, key, date, at) { // at: { kind, base } when prescribing a 
   const sl = at && at.kind && slotOf(at.kind, at.base), L = coachLearn(pid), ex = EX[key], sp = sl ? Object.assign({}, ex, { sets: sl.sets }, key === at.base ? { lo: sl.lo, hi: sl.hi } : null) : specFor(key, date) || ex, sg = suggest(key, date, sl ? sp : undefined), why = [], n = sg.deload ? 2 : sp.sets;
   const pw = at && at.base && at.base !== key ? coachWhyOf(pid, at.base) : ''; if (pw) why.push(pw);
   if (ex.bw) { why.push(sg.why); return { key, sets: Array.from({ length: n }, () => ({ w: null, r: sg.reps || sp.lo })), pattern: 'straight', why: uniqWhy(why) }; }
-  let w = sg.w; const hist = recordsOf(pid).filter(r => r.date < date && r.n.ex[key] && !r.rec.deload).slice(-2).map(r => r.n.ex[key]);
-  const inc = coachInc(key, ex.inc), lastAt = hist.length ? hist[hist.length - 1] : null;
+  const w = sg.w, hist = recordsOf(pid).filter(r => r.date < date && r.n.ex[key] && !r.rec.deload).slice(-2).map(r => r.n.ex[key]);
+  const inc = coachInc(key, ex.inc);
   if (hist.length === 2 && hist.every(e => e.w === hist[0].w && e.reps.filter(x => x != null).length >= sp.sets && e.reps.filter(x => x != null).every(x => x >= sp.hi)) && w > hist[0].w)
     why.push(hist[0].reps.filter(x => x != null).length + ' × ' + sp.hi + ' at ' + hist[0].w + ' the last two times, so ' + w + ' today.');
-  else if (L.easy[key] && lastAt && w === lastAt.w && !sg.deload) { w = Math.max(0, w + inc); why.push('You said too easy last time, so up ' + Math.abs(inc) + ' lb to ' + w + '.'); }
   else why.push(sg.why);
   const pat = L.fix.pattern && L.fix.pattern[key] ? L.fix.pattern[key] : L.pattern[key] && L.pattern[key].n >= 2 ? L.pattern[key].p : 'straight', st = Math.abs(inc) || 5;
   const ladder = pat === 'ramp' ? Array.from({ length: n }, (x, i) => w - (n - 1 - i) * st) : pat === 'top' ? Array.from({ length: n }, (x, i) => (i === 0 ? w : w - st)) : pat === 'drop' ? Array.from({ length: n }, (x, i) => w - i * st) : Array.from({ length: n }, () => w);
@@ -243,7 +244,7 @@ function coachNext(pid, date) {
     const list = order.map(b => slots.find(s => s.base === b)).map(s => { const rx = coachRx(pid, s.key, from, { kind, base: s.base });
       const why = rx.why.slice(); if (s.coach && !why.length) why.unshift(EX[s.key].name + ' in place of ' + EX[s.base].name + '.');
       const rot = coachRotations(pid, from).find(r => r.base === s.base && r.from === s.key); if (rot) why.push(rotationWhy(rot) + ' Tap Rotate on the Coach card.');
-      const mus = (MOVE_MUS[MOVE_OF[s.key]] || [])[0]; if (L.weak.includes(mus) && !EX[s.key].bw) why.push(MUS_NAME[mus] + ' is under its weekly sets (' + L.mus[mus] + ' of ' + MUS_TARGET[mus] + '), so it comes early.');
+      const mus = (MOVE_MUS[MOVE_OF[s.key]] || [])[0]; if (L.weak.includes(mus) && !EX[s.key].bw) why.push(musUnder(mus) + ' weekly sets (' + L.mus[mus] + ' of ' + MUS_TARGET[mus] + '), so ' + (musMany(mus) ? 'they come' : 'it comes') + ' early.');
       return { key: s.key, name: EX[s.key].name, sets: rx.sets, why }; });
     const ad = coachAddon(pid, slots); if (ad) { const rx = coachRx(pid, ad.key, from); list.push({ key: ad.key, name: EX[ad.key].name, sets: rx.sets.slice(0, 2), why: [ad.why].concat(rx.why.slice(0, 1)), addon: true }); }
     const cl = coachClass(pid);
@@ -289,7 +290,7 @@ OV.coachknow = {
       h += '<div class="eyebrow">Weekly hard sets per muscle · 4-week average</div><div class="ckmus" id="ckMus">' + Object.keys(MUS_TARGET).map(m => { const v = L.mus[m] || 0, t = MUS_TARGET[m];
         return '<div class="ckm' + (L.weak.includes(m) ? ' weak' : '') + '"><span>' + MUS_NAME[m] + '</span><div class="bar"><i style="width:' + Math.round(clamp(v / t, 0, 1) * 100) + '%"></i></div><span class="num tiny">' + v + ' / ' + t + '</span></div>'; }).join('') + '</div>';
       if (L.balance) h += '<p class="tiny muted" id="ckBal">Push ' + L.balance.push + ' · pull ' + L.balance.pull + ' sets a week; upper ' + L.balance.upper + ' · lower ' + L.balance.lower + '.</p>';
-      h += '<div class="eyebrow">Weak spots</div><p id="ckWeak">' + (L.weak.length ? L.weak.map(m => MUS_NAME[m]).join(', ') + '. Exercises for ' + (L.weak.length > 1 ? 'these' : 'it') + ' move earlier in a session.' : 'None right now.') + '</p>';
+      h += '<div class="eyebrow">Weak spots</div><p id="ckWeak">' + (L.weak.length ? L.weak.map(m => MUS_NAME[m]).join(', ') + '. Exercises for ' + (L.weak.length > 1 ? 'these' : musMany(L.weak[0]) ? 'them' : 'it') + ' move earlier in a session.' : 'None right now.') + '</p>';
       h += '<div class="eyebrow">Busy machines</div><div class="stack" id="ckBusy">' + (L.busy.length ? L.busy.map(b => '<div class="ckrow"><span><b>' + esc(EX[b.key].name) + '</b><span class="tiny muted">Taken ' + b.n + ' times around ' + hourWord(b.hour) + '</span></span><button type="button" class="small" data-a="ck-busy" data-k="' + b.key + '">Not true</button></div>').join('') : '<p class="muted">None found taken twice yet. Tap Taken in live mode when one is.</p>') + '</div>';
       const out = Object.keys(L.out); if (out.length) h += '<div class="eyebrow">Left out for now</div><p id="ckOut">' + out.map(k => esc(EX[k].name) + ' until ' + nice(L.out[k])).join(' · ') + '</p>';
       h += '<p class="tiny muted">Sets: ' + L.reps.inrange + ' in range, ' + L.reps.above + ' above, ' + L.reps.below + ' below.' + (L.len ? ' Lifting takes about ' + L.len + ' min.' : '') + '</p>';

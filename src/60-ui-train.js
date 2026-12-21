@@ -158,7 +158,7 @@ ACT['nudge-no'] = async () => { if (await saveProfile(me(), { goalNudge: { until
 function exSummary(key, e, nSets) {
   const ex = EX[key];
   const loggedN = e.reps.filter(r => r !== '' && r != null).length;
-  const line = loggedN ? (ex.bw ? '' : (e.w !== '' ? e.w + ' lb' + (ex.per ? ' each' : '') + ' × ' : '? × ')) + e.reps.slice(0, nSets).map(r => r === '' || r == null ? '–' : r).join(' / ') : '';
+  const line = loggedN ? (!ex.bw && e.w === '' ? '? × ' : '') + fmtSets(key, { w: e.w, ws: e.ws, reps: e.reps.slice(0, nSets) }) : '';
   return { loggedN, line, done: loggedN >= nSets && (ex.bw || e.w !== '') };
 }
 function renderExercise(p, m, date) {
@@ -179,7 +179,7 @@ function renderExercise(p, m, date) {
   const useHidden = useWHidden(ex, e, sg);
   h += '<div class="exrx"><span>' + esc(rx) + '</span>' + (ex.bw ? '' : '<button type="button" class="small" data-usew="' + key + '" data-val="' + sg.w + '"' + (useHidden ? ' hidden' : '') + '>Use ' + sg.w + ' lb</button>') + '</div>';
   const qf = quickFills(key, e, nSets, sg);
-  if (sg.last) h += '<div class="exlast" data-last="' + key + '"><span>Last · ' + nice(sg.last.date) + ': <b>' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) + '</b></span><button type="button" class="small" data-same="' + key + '"' + (qf.same ? '' : ' hidden') + '>Same as last time</button></div>';
+  if (sg.last) h += '<div class="exlast" data-last="' + key + '"><span>Last · ' + nice(sg.last.date) + ': <b>' + esc(fmtSets(key, sg.last)) + '</b></span><button type="button" class="small" data-same="' + key + '"' + (qf.same ? '' : ' hidden') + '>Same as last time</button></div>';
   if (maxed) h += '<div class="exhold" data-hold="' + key + '">Holding weight · progress by reps, then a 4th set</div>';
   h += '<div class="logrow">';
   if (!ex.bw) h += '<label class="f w">Weight (lb)<input type="number" inputmode="decimal" min="0" step="2.5" id="w-' + key + '" data-field="w" data-ex="' + key + '" value="' + esc(e.w) + '" placeholder="–"></label>';
@@ -533,7 +533,7 @@ function renderHistory() {
       const order = n.planned ? n.planned.filter(k => n.ex[k]).concat(n.keys.filter(k => !n.planned.includes(k))) : n.keys;
       h += '<div class="tbl"><table>' + order.map(k => {
         const e = n.ex[k]; const base = n.plannedBase && n.planned ? n.plannedBase[n.planned.indexOf(k)] : null;
-        return '<tr><td>' + esc(EX[k].name) + (base && base !== k ? '<br><span class="tiny muted">instead of ' + esc(EX[base].name) + '</span>' : '') + '</td><td>' + esc((e.w != null ? fmtW(k, e.w) + ' × ' : '') + fmtReps(e.reps)) + '</td></tr>';
+        return '<tr><td>' + esc(EX[k].name) + (base && base !== k ? '<br><span class="tiny muted">instead of ' + esc(EX[base].name) + '</span>' : '') + '</td><td>' + esc(fmtSets(k, e)) + '</td></tr>';
       }).join('') + '</table></div>';
       if (n.planned) { const skipped = n.planned.filter(k => !n.ex[k]); if (skipped.length) h += '<p class="tiny muted">Not logged: ' + skipped.map(k => EX[k].name).join(', ') + '.</p>'; }
       if (n.qualifyOverride != null) h += '<p class="tiny muted">Lift credit set by hand: ' + (n.qualifyOverride ? 'counted' : 'not counted') + '.</p>';
@@ -554,7 +554,7 @@ function renderHistory() {
       h += '<select id="exHist" style="margin-top:8px" aria-label="Exercise">' + used.map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + esc(EX[k].name) + '</option>').join('') + '</select>';
       const rows = records().filter(r => r.n.ex[sel]).reverse();
       h += liftTrendHTML(sel);
-      h += '<div class="tbl" style="margin-top:8px"><table>' + rows.map(r => '<tr><td>' + nice(r.date) + (r.rec.deload ? ' <span class="chip">deload</span>' : '') + '</td><td>' + esc((r.n.ex[sel].w != null ? fmtW(sel, r.n.ex[sel].w) + ' × ' : '') + fmtReps(r.n.ex[sel].reps)) + '</td></tr>').join('') + '</table></div>';
+      h += '<div class="tbl" style="margin-top:8px"><table>' + rows.map(r => '<tr><td>' + nice(r.date) + (r.rec.deload ? ' <span class="chip">deload</span>' : '') + '</td><td>' + esc(fmtSets(sel, r.n.ex[sel])) + '</td></tr>').join('') + '</table></div>';
       h += '<p class="tiny muted" style="margin-top:6px">Target ' + EX[sel].sets + ' × ' + EX[sel].lo + '–' + EX[sel].hi + (EX[sel].per ? '. Weight is per hand.' : '.') + '</p>';
     }
     h += '</section>';

@@ -58,7 +58,8 @@ const v31CheckTool = (who, cards) => ({ name: 'check_in', description: 'Log how 
   execute: i => {
     v31Mine(who); const lines = [], t = todayIso();
     if (i.feeling != null) { if (!v31CiKeys(who).includes(i.feeling)) throw new Error('feeling must be one of ' + v31CiKeys(who).join(', ')); lines.push({ t: 'xci', choice: i.feeling, date: t, text: 'Check-in today: ' + CHECKIN_WORDS[i.feeling] }); }
-    if (i.pain) { const tx = v31Name(i.pain).slice(0, 120), area = AREAS[i.area] ? i.area : null; lines.push({ t: 'xpain', note: tx, area, date: t, text: 'Pain note: ' + tx + (area ? ' (' + AREAS[area] + ')' : '') }); try { memTool(who, cards).execute({ add: ['Pain noted ' + t + ': ' + tx] }); } catch (e) { /* the note still saves */ } }
+    if (i.pain) { const tx = v31Name(i.pain).slice(0, 120), area = AREAS[i.area] ? i.area : null; const l = { t: 'xpain', note: tx, area, date: t, text: 'Pain note: ' + tx + (area ? ' (' + AREAS[area] + ')' : '') }; lines.push(l);
+      try { const tool = memTool(who, cards), n = cards.mem.ops.length; tool.execute({ add: ['Pain noted ' + t + ': ' + tx] }); if (cards.mem.ops.length > n) l.mem = logClone(cards.mem.ops[n]); } catch (e) { /* the note still saves */ } } // Version 44 (V44-10): Undo on the card takes the memory note back too
     if (!lines.length) throw new Error('Give feeling or pain.');
     return autoPush(cards, lines);
   } });
@@ -87,7 +88,12 @@ const v31LiveTool = (who, cards) => ({ name: 'live_workout', description: 'Their
     if (!live) throw new Error('No lift workout is running now. To start one, call live_workout with action start (a Start button they tap). To log sets after the fact, use log_it.');
     if (a === 'finish') return v31Card(cards, { kind: 'open', screen: 'finish', title: 'Finish and save this workout', label: 'Finish' });
     const key = logExKey(i.exercise); if (!key) throw new Error('Unknown exercise. Today: ' + wmSlots().map(p => EX[p.key].name).join(', '));
-    if (a === 'sets') { const sets = logSets(key, i.sets); return autoPush(cards, [{ t: 'lift', ex: key, sets, date: t }]); }
+    if (a === 'sets') { // Version 44 (V44-1): checked the way log_it checks its sets, so one with no weight or no reps never lands in the workout
+      const line = { t: 'lift', ex: key, sets: logSets(key, i.sets), date: t }, had = ((wmM().ex[key] || {}).reps || []).filter(r => r !== '' && r != null).length,
+        bad = logCheck(line) || (line.sets.some(s => !(s.r > 0)) ? EX[key].name + ': each set needs at least 1 rep.' : '') || (had + line.sets.length > MAX_SETS ? EX[key].name + ': ' + had + ' of ' + MAX_SETS + ' sets are logged already, and ' + MAX_SETS + ' is the most the app keeps for one lift. Send only new sets.' : '');
+      if (bad) throw new Error(bad + ' Ask them one short question instead of guessing.');
+      return autoPush(cards, [line]);
+    }
     const p = v31Slot(key);
     if (a === 'add') { if (p) throw new Error(EX[key].name + ' is already in today\'s workout.'); return autoPush(cards, [{ t: 'xlive', act: 'add', key, date: t, text: 'Added ' + EX[key].name + ' to today\'s workout' }]); }
     if (!p) throw new Error(EX[key].name + ' is not in today\'s workout. Today: ' + wmSlots().map(x => EX[x.key].name).join(', '));
@@ -242,6 +248,7 @@ async function v31Do(pid, l, out) { // one change; adds its Undo items and Done 
     const field = l.t === 'xci' ? 'coachCi' : 'painNotes'; if (!out.prof[field]) { out.prof[field] = { before: v31Prof(pid, field) }; }
     const val = l.t === 'xci' ? { date: l.date, choice: l.choice, at: now, by: 'coach' } : (Array.isArray(P(pid).painNotes) ? P(pid).painNotes : []).filter(x => x && x.date >= addDays(t, -90)).concat([{ date: l.date, text: l.note, area: l.area || null, at: now, by: 'coach' }]);
     if (!(await saveProfile(pid, { [field]: val }))) return false;
+    if (l.mem) out.items.push({ k: 'mem', date: t, op: l.mem, label: 'memory note' });
     out.rows.push({ text: l.text, edit: l.t === 'xci' ? 'train' : 'pain' }); return true;
   }
   if (l.t === 'xcheer') {
@@ -283,20 +290,22 @@ async function v31Commit(pid, lines) {
   const out = { items: [], rows: [], pre: {}, prof: {}, live: false, cheer: false, msg: '' }; let ok = true;
   for (const l of lines) { try { if (!(await v31Do(pid, l, out))) { ok = false; break; } } catch (e) { ok = false; break; } }
   Object.keys(out.prof).forEach(f => out.items.push({ k: 'prof', date: todayIso(), field: f, label: f === 'coachCi' ? 'check-in' : 'pain note', before: out.prof[f].before, after: autoSig(v31Prof(pid, f)) }));
-  if (!ok) { await autoRevert(pid, out.items.slice().reverse()); return { failed: true, msg: (out.msg ? out.msg + ' ' : '') + 'I couldn\'t save that, so nothing changed. Try again in a moment.' }; }
+  if (!ok) { await autoRevert(pid, out.items); return { failed: true, msg: (out.msg ? out.msg + ' ' : '') + 'I couldn\'t save that, so nothing changed. Try again in a moment.' }; }
   return out;
 }
 // Undo knows the new kinds: a profile field, and a cheer only for its first 10 seconds
 const _autoStateV31 = autoState;
 autoState = function (pid, it) {
   if (it.k === 'prof') return autoSig(v31Prof(pid, it.field)) === it.after ? 'same' : 'changed';
+  if (it.k === 'mem') { const n = memNotes(pid).find(x => x.id === it.op.id); return !n ? 'gone' : n.text === it.op.text ? 'same' : 'changed'; }
   if (it.k === 'doc' && it.until && Date.now() > it.until) return 'gone';
   if (it.k === 'doc' && isFoodPath(it.path)) return 'gone'; // version 43: an old food, meal or restaurant save is never undone (no write to food)
   return _autoStateV31(pid, it);
 };
 const _autoRevertV31 = autoRevert;
 autoRevert = async function (pid, items) {
-  const P31 = items.filter(it => it.k === 'prof'), rest = items.filter(it => it.k !== 'prof' && !(it.k === 'doc' && isFoodPath(it.path))); // version 43: never a food-family write
+  const P31 = items.filter(it => it.k === 'prof'), M31 = items.filter(it => it.k === 'mem'), rest = items.filter(it => it.k !== 'prof' && it.k !== 'mem' && !(it.k === 'doc' && isFoodPath(it.path))); // version 43: never a food-family write
+  if (M31.length && !(await saveProfile(pid, { coachMem: { v: 1, notes: memUndoList(memNotes(pid), M31.map(it => it.op)) } }))) return false; // Version 44 (V44-10)
   if (P31.length) { const prof = logClone(state.data[pid].profile || {}); P31.forEach(it => { if (it.before == null) delete prof[it.field]; else prof[it.field] = logClone(it.before); }); prof.updatedAt = new Date().toISOString(); if (!(await write(PATH.profile(pid), prof))) return false; }
   return _autoRevertV31(pid, rest);
 };
@@ -318,6 +327,7 @@ autoCommit = async function (pid, cards) {
     if (card) { card.rows = card.rows.concat(rows); card.undo.items = card.undo.items.concat(o.items); card.title = card.title + '; ' + X.map(l => l.text).slice(0, 3).join('; '); res = Object.assign({}, r, { live: r.live || o.live, cheer: o.cheer }); }
     else { card = { id: uid(), kind: 'done', pid, rows, undo: { items: o.items }, appliedAt: new Date().toISOString(), title: 'Done: ' + X.map(l => l.text).slice(0, 4).join('; ') }; cards.push(card); render(); res = { card, gained: celebrate('', { before }), logged: false, live: o.live, cheer: o.cheer }; }
   }
+  if (card && X.length) card.undo.items.forEach(it => { if (it.k === 'swap') it.after = swapSig(it.date); else if (it.k === 'rebuild') it.after = rebuildSig(it.date); else if (it.k === 'lift') it.after = autoSig(model(it.date).ex[it.key] || null); }); // Version 44 (V44-3): how the workout looks once every change is in, or Undo asked about changes nobody made
   return res;
 };
 const _autoToastV31 = autoToast;

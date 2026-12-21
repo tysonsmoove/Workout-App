@@ -327,7 +327,7 @@ const idAt = (iso, k) => Date.parse(iso).toString(36) + 'zz' + String(k || 0).pa
     await page.click('#wmAsk'); await page.waitForSelector('#chatSheet');
     const o1 = await send('Not feeling legs today', [{ tool: 'change_today', args: { day: 'push' } }], 'Switched you to push. Your leg press set stays.\nMEMORY: x');
     const ask1 = await lastAsked();
-    check('L1 the coach sees the live workout: current exercise, sets logged, exercises left', /WORKOUT IN PROGRESS \(open on screen\)/.test(ask1.input) && ask1.input.includes('Current exercise: ') && /Sets logged: .*1 set\(s\) logged/.test(ask1.input) && /Exercises left: /.test(ask1.input) && ask1.tools.includes('change_today'), (ask1.input.match(/WORKOUT IN PROGRESS[^\n]*/) || [''])[0].slice(0, 300));
+    check('L1 the coach sees the live workout: current exercise, sets logged, exercises left', /WORKOUT IN PROGRESS \(open on screen\)/.test(ask1.input) && ask1.input.includes('Current exercise: ') && /Sets logged: .*\(1 of \d sets logged\)/.test(ask1.input) && /Exercises left: /.test(ask1.input) && ask1.tools.includes('change_today'), (ask1.input.match(/WORKOUT IN PROGRESS[^\n]*/) || [''])[0].slice(0, 300));
     check('L1 the instructions say to change the workout at once, not just in words', /TODAY'S WORKOUT: when they say they don't want something today/.test(ask1.input) || /TODAY'S WORKOUT/.test(await M(() => window.MorningLaps.chatPrompt('tyson', []))));
     const k1 = await keysNow(), s1 = await wmS(), d1 = await draftOf(WED), t1 = await toastTxt(), title1 = await M(() => window.MorningLaps.wmState().plan.title);
     const push = await M(() => window.MorningLaps.DAYS.push.phases[window.MorningLaps.phaseFor('2026-12-09')]);

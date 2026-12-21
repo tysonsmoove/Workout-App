@@ -5,7 +5,25 @@
 // Everything lives in the day's draft (the same one the live save reads), and every change bumps the draft's
 // updatedAt, so an older copy of the draft (the account's mirror, another tab) never wins over it.
 const SWAP_UNDO_MS = 10000;
-const swapSnap = d => { const o = {}; ['swaps', 'split', 'cut', 'eqs', 'taken', 'park', 'wlist'].forEach(k => { o[k] = d[k] === undefined ? undefined : JSON.parse(JSON.stringify(d[k])); }); return o; };
+const SWAP_F = ['swaps', 'split', 'cut', 'eqs', 'taken', 'park', 'wlist']; // Version 44 (V44-2): what a swap touches in the day's draft; a field missing from a saved copy was not there
+const swapSnap = d => { const o = {}; SWAP_F.forEach(k => { o[k] = d[k] === undefined ? undefined : JSON.parse(JSON.stringify(d[k])); }); return o; };
+// Version 44: the day's workout put back as it was before a change (Undo), field by field. V44-2: a field the copy does
+// not have goes (a saved copy drops the ones that were not there). V44-25: sets logged since are never taken back: they
+// stay as they are now, and an exercise that has some stays in the list.
+function draftBack(date, d, fields, before) {
+  const cur = d.ex || {}, b = before || {};
+  fields.forEach(k => { if (b[k] === undefined) delete d[k]; else d[k] = logClone(b[k]); }); if (!d.swaps) d.swaps = {}; if (!d.ex) d.ex = {};
+  if (fields.includes('ex')) Object.keys(Object.assign({}, cur, d.ex)).forEach(k => { if (setsLogged({ ex: cur }, k) || setsLogged(d, k)) { if (cur[k]) d.ex[k] = cur[k]; else delete d.ex[k]; } });
+  const kind = kindFor(date, d); if (DAYS[kind]) {
+    if (d.wm) liveFreeze(date); // a workout started since keeps a list of its own
+    const have = plannedFor(date, kind, Object.assign({}, d, { ex: {} }), true).map(p => p.key); // what the list holds by itself
+    Object.keys(d.ex).filter(k => EX[k] && setsLogged(d, k) && !have.includes(k)).forEach(k => {
+      if (liveListOf(d)) d.wlist.list = d.wlist.list.concat([{ base: k, key: k, added: true }]); else d.split = (Array.isArray(d.split) ? d.split : []).filter(x => x.key !== k).concat([{ after: '', key: k, from: null }]);
+      d.eqs = Object.assign({}, d.eqs, { [k]: (d.eqs || {})[k] || eqOf(k) });
+    });
+  }
+  d.recovered = false; d.updatedAt = Date.now(); persistDrafts();
+}
 function swapCut(m, key) { const e = m.ex[key]; if (!e) return 0; let last = -1; e.reps.forEach((r, i) => { if (r !== '' && r != null) last = i; }); return last + 1; }
 // The day's slot for an exercise: by its key, else by its base.
 function swapSlot(date, ex) { const m = model(date), kind = kindFor(date, m); if (!DAYS[kind]) return null; const s = plannedFor(date, kind, m, true); return s.find(x => x.key === ex) || s.find(x => x.base === ex) || null; }
@@ -52,7 +70,7 @@ ACT['swap-undo'] = async () => {
   const u = state.swapUndo; state.swapUndo = null; if (!u || Date.now() - u.at > SWAP_UNDO_MS + 500) return;
   const t = $('#toast'); if (t) { t.hidden = true; t.classList.remove('act'); }
   const d = state.drafts[u.date];
-  if (d && u.snap) { Object.keys(u.snap).forEach(k => { if (u.snap[k] === undefined) delete d[k]; else d[k] = JSON.parse(JSON.stringify(u.snap[k])); }); if (!d.swaps) d.swaps = {}; d.recovered = false; d.updatedAt = Date.now(); persistDrafts(); }
+  if (d && u.snap) draftBack(u.date, d, SWAP_F, u.snap);
   if (u.settingsSwaps) await saveSettings({ swaps: u.settingsSwaps });
   if (u.card) { const cur = getDoc(u.card.path); if (cur && Array.isArray(cur.cards)) await write(u.card.path, Object.assign({}, cur, { cards: cur.cards.map((x, i) => (i === u.card.i ? Object.assign({}, x, { applied: false }) : x)).map(x => { if (x.applied === false) { delete x.appliedAt; delete x.appliedBy; } return x; }) })); }
   if (wm && wm.date === u.date && wm.plan.kind === 'lift') { if (isNum(u.i)) wm.i = u.i; wm.takenOpen = false; wm.nfOpen = false; wm.swap = false; if (wm.rest) { wm.rest.to = wm.i; restStore(); } wmLoadEx(); if (wm.mini) { wmPillDraw(); render(); } else wmDraw(); }

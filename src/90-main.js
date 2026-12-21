@@ -99,6 +99,9 @@ function refreshLive(date) {
 }
 
 /* ---------- Events ---------- */
+// Version 44: the lifting log has one weight field for the whole lift. Sets logged live carry their own weight: the ones
+// at the number in the field move with it, a lighter set keeps its own.
+function logW(e, v) { if (Array.isArray(e.ws)) e.ws = e.ws.map(x => (x === e.w ? v : x)); e.w = v; }
 function onLogInput(e) {
   const el = e.target; const f = el.dataset.field; if (!f) return;
   const date = state.selDate; const d = draft(date);
@@ -107,7 +110,7 @@ function onLogInput(e) {
   else if (f === 'notes') d.notes = el.value;
   else if (f === 'w' || f === 'rep') {
     const key = el.dataset.ex; d.ex[key] = d.ex[key] || { w: '', reps: [] };
-    if (f === 'w') d.ex[key].w = el.value;
+    if (f === 'w') logW(d.ex[key], el.value);
     else { const i = Number(el.dataset.i); while (d.ex[key].reps.length <= i) d.ex[key].reps.push(''); d.ex[key].reps[i] = el.value; }
   }
   d.recovered = false; delete state.formError[date]; persistDrafts(); refreshLive(date);
@@ -230,7 +233,7 @@ function bind(root) {
   all('[data-menu]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const key = b.dataset.menu; if (state.menu && state.menu.key === key) { state.menu = null; render('[data-menu="' + key + '"]'); } else { state.menu = { key, view: 'main' }; render('.menu [role="menuitem"]'); } }));
   all('.menu [data-act]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); menuAction(b.dataset.act, b); }));
   all('[data-gswap]').forEach(b => b.addEventListener('click', () => { const sw = Object.assign({}, state.settings.swaps || {}); if (b.dataset.to === b.dataset.gswap) delete sw[b.dataset.gswap]; else sw[b.dataset.gswap] = b.dataset.to; saveSettings({ swaps: sw }); }));
-  all('[data-usew]').forEach(b => b.addEventListener('click', () => { const key = b.dataset.usew; const d = draft(state.selDate); d.ex[key] = d.ex[key] || { w: '', reps: [] }; d.ex[key].w = b.dataset.val; const inp = document.getElementById('w-' + key); if (inp) inp.value = b.dataset.val; d.recovered = false; persistDrafts(); refreshLive(state.selDate); const first = document.getElementById('r-' + key + '-0'); if (first && first.value === '') first.focus({ preventScroll: true }); }));
+  all('[data-usew]').forEach(b => b.addEventListener('click', () => { const key = b.dataset.usew; const d = draft(state.selDate); d.ex[key] = d.ex[key] || { w: '', reps: [] }; logW(d.ex[key], b.dataset.val); const inp = document.getElementById('w-' + key); if (inp) inp.value = b.dataset.val; d.recovered = false; persistDrafts(); refreshLive(state.selDate); const first = document.getElementById('r-' + key + '-0'); if (first && first.value === '') first.focus({ preventScroll: true }); }));
   all('[data-same]').forEach(b => b.addEventListener('click', () => fillSets(b.dataset.same, 'same')));
   all('[data-repeat]').forEach(b => b.addEventListener('click', () => fillSets(b.dataset.repeat, 'repeat')));
   all('[data-collapse]').forEach(b => b.addEventListener('click', onCollapse));

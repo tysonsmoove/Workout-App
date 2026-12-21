@@ -118,7 +118,7 @@ function tipBest(pid, key, date) { // the best before today: heaviest weight (li
   let best = null;
   recordsOf(pid).forEach(r => { if (r.date >= date) return; const e = r.n.ex[key]; if (!e) return;
     if (EX[key].bw) { const m = Math.max.apply(null, (e.reps || []).filter(isNum).concat([0])); if (m > 0 && (best == null || m > best)) best = m; }
-    else if (isNum(e.w) && (best == null || (EX[key].inc < 0 ? e.w < best : e.w > best))) best = e.w; });
+    else { const w = topW(key, e); if (w != null && (best == null || (EX[key].inc < 0 ? w < best : w > best))) best = w; } }); // Version 44: only sets with reps
   return best;
 }
 // the first lift and its target, once the workout is on screen: after the start lights (Full) or right away (Subtle, Off).
@@ -139,7 +139,7 @@ ACT['wm-log'] = el => {
   _wmLog(el);
   if (editing || i < 0 || !wm) return;
   const ex = EX[key], sp = specFor(key, date), after = wmSets(p), more = after.next >= 0, best = tipBest(pid, key, date);
-  if (best != null && (ex.bw ? r > best : (ex.inc < 0 ? w < best : w > best)) && !(wm.tips && wm.tips.pr && wm.tips.pr[key])) {
+  if (best != null && r > 0 && (ex.bw ? r > best : (ex.inc < 0 ? w < best : w > best)) && !(wm.tips && wm.tips.pr && wm.tips.pr[key])) {
     (wm.tips = wm.tips || { n: 0, ex: {} }).pr = Object.assign({}, wm.tips.pr, { [key]: 1 });
     if (tipPush({ live: true, lvl: 'some', ex: key, text: 'New best on ' + ex.name + ': ' + (ex.bw ? r + ' reps' : w + ' lb' + tipW(key)) + '. Previous best ' + (ex.bw ? best + ' reps' : best + ' lb') + '.' })) return;
   }
@@ -147,7 +147,7 @@ ACT['wm-log'] = el => {
   if (more && !ex.bw && r >= sp.hi) {
     const step = Math.abs(ex.inc) || 5, up = ex.inc < 0 ? -step : step;
     if (tipPush({ live: true, lvl: 'more', ex: key, text: r + ' reps hit the top of ' + repsOf41(sp) + '. ' + (ex.inc < 0 ? step + ' lb less assistance' : '+' + step + ' lb') + ' next set?',
-      acts: [{ label: 'Apply', run: () => { if (!wm) return; const nw = Math.max(0, Math.round((w + up) * 100) / 100); wm.bump = { key, w: nw }; wm.w = nw; wmPatch('wmW', wm.w); toast('Next set: ' + nw + ' lb.'); } }, notNow] })) return;
+      acts: [{ label: 'Apply', run: () => { if (!wm) return; const nw = Math.max(0, Math.round((w + up) * 100) / 100); wm.bump = { key, w: nw, i: i + 1 }; wm.w = nw; wmPatch('wmW', wm.w); toast('Next set: ' + nw + ' lb.'); } }, notNow] })) return;
   }
   if (more && prev != null && r <= prev - 3) {
     if (tipPush({ live: true, lvl: 'more', ex: key, text: 'Reps dropped from ' + prev + ' to ' + r + '. Take the full rest, or go a little lighter on the next set.' })) return;
@@ -157,9 +157,7 @@ ACT['wm-log'] = el => {
     tipPush({ live: true, lvl: 'more', text: 'Halfway. ' + left + ' set' + (left === 1 ? '' : 's') + ' to go.' });
   }
 };
-// an applied "+5 lb next set" holds through the rest, which reloads the steppers
-const _wmLoadEx = wmLoadEx;
-wmLoadEx = function () { _wmLoadEx(); const b = wm && wm.bump, p = b && wmSlots()[wm.i]; if (p && p.key === b.key && wmSets(p).next >= 0 && wm.edit == null) wm.w = b.w; };
+// an applied "+5 lb next set" (wm.bump) holds through the rest, which reloads the steppers, for that one set: see wmSetW
 const _wmRestEnd = wmRestEnd;
 wmRestEnd = function (timeUp) {
   _wmRestEnd(timeUp);
@@ -179,7 +177,7 @@ ACT['wm-finish'] = () => {
   _wmFinish(); if (!wm || wm.view !== 'finish' || wm.plan.kind !== 'lift') return;
   const s = wmLiftSummary(); if (!s.sets) return;
   const nx = coachNext(wm.pid, addDays(wm.date, 1))[0], next = nx && nx.name ? ' Next: ' + nx.name + '.' : '';
-  tipPush({ live: true, fin: true, lvl: 'some', text: s.sets + ' set' + (s.sets === 1 ? '' : 's') + ' in ' + s.minutes + ' min' + (s.ups.length ? ', ' + s.ups.length + ' lift' + (s.ups.length === 1 ? '' : 's') + ' up from last time' : '') + '.' + next });
+  tipPush({ live: true, fin: true, lvl: 'some', text: s.sets + ' set' + (s.sets === 1 ? '' : 's') + ' in ' + (s.base + s.minutes) + ' min' + (s.ups.length ? ', ' + s.ups.length + ' lift' + (s.ups.length === 1 ? '' : 's') + ' up from last time' : '') + '.' + next });
 };
 
 /* --- logging tips --- */
@@ -188,7 +186,11 @@ logActivity = async function (date, entry, felt) {
   const pid = me(), cur = getDoc(PATH.session(pid, date)), isNew = !(cur && Array.isArray(cur.acts) && cur.acts.some(x => x && x.id === entry.id));
   const ok = await _logActivity(date, entry, felt);
   if (ok === false || !isNew || weekStart(date) !== weekStart(todayIso())) return ok;
-  const ws = weekStart(date), s = weekScore(pid, ws), g = weekGoals(pid, ws);
+  const ws = weekStart(date), s = weekScore(pid, ws), g = weekGoals(pid, ws), di = dayInfo(pid, date), need = g.minMin - di.minutes;
+  if (!di.active) { // Version 44: a day that does not count yet is not called one that does
+    if (entry.mv !== false && need > 0) tipPush({ lvl: 'some', text: need + ' more min makes ' + (date === todayIso() ? 'today' : 'that day') + ' an active day. ' + s.active + ' of ' + g.goal + ' this week so far.' });
+    return ok;
+  }
   tipPush({ lvl: 'some', text: 'That counts: ' + s.active + ' of ' + g.goal + ' active days this week' + (s.active >= g.goal ? '. Move is full.' : '.') });
   return ok;
 };

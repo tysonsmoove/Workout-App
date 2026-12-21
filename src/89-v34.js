@@ -44,13 +44,13 @@ ACT['live-new'] = el => {
 };
 
 /* --- the save: the saved minutes are never replaced by the live clock --- */
-function mergeSets(a, b) { // b's sets after a's, each set with its own weight
+function mergeSets(a, b, key) { // b's sets after a's, each set with its own weight
   if (!a) return JSON.parse(JSON.stringify(b)); if (!b) return JSON.parse(JSON.stringify(a));
   const sets = e => (e.reps || []).map((r, i) => ({ r, w: e.ws && isNum(e.ws[i]) ? e.ws[i] : e.w })).filter(x => x.r != null);
   const all = sets(a).concat(sets(b)), out = { reps: all.map(x => x.r) };
   if (a.w == null && b.w == null) return out;
   const ws = all.map(x => (isNum(x.w) ? x.w : null)), real = ws.filter(isNum);
-  out.w = real.length ? Math.max.apply(null, real) : (isNum(a.w) ? a.w : b.w);
+  const top = topW(key, { ws, reps: out.reps }); out.w = top != null ? top : real.length ? Math.max.apply(null, real) : (isNum(a.w) ? a.w : b.w);
   if (ws.some(x => x != null && x !== out.w)) out.ws = ws;
   if (a.eq || b.eq) out.eq = b.eq || a.eq;
   return out;
@@ -62,7 +62,7 @@ parseDraft = function (date, m) {
   if (!n0 || n0.kind !== 'strength' || !m) return r;
   if (m.addTo && r.kind === 'strength') { // a new workout on a day with one saved: merged into it, the day keeps its own name
     const ex = JSON.parse(JSON.stringify(ex0.ex || {}));
-    Object.keys(doc.ex).forEach(k => { ex[k] = mergeSets(ex[k], doc.ex[k]); });
+    Object.keys(doc.ex).forEach(k => { ex[k] = mergeSets(ex[k], doc.ex[k], k); });
     const pl = (ex0.planned || n0.keys).slice(), pb = (ex0.plannedBase || pl).slice();
     (doc.planned || []).forEach((k, i) => { if (!pl.includes(k)) { pl.push(k); pb.push((doc.plannedBase || [])[i] || k); } });
     const newMin = isNum(doc.liveMin) ? Math.max(0, doc.liveMin - (doc.liveTm && doc.treadmill ? doc.treadmill.minutes : 0)) : 0;
@@ -264,15 +264,21 @@ const _liveContext34 = liveContext;
 liveContext = function (pid) {
   const lv = liveFor(pid); if (!lv) return wm && wm.pid === pid ? _liveContext34(pid) : '';
   const sl = wmSlots(), m = wmM(), cur = sl[wm.i];
-  const done = sl.filter(p => setsLogged(m, p.key)).map(p => EX[p.key].name + ' ' + m.ex[p.key].reps.filter(x => x !== '' && x != null).length + ' set(s) logged');
-  const left = sl.filter(p => wmSets(p).next >= 0 && p !== cur).map(p => EX[p.key].name);
-  let h = 'WORKOUT IN PROGRESS (' + (wm.mini ? 'minimized' : 'open on screen') + '): ' + (wm.plan.title || 'Lift') + ' (' + (DAYS[wmKind()] ? DAYS[wmKind()].name : '') + ' day)' + (wm.date !== todayIso() ? ', for ' + nice(wm.date) : '') + '. ';
+  // version 44: the numbers the person sees: what each set was done at, the next set, the rest left, last time, the clock
+  const lb = (k, w) => (w == null ? 'bodyweight' : w + ' lb' + (EX[k].per ? ' each hand' : '')), target = p => { const sp = specFor(p.key, wm.date), sg = suggest(p.key, wm.date); return (sg.deload ? 2 : sp.sets) + ' × ' + repsOf41(sp) + (EX[p.key].bw ? '' : ' at ' + lb(p.key, sg.w)); };
+  const done = sl.filter(p => setsLogged(m, p.key)).map(p => EX[p.key].name + ' ' + setsShort(p.key, m.ex[p.key]) + ' (' + wmSets(p).done + ' of ' + wmSets(p).n + ' sets logged)');
+  const left = sl.filter(p => wmSets(p).next >= 0 && p !== cur).map(p => EX[p.key].name + ' ' + target(p));
+  const rest = wm.rest ? wm.rest.end - Date.now() : null;
+  let h = 'WORKOUT IN PROGRESS (' + (wm.mini ? 'minimized' : 'open on screen') + '): ' + (wm.plan.title || 'Lift') + ' (' + (DAYS[wmKind()] ? wmDayName(wmKind()) : '') + ' day)' + (wm.date !== todayIso() ? ', for ' + nice(wm.date) : '') + ', ' + Math.round(wmElapsed() / 60000) + ' min in. ' +
+    (rest != null && rest > 0 ? 'Resting now: ' + wmTime(rest) + ' left of ' + wmTime(wm.rest.total * 1000) + '. ' : wm.restDone && Date.now() - wm.restDone < 15 * 60000 ? 'Their rest ended ' + wmTime(Date.now() - wm.restDone) + ' ago. ' : 'Not resting. ');
   if (cur) { const x = wmSets(cur), opts = swapAlternatives(pid, sl, cur, false).slice(0, 4);
     h += 'Current exercise: ' + EX[cur.key].name + (setsLogged(m, cur.key) ? ' (started)' : ' (not started)') + ' [key ' + cur.key + ', ' + (x.next >= 0 ? 'set ' + (x.next + 1) + ' of ' + x.n + ' next' : 'all ' + x.n + ' sets done') + ']. ' +
+      'Target ' + target(cur) + '. ' + (x.next >= 0 ? 'Next set on their screen: ' + (EX[cur.key].bw ? wm.r + ' reps' : lb(cur.key, wm.edit == null ? wm.w : wmSetW(cur, x.next)) + ' × ' + wm.r) + '. ' : '') + lastLine44(cur.key) +
       '"This one", "this exercise", "the one I\'m on" and "it" mean ' + EX[cur.key].name + ' (from "current"). Never guess another. Same-muscle options not in the list: ' + (opts.map(k => EX[k].name + ' (' + k + ')').join(', ') || 'none') + '. ';
   } else h += 'On the warm-up: no exercise is current yet, so ask which one they mean. ';
-  return h + 'In the list: ' + sl.map(p => EX[p.key].name + ' (' + p.key + ')').join(', ') + '. Sets logged: ' + (done.join('; ') || 'none yet') + '. Exercises left: ' + (left.join(', ') || 'none') + '. A change to today\'s workout (change_today, plan_workout for today, swap_exercise) reaches this workout at once; sets already logged stay.';
+  return h + 'In the list: ' + sl.map(p => EX[p.key].name + ' (' + p.key + ')').join(', ') + '. Sets logged: ' + (done.join('; ') || 'none yet') + '. Exercises left: ' + (left.join(', ') || 'none') + '. A change to today\'s workout (change_today, plan_workout for today, swap_exercise) reaches this workout at once; sets already logged stay. For the next set answer with a weight and reps from these numbers and what they just said: never a made-up one.';
 };
+function lastLine44(key) { const l = suggest(key, wm.date).last; return l ? 'Last time (' + nice(l.date) + '): ' + setsShort(key, l) + '. ' : 'Never logged before: the weight is a starting guess. '; }
 const _chatPrompt34 = chatPrompt;
 chatPrompt = function (who, msgs) {
   const p = _chatPrompt34(who, msgs); if (who === 'team' || who !== me() || P(who).plan !== 'program') return p;

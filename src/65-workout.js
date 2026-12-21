@@ -194,16 +194,18 @@ function wmLiftInit(resume) {
   const d = draft(wm.date), p = wm.plan;
   const rec0 = state.sessions[wm.date], n0 = rec0 ? normalize(rec0) : null; wm.tmBefore = n0 && n0.tm && n0.tm.minutes > 0 && !rec0.liveTm && (n0.kind === 'cardio' || n0.tm.solo || n0.tmApart) ? n0.tm.minutes : 0; // a run logged before Start stays its own entry
   if (wm.tmBefore) d.tm.solo = true;
-  if (!resume) { if (DAYS[p.day]) d.kindSel = p.day; /* the day is this lift, whatever else is saved on it meanwhile (a run from the other phone) */ if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title, live: true }; d.recovered = false;
+  if (!resume) { const nm0 = dayWorkout(wm.pid, wm.date); // Version 44: a workout the coach planned keeps its name while it runs
+    if (DAYS[p.day]) d.kindSel = p.day; /* the day is this lift, whatever else is saved on it meanwhile (a run from the other phone) */ if (p.felt) d.checkin = p.felt; d.wm = { at: Date.now(), ms: 0, title: p.title, live: true }; if (nm0 && nm0.kind === kindFor(wm.date, d) && nm0.title !== DAYS[nm0.kind].name) d.wm.name = nm0.title; d.recovered = false;
     const k0 = kindFor(wm.date, d), pre = DAYS[k0] && typeof pvStartFix === 'function' ? pvStartFix(wm.date) : null; // version 35: the list the preview shows, in its order
     if (pre) { d.order = pre.order; if (pre.addon) { d.addon = pre.addon.key; d.addonWhy = pre.addon.why; } else { delete d.addon; delete d.addonWhy; } }
     else if (DAYS[k0]) { const sl0 = plannedFor(wm.date, k0, d), ad = d.checkin === 'short' ? null : coachAddon(wm.pid, sl0); if (ad) { d.addon = ad.key; d.addonWhy = ad.why; } d.order = coachOrder(wm.pid, plannedFor(wm.date, k0, d), Number(tzHour.format(new Date())) % 24); } state.pvFix = null; persistDrafts(); }
   else { wm.ms = (d.wm && d.wm.ms) || 0; if (d.wm && d.wm.live && d.wm.at) wm.ms += clamp(Date.now() - d.wm.at, 0, 3 * 3600000); // still running while away
     const r0 = d.wm && d.wm.rest; if (r0 && isNum(r0.end) && EX[r0.key]) { wm.rest = { end: r0.end, total: r0.total, key: r0.key, to: r0.to, toKey: r0.toKey || null, over: false, at10: r0.end - Date.now() <= 10000, chip: !!r0.chip || wkSet(wm.pid).restView !== 'full' }; if (!wm.rest.chip) wm.resumeRest = true; } } // version 42: back as the small pill unless the setting is Full screen
-  liveFreeze(wm.date);
+  wm.name = (d.wm && d.wm.name) || ''; liveFreeze(wm.date);
   const slots = wmSlots(), firstOpen = slots.findIndex(s => wmSets(s).next >= 0), touched = d.tm.minutes !== '' || wmLiftAny(), lv = liveListOf(d), back = lv && lv.cur ? slots.findIndex(s => s.key === lv.cur) : -1;
   wm.i = back >= 0 ? back : touched ? (firstOpen < 0 ? slots.length - 1 : firstOpen) : -1; // a fresh session opens on the warm-up; a reload comes back to the same exercise
   wm.iSeen = wm.i; wm.seen = slots.map(x => x.key);
+  const add0 = d.liveAdd || d.addTo; wm.base = add0 && isNum(add0.base) ? add0.base : 0; // Version 44: minutes this day already has saved for its lift
   wm.warm = d.tm.minutes !== '' ? Number(d.tm.minutes) || 0 : DAYS[wmKind()].full ? 5 : TREAD_MIN[phaseOf(wm.date)];
   wmLoadEx();
 }
@@ -215,6 +217,8 @@ function liveFreeze(date) {
   d.wlist = { kind, list: slots.map(p => Object.assign({ base: p.base, key: p.key }, p.addon ? { addon: true } : null)), cur: null };
   d.recovered = false; persistDrafts();
 }
+// Version 44: the name of the workout on screen: the coach's change to today, else the plan's own name, else the program's day
+function wmDayName(kind) { const w = dayWorkout(wm.pid, wm.date); return w && w.kind === kind ? w.title : wm.name && wmKind() === kind ? wm.name : DAYS[kind].name; }
 const setsLoggedIn = (m, k) => !!(m && m.ex && m.ex[k] && m.ex[k].reps.some(r => r !== '' && r != null));
 const wmM = () => state.drafts[wm.date] || model(wm.date);
 const wmKind = () => kindFor(wm.date, wmM());
@@ -254,19 +258,30 @@ function wmNextOpen(s, gone) {
 }
 // go to an exercise on purpose (a swap of the one on screen, a parked machine now open)
 function wmGoKey(key) { const i = wmSlots().findIndex(p => p.key === key); if (i < 0) return false; wm.i = i; wm.iSeen = -2; return true; }
+// Version 44: the weight set i of an exercise starts at. A set with its own weight keeps it. Someone who climbs (or
+// drops) set by set gets that shape, moved by what the set before was really done at today; a lift that climbed last
+// time climbs from the same first set. Otherwise: the weight just used, then the coach's.
+function wmSetW(p, i) {
+  const s = wmSets(p), e = wmM().ex[p.key] || { w: '', reps: [] }, own = Array.isArray(e.ws) ? e.ws[i] : null; if (own !== '' && own != null && isFinite(Number(own))) return Number(own);
+  if (wm.bump && wm.bump.key === p.key && wm.bump.i === i) return wm.bump.w; // "+5 lb next set", applied from a tip
+  const rx = coachRx(wm.pid, p.key, wm.date), sg = suggest(p.key, wm.date), was = sg.last && !sg.deload && !sg.reset && !(coachLearn(wm.pid).fix.pattern || {})[p.key] ? sg.last.reps.map((r, k) => (r == null ? null : setW(sg.last, k))).filter(isNum) : [];
+  const lad = rx.pattern !== 'straight' ? rx.sets.map(x => x.w) : setPattern(was) === 'ramp' ? was.map(x => x + sg.w - sg.last.w) : null, at = k => lad[Math.min(k, lad.length - 1)];
+  const before = i > 0 && s.reps[i - 1] != null ? setW(e, i - 1) : null;
+  if (lad) return Math.max(0, Math.round((at(i) + (before != null ? before - at(i - 1) : 0)) * 10) / 10);
+  return before != null ? before : s.w !== '' && isFinite(Number(s.w)) ? Number(s.w) : (rx.sets[i] || rx.sets[rx.sets.length - 1] || { w: sg.w }).w;
+}
 function wmLoadEx() { // the steppers start from the suggestion and from last time
   wmSeat();
   const all = wmSlots(); if (wm.i >= all.length) wm.i = all.length - 1; // a lift past the first three leaves a short session when its only set is removed
   const p = all[wm.i]; wm.edit = null; wm.swap = false; wm.photoOpen = null; if (!p) return;
   const ex = EX[p.key], sg = suggest(p.key, wm.date), s = wmSets(p), i = s.next < 0 ? s.n - 1 : s.next, sp = specFor(p.key, wm.date);
-  const rx = ex.bw ? null : coachRx(wm.pid, p.key, wm.date), rset = rx && (rx.sets[i] || rx.sets[rx.sets.length - 1]), wsI = (wmM().ex[p.key] || {}).ws;
-  wm.w = ex.bw ? null : wsI && wsI[i] !== '' && wsI[i] != null && isFinite(Number(wsI[i])) ? Number(wsI[i]) : rx && rx.pattern !== 'straight' && rset ? rset.w : s.w !== '' && isFinite(Number(s.w)) ? Number(s.w) : (rset ? rset.w : sg.w != null ? sg.w : ex.start);
+  wm.w = ex.bw ? null : wmSetW(p, i);
   const prev = i > 0 && s.reps[i - 1] != null ? s.reps[i - 1] : null, last = sg.last && sg.last.reps[i] != null ? sg.last.reps[i] : null;
-  wm.r = prev != null ? prev : ex.bw && sg.reps ? sg.reps : last != null ? clamp(last, sp.lo, sp.hi + 5) : sp.lo;
+  wm.r = prev != null ? prev : ex.bw && sg.reps ? sg.reps : last != null ? clamp(last, sp.lo, sp.hi + 5) : ex.bw ? sp.lo : (coachRx(wm.pid, p.key, wm.date).sets[0] || { r: sp.hi }).r; // Version 44: a first time starts at the reps the plan asks for
 }
 function wmLiftHTML() {
   const slots = wmSlots(), kind = wmKind(), day = DAYS[kind], n = slots.length;
-  const dw = typeof dayWorkout === 'function' ? dayWorkout(wm.pid, wm.date) : null, dayName = dw && dw.kind === kind ? dw.title : day.name; // Version 30: the coach's changed workout keeps its name
+  const dayName = wmDayName(kind); // Version 30: the coach's changed workout keeps its name
   if (wm.i >= n) wm.i = n - 1;
   let h = wmTopHTML(n + 1, wm.i + 1, (1 + wmLiftFrac() * n) / (n + 1) * (wm.i < 0 && !wmLiftAny() ? 0 : 1));
   if (wm.i < 0 && wm.tmBefore > 0) { // a run is already logged today: it stays its own entry, and counts as the warm-up
@@ -287,7 +302,7 @@ function wmLiftHTML() {
   h += '<div class="wm-body">' + restChipHTML() + (pk ? parkAskHTML(pk) : '') + (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') + '<div class="wm-demo' + (ph ? ' two' : '') + '" id="wmDemo">' + figHTML(key, 'wm', ex.name, true) + ph + '</div>' + // version 42: the figure and this person's machine photo, side by side
     '<div class="eyebrow">Lift ' + (wm.i + 1) + ' of ' + n + ' · ' + esc(dayName) + '</div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' + (ph ? '' : mySetLine(wm.pid, key)) +
     '<p class="wm-target" id="wmTarget"><b>' + (sg.deload ? 2 : sp.sets) + ' × ' + repsOf41(sp) + '</b>' + (ex.bw ? ' · bodyweight' : ' · ' + sg.w + ' lb' + (ex.per ? ' each hand' : '')) + (sg.deload ? ' · deload' : sg.reset ? ' · reset' : '') + '</p>' +
-    (!ex.bw && !sg.last && (key !== p.base || p.split) && s.done === 0 ? '<p class="banner" id="wmPickW">Pick a starting weight: set it below before your first set.</p>' : '') + '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc((sg.last.w != null ? fmtW(key, sg.last.w) + ' × ' : '') + fmtReps(sg.last.reps)) : 'First time. ' + esc(sg.why)) + '</p>' +
+    (!ex.bw && !sg.last && (key !== p.base || p.split) && s.done === 0 ? '<p class="banner" id="wmPickW">Pick a starting weight: set it below before your first set.</p>' : '') + '<p class="tiny muted" id="wmLast">' + (sg.last ? 'Last · ' + nice(sg.last.date) + ': ' + esc(fmtSets(key, sg.last)) : 'First time. ' + esc(sg.why)) + '</p>' +
     '<p class="tiny muted" id="wmEquip">' + esc(ex.equip) + (ex.per ? ' · weight is one dumbbell' : '') + '</p>' +
     '<p class="tiny wm-why" id="wmWhy">' + esc((p.addon && wmM().addonWhy ? [wmM().addonWhy] : []).concat(coachRx(wm.pid, key, wm.date, { base: p.base }).why).filter(w => sg.last || w !== sg.why).slice(0, 2).join(' ')) + '</p>' +
     '<div class="row wm-tools"><button type="button" class="wm-btn sm" id="wmTaken" data-a="wm-taken" data-k="' + key + '">Taken</button><button type="button" class="wm-btn sm" id="wmNotFeel" data-a="wm-notfeel" aria-expanded="' + !!wm.nfOpen + '">Not feeling this</button><button type="button" class="wm-btn sm" id="wmAsk" data-a="chat-open" data-who="me">Ask the coach</button><button type="button" class="wm-btn sm" data-a="wm-swap"' + (opts.length ? '' : ' disabled') + ' aria-expanded="' + !!wm.swap + '">Swap</button><button type="button" class="wm-btn sm" id="wmNotGym" data-a="wm-notgym"' + (stand ? '' : ' disabled') + '>Not at my gym</button></div>';
@@ -312,15 +327,17 @@ ACT['wm-warm'] = el => { wm.warm = clamp(wm.warm + Number(el.dataset.d), 0, 60);
 ACT['wm-warmlog'] = () => { const d = draft(wm.date); d.tm.minutes = String(wm.warm); d.liveTm = true; d.recovered = false; persistDrafts(); wm.i = 0; wmLoadEx(); wmDraw(); };
 ACT['wm-w'] = el => { const p = wmSlots()[wm.i], step = Math.abs(EX[p.key].inc) || 5; wm.w = Math.max(0, Math.round((wm.w + Number(el.dataset.d) * step) * 100) / 100); wmPatch('wmW', wm.w); };
 ACT['wm-r'] = el => { wm.r = clamp(wm.r + Number(el.dataset.d), 0, 100); wmPatch('wmR', wm.r); };
-ACT['wm-pip'] = el => { const p = wmSlots()[wm.i], s = wmSets(p), i = Number(el.dataset.i); if (s.reps[i] == null) return; wm.edit = i; wm.r = s.reps[i]; if (!EX[p.key].bw && s.w !== '') wm.w = Number(s.w); wm.err = ''; wmDraw(); };
+ACT['wm-pip'] = el => { const p = wmSlots()[wm.i], s = wmSets(p), i = Number(el.dataset.i); if (s.reps[i] == null) return; wm.edit = i; wm.r = s.reps[i]; const w = EX[p.key].bw ? null : setW(wmM().ex[p.key], i); if (w != null) wm.w = w; /* Version 44: that set's own weight */ wm.err = ''; wmDraw(); };
 ACT['wm-editx'] = () => { wmLoadEx(); wmDraw(); };
 function wmWrite(i, value) { // one set into the draft, exactly as typing it into the lifting log would
   const p = wmSlots()[wm.i], key = p.key, d = draft(wm.date); d.ex[key] = d.ex[key] || { w: '', reps: [] };
-  if (!EX[key].bw && value !== '') { d.ex[key].w = String(wm.w); d.ex[key].ws = d.ex[key].ws || []; while (d.ex[key].ws.length <= i) d.ex[key].ws.push(''); d.ex[key].ws[i] = String(wm.w); }
-  if (!EX[key].bw && value === '' && d.ex[key].ws && d.ex[key].ws.length > i) d.ex[key].ws[i] = '';
+  const e = d.ex[key]; while (e.reps.length <= i) e.reps.push('');
+  if (!EX[key].bw) { // Version 44: every logged set keeps its own weight, and the lift's is that of the set just logged; after a delete, that of the last set left
+    e.ws = e.reps.map((r, k) => (setDone(r) && k !== i ? String(setW(e, k) == null ? '' : setW(e, k)) : '')); e.reps[i] = value; if (value !== '') e.ws[i] = String(wm.w);
+    const k = value !== '' ? i : e.reps.reduce((a, r, x) => (setDone(r) ? x : a), -1); e.w = k < 0 ? '' : e.ws[k];
+  } else e.reps[i] = value;
   d.eqs = Object.assign({}, d.eqs, { [key]: eqOf(key) });
-  while (d.ex[key].reps.length <= i) d.ex[key].reps.push('');
-  d.ex[key].reps[i] = value; d.recovered = false; delete state.formError[wm.date]; persistDrafts();
+  d.recovered = false; delete state.formError[wm.date]; persistDrafts();
 }
 ACT['wm-log'] = el => {
   const slots = wmSlots(), p = slots[wm.i], s = wmSets(p), editing = wm.edit != null, i = editing ? wm.edit : s.next; if (i < 0) return;
@@ -363,10 +380,10 @@ ACT['wm-restadd'] = () => { restNudge(15); wmRestTick(); };
 ACT['wm-restskip'] = () => { if (wm.rest) { wm.rest.skipped = true; wmRestEnd(false); } };
 // the finish: a checkered flag, what was done, then the same save as the Save button
 function wmLiftSummary() {
-  const r = parseDraft(wm.date, wmM()), doc = r.doc, ex = doc.ex || {}, keys = Object.keys(ex); let sets = 0, lb = 0; const ups = [];
-  keys.forEach(k => { const reps = ex[k].reps.filter(x => x != null), last = lastLog(k, wm.date); sets += reps.length;
-    if (!EX[k].bw) { lb += sum(reps) * ex[k].w * (EX[k].per ? 2 : 1); if (last && last.w != null && (EX[k].inc < 0 ? ex[k].w < last.w : ex[k].w > last.w)) ups.push(EX[k].name + ' ' + last.w + ' → ' + ex[k].w + ' lb'); } });
-  return { r, sets, lb: volumeOf(ex).total, vol: volumeOf(ex), ups, lifts: keys.length, minutes: isNum(wm.finMin) ? wm.finMin : Math.round(wmElapsed() / 60000), warm: doc.treadmill ? doc.treadmill.minutes : 0, counts: r.kind === 'strength' && !!doc.qualifies, kind: r.kind, day: doc.day };
+  const r = parseDraft(wm.date, wmM()), doc = r.doc, ex = doc.ex || {}, keys = Object.keys(ex); let sets = 0; const ups = [];
+  keys.forEach(k => { const last = lastLog(k, wm.date); sets += ex[k].reps.filter(x => x != null).length;
+    if (!EX[k].bw) { const top = topW(k, ex[k]), was = last && topW(k, last); if (top != null && was != null && (EX[k].inc < 0 ? top < was : top > was)) ups.push(EX[k].name + ' ' + was + ' → ' + top + ' lb'); } }); // Version 44: the heaviest set with reps (the least help on an assisted lift)
+  return { r, sets, base: wm.base || 0, lb: volumeOf(ex).total, vol: volumeOf(ex), ups, lifts: keys.length, minutes: isNum(wm.finMin) ? wm.finMin : Math.round(wmElapsed() / 60000), warm: doc.treadmill ? doc.treadmill.minutes : 0, counts: r.kind === 'strength' && !!doc.qualifies, kind: r.kind, day: doc.day };
 }
 function wmPointsHTML() {
   const pid = wm.pid, o = otherPid(pid), b = wm.before, a = wm.after, lead = b[pid] <= b[o] && a[pid] > a[o], gain = a[pid] - b[pid];
@@ -377,9 +394,10 @@ const wmHeatAsk = () => atHealthplex(wm.pid) && wm.date === todayIso() && !heatD
 function wmLiftFinishHTML() {
   const s = wm.sum || wmLiftSummary(), slots = wmSlots().length || 1;
   let h = wmTopHTML(slots + 1, slots, 1) + '<div class="wm-body wm-center">' + (motionOf() === 'full' ? wmFlag('chk', true) : '') + '<h2 id="wmFinishTitle">' + (wm.saved ? 'Saved' : 'Finish line') + '</h2>' +
-    '<div class="wm-sum" id="wmSummary"><div><span class="muted">Sets</span><b class="num">' + wmNum(s.sets) + '</b></div><button type="button" class="wm-volbtn" id="wmVolBtn" data-a="wm-vol" aria-expanded="' + !!wm.volOpen + '"><span class="muted">Total volume (weight × reps)</span><b class="num">' + wmNum(s.lb, ' lb') + ' ›</b></button>' +
+    '<div class="wm-sum" id="wmSummary"><div><span class="muted">' + (s.base ? 'Sets today' : 'Sets') + '</span><b class="num">' + wmNum(s.sets) + '</b></div><button type="button" class="wm-volbtn" id="wmVolBtn" data-a="wm-vol" aria-expanded="' + !!wm.volOpen + '"><span class="muted">Total volume (weight × reps)</span><b class="num">' + wmNum(s.lb, ' lb') + ' ›</b></button>' +
     (wm.volOpen ? wmVolHTML(s) : '') +
-    '<div><span class="muted">Minutes · from the live clock</span>' + (wm.saved ? '<b class="num">' + wmNum(s.minutes) + '</b>' : '<span class="wm-minrow"><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="-1" aria-label="One minute less">−</button><b class="num" id="wmFinMin">' + s.minutes + '</b><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="1" aria-label="One minute more">+</button></span>') + '</div><div><span class="muted">' + (s.kind === 'strength' ? (s.counts ? 'Counts as a lift day' : 'Not a lift day yet') : s.kind === 'cardio' ? 'Warm-up only' : 'Nothing logged') + '</span><b>' + (s.kind === 'strength' ? esc(DAYS[s.day].name) : '') + '</b></div></div>' +
+    // Version 44: added to a workout already saved that day, the sets are the whole day's: the minutes say which part they are
+    '<div><span class="muted" id="wmMinLabel">' + (!s.base ? 'Minutes · from the live clock' : wm.saved ? 'Minutes today' : 'New minutes · ' + s.base + ' already saved') + '</span>' + (wm.saved ? '<b class="num">' + wmNum(s.base + s.minutes) + '</b>' : '<span class="wm-minrow"><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="-1" aria-label="One minute less">−</button><b class="num" id="wmFinMin">' + s.minutes + '</b><button type="button" class="wm-btn sm" data-a="wm-fmin" data-d="1" aria-label="One minute more">+</button></span>') + '</div><div><span class="muted">' + (s.kind === 'strength' ? (s.counts ? 'Counts as a lift day' : 'Not a lift day yet') : s.kind === 'cardio' ? 'Warm-up only' : 'Nothing logged') + '</span><b>' + (s.kind === 'strength' ? esc(wmDayName(s.day)) : '') + '</b></div></div>' +
     (s.ups.length ? '<p class="wm-ups" id="wmUps"><b>Up from last time:</b> ' + s.ups.map(esc).join(' · ') + '</p>' : '');
   if (wm.err) h += '<p class="banner bad" id="wmErr">' + esc(wm.err) + '</p>';
   if (!wm.saved) h += rateHTML();
@@ -397,8 +415,12 @@ ACT['wm-vol'] = () => {
   btn.setAttribute('aria-expanded', String(!!wm.volOpen));
 };
 ACT['wm-fmin'] = el => { wm.finMin = clamp((isNum(wm.finMin) ? wm.finMin : 0) + Number(el.dataset.d), 1, 300); wmPatch('wmFinMin', wm.finMin); };
-ACT['wm-finish'] = () => { blurField(); if (wm.rest) { wm.rest = null; restStore(); } wm.finMin = Math.max(1, Math.round(wmElapsed() / 60000)); wm.view = 'finish'; wm.err = ''; wm.sum = null; wm.counted = false; wmDraw(); burst({ kind: 'flags', count: 40, y: 0.4 }); }; // the burst is Full only
-ACT['wm-unfinish'] = () => { wm.view = 'main'; wm.err = ''; wm.fin = null; wmDraw(); }; // going back drops what was typed on the finish screen: the next Finish starts from the clock again
+ACT['wm-finish'] = () => { blurField(); wm.restHeld = wm.rest || null; if (wm.rest) { wm.rest = null; restStore(); } wm.finMin = Math.max(1, Math.round(wmElapsed() / 60000)); wm.view = 'finish'; wm.err = ''; wm.sum = null; wm.counted = false; wmDraw(); burst({ kind: 'flags', count: 40, y: 0.4 }); }; // the burst is Full only
+ACT['wm-unfinish'] = () => { // going back drops what was typed on the finish screen: the next Finish starts from the clock again
+  wm.view = 'main'; wm.err = ''; wm.fin = null; wm.finMin = null;
+  const r = wm.restHeld; wm.restHeld = null; if (r) { if (r.end > Date.now()) { wm.rest = Object.assign(r, { chip: true }); restStore(); } else wm.restDone = r.end; } // Version 44: the rest timer ran on meanwhile
+  wmDraw();
+};
 ACT['wm-save'] = async () => { // the same save as the Save button: same rules, same celebration, same lift-day credit
   const s = wmLiftSummary(); if (s.r.errors.length) { wm.err = s.r.errors[0]; wmDraw(); return; }
   if (state.selDate !== wm.date) state.selDate = wm.date;
@@ -406,7 +428,7 @@ ACT['wm-save'] = async () => { // the same save as the Save button: same rules, 
   const d = state.drafts[wm.date]; if (d) { delete d.wm; d.live = { min: s.minutes, tm: !!d.liveTm }; } // the record is the lifting log's own; "in progress" ends here
   const ok = await save();
   if (!wm) return;
-  if (!ok) { wm.err = 'Not saved. Your sets are kept on this phone: try again.'; const d2 = state.drafts[wm.date]; if (d2) { d2.wm = { at: Date.now(), ms: wmElapsed(), title: wm.plan.title }; persistDrafts(); } wm.view = 'finish'; wmDraw(); return; }
+  if (!ok) { wm.err = 'Not saved. Your sets are kept on this phone: try again.'; const d2 = state.drafts[wm.date]; if (d2) { d2.wm = { at: Date.now(), ms: wmElapsed(), title: wm.plan.title }; if (wm.name) d2.wm.name = wm.name; persistDrafts(); } wm.view = 'finish'; wmDraw(); return; }
   wm.sum = s; wm.saved = true; wm.after = scoreSnapshot(); wm.view = 'finish'; wm.err = ''; wmDraw();
 };
 ACT['wm-done'] = () => wmClose();
@@ -419,7 +441,8 @@ function wmStagesInit(resume) {
   else { wm.st = wm.plan.stages.map(x => ({ ms: 0, on: false, at: 0, laps: 0, sets: {}, iv: false, min: x.min, room: HEAT_KEYS.includes(x.act) ? x.act : 'hpsauna', done: false })); wm.si = 0; }
 }
 const wmStore = () => { if (wm && wm.plan.kind !== 'lift') lsSet(WM_KEY, { pid: wm.pid, date: wm.date, plan: wm.plan, st: wm.st, si: wm.si, ms: wmElapsed() }); };
-const wmStageMs = i => { const s = wm.st[i]; return s.ms + (s.on ? Date.now() - s.at : 0); };
+const wmStageMs = i => { const s = wm.st[i]; return s.ms + (s.on ? Date.now() - s.at : 0); }; // time spent
+const wmStagePos = i => wmStageMs(i) + (wm.st[i].skip || 0); // Version 44: where a stretch is in its list: the time spent plus what "Next stretch" passed over, which never counts as minutes
 const wmStageAny = () => wm.st.some((s, i) => wmStageMs(i) >= 1000 || s.laps > 0 || Object.keys(s.sets).length);
 const stretchPlan = stage => { const out = []; for (let r = 0; r < (stage.rounds || 1); r++) STRETCHES.forEach(x => out.push(x)); return out; };
 function stretchAt(stage, ms) { // which stretch the clock is in, and how long is left of it
@@ -429,7 +452,7 @@ function stretchAt(stage, ms) { // which stretch the clock is in, and how long i
 }
 function wmStageHTML() {
   const st = wm.plan.stages, i = wm.si, g = st[i], s = wm.st[i], ms = wmStageMs(i), a = ACTS[g.act], n = st.length;
-  let h = wmTopHTML(n, i, (i + clamp(ms / (g.min * 60000), 0, 1)) / n) + '<div class="wm-body wm-center"><div class="eyebrow">' + (n > 1 ? 'Part ' + (i + 1) + ' of ' + n + ' · ' : '') + esc(wm.plan.title) + '</div><h2 id="wmName">' + esc(g.name) + '</h2>';
+  let h = wmTopHTML(n, i, (i + clamp(wmStagePos(i) / (g.min * 60000), 0, 1)) / n) + '<div class="wm-body wm-center"><div class="eyebrow">' + (n > 1 ? 'Part ' + (i + 1) + ' of ' + n + ' · ' : '') + esc(wm.plan.title) + '</div><h2 id="wmName">' + esc(g.name) + '</h2>';
   const big = '<div class="wm-bigtime num" id="wmStageTime">' + wmTime(ms) + '</div>', toggle = '<button type="button" class="wm-btn' + (s.on ? '' : ' on') + '" id="wmToggle" data-a="wm-toggle">' + (s.on ? 'Pause' : ms > 0 ? 'Resume' : 'Start timer') + '</button>';
   if (g.type === 'laps') {
     const run = g.act === 'hprun';
@@ -449,7 +472,7 @@ function wmStageHTML() {
         '<button type="button" class="wm-btn sm" data-a="wm-sthow" data-k="' + k + '" aria-expanded="' + (wm.howKey === GD_STATIONS[k]) + '" aria-label="How to use the ' + name.toLowerCase() + ' machine">How to</button></div>').join('') + '</div><div class="row" style="justify-content:center">' + toggle + '</div>' +
       (GD_STATIONS.includes(wm.howKey) ? '<div class="wm-howcard" id="wmHow">' + guideCardHTML(wm.howKey, { pid: wm.pid, from: 'live' }) + '</div>' : '');
   } else if (g.type === 'stretch') {
-    const at = stretchAt(g, ms);
+    const at = stretchAt(g, wmStagePos(i));
     if (at.x) h = h.replace('<div class="wm-body wm-center">', '<div class="wm-body wm-center wm-hasdemo"><div class="wm-demo" id="wmDemo">' + figHTML(at.x.g, 'wm', at.x.name, true) + '</div>');
     h += at.x ? '<p class="wm-target" id="wmStretchN">Stretch ' + (at.i + 1) + ' of ' + at.n + '</p><div class="wm-bigtime num" id="wmStageTime">' + wmTime(at.left + 999) + '</div><h3 id="wmStretchName">' + esc(at.x.name) + '</h3><p class="wm-cue" id="wmStretchCue">' + esc(at.x.cue) + '</p>' +
       '<div class="row" style="justify-content:center">' + toggle + '<button type="button" class="wm-btn" id="wmStretchNext" data-a="wm-stretchnext">Next stretch ›</button></div>' + wmHowHTML(at.x.g, wm.howKey === at.x.g)
@@ -474,8 +497,8 @@ const wmPace = (laps, ms) => laps > 0 && ms >= 1000 ? wmTime(ms / (laps / TRACK_
 const wmSegText = (s, ms, g) => s.iv ? (ms % 180000 < 60000 ? 'Hard · ' + wmTime(60000 - ms % 180000 + 999) + ' left' : 'Easy · ' + wmTime(180000 - ms % 180000 + 999) + ' left') : 'Target ' + g.min + ' min · any pace you can talk through';
 function wmStageTick() {
   const i = wm.si, g = wm.plan.stages[i], s = wm.st[i], ms = wmStageMs(i); if (!s.on) return;
-  const strip = $('#wmStrip'); if (strip) strip.style.setProperty('--p', ((i + clamp(ms / (g.min * 60000), 0, 1)) / wm.plan.stages.length * 100).toFixed(1) + '%');
-  if (g.type === 'stretch') { const at = stretchAt(g, ms); if (!at.x || String(at.i + 1) !== ((($('#wmStretchN') || {}).textContent || '').split(' ')[1] || '')) { if (!at.x) { s.ms = ms; s.on = false; wmStore(); } wmDraw(); return; } wmPatch('wmStageTime', wmTime(at.left + 999)); return; }
+  const strip = $('#wmStrip'); if (strip) strip.style.setProperty('--p', ((i + clamp(wmStagePos(i) / (g.min * 60000), 0, 1)) / wm.plan.stages.length * 100).toFixed(1) + '%');
+  if (g.type === 'stretch') { const at = stretchAt(g, wmStagePos(i)); if (!at.x || String(at.i + 1) !== ((($('#wmStretchN') || {}).textContent || '').split(' ')[1] || '')) { if (!at.x) { s.ms = ms; s.on = false; wmStore(); } wmDraw(); return; } wmPatch('wmStageTime', wmTime(at.left + 999)); return; }
   if (g.type === 'heat') { const left = s.min * 60000 - ms; if (left <= 0) { s.ms = s.min * 60000; s.on = false; try { buzz('heat'); } catch (e) { /* not supported */ } wmStore(); wmDraw(); return; } wmPatch('wmStageTime', wmTime(left + 999)); return; }
   wmPatch('wmStageTime', wmTime(ms));
   if (g.type === 'laps') wmPatch('wmPace', wmPace(s.laps, ms)); else if (g.type === 'timer') wmPatch('wmSeg', wmSegText(s, ms, g));
@@ -488,7 +511,7 @@ ACT['wm-station'] = el => { const s = wm.st[wm.si], k = el.dataset.k; s.sets[k] 
 ACT['wm-sthow'] = el => { const s = wm.st[wm.si], k = Number(el.dataset.k), key = GD_STATIONS[k]; wm.howKey = wm.howKey === key ? null : key; s.gk = k; wmStore(); wmDraw(); // the picture switches to that machine and its card opens under the list
   if (wm.howKey) wmHowReveal('#wmStations'); };
 ACT['wm-iv'] = () => { const s = wm.st[wm.si]; s.iv = !s.iv; wmStore(); wmDraw(); };
-ACT['wm-stretchnext'] = () => { const g = wm.plan.stages[wm.si], s = wm.st[wm.si], at = stretchAt(g, wmStageMs(wm.si)); if (!at.x) return; s.ms = at.start + at.len; if (s.on) s.at = Date.now(); wmStore(); wmDraw(); };
+ACT['wm-stretchnext'] = () => { const g = wm.plan.stages[wm.si], s = wm.st[wm.si], at = stretchAt(g, wmStagePos(wm.si)); if (!at.x) return; s.skip = (s.skip || 0) + at.left; wmStore(); wmDraw(); };
 ACT['wm-room'] = el => { wm.st[wm.si].room = el.dataset.k; wmStore(); wmDraw(); };
 ACT['wm-heatmin'] = el => { const s = wm.st[wm.si]; s.min = clamp(s.min + Number(el.dataset.d), 5, 20); wmStore(); wmDraw(); };
 ACT['wm-sprev'] = () => { if (wm.si > 0) { wmRun(false); wm.si--; wmStore(); wmDraw(); } };
@@ -504,7 +527,7 @@ function wmStageOutcome() {
     if (!m) return; first = first || g; min += m; parts.push(g.name);
     notes.push(g.name + ' ' + m + ' min' + (g.type === 'laps' && s.laps ? ', ' + s.laps + ' lap' + (s.laps === 1 ? '' : 's') + ' (' + milesText(s.laps) + ')' : g.type === 'lengths' && s.laps ? ', ' + s.laps + ' length' + (s.laps === 1 ? '' : 's') + ' (' + s.laps * POOL_YARDS + ' yd)' : '') +
       (g.type === 'circuit' && Object.keys(s.sets).length ? ': ' + CIRCUIT.map((nm, k) => s.sets[k] ? nm.toLowerCase() + ' ' + s.sets[k] : '').filter(Boolean).join(', ') : '') + (s.iv ? ', intervals' : '')); });
-  return { min, heat, first, name: parts.join(' + '), note: notes.length === 1 && parts.length === 1 ? notes[0].replace(parts[0] + ' ', '').replace(/^\d+ min,? ?/, '') : notes.join(' · ') };
+  return { min, heat, first, name: parts.join(' + '), note: notes.length === 1 && parts.length === 1 ? notes[0].replace(parts[0] + ' ', '').replace(/^\d+ min[,:]? ?/, '') : notes.join(' · ') };
 }
 const wmStageSumHTML = o => '<div><span class="muted" id="wmSumName">' + esc(o.name || 'Movement') + '</span><b class="num" id="wmSumMin">' + wmNum(o.min, ' min') + '</b></div>' + (o.note ? '<div class="wide"><span class="muted" id="wmSumNote">' + esc(o.note) + '</span></div>' : '') +
   (o.heat ? '<div><span class="muted">' + ACTS[o.heat.k].name + ' · recovery</span><b class="num" id="wmSumHeat">' + o.heat.min + ' min</b></div>' : '');

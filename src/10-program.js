@@ -225,6 +225,22 @@ function stallFor(key, date) {
 const repsOf41 = sp => (sp.lo === sp.hi ? String(sp.lo) : sp.lo + '–' + sp.hi); // version 41: "12" for a planned count, "8–12" for a range
 const fmtReps = reps => reps.map(r => r == null ? '–' : r).join(' / ');
 const fmtW = (key, w) => w == null ? '' : w + ' lb' + (EX[key].per ? ' each' : '');
+// Version 44: the weight one set was done at: its own when it has one, else the lift's. Works on a record and on a draft.
+const setW = (e, i) => { const x = Array.isArray(e.ws) ? e.ws[i] : null, v = x !== '' && x != null && isFinite(Number(x)) ? x : e.w; return v === '' || v == null || !isFinite(Number(v)) ? null : Number(v); };
+const setDone = r => r !== '' && r != null;
+// the heaviest set that has reps (on an assisted lift: the one with the least help), or null
+function topW(key, e) {
+  const ws = (e.reps || []).map((r, i) => (Number(r) > 0 && setDone(r) ? setW(e, i) : null)).filter(isNum);
+  return ws.length ? Math[EX[key].inc < 0 ? 'min' : 'max'].apply(null, ws) : null;
+}
+// what was lifted, as one line: "145 lb × 10 / 8 / 6", or each set with its own weight when they differ:
+// "115 × 10 / 135 × 8 / 145 × 6 lb"
+function fmtSets(key, e) {
+  const reps = e.reps.map(r => (setDone(r) ? r : null)); if (EX[key].bw) return fmtReps(reps);
+  const ws = reps.map((r, i) => (r == null ? null : setW(e, i))), used = ws.filter(x => x != null);
+  if (used.every(x => x === used[0])) return (used.length ? fmtW(key, used[0]) + ' × ' : '') + fmtReps(reps);
+  return reps.map((r, i) => (r == null ? '–' : (ws[i] == null ? '?' : ws[i]) + ' × ' + r)).join(' / ') + ' lb' + (EX[key].per ? ' each' : '');
+}
 const stepDown = (ex, w) => Math.max(0, w - ex.inc);
 const stepUp = (ex, w) => Math.max(0, w + ex.inc);
 
@@ -244,6 +260,12 @@ function suggest(key, date, spec) { // spec: the slot's own sets and reps when p
   // a reset waits until a normal session is logged on or after the day it was chosen (deload sessions do not use it up)
   const waiting = !ex.bw && !!rs && isNum(rs.w) && validIso(rs.at) && (!base.last || base.last.date < rs.at);
   if (waiting) s = Object.assign({}, base, { w: rs.w, sets: ex.sets, reset: true, text: rs.w + unit + ' · reset', why: 'Reset from ' + rs.from + ' lb: about 10% lighter, then build back up with clean reps.' });
+  // Version 44: "too easy" at the last session of this lift moves the weight up one step here, in the one place every
+  // screen reads its target from. A lift on "Holding weight" stays where the person put it.
+  else if (!ex.bw && base.last && base.w === base.last.w && !(state.settings.maxed || {})[key] && ratedEasy(key, base.last.date)) {
+    const inc = coachInc(key, ex.inc), w = Math.max(0, base.w + inc);
+    s = Object.assign({}, base, { w, text: w + unit, why: 'You said too easy last time, so up ' + Math.abs(inc) + ' lb to ' + w + '.' });
+  }
   if (deloadOn(date)) {
     // A reset and a deload never stack. The deload is 90% of the normal suggestion; with a reset waiting it is the
     // lighter of that and the reset weight (for the assisted pull-up, lighter means more assistance).
@@ -253,6 +275,7 @@ function suggest(key, date, spec) { // spec: the slot's own sets and reps when p
   }
   return s;
 }
+const ratedEasy = (key, date) => { const r = records().find(x => x.date === date), v = r && r.rec.rate && r.rec.rate[key]; return !!(v && v.f === 'easy'); };
 function suggestRule(key, date, spec) {
   const ex = spec || specFor(key, date); const last = lastLog(key, date); const maxed = !!(state.settings.maxed || {})[key];
   const logged = last ? last.reps.filter(r => r != null) : [];
@@ -446,10 +469,11 @@ function parseDraft(date, m) {
       if (e.w === '') { errors.push(def.name + ': enter the weight you used' + (def.per ? ' (per hand)' : '') + '.'); return; }
       const w = Number(e.w);
       if (!isFinite(w) || w < 0) { errors.push(def.name + ': weight must be 0 or more.'); return; }
-      ex[p.key] = { w, reps };
-      // per-set weights (live mode keeps the weight of each set): kept only when the sets differ
-      const ws = Array.isArray(e.ws) ? reps.map((r, i) => (r == null || e.ws[i] === '' || e.ws[i] == null || !isFinite(Number(e.ws[i])) ? null : Number(e.ws[i]))) : null;
-      if (ws && ws.some(x => x != null && x !== w)) { ex[p.key].ws = ws; ex[p.key].w = Math.max.apply(null, ws.filter(x => x != null).concat([w])); }
+      // Version 44: the lift's weight is the heaviest set that is still there and has reps (the least help on an assisted
+      // lift), never one that was deleted. Per-set weights (live mode keeps the weight of each set) are kept only when the sets differ.
+      const ws = reps.map((r, i) => (r == null ? null : setW(e, i))), top = topW(p.key, { w, ws: e.ws, reps }), tw = top == null ? Math.max.apply(null, ws.filter(x => x != null)) : top;
+      ex[p.key] = { w: tw, reps };
+      if (ws.some(x => x != null && x !== tw)) ex[p.key].ws = ws;
       if (m.eqs && m.eqs[p.key]) ex[p.key].eq = m.eqs[p.key];
     });
     if (moved && existing.ex) plannedPairs.forEach(p => { if (!ex[p.key] && !m.ex[p.key] && existing.ex[p.key]) ex[p.key] = JSON.parse(JSON.stringify(existing.ex[p.key])); }); // sets saved elsewhere since
@@ -463,7 +487,7 @@ function parseDraft(date, m) {
     doc.swaps = {}; plannedPairs.forEach(p => { if (p.key !== p.base) doc.swaps[p.base] = p.key; });
     doc.qualifyOverride = m.countAs; doc.qualifies = m.countAs == null ? auto : !!m.countAs;
     if (m.live && isNum(m.live.min)) { doc.liveMin = Math.max(0, Math.round(m.live.min)); if (m.live.tm) doc.liveTm = true; }
-    else if (existing && existing.day === kind && isNum(existing.liveMin)) { doc.liveMin = existing.liveMin; if (existing.liveTm) doc.liveTm = true; }
+    else if (existing && existing.day === kind && isNum(existing.liveMin)) { doc.liveMin = Math.max(0, existing.liveMin - (isNum(m.tmOut) ? m.tmOut : 0)); if (existing.liveTm && !isNum(m.tmOut)) doc.liveTm = true; }
     V24_KEEP.forEach(f => { if (m[f] != null) doc[f] = JSON.parse(JSON.stringify(m[f])); else if (existing && existing[f] != null && existing.day === kind) doc[f] = existing[f]; });
     if (deloadOn(date)) doc.deload = true; // a recovery session: it counts as a lift day, and the weight rule reads past it
     doc.complete = plannedPairs.filter(p => !(slotOf(kind, p.base) || {}).optional && !p.addon && p.base !== (m.addon || (existing && existing.addon))).every(p => ex[p.key]); // the coach's extra exercise is a bonus, never needed // "if there's time" lifts are not needed for a finished session

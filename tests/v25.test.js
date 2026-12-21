@@ -235,7 +235,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     check('G Rotate sets it for future workouts, and the offer goes away', !(await page.$('#coach [data-rotate="pushdown"]')) && (await M(() => window.MorningLaps.coachRotations('tyson').some(r => r.base === 'pushdown'))) === false);
     // a weak spot adds one exercise, once there are two lift sessions to judge
     const add = await M(() => { const M = window.MorningLaps, L = M.coachLearn('tyson'); return [L.lifts, L.weak, M.coachAddon('tyson', [{ base: 'chestpress', key: 'chestpress' }, { base: 'shoulderpress', key: 'shoulderpress' }])]; });
-    check('G a weak spot adds one extra exercise for the muscle furthest under its weekly sets', add[0] >= 2 && add[1].length >= 1 && add[2] && /is under its weekly sets/.test(add[2].why) && /so one extra: /.test(add[2].why), JSON.stringify(add));
+    check('G a weak spot adds one extra exercise for the muscle furthest under its weekly sets', add[0] >= 2 && add[1].length >= 1 && add[2] && /^(Calves|Quads|Hamstrings|Glutes|Biceps|Triceps|Shoulders) are under their weekly sets|^(Core|Chest|Back) is under its weekly sets/.test(add[2].why) /* version 44: a muscle named in the plural takes "are" */ && /so one extra: /.test(add[2].why), JSON.stringify(add));
     const nx = await M(() => window.MorningLaps.coachNext('tyson', window.MorningLaps.state.today));
     check('G the next workouts list the extra exercise, marked as an extra', nx.some(w => w.list.some(x => x.addon)), JSON.stringify(nx.map(w => w.list.filter(x => x.addon).map(x => x.name))));
     const one = await M(() => { const M = window.MorningLaps; return M.coachLearn('tyson').lifts; });

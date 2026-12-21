@@ -13,6 +13,7 @@ const lower = s => String(s == null ? '' : s).trim().toLowerCase();
 // the late-entry window: this week, and last week through Tuesday (GRACE_DAYS), never the future
 function logEarliest() { const t = todayIso(), ws = weekStart(t); return t < addDays(ws, GRACE_DAYS) ? addDays(ws, -7) : ws; }
 const logDateOk = d => validIso(d) && d <= todayIso() && d >= logEarliest();
+const planDelOk = d => planDateOk(d) || logDateOk(d); // Version 44 (V44-4): "cancel my Friday workout" was refused as a day in the future
 const DOW_LONG = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 function logDate(s) { // today by default; "yesterday", "this morning", a weekday name ("Monday", "last Sunday"), or YYYY-MM-DD
   const t = todayIso(), v = lower(s).replace(/[.,]/g, '');
@@ -44,8 +45,18 @@ function pastIso(m, d, y) { // month and day: that day this year, or last year w
   let s = t.slice(0, 4) + '-' + two(m) + '-' + two(d); if (!validIso(s)) return null;
   if (s > t) s = (Number(t.slice(0, 4)) - 1) + s.slice(4); return validIso(s) ? s : null;
 }
+// Version 44 (V44-4): a day that is not the day of what they did is left out first: "sore from yesterday", "since Monday",
+// and a day still to come ("plan legs for Friday", "I'm going to run on Friday", "next Friday"). "Biked 20 minutes. Plan
+// legs for Friday" put the ride on last Friday.
+const DAY_W = '(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)', DAY_ANY = '(?:the day before yesterday|yesterday|last night|today|(?:last |this |on )?' + DAY_W + ')(?:\'s)?';
+const DAY_NOT = [
+  new RegExp('\\b(?:sore|tired|hurt(?:s|ing)?|stiff|ach(?:e|es|y|ing)|achy|wiped|beat|tight|tender|exhausted|recover(?:ing|ed)?|dead)\\b[^.!?;\\n]{0,40}?\\bfrom (?:the |my )?[^.!?;,\\n]{0,20}?\\b' + DAY_ANY, 'g'),
+  new RegExp('\\b(?:since|until|till|til|by) ' + DAY_ANY, 'g'),
+  new RegExp('\\b(?:next|coming|this coming|upcoming) ' + DAY_W + '\\b', 'g'),
+  new RegExp('\\b(?:plan|planning|schedule|going to|gonna|i\'ll|i will|we\'ll|we will|want to|wanna|let\'s|lets|remind me)\\b(?:(?!\\b(?:log|add|enter|record|was|were|did)\\b)[^.!?;\\n])*?\\b(?:on |for |this )?' + DAY_W + '\\b', 'g')];
+const dayWords = text => DAY_NOT.reduce((v, re) => v.replace(re, ' '), lower(text).replace(/[’‘]/g, '\''));
 function textDays(text) { // every day their words name, today or before: [{ date, word }]
-  const t = todayIso(), v = lower(text).replace(/[’‘]/g, '\''), out = [];
+  const t = todayIso(), v = dayWords(text), out = [];
   const add = (date, word) => { if (date && date <= t && !out.some(x => x.date === date)) out.push({ date, word }); };
   let m;
   if (/\b(the )?day before yesterday\b/.test(v)) add(addDays(t, -2), 'the day before yesterday');
@@ -60,16 +71,17 @@ function textDays(text) { // every day their words name, today or before: [{ dat
   while ((m = nre.exec(v))) add(m[1] ? pastIso(Number(m[1]), Number(m[2]), m[3] ? Number(m[3]) : 0) : pastIso(Number(m[4]), Number(m[5]), Number(m[6])), m[0].trim());
   return out;
 }
-function chatDayOf(text) { // { date, src: word|late|now|mixed, word, text }
-  const t = todayIso(), days = textDays(text), h = Number(tzHour.format(new Date())) % 24, s = String(text || '');
-  if (days.length === 1) return { date: days[0].date, src: 'word', word: days[0].word, text: s };
-  if (days.length > 1) return { date: null, src: 'mixed', words: days.map(x => x.word), text: s };
-  if (h < LATE_HOURS) return { date: addDays(t, -1), src: 'late', text: s };
-  return { date: t, src: 'now', text: s };
+function chatDayOf(text) { // { date, src: word|late|now|mixed, word, text, night }
+  const t = todayIso(), days = textDays(text), h = Number(tzHour.format(new Date())) % 24, s = String(text || ''), N = /\blast night\b/.test(lower(s)) ? { night: true } : null; // Version 44 (V44-5): "last night", for sleep
+  if (days.length === 1) return Object.assign({ date: days[0].date, src: 'word', word: days[0].word, text: s }, N);
+  if (days.length > 1) return Object.assign({ date: null, src: 'mixed', words: days.map(x => x.word), text: s }, N);
+  if (h < LATE_HOURS) return Object.assign({ date: addDays(t, -1), src: 'late', text: s }, N);
+  return Object.assign({ date: t, src: 'now', text: s }, N);
 }
 const LOG_LATE_T = ['activity', 'cardio', 'lift'];
 function logDayFill(e) { // an entry the coach gave no day of its own (or "today") takes the day their message is about
   const D = logDayNow, ty = lower(e && e.type), v = lower(e && e.date), t = todayIso();
+  if (e && (ty === 'sleep' || lower(e.what) === 'sleep') && (v === 'last night' || (D && D.night && (!v || logDate(v) === t)))) return { e: Object.assign({}, e, { date: t }), late: false }; // Version 44 (V44-5): last night's sleep goes on the morning they woke, today (it went on yesterday)
   if (!e || !D || !D.date || D.date === t || ty === 'plan' || ty === 'move') return { e, late: false };
   if (v && logDate(v) !== t) return { e, late: false }; // the coach named another day
   if (D.src === 'late' && !LOG_LATE_T.includes(ty)) return { e, late: false };
@@ -115,8 +127,8 @@ const logTotalText = lines => { const t = logTotals(lines), a = []; if (t.min) a
 /* --- checking a line (when proposed, and again when Log it is tapped, after edits) --- */
 function logCheck(l) { // an error message, or ''
   if (logOldLine(l)) return LOG_OLD_ERR; // version 43: the coach's tools turn this into LOG_KIND_ERR
-  const live = l.t === 'plan' ? planDateOk(l.date) : logDateOk(l.date);
-  if (!live) return l.t === 'plan' ? 'Plans are for today and the next two weeks.' : 'That day is closed for late entries now.';
+  const live = l.t === 'plan' ? planDateOk(l.date) : l.t === 'del' && l.what === 'plan' ? planDelOk(l.date) : logDateOk(l.date);
+  if (!live) return l.t === 'plan' || l.what === 'plan' ? 'Plans are for today and the next two weeks.' : 'That day is closed for late entries now.';
   if ((l.t === 'act' || l.t === 'aedit') && !(Number.isInteger(l.min) && l.min >= 1 && l.min <= 300)) return l.name + ': minutes from 1 to 300.';
   if ((l.t === 'act' || l.t === 'aedit') && l.mi != null && !(l.mi > 0 && l.mi <= 100)) return l.name + ': miles from 0.1 to 100.';
   if (l.t === 'lift' || l.t === 'ledit') {
@@ -142,13 +154,19 @@ function logGetDay(pid, date) { // version 43: workouts, sleep, weigh-in and pla
 }
 
 /* --- turning the coach's entries into card lines --- */
+// Version 44 (V44-4): a plan's weekday is the one still to come, today included (it was read as the one just past, and refused)
+function planDateOf(s) {
+  const t = todayIso(), v = lower(s).replace(/[.,]/g, ''); if (v === 'tomorrow') return addDays(t, 1); if (validIso(v)) return v;
+  const m = /^(on |this |this coming |coming |next )?([a-z]+)$/.exec(v), i = m ? DOW_LONG.findIndex(w => w === m[2] || w.slice(0, 3) === m[2]) : -1; if (i < 0) return logDate(s);
+  const f = (i - dow(t) + 7) % 7; return addDays(t, f === 0 && m[1] === 'next ' ? 7 : f);
+}
 const logSets = (key, sets) => (Array.isArray(sets) ? sets : []).slice(0, MAX_SETS + 1).map(s => ({ w: EX[key].bw ? null : num(s && (s.weight != null ? s.weight : s.w)), r: num(s && (s.reps != null ? s.reps : s.r)) }));
 
 async function logLinesOf(pid, e, cache) { // one entry from propose_log, as card lines
   const type = lower(e && e.type), plan = type === 'plan', what0 = lower(e && e.what);
   if (LOG_FOOD_TYPES.includes(type) || (['edit', 'delete', 'move'].includes(type) && (what0 === 'food' || what0 === 'water' || (type === 'move' && !what0)))) throw new Error(LOG_KIND_ERR); // version 43 (a move was only ever for food: one with no what meant food)
-  const date = plan ? (vDate(e.date) || (lower(e.date) === 'tomorrow' ? addDays(todayIso(), 1) : logDate(e.date))) : logDateOrThrow(e.date);
-  if (plan && !planDateOk(date)) throw new Error('Plans are for today and the next two weeks.');
+  const date = plan || (type === 'delete' && what0 === 'plan') ? planDateOf(e.date) : logDateOrThrow(e.date);
+  if (type === 'delete' && what0 === 'plan' ? !planDelOk(date) : plan && !planDateOk(date)) throw new Error('Plans are for today and the next two weeks.');
   if (type === 'activity' || type === 'cardio') {
     const k = logActKey(e.activity || e.key || e.name), name = k ? ACTS[k].name : String(e.activity || e.name || '').trim().replace(/^./, ch => ch.toUpperCase()).slice(0, 40);
     if (!name) throw new Error('Name the activity.');
@@ -212,7 +230,8 @@ function logDayPrompt(who, msgs) { // Version 41: the day this message is about,
   else if (D.src === 'mixed') h += 'more than one day (' + D.words.join(', ') + '): give each entry its own date.';
   else if (D.src === 'late') h += dayFull(D.date) + '. It is just after midnight and they named no day, so it goes on ' + dayFull(D.date) + ': say so, and that they can switch the day on the card.';
   else h += 'today, ' + dayFull(t) + '.';
-  h += ' Name the day in your reply.';
+  if (D.night) h += ' Sleep from last night goes on today, ' + dayFull(t) + ', the morning they woke.'; // Version 44 (V44-5)
+  h += ' A weekday in a plan is the coming one. Name the day in your reply.';
   return h;
 }
 const _chatToolsV25 = chatTools;

@@ -21,11 +21,12 @@ function bubbleHTML(who, m, label) {
 }
 function threadHTML(who) {
   const msgs = chatToday(who); let prev = 0, h = ''; // version 28: today's messages only
-  msgs.forEach(m => {
+  msgs.forEach((m, i) => {
     const t = Date.parse(m.at) || 0;
     if (!prev || t - prev >= CHAT_GAP) h += '<div class="ctime tiny muted">' + esc(chatWhen(m.at)) + '</div>';
     prev = t;
     h += bubbleHTML(who, m);
+    if (m.cut) h += '<p class="tiny muted chatcut"><span>That reply was cut short.</span>' + (i === msgs.length - 1 && !chatBusy[who] ? ' <button type="button" class="small tint" data-a="chat-send" data-text="Your last reply was cut short. Finish it.">Get the rest</button>' : '') + '</p>'; // Version 44 (V44-11)
   });
   return h;
 }
@@ -42,11 +43,16 @@ function chatListInner(who) {
     // version 28: "Coach is typing" with the dots moving after it; the reply's words replace it as they arrive
     (busy ? '<div class="cmsg coach typing" id="chatTyping"><p id="chatLive">' + esc(live) + '</p><span class="typingl" id="chatTypingL" aria-label="Coach is typing…"' + (live ? ' hidden' : '') + '>Coach is typing<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>' : '') +
     (state.chatToolNote && state.chatToolNote.who === who && !busy ? '<p class="tiny muted chatwhy" id="chatToolNote">Details: ' + esc(state.chatToolNote.text) + '</p>' : '') +
-    (state.chatNote === 'busy' ? '<p class="banner" id="chatBusyNote"><span>Try again in a minute.</span>' + chatWhyHTML() + '<button type="button" class="small tint" data-a="chat-again">Ask again</button></p>'
+    (state.chatNote === 'busy' ? '<p class="banner" id="chatBusyNote"><span>Try again in a minute. If it keeps saying this, your Claude usage limit has to reset first.</span>' + chatWhyHTML() + '<button type="button" class="small tint" data-a="chat-again">Ask again</button></p>'
       : state.chatNote === 'failed' ? '<p class="banner" id="chatFail"><span>The coach couldn\'t answer that time.</span>' + chatWhyHTML() + '<button type="button" class="small tint" data-a="chat-again">Ask again</button></p>' : '');
 }
 const chatWhyHTML = () => (state.chatWhy ? '<span class="tiny chatwhy" id="chatWhy">Details: ' + esc(state.chatWhy) + '</span>' : '');
-const chatChipsHTML = who => '<div class="chips" id="chatChips">' + CHAT_CHIPS[who === 'team' ? 'team' : 'me'].map(t => '<button type="button" data-a="chat-send" data-text="' + esc(t) + '"' + (chatBusy[who] ? ' disabled' : '') + '>' + esc(t) + '</button>').join('') + '</div>';
+// which suggested questions: the ones about the lift on screen while a lift is running
+function chatChipSet(who) {
+  if (who === 'team') return 'team'; if (!wm || wm.pid !== who || wm.saved || wm.plan.kind !== 'lift') return 'me';
+  const p = wmSlots()[wm.i]; if (!p) return 'liveWarm'; const s = wmSets(p); return s.next < 0 ? 'liveDone' : s.done ? 'liveOn' : 'liveNew';
+}
+const chatChipsHTML = who => '<div class="chips" id="chatChips">' + CHAT_CHIPS[chatChipSet(who)].map(t => '<button type="button" data-a="chat-send" data-text="' + esc(t) + '"' + (chatBusy[who] ? ' disabled' : '') + '>' + esc(t) + '</button>').join('') + '</div>';
 const chatOffHTML = () => '<p class="banner" id="chatOff">The coach can\'t answer right now. Everything else works as usual.</p>';
 function chatGrow(t) { if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(140, Math.max(40, t.scrollHeight)) + 'px'; }
 
@@ -125,6 +131,7 @@ function coachChatPatch() {
   const l = $('#chatList'); if (l) l.innerHTML = chatListInner(who);
   const pc = $('#chatPhotoChip'), pch = chatPhotoChip(who); // V43-16: a photo sent with a message takes its "Photo added" chip with it; V43-21: one whose call failed brings it back
   if (pc && !pch) pc.remove(); else if (!pc && pch) { const ci = $('#composer .chatin'); if (ci) ci.insertAdjacentHTML('beforebegin', pch); }
+  const cp = $('#chatChips'), cs = CHAT_CHIPS[chatChipSet(who)]; if (cp && Array.from(cp.children).map(b => b.dataset.text).join('|') !== cs.join('|')) cp.outerHTML = chatChipsHTML(who); // Version 44: sets the coach just logged change which questions fit
   const busy = !!chatBusy[who]; document.querySelectorAll('#chatChips button').forEach(b => { b.disabled = busy; }); const sb = $('#chatSend'); if (sb) sb.disabled = busy;
 }
 function coachAfter() {

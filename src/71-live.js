@@ -53,7 +53,7 @@ const restWord = s => (s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padSt
 /* --- the rest screen: "Next up" first, the timer smaller --- */
 function nextUpHTML(p, same) {
   const s = wmSets(p), sg = suggest(p.key, wm.date), sp = specFor(p.key, wm.date), ex = EX[p.key], rx = coachRx(wm.pid, p.key, wm.date), i = s.next < 0 ? 0 : s.next, set = rx.sets[i] || rx.sets[rx.sets.length - 1] || { w: sg.w, r: sp.hi };
-  const w = ex.bw ? '' : (same && s.w !== '' && !(rx.pattern !== 'straight' && set) ? s.w : set.w) + ' lb' + (ex.per ? ' each' : ''), reps = same && i > 0 && s.reps[i - 1] != null ? s.reps[i - 1] : set.r;
+  const w = ex.bw ? '' : wmSetW(p, i) + ' lb' + (ex.per ? ' each' : ''), reps = same && i > 0 && s.reps[i - 1] != null ? s.reps[i - 1] : set.r;
   if (same) return '<div class="wm-nextup big" id="wmNextUp"><div class="eyebrow">Next up</div><b>Set ' + (i + 1) + ' of ' + s.n + ' · ' + esc(ex.name) + '</b><span class="num">' + (w ? w + ' × ' : '') + reps + '</span></div>';
   const G = GUIDE[p.key], how = G && G.steps && G.steps[0] ? G.steps[0] : '';
   return '<div class="wm-nextup big" id="wmNextUp"><div class="eyebrow">Next ' + (eqOf(p.key) === 'machine' ? 'machine' : 'exercise') + '</div><b>' + esc(ex.name) + '</b><span class="tiny muted">' + esc(ex.equip) + '</span>' +
@@ -190,6 +190,10 @@ ACT['wk-rest'] = el => { const c = el.dataset.c, w = wkSet(), cur = c === 'big' 
 ACT['wk-ownclear'] = () => wkSave({ restEx: {} });
 // after a reload: a live lift that was running today comes back minimized, clock and rest timer where they were
 function liveComeBack() {
-  const t = todayIso(), d = state.drafts[t]; if (!state.pid || wm || state.ov || P(me()).plan !== 'program' || !d || !d.wm || !d.wm.live || !wmDraftOn(t)) return;
-  state.selDate = t; wmOpen({ kind: 'lift', title: d.wm.title || 'Lift', felt: d.checkin || null, day: kindFor(t, d), express: d.checkin === 'short' }, null, true, { mini: true });
+  if (!state.pid || wm || state.ov || P(me()).plan !== 'program') return;
+  // Version 44: a lift started before midnight and still going a few hours later is the day before's, and comes back too
+  const t = todayIso(), late = addDays(t, -1), on = x => { const d = state.drafts[x]; return !!(d && d.wm && d.wm.live && wmDraftOn(x)); };
+  const date = on(t) ? t : on(late) && Date.now() - (state.drafts[late].wm.at || 0) < 4 * 3600000 ? late : null; if (!date) return;
+  const d = state.drafts[date]; state.selDate = date; wmOpen({ kind: 'lift', title: d.wm.title || 'Lift', felt: d.checkin || null, day: kindFor(date, d), express: d.checkin === 'short' }, null, true, { mini: true });
+  state.selDate = t;
 }
