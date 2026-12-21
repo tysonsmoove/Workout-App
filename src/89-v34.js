@@ -266,11 +266,11 @@ liveContext = function (pid) {
   const sl = wmSlots(), m = wmM(), cur = sl[wm.i];
   // version 44: the numbers the person sees: what each set was done at, the next set, the rest left, last time, the clock
   const lb = (k, w) => (w == null ? 'bodyweight' : w + ' lb' + (EX[k].per ? ' each hand' : '')), target = p => { const sp = specFor(p.key, wm.date), sg = suggest(p.key, wm.date); return (sg.deload ? 2 : sp.sets) + ' × ' + repsOf41(sp) + (EX[p.key].bw ? '' : ' at ' + lb(p.key, sg.w)); };
-  const done = sl.filter(p => setsLogged(m, p.key)).map(p => EX[p.key].name + ' ' + setsShort(p.key, m.ex[p.key]) + ' (' + wmSets(p).done + ' of ' + wmSets(p).n + ' sets logged)');
+  const done = sl.filter(p => setsLogged(m, p.key)).map(p => EX[p.key].name + ' ' + setsShort(p.key, m.ex[p.key]) + ' (' + wmSets(p).done + ' of ' + wmSets(p).n + ' sets logged' + feltWords(p.key) + ')');
   const left = sl.filter(p => wmSets(p).next >= 0 && p !== cur).map(p => EX[p.key].name + ' ' + target(p));
   const rest = wm.rest ? wm.rest.end - Date.now() : null;
   let h = 'WORKOUT IN PROGRESS (' + (wm.mini ? 'minimized' : 'open on screen') + '): ' + (wm.plan.title || 'Lift') + ' (' + (DAYS[wmKind()] ? wmDayName(wmKind()) : '') + ' day)' + (wm.date !== todayIso() ? ', for ' + nice(wm.date) : '') + ', ' + Math.round(wmElapsed() / 60000) + ' min in. ' +
-    (rest != null && rest > 0 ? 'Resting now: ' + wmTime(rest) + ' left of ' + wmTime(wm.rest.total * 1000) + '. ' : wm.restDone && Date.now() - wm.restDone < 15 * 60000 ? 'Their rest ended ' + wmTime(Date.now() - wm.restDone) + ' ago. ' : 'Not resting. ');
+    (rest != null && rest > 0 ? 'Resting now: ' + wmTime(rest) + ' left of ' + wmTime(wm.rest.total * 1000) + '. ' : (wm.restDone || rest != null) && Date.now() - (wm.restDone || wm.rest.end) < 15 * 60000 ? 'Their rest ended ' + wmTime(Date.now() - (wm.restDone || wm.rest.end)) + ' ago. ' : 'Not resting. ');
   if (cur) { const x = wmSets(cur), opts = swapAlternatives(pid, sl, cur, false).slice(0, 4);
     h += 'Current exercise: ' + EX[cur.key].name + (setsLogged(m, cur.key) ? ' (started)' : ' (not started)') + ' [key ' + cur.key + ', ' + (x.next >= 0 ? 'set ' + (x.next + 1) + ' of ' + x.n + ' next' : 'all ' + x.n + ' sets done') + ']. ' +
       'Target ' + target(cur) + '. ' + (x.next >= 0 ? 'Next set on their screen: ' + (EX[cur.key].bw ? wm.r + ' reps' : lb(cur.key, wm.edit == null ? wm.w : wmSetW(cur, x.next)) + ' × ' + wm.r) + '. ' : '') + lastLine44(cur.key) +

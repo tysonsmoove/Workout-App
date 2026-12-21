@@ -316,10 +316,17 @@ function chatScroll() {
   if (chatSheetOpen()) { const l = $('#ov #chatList'); if (l) l.scrollTop = l.scrollHeight; return; }
   if (state.tab === 'coach' && $('#coachChat')) { barHush(); window.scrollTo(0, document.documentElement.scrollHeight); }
 }
+// version 45: over a live lift, the exercise the questions are about, and where the person is in it
+function chatNowHTML() {
+  const p = wm && wm.plan.kind === 'lift' && wm.i >= 0 ? wmSlots()[wm.i] : null; if (!p) return '';
+  const s = wmSets(p), i = s.reps.reduce((a, r, x) => (r != null ? x : a), -1), w = i >= 0 && !EX[p.key].bw ? setW(wmM().ex[p.key], i) : null;
+  return '<div class="chatnow" id="chatNow">' + fgThumb(p.key, 1.3) + '<div><b>' + esc(EX[p.key].name) + '</b><span class="num">' + (i < 0 ? 'Set 1 of ' + s.n + ' next' : 'Set ' + (i + 1) + ' of ' + s.n + ' done, ' + (w == null ? '' : w + ' lb × ') + s.reps[i] + (w == null ? ' reps' : '')) + '</span></div></div>';
+}
 OV.chat = { // the chat as a sheet: opened over live mode, so the workout stays where it is
   html: o => {
     const who = o.who, busy = !!chatBusy[who];
     let h = '<div class="ov tall chatsheet" role="dialog" aria-modal="true" aria-label="' + (who === 'team' ? 'Team chat' : 'Coach chat') + '" id="chatSheet">' + ovHead(who === 'team' ? 'Team chat' : 'Coach', who === 'team' ? 'You both read this one' : 'Just you and the coach');
+    h += who === 'team' ? '' : chatNowHTML();
     if (chatOff()) return h + chatOffHTML() + '<div class="row"><button type="button" class="small tint" data-a="ov-close">Close</button></div></div>';
     h += '<div class="chatlist" id="chatList" data-scroll aria-live="polite">' + chatListInner(who) + '</div>';
     return h + chatChipsHTML(who) + chatPhotoChip(who) + '<div class="chatin">' + chatPhotoBtn(who) + '<textarea id="chatText" class="plaintext" data-ovf="text" rows="1" maxlength="1000" placeholder="Message the coach" aria-label="Message">' + esc(o.text || '') + '</textarea>' +

@@ -144,7 +144,7 @@ ACT['wm-log'] = el => {
     if (tipPush({ live: true, lvl: 'some', ex: key, text: 'New best on ' + ex.name + ': ' + (ex.bw ? r + ' reps' : w + ' lb' + tipW(key)) + '. Previous best ' + (ex.bw ? best + ' reps' : best + ' lb') + '.' })) return;
   }
   const prev = i > 0 ? after.reps[i - 1] : null;
-  if (more && !ex.bw && r >= sp.hi) {
+  if (more && !ex.bw && r >= sp.hi && wm.view !== 'rest') { // the rest screen has its own "+5 lb" button (version 45)
     const step = Math.abs(ex.inc) || 5, up = ex.inc < 0 ? -step : step;
     if (tipPush({ live: true, lvl: 'more', ex: key, text: r + ' reps hit the top of ' + repsOf41(sp) + '. ' + (ex.inc < 0 ? step + ' lb less assistance' : '+' + step + ' lb') + ' next set?',
       acts: [{ label: 'Apply', run: () => { if (!wm) return; const nw = Math.max(0, Math.round((w + up) * 100) / 100); wm.bump = { key, w: nw, i: i + 1 }; wm.w = nw; wmPatch('wmW', wm.w); toast('Next set: ' + nw + ' lb.'); } }, notNow] })) return;

@@ -315,7 +315,7 @@ const CHECKIN_WORDS = { strong: 'feeling strong', short: 'short on time', tired:
 // after-workout ratings. Old records have none of them and read exactly as before.
 // Version 26: a swap made after sets were logged keeps those sets: the exercise swapped out is cut to the sets it has
 // (`cut`, key -> sets) and the new one is added right after it (`split`, [{ after: base, key, from }]).
-const V24_KEEP = ['rest', 'taken', 'rate', 'addon', 'cut', 'split', 'rebuild']; // version 29: rebuild, the coach's change to today's workout
+const V24_KEEP = ['rest', 'taken', 'rate', 'setRate', 'addon', 'cut', 'split', 'rebuild']; // version 29: rebuild, the coach's change to today's workout; version 45: setRate, how each set felt
 // Total volume = weight × reps, added up. A dumbbell exercise logged "each hand" counts both dumbbells (weight × 2);
 // bodyweight moves add nothing. Per-set weights, when a set was lifted at its own weight, are used set by set.
 function volumeOf(ex) {

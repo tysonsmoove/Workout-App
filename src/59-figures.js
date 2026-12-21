@@ -226,3 +226,26 @@ FIG.st_row = { tempo: 'up', labels: ['Pull', 'Return slowly'],
   marks: [{ j: 'E', t: 'elbows drive straight back past your sides' }, { j: J => fqUp(J.S, 9.4, 12), t: 'chest stays on the pad' }] };
 // the other three circuit stations use the lifts' own pictures
 const FIG_ALIAS = { st_legpress: 'legpress', st_chest: 'chestpress', st_latpull: 'latpull' };
+// The muscles each move works, the main one first: those are lit in the picture and named beside it (version 45).
+const FIG_MUS = { squat: ['quads', 'glutes'], goblet: ['quads', 'glutes'], legpress: ['quads', 'glutes'], legext: ['quads'], legcurl: ['hams'], splitsquat: ['quads', 'glutes'], lunge: ['quads', 'glutes'], calf: ['calves'],
+  dbrdl: ['hams', 'glutes', 'lowback'], bbrdl: ['hams', 'glutes', 'lowback'], hipthrust: ['glutes', 'hams'], dbbench: ['chest', 'triceps'], inclinedb: ['chest', 'delts', 'triceps'], chestpress: ['chest', 'triceps'],
+  shoulderpress: ['delts', 'triceps'], dbshoulder: ['delts', 'triceps'], pushdown: ['triceps'], dbtri: ['triceps'], pecdeck: ['chest'], latraise: ['delts'], cablelat: ['delts'], latpull: ['lats', 'biceps'], assistpull: ['lats', 'biceps'],
+  seatedrow: ['lats', 'upperback', 'biceps'], dbrow: ['lats', 'upperback', 'biceps'], st_row: ['lats', 'upperback', 'biceps'], dbcurl: ['biceps'], hammer: ['biceps', 'forearms'], cablecurl: ['biceps'], machinecurl: ['biceps'], inclinecurl: ['biceps'],
+  facepull: ['reardelts', 'upperback'], reardelt: ['reardelts', 'upperback'], crunch: ['abs'], legraise: ['abs'], benchtuck: ['abs'],
+  sx_chest: ['chest'], sx_shoulder: ['reardelts'], sx_calf: ['calves'], sx_reach: ['hams'], sx_butterfly: ['groin'], sx_figure4: ['glutes'], sx_knees: ['lowback'], sx_child: ['lowback', 'lats'],
+  walk: ['calves', 'quads'], treadmill: ['calves', 'quads'], bike: ['quads', 'glutes'], stair: ['glutes', 'quads'] };
+const FIG_MUS_NAME = { quads: 'Quads', glutes: 'Glutes', hams: 'Hamstrings', calves: 'Calves', chest: 'Chest', triceps: 'Triceps', delts: 'Shoulders', reardelts: 'Rear shoulders', lats: 'Lats', upperback: 'Upper back', lowback: 'Lower back', biceps: 'Biceps', forearms: 'Forearms', abs: 'Abs', groin: 'Inner thighs' };
+/* --- moves on a machine that keeps going: made from a formula, so a stride never stutters (version 45) --- */
+const fqGait = (ph, len, lift) => { ph = ((ph % 1) + 1) % 1; const st = 0.6; // one foot: on the floor going back, then swinging forward
+  if (ph < st) { const t = ph / st; return { x: len * (1 - 2 * t), y: 0, ft: t < 0.15 ? 90 + 16 * (1 - t / 0.15) : t > 0.7 ? 90 - 42 * (t - 0.7) / 0.3 : 90 }; }
+  const t = (ph - st) / (1 - st), e = t * t * (3 - 2 * t); return { x: -len + 2 * len * e, y: lift * Math.sin(Math.PI * Math.min(1, t * 1.05)), ft: 48 + 58 * e }; };
+const fqWalk = (x0, fl) => t => { const a = fqGait(t, 13, 6), b = fqGait(t + 0.5, 13, 6), s = Math.sin(2 * Math.PI * (t + 0.2)), bob = 0.9 * Math.cos(4 * Math.PI * (t + 0.05));
+  const foot = q => [x0 + q.x, fl - 4 - q.y - (q.ft < 90 ? (90 - q.ft) * 0.11 : 0)];
+  return { anchor: 'hip', at: [x0, fl - 52 + bob], lean: 5, footAt: foot(a), ft: a.ft, foot2At: foot(b), ft2: b.ft, ua: -26 * s, fa: -26 * s + 38, ua2: 26 * s, fa2: 26 * s + 38 }; };
+FIG.walk = { sec: 1.15, gen: fqWalk(100, FG.FLOOR), marks: [], labels: [] };
+FIG.treadmill = { sec: 1.15, gen: fqWalk(96, FG.FLOOR - 8), marks: [], eq: () => ({ back: fgBox(62, FG.FLOOR - 8, 74, 5, 2.5, 'fge fgfill') + EQ.bar([66, FG.FLOOR - 1.5], [132, FG.FLOOR - 1.5], 3) + EQ.bar([130, FG.FLOOR - 6], [136, 66], 3) + EQ.bar([136, 67], [122, 71], 3) + fgBox(129, 57, 12, 9, 2, 'fge fgfill') }) };
+FIG.bike = { sec: 1.2, gen: t => { const c = [106, 112], r = 8.5, p = q => [c[0] + r * Math.sin(q), c[1] - r * Math.cos(q)], w = 2 * Math.PI * t, a = p(w), b = p(w + Math.PI);
+    return { anchor: 'hip', at: [88, 77], lean: 24, footAt: [a[0] - 3, a[1] - 4], ft: 84, foot2At: [b[0] - 3, b[1] - 4], ft2: 84, hand: [121, 70] }; }, marks: [],
+  eq: (J, p) => ({ back: fgDot([126, 118], 15, 'fge') + fgDot([126, 118], 2.4, 'fge fgfill') + EQ.bar([88, 84], [96, 112], 3) + EQ.bar([96, 112], [126, 118], 3) + EQ.bar([98, 112], [120, 78], 3) + EQ.bar([120, 78], [122, 70], 3) + EQ.pad([81, 83.5], 14, 92, 4.6) + EQ.bar([84, FG.FLOOR], [98, 112], 3) + EQ.bar([78, FG.FLOOR], [138, FG.FLOOR], 3) + EQ.bar([106, 112], [p.foot2At[0] + 3, p.foot2At[1] + 5], 2.2), front: EQ.bar([106, 112], [p.footAt[0] + 3, p.footAt[1] + 5], 2.4) + fgDot([106, 112], 2.6, 'fge fgfill') }) };
+FIG.stair = { sec: 1.7, gen: t => { const s = Math.sin(2 * Math.PI * t), y1 = 116 + 7 * s, y2 = 116 - 7 * s; return { anchor: 'hip', at: [92, 69], lean: 14, footAt: [100, y1], ft: 88, foot2At: [100, y2], ft2: 88, hand: [119, 62] }; }, marks: [],
+  eq: (J, p) => ({ back: EQ.bar([92, p.foot2At[1] + 5.4], [130, 118], 2.6) + fgBox(92, p.foot2At[1] + 4.2, 20, 2.8, 1.4, 'fge fgfill') + fgBox(122, 100, 18, FG.FLOOR - 100, 3, 'fge fgfill') + EQ.bar([130, 102], [132, 48], 3) + EQ.bar([131, 58], [112, 64], 2.6) + fgBox(126, 38, 13, 10, 2, 'fge fgfill') + EQ.bar([82, FG.FLOOR], [142, FG.FLOOR], 3), front: EQ.bar([92, p.footAt[1] + 5.4], [130, 118], 2.6) + fgBox(92, p.footAt[1] + 4.2, 20, 2.8, 1.4, 'fge fgfill') }) };

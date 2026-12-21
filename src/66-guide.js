@@ -123,18 +123,16 @@ async function gdPhotoPick(key, pid, file, live) { // live: picked in the live w
 }
 document.addEventListener('change', e => { const el = e.target; if (!el || el.type !== 'file' || !el.classList || !el.classList.contains('gphotoin')) return;
   const f = el.files && el.files[0]; el.value = ''; if (f) gdPhotoPick(el.dataset.gk, el.dataset.pid || me(), f, el.dataset.live === '1'); });
-/* --- Version 42: the same photo in the live workout, beside the how-to figure --- */
-// The right tile of two: this person's photo of the machine for this exercise (tap: full screen, with Replace), or
-// "Add photo", which opens the camera and stores the picture exactly as the guide does (the same place, so the guide
-// shows it too). Without the assets ability and with no photo, there is no tile: the figure alone, as before.
-// Delete stays in the guide. "My settings" goes under the photo as one short line.
+/* --- Version 42: the same photo in the live workout (version 45: a small tile beside How to) --- */
+// This person's photo of the machine for this exercise (tap: full screen, with Replace), or a camera to add one, which
+// stores the picture exactly as the guide does (the same place, so the guide shows it too). Without the assets ability
+// and with no photo there is no tile. Delete stays in the guide.
 function livePhotoHTML(key, pid) {
-  const g = gearOf(pid, key), id = g.photo, has = gdPhotoOk(id), can = !!caps.assets, busy = !!gdBusy[pid + ':' + key];
+  const id = gearOf(pid, key).photo, has = gdPhotoOk(id), can = !!caps.assets, busy = !!gdBusy[pid + ':' + key];
   if (!has && !can) return '';
-  const tile = busy ? '<div class="wm-phototile busy" id="wmPhotoTile" role="status"><span>Saving…</span></div>'
+  return busy ? '<div class="wm-phototile busy" id="wmPhotoTile" role="status" aria-label="Saving the photo">…</div>'
     : has ? '<button type="button" class="wm-phototile" id="wmPhotoTile" data-a="wm-photo-open" data-k="' + key + '" aria-label="My photo of the ' + esc(gdName(key)) + ', tap to see it full screen"><img class="gphoto" src="/_blob/' + id + '" alt="" decoding="async"></button>'
-      : '<label class="wm-phototile add" id="wmPhotoAdd">' + icon('camera') + '<b>Add photo</b><span class="tiny">Snap this machine</span><input type="file" class="gphotoin" accept="image/*" capture="environment" data-gk="' + key + '" data-pid="' + pid + '" data-live="1" aria-label="Add photo: snap this machine"></label>';
-  return '<div class="wm-photocol">' + tile + (g.note ? '<p class="tiny muted wm-photonote" id="wmPhotoNote">' + esc(g.note) + '</p>' : '') + '</div>';
+      : '<label class="wm-phototile add" id="wmPhotoAdd">' + icon('camera') + '<input type="file" class="gphotoin" accept="image/*" capture="environment" data-gk="' + key + '" data-pid="' + pid + '" data-live="1" aria-label="Add photo: snap this machine"></label>';
 }
 function livePhotoFullHTML(key, pid) {
   const id = gearOf(pid, key).photo, busy = !!gdBusy[pid + ':' + key]; if (!gdPhotoOk(id)) return '';
