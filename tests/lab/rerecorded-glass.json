@@ -1,0 +1,50 @@
+{
+ "name": "Glass tab bar",
+ "ref": "3655178",
+ "note": "Steps the glass tab bar changed on purpose (docs/DELIBERATE-FIXES.md, GN1): the steps where the new bar changes more of the picture than the lab allows for noise (0.2%). Each listed step is compared with this version's own recording (made from ref); every other step with the layers before it. No text, no write and nothing sent to the coach changed.",
+ "kinds": [
+  {
+   "name": "The tab bar at the bottom is clearer glass: a thinner fill, less blur, a lit rim and a darker or lighter bubble (GN1). Only the picture differs",
+   "webkit": 10,
+   "chromium": 10
+  }
+ ],
+ "webkit": {
+  "steps": {
+   "15-me-looks": {
+    "2": [
+     "001-dark-train",
+     "002-dark-look-card",
+     "003-dark-preset-brick",
+     "004-dark-preset-peony",
+     "005-dark-preset-lagoon",
+     "006-dark-preset-honey",
+     "007-dark-backdrop-dots",
+     "008-dark-backdrop-stripes",
+     "009-dark-backdrop-plain",
+     "010-dark-backdrop-checkers"
+    ]
+   }
+  },
+  "writes": {}
+ },
+ "chromium": {
+  "steps": {
+   "15-me-looks": {
+    "2": [
+     "001-dark-train",
+     "002-dark-look-card",
+     "003-dark-preset-brick",
+     "004-dark-preset-peony",
+     "005-dark-preset-lagoon",
+     "006-dark-preset-honey",
+     "007-dark-backdrop-dots",
+     "008-dark-backdrop-stripes",
+     "009-dark-backdrop-plain",
+     "010-dark-backdrop-checkers"
+    ]
+   }
+  },
+  "writes": {}
+ }
+}
