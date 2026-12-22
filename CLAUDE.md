@@ -20,7 +20,11 @@ A broken build costs them a set. These rules are standing orders from Tyson.
 5. Recordings that differ on purpose: re-record only the lab steps a version changed on purpose, list them in that
    version's `tests/lab/rerecorded-vNN.json` (named in `tests/lab/oracle.json` "rerecorded", with the version's commit),
    commit the list with the version, and list every re-recorded step in the report. Any other difference still blocks.
-6. The published page is `index.html` inside the runtime's wrapper. `tests/serve.js` holds the exact wrapper
+6. Flaky has rules (Tyson, Dec 21). A check that fails counts as flaky only if it then passes alone three times in a
+   row; report it with its suite, check name and error. Anything touching the live workout, resume, the rest timer or
+   saving a workout must pass under load too: if it does not, it is a real timing bug. Put it on
+   `docs/DELIBERATE-FIXES.md` and fix it before publishing.
+7. The published page is `index.html` inside the runtime's wrapper. `tests/serve.js` holds the exact wrapper
    (`wrap()`); the lab always tests the wrapped page.
 
 ## Data
