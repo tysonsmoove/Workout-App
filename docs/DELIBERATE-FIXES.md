@@ -257,6 +257,12 @@ options.
 | D4 | A sideways swipe on a day with the finger moving left goes to the day before. | The iPhone convention: finger moves left = next day. The same direction everywhere the app swipes between days. | Part A | 03-train-nav, the day-swipe step (the flow's expected day changes) | found |
 | D5 | A first open on a phone with history shows four pop-ups in a row (two badges, two final weeks). | One welcome-back card that combines what those pop-ups say, most important first, each part dismissible. With a flow step. | Part B | every flow's boot steps on a seeded account | planned |
 
+## Waiting for a version after 44 (reported by Tyson)
+
+| # | Where | What it does | What it should do | Status |
+|---|---|---|---|---|
+| CS1 | The coach chat sheet opened over a live workout (`OV.chat` in `src/78-chat.js`; the sheet swipe in `src/63-nav.js`) | A swipe down on a long chat scrolls the chat instead of closing the sheet. Cause, found by reading and not reproduced yet: the swipe closes a sheet only when nothing under the finger is scrolled (`atScrollTop`), and a long chat that has been scrolled down is. | A swipe down closes the sheet on a long chat too, and earlier messages can still be scrolled to. How the two are told apart is to be settled with the fix. | found |
+
 ## Judgment calls for Tyson (next phase report)
 
 - Coach wording. The rule is that the coach's prompts and tool texts stay as they are, so these two typos are not
