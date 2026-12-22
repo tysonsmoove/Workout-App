@@ -98,8 +98,8 @@
   },
   {
    "file": "63-nav.js",
-   "lines": 242,
-   "bytes": 21229,
+   "lines": 322,
+   "bytes": 27966,
    "head": "Version 21: the week strip, the month view, day swipes, the tab bar, sheet gestures"
   },
   {
@@ -4961,10 +4961,31 @@
    "in": "(anonymous)"
   },
   {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "63-nav.js",
+   "line": 193,
+   "in": "tbStep"
+  },
+  {
+   "kind": "requestAnimationFrame",
+   "ms": "",
+   "file": "63-nav.js",
+   "line": 209,
+   "in": "tbLift"
+  },
+  {
+   "kind": "setTimeout",
+   "ms": "140",
+   "file": "63-nav.js",
+   "line": 225,
+   "in": "(anonymous)"
+  },
+  {
    "kind": "setTimeout",
    "ms": "200",
    "file": "63-nav.js",
-   "line": 188,
+   "line": 268,
    "in": "sheetBack"
   },
   {
@@ -5281,42 +5302,91 @@
    "target": "document",
    "event": "'click'",
    "file": "63-nav.js",
-   "line": 148,
+   "line": 150,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointerdown'",
+   "file": "63-nav.js",
+   "line": 222,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointermove'",
+   "file": "63-nav.js",
+   "line": 227,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointerup'",
+   "file": "63-nav.js",
+   "line": 232,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'pointercancel'",
+   "file": "63-nav.js",
+   "line": 233,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'dragstart'",
+   "file": "63-nav.js",
+   "line": 234,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'contextmenu'",
+   "file": "63-nav.js",
+   "line": 235,
+   "in": "(top level)"
+  },
+  {
+   "target": "document",
+   "event": "'click'",
+   "file": "63-nav.js",
+   "line": 236,
    "in": "(top level)"
   },
   {
    "target": "window",
    "event": "'scroll'",
    "file": "63-nav.js",
-   "line": 166,
+   "line": 246,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchstart'",
    "file": "63-nav.js",
-   "line": 189,
+   "line": 269,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchmove'",
    "file": "63-nav.js",
-   "line": 207,
+   "line": 287,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchend'",
    "file": "63-nav.js",
-   "line": 228,
+   "line": 308,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchcancel'",
    "file": "63-nav.js",
-   "line": 241,
+   "line": 321,
    "in": "(top level)"
   },
   {
@@ -6643,8 +6713,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12240,
-  "bytes": 1190456,
+  "lines": 12320,
+  "bytes": 1197193,
   "functionReassignments": 80,
   "chains": 51,
   "redeclaredFunctions": 0,
@@ -6653,8 +6723,8 @@
   "ovKeys": 28,
   "ovOverrides": 0,
   "sheetMethodWraps": 2,
-  "timers": 58,
-  "listeners": 117,
+  "timers": 61,
+  "listeners": 124,
   "observers": 4,
   "snapshots": 4
  }
