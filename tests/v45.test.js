@@ -195,6 +195,8 @@ const SECTIONS = {
     const h = await open({ docs: { ['profiles/tyson/plans/' + WED]: { v: 1, date: WED, plan: 'lift', by: 'coach', title: 'Quick pump', at: WED + 'T12:00:00Z', workout: [{ key: 'legpress', sets: 3, reps: 10, w: 200 }, { key: 'dbcurl', sets: 3, reps: 10, w: 25 }] } } }), S = h.S;
     C('K1 the name of the workout is on the lift screen', (await h.t('#wmWk')) === 'Quick pump', await h.t('#wmWk')); await h.log(); C('K2 and on the rest screen', (await h.t('#wmWk')) === 'Quick pump', await h.t('#wmWk')); await S.tap('#wmMin'); await h.ff(700);
     const row = await h.t('[data-row="draft"]'); C('K3 minimized, its draft on Train has the same name, not "Full Body A"', /Quick pump/.test(row || '') && !/Full Body/.test(row || ''), row); const trips = await h.end(); C('K4 no page errors', !trips.length, j(trips));
+    const h2 = await open({ docs: { ['profiles/tyson/plans/' + WED]: { v: 1, date: WED, plan: 'lift', by: 'coach', title: 'Core', at: WED + 'T12:00:00Z', workout: [{ key: 'legraise', sets: 2, reps: 12 }, { key: 'dbcurl', sets: 2, reps: 10, w: 25 }] } } });
+    const last = await h2.t('#wmLast'), why = await h2.t('#wmWhy'); C('K5 a first-time bodyweight lift says "First time." once', last === 'First time.' && !/First time/.test(why || '') , j([last, why])); const t2 = await h2.end(); C('K6 no page errors', !t2.length, j(t2));
   },
   async I(B, open, C) {
     const h = await open(), S = h.S; await h.log(); await h.go(); await h.log(); await h.go(); await S.tap('#wm [data-a="wm-finish"]'); await h.ff(900);

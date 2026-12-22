@@ -7379,7 +7379,7 @@ function wmLiftHTML() {
   }
   const p = slots[wm.i], key = p.key, ex = EX[key], sp = specFor(key, wm.date), sg = suggest(key, wm.date), s = wmSets(p), e = wmM().ex[key];
   const editing = wm.edit != null, idx = editing ? wm.edit : s.next, done = s.next < 0 && !editing, pk = wm.parkAsk ? parkedWaiting() : null, felt = feltOf(key), last = i => sg.last && sg.last.reps[i] != null ? (ex.bw ? '' : setW(sg.last, i) + ' × ') + sg.last.reps[i] : null;
-  const why = s.done || editing ? '' : (p.addon && wmM().addonWhy ? [wmM().addonWhy] : []).concat(coachRx(wm.pid, key, wm.date, { base: p.base }).why).slice(0, 2).join(' ');
+  const why = s.done || editing ? '' : (p.addon && wmM().addonWhy ? [wmM().addonWhy] : []).concat(coachRx(wm.pid, key, wm.date, { base: p.base }).why).slice(0, 2).map(x => x.replace(/^First time\. (?=\S)/, '')).join(' '); // version 45: the line above it says "First time." already
   h += '<div class="wm-body wm-liftv">' + restChipHTML() + '<div class="wm-demo" id="wmDemo">' + figStageHTML(key, 'wm', ex.name, wmHowBtn(key) + (GUIDE[key] ? livePhotoHTML(key, wm.pid) : '')) + '</div><div class="wm-lift">' + (pk ? parkAskHTML(pk) : '') +
     (wm.i === 0 && !wmLiftAny() ? busyNow(wm.pid, Number(tzHour.format(new Date())) % 24).filter(b => b.key === key).map(b => '<p class="banner" id="wmBusy">' + esc(EX[b.key].name) + ' is usually busy around ' + hourWord(b.hour) + ', so it is first today.</p>').join('') : '') +
     '<div class="wm-head"><div><h2 id="wmName">' + esc(ex.name) + (sp.optional ? ' <span class="chip">if there\'s time</span>' : '') + (key !== p.base ? ' <span class="chip">swapped</span>' : '') + '</h2>' +

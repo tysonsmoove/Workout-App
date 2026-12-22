@@ -314,6 +314,7 @@ WebKit and Chromium, unless another file is named.
 | V45-1 | A coach tip over the live workout (`.tipb` in `src/style.css`) | The bubble is see-through, so its text overlaps the text under it. | Solid. | fixed; G3 |
 | V45-2 | The machine photo, full screen (`.wm-photofull` in `src/style.css`) | Held to 260 px at the top of the screen. | It fills the screen. | fixed; F5 |
 | V45-3 | Train, while a workout the coach planned is minimized (`todayRows` in `src/61-ui-today.js`) | Two rows for one workout: "Workout in progress" with the coach's name, and the draft as "Full Body A". | Both say the coach's name. | fixed; K3 |
+| V45-4 | Live, a bodyweight lift done for the first time (`wmLiftHTML` in `src/65-workout.js`) | "First time." twice in a row: once on its own line, once at the start of the note under it. | The note says only "Work toward 15 per set." | fixed; K5 |
 
 CS1, reported by Tyson (the coach chat over a live workout does not close on a swipe down when the chat is long), is
 fixed here too (`chatSheetHead` in `src/63-nav.js`, checks in `tests/chat-sheet.test.js`, and J1 to J4). How to and Change
