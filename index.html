@@ -6074,7 +6074,7 @@ function todayRows(pid, date) {
     else rows.push(todayRow(date, 'prog', open, icon('lift'), esc(DAYS[rec.day] ? DAYS[rec.day].name : 'Lift'), 'No sets saved · tap to check' + more));
   } else if (typed && !(n && n.kind === 'rest' && d.kindSel === 'rest')) { // sets typed but not saved yet: one row, so they are not lost from sight
     const k = kindFor(date, d), cw = DAYS[k] ? dayWorkout(pid, date) : null; // version 41: the coach's name for a planned workout
-    rows.push(todayRow(date, 'draft', 'data-a="lift-open"', icon('edit'), esc(cw && cw.coach && cw.kind === k ? cw.title : DAYS[k] ? DAYS[k].name : k === 'rest' ? 'Rest day' : 'Treadmill'), (d.recovered ? 'Recovered draft' : 'Draft') + ' · not saved yet'));
+    rows.push(todayRow(date, 'draft', 'data-a="lift-open"', icon('edit'), esc(cw && cw.coach && cw.kind === k ? cw.title : DAYS[k] ? (d.wm && d.wm.name) || DAYS[k].name /* version 45: the name the live workout runs under */ : k === 'rest' ? 'Rest day' : 'Treadmill'), (d.recovered ? 'Recovered draft' : 'Draft') + ' · not saved yet'));
   }
   (n ? n.acts : []).forEach(a => rows.push(todayRow(date, a.id, 'data-a="' + (isHk(a) ? 'hk-info' : 'act-edit') + '" data-id="' + esc(a.id) + '"', actIcon(a), esc(actName(a)) + (a.hurt ? ' <span class="chip warn">pain noted</span>' : ''),
     a.min + ' min' + (actDist(a) ? ' · ' + actDist(a) : '') + (a.mv === false ? ' · recovery' : '') + (a.feel && FEELS[a.feel] ? ' · ' + FEELS[a.feel] : ''))));

@@ -11,6 +11,7 @@
 //   H  the small pill is still there for whoever picks it, and the pill's card in Me > Workout
 //   I  the finish screen: one card per lift, what went up
 //   J  a swipe down closes a long coach chat, and the live workout's own sheets
+//   K  the workout's own name: on the lift and rest screens, and on Train while it is minimized
 const { check, finish } = require('./helpers');
 // Chromium runs the workout full screen, and a full-screen window cannot be resized
 const size = async (S, v) => { await S.M(() => document.fullscreenElement ? document.exitFullscreen() : null); await S.page.setViewportSize(v); };
@@ -189,6 +190,11 @@ const SECTIONS = {
     await S.tap('#wmChange'); await h.ff(400); let b = await box('#wmChangeSheet .wm-sheethead'); await swipe(b.x - 60, b.y, 300); C('J5 a swipe down closes Change', !(await h.has('#wmChangeSheet')) && (await h.has('#wmLog')));
     await S.tap('#wmHowBtn'); await h.ff(400); b = await box('#wmHowSheet .wm-sheethead'); await swipe(b.x - 60, b.y, 300); C('J6 and How to', !(await h.has('#wmHowSheet')) && (await h.has('#wmLog')));
     const trips = await h.end(); C('J7 no page errors', !trips.length, j(trips));
+  },
+  async K(B, open, C) {
+    const h = await open({ docs: { ['profiles/tyson/plans/' + WED]: { v: 1, date: WED, plan: 'lift', by: 'coach', title: 'Quick pump', at: WED + 'T12:00:00Z', workout: [{ key: 'legpress', sets: 3, reps: 10, w: 200 }, { key: 'dbcurl', sets: 3, reps: 10, w: 25 }] } } }), S = h.S;
+    C('K1 the name of the workout is on the lift screen', (await h.t('#wmWk')) === 'Quick pump', await h.t('#wmWk')); await h.log(); C('K2 and on the rest screen', (await h.t('#wmWk')) === 'Quick pump', await h.t('#wmWk')); await S.tap('#wmMin'); await h.ff(700);
+    const row = await h.t('[data-row="draft"]'); C('K3 minimized, its draft on Train has the same name, not "Full Body A"', /Quick pump/.test(row || '') && !/Full Body/.test(row || ''), row); const trips = await h.end(); C('K4 no page errors', !trips.length, j(trips));
   },
   async I(B, open, C) {
     const h = await open(), S = h.S; await h.log(); await h.go(); await h.log(); await h.go(); await S.tap('#wm [data-a="wm-finish"]'); await h.ff(900);

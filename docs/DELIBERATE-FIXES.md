@@ -302,7 +302,7 @@ WebKit and Chromium, unless another file is named.
 | The plates (`platesOf` in `src/71-live.js`) | Nothing | What goes on each side of a 45 lb bar, under the weight, for barbell lifts | D1 to D4 |
 | The figures (`src/58-figure.js`, `src/59-figures.js`) | Small, in a card. No figure for the treadmill, the bike, the stair stepper or the track | Bigger, with the working muscles named and lit. All four have one | E1 to E6; v19 W |
 | The machine photo (`livePhotoHTML` in `src/66-guide.js`) | A large tile next to the figure | A small tile beside How to; a tap still opens it full screen | F1 to F6; v42 S |
-| Which workout this is (`wmTopHTML` in `src/65-workout.js`) | "Lift 1 of 7 · Full Body A" above the exercise's name | The name is under the lap strip, on every exercise and on the rest screen; the strip itself counts | v41 P, v44 G7 |
+| Which workout this is (`wmTopHTML` in `src/65-workout.js`) | "Lift 1 of 7 · Full Body A" above the exercise's name | The name is under the lap strip, on every exercise and on the rest screen; the strip itself counts | K1, K2; v41 P, v44 G7 |
 | Log Set | Could be below the fold with a note, a photo and a tip on the screen | In view on every lift, on a small phone too | G1 |
 | The finish screen (`rateHTML` in `src/71-live.js`) | A list of names | A card per lift: its picture, its sets, what went up | I1 to I3 |
 | The "Best swap for ..." tip on Taken (`src/84-tips.js`) | A bubble over the swap list, made by replacing the `wm-taken` action | Gone: the coach's best swap is the first one in the Change sheet | v26b W7 |
@@ -313,6 +313,7 @@ WebKit and Chromium, unless another file is named.
 |---|---|---|---|---|
 | V45-1 | A coach tip over the live workout (`.tipb` in `src/style.css`) | The bubble is see-through, so its text overlaps the text under it. | Solid. | fixed; G3 |
 | V45-2 | The machine photo, full screen (`.wm-photofull` in `src/style.css`) | Held to 260 px at the top of the screen. | It fills the screen. | fixed; F5 |
+| V45-3 | Train, while a workout the coach planned is minimized (`todayRows` in `src/61-ui-today.js`) | Two rows for one workout: "Workout in progress" with the coach's name, and the draft as "Full Body A". | Both say the coach's name. | fixed; K3 |
 
 CS1, reported by Tyson (the coach chat over a live workout does not close on a swipe down when the chat is long), is
 fixed here too (`chatSheetHead` in `src/63-nav.js`, checks in `tests/chat-sheet.test.js`, and J1 to J4). How to and Change
