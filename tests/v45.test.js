@@ -12,6 +12,7 @@
 //   I  the finish screen: one card per lift, what went up
 //   J  a swipe down closes a long coach chat, and the live workout's own sheets
 //   K  the workout's own name: on the lift and rest screens, and on Train while it is minimized
+//   L  while How to or Change is open nothing behind it takes a tap; a message never blocks what is under it
 const { check, finish } = require('./helpers');
 // Chromium runs the workout full screen, and a full-screen window cannot be resized
 const size = async (S, v) => { await S.M(() => document.fullscreenElement ? document.exitFullscreen() : null); await S.page.setViewportSize(v); };
@@ -197,6 +198,23 @@ const SECTIONS = {
     const row = await h.t('[data-row="draft"]'); C('K3 minimized, its draft on Train has the same name, not "Full Body A"', /Quick pump/.test(row || '') && !/Full Body/.test(row || ''), row); const trips = await h.end(); C('K4 no page errors', !trips.length, j(trips));
     const h2 = await open({ docs: { ['profiles/tyson/plans/' + WED]: { v: 1, date: WED, plan: 'lift', by: 'coach', title: 'Core', at: WED + 'T12:00:00Z', workout: [{ key: 'legraise', sets: 2, reps: 12 }, { key: 'dbcurl', sets: 2, reps: 10, w: 25 }] } } });
     const last = await h2.t('#wmLast'), why = await h2.t('#wmWhy'); C('K5 a first-time bodyweight lift says "First time." once', last === 'First time.' && !/First time/.test(why || '') , j([last, why])); const t2 = await h2.end(); C('K6 no page errors', !t2.length, j(t2));
+  },
+  async L(B, open, C) {
+    const h = await open(), S = h.S;
+    // what a finger finds at the middle of an element, and which controls behind an open sheet still take a tap
+    const hit = sel => S.M(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (e === t || e.contains(t)); }, sel);
+    const behind = () => S.M(() => Array.from(document.querySelectorAll('#wm button, #wm [data-a]')).filter(e => !e.closest('.wm-sheet') && getComputedStyle(e).pointerEvents !== 'none' && !e.closest('[inert]')).length);
+    for (const [name, btn, sheet] of [['How to', '#wmHowBtn', '#wmHowSheet'], ['Change', '#wmChange', '#wmChangeSheet']]) {
+      const b0 = await behind(); await S.tap(btn); await S.waitFor(sheet); await h.ff(500); const b1 = await behind();
+      C('L1 ' + name + ': with the sheet open, nothing behind it takes a tap or is read out', b0 > 5 && b1 === 0, j([b0, b1]));
+      await S.page.touchscreen.tap(196, 20); await S.waitFn(q => !document.querySelector(q), sheet).catch(() => {}); await h.ff(300); const b2 = await behind();
+      C('L2 ' + name + ': a tap above the sheet closes it, and the screen takes taps again', !(await h.has(sheet)) && b2 === b0, j([b0, b2]));
+    }
+    // a swap puts a message with Undo over the figure
+    await S.tap('#wmChange'); await S.waitFor('#wmSwaps'); await S.tap('#wmSwaps [data-a="wm-swapto"]'); await S.waitFor('#toast.act:not([hidden])'); await h.ff(500);
+    const thr = await S.M(() => { const t = document.getElementById('toast'), r = t.getBoundingClientRect(), e = document.elementFromPoint(r.left + 14, r.top + r.height / 2); return !!e && !t.contains(e); });
+    C('L3 a message over the live screen lets a tap through to what is under it', thr); C('L4 but its Undo takes the tap', await hit('#toast [data-a="swap-undo"]'));
+    await S.tap('#toast [data-a="swap-undo"]'); await h.ff(500); C('L5 and undoes the swap', /undone/i.test(await h.t('#toast') || ''), await h.t('#toast')); const trips = await h.end(); C('L6 no page errors', !trips.length, j(trips));
   },
   async I(B, open, C) {
     const h = await open(), S = h.S; await h.log(); await h.go(); await h.log(); await h.go(); await S.tap('#wm [data-a="wm-finish"]'); await h.ff(900);

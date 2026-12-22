@@ -239,7 +239,11 @@ async function chatAsk(who) {
   const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; if (photo) chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
   // Version 43 (V43-20): taken before the first redraw, so its "Photo added" chip goes as the coach starts on it (it stayed
   // until the reply landed); and only this chat's photo, so a Team message no longer drops one waiting for the Me chat
-  chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
+  const atEnd = chatNearEnd(); chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw(); if (atEnd) chatScroll();
+  // Version 45 (CS3): the page follows the answer unless the person scrolled up from where the question left it. The page
+  // also gets taller by itself ("Coach is typing", a long answer coming in): that alone is not scrolling up, but it was
+  // taken for it, most of all in WebKit, and the answer landed out of sight
+  const y0 = atEnd ? window.scrollY : null, follow = () => chatNearEnd() || (y0 != null && window.scrollY > y0 - 160);
   const msgs = chatMsgs(who); let cards = [], text = '', cut = false, retried = false, errs = [], dropped = [];
   if (photo) chatPhotoCame(who, msgs); // Version 44: this call has the photo
   logDayNow = who === 'team' ? null : chatDayOf((msgs.filter(m => m.role === 'me').slice(-1)[0] || {}).text || ''); // version 41: the day this message is about
@@ -262,7 +266,7 @@ async function chatAsk(who) {
       if (photo && !chatPhoto && CHAT_KEEP_PHOTO.includes(code)) chatPhoto = { who, blob: photo }; // Version 43 (V43-21): a photo whose call failed for a reason it cannot cause (busy, a dropped connection, signed out...) waits again, chip and all, for Ask again or the next message (it was lost, and Ask again told the coach about a photo it never got); after a failure the photo itself may cause, it is not sent again
       if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
       else { state.chatNote = code === 'rate_limited' ? 'busy' : 'failed'; state.chatWhy = chatWhy(e, retried); }
-      chatRedraw(); return; // the person taps Ask again for anything else
+      const end = follow(); chatRedraw(); if (end) chatScroll(); return; // the person taps Ask again for anything else
     }
   }
   const late = who !== 'team' && who !== me() && !!(cards.auto || (cards.mem && cards.mem.ops.length)); // Version 44 (V44-8): the profile was switched while the coach was answering: nothing is saved, and the reply says so (it still said "Logged")
@@ -277,7 +281,7 @@ async function chatAsk(who) {
   const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (cut) doc.cut = true; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: c.kind === 'done' })); if (memOps && memOps.length) doc.mem = { ops: memOps };
   if (who !== 'team' && state.pushNow && state.pushNow[who]) doc.push = state.pushNow[who]; // version 35: the day's one push was used here
   if (cards.offer) doc.offer = cards.offer; // version 35: a move the coach asked about, done only on a yes
-  const near = chatNearEnd(); // version 28: scrolled up to read, the page stays put and the jump button gets a dot
+  const near = follow(); // version 28: scrolled up to read, the page stays put and the jump button gets a dot
   const saved = write(chatPath(who, id), doc); // on this phone at once (the typing line gives way to the reply); the save finishes behind it
   if (!chatShowing(who)) { state.coachDot = true; tabbarChrome(); } // a reply to something asked, while looking elsewhere
   chatRedraw(); if (near) chatScroll(); else { state.chatJumpDot = true; chatJumpShow(); }

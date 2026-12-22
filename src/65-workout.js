@@ -107,6 +107,7 @@ function wmDraw() {
   if (same) wmKeepLog(() => wmMorph(wmEl, html));
   else wmEl.innerHTML = html;
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top && !same) b2.scrollTop = top;
+  const sheet = wmEl.querySelector(':scope > .wm-sheet'); Array.from(wmEl.children).forEach(c => { c.inert = !!sheet && c !== sheet; }); // version 45: while a sheet is open, nothing behind it can be tapped or read out
   if (wm.view === 'rest') restPaint();
   figKick();
 }
@@ -150,8 +151,9 @@ function wmMorphNode(a, b) {
   wmMorphKids(a, b);
 }
 // A sheet over the live screen (version 45): "How to", and Change. × or a tap outside closes it; the screen under it stays put.
-const wmSheetHTML = (id, title, body) => '<div class="wm-sheet" id="' + id + '"><button type="button" class="wm-sheetbg" data-a="wm-sheetx" tabindex="-1" aria-label="Close"></button><div class="wm-sheetin" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="wm-sheethead"><h2>' + esc(title) + '</h2><button type="button" class="wm-x" id="' + id + 'X" data-a="wm-sheetx" aria-label="Close">✕</button></div>' + body + '</div></div>';
+const wmSheetHTML = (id, title, body) => '<div class="wm-sheet" id="' + id + '"><div class="wm-sheetin" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="wm-sheethead"><h2>' + esc(title) + '</h2><button type="button" class="wm-x" id="' + id + 'X" data-a="wm-sheetx" aria-label="Close">✕</button></div>' + body + '</div></div>';
 ACT['wm-sheetx'] = () => { if (!wm) return; wm.howKey = null; wm.swap = false; wm.takenOpen = false; wm.nfOpen = false; wmDrawKeep(); };
+wmEl.addEventListener('click', e => { if (e.target.classList.contains('wm-sheet')) ACT['wm-sheetx'](); });
 const wmHowBtn = key => '<button type="button" class="wm-btn sm wm-howbtn" id="wmHowBtn" data-a="wm-howto" data-k="' + key + '" aria-haspopup="dialog">How to</button>';
 // the sheet itself: the figure with its controls, then the whole how-to card. Only for the move on screen.
 function wmHowSheetHTML() {

@@ -323,7 +323,7 @@ pre.code { padding: 8px 10px; margin: 6px 0; overflow-x: auto; line-height: 1.5;
 .whocard.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 @keyframes pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: none; } }
 .fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
-.toast { position: fixed; left: 50%; bottom: calc(var(--bar-h) + var(--lift, 0px) + 28px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 500; z-index: 45; max-width: calc(100vw - 32px); text-align: center; font-size: .875rem; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--bar-h) + var(--lift, 0px) + 28px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 500; z-index: 45; max-width: calc(100vw - 32px); text-align: center; font-size: .875rem; pointer-events: none; } .toast button { pointer-events: auto; } /* version 45: a message never blocks what is under it; only its Undo takes a tap */
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background .12s, color .12s; }
   .restbar.done { animation: flash .5s ease 4; }
@@ -1445,8 +1445,8 @@ button.trow > * { pointer-events: none; }
 .wm-nav.quiet { justify-content: space-between; gap: 4px; padding-top: 2px; } .wm-nav.quiet .wm-btn { flex: 0 1 auto; min-height: 44px; padding: 6px 4px; border-color: transparent; background: none; color: var(--muted); font-size: .9375rem; white-space: nowrap; } .wm-nav.quiet .hot { color: var(--accent); }
 .wm-nav.fin .wm-log { flex: 2; min-height: 56px; } .wm-nav.fin .wm-btn { flex: 1; }
 /* sheets over the live screen */
-.wm-sheet { position: absolute; inset: 0; z-index: 4; display: flex; align-items: flex-end; justify-content: center; }
-.wm-sheetbg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: rgba(8, 10, 14, .5); }
+.wm-sheet { position: absolute; inset: 0; z-index: 4; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 10, 14, .5); cursor: pointer; } .wm-sheetin { cursor: auto; }
+.wm > [inert], .wm > [inert] * { pointer-events: none; }
 .wm-sheetin { position: relative; width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--card); }
 :root:not([data-motion="off"]) .wm-sheetin { animation: mlRise .22s ease-out both; }
 .wm-sheethead { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .wm-sheethead h2 { font-size: 1.5rem; }
@@ -6933,7 +6933,9 @@ const isField = el => !!(el && el.matches && (el.matches('textarea, [contentedit
 const dockField = () => isField(document.activeElement);
 function dockNow() {
   const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = !!(dockField() || ((dock.down || dock.tap) && root.classList.contains('kbd'))); // held while a finger is down
-  root.classList.toggle('kbd', typing);
+  // Version 45 (CS3): the keyboard goes, the bar and the suggestions come back and the page gets taller: a chat that was at its end stays there
+  const chatEnd = !typing && root.classList.contains('kbd') && state.tab === 'coach' && !chatSheetOpen() && chatNearEnd();
+  root.classList.toggle('kbd', typing); if (chatEnd) chatScroll();
   if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
   if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
   if (lift === dock.lift) return;
@@ -7181,6 +7183,7 @@ function wmDraw() {
   if (same) wmKeepLog(() => wmMorph(wmEl, html));
   else wmEl.innerHTML = html;
   wmEl.dataset.scr = scr; const b2 = wmEl.querySelector('.wm-body'), top = wm.view !== 'main' ? wm.tops[scr] || 0 : 0; if (b2 && top && !same) b2.scrollTop = top;
+  const sheet = wmEl.querySelector(':scope > .wm-sheet'); Array.from(wmEl.children).forEach(c => { c.inert = !!sheet && c !== sheet; }); // version 45: while a sheet is open, nothing behind it can be tapped or read out
   if (wm.view === 'rest') restPaint();
   figKick();
 }
@@ -7224,8 +7227,9 @@ function wmMorphNode(a, b) {
   wmMorphKids(a, b);
 }
 // A sheet over the live screen (version 45): "How to", and Change. × or a tap outside closes it; the screen under it stays put.
-const wmSheetHTML = (id, title, body) => '<div class="wm-sheet" id="' + id + '"><button type="button" class="wm-sheetbg" data-a="wm-sheetx" tabindex="-1" aria-label="Close"></button><div class="wm-sheetin" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="wm-sheethead"><h2>' + esc(title) + '</h2><button type="button" class="wm-x" id="' + id + 'X" data-a="wm-sheetx" aria-label="Close">✕</button></div>' + body + '</div></div>';
+const wmSheetHTML = (id, title, body) => '<div class="wm-sheet" id="' + id + '"><div class="wm-sheetin" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="wm-sheethead"><h2>' + esc(title) + '</h2><button type="button" class="wm-x" id="' + id + 'X" data-a="wm-sheetx" aria-label="Close">✕</button></div>' + body + '</div></div>';
 ACT['wm-sheetx'] = () => { if (!wm) return; wm.howKey = null; wm.swap = false; wm.takenOpen = false; wm.nfOpen = false; wmDrawKeep(); };
+wmEl.addEventListener('click', e => { if (e.target.classList.contains('wm-sheet')) ACT['wm-sheetx'](); });
 const wmHowBtn = key => '<button type="button" class="wm-btn sm wm-howbtn" id="wmHowBtn" data-a="wm-howto" data-k="' + key + '" aria-haspopup="dialog">How to</button>';
 // the sheet itself: the figure with its controls, then the whole how-to card. Only for the move on screen.
 function wmHowSheetHTML() {
@@ -9500,7 +9504,11 @@ async function chatAsk(who) {
   const photo = chatPhoto && chatPhoto.who === who && who !== 'team' ? chatPhoto.blob : null; if (photo) chatPhoto = null; // version 31: a photo goes with this one call, then it is gone
   // Version 43 (V43-20): taken before the first redraw, so its "Photo added" chip goes as the coach starts on it (it stayed
   // until the reply landed); and only this chat's photo, so a Team message no longer drops one waiting for the Me chat
-  chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw();
+  const atEnd = chatNearEnd(); chatBusy[who] = true; state.chatNote = ''; state.chatWhy = ''; state.chatToolNote = null; state.chatDraft = ''; chatRedraw(); if (atEnd) chatScroll();
+  // Version 45 (CS3): the page follows the answer unless the person scrolled up from where the question left it. The page
+  // also gets taller by itself ("Coach is typing", a long answer coming in): that alone is not scrolling up, but it was
+  // taken for it, most of all in WebKit, and the answer landed out of sight
+  const y0 = atEnd ? window.scrollY : null, follow = () => chatNearEnd() || (y0 != null && window.scrollY > y0 - 160);
   const msgs = chatMsgs(who); let cards = [], text = '', cut = false, retried = false, errs = [], dropped = [];
   if (photo) chatPhotoCame(who, msgs); // Version 44: this call has the photo
   logDayNow = who === 'team' ? null : chatDayOf((msgs.filter(m => m.role === 'me').slice(-1)[0] || {}).text || ''); // version 41: the day this message is about
@@ -9523,7 +9531,7 @@ async function chatAsk(who) {
       if (photo && !chatPhoto && CHAT_KEEP_PHOTO.includes(code)) chatPhoto = { who, blob: photo }; // Version 43 (V43-21): a photo whose call failed for a reason it cannot cause (busy, a dropped connection, signed out...) waits again, chip and all, for Ask again or the next message (it was lost, and Ask again told the coach about a photo it never got); after a failure the photo itself may cause, it is not sent again
       if (SAMPLE_GONE.includes(code)) { caps.sample = null; caps.images = null; state.chatNote = 'off'; capsChanged(); }
       else { state.chatNote = code === 'rate_limited' ? 'busy' : 'failed'; state.chatWhy = chatWhy(e, retried); }
-      chatRedraw(); return; // the person taps Ask again for anything else
+      const end = follow(); chatRedraw(); if (end) chatScroll(); return; // the person taps Ask again for anything else
     }
   }
   const late = who !== 'team' && who !== me() && !!(cards.auto || (cards.mem && cards.mem.ops.length)); // Version 44 (V44-8): the profile was switched while the coach was answering: nothing is saved, and the reply says so (it still said "Logged")
@@ -9538,7 +9546,7 @@ async function chatAsk(who) {
   const id = uid(), doc = { v: 1, role: 'coach', text: reply, at: new Date().toISOString() }; if (cut) doc.cut = true; if (memory) doc.memory = memory; if (cards.length) doc.cards = cards.map(c => Object.assign({}, c, { applied: c.kind === 'done' })); if (memOps && memOps.length) doc.mem = { ops: memOps };
   if (who !== 'team' && state.pushNow && state.pushNow[who]) doc.push = state.pushNow[who]; // version 35: the day's one push was used here
   if (cards.offer) doc.offer = cards.offer; // version 35: a move the coach asked about, done only on a yes
-  const near = chatNearEnd(); // version 28: scrolled up to read, the page stays put and the jump button gets a dot
+  const near = follow(); // version 28: scrolled up to read, the page stays put and the jump button gets a dot
   const saved = write(chatPath(who, id), doc); // on this phone at once (the typing line gives way to the reply); the save finishes behind it
   if (!chatShowing(who)) { state.coachDot = true; tabbarChrome(); } // a reply to something asked, while looking elsewhere
   chatRedraw(); if (near) chatScroll(); else { state.chatJumpDot = true; chatJumpShow(); }

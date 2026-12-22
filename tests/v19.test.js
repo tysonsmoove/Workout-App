@@ -374,7 +374,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow');
     const l1 = await lay();
     check('W "How to" opens the full card as a sheet over the screen: nothing under it moves (version 45)', l1.card && await has(page, '#wmHowSheet [role="dialog"]') && l1.pips === l0.pips && l1.w === l0.w && l1.log === l0.log && l1.name === l0.name && l1.demoBottom === l0.demoBottom, JSON.stringify([l0, l1]));
-    check('W the sheet has the figure with its controls, and closes on a tap outside', await has(page, '#wmHowSheet .fig[data-fig="squat"] .figplay') && await page.evaluate(() => { document.querySelector('#wmHowSheet .wm-sheetbg').click(); return !document.getElementById('wmHow'); }));
+    check('W the sheet has the figure with its controls, and closes on a tap outside', await has(page, '#wmHowSheet .fig[data-fig="squat"] .figplay') && await page.evaluate(() => { document.querySelector('#wmHowSheet').click(); return !document.getElementById('wmHow'); }));
     await page.click('#wmHowBtn'); await page.waitForSelector('#wmHow');
     const cardSecs = await page.$$eval('#wmHow .gsec h4', els => els.map(e => e.textContent));
     check('W the card in live mode is the full one, with My settings and a one-tap swap', same(cardSecs, ['Equipment', 'My settings', 'Set up', 'Do it', 'Breathe', 'Feel it in', 'Common mistakes', 'Easier and harder']) && same(await page.$$eval('#wmHow [data-a="guide-swap"]', els => els.map(e => e.dataset.to)), ['goblet']) && (await page.$eval('#wmHow .gsetin', e => e.value)) === 'Rack 2 · hooks at 14', JSON.stringify(cardSecs));

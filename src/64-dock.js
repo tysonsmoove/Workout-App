@@ -25,7 +25,9 @@ const isField = el => !!(el && el.matches && (el.matches('textarea, [contentedit
 const dockField = () => isField(document.activeElement);
 function dockNow() {
   const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = !!(dockField() || ((dock.down || dock.tap) && root.classList.contains('kbd'))); // held while a finger is down
-  root.classList.toggle('kbd', typing);
+  // Version 45 (CS3): the keyboard goes, the bar and the suggestions come back and the page gets taller: a chat that was at its end stays there
+  const chatEnd = !typing && root.classList.contains('kbd') && state.tab === 'coach' && !chatSheetOpen() && chatNearEnd();
+  root.classList.toggle('kbd', typing); if (chatEnd) chatScroll();
   if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
   if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
   if (lift === dock.lift) return;
