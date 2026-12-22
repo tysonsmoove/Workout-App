@@ -6698,6 +6698,9 @@ function atScrollTop(el, sheet) { // nothing under the finger is scrolled, and n
   for (let n = el; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollTop > 0) return false; if (n === sheet) break; }
   return !Array.from(sheet.querySelectorAll('[data-scroll]')).some(s => s.scrollTop > 0);
 }
+// The coach chat sheet: a touch on its handle or title bar (anything above the messages) can always pull it down, wherever
+// the chat is scrolled (CS1). A touch on the messages goes by atScrollTop, at the moment the finger lands.
+function chatSheetHead(sheet, y) { const l = sheet.id === 'chatSheet' && sheet.querySelector('#chatList'); return !!l && y < l.getBoundingClientRect().top; }
 const sheetLocked = root => { if (root.id === 'gd') return false; const o = state.ov, def = o && OV[o.type]; return !def || !!(def.locked && def.locked(o)); };
 function sheetBack(sh) { if (!sh) return; sh.style.transition = reducedMotion() ? '' : 'transform .18s ease-out'; sh.style.transform = ''; setTimeout(() => { sh.style.transition = ''; }, 200); }
 document.addEventListener('touchstart', e => {
@@ -6706,7 +6709,7 @@ document.addEventListener('touchstart', e => {
   if (sheet) {
     const root = sheet.parentNode; if (root.classList.contains('center') || sheetLocked(root)) return;
     if (el.closest('input[type=range], textarea, select, [data-nodrag], [data-pvdrag], .pvgrip')) return; // version 36: a drag grip never starts a sheet swipe
-    g.sheet = sheet; g.root = root; g.top = atScrollTop(el, sheet); g.h = sheet.offsetHeight; g.kind = 'sheet?'; g.month = root.id === 'ov' && !!state.ov && state.ov.type === 'month';
+    g.sheet = sheet; g.root = root; g.top = chatSheetHead(sheet, t.clientY) || atScrollTop(el, sheet); g.h = sheet.offsetHeight; g.kind = 'sheet?'; g.month = root.id === 'ov' && !!state.ov && state.ov.type === 'month';
     if (root.classList.contains('push')) { if (t.clientX > 28) return; g.kind = 'edge?'; g.w = sheet.offsetWidth; } // a drill-in page: a swipe from the left edge goes back
   } else {
     const hb = el.closest && el.closest('details.hi[open] > .hbody');

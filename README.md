@@ -585,6 +585,7 @@ node tests/v37.test.js     # version 37: live buttons after leaving the app (Web
 node tests/v38.test.js     # version 38: live workout restored from read-only account data (WebKit iPhone 15 and Chromium), the standing smoke test, read-only drafts repaired
 node tests/v39.test.js     # version 39: ratings on the finish review change only their row, the screen never moves (WebKit iPhone 15 and Chromium), the smoke test with rating and save
 node tests/v40.test.js     # version 40: Meal Preps: caption, whole batch, typed in, link only, chips (1 and ½), Undo, coach (log, ask, add), the shelf rules, sharing with Jacquie, screenshot; the smoke test (WebKit iPhone 15 and Chromium)
+node tests/chat-sheet.test.js   # the coach chat sheet over a live workout: closing it with a swipe or the × when the chat is long (WebKit iPhone 15 and Chromium)
 node tests/v34.test.js     # version 34: empty days are rest days, going live on a saved day, unsaved changes, starting guesses, the Dec 1 restore, the coach and the live list, the planned workout, gap prompts, coach style, the recap
 ```
 
