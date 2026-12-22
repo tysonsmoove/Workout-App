@@ -196,7 +196,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await pick('strong'); await page.click('#ciLog'); await page.waitForSelector('#w-squat');
     await page.click('[data-usew="squat"]'); await fill(page, '#r-squat-0', 9); await closeRest(); await page.click('h1');
     await page.click('#wmStart'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main');
-    check('F sets typed in the log show up in live mode', (await txt(page, '#wmName')) === 'Barbell back squat' && same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.textContent : '-')), ['9', '-', '-']) && !(await has(page, '#wmStartSeq')));
+    check('F sets typed in the log show up in live mode', (await txt(page, '#wmName')) === 'Barbell back squat' && same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.querySelector('b').textContent : '-')), ['150 × 9', '-', '-']) && !(await has(page, '#wmStartSeq')));
     await page.click('#wmLog'); await skipRest(); await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
     check('F and sets logged live show up in the log', await val(page, '#r-squat-0') === '9' && await val(page, '#r-squat-1') === '9' && await val(page, '#w-squat') === '150');
   });
@@ -416,7 +416,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
       for (const tab of ['train', 'program', 'history', 'compete', 'me']) { await go(page, tab); const n = await page.evaluate(() => document.querySelectorAll('#main .card, #main .sheet').length); if (!n || /undefined|NaN|\[object/.test(await txt(page, '#main'))) bad.push(who + ':' + tab); if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 0) wide.push(who + ':' + tab); }
       await go(page, 'coach'); if (await page.$('#coach summary')) { await page.click('#coach summary'); await page.click('#coach summary'); } else await page.waitForSelector('#coach'); /* version 32: suggestions can sit in the morning hello, with no fold */ await go(page, 'train');
       if (who === 'tyson') {
-        await pick('strong'); await live(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await page.click('[data-a="wm-swap"]'); await fit('swap'); await page.click('[data-a="wm-swap"]');
+        await pick('strong'); await live(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await page.click('#wmChange'); await fit('change'); await page.click('#wmChangeSheetX');
         await page.click('#wmFinish'); await waitView('finish'); await fit('lift finish'); await page.click('[data-a="wm-unfinish"]'); await leave();
         for (const [c, o, n] of [['tired', 'hptrack', 'laps'], ['tired', 'hpswim', 'lengths'], ['tired', 'treadmill', 'timer'], ['sore', 'hptrack', 'recovery']]) {
           await pick(c); await page.click('[data-a="ci-opt"][data-v="' + o + '"]'); await page.click('#ciLog'); await page.waitForSelector('#cilogSave'); await sheetFit('log sheet ' + n); await page.click('[data-a="ov-close"]');

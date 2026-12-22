@@ -274,7 +274,7 @@ const dbSnap = page => page.evaluate(k => window.__store ? JSON.stringify(window
 
   /* ---------- E: coach tips ---------- */
   await section('E', async () => {
-    const docs = seedDocs({ tProfile: { tips: 'more' } });
+    const docs = seedDocs({ tProfile: { tips: 'more', workout: { restView: 'pill' } } }); // version 45: the rest screen has its own "+5 lb" button (v45 B), so this tip belongs to the pill
     await open({ me: 'tyson', init: 'window.__sampleMode="ok";' + local(docs) + STUB }); // the coach can answer, so the chat shows its thread
     check('E the default level is Some; Jacquie\'s setting is her own', await page.evaluate(() => window.MorningLaps.tipsLevel('jacquie')) === 'some' && await page.evaluate(() => window.MorningLaps.tipsLevel('tyson')) === 'more');
     const before = await dbSnap(page);

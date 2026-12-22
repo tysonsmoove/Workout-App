@@ -140,7 +140,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         [['side', def.keys ? def : null], ['front', def.front || null]].forEach(([name, v]) => { if (!v) return; out.views++;
           const n = (v.marks || []).length; if (n < 1 || n > 2) out.marks.push(k + ':' + name + ':' + n);
           const kp = M.fgKeyPos(v), atKey = M.fgAt(v, kp); if (atKey.rest < 0) out.marks.push(k + ':' + name + ':key pose is not a rest');
-          const shown = (M.fgSVG(k, name, kp, true, k).match(/class="fgm"/g) || []).length; if (shown < 1) out.marks.push(k + ':' + name + ':no marker at the key pose');
+          const shown = (M.fgSVG(k, name, kp, true, k).match(/class="fgm( more)?"/g) || []).length; if (shown < 1) out.marks.push(k + ':' + name + ':no marker at the key pose');
           out.total[k + ':' + name] = atKey.total;
           for (let i = 0; i < 40; i++) { const pos = i / 40, svg = M.fgSVG(k, name, pos, true, k); if (/NaN|undefined|Infinity/.test(svg)) out.bad.push(k + ':' + name + '@' + pos);
             if (name === 'side') { const J = M.fgSolve(M.fgAt(v, pos).pose);
@@ -215,13 +215,13 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('P Play carries on from there', (await svgOf('#guideSheet')) !== b0 && !(await page.evaluate(() => window.MorningLaps.figSt.gd.paused)));
     await scrub('#guideSheet', 560);
     const sc = await page.evaluate(() => ({ paused: window.MorningLaps.figSt.gd.paused, marks: document.querySelectorAll('#guideSheet svg.figs .fgm').length, lit: Array.from(document.querySelectorAll('#guideSheet .figlegend span.on')).map(s => s.textContent.trim()), phase: document.querySelector('#guideSheet .figphase').textContent }));
-    check('P dragging the slider pauses and shows that frame: at the bottom of the squat, both markers are on the body and lit in the legend', sc.paused && sc.marks === 2 && sc.phase === 'Pause' && same(sc.lit, ['1 hips at or below knee height', '2 heels stay down, knees over toes']), JSON.stringify(sc));
+    check('P dragging the slider pauses and shows that frame: at the bottom of the squat, both markers are on the body and lit in the legend', sc.paused && sc.marks === 2 && sc.phase === 'Pause' && same(sc.lit, ['1 Hips at or below knee height', '2 Heels stay down, knees over toes']), JSON.stringify(sc));
     const s1 = await svgOf('#guideSheet'); await scrub('#guideSheet', 100);
     const sc2 = await page.evaluate(() => ({ marks: document.querySelectorAll('#guideSheet svg.figs .fgm').length, lit: document.querySelectorAll('#guideSheet .figlegend span.on').length, all: document.querySelectorAll('#guideSheet .figlegend span').length }));
     check('P away from the key position the markers come off the body and the legend stays, unlit, so nothing jumps', (await svgOf('#guideSheet')) !== s1 && sc2.marks === 0 && sc2.lit === 0 && sc2.all === 2, JSON.stringify(sc2));
     await page.click('#guideSheet .figview');
     const fv = await page.evaluate(() => ({ view: document.querySelector('#guideSheet .fig').dataset.view, btn: document.querySelector('#guideSheet .figview').textContent, legend: Array.from(document.querySelectorAll('#guideSheet .figlegend span')).map(s => s.textContent.trim()), marks: document.querySelectorAll('#guideSheet svg.figs .fgm').length, paused: window.MorningLaps.figSt.gd.paused }));
-    check('P "Front view" on the squat switches to the front, at its key position, to check knee tracking', fv.view === 'front' && fv.btn === 'Side view' && fv.marks === 2 && fv.legend[0] === '1 knees track out over your toes', JSON.stringify(fv));
+    check('P "Front view" on the squat switches to the front, at its key position, to check knee tracking', fv.view === 'front' && fv.btn === 'Side view' && fv.marks === 2 && fv.legend[0] === '1 Knees track out over your toes', JSON.stringify(fv));
     await page.click('#guideSheet .figview'); check('P and "Side view" switches back', (await page.$eval('#guideSheet .fig', f => f.dataset.view)) === 'side');
     await page.click('#guideClose');
     await openLib('fbb', 'latraise');
@@ -517,7 +517,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     await page.click('#wmStart'); await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') await page.click('#wmStartSeq'); await waitView('main');
     if (await has(page, '#wmWarmLog')) await page.click('#wmWarmLog');
     for (let i = 0; i < 6 && (await page.$eval('#wmDemo .fig', f => f.dataset.fig)) !== 'latpull'; i++) await page.click('#wmNext');
-    check('M and in live mode, under the name of that lift only', (await page.$eval('#wmDemo .fig', f => f.dataset.fig)) === 'latpull' && (await txt(page, '#wm .myset')) === 'My settings: Seat 4 · thigh pad 3' && (await page.evaluate(() => document.querySelector('#wm .myset').previousElementSibling.id)) === 'wmName');
+    check('M and in live mode, under the name of that lift only', (await page.$eval('#wmDemo .fig', f => f.dataset.fig)) === 'latpull' && (await txt(page, '#wm .myset')) === 'My settings: Seat 4 · thigh pad 3' && (await page.evaluate(() => !!document.querySelector('#wm .myset').previousElementSibling.querySelector('#wmName'))));
     await page.click('[data-a="wm-prev"]'); check('M the lift before it has no line', !(await has(page, '#wm .myset')));
     // a save that fails says so and keeps what was typed
     await ctx.close();
@@ -839,7 +839,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
       // Version 43: Fuel is gone
       for (const tab of ['train', 'program', 'history', /* Version 43: Fuel is gone */ 'compete', 'me']) { await go(page, tab); await page.waitForTimeout(60);
         const t = await page.evaluate(() => ({ text: document.getElementById('main').textContent, w: document.documentElement.scrollWidth - innerWidth })); if (/undefined|NaN|\[object/.test(t.text)) bad.push(me + ':' + tab); if (t.w > 0) wide.push(me + ':' + tab + ':' + t.w); }
-      await openLib('lifts', 'pecdeck'); const c = await page.evaluate(() => { const svg = document.querySelector('#guideSheet svg.figs'), cs = getComputedStyle(svg), body = getComputedStyle(svg.querySelector('.fgb')); return { bg: cs.backgroundColor, stroke: body.stroke, w: svg.getBoundingClientRect().width }; });
+      await openLib('lifts', 'pecdeck'); const c = await page.evaluate(() => { const svg = document.querySelector('#guideSheet svg.figs'), cs = getComputedStyle(svg), body = getComputedStyle(svg.querySelector('.fgbd')); return { bg: cs.backgroundColor, stroke: body.fill, /* version 45: the body is filled, not stroked */ w: svg.getBoundingClientRect().width }; });
       if (c.bg === c.stroke || c.w < 300) bad.push(me + ':figure colors ' + JSON.stringify(c));
       await page.click('#guideClose'); await ctx.close();
     }

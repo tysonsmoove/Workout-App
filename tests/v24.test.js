@@ -215,7 +215,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     await page.click('[data-a="wm-fmin"][data-d="1"]'); const fm2 = await page.evaluate(() => document.getElementById('wmFinMin').textContent);
     check('Z the Finish line shows the minutes of the live clock (37), with − and + to correct them', fm === '37' && fm2 === '38', JSON.stringify([fm, fm2]));
     await page.click('#wmVolBtn'); const vol = await page.evaluate(() => Array.from(document.querySelectorAll('#wmVol > div')).map(d => d.textContent));
-    check('Z "Total volume (weight × reps)" opens the math for each exercise', vol.length >= 1 && vol.every(t => / = [\d,]+$/.test(t)) && (await txt(page, '#wmVolBtn')).startsWith('Total volume (weight × reps)'), JSON.stringify(vol));
+    check('Z the pounds moved open the math for each exercise', vol.length >= 1 && vol.every(t => / = [\d,]+$/.test(t)) && (await txt(page, '#wmVolBtn')).includes('lb moved') && /^Total volume, weight times reps: /.test(await page.getAttribute('#wmVolBtn', 'aria-label')), JSON.stringify(vol));
     await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn'); await page.click('#wmDoneBtn'); await page.waitForFunction(() => !window.MorningLaps.wmState());
     const r1 = await ses(page, WED), rows1 = await rowsNow(), n1 = await page.evaluate(d => { const M = window.MorningLaps, n = M.normalize(JSON.parse(localStorage.getItem('ml.sessions'))[d]); return { prog: n.progMin, lift: n.liftMin, apart: n.tmApart }; }, WED);
     check('Z after the live lift both are there: the run (20 min) and the lift with its clock minutes (38)', r1.treadmill.minutes === 20 && r1.treadmill.solo && Object.keys(r1.ex).length >= 1 && r1.liveMin === 38 && !r1.liveTm && rows1.length === 2 && /^Treadmill \| 20 min/.test(rows1[0]) && / 38 min · /.test(rows1[1]) && n1.prog === 58 && n1.apart, JSON.stringify([rows1, n1, r1.liveMin]));
@@ -285,6 +285,7 @@ function drawPhoto(o) { // runs in the page: a package label on a table, photogr
     // Haptics: Off
     await page.click('#wmMin'); await go(page, 'me'); await page.click('[data-a="wk-set"][data-k="haptics"][data-v="0"]'); await page.waitForFunction(() => window.MorningLaps.wkSet().haptics === false);
     await tapPill(); await page.waitForFunction(() => !document.getElementById('wm').hidden); await page.evaluate(() => { window.__vib = []; });
+    if ((await wmS()).view === 'rest') { await page.click('#wmRestSkip'); await waitView('main'); } // version 45: the rest screen waits on green
     await page.click('#wmLog'); const s2 = await wmS(); await page.clock.fastForward(s2.rest ? s2.rest.total * 1000 + 1000 : 1000); const vib2 = await page.evaluate(() => window.__vib.length);
     check('H with Haptics Off nothing vibrates', vib2 === 0 && (await page.evaluate(() => (window.MorningLaps.state.data.tyson.profile.workout || {}).haptics)) === false, String(vib2));
     // the number pad

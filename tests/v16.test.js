@@ -137,7 +137,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     check('C Start opens workout mode on the warm-up', (await txt(page, '#wmName')) === 'Warm-up' && await page.evaluate(() => !document.getElementById('wm').hidden));
     await page.click('#wmWarmLog');
     for (let i = 0; i < 3; i++) { await logSets([10, 10, 10]); if (i < 2 && await has(page, '#wmNext') && (await txt(page, '#wmName')) === ['Barbell back squat', 'Dumbbell bench press', 'Lat pulldown machine'][i]) await page.click('#wmNext'); }
-    check('C the express session is three lifts', await page.evaluate(() => /Lift 3 of 3/.test(document.querySelector('#wm .eyebrow').textContent)), await txt(page, '#wm .eyebrow'));
+    check('C the express session is three lifts', (await page.getAttribute('#wmStrip', 'aria-label')) === 'Lap 4 of 4', await page.getAttribute('#wmStrip', 'aria-label')); // version 45: the strip counts, the warm-up is its first lap
     await page.click('#wmFinish'); await waitView('finish'); await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');
     const rec = await ses(page, WED), sc1 = await score(page, 'tyson');
     check('C the saved day carries the check-in, plans 3 lifts and counts as a lift day', rec.checkin === 'short' && rec.kind === 'strength' && rec.day === 'fba' && same(rec.planned, ['squat', 'dbbench', 'latpull']) && rec.qualifies === true && rec.complete === true && sc1.lifts === sc0.lifts + 1 && rec.treadmill.minutes === 5, JSON.stringify([rec.planned, rec.qualifies, rec.complete, sc0.lifts, sc1.lifts]));
@@ -614,7 +614,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
       await go(page, 'train');
       if (who === 'tyson') {
         await page.click('[data-a="ci-pick"][data-v="strong"]'); await page.click('#ciStart'); await begin(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift');
-        await page.click('[data-a="wm-swap"]'); await fit('swap'); await page.click('[data-a="wm-swap"]'); await page.click('#wmFinish'); await waitView('finish'); await fit('lift finish'); await page.click('[data-a="wm-unfinish"]'); await leave();
+        await page.click('#wmChange'); await fit('change'); await page.click('#wmChangeSheetX'); await page.click('#wmFinish'); await waitView('finish'); await fit('lift finish'); await page.click('[data-a="wm-unfinish"]'); await leave();
         for (const [c, o, n] of [['tired', 'hptrack', 'laps'], ['tired', 'hpswim', 'lengths'], ['tired', 'treadmill', 'timer'], ['sore', 'hptrack', 'recovery']]) {
           await page.click('[data-a="ci-pick"][data-v="' + c + '"]'); await page.click('[data-a="ci-opt"][data-v="' + o + '"]'); await page.click('#ciStart'); await begin(); await fit(n);
           if (n === 'recovery') { await page.click('#wmNext'); await fit('stretch'); await page.click('#wmNext'); await fit('heat'); }

@@ -259,7 +259,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
     check('F the draft row opens the sheet with what was typed', await val(page, '#r-squat-0') === '9' && await val(page, '#w-squat') === '150' && (await txt(page, '#statusLine')).includes('Draft'));
     // Go live from the head; Resume while a live session is in progress
     await tap('#wmStart'); await page.waitForSelector('#wm:not([hidden])'); await waitView('main');
-    check('F "Start Workout" in the head starts live mode on the same draft and closes the sheet', (await txt(page, '#wmName')) === 'Barbell back squat' && same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.textContent : '-')), ['9', '-', '-']) && (await page.evaluate(() => !document.getElementById('liftSheet') && window.MorningLaps.restT.end === 0)));
+    check('F "Start Workout" in the head starts live mode on the same draft and closes the sheet', (await txt(page, '#wmName')) === 'Barbell back squat' && same(await page.$$eval('#wmPips .wm-pip', els => els.map(p => p.className.includes(' on') ? p.querySelector('b').textContent : '-')), ['150 × 9', '-', '-']) && (await page.evaluate(() => !document.getElementById('liftSheet') && window.MorningLaps.restT.end === 0)));
     await page.click('#wmLog'); if (await wmv() === 'rest') { await page.click('#wmRestSkip'); await waitView('main'); }
     await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
     await tap('#addBtn'); await page.waitForSelector('#addGrid');
@@ -486,7 +486,7 @@ const FULLA = [['squat', 3], ['dbbench', 3], ['latpull', 3], ['dbshoulder', 2], 
         await page.click('#kindSeg [data-kind="cardio"]'); await sheet('lift sheet, treadmill'); /* version 34: no Rest choice in the lift sheet */ await page.click('#kindSeg [data-kind="fba"]');
         await page.click('[data-menu="squat"]'); await sheet('lift sheet, exercise menu'); await page.keyboard.press('Escape'); await page.evaluate(() => { const d = document.querySelector('.ls-body details.sessopts'); d.open = true; }); await sheet('lift sheet, session options');
         await page.evaluate(() => { const st = window.MorningLaps.state; delete st.drafts[st.selDate]; }); await shut();
-        await pick('strong'); await startLive(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await page.click('[data-a="wm-swap"]'); await fit('swap'); await page.click('[data-a="wm-swap"]');
+        await pick('strong'); await startLive(); await fit('warm-up'); await page.click('[data-a="wm-next"]'); await fit('lift'); await page.click('#wmChange'); await fit('change'); await page.click('#wmChangeSheetX');
         await page.click('#wmFinish'); await waitView('finish'); await fit('lift finish'); await page.click('[data-a="wm-unfinish"]'); await leave();
         await page.evaluate(() => { const st = window.MorningLaps.state; delete st.drafts[st.selDate]; localStorage.removeItem('ml.drafts'); }); await go(page, 'program'); await go(page, 'train');
         for (const [c, o, n] of [['tired', 'hptrack', 'laps'], ['tired', 'hpswim', 'lengths'], ['tired', 'treadmill', 'timer'], ['sore', 'hptrack', 'recovery']]) {
