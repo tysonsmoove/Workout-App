@@ -628,7 +628,7 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     }
     await page.waitForTimeout(400);
     check('G smoke: every tab draws for both profiles, with nothing broken in the text', bad.length === 0, bad.join(' '));
-    check('G every workout-mode screen was shown: ' + screens.length, screens.length >= 24 && ['start', 'warm-up', 'lift', 'swap', 'lift finish', 'quit', 'laps', 'lengths', 'timer', 'recovery', 'stretch', 'heat', 'circuit', 'her laps'].every(s => screens.includes(s)), screens.join(', '));
+    check('G every workout-mode screen was shown: ' + screens.length, screens.length >= 24 && ['start', 'warm-up', 'lift', 'change', 'lift finish', 'quit', 'laps', 'lengths', 'timer', 'recovery', 'stretch', 'heat', 'circuit', 'her laps'].every(s => screens.includes(s)), screens.join(', '));
     check('G at 390 px wide nothing scrolls sideways, on any tab or workout-mode screen', wide.length === 0, wide.join(' '));
     check('G showing screens and sheets writes nothing to the log', (await writes(page)).length === 0, JSON.stringify(await writes(page)));
     check('G window.MorningLaps is still exported', await ML(page, () => { const M = window.MorningLaps; return ['state', 'weekScore', 'compWeeks', 'suggest', 'weekGoals', 'backupDocs', 'caps', 'checkinSuggest', 'wmState', 'specFor'].every(k => k in M); }));
