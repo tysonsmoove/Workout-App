@@ -3,7 +3,7 @@
   {
    "file": "00-core.js",
    "lines": 581,
-   "bytes": 44420,
+   "bytes": 44428,
    "head": "Dates (calendar math in UTC, \"today\" in Indianapolis)"
   },
   {
@@ -98,8 +98,8 @@
   },
   {
    "file": "63-nav.js",
-   "lines": 239,
-   "bytes": 20804,
+   "lines": 242,
+   "bytes": 21409,
    "head": "Version 21: the week strip, the month view, day swipes, the tab bar, sheet gestures"
   },
   {
@@ -110,14 +110,14 @@
   },
   {
    "file": "65-workout.js",
-   "lines": 582,
-   "bytes": 65865,
+   "lines": 584,
+   "bytes": 66322,
    "head": "Workout mode: a full-screen, guided session"
   },
   {
    "file": "66-guide.js",
    "lines": 262,
-   "bytes": 27124,
+   "bytes": 27190,
    "head": "66-guide.js: the guide for every move"
   },
   {
@@ -284,8 +284,8 @@
   },
   {
    "file": "90-main.js",
-   "lines": 328,
-   "bytes": 34390,
+   "lines": 336,
+   "bytes": 35219,
    "head": "Page chrome and the render loop"
   }
  ],
@@ -356,7 +356,7 @@
    "name": "wmRestEnd",
    "base": {
     "file": "65-workout.js",
-    "line": 377,
+    "line": 379,
     "kind": "function"
    },
    "steps": [
@@ -421,7 +421,7 @@
    "name": "wmRestTick",
    "base": {
     "file": "65-workout.js",
-    "line": 370,
+    "line": 372,
     "kind": "function"
    },
    "steps": [
@@ -438,7 +438,7 @@
    "name": "wmCountUp",
    "base": {
     "file": "65-workout.js",
-    "line": 163,
+    "line": 165,
     "kind": "function"
    },
    "steps": [
@@ -1342,7 +1342,7 @@
    "name": "render",
    "base": {
     "file": "90-main.js",
-    "line": 49,
+    "line": 54,
     "kind": "function"
    },
    "steps": [
@@ -2002,7 +2002,7 @@
    {
     "key": "wm-sheetx",
     "file": "65-workout.js",
-    "line": 152,
+    "line": 154,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2010,7 +2010,7 @@
    {
     "key": "wm-howto",
     "file": "65-workout.js",
-    "line": 161,
+    "line": 163,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2018,7 +2018,7 @@
    {
     "key": "wm-quit",
     "file": "65-workout.js",
-    "line": 187,
+    "line": 189,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2026,7 +2026,7 @@
    {
     "key": "wm-unquit",
     "file": "65-workout.js",
-    "line": 188,
+    "line": 190,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2034,7 +2034,7 @@
    {
     "key": "wm-leave",
     "file": "65-workout.js",
-    "line": 189,
+    "line": 191,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2042,7 +2042,7 @@
    {
     "key": "wm-drop",
     "file": "65-workout.js",
-    "line": 191,
+    "line": 193,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2050,7 +2050,7 @@
    {
     "key": "wm-warm",
     "file": "65-workout.js",
-    "line": 331,
+    "line": 333,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2058,7 +2058,7 @@
    {
     "key": "wm-warmlog",
     "file": "65-workout.js",
-    "line": 332,
+    "line": 334,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2066,7 +2066,7 @@
    {
     "key": "wm-w",
     "file": "65-workout.js",
-    "line": 333,
+    "line": 335,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2074,7 +2074,7 @@
    {
     "key": "wm-r",
     "file": "65-workout.js",
-    "line": 334,
+    "line": 336,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2082,7 +2082,7 @@
    {
     "key": "wm-pip",
     "file": "65-workout.js",
-    "line": 335,
+    "line": 337,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2090,7 +2090,7 @@
    {
     "key": "wm-editx",
     "file": "65-workout.js",
-    "line": 336,
+    "line": 338,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2098,7 +2098,7 @@
    {
     "key": "wm-log",
     "file": "65-workout.js",
-    "line": 347,
+    "line": 349,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2106,7 +2106,7 @@
    {
     "key": "wm-del",
     "file": "65-workout.js",
-    "line": 362,
+    "line": 364,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2114,7 +2114,7 @@
    {
     "key": "wm-swap",
     "file": "65-workout.js",
-    "line": 363,
+    "line": 365,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2122,7 +2122,7 @@
    {
     "key": "wm-goto",
     "file": "65-workout.js",
-    "line": 364,
+    "line": 366,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2130,7 +2130,7 @@
    {
     "key": "wm-swapto",
     "file": "65-workout.js",
-    "line": 365,
+    "line": 367,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2138,7 +2138,7 @@
    {
     "key": "wm-notgym",
     "file": "65-workout.js",
-    "line": 366,
+    "line": 368,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2146,7 +2146,7 @@
    {
     "key": "wm-prev",
     "file": "65-workout.js",
-    "line": 367,
+    "line": 369,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2154,7 +2154,7 @@
    {
     "key": "wm-next",
     "file": "65-workout.js",
-    "line": 368,
+    "line": 370,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2162,7 +2162,7 @@
    {
     "key": "wm-restadd",
     "file": "65-workout.js",
-    "line": 383,
+    "line": 385,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2170,7 +2170,7 @@
    {
     "key": "wm-restskip",
     "file": "65-workout.js",
-    "line": 384,
+    "line": 386,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2178,7 +2178,7 @@
    {
     "key": "wm-vol",
     "file": "65-workout.js",
-    "line": 413,
+    "line": 415,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2186,7 +2186,7 @@
    {
     "key": "wm-fmin",
     "file": "65-workout.js",
-    "line": 420,
+    "line": 422,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2194,7 +2194,7 @@
    {
     "key": "wm-finish",
     "file": "65-workout.js",
-    "line": 421,
+    "line": 423,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2202,7 +2202,7 @@
    {
     "key": "wm-unfinish",
     "file": "65-workout.js",
-    "line": 422,
+    "line": 424,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2210,7 +2210,7 @@
    {
     "key": "wm-save",
     "file": "65-workout.js",
-    "line": 427,
+    "line": 429,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2218,7 +2218,7 @@
    {
     "key": "wm-done",
     "file": "65-workout.js",
-    "line": 438,
+    "line": 440,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2226,7 +2226,7 @@
    {
     "key": "wm-heat",
     "file": "65-workout.js",
-    "line": 439,
+    "line": 441,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2234,7 +2234,7 @@
    {
     "key": "wm-toggle",
     "file": "65-workout.js",
-    "line": 512,
+    "line": 514,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2242,7 +2242,7 @@
    {
     "key": "wm-lap",
     "file": "65-workout.js",
-    "line": 513,
+    "line": 515,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2250,7 +2250,7 @@
    {
     "key": "wm-lapundo",
     "file": "65-workout.js",
-    "line": 514,
+    "line": 516,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2258,7 +2258,7 @@
    {
     "key": "wm-station",
     "file": "65-workout.js",
-    "line": 515,
+    "line": 517,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2266,7 +2266,7 @@
    {
     "key": "wm-sthow",
     "file": "65-workout.js",
-    "line": 516,
+    "line": 518,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2274,7 +2274,7 @@
    {
     "key": "wm-iv",
     "file": "65-workout.js",
-    "line": 517,
+    "line": 519,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2282,7 +2282,7 @@
    {
     "key": "wm-stretchnext",
     "file": "65-workout.js",
-    "line": 518,
+    "line": 520,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2290,7 +2290,7 @@
    {
     "key": "wm-room",
     "file": "65-workout.js",
-    "line": 519,
+    "line": 521,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2298,7 +2298,7 @@
    {
     "key": "wm-heatmin",
     "file": "65-workout.js",
-    "line": 520,
+    "line": 522,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2306,7 +2306,7 @@
    {
     "key": "wm-sprev",
     "file": "65-workout.js",
-    "line": 521,
+    "line": 523,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2314,7 +2314,7 @@
    {
     "key": "wm-snext",
     "file": "65-workout.js",
-    "line": 522,
+    "line": 524,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2322,7 +2322,7 @@
    {
     "key": "wm-sfinish",
     "file": "65-workout.js",
-    "line": 552,
+    "line": 554,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -2330,7 +2330,7 @@
    {
     "key": "wm-stagelog",
     "file": "65-workout.js",
-    "line": 565,
+    "line": 567,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4068,7 +4068,7 @@
      {
       "key": "wm-log",
       "file": "65-workout.js",
-      "line": 347,
+      "line": 349,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4097,7 +4097,7 @@
      {
       "key": "wm-swapto",
       "file": "65-workout.js",
-      "line": 365,
+      "line": 367,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4118,7 +4118,7 @@
      {
       "key": "wm-finish",
       "file": "65-workout.js",
-      "line": 421,
+      "line": 423,
       "how": "assign",
       "saved": null,
       "note": ""
@@ -4552,35 +4552,35 @@
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 189,
+   "line": 191,
    "in": "ACT['wm-leave']"
   },
   {
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 193,
+   "line": 195,
    "in": "ACT['wm-drop']"
   },
   {
    "fn": "lsGet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 443,
+   "line": 445,
    "in": "wmStagesInit"
   },
   {
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 447,
+   "line": 449,
    "in": "wmStore"
   },
   {
    "fn": "lsSet",
    "key": "WM_KEY",
    "file": "65-workout.js",
-   "line": 580,
+   "line": 582,
    "in": "ACT['wm-stagelog']"
   },
   {
@@ -4832,7 +4832,7 @@
    "fn": "lsGet",
    "key": "'ml.me'",
    "file": "90-main.js",
-   "line": 313,
+   "line": 321,
    "in": "boot"
   }
  ],
@@ -4967,7 +4967,7 @@
    "kind": "setTimeout",
    "ms": "200",
    "file": "63-nav.js",
-   "line": 185,
+   "line": 188,
    "in": "sheetBack"
   },
   {
@@ -5044,7 +5044,7 @@
    "kind": "setInterval",
    "ms": "30",
    "file": "65-workout.js",
-   "line": 168,
+   "line": 170,
    "in": "wmCountUp"
   },
   {
@@ -5212,35 +5212,35 @@
    "kind": "setTimeout",
    "ms": "0",
    "file": "90-main.js",
-   "line": 57,
+   "line": 62,
    "in": "render"
   },
   {
    "kind": "setTimeout",
    "ms": "Math.max(50, skelUntil - Date.now())",
    "file": "90-main.js",
-   "line": 62,
+   "line": 67,
    "in": "render"
   },
   {
    "kind": "setTimeout",
    "ms": "260",
    "file": "90-main.js",
-   "line": 124,
+   "line": 132,
    "in": "onLogChange"
   },
   {
    "kind": "setTimeout",
    "ms": "260",
    "file": "90-main.js",
-   "line": 125,
+   "line": 133,
    "in": "onLogChange"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "90-main.js",
-   "line": 152,
+   "line": 160,
    "in": "(anonymous)"
   }
  ],
@@ -5298,28 +5298,28 @@
    "target": "document",
    "event": "'touchstart'",
    "file": "63-nav.js",
-   "line": 186,
+   "line": 189,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchmove'",
    "file": "63-nav.js",
-   "line": 204,
+   "line": 207,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchend'",
    "file": "63-nav.js",
-   "line": 225,
+   "line": 228,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchcancel'",
    "file": "63-nav.js",
-   "line": 238,
+   "line": 241,
    "in": "(top level)"
   },
   {
@@ -5417,7 +5417,7 @@
    "target": "wmEl",
    "event": "'input'",
    "file": "65-workout.js",
-   "line": 558,
+   "line": 560,
    "in": "(top level)"
   },
   {
@@ -5760,169 +5760,113 @@
    "target": "cb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 92,
+   "line": 100,
    "in": "(anonymous)"
   },
   {
    "target": "rb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 92,
+   "line": 100,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 127,
+   "line": 135,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 127,
+   "line": 135,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 143,
+   "line": 151,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 144,
+   "line": 152,
    "in": "(top level)"
   },
   {
    "target": "r",
    "event": "'focusin'",
    "file": "90-main.js",
-   "line": 147,
+   "line": 155,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'focusout'",
    "file": "90-main.js",
-   "line": 148,
+   "line": 156,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 160,
+   "line": 168,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 188,
+   "line": 196,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 189,
+   "line": 197,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 190,
+   "line": 198,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'change'",
-   "file": "90-main.js",
-   "line": 191,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'input'",
-   "file": "90-main.js",
-   "line": 192,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'click'",
    "file": "90-main.js",
    "line": 199,
    "in": "(top level)"
   },
   {
    "target": "document",
-   "event": "'keydown'",
+   "event": "'input'",
    "file": "90-main.js",
    "line": 200,
    "in": "(top level)"
   },
   {
-   "target": "b",
+   "target": "document",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 231,
-   "in": "(anonymous)"
+   "line": 207,
+   "in": "(top level)"
   },
   {
-   "target": "b",
-   "event": "'click'",
+   "target": "document",
+   "event": "'keydown'",
    "file": "90-main.js",
-   "line": 232,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 233,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 234,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 235,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 236,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 237,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 238,
-   "in": "(anonymous)"
+   "line": 208,
+   "in": "(top level)"
   },
   {
    "target": "b",
@@ -5942,6 +5886,13 @@
    "target": "b",
    "event": "'click'",
    "file": "90-main.js",
+   "line": 241,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
    "line": 242,
    "in": "(anonymous)"
   },
@@ -5953,115 +5904,164 @@
    "in": "(anonymous)"
   },
   {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 244,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 245,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 246,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 247,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 248,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 250,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 251,
+   "in": "(anonymous)"
+  },
+  {
    "target": "goal",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 246,
+   "line": 254,
    "in": "bind"
   },
   {
    "target": "form",
    "event": "'submit'",
    "file": "90-main.js",
-   "line": 247,
+   "line": 255,
    "in": "bind"
   },
   {
    "target": "ca",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 248,
+   "line": 256,
    "in": "bind"
   },
   {
    "target": "dd",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 249,
+   "line": 257,
    "in": "bind"
   },
   {
    "target": "eh",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 250,
+   "line": 258,
    "in": "bind"
   },
   {
    "target": "ib",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 251,
+   "line": 259,
    "in": "bind"
   },
   {
    "target": "idm",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 252,
+   "line": 260,
    "in": "bind"
   },
   {
    "target": "iok",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 253,
+   "line": 261,
    "in": "bind"
   },
   {
    "target": "sb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 256,
+   "line": 264,
    "in": "bindSaveBar"
   },
   {
    "target": "del",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 257,
+   "line": 265,
    "in": "bindSaveBar"
   },
   {
    "target": "mq",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 316,
+   "line": 324,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'hashchange'",
    "file": "90-main.js",
-   "line": 317,
+   "line": 325,
    "in": "boot"
   },
   {
    "target": "document",
    "event": "'visibilitychange'",
    "file": "90-main.js",
-   "line": 320,
+   "line": 328,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'pagehide'",
    "file": "90-main.js",
-   "line": 321,
+   "line": 329,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'pageshow'",
    "file": "90-main.js",
-   "line": 322,
+   "line": 330,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'focus'",
    "file": "90-main.js",
-   "line": 323,
+   "line": 331,
    "in": "boot"
   }
  ],
@@ -6646,8 +6646,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12388,
-  "bytes": 1215632,
+  "lines": 12401,
+  "bytes": 1217597,
   "functionReassignments": 80,
   "chains": 51,
   "redeclaredFunctions": 0,

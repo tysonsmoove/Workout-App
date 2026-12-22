@@ -365,7 +365,10 @@ textarea.plaintext { font-family: var(--body); min-height: 88px; }
 .wm[hidden] { display: none; }
 .wm-top { display: flex; align-items: center; gap: 10px; padding: 8px 12px; flex: none; max-width: 560px; width: 100%; margin: 0 auto; }
 .wm-x { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--soft); border-color: transparent; font-size: 1rem; flex: none; }
-.wm-strip { flex: 1; min-width: 0; display: flex; gap: 3px; height: 22px; border-radius: 11px; overflow: hidden; }
+.wm-mid { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.wm-mid:has(.wm-wk) .wm-strip { height: 18px; }
+.wm-wk { font-size: .75rem; line-height: 1.2; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* version 45: which workout this is, in the space beside the buttons */
+.wm-strip { min-width: 0; display: flex; gap: 3px; height: 22px; border-radius: 11px; overflow: hidden; }
 .wm-lap { --f: 0; flex: 2 1 0; min-width: 0; position: relative; overflow: hidden; background: var(--soft); }
 .wm[data-kind="lift"] .wm-lap:first-child { flex-grow: 1; }
 .wm-lap::before { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--f)); }

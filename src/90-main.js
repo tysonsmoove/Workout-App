@@ -46,6 +46,11 @@ const skelUntil = Date.now() + 1200; let skelT = 0;
 const skelOn = () => !!state.pid && !state.ready && state.storage !== 'local' && state.storage !== 'nodb' && Date.now() < skelUntil;
 const skelHTML = tab => '<div class="skel" aria-hidden="true">' + (tab === 'train' || tab === 'compete' ? '<i class="s"></i>' : '') + (tab === 'train' ? '<i class="t" style="width:100%;height:36px"></i>' : '') + (tab === 'coach' ? '<i class="t" style="width:100%;height:34px"></i>' : '') + '<i class="c"></i><i class="c2"></i><i class="c2"></i></div><p class="sr">Loading</p>';
 function newDay() { if (state.ready) openWeek(false); } // a new day can start a new week, bring last week's result, and close an older week
+// A snapshot from the store often changes nothing on this screen (the locks of past weeks after a fresh start, the other
+// person's notes). Drawing the same page again threw away the button under the finger, so on a busy phone a tap could be
+// lost, over and over (CS2). renderSnap leaves the page alone when it would be drawn exactly as it stands.
+let quietDraw = false, drawnHtml = null, drawnDom = null; // drawnHtml: the last page as written; drawnDom: as it stood once drawn, so a page patched since is drawn again
+function renderSnap() { quietDraw = true; try { render(); } finally { quietDraw = false; } }
 function render(focusSel) {
   if (wmFull()) { wm.stale = true; return; } // workout mode covers the page (minimized, the app works as usual): nothing behind it is redrawn until it closes
   if (typing) { pendingRender = true; return; }
@@ -65,17 +70,20 @@ function render(focusSel) {
   html += tab === 'train' ? (plan === 'program' ? renderTrain() : renderMove())
     : tab === 'program' ? (plan === 'program' ? renderProgram() : renderPlanChoice())
     : tab === 'history' ? renderHistory() : tab === 'coach' ? renderCoach() : tab === 'compete' ? renderCompete() : renderMe();
+  const under = () => { if (liftOpen() || (state.ov && (state.ov.type === 'plan' || state.ov.type === 'month'))) renderOv(); }; // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
+  if (quietDraw && drawnTab === tab && !state.scrollTo && html === drawnHtml && main.innerHTML === drawnDom) { under(); return; }
   const y = window.scrollY, open = {};
   if (drawnTab === tab) main.querySelectorAll('details[open]').forEach(d => { const k = detKey(d); if (k) open[k] = true; });
   main.innerHTML = html; drawnTab = tab; main.dataset.tab = topTab(tab);
   main.querySelectorAll('details').forEach(d => { if (open[detKey(d)]) d.open = true; });
   bind(main);
   navAfterRender(); // the week strip goes back to the week it was showing
-  if (liftOpen() || (state.ov && (state.ov.type === 'plan' || state.ov.type === 'month'))) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
+  under();
   if (focusSel) { const el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   if (Math.abs(window.scrollY - y) > 2) { barHush(); window.scrollTo(0, y); } // a redraw keeps the place without shrinking the tab bar
   if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) { barHush(); el.scrollIntoView({ block: 'start' }); } }
   navScrolled(); if (tab === 'coach') coachAfter(); if (typeof motionAfter === 'function') motionAfter(tab);
+  drawnHtml = html; drawnDom = main.innerHTML;
 }
 
 /* ---------- Live (no re-render) updates while typing in the lifting log ---------- */

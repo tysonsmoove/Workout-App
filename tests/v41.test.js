@@ -302,10 +302,10 @@ const docsLive = () => seedDocs({ tProfile: { tips: 'off', plan: 'program' }, jP
       check(P + 'preview: Start Workout, and a small "Log it instead"', pv.start === 'Start Workout' && pv.log === 'Log it instead', JSON.stringify(pv));
       const pk = await pvKeys();
       await tap('#pvStart'); await page.waitForFunction(() => !!window.MorningLaps.wmState()); await page.clock.fastForward(2000); await page.waitForTimeout(300);
-      const w0 = await M(() => ({ title: window.MorningLaps.wmState().plan.title, eye: (document.querySelector('#wm .eyebrow') || {}).textContent }));
+      const w0 = await M(() => ({ title: window.MorningLaps.wmState().plan.title, eye: (document.querySelector('#wmWk, #wm .eyebrow') || {}).textContent }));
       check(P + 'live mode: the coach\'s name, the same list as the preview', w0.title === TITLE && (w0.eye || '').includes(TITLE) && JSON.stringify(await wmKeys()) === JSON.stringify(pk) && JSON.stringify(pk) === JSON.stringify(keysOf()), JSON.stringify([w0, pk, await wmKeys()]));
       await tap('#wm .wm-btn[data-a="wm-next"]'); await page.clock.fastForward(800); await page.waitForTimeout(200);
-      const w1 = await M(() => ({ name: (document.getElementById('wmName') || {}).textContent, target: (document.getElementById('wmTarget') || {}).textContent, eye: (document.querySelector('#wm .eyebrow') || {}).textContent }));
+      const w1 = await M(() => ({ name: (document.getElementById('wmName') || {}).textContent, target: (document.getElementById('wmTarget') || {}).textContent, eye: (document.querySelector('#wmWk, #wm .eyebrow') || {}).textContent }));
       check(P + 'live mode: Chest press machine, 2 × 12 · 140 lb', w1.name === 'Chest press machine' && /^2 × 12 · 140 lb/.test(w1.target) && w1.eye.includes(TITLE), JSON.stringify(w1));
       await wmClose();
       // the run first: one tap to log it, and the lift stays to start

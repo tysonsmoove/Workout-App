@@ -176,7 +176,7 @@ const SECTIONS = {
     await h.log(); await h.ff(95000); await h.log(); await h.ff(95000); await h.pad('#wmW', 250); await h.log();
     if (await S.M(() => { const L = window.MorningLaps; return L.wmSlots()[L.wmState().i].key !== 'squat'; })) { await S.tap('#wm [data-a="wm-prev"]'); await h.ff(500); }
     await S.tap('#wm .wm-pip[data-i="2"]'); await h.ff(200); await S.tap('#wmDel'); await h.ff(300); await S.tap('#wmFinish'); await h.ff(1200);
-    C('E4 a set deleted: the finish screen says 145 to 150, not 250 (V44-14)', /145 → 150 lb/.test(await h.t('#wmUps') || '') && !/250/.test(await h.t('#wmUps') || ''), await h.t('#wmUps'));
+    C('E4 a set deleted: the finish screen says 145 to 150, not 250 (V44-14)', /150 × 10, 150 × 10/.test(await h.t('#wmRate .wm-raterow[data-k="squat"]') || '') && /Up 5 lb from last time/.test(await h.t('#wmRate .wm-raterow[data-k="squat"]') || '') && !/250/.test(await h.t('#wmRate') || ''), await h.t('#wmRate .wm-raterow[data-k="squat"]'));
     await S.tap('#wmSave'); await h.ff(1500); const sq = h.sess().ex.squat; C('E5 and 150 is what is saved', sq.w === 150 && !j(sq).includes('250'), j(sq));
     const W = h.W; await h.end(); h = await open({ W, day: FRI, live: true, noPlan: true }); C('E6 so Friday asks for 150 again (2 of 3 sets logged is no step up)', await h.to('squat') && (await h.live()).W === '150', j(await h.live())); await h.end();
 
@@ -240,8 +240,8 @@ const SECTIONS = {
     h = await open({ tProfile: { trainMode: 'live' }, noPlan: true, docs: { ['sessions/' + WED]: saved } }); S = h.S; await h.ff(9000); await h.greet();
     await S.tap('#addBtn'); await S.waitFor('#addGrid'); await S.tap('#addLift'); await h.ff(700); await S.tap('#liveAddTo'); await h.ff(3500);
     if (await S.has('#wm [data-a="wm-next"]') && !(await S.has('#wmLog'))) { await S.tap('#wm [data-a="wm-next"]'); await h.ff(700); } for (let i = 0; i < 6 && !(await S.has('#wmLog')); i++) { await S.tap('#wmNext'); await h.ff(600); }
-    await h.log(); await h.ff(10 * 60000); await S.tap('#wmFinish'); await h.ff(1500); const sum = await h.t('#wmSummary'); // 9 sets saved + 1 now
-    C('G4 adding to a saved workout: the finish screen says which minutes are new (V44-24)', /Sets today ?10/.test(sum) && /New minutes · 3[05] already saved/.test(sum), sum); await S.tap('#wmSave'); await h.ff(1500);
+    await h.log(); await h.ff(10 * 60000); await S.tap('#wmFinish'); await h.ff(1500); const sum = await h.t('#wmSummary') + ' | ' + await h.t('#wmMinLabel'); // 9 sets saved + 1 now
+    C('G4 adding to a saved workout: the finish screen says which minutes are new (V44-24)', /10 ?sets/.test(sum) && /New minutes, 3[05] already saved/.test(sum), sum); await S.tap('#wmSave'); await h.ff(1500);
     // 35 on the clock held the 5 min warm-up: 30 of lifting + 10 now = 40, and the 5 on their own
     C('G5 the 9 sets and the 5-minute warm-up stay, the minutes add up', h.sess().ex.squat.reps.length === 3 && h.sess().treadmill.minutes === 5 && h.sess().liveMin === 40 && !h.sess().liveTm, j([h.sess().liveMin, h.sess().liveTm, h.sess().treadmill])); await h.end();
     h = await open({ tProfile: { trainMode: 'live' }, noPlan: true, docs: { ['sessions/' + WED]: saved } }); S = h.S; await h.ff(9000); await h.greet();

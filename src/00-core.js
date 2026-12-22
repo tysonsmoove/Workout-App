@@ -552,7 +552,7 @@ async function connect() {
     db.collection(colPath).onSnapshot(snap => {
       replaceCol(colPath, snap.docs.filter(d => d.exists).map(d => [d.id, dbCopy(d.data())])); // version 38: a copy, never the read-only original
       if (typeof tipSnap === 'function') tipSnap(colPath); // Version 26: the other person logged (a pop-up only; nothing is written)
-      if (!snap.metadata.fromCache) got(colPath); render();
+      if (!snap.metadata.fromCache) got(colPath); renderSnap();
     }, fail);
   };
   const subDoc = path => {
@@ -562,7 +562,7 @@ async function connect() {
       if (!heldBack(path, sd)) applyDoc(path, sd); // V43-14: not over this phone's copy while it is being saved
       (state.gotDoc = state.gotDoc || {})[path] = true;
       if (path === PATH.profile(me())) applySkin();
-      if (!snap.metadata.fromCache) got(path); render();
+      if (!snap.metadata.fromCache) got(path); renderSnap();
     }, fail);
   };
   // this person's private memory: read before the page is called ready, so the profile is known without asking

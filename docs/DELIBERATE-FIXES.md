@@ -257,6 +257,13 @@ options.
 | D4 | A sideways swipe on a day with the finger moving left goes to the day before. | The iPhone convention: finger moves left = next day. The same direction everywhere the app swipes between days. | Part A | 03-train-nav, the day-swipe step (the flow's expected day changes) | found |
 | D5 | A first open on a phone with history shows four pop-ups in a row (two badges, two final weeks). | One welcome-back card that combines what those pop-ups say, most important first, each part dismissible. With a flow step. | Part B | every flow's boot steps on a seeded account | planned |
 
+## Waiting for a version after 44 (CS1 reported by Tyson, CS2 found while testing it)
+
+| # | Where | What it does | What it should do | Status |
+|---|---|---|---|---|
+| CS1 | The coach chat sheet opened over a live workout (`OV.chat` in `src/78-chat.js`; the sheet swipe in `src/63-nav.js`) | With a long chat scrolled down, no swipe closes the sheet, not even one from its handle or title bar: a swipe closed a sheet only when its scrolling part was at the very top (`atScrollTop`), wherever the finger started. Reproduced in WebKit and Chromium at iPhone 15 size with 40 messages. | Tyson, Dec 21: a swipe down from the handle or title bar always closes it, wherever the chat is scrolled; a swipe down on the messages scrolls the chat, and closes the sheet only if the chat was at the very top when the swipe started; the × always closes it. `chatSheetHead` in `src/63-nav.js` (the Team chat's sheet is the same one). `tests/chat-sheet.test.js`, in both engines; 7 of its checks fail in each engine without the fix. | fixed on its branch, not yet published |
+| CS2 | Any page, most often Train just after the app opens (`src/00-core.js`, the snapshot listeners; `render` in `src/90-main.js`) | Every copy of a document that arrived from the store drew the whole page again, even when nothing on it changed. After a fresh start the app locks past weeks one at a time, so today's workout row on Train was thrown away and drawn again over and over. On a busy phone a tap on it could be lost, and the workout could not be opened until it stopped. In Version 43 and 44 too. Found when the v37 (R) and v39 (R and K) suites failed in WebKit under load with "page.tap: Timeout 30000ms exceeded"; seen again in v39 R and K with 6 busy loops on 4 cores. | A copy that changes nothing on the page leaves the page alone (`renderSnap`); one that does, or a page changed in place since it was drawn, is drawn as before. In the v39 suite's account, 394 draws after opening became 44. `tests/redraw.test.js`, in both engines; its two N checks fail without the fix. | fixed on its branch, not yet published |
+
 ## Judgment calls for Tyson (next phase report)
 
 - Coach wording. The rule is that the coach's prompts and tool texts stay as they are, so these two typos are not
@@ -295,6 +302,7 @@ WebKit and Chromium, unless another file is named.
 | The plates (`platesOf` in `src/71-live.js`) | Nothing | What goes on each side of a 45 lb bar, under the weight, for barbell lifts | D1 to D4 |
 | The figures (`src/58-figure.js`, `src/59-figures.js`) | Small, in a card. No figure for the treadmill, the bike, the stair stepper or the track | Bigger, with the working muscles named and lit. All four have one | E1 to E6; v19 W |
 | The machine photo (`livePhotoHTML` in `src/66-guide.js`) | A large tile next to the figure | A small tile beside How to; a tap still opens it full screen | F1 to F6; v42 S |
+| Which workout this is (`wmTopHTML` in `src/65-workout.js`) | "Lift 1 of 7 · Full Body A" above the exercise's name | The name is under the lap strip, on every exercise and on the rest screen; the strip itself counts | v41 P, v44 G7 |
 | Log Set | Could be below the fold with a note, a photo and a tip on the screen | In view on every lift, on a small phone too | G1 |
 | The finish screen (`rateHTML` in `src/71-live.js`) | A list of names | A card per lift: its picture, its sets, what went up | I1 to I3 |
 | The "Best swap for ..." tip on Taken (`src/84-tips.js`) | A bubble over the swap list, made by replacing the `wm-taken` action | Gone: the coach's best swap is the first one in the Change sheet | v26b W7 |

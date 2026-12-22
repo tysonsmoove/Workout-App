@@ -371,7 +371,7 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
     await section('G', async () => {
       const P = B + ' G ';
       await open({});
-      await page.setViewportSize({ width: 390, height: 480 }); // version 45: the lift screen only scrolls when it is this short
+      await page.setViewportSize({ width: 390, height: 400 }); // version 45: the lift screen only scrolls when it is this short
       await startLive();
       const pos = () => M(() => { const c = document.getElementById('wmRestChip'), b = document.querySelector('#wm .wm-body'); if (!c || !b) return null; const r = c.getBoundingClientRect(), br = b.getBoundingClientRect();
         return { cls: c.className, pos: getComputedStyle(c).position, t: Math.round(r.top), b: Math.round(r.bottom), bt: Math.round(br.top), scroll: b.scrollTop }; });
@@ -381,7 +381,7 @@ const SLOW = ';(()=>{const u0=window.claude&&window.claude.use;if(!u0)return;win
       check(P + 'the running pill sticks to the top while the screen is scrolled down to Log Set', !!p1 && p1.pos === 'sticky' && p1.t >= p1.bt - 1 && p1.t <= p1.bt + 8 && p1.scroll > 0, JSON.stringify(p1));
       const left = (await st()).rest.left; await ff((left + 1) * 1000); await page.waitForTimeout(150);
       // not at the very bottom: there a shorter screen pulls the scroll back on its own, so a move would not show
-      const room = await M(() => { const b = document.querySelector('#wm .wm-body'); document.getElementById('wmLog').scrollIntoView({ block: 'center' }); b.scrollTop = Math.min(b.scrollTop, b.scrollHeight - b.clientHeight - 60); return Math.round(b.getBoundingClientRect().bottom); });
+      const room = await M(() => { const b = document.querySelector('#wm .wm-body'); document.getElementById('wmLog').scrollIntoView({ block: 'center' }); b.scrollTop = Math.min(b.scrollTop, b.scrollHeight - b.clientHeight - 30); return Math.round(b.getBoundingClientRect().bottom); });
       const p2 = await pos(), y2 = (await rect('#wmLog')).t;
       check(P + 'the green Go sticks to the top too', !!p2 && /\bgo\b/.test(p2.cls) && p2.pos === 'sticky' && p2.t >= p2.bt - 1 && p2.t <= p2.bt + 8 && y2 > p2.b && y2 + 20 < room, JSON.stringify([p2, y2, room]));
       await ff(6000); await page.waitForTimeout(100);

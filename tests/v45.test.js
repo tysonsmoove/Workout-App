@@ -12,6 +12,8 @@
 //   I  the finish screen: one card per lift, what went up
 //   J  a swipe down closes a long coach chat, and the live workout's own sheets
 const { check, finish } = require('./helpers');
+// Chromium runs the workout full screen, and a full-screen window cannot be resized
+const size = async (S, v) => { await S.M(() => document.fullscreenElement ? document.exitFullscreen() : null); await S.page.setViewportSize(v); };
 const K = require('./lab/kit');
 const URL = process.env.ML_URL || 'http://127.0.0.1:8765/index.html';
 const WED = K.WED, j = x => JSON.stringify(x);
@@ -118,7 +120,7 @@ const SECTIONS = {
     let trips = await h.end(); C('C14 no page errors', !trips.length, j(trips));
     // the sheet stays where it was scrolled when something in it redraws the screen
     h = await open({ docs: { ['profiles/tyson/plans/' + WED]: { v: 1, date: WED, plan: 'lift', by: 'coach', title: 'Arms', at: WED + 'T12:00:00Z', workout: [{ key: 'dbcurl', sets: 3, reps: 10, w: 25 }, { key: 'pushdown', sets: 3, reps: 10, w: 40 }] } } }); S = h.S; // a curl has four others to swap to
-    await S.page.setViewportSize({ width: 375, height: 460 }); await h.ff(300); await S.tap('#wmChange'); await h.ff(400);
+    await size(S, { width: 375, height: 460 }); await h.ff(300); await S.tap('#wmChange'); await h.ff(400);
     const more = await h.has('#wmSwapMore'); if (more) { await S.M(() => { document.querySelector('#wmChangeSheet .wm-sheetin').scrollTop = 60; }); const a = await S.M(() => document.querySelector('#wmChangeSheet .wm-sheetin').scrollTop); await S.M(() => document.querySelector('#wmSwapMore').click()); await h.ff(300); const b = await S.M(() => document.querySelector('#wmChangeSheet .wm-sheetin').scrollTop); C('C15 "more" shows every choice and the sheet stays where it was', a > 0 && b === a && !(await h.has('#wmSwapMore')) && (await h.all('#wmSwaps .wm-opt')).length > 3, j([a, b])); }
     else C('C15 "more" shows every choice and the sheet stays where it was', false, await h.t('#wmChangeSheet'));
     trips = await h.end(); C('C16 no page errors', !trips.length, j(trips));
@@ -162,7 +164,7 @@ const SECTIONS = {
     const gear = {}; ['squat', 'dbbench', 'latpull', 'cablecurl', 'legcurl', 'calf', 'legraise'].forEach(k => { gear[k] = { photo: 'ph0000000001', note: 'Seat 4, pin 7, feet high and wide, slow on the way down' }; });
     for (const rv of ['full', 'pill']) {
       const h = await open({ tProfile: { gear, motion: 'off', workout: { restView: rv } } }), S = h.S, bad = [], sizes = [[393, 659], [390, 700], [375, 560]];
-      const look = async tag => { for (const [w, y] of sizes) { await S.page.setViewportSize({ width: w, height: y }); await S.wait(60); const r = await S.M(() => { const b = document.querySelector('#wm .wm-body'), l = document.querySelector('#wmLog'); if (!b || !l) return null; const B = b.getBoundingClientRect(), L = l.getBoundingClientRect(); return { over: Math.round(L.bottom - B.bottom), wide: b.scrollWidth - b.clientWidth, right: Math.round(L.right - innerWidth) }; }); if (!r || r.over > 0 || r.wide > 0 || r.right > 0) bad.push([tag, w + '×' + y, r]); } await S.page.setViewportSize({ width: 393, height: 659 }); await S.wait(60); };
+      const look = async tag => { for (const [w, y] of sizes) { await size(S, { width: w, height: y }); await S.wait(60); const r = await S.M(() => { const b = document.querySelector('#wm .wm-body'), l = document.querySelector('#wmLog'); if (!b || !l) return null; const B = b.getBoundingClientRect(), L = l.getBoundingClientRect(); return { over: Math.round(L.bottom - B.bottom), wide: b.scrollWidth - b.clientWidth, right: Math.round(L.right - innerWidth) }; }); if (!r || r.over > 0 || r.wide > 0 || r.right > 0) bad.push([tag, w + '×' + y, r]); } await size(S, { width: 393, height: 659 }); await S.wait(60); };
       for (let i = 0; i < 8; i++) { const nm = await h.t('#wmName'); await look(nm); await h.log(); await h.go(); await look(nm + ', set 2'); if (!(await h.has('#wmNext'))) break; await S.tap('#wmNext'); await h.ff(400); }
       C('G1 ' + rv + ' rest: Log Set is in view on every lift at three phone sizes, and nothing runs off the side', !bad.length, j(bad.slice(0, 6))); const trips = await h.end(); C('G2 ' + rv + ' rest: no page errors', !trips.length, j(trips));
     }

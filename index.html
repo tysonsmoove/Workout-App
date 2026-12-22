@@ -370,7 +370,10 @@ textarea.plaintext { font-family: var(--body); min-height: 88px; }
 .wm[hidden] { display: none; }
 .wm-top { display: flex; align-items: center; gap: 10px; padding: 8px 12px; flex: none; max-width: 560px; width: 100%; margin: 0 auto; }
 .wm-x { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--soft); border-color: transparent; font-size: 1rem; flex: none; }
-.wm-strip { flex: 1; min-width: 0; display: flex; gap: 3px; height: 22px; border-radius: 11px; overflow: hidden; }
+.wm-mid { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.wm-mid:has(.wm-wk) .wm-strip { height: 18px; }
+.wm-wk { font-size: .75rem; line-height: 1.2; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* version 45: which workout this is, in the space beside the buttons */
+.wm-strip { min-width: 0; display: flex; gap: 3px; height: 22px; border-radius: 11px; overflow: hidden; }
 .wm-lap { --f: 0; flex: 2 1 0; min-width: 0; position: relative; overflow: hidden; background: var(--soft); }
 .wm[data-kind="lift"] .wm-lap:first-child { flex-grow: 1; }
 .wm-lap::before { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--f)); }
@@ -2074,7 +2077,7 @@ async function connect() {
     db.collection(colPath).onSnapshot(snap => {
       replaceCol(colPath, snap.docs.filter(d => d.exists).map(d => [d.id, dbCopy(d.data())])); // version 38: a copy, never the read-only original
       if (typeof tipSnap === 'function') tipSnap(colPath); // Version 26: the other person logged (a pop-up only; nothing is written)
-      if (!snap.metadata.fromCache) got(colPath); render();
+      if (!snap.metadata.fromCache) got(colPath); renderSnap();
     }, fail);
   };
   const subDoc = path => {
@@ -2084,7 +2087,7 @@ async function connect() {
       if (!heldBack(path, sd)) applyDoc(path, sd); // V43-14: not over this phone's copy while it is being saved
       (state.gotDoc = state.gotDoc || {})[path] = true;
       if (path === PATH.profile(me())) applySkin();
-      if (!snap.metadata.fromCache) got(path); render();
+      if (!snap.metadata.fromCache) got(path); renderSnap();
     }, fail);
   };
   // this person's private memory: read before the page is called ready, so the profile is known without asking
@@ -7141,14 +7144,14 @@ ACT['wm-lift'] = el => { // from the lifting log: this day's lift, guided
 };
 
 /* --- the top strip: one lap per exercise or stage (version 45: each fills as its own sets are done), then the flag --- */
-function wmTopHTML(laps, cur, frac, fills) {
+function wmTopHTML(laps, cur, frac, fills, name) { // name: the workout's, under the strip (a lift's own name has the big line)
   const n = Math.max(1, laps), f = fills || Array.from({ length: n }, (x, i) => clamp(clamp(frac, 0, 1) * n - i, 0, 1));
   return '<div class="wm-top"><button type="button" class="wm-x" data-a="wm-quit" aria-label="End early">✕</button><button type="button" class="wm-x wm-min" id="wmMin" data-a="wm-mini" aria-label="Minimize: keep the workout running and use the app">⌄</button>' +
-    '<div class="wm-strip" id="wmStrip" role="img" aria-label="Lap ' + Math.min(n, cur + 1) + ' of ' + n + '">' + f.map((x, i) => '<i class="wm-lap' + (i === cur && frac < 1 ? ' now' : '') + '" style="--f:' + x.toFixed(3) + '"></i>').join('') + '<span class="wm-end" aria-hidden="true"></span></div>' +
+    '<div class="wm-mid"><div class="wm-strip" id="wmStrip" role="img" aria-label="Lap ' + Math.min(n, cur + 1) + ' of ' + n + '">' + f.map((x, i) => '<i class="wm-lap' + (i === cur && frac < 1 ? ' now' : '') + '" style="--f:' + x.toFixed(3) + '"></i>').join('') + '<span class="wm-end" aria-hidden="true"></span></div>' + (name ? '<div class="wm-wk" id="wmWk">' + esc(name) + '</div>' : '') + '</div>' +
     '<span class="wm-clock num" id="wmClock">' + wmTime(wmElapsed()) + '</span></div>';
 }
 // a lift's laps: the warm-up, then every exercise by its own sets
-const wmLiftTop = () => { const sl = wmSlots(), m = wmM(), warm = wm.i >= 0 || Number(m.tm.minutes) > 0 || wmLiftAny() ? 1 : 0; return wmTopHTML(sl.length + 1, wm.i + 1, 0, [warm].concat(sl.map(p => { const x = wmSets(p); return x.n ? x.done / x.n : 0; }))); };
+const wmLiftTop = () => { const sl = wmSlots(), m = wmM(), warm = wm.i >= 0 || Number(m.tm.minutes) > 0 || wmLiftAny() ? 1 : 0; return wmTopHTML(sl.length + 1, wm.i + 1, 0, [warm].concat(sl.map(p => { const x = wmSets(p); return x.n ? x.done / x.n : 0; })), wm.i >= 0 ? wmDayName(wmKind()) : ''); };
 const wmFlag = (cls, checkered) => '<svg class="wm-flag ' + cls + '" viewBox="0 0 120 100" aria-hidden="true"><defs><pattern id="wmChk" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#15181C"/><rect x="10" y="10" width="10" height="10" fill="#15181C"/></pattern></defs>' +
   '<line x1="14" y1="6" x2="14" y2="96" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="wm-wave"><path d="M16 10 C40 0 60 22 84 12 S112 8 112 14 V60 C100 52 84 66 60 56 S34 50 16 58 Z" fill="' + (checkered ? 'url(#wmChk)' : '#1E9E5A') + '" stroke="currentColor" stroke-width="2"/></g></svg>';
 function wmDraw() {
@@ -7188,7 +7191,9 @@ function wmDrawKeep() { if (wm) wm.keep = true; wmDraw(); }
 function wmKeepLog(change) {
   const at = () => { const l = wmEl && wmEl.querySelector('#wmLog'); return l ? l.getBoundingClientRect().top : null; }, y0 = at();
   change();
-  const y1 = at(), b = wmEl && wmEl.querySelector('.wm-body'); if (b && y0 != null && y1 != null && y1 !== y0) b.scrollTop += y1 - y0;
+  const y1 = at(), b = wmEl && wmEl.querySelector('.wm-body'); if (!b || y0 == null || y1 == null || y1 === y0) return;
+  b.scrollTop += y1 - y0; const up = y0 - at();
+  if (up > 0.5) b.style.paddingTop = (parseFloat(getComputedStyle(b).paddingTop) || 0) + up + 'px'; // version 45: a screen with nothing to scroll keeps the place open instead, until it is drawn again
 }
 // Version 42: puts html into el by changing only what differs. Elements with an id are matched by id, the others by
 // place and tag; attributes and text are updated in place, so an element that is still there stays the same element.
@@ -7877,7 +7882,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.guid
 ACT['guide-swap'] = el => {
   const to = el.dataset.to; if (!EX[to]) return;
   if (wmFull()) { const slots = wmSlots(), p = slots[wm.i]; if (!p || !swapOptions(slots, p).includes(to)) return;
-    const d = draft(wm.date); d.swaps[p.base] = to; d.recovered = false; persistDrafts(); wmGoKey(to); wmLoadEx(); wm.howKey = to; /* version 33: the screen goes to the exercise swapped in, by key */ wmDraw(); toast('Swapped to ' + EX[to].name + ' for this workout.'); return; }
+    const d = draft(wm.date); d.swaps[p.base] = to; d.recovered = false; persistDrafts(); wmGoKey(to); wmLoadEx(); wm.howKey = null; /* version 33: the screen goes to the exercise swapped in, by key; version 45: How to is a sheet over it, so it closes to show it */ wmDraw(); toast('Swapped to ' + EX[to].name + ' for this workout.'); return; }
   const g = state.guide, c = g ? guideCtx(g) : null; if (!c || !c.slot || !c.swap.includes(to)) return;
   const d = draft(state.selDate); d.swaps[c.slot.base] = to; d.recovered = false; state.menu = null; persistDrafts();
   g.key = to; render(); renderGuide(true); toast('Swapped to ' + EX[to].name + ' for this workout.');
@@ -13678,6 +13683,11 @@ const skelUntil = Date.now() + 1200; let skelT = 0;
 const skelOn = () => !!state.pid && !state.ready && state.storage !== 'local' && state.storage !== 'nodb' && Date.now() < skelUntil;
 const skelHTML = tab => '<div class="skel" aria-hidden="true">' + (tab === 'train' || tab === 'compete' ? '<i class="s"></i>' : '') + (tab === 'train' ? '<i class="t" style="width:100%;height:36px"></i>' : '') + (tab === 'coach' ? '<i class="t" style="width:100%;height:34px"></i>' : '') + '<i class="c"></i><i class="c2"></i><i class="c2"></i></div><p class="sr">Loading</p>';
 function newDay() { if (state.ready) openWeek(false); } // a new day can start a new week, bring last week's result, and close an older week
+// A snapshot from the store often changes nothing on this screen (the locks of past weeks after a fresh start, the other
+// person's notes). Drawing the same page again threw away the button under the finger, so on a busy phone a tap could be
+// lost, over and over (CS2). renderSnap leaves the page alone when it would be drawn exactly as it stands.
+let quietDraw = false, drawnHtml = null, drawnDom = null; // drawnHtml: the last page as written; drawnDom: as it stood once drawn, so a page patched since is drawn again
+function renderSnap() { quietDraw = true; try { render(); } finally { quietDraw = false; } }
 function render(focusSel) {
   if (wmFull()) { wm.stale = true; return; } // workout mode covers the page (minimized, the app works as usual): nothing behind it is redrawn until it closes
   if (typing) { pendingRender = true; return; }
@@ -13697,17 +13707,20 @@ function render(focusSel) {
   html += tab === 'train' ? (plan === 'program' ? renderTrain() : renderMove())
     : tab === 'program' ? (plan === 'program' ? renderProgram() : renderPlanChoice())
     : tab === 'history' ? renderHistory() : tab === 'coach' ? renderCoach() : tab === 'compete' ? renderCompete() : renderMe();
+  const under = () => { if (liftOpen() || (state.ov && (state.ov.type === 'plan' || state.ov.type === 'month'))) renderOv(); }; // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
+  if (quietDraw && drawnTab === tab && !state.scrollTo && html === drawnHtml && main.innerHTML === drawnDom) { under(); return; }
   const y = window.scrollY, open = {};
   if (drawnTab === tab) main.querySelectorAll('details[open]').forEach(d => { const k = detKey(d); if (k) open[k] = true; });
   main.innerHTML = html; drawnTab = tab; main.dataset.tab = topTab(tab);
   main.querySelectorAll('details').forEach(d => { if (open[detKey(d)]) d.open = true; });
   bind(main);
   navAfterRender(); // the week strip goes back to the week it was showing
-  if (liftOpen() || (state.ov && (state.ov.type === 'plan' || state.ov.type === 'month'))) renderOv(); // the lift sheet and the plan sheet show what the page under them shows: they are redrawn with it
+  under();
   if (focusSel) { const el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   if (Math.abs(window.scrollY - y) > 2) { barHush(); window.scrollTo(0, y); } // a redraw keeps the place without shrinking the tab bar
   if (state.scrollTo) { const el = document.getElementById(state.scrollTo); state.scrollTo = null; if (el) { barHush(); el.scrollIntoView({ block: 'start' }); } }
   navScrolled(); if (tab === 'coach') coachAfter(); if (typeof motionAfter === 'function') motionAfter(tab);
+  drawnHtml = html; drawnDom = main.innerHTML;
 }
 
 /* ---------- Live (no re-render) updates while typing in the lifting log ---------- */

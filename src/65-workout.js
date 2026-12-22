@@ -70,14 +70,14 @@ ACT['wm-lift'] = el => { // from the lifting log: this day's lift, guided
 };
 
 /* --- the top strip: one lap per exercise or stage (version 45: each fills as its own sets are done), then the flag --- */
-function wmTopHTML(laps, cur, frac, fills) {
+function wmTopHTML(laps, cur, frac, fills, name) { // name: the workout's, under the strip (a lift's own name has the big line)
   const n = Math.max(1, laps), f = fills || Array.from({ length: n }, (x, i) => clamp(clamp(frac, 0, 1) * n - i, 0, 1));
   return '<div class="wm-top"><button type="button" class="wm-x" data-a="wm-quit" aria-label="End early">✕</button><button type="button" class="wm-x wm-min" id="wmMin" data-a="wm-mini" aria-label="Minimize: keep the workout running and use the app">⌄</button>' +
-    '<div class="wm-strip" id="wmStrip" role="img" aria-label="Lap ' + Math.min(n, cur + 1) + ' of ' + n + '">' + f.map((x, i) => '<i class="wm-lap' + (i === cur && frac < 1 ? ' now' : '') + '" style="--f:' + x.toFixed(3) + '"></i>').join('') + '<span class="wm-end" aria-hidden="true"></span></div>' +
+    '<div class="wm-mid"><div class="wm-strip" id="wmStrip" role="img" aria-label="Lap ' + Math.min(n, cur + 1) + ' of ' + n + '">' + f.map((x, i) => '<i class="wm-lap' + (i === cur && frac < 1 ? ' now' : '') + '" style="--f:' + x.toFixed(3) + '"></i>').join('') + '<span class="wm-end" aria-hidden="true"></span></div>' + (name ? '<div class="wm-wk" id="wmWk">' + esc(name) + '</div>' : '') + '</div>' +
     '<span class="wm-clock num" id="wmClock">' + wmTime(wmElapsed()) + '</span></div>';
 }
 // a lift's laps: the warm-up, then every exercise by its own sets
-const wmLiftTop = () => { const sl = wmSlots(), m = wmM(), warm = wm.i >= 0 || Number(m.tm.minutes) > 0 || wmLiftAny() ? 1 : 0; return wmTopHTML(sl.length + 1, wm.i + 1, 0, [warm].concat(sl.map(p => { const x = wmSets(p); return x.n ? x.done / x.n : 0; }))); };
+const wmLiftTop = () => { const sl = wmSlots(), m = wmM(), warm = wm.i >= 0 || Number(m.tm.minutes) > 0 || wmLiftAny() ? 1 : 0; return wmTopHTML(sl.length + 1, wm.i + 1, 0, [warm].concat(sl.map(p => { const x = wmSets(p); return x.n ? x.done / x.n : 0; })), wm.i >= 0 ? wmDayName(wmKind()) : ''); };
 const wmFlag = (cls, checkered) => '<svg class="wm-flag ' + cls + '" viewBox="0 0 120 100" aria-hidden="true"><defs><pattern id="wmChk" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#15181C"/><rect x="10" y="10" width="10" height="10" fill="#15181C"/></pattern></defs>' +
   '<line x1="14" y1="6" x2="14" y2="96" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="wm-wave"><path d="M16 10 C40 0 60 22 84 12 S112 8 112 14 V60 C100 52 84 66 60 56 S34 50 16 58 Z" fill="' + (checkered ? 'url(#wmChk)' : '#1E9E5A') + '" stroke="currentColor" stroke-width="2"/></g></svg>';
 function wmDraw() {
@@ -117,7 +117,9 @@ function wmDrawKeep() { if (wm) wm.keep = true; wmDraw(); }
 function wmKeepLog(change) {
   const at = () => { const l = wmEl && wmEl.querySelector('#wmLog'); return l ? l.getBoundingClientRect().top : null; }, y0 = at();
   change();
-  const y1 = at(), b = wmEl && wmEl.querySelector('.wm-body'); if (b && y0 != null && y1 != null && y1 !== y0) b.scrollTop += y1 - y0;
+  const y1 = at(), b = wmEl && wmEl.querySelector('.wm-body'); if (!b || y0 == null || y1 == null || y1 === y0) return;
+  b.scrollTop += y1 - y0; const up = y0 - at();
+  if (up > 0.5) b.style.paddingTop = (parseFloat(getComputedStyle(b).paddingTop) || 0) + up + 'px'; // version 45: a screen with nothing to scroll keeps the place open instead, until it is drawn again
 }
 // Version 42: puts html into el by changing only what differs. Elements with an id are matched by id, the others by
 // place and tag; attributes and text are updated in place, so an element that is still there stays the same element.
