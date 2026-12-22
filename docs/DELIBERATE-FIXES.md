@@ -261,7 +261,7 @@ options.
 
 | # | Where | What it does | What it should do | Status |
 |---|---|---|---|---|
-| CS1 | The coach chat sheet opened over a live workout (`OV.chat` in `src/78-chat.js`; the sheet swipe in `src/63-nav.js`) | A swipe down on a long chat scrolls the chat instead of closing the sheet. Cause, found by reading and not reproduced yet: the swipe closes a sheet only when nothing under the finger is scrolled (`atScrollTop`), and a long chat that has been scrolled down is. | A swipe down closes the sheet on a long chat too, and earlier messages can still be scrolled to. How the two are told apart is to be settled with the fix. | found |
+| CS1 | The coach chat sheet opened over a live workout (`OV.chat` in `src/78-chat.js`; the sheet swipe in `src/63-nav.js`) | A swipe down on a long chat scrolls the chat instead of closing the sheet. Cause, found by reading and not reproduced yet: the swipe closes a sheet only when its scrolling part is at the very top (`atScrollTop`), wherever the finger starts, so with a long chat scrolled down even a swipe from the sheet's top edge does not close it. | A swipe down closes the sheet on a long chat too, and earlier messages can still be scrolled to. How the two are told apart is to be settled with the fix. | found |
 
 ## Judgment calls for Tyson (next phase report)
 
