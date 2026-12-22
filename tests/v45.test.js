@@ -10,6 +10,7 @@
 //   G  Log Set is in view on every lift, on small phones too; a coach tip is solid; nothing runs off the side
 //   H  the small pill is still there for whoever picks it, and the pill's card in Me > Workout
 //   I  the finish screen: one card per lift, what went up
+//   J  a swipe down closes a long coach chat, and the live workout's own sheets
 const { check, finish } = require('./helpers');
 const K = require('./lab/kit');
 const URL = process.env.ML_URL || 'http://127.0.0.1:8765/index.html';
@@ -173,6 +174,19 @@ const SECTIONS = {
     C('H1 whoever picked the small pill still gets it, with set 2 ready under it', (await h.has('#wmRestChip')) && !(await h.has('#wmRing')) && (await h.t('#wmLog')) === 'Log Set 2', await h.t('#wmLog'));
     const m = await S.M(() => { const c = document.getElementById('wmRestChip').getBoundingClientRect(); return [Math.round(c.left), Math.round(innerWidth - c.right)]; }); C('H2 the pill keeps clear of the edge of the screen', m[0] >= 8 && m[1] >= 8, j(m));
     const trips = await h.end(); C('H3 no page errors', !trips.length, j(trips));
+  },
+  // CS1 (Tyson): a swipe down on a long coach chat over the workout closes the chat; inside the chat it scrolls to earlier messages
+  async J(B, open, C) {
+    const h = await open(), S = h.S, swipe = async (x, y, d) => { await S.M(([x0, y0, dy]) => { const el = document.elementFromPoint(x0, y0), ev = (n, y1) => { const e = new Event(n, { bubbles: true, cancelable: true }), t = [{ clientX: x0, clientY: y1, identifier: 1, target: el }]; Object.defineProperty(e, 'touches', { value: n === 'touchend' ? [] : t }); Object.defineProperty(e, 'changedTouches', { value: t }); el.dispatchEvent(e); }; ev('touchstart', y0); for (let i = 1; i <= 8; i++) ev('touchmove', y0 + dy * i / 8); ev('touchend', y0 + dy); }, [x, y, d]); await h.ff(600); };
+    const box = sel => S.M(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height, top: r.top }; }, sel), openChat = async () => { await S.tap('#wm [data-a="chat-open"]'); await h.ff(700); await S.M(n => { const l = document.getElementById('chatList'); for (let i = 0; i < n; i++) { const p = document.createElement('p'); p.textContent = 'Message ' + i + ', long enough to take a line or two on the phone, so the chat is taller than its sheet.'; l.appendChild(p); } l.scrollTop = l.scrollHeight; }, 30); }, chat = () => S.M(() => { const o = window.MorningLaps.state.ov; return !!o && o.type === 'chat'; });
+    await openChat(); const top = await S.M(() => document.getElementById('chatList').scrollTop); C('J1 the chat is long and scrolled down', top > 200 && (await chat()), String(top));
+    const l = await box('#chatList'); await swipe(l.x, l.top + 60, 260); C('J2 a swipe inside the messages does not close it', await chat());
+    const hd = await box('#chatSheet .ov-head'); await swipe(hd.x - 60, hd.y, 420); C('J3 a swipe down from its top edge closes it, however far it is scrolled', !(await chat()) && (await h.has('#wmLog')));
+    await openChat(); const g = await box('#chatSheet .grab'); await swipe(g.x, g.y, 420); C('J4 from the grab handle too', !(await chat()));
+    // the live workout's own sheets close the same way
+    await S.tap('#wmChange'); await h.ff(400); let b = await box('#wmChangeSheet .wm-sheethead'); await swipe(b.x - 60, b.y, 300); C('J5 a swipe down closes Change', !(await h.has('#wmChangeSheet')) && (await h.has('#wmLog')));
+    await S.tap('#wmHowBtn'); await h.ff(400); b = await box('#wmHowSheet .wm-sheethead'); await swipe(b.x - 60, b.y, 300); C('J6 and How to', !(await h.has('#wmHowSheet')) && (await h.has('#wmLog')));
+    const trips = await h.end(); C('J7 no page errors', !trips.length, j(trips));
   },
   async I(B, open, C) {
     const h = await open(), S = h.S; await h.log(); await h.go(); await h.log(); await h.go(); await S.tap('#wm [data-a="wm-finish"]'); await h.ff(900);

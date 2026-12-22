@@ -6836,18 +6836,19 @@ window.addEventListener('scroll', () => {
 // each tab keeps its own place on the page
 const tabScroll = {};
 
-/* --- touch: swipe a sheet down to close it, swipe the day sideways, swipe the month view --- */
+/* --- touch: swipe a sheet down to close it (version 45: How to and Change in the live workout too), swipe the day sideways, swipe the month view --- */
 function addGrab(root) { const sh = root.querySelector('.ov'); if (sh && !sh.querySelector(':scope > .grab')) sh.insertAdjacentHTML('afterbegin', '<div class="grab" aria-hidden="true"></div>'); }
 const gest = { cur: null };
 function atScrollTop(el, sheet) { // nothing under the finger is scrolled, and neither is the sheet's own scrolling part (the lift sheet's body, with its head and foot outside it)
   for (let n = el; n && n.nodeType === 1; n = n.parentNode) { if (n.scrollTop > 0) return false; if (n === sheet) break; }
+  if (sheet.id === 'chatSheet' && el.closest('.grab, .ov-head')) return true; // version 45 (CS1): from the chat's top edge a swipe always closes it, however long the chat is. The lift sheet stays open on that drag on purpose
   return !Array.from(sheet.querySelectorAll('[data-scroll]')).some(s => s.scrollTop > 0);
 }
-const sheetLocked = root => { if (root.id === 'gd') return false; const o = state.ov, def = o && OV[o.type]; return !def || !!(def.locked && def.locked(o)); };
+const sheetLocked = root => { if (root.id === 'gd' || root.classList.contains('wm-sheet')) return false; const o = state.ov, def = o && OV[o.type]; return !def || !!(def.locked && def.locked(o)); };
 function sheetBack(sh) { if (!sh) return; sh.style.transition = reducedMotion() ? '' : 'transform .18s ease-out'; sh.style.transform = ''; setTimeout(() => { sh.style.transition = ''; }, 200); }
 document.addEventListener('touchstart', e => {
   gest.cur = null; if (e.touches.length !== 1) return;
-  const t = e.touches[0], el = e.target, sheet = el.closest && el.closest('#ov .ov, #gd .ov'), g = { x: t.clientX, y: t.clientY, t0: Date.now(), kind: '', dx: 0, dy: 0 };
+  const t = e.touches[0], el = e.target, sheet = el.closest && el.closest('#ov .ov, #gd .ov, #wm .wm-sheetin'), g = { x: t.clientX, y: t.clientY, t0: Date.now(), kind: '', dx: 0, dy: 0 };
   if (sheet) {
     const root = sheet.parentNode; if (root.classList.contains('center') || sheetLocked(root)) return;
     if (el.closest('input[type=range], textarea, select, [data-nodrag], [data-pvdrag], .pvgrip')) return; // version 36: a drag grip never starts a sheet swipe
@@ -6889,7 +6890,7 @@ document.addEventListener('touchend', () => {
   if (g.kind === 'sheet') {
     const tr = (g.tr || []).filter(x => x[0] >= Date.now() - 140), v = tr.length > 1 && tr[tr.length - 1][0] > tr[0][0] ? (tr[tr.length - 1][1] - tr[0][1]) / (tr[tr.length - 1][0] - tr[0][0]) : 0, far = g.dy > g.h * 0.25, flick = g.dy > 40 && v > 0.45; // past a quarter of its height, or a quick flick
     if (!document.contains(g.sheet)) return;
-    if ((far || flick) && !sheetLocked(g.root)) { g.sheet.style.transform = ''; if (g.root.id === 'gd') guideClose(); else closeOv(); } // the same close as a tap outside: the lift sheet keeps its draft
+    if ((far || flick) && !sheetLocked(g.root)) { g.sheet.style.transform = ''; if (g.root.id === 'gd') guideClose(); else if (g.root.classList.contains('wm-sheet')) ACT['wm-sheetx'](); else closeOv(); } // the same close as a tap outside: the lift sheet keeps its draft
     else sheetBack(g.sheet);
   } else if (g.kind === 'edge') {
     if (!document.contains(g.sheet)) return;

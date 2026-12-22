@@ -306,6 +306,10 @@ WebKit and Chromium, unless another file is named.
 | V45-1 | A coach tip over the live workout (`.tipb` in `src/style.css`) | The bubble is see-through, so its text overlaps the text under it. | Solid. | fixed; G3 |
 | V45-2 | The machine photo, full screen (`.wm-photofull` in `src/style.css`) | Held to 260 px at the top of the screen. | It fills the screen. | fixed; F5 |
 
+CS1, reported by Tyson (the coach chat over a live workout does not close on a swipe down when the chat is long), is fixed
+here too: a swipe from the sheet's top edge always closes it, and a swipe inside the messages scrolls to earlier ones, as
+before. How to and Change close on a swipe down as well. Checks J1 to J7.
+
 ### Found, left for Tyson
 
 | # | Where | What it does | The question |
