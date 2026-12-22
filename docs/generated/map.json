@@ -3,7 +3,7 @@
   {
    "file": "00-core.js",
    "lines": 581,
-   "bytes": 44420,
+   "bytes": 44428,
    "head": "Dates (calendar math in UTC, \"today\" in Indianapolis)"
   },
   {
@@ -98,8 +98,8 @@
   },
   {
    "file": "63-nav.js",
-   "lines": 239,
-   "bytes": 20804,
+   "lines": 242,
+   "bytes": 21229,
    "head": "Version 21: the week strip, the month view, day swipes, the tab bar, sheet gestures"
   },
   {
@@ -284,8 +284,8 @@
   },
   {
    "file": "90-main.js",
-   "lines": 328,
-   "bytes": 34348,
+   "lines": 336,
+   "bytes": 35177,
    "head": "Page chrome and the render loop"
   }
  ],
@@ -1342,7 +1342,7 @@
    "name": "render",
    "base": {
     "file": "90-main.js",
-    "line": 49,
+    "line": 54,
     "kind": "function"
    },
    "steps": [
@@ -4829,7 +4829,7 @@
    "fn": "lsGet",
    "key": "'ml.me'",
    "file": "90-main.js",
-   "line": 313,
+   "line": 321,
    "in": "boot"
   }
  ],
@@ -4964,7 +4964,7 @@
    "kind": "setTimeout",
    "ms": "200",
    "file": "63-nav.js",
-   "line": 185,
+   "line": 188,
    "in": "sheetBack"
   },
   {
@@ -5209,35 +5209,35 @@
    "kind": "setTimeout",
    "ms": "0",
    "file": "90-main.js",
-   "line": 57,
+   "line": 62,
    "in": "render"
   },
   {
    "kind": "setTimeout",
    "ms": "Math.max(50, skelUntil - Date.now())",
    "file": "90-main.js",
-   "line": 62,
+   "line": 67,
    "in": "render"
   },
   {
    "kind": "setTimeout",
    "ms": "260",
    "file": "90-main.js",
-   "line": 124,
+   "line": 132,
    "in": "onLogChange"
   },
   {
    "kind": "setTimeout",
    "ms": "260",
    "file": "90-main.js",
-   "line": 125,
+   "line": 133,
    "in": "onLogChange"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "90-main.js",
-   "line": 152,
+   "line": 160,
    "in": "(anonymous)"
   }
  ],
@@ -5295,28 +5295,28 @@
    "target": "document",
    "event": "'touchstart'",
    "file": "63-nav.js",
-   "line": 186,
+   "line": 189,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchmove'",
    "file": "63-nav.js",
-   "line": 204,
+   "line": 207,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchend'",
    "file": "63-nav.js",
-   "line": 225,
+   "line": 228,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'touchcancel'",
    "file": "63-nav.js",
-   "line": 238,
+   "line": 241,
    "in": "(top level)"
   },
   {
@@ -5757,169 +5757,113 @@
    "target": "cb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 92,
+   "line": 100,
    "in": "(anonymous)"
   },
   {
    "target": "rb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 92,
+   "line": 100,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 127,
+   "line": 135,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 127,
+   "line": 135,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 143,
+   "line": 151,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 144,
+   "line": 152,
    "in": "(top level)"
   },
   {
    "target": "r",
    "event": "'focusin'",
    "file": "90-main.js",
-   "line": 147,
+   "line": 155,
    "in": "(anonymous)"
   },
   {
    "target": "r",
    "event": "'focusout'",
    "file": "90-main.js",
-   "line": 148,
+   "line": 156,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 160,
+   "line": 168,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'input'",
    "file": "90-main.js",
-   "line": 188,
+   "line": 196,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 189,
+   "line": 197,
    "in": "(top level)"
   },
   {
    "target": "ovRoot",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 190,
+   "line": 198,
    "in": "(top level)"
   },
   {
    "target": "document",
    "event": "'change'",
-   "file": "90-main.js",
-   "line": 191,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'input'",
-   "file": "90-main.js",
-   "line": 192,
-   "in": "(top level)"
-  },
-  {
-   "target": "document",
-   "event": "'click'",
    "file": "90-main.js",
    "line": 199,
    "in": "(top level)"
   },
   {
    "target": "document",
-   "event": "'keydown'",
+   "event": "'input'",
    "file": "90-main.js",
    "line": 200,
    "in": "(top level)"
   },
   {
-   "target": "b",
+   "target": "document",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 231,
-   "in": "(anonymous)"
+   "line": 207,
+   "in": "(top level)"
   },
   {
-   "target": "b",
-   "event": "'click'",
+   "target": "document",
+   "event": "'keydown'",
    "file": "90-main.js",
-   "line": 232,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 233,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 234,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 235,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 236,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 237,
-   "in": "(anonymous)"
-  },
-  {
-   "target": "b",
-   "event": "'click'",
-   "file": "90-main.js",
-   "line": 238,
-   "in": "(anonymous)"
+   "line": 208,
+   "in": "(top level)"
   },
   {
    "target": "b",
@@ -5939,6 +5883,13 @@
    "target": "b",
    "event": "'click'",
    "file": "90-main.js",
+   "line": 241,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
    "line": 242,
    "in": "(anonymous)"
   },
@@ -5950,115 +5901,164 @@
    "in": "(anonymous)"
   },
   {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 244,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 245,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 246,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 247,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 248,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 250,
+   "in": "(anonymous)"
+  },
+  {
+   "target": "b",
+   "event": "'click'",
+   "file": "90-main.js",
+   "line": 251,
+   "in": "(anonymous)"
+  },
+  {
    "target": "goal",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 246,
+   "line": 254,
    "in": "bind"
   },
   {
    "target": "form",
    "event": "'submit'",
    "file": "90-main.js",
-   "line": 247,
+   "line": 255,
    "in": "bind"
   },
   {
    "target": "ca",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 248,
+   "line": 256,
    "in": "bind"
   },
   {
    "target": "dd",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 249,
+   "line": 257,
    "in": "bind"
   },
   {
    "target": "eh",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 250,
+   "line": 258,
    "in": "bind"
   },
   {
    "target": "ib",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 251,
+   "line": 259,
    "in": "bind"
   },
   {
    "target": "idm",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 252,
+   "line": 260,
    "in": "bind"
   },
   {
    "target": "iok",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 253,
+   "line": 261,
    "in": "bind"
   },
   {
    "target": "sb",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 256,
+   "line": 264,
    "in": "bindSaveBar"
   },
   {
    "target": "del",
    "event": "'click'",
    "file": "90-main.js",
-   "line": 257,
+   "line": 265,
    "in": "bindSaveBar"
   },
   {
    "target": "mq",
    "event": "'change'",
    "file": "90-main.js",
-   "line": 316,
+   "line": 324,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'hashchange'",
    "file": "90-main.js",
-   "line": 317,
+   "line": 325,
    "in": "boot"
   },
   {
    "target": "document",
    "event": "'visibilitychange'",
    "file": "90-main.js",
-   "line": 320,
+   "line": 328,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'pagehide'",
    "file": "90-main.js",
-   "line": 321,
+   "line": 329,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'pageshow'",
    "file": "90-main.js",
-   "line": 322,
+   "line": 330,
    "in": "boot"
   },
   {
    "target": "window",
    "event": "'focus'",
    "file": "90-main.js",
-   "line": 323,
+   "line": 331,
    "in": "boot"
   }
  ],
@@ -6643,8 +6643,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12229,
-  "bytes": 1189194,
+  "lines": 12240,
+  "bytes": 1190456,
   "functionReassignments": 80,
   "chains": 51,
   "redeclaredFunctions": 0,
