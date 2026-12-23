@@ -687,11 +687,14 @@ details.tmr > summary { min-height: 32px; }
 /* the glass material: see-through, blurred, a light top edge, a hairline all round, a soft shadow. The fills are the
    same numbers 63-nav.js uses to work out the tab colors; they sit above the spec's .55 so text holds 4.5:1 over anything. */
 :root { --glass: rgba(255, 255, 255, .72); --glass-hi: rgba(255, 255, 255, .8); --glass-line: rgba(10, 14, 20, .14); --glass-shadow: 0 10px 28px rgba(10, 14, 20, .2), 0 2px 6px rgba(10, 14, 20, .1);
-  --tab-ink: #3A3F45; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-l, 30%)); }
+  --bar-fill: rgba(255, 255, 255, .72); --bub-fill: rgba(10, 14, 20, .06); --rim: rgba(255, 255, 255, .95); --rim-lo: rgba(255, 255, 255, .25); --bub-lift: rgba(255, 255, 255, .5);
+  --tab-ink: #24282D; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-l, 30%)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass: rgba(28, 28, 30, .8); --glass-hi: rgba(255, 255, 255, .16); --glass-line: rgba(255, 255, 255, .14); --glass-shadow: 0 10px 28px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
-  --tab-ink: #ECEDF0; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-d, 80%)); } }
+  --bar-fill: rgba(28, 28, 30, .62); --bub-fill: rgba(0, 0, 0, .42); --rim: rgba(255, 255, 255, .5); --rim-lo: rgba(255, 255, 255, .07); --bub-lift: rgba(255, 255, 255, .12);
+  --tab-ink: #FFFFFF; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-d, 80%)); } }
 :root[data-theme="dark"] { --glass: rgba(28, 28, 30, .8); --glass-hi: rgba(255, 255, 255, .16); --glass-line: rgba(255, 255, 255, .14); --glass-shadow: 0 10px 28px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
-  --tab-ink: #ECEDF0; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-d, 80%)); }
+  --bar-fill: rgba(28, 28, 30, .62); --bub-fill: rgba(0, 0, 0, .42); --rim: rgba(255, 255, 255, .5); --rim-lo: rgba(255, 255, 255, .07); --bub-lift: rgba(255, 255, 255, .12);
+  --tab-ink: #FFFFFF; --tab-on: hsl(var(--ah) var(--as) var(--tab-on-d, 80%)); }
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 0; box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 .5px var(--glass-line), var(--glass-shadow); }
 .noglass .glass { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--card); } }
@@ -951,7 +954,33 @@ main { padding-top: 0; }
 
 /* the tab bar: four tabs (version 43: Fuel is gone) */
 .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; }
-.tb-bub { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); }
+/* The bar is clearer glass than the rest: a thinner fill, less blur, and a rim that catches the light at two corners.
+   --bar-fill and --bub-fill are the same numbers as BAR in 63-nav.js. */
+.tabbar { background: var(--bar-fill); -webkit-backdrop-filter: blur(8px) saturate(180%); backdrop-filter: blur(8px) saturate(180%); touch-action: none; }
+.tabbar::before, .tb-bub::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(125deg, var(--rim), var(--rim-lo) 32%, var(--rim-lo) 66%, var(--rim)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.tb-bub::before { opacity: .45; }
+.tb-bub { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); background: var(--bub-fill); box-shadow: none; }
+/* A finger is moving the bubble (63-nav.js): --bx is where it is, --up how far it has risen (0 to 1), --sq how much its
+   speed stretches it. It rises into a clear lens taller than the bar. The lens holds its own copy of the tabs in the active
+   color, a little larger, and the bar's own tabs are cut away exactly where it is, so the color changes at the glass's edge. */
+.tabbar.slide { scale: calc(1 + .02 * var(--up, 0)); transition: none !important; }
+.tabbar.slide .tb-bub { --sx: calc(1 + .24 * var(--up, 0) + var(--sq, 0)); --sy: calc(1 + .3 * var(--up, 0) - .6 * var(--sq, 0)); z-index: 2; pointer-events: none; overflow: hidden; animation: none !important; transition: background-color .16s ease !important;
+  transform: translateX(var(--bx, 0px)) scale(var(--sx), var(--sy)); box-shadow: inset 0 1px 8px var(--bub-lift), inset 0 -8px 12px -6px var(--bub-lift), 0 calc(5px * var(--up, 0)) calc(16px * var(--up, 0)) rgba(0, 0, 0, calc(.28 * var(--up, 0))); }
+.tabbar.slide.risen .tb-bub { background: var(--bub-lift); }
+.tabbar.slide .tb-bub::before { opacity: calc(.45 + .55 * var(--up, 0)); }
+.tabbar.slide a.on { color: var(--tab-ink); }
+.tabbar.slide a:active { background-image: none; }
+.tb-lens { position: absolute; inset: 0; transform: scale(calc((1 + .12 * var(--up, 0)) / var(--sx)), calc((1 + .12 * var(--up, 0)) / var(--sy))); }
+.tb-copy { position: absolute; top: 0; bottom: 0; left: 0; width: 400%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); transform: translateX(calc(-1 * var(--bx, 0px))); color: var(--tab-on); }
+.tb-copy > div { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; }
+.tb-copy svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tb-copy span { font-size: .6875rem; font-weight: 600; line-height: 1.1; letter-spacing: .01em; white-space: nowrap; }
+/* the glass's lower edge bends the label back on itself */
+.tb-edge { position: absolute; left: -20%; right: -20%; top: 50px; height: 14px; overflow: hidden; opacity: calc(.5 * var(--up, 0)); }
+.tb-edge .tb-copy { top: -50px; bottom: auto; height: 54px; left: calc(100% / 7); width: calc(400% / 1.4); transform: translate(calc(-1 * var(--bx, 0px)), 47px) scaleY(-1); }
+@keyframes tbHop { 0%, 100% { scale: 1; } 45% { scale: 1.14 .9; } }
+:root[data-motion="full"] .tabbar.hop:not(.slide) .tb-bub { animation: tbHop .32s ease-out; } /* a tap: the bubble stretches as it glides */
 .tabbar a span { font-size: .6875rem; white-space: nowrap; }
 .tb-dot { position: absolute; top: 7px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--glass-hi); }
 .tb-dot[hidden] { display: none; }
@@ -1072,7 +1101,7 @@ button.quiet { background: var(--accent-soft); color: var(--accent); padding: 6p
 :root[data-motion="subtle"] #wmPill, :root[data-motion="full"] #wmPill { transition: left .22s ease, width .22s ease, bottom .22s ease, min-height .22s ease; }
 :root[data-motion="subtle"] .tabbar, :root[data-motion="full"] .tabbar { transition: height .2s ease, width .22s ease, left .22s ease, opacity .15s ease; }
 /* scrolling: the bar shrinks to the tab you are on, and the mini bar moves up beside it */
-:root:has(#wmPill:not([hidden])) .tabbar.mini { width: 56px; height: 52px; margin: 0; right: auto; left: max(calc(14px + env(safe-area-inset-left, 0px)), calc(50% - 250px)); grid-template-columns: 1fr; padding: 4px; }
+:root:has(#wmPill:not([hidden])) .tabbar.mini { background: var(--glass); width: 56px; height: 52px; margin: 0; right: auto; left: max(calc(14px + env(safe-area-inset-left, 0px)), calc(50% - 250px)); grid-template-columns: 1fr; padding: 4px; }
 :root:has(#wmPill:not([hidden])) .tabbar.mini a:not(.on), :root:has(#wmPill:not([hidden])) .tabbar.mini .tb-bub { display: none; }
 :root:has(.tabbar.mini) #wmPill:not([hidden]) { bottom: calc(var(--lift, 0px) + 12px + env(safe-area-inset-bottom, 0px)); left: calc(max(calc(14px + env(safe-area-inset-left, 0px)), calc(50% - 250px)) + 64px); right: auto; margin: 0; width: calc(min(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), 500px) - 64px); min-height: 52px; }
 .tabtop #wmPill { bottom: calc(var(--lift, 0px) + 16px + env(safe-area-inset-bottom, 0px)); } /* Version 43 (V43-11): lifted like the rest, or the header's cut hid it in Top mode */

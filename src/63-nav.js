@@ -109,8 +109,10 @@ ACT['month-nav'] = el => { const d = Number(el.dataset.d), id = d < 0 ? '#monthP
 
 /* --- the tab bar --- */
 // The glass bar's colors are worked out, not guessed: the accent is moved only as far as it needs to keep 4.5:1 against
-// the bar with black or with white beneath it. These two fills are the same numbers the stylesheet uses for --glass.
-const GLASS = { light: { fill: [255, 255, 255], a: 0.72 }, dark: { fill: [28, 28, 30], a: 0.8 } }, BUBBLE_A = 0.16;
+// the bar with black or with white beneath it. These fills are the same numbers the stylesheet uses: GLASS is --glass (the
+// Today pill, and the bar shrunk beside a live workout), BAR is the clearer tab bar (--bar-fill) and its bubble (--bub-fill).
+const GLASS = { light: { fill: [255, 255, 255], a: 0.72 }, dark: { fill: [28, 28, 30], a: 0.8 } };
+const BAR = { light: { a: 0.72, bub: [10, 14, 20], bubA: 0.06 }, dark: { a: 0.62, bub: [0, 0, 0], bubA: 0.42 } };
 const gxLin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
 const gxLum = r => 0.2126 * gxLin(r[0]) + 0.7152 * gxLin(r[1]) + 0.0722 * gxLin(r[2]);
 const gxOver = (top, a, under) => top.map((v, i) => v * a + under[i] * (1 - a));
@@ -119,11 +121,11 @@ function gxHsl(h, s, l) {
   s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
   return [f(0) * 255, f(8) * 255, f(4) * 255];
 }
-// the worst the glass can be for a color: black, greys or white beneath the fill, with and without the active bubble's tint
-const gxWorst = (ink, theme, accent) => Math.min.apply(null, [0, 64, 128, 192, 255].map(v => { const base = gxOver(GLASS[theme].fill, GLASS[theme].a, [v, v, v]); return Math.min(gxRatio(ink, base), accent ? gxRatio(ink, gxOver(accent, BUBBLE_A, base)) : 99); }));
+// the worst the glass can be for the active color: black, greys or white beneath the bubble on the bar, and beneath plain glass
+const gxWorst = (ink, theme) => { const g = GLASS[theme], b = BAR[theme]; return Math.min.apply(null, [0, 64, 128, 192, 255].map(v => { const under = [v, v, v]; return Math.min(gxRatio(ink, gxOver(g.fill, g.a, under)), gxRatio(ink, gxOver(b.bub, b.bubA, gxOver(g.fill, b.a, under)))); })); };
 function tabOn(h, s, l0, theme) {
-  const accent = gxHsl(h, s, l0), step = theme === 'light' ? -1 : 1;
-  for (let l = l0; l >= 3 && l <= 98; l += step) if (gxWorst(gxHsl(h, s, l), theme, accent) >= 4.6) return l;
+  const step = theme === 'light' ? -1 : 1;
+  for (let l = l0; l >= 3 && l <= 98; l += step) if (gxWorst(gxHsl(h, s, l), theme) >= 4.6) return l;
   return theme === 'light' ? 3 : 98;
 }
 function tabInk() {
@@ -152,10 +154,88 @@ document.addEventListener('click', e => {
     nav.classList.remove('mini'); barHush();
     if (tab === top) { e.preventDefault(); return; } // beside the live pill only this tab shows, so the tap just opens the bar
   }
-  if (motionOf() === 'full') { a.classList.remove('bounce'); void a.offsetWidth; a.classList.add('bounce'); } // one small bounce (Full only)
+  if (motionOf() === 'full') { a.classList.remove('bounce'); nav.classList.remove('hop'); void a.offsetWidth; a.classList.add('bounce'); if (tab !== top) nav.classList.add('hop'); } // one small bounce (Full only)
   if (tab === top) { e.preventDefault(); if (state.tab !== tab && tab === 'train') { location.hash = 'train'; return; } window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); return; }
   if (tab === 'train' && state.lastTrain && state.lastTrain !== 'train') { e.preventDefault(); location.hash = state.lastTrain; }
 });
+/* --- the glass bubble under a finger: hold the bar or slide along it, and the bubble rises, follows, and lands on a tab --- */
+// A quick tap never gets here: it stays an ordinary click (above). A slide, or a hold of 140 ms, lifts the bubble; letting go
+// opens the tab it is over. While it moves, --bx (px) stands in for the bar's usual --i, on a small spring, so it trails the
+// finger and settles. Subtle: no stretch and no overshoot. Off: it sits exactly under the finger and nothing grows.
+const tb = { id: null, up: false, raf: 0, ate: 0 };
+const tbCell = () => $('#tabs .tb-bub').offsetWidth; // 0 while the bar is shrunk to one tab beside a live workout
+function tbCopy(nav) { // the tabs as the lens shows them; only there while it is moving
+  const bub = nav.querySelector('.tb-bub'); if (bub.firstChild) return;
+  const cells = '<div class="tb-copy">' + Array.from(nav.querySelectorAll('a')).map(a => '<div>' + a.querySelector('svg').outerHTML + '<span>' + esc(a.querySelector('span').textContent) + '</span></div>').join('') + '</div>';
+  bub.innerHTML = '<div class="tb-lens">' + cells + '<div class="tb-edge">' + cells + '</div></div>';
+}
+function tbDraw() {
+  const nav = $('#tabs'), full = motionOf() === 'full', sq = full ? Math.min(0.16, Math.abs(tb.v) / 9000) : 0, h = tb.h;
+  nav.style.setProperty('--bx', tb.x.toFixed(2) + 'px'); nav.style.setProperty('--up', tb.rise.toFixed(3)); nav.style.setProperty('--sq', sq.toFixed(3));
+  nav.classList.toggle('risen', tb.up && !reducedMotion());
+  // cut the lens's shape out of the bar's own tabs
+  const rw = tb.w * (1 + 0.24 * tb.rise + sq) / 2, rh = h * (1 + 0.3 * tb.rise - 0.6 * sq) / 2, r = Math.min(rw, rh);
+  nav.querySelectorAll('a').forEach((a, i) => {
+    const c = tb.x + tb.w / 2 - i * tb.w, l = (c - rw).toFixed(1), rr = (c + rw).toFixed(1), t = (h / 2 - rh).toFixed(1), b = (h / 2 + rh).toFixed(1), q = r.toFixed(1);
+    a.style.clipPath = Number(rr) < 0 || Number(l) > tb.w ? '' : 'path(evenodd, "M-9 -30H' + (tb.w + 9).toFixed(1) + 'V' + (h + 30) + 'H-9Z M' + (Number(l) + r).toFixed(1) + ' ' + t + 'H' + (Number(rr) - r).toFixed(1) + 'A' + q + ' ' + q + ' 0 0 1 ' + (Number(rr) - r).toFixed(1) + ' ' + b + 'H' + (Number(l) + r).toFixed(1) + 'A' + q + ' ' + q + ' 0 0 1 ' + (Number(l) + r).toFixed(1) + ' ' + t + 'Z")';
+  });
+}
+function tbDone() {
+  const nav = $('#tabs'); cancelAnimationFrame(tb.raf); tb.raf = 0; nav.classList.remove('slide', 'risen'); nav.querySelector('.tb-bub').textContent = '';
+  ['--bx', '--up', '--sq'].forEach(k => nav.style.removeProperty(k));
+  nav.querySelectorAll('a').forEach(a => { a.style.removeProperty('clip-path'); if (!a.getAttribute('style')) a.removeAttribute('style'); });
+}
+function tbStep(now) {
+  const dt = Math.min(0.032, Math.max(0.001, (now - tb.t) / 1000)), full = motionOf() === 'full', k = tb.up ? 900 : 420, c = 2 * Math.sqrt(k) * (full ? (tb.up ? 0.85 : 0.68) : 1); tb.t = now;
+  for (let i = 0; i < 4; i++) { tb.v += (k * (tb.to - tb.x) - c * tb.v) * dt / 4; tb.x += tb.v * dt / 4; } // four small steps: steady even when a frame is late
+  tb.rise += ((tb.up ? 1 : 0) - tb.rise) * (1 - Math.exp(-dt * (tb.up ? 18 : 11)));
+  if (!tb.up && Math.abs(tb.to - tb.x) < 0.3 && Math.abs(tb.v) < 8 && tb.rise < 0.01) { tbDone(); return; }
+  tbDraw(); tb.raf = requestAnimationFrame(tbStep);
+}
+function tbAim(x) { // the bubble's middle goes under the finger; past either end it gives only a little
+  const max = tb.w * (TOP_TABS.length - 1), raw = x - tb.left - tb.w / 2;
+  tb.to = raw < 0 ? Math.max(-5, raw * 0.12) : raw > max ? max + Math.min(5, (raw - max) * 0.12) : raw;
+  if (reducedMotion()) { tb.x = tb.to; tb.v = 0; tb.rise = 0; tbDraw(); }
+}
+function tbLift() {
+  const nav = $('#tabs'), on = Math.max(0, TOP_TABS.indexOf(topTab(state.tab)));
+  if (!tbCell()) { tbDrop(); return; }
+  if (nav.classList.contains('mini')) { nav.classList.remove('mini'); barHush(); }
+  clearTimeout(tb.hold);
+  if (!tb.raf) { // measured at rest; caught again while it was still settling, it carries on from where it is
+    const r = nav.querySelector('a').getBoundingClientRect(); tb.w = r.width; tb.h = 54; tb.left = r.left; tb.x = on * tb.w; tb.v = 0; tb.rise = 0;
+  }
+  tb.up = true; tbCopy(nav); nav.classList.remove('hop'); nav.classList.add('slide'); tbAim(tb.px); tbDraw();
+  if (!reducedMotion() && !tb.raf) { tb.t = performance.now(); tb.raf = requestAnimationFrame(tbStep); }
+}
+function tbDrop() { clearTimeout(tb.hold); tb.id = null; tb.up = false; }
+function tbEnd(e, cancelled) {
+  if (tb.id === null || e.pointerId !== tb.id) return;
+  const up = tb.up, moved = tb.moved; tbDrop(); if (!up) return; // a quick tap: the click does the work
+  const cur = Math.max(0, TOP_TABS.indexOf(topTab(state.tab))), i = cancelled ? cur : Math.max(0, Math.min(TOP_TABS.length - 1, Math.round(tb.to / tb.w))), tab = TOP_TABS[i];
+  tb.ate = Date.now(); tb.to = i * tb.w; $('#tabs').style.setProperty('--i', i);
+  if (reducedMotion()) tbDone();
+  if (cancelled) return;
+  if (i !== cur) location.hash = tab === 'train' && state.lastTrain ? state.lastTrain : tab;
+  else if (!moved) window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); // a slow press on the tab you are on is still a tap
+}
+document.addEventListener('pointerdown', e => {
+  if (!(e.target.closest && e.target.closest('#tabs'))) return;
+  if (tb.id !== null || !e.isPrimary || e.button) return;
+  tb.id = e.pointerId; tb.up = false; tb.moved = false; tb.ate = 0; tb.x0 = tb.px = e.clientX; tb.hold = setTimeout(tbLift, 140);
+});
+document.addEventListener('pointermove', e => {
+  if (tb.id === null || e.pointerId !== tb.id) return;
+  tb.px = e.clientX; if (Math.abs(e.clientX - tb.x0) > 8) { tb.moved = true; if (!tb.up) tbLift(); }
+  if (tb.up) tbAim(e.clientX);
+});
+document.addEventListener('pointerup', e => tbEnd(e, false));
+document.addEventListener('pointercancel', e => tbEnd(e, true));
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('#tabs')) e.preventDefault(); }); // a mouse drags the bubble, not the link
+document.addEventListener('contextmenu', e => { if (tb.up && e.target.closest && e.target.closest('#tabs')) e.preventDefault(); });
+document.addEventListener('click', e => { // the click that can follow a slide opens nothing
+  if (e.target.closest && e.target.closest('#tabs') && Date.now() - tb.ate < 400) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 // Version 33, like iOS: scrolling down shrinks the bar to its icons (and the live workout pill with it) and it stays
 // small when the scrolling stops. Only a scroll up, the top of the page, or a tap on the bar brings it back.
 let barY = 0, barQuiet = 0, barOwnY = null;

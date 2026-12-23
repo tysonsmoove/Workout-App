@@ -22,6 +22,11 @@
       "name": "Version 44",
       "ref": "8de83b3",
       "list": "rerecorded-v44.json"
+    },
+    {
+      "name": "Glass tab bar",
+      "ref": "3655178",
+      "list": "rerecorded-glass.json"
     }
   ]
 }
