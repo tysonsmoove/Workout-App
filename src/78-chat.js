@@ -318,7 +318,11 @@ ACT['chat-apply'] = async el => {
 /* --- the chat sheet --- */
 function chatScroll() {
   if (chatSheetOpen()) { const l = $('#ov #chatList'); if (l) l.scrollTop = l.scrollHeight; return; }
-  if (state.tab === 'coach' && $('#coachChat')) { barHush(); window.scrollTo(0, document.documentElement.scrollHeight); }
+  if (state.tab !== 'coach' || !$('#coachChat')) return;
+  barHush(); window.scrollTo(0, document.documentElement.scrollHeight);
+  // Version 45 (CS3): with the keyboard up there is room for a line or two: the newest message has it, before the note under the chat
+  const m = (dock.lift || document.documentElement.classList.contains('kbd')) && $('#chatList') && $('#chatList').lastElementChild, pin = $('#coachPin'), box = $('#composer'); if (!m || !pin || !box) return;
+  const r = m.getBoundingClientRect(), up = Math.min(pin.getBoundingClientRect().bottom + 8 - r.top, box.getBoundingClientRect().top - 8 - r.bottom); if (up > 0) window.scrollBy(0, -up);
 }
 // version 45: over a live lift, the exercise the questions are about, and where the person is in it
 function chatNowHTML() {

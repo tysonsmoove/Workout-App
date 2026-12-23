@@ -2,6 +2,7 @@
 // On the lab's account and phone (tests/lab/kit.js), iPhone 15:
 //   E  the person sent a message and did not move: "Coach is typing", then the whole answer, are in sight (a short answer,
 //      a long one that comes in piece by piece, one with a card, and an error note)
+//   B  the same with the keyboard up, where only a line or two fits, and after it goes
 //   U  the person scrolled up to read while the coach was typing: the page stays there, and the down arrow gets its dot
 const { check, finish } = require('./helpers');
 const K = require('./lab/kit');
@@ -40,6 +41,21 @@ const SECTIONS = {
     await h.send('Tell me more', LONG + '\nMEMORY: b'); await h.land(); r = await h.where(); C('E3 a long answer ends in sight, with no down arrow', seen(r) && !r.jump, j(r));
     await h.send('I feel sore', 'Logged you as sore today. Easy movement only.\nMEMORY: c', [{ tool: 'check_in', args: { feeling: 'sore' } }]); await h.land(); r = await h.where(); C('E4 so does an answer that logged something and has a card', seen(r) && !r.jump, j(r));
     await h.send('And tomorrow?', 'A walk.\nMEMORY: d'); await h.land(); r = await h.where(); C('E5 and the one after it', seen(r) && !r.jump, j(r));
+  },
+  async B(h, C) {
+    // the keyboard is up (300 px): between the Today bar and the message box there is room for a line or two
+    const room = () => h.S.M(() => { const l = document.getElementById('chatList').lastElementChild.getBoundingClientRect(), p = document.getElementById('coachPin').getBoundingClientRect(), c = document.getElementById('composer').getBoundingClientRect(); return { top: Math.round(l.top), bottom: Math.round(l.bottom), pin: Math.round(p.bottom), box: Math.round(c.top), jump: !document.getElementById('chatJump').hidden, kbd: document.documentElement.classList.contains('kbd') }; });
+    const up = async text => { await h.ff(5000); await h.S.tap('#chatText'); await h.S.keyboard(300); await h.ff(700); await h.S.page.keyboard.type(text); await h.ff(200); };
+    const hold = r => h.S.M(t => { window.__chatScript = []; window.__chatText = t; window.__chatHold = true; window.__chatRelease = null; }, r);
+    const inView = r => r.bottom <= r.box && (r.top >= r.pin - 1 || r.bottom > r.box - 40) && !r.jump;
+    for (const [name, stay] of [['on a phone (the text box keeps the keyboard)', true], ['when Send takes the keyboard away', false]]) {
+      await up('How did my week go?'); await hold('Solid so far: 1 of 3 lift days.\nMEMORY: a');
+      if (stay) await h.S.M(() => document.getElementById('chatSend').click()); else await h.S.loc('#chatSend').click(); // a script's click leaves the text box in focus, as a tap on an iPhone does
+      await h.S.waitFor('#chatTyping'); await h.S.waitFn(() => !!window.__chatRelease); await h.ff(500);
+      let r = await room(); C('B1 keyboard up, ' + name + ': "Coach is typing" is in sight', inView(r) && r.top >= r.pin - 1, j(r));
+      await h.land(); r = await room(); C('B2 and so is the answer', inView(r), j(r));
+      await h.S.M(() => document.activeElement && document.activeElement.blur()); await h.S.keyboard(0); await h.ff(900); const z = await h.where(); C('B3 and it still is when the keyboard has gone', seen(z) && !z.jump, j(z));
+    }
   },
   async U(h, C) {
     await h.send('Tell me a lot', LONG + '\nMEMORY: a'); await h.S.M(() => window.scrollTo(0, 60)); await h.S.wait(150); const a = await h.where(); await h.land(); const r = await h.where();

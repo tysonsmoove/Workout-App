@@ -6933,13 +6933,14 @@ const isField = el => !!(el && el.matches && (el.matches('textarea, [contentedit
 const dockField = () => isField(document.activeElement);
 function dockNow() {
   const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = !!(dockField() || ((dock.down || dock.tap) && root.classList.contains('kbd'))); // held while a finger is down
-  // Version 45 (CS3): the keyboard goes, the bar and the suggestions come back and the page gets taller: a chat that was at its end stays there
-  const chatEnd = !typing && root.classList.contains('kbd') && state.tab === 'coach' && !chatSheetOpen() && chatNearEnd();
-  root.classList.toggle('kbd', typing); if (chatEnd) chatScroll();
+  // Version 45 (CS3): the keyboard goes, the bar and the suggestions come back and the page gets taller: a chat that was
+  // at its end stays there (measured before anything changes, scrolled once everything has)
+  const chatEnd = !typing && (root.classList.contains('kbd') || lift !== dock.lift) && !!$('#coachChat') && !chatSheetOpen() && chatNearEnd();
+  root.classList.toggle('kbd', typing);
   if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
   if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
-  if (lift === dock.lift) return;
-  dock.lift = lift; root.style.setProperty('--lift', lift + 'px');
+  if (lift !== dock.lift) { dock.lift = lift; root.style.setProperty('--lift', lift + 'px'); }
+  if (chatEnd) chatScroll();
 }
 // While the keyboard comes up (it takes a moment, and the frame may shrink as it does), the chat keeps its newest message
 // just above the text box.
@@ -9583,7 +9584,11 @@ ACT['chat-apply'] = async el => {
 /* --- the chat sheet --- */
 function chatScroll() {
   if (chatSheetOpen()) { const l = $('#ov #chatList'); if (l) l.scrollTop = l.scrollHeight; return; }
-  if (state.tab === 'coach' && $('#coachChat')) { barHush(); window.scrollTo(0, document.documentElement.scrollHeight); }
+  if (state.tab !== 'coach' || !$('#coachChat')) return;
+  barHush(); window.scrollTo(0, document.documentElement.scrollHeight);
+  // Version 45 (CS3): with the keyboard up there is room for a line or two: the newest message has it, before the note under the chat
+  const m = (dock.lift || document.documentElement.classList.contains('kbd')) && $('#chatList') && $('#chatList').lastElementChild, pin = $('#coachPin'), box = $('#composer'); if (!m || !pin || !box) return;
+  const r = m.getBoundingClientRect(), up = Math.min(pin.getBoundingClientRect().bottom + 8 - r.top, box.getBoundingClientRect().top - 8 - r.bottom); if (up > 0) window.scrollBy(0, -up);
 }
 // version 45: over a live lift, the exercise the questions are about, and where the person is in it
 function chatNowHTML() {
