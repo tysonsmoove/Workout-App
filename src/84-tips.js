@@ -11,9 +11,9 @@ const tipDayKey = pid => 'ml.tipday';
 function tipDayCount(pid) { const m = lsGet(tipDayKey(pid), {}), r = m[pid]; return r && r.d === todayIso() ? r.n : 0; }
 function tipDayBump(pid) { const m = lsGet(tipDayKey(pid), {}); m[pid] = { d: todayIso(), n: tipDayCount(pid) + 1 }; lsSet(tipDayKey(pid), m); }
 // held while something else needs the screen: a sheet (How to and Change in the live workout too, version 45), the number pad, the passcode screen, the start lights, the keyboard, the New PR badge,
-// a message at the top of the live screen (version 45: a tip sat on its Undo)
+// a message with a button at the top of the live screen (version 45: a tip sat on its Undo)
 const tipWarm = () => !!(wm && !wm.mini && wm.plan.kind === 'lift' && wm.view === 'main' && wm.i < 0); // version 29: the warm-up screen
-const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && !wm.mini && document.querySelector('#wm .wm-sheet')) || (wm && !wm.mini && !$('#toast').hidden) || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
+const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && !wm.mini && document.querySelector('#wm .wm-sheet')) || (wm && !wm.mini && document.querySelector('#toast.act:not([hidden])')) || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
 // t: { text, lvl: 'some'|'more', live: true when part of a live workout, ex: exercise key or null, acts: [{ label, run }], fin: the finish tip }
 function tipPush(t) {
   const pid = me(); if (!pid || !t || !t.text) return false;
