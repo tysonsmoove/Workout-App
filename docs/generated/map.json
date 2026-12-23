@@ -200,8 +200,8 @@
   },
   {
    "file": "84-tips.js",
-   "lines": 214,
-   "bytes": 17782,
+   "lines": 221,
+   "bytes": 18394,
    "head": "Version 26: coach tips that pop up while you train and log"
   },
   {
@@ -387,7 +387,7 @@
     {
      "name": "logActivity",
      "file": "84-tips.js",
-     "line": 179,
+     "line": 186,
      "saved": "_logActivity",
      "note": "--- logging tips ---"
     }
@@ -404,7 +404,7 @@
     {
      "name": "wmDraw",
      "file": "84-tips.js",
-     "line": 213,
+     "line": 220,
      "saved": "_wmDrawV29",
      "note": "Version 29: the start tip waits for the first exercise's screen (after the warm-up is logged or skipped)"
     },
@@ -3338,15 +3338,15 @@
    {
     "key": "wm-finish",
     "file": "84-tips.js",
-    "line": 170,
+    "line": 177,
     "how": "assign",
     "saved": "_wmFinish",
-    "note": "(section) an applied \"+5 lb next set\" (wm.bump) holds through the rest, which reloads the steppers, for that one set: see wmSetW"
+    "note": "(section) count as a lift day moves the rotation on first; a later day with a list of its own keeps its own name."
    },
    {
     "key": "sleep-save",
     "file": "84-tips.js",
-    "line": 192,
+    "line": 199,
     "how": "assign",
     "saved": "_sleepSave",
     "note": "(section) logging tips ---"
@@ -4126,10 +4126,10 @@
      {
       "key": "wm-finish",
       "file": "84-tips.js",
-      "line": 170,
+      "line": 177,
       "how": "assign",
       "saved": "_wmFinish",
-      "note": "(section) an applied \"+5 lb next set\" (wm.bump) holds through the rest, which reloads the steppers, for that one set: see wmSetW"
+      "note": "(section) count as a lift day moves the rotation on first; a later day with a list of its own keeps its own name."
      }
     ]
    },
@@ -4168,7 +4168,7 @@
      {
       "key": "sleep-save",
       "file": "84-tips.js",
-      "line": 192,
+      "line": 199,
       "how": "assign",
       "saved": "_sleepSave",
       "note": "(section) logging tips ---"
@@ -5163,7 +5163,7 @@
    "kind": "setTimeout",
    "ms": "250",
    "file": "84-tips.js",
-   "line": 213,
+   "line": 220,
    "in": "wmDraw"
   },
   {
@@ -6723,8 +6723,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12501,
-  "bytes": 1227027,
+  "lines": 12508,
+  "bytes": 1227639,
   "functionReassignments": 80,
   "chains": 51,
   "redeclaredFunctions": 0,

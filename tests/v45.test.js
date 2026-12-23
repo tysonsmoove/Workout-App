@@ -226,6 +226,23 @@ const SECTIONS = {
     await S.page.touchscreen.tap(196, 20); await S.waitFn(() => !document.querySelector('#wmHowSheet')).catch(() => {}); await h.ff(300);
     await S.tap('#toast [data-a="swap-undo"]'); await h.ff(500); C('L5 and undoes the swap', /undone/i.test(await h.t('#toast') || ''), await h.t('#toast')); const trips = await h.end(); C('L6 no page errors', !trips.length, j(trips));
   },
+  async N(B, open, C) { // V45-9: the coach's line on the finish screen names the workout after this one
+    const THU = '2026-12-10', wk = [{ key: 'legpress', sets: 3, reps: 10, w: 200 }, { key: 'latpull', sets: 3, reps: 10, w: 90 }];
+    const line = async (two, plan) => { // finish with a set of one lift, or of two (two make it a lift day); plan: what tomorrow has planned
+      const h = await open({ tProfile: { tips: 'some' }, docs: plan ? { ['profiles/tyson/plans/' + THU]: Object.assign({ v: 1, date: THU, plan: 'lift', at: K.at(WED, '12:00').toISOString() }, plan) } : {} }), S = h.S;
+      await h.log(); await h.go(); if (two) { await S.tap('#wm [data-a="wm-next"]'); await h.ff(600); await h.log(); await h.go(); }
+      await S.tap('#wm [data-a="wm-finish"]'); await h.ff(300);
+      let tx = ''; for (let k = 0; k < 40 && !/ in \d+ min/.test(tx); k++) { tx = await S.M(() => { const b = document.getElementById('tipb'); return b && !b.hidden ? b.textContent.trim() : ''; }); if (!/ in \d+ min/.test(tx)) await h.ff(500); }
+      const counts = await h.t('#wmCounts'); return { h, tx, counts }; };
+    const [a, b, c, d] = await Promise.all([line(true), line(false), line(true, { by: 'coach', title: 'Easy Upper', workout: wk }), line(true, { no: ['legs'] })]);
+    C('N1 after a Full Body A that counts, the next is Full Body B', a.counts === 'Counts as a lift day · Full Body A' && / Next: Full Body B\.$/.test(a.tx), j([a.counts, a.tx]));
+    C('N2 one lift is not a lift day, so Full Body A is still next', a.tx !== b.tx && b.counts === 'Not a lift day yet · Full Body A' && / Next: Full Body A\.$/.test(b.tx), j([b.counts, b.tx]));
+    C('N3 a workout the coach planned for tomorrow keeps its own name', / Next: Easy Upper\.$/.test(c.tx), c.tx);
+    C('N4 a day with a body part left out: the right day, and what is left out', / Next: Full Body B · no legs\.$/.test(d.tx), d.tx);
+    await a.h.S.tap('#wmSave'); await a.h.ff(1500); await a.h.S.tap('#wmDoneBtn'); await a.h.ff(800);
+    C('N5 the app says the same once it is saved', /Next: Full Body B\./.test(await a.h.t('#dayLine') || ''), await a.h.t('#dayLine'));
+    const trips = [].concat(...await Promise.all([a, b, c, d].map(x => x.h.end()))); C('N6 no page errors', !trips.length, j(trips));
+  },
   async I(B, open, C) {
     const h = await open(), S = h.S; await h.log(); await h.go(); await h.log(); await h.go(); await S.tap('#wm [data-a="wm-finish"]'); await h.ff(900);
     const row = await h.t('#wmRate .wm-raterow[data-k="squat"]');
