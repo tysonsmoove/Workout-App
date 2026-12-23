@@ -9,7 +9,7 @@ Steps Version 45 changed on purpose: the new live workout look that Tyson approv
 | The rest screen: the clock on its oval, "How was that set?", the next set with a +5 lb button, green at zero until it is tapped | 14 | 14 |
 | The Change sheet, in place of the lists that opened inside the lift screen and the coach's "Best swap" note | 5 | 5 |
 | How to is a sheet over the live lift | 2 | 2 |
-| The finish screen: one card with every set of each lift and how it compares with last time | 9 | 9 |
+| The finish screen: one card with every set of each lift and how it compares with last time; the coach's line names the workout after this one | 9 | 9 |
 | The warm-up and the walks: a figure for walking, the lap strip, "Lap Done" | 11 | 11 |
 | The exercise guide: cues start with a capital, and the figure is 3 px shorter | 3 | 3 |
 | The Coach tab stays at the newest message when a reply lands, with the keyboard up, and when it closes (CS3) | 23 | 5 |

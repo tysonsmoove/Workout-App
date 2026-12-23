@@ -1,6 +1,6 @@
 {
  "name": "Version 45",
- "ref": "9145b88",
+ "ref": "eaf4da9",
  "note": "Steps Version 45 changed on purpose: the new live workout look that Tyson approved, and what follows from it (docs/DELIBERATE-FIXES.md, \"Version 45\"). Each listed step is compared with Version 45's own recording (made from ref); every other step with the layers before it (the glass tab bar, Versions 44, 43, 42 and 41, then the Version 40 oracle). Kinds: what changed, and on how many steps per engine.",
  "kinds": [
   {
@@ -29,7 +29,7 @@
    "chromium": 2
   },
   {
-   "name": "The finish screen: one card with every set of each lift and how it compares with last time",
+   "name": "The finish screen: one card with every set of each lift and how it compares with last time; the coach's line names the workout after this one",
    "webkit": 9,
    "chromium": 9
   },
