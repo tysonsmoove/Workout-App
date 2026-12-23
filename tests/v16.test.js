@@ -487,15 +487,19 @@ const MON = '2026-12-07', TUE = '2026-12-08', WED = '2026-12-09', THU = '2026-12
     await watchWrites(page);
     await page.click('[data-a="ci-pick"][data-v="tired"]'); await page.click('#ciStart'); await page.waitForSelector('#wm:not([hidden])'); if (await wmv() === 'start') await page.click('#wmStartSeq'); await waitView('main');
     check('W the track screen: a big timer and a tap-per-lap counter', (await txt(page, '#wmName')) === 'Track walk' && (await txt(page, '#wmStageTime')) === '0:00' && (await txt(page, '#wmLap')) === 'Lap Done' && (await txt(page, '#wmMiles')) === '0.0');
+    // the clock stands still while the laps are tapped: on a busy machine the taps alone can take over a second, and 16:01 would then be the right answer
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 5000));
     for (let i = 0; i < 8; i++) await page.click('#wmLap');
     await page.clock.fastForward(16 * 60000);
     for (let i = 0; i < 8; i++) await page.click('#wmLap');
     await page.waitForFunction(() => document.getElementById('wmPace').textContent !== '–');
     check('W the lap counter shows 2.0 miles at 16 laps, with pace', (await txt(page, '#wmLaps')) === '16' && (await txt(page, '#wmMiles')) === '2.0' && (await txt(page, '#wmPace')) === '8:00' && (await txt(page, '#wmStageTime')) === '16:00', await txt(page, '#wmLapStats'));
-    await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitKeep'); await page.waitForSelector('#wm', { state: 'hidden' });
+    await page.click('[data-a="wm-quit"]'); await page.click('#wmQuitKeep'); await page.clock.resume(); await page.waitForSelector('#wm', { state: 'hidden' });
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('ml.wm')).st[0]);
+    check('W leaving stops the clock and keeps the exact time and the laps on the phone', kept.ms === 16 * 60000 && kept.on === false && kept.laps === 16, JSON.stringify(kept));
     check('W leaving a timed session writes nothing to the log and offers Resume', (await writes(page)).length === 0 && (await txt(page, '#wmResume')) === 'Resume Workout');
     await page.reload(); await page.waitForSelector('#wmResume'); await settled(page); await page.click('#wmResume'); await waitView('main');
-    check('W resuming keeps the laps and the time', (await txt(page, '#wmLaps')) === '16' && (await txt(page, '#wmStageTime')) === '16:00');
+    check('W resuming keeps the laps and the time', (await txt(page, '#wmLaps')) === '16' && (await txt(page, '#wmStageTime')) === '16:00', (await txt(page, '#wmLaps')) + ' laps, ' + (await txt(page, '#wmStageTime')));
     await page.click('#wmFinish'); await waitView('finish'); await page.click('#wmSave'); await page.waitForSelector('#wmDoneBtn');
     const trk = await ses(page, WED);
     check('W finishing logs the minutes as an activity, with laps and miles in the note, and the check-in', trk.kind === 'activity' && trk.acts.length === 1 && trk.acts[0].a === 'hptrack' && trk.acts[0].min === 16 && trk.acts[0].note === '16 laps (2.0 mi)' && trk.checkin === 'tired', JSON.stringify(trk));
