@@ -44,8 +44,8 @@
   },
   {
    "file": "50-fx.js",
-   "lines": 217,
-   "bytes": 17544,
+   "lines": 218,
+   "bytes": 17684,
    "head": "Overlays, celebrations, and the action registry"
   },
   {
@@ -1378,7 +1378,7 @@
    {
     "key": "undo",
     "file": "50-fx.js",
-    "line": 92,
+    "line": 93,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3836,7 +3836,7 @@
    {
     "key": "badge",
     "file": "50-fx.js",
-    "line": 194,
+    "line": 195,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3844,7 +3844,7 @@
    {
     "key": "badgeinfo",
     "file": "50-fx.js",
-    "line": 199,
+    "line": 200,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3852,7 +3852,7 @@
    {
     "key": "lead",
     "file": "50-fx.js",
-    "line": 203,
+    "line": 204,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3860,7 +3860,7 @@
    {
     "key": "weekwin",
     "file": "50-fx.js",
-    "line": 208,
+    "line": 209,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4454,13 +4454,6 @@
    "fn": "prefGet",
    "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 112,
-   "in": "checkBadges"
-  },
-  {
-   "fn": "prefSet",
-   "key": "'ml.badges.' + pid",
-   "file": "50-fx.js",
    "line": 113,
    "in": "checkBadges"
   },
@@ -4468,56 +4461,63 @@
    "fn": "prefSet",
    "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 115,
+   "line": 114,
+   "in": "checkBadges"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.badges.' + pid",
+   "file": "50-fx.js",
+   "line": 116,
    "in": "checkBadges"
   },
   {
    "fn": "prefGet",
    "key": "'ml.seenFinalWeek'",
    "file": "50-fx.js",
-   "line": 152,
+   "line": 153,
    "in": "announce"
   },
   {
    "fn": "prefGet",
    "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 154,
+   "line": 155,
    "in": "announce"
   },
   {
    "fn": "prefSet",
    "key": "'ml.seenFinalWeek'",
    "file": "50-fx.js",
-   "line": 159,
+   "line": 160,
    "in": "announce"
   },
   {
    "fn": "prefSet",
    "key": "'ml.seenFinalWeek'",
    "file": "50-fx.js",
-   "line": 162,
+   "line": 163,
    "in": "announce"
   },
   {
    "fn": "prefGet",
    "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 164,
+   "line": 165,
    "in": "announce"
   },
   {
    "fn": "prefSet",
    "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 164,
+   "line": 165,
    "in": "announce"
   },
   {
    "fn": "prefGet",
    "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 183,
+   "line": 184,
    "in": "(anonymous)"
   },
   {
@@ -4904,21 +4904,21 @@
    "kind": "setTimeout",
    "ms": "6000",
    "file": "50-fx.js",
-   "line": 84,
+   "line": 85,
    "in": "offerUndo"
   },
   {
    "kind": "setTimeout",
    "ms": "ms || 6000",
    "file": "50-fx.js",
-   "line": 90,
+   "line": 91,
    "in": "toastAction"
   },
   {
    "kind": "setTimeout",
    "ms": "900",
    "file": "50-fx.js",
-   "line": 129,
+   "line": 130,
    "in": "milestone"
   },
   {
@@ -6374,14 +6374,14 @@
    "fn": "write",
    "path": "u.path",
    "file": "50-fx.js",
-   "line": 96,
+   "line": 97,
    "in": "ACT.undo"
   },
   {
    "fn": "put",
    "path": "PATH.profile(pid)",
    "file": "50-fx.js",
-   "line": 107,
+   "line": 108,
    "in": "keepBadges"
   },
   {
@@ -6723,8 +6723,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12500,
-  "bytes": 1226887,
+  "lines": 12501,
+  "bytes": 1227027,
   "functionReassignments": 80,
   "chains": 51,
   "redeclaredFunctions": 0,

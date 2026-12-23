@@ -458,7 +458,6 @@ textarea.plaintext { font-family: var(--body); min-height: 88px; }
    with its button at the right end. In the middle, its Undo sat on the middle of the figure: a tap meant for How to
    undid the swap. */
 #ov[hidden] ~ #gd[hidden] ~ .wm:not([hidden]):not(:has(.wm-sheet)) ~ .toast.act { left: 12px; right: 12px; transform: none; max-width: none; min-height: 48px; justify-content: space-between; }
-#ov[hidden] ~ #gd[hidden] ~ .wm:not([hidden]):not(:has(.wm-sheet)) ~ .toast.act .tdot { display: none; }
 
 /* ---------- Version 17: Log it or go live, the Coach card, calmer animations ---------- */
 .modesw { background: var(--card); }
