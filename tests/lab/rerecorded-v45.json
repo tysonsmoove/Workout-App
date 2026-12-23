@@ -44,9 +44,9 @@
    "chromium": 3
   },
   {
-   "name": "The Coach tab stays at the newest message when a reply lands, also with the keyboard up (CS3)",
-   "webkit": 23,
-   "chromium": 5
+   "name": "The Coach tab stays at the newest message when a reply lands, with the keyboard up, and when it closes (CS3; behind an open sheet too, where only the scroll position differs)",
+   "webkit": 26,
+   "chromium": 8
   }
  ],
  "writes_note": "One save of the draft is added in 07-live-full, on the 91 second rest of lift 2, and nothing inside any other write changed. The lab jumps those 91 seconds at once: before, the rest ended by itself in the same jump and its save took the place of the one for set 2; now the green screen waits for the tap, so set 2's save stands on its own. On a phone both versions save 1.5 seconds after a set.",
@@ -214,6 +214,9 @@
    "13-coach-memory-push": {
     "1": [
      "003-wed-reply-memory-caught-up",
+     "007-memory-note-edited",
+     "008-memory-note-deleted",
+     "009-memory-clear-all-asks",
      "013-me-coach-style-tough",
      "014-me-coach-style-gentle",
      "015-me-coach-style-tough-again"
@@ -536,6 +539,9 @@
    },
    "13-coach-memory-push": {
     "1": [
+     "007-memory-note-edited",
+     "008-memory-note-deleted",
+     "009-memory-clear-all-asks",
      "013-me-coach-style-tough",
      "014-me-coach-style-gentle",
      "015-me-coach-style-tough-again"
