@@ -459,6 +459,11 @@ textarea.plaintext { font-family: var(--body); min-height: 88px; }
 /* Version 42: the rest pill is the first thing on the exercise screen after a set; a message ("Swapped to …  Undo") sits
    under it, never on its −15, +15 and × (the 64px strip, the pill's 42px, 8px between) */
 .wm:not([hidden]):has(#wmRestChip) ~ .toast { top: calc(114px + env(safe-area-inset-top, 0px)); }
+/* Version 45 (V45-7): a message with a button, straight on the live screen (no sheet over it), is one line across the top
+   with its button at the right end. In the middle, its Undo sat on the middle of the figure: a tap meant for How to
+   undid the swap. */
+#ov[hidden] ~ #gd[hidden] ~ .wm:not([hidden]):not(:has(.wm-sheet)) ~ .toast.act { left: 12px; right: 12px; transform: none; max-width: none; min-height: 48px; justify-content: space-between; }
+#ov[hidden] ~ #gd[hidden] ~ .wm:not([hidden]):not(:has(.wm-sheet)) ~ .toast.act .tdot { display: none; }
 
 /* ---------- Version 17: Log it or go live, the Coach card, calmer animations ---------- */
 .modesw { background: var(--card); }
@@ -3560,17 +3565,18 @@ function fxTick() {
 // for six seconds. Undo puts back the exact document that was there, in one write. If the document is no longer
 // what the removal left (the other phone changed it), nothing is overwritten.
 const canon = v => JSON.stringify(v == null ? null : v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x);
+const TDOT = '<span class="tdot"> · </span>'; // between a message and its button
 function offerUndo(label, path, before) { // call once the removal has been saved
   if (before == null) { toast(label); return; }
   const t = $('#toast');
-  t.innerHTML = '<span>' + esc(label) + ' · </span><button type="button" class="undo" data-a="undo">Undo</button>'; t.classList.add('act'); t.hidden = false;
+  t.innerHTML = '<span>' + esc(label) + TDOT + '</span><button type="button" class="undo" data-a="undo">Undo</button>'; t.classList.add('act'); t.hidden = false;
   state.undo = { path, before: JSON.parse(JSON.stringify(before)), after: canon(getDoc(path)) };
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; t.classList.remove('act'); state.undo = null; }, 6000);
 }
 // A message with one button, for a follow-up offered right where the eyes already are.
 function toastAction(label, btn, action, ms) {
   const t = $('#toast');
-  t.innerHTML = '<span>' + esc(label) + ' · </span><button type="button" class="undo" data-a="' + action + '">' + esc(btn) + '</button>'; t.classList.add('act'); t.hidden = false; state.undo = null;
+  t.innerHTML = '<span>' + esc(label) + TDOT + '</span><button type="button" class="undo" data-a="' + action + '">' + esc(btn) + '</button>'; t.classList.add('act'); t.hidden = false; state.undo = null;
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; t.classList.remove('act'); }, ms || 6000);
 }
 ACT.undo = async () => {
@@ -7031,7 +7037,7 @@ function dockOffset(m) {
   const bottom = seen.length ? Math.min.apply(null, seen) : h;
   return Math.max(0, Math.round(h - Math.min(bottom, h)));
 }
-const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, pend: false, tap: false, upAt: 0, tapOpen: false, t: [] };
+const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, pend: false, tap: false, upAt: 0, tapOpen: false, chatEnd: false, t: [] };
 // Version 27: a text field with focus means the keyboard is up, whatever the viewport says. In the Claude app the whole
 // frame shrinks for the keyboard (the visual viewport never looks shorter than the frame), so measuring alone missed it
 // and the bar sat between the text box and the keyboard. Now focus alone hides the bar, and the bar's own lift (--lift)
@@ -7043,18 +7049,22 @@ const dockField = () => isField(document.activeElement);
 function dockNow() {
   const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = !!(dockField() || ((dock.down || dock.tap) && root.classList.contains('kbd'))); // held while a finger is down
   // Version 45 (CS3): the keyboard goes, the bar and the suggestions come back and the page gets taller: a chat that was
-  // at its end stays there (measured before anything changes, scrolled once everything has)
-  const chatEnd = !typing && (root.classList.contains('kbd') || lift !== dock.lift) && !!$('#coachChat') && !chatSheetOpen() && chatNearEnd();
+  // at its end stays there (measured before anything changes, scrolled once everything has). Behind an open sheet (a note
+  // being written in "What the coach knows") the page keeps still: measured as the keyboard comes, back at its end when the sheet goes.
+  const kbd = root.classList.contains('kbd'), moves = lift !== dock.lift, turn = state.ov ? !kbd && (typing || moves) : !typing && (kbd || moves);
+  const chatEnd = !!$('#coachChat') && !chatSheetOpen() && (dock.chatEnd || (turn && chatNearEnd()));
+  dock.chatEnd = chatEnd && (!!state.ov || typing);
   root.classList.toggle('kbd', typing);
   if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
   if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
   if (lift !== dock.lift) { dock.lift = lift; root.style.setProperty('--lift', lift + 'px'); }
-  if (chatEnd) chatScroll();
+  if (chatEnd && !state.ov) chatScroll();
 }
 // While the keyboard comes up (it takes a moment, and the frame may shrink as it does), the chat keeps its newest message
 // just above the text box.
 function dockChatKeep() {
   const a = document.activeElement; if (!a || a.id !== 'chatText') return;
+  dock.chatEnd = false; // the chat follows its own text box from here
   [0, 120, 320, 650].forEach(ms => setTimeout(() => { if (document.activeElement === a) chatScroll(); }, ms));
 }
 // The sentinel is asked again: an IntersectionObserver only speaks when a threshold is crossed.
@@ -10485,9 +10495,10 @@ const tip = { q: [], cur: null, hideT: 0, holdT: 0, swiped: 0, shown: [] };
 const tipDayKey = pid => 'ml.tipday';
 function tipDayCount(pid) { const m = lsGet(tipDayKey(pid), {}), r = m[pid]; return r && r.d === todayIso() ? r.n : 0; }
 function tipDayBump(pid) { const m = lsGet(tipDayKey(pid), {}); m[pid] = { d: todayIso(), n: tipDayCount(pid) + 1 }; lsSet(tipDayKey(pid), m); }
-// held while something else needs the screen: a sheet (How to and Change in the live workout too, version 45), the number pad, the passcode screen, the start lights, the keyboard, the New PR badge
+// held while something else needs the screen: a sheet (How to and Change in the live workout too, version 45), the number pad, the passcode screen, the start lights, the keyboard, the New PR badge,
+// a message at the top of the live screen (version 45: a tip sat on its Undo)
 const tipWarm = () => !!(wm && !wm.mini && wm.plan.kind === 'lift' && wm.view === 'main' && wm.i < 0); // version 29: the warm-up screen
-const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && !wm.mini && document.querySelector('#wm .wm-sheet')) || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
+const tipHeld = () => !!(tipWarm() || state.ov || document.querySelector('.fxo.prfx') || state.guide || (wm && !wm.mini && document.querySelector('#wm .wm-sheet')) || (wm && !wm.mini && !$('#toast').hidden) || (wm && (wm.pad || wm.view === 'start')) || lockShowing() || document.documentElement.classList.contains('kbd') || (typeof lockNeeded === 'function' && me() && lockNeeded(me())));
 // t: { text, lvl: 'some'|'more', live: true when part of a live workout, ex: exercise key or null, acts: [{ label, run }], fin: the finish tip }
 function tipPush(t) {
   const pid = me(); if (!pid || !t || !t.text) return false;
@@ -10546,7 +10557,7 @@ function tipHide() {
 // a tip already showing goes the moment a sheet, the guide, the number pad, the keyboard or the passcode screen comes up: it never sits on top of one
 if (window.MutationObserver) {
   const tipWatch = new MutationObserver(() => { if (!tip.cur) return; if (tipHeld()) tipHide(); else { const el = $('#tipb'), t = tipTop() + 'px'; if (el && !el.hidden && el.style.top !== t) el.style.top = t; } }); // Version 42: and it moves under the rest pill when the pill comes or goes
-  ['ov', 'gd', 'wm'].forEach(id => { const el = document.getElementById(id); if (el) tipWatch.observe(el, { childList: true, subtree: id === 'wm', attributes: true, attributeFilter: ['hidden', 'class'] }); });
+  ['ov', 'gd', 'wm', 'toast'].forEach(id => { const el = document.getElementById(id); if (el) tipWatch.observe(el, { childList: true, subtree: id === 'wm', attributes: true, attributeFilter: ['hidden', 'class'] }); });
   tipWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   tipWatch.observe(document.body, { childList: true }); // the passcode screen is added to the body
 }

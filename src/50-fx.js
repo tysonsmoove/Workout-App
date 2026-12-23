@@ -75,17 +75,18 @@ function fxTick() {
 // for six seconds. Undo puts back the exact document that was there, in one write. If the document is no longer
 // what the removal left (the other phone changed it), nothing is overwritten.
 const canon = v => JSON.stringify(v == null ? null : v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x);
+const TDOT = '<span class="tdot"> · </span>'; // between a message and its button
 function offerUndo(label, path, before) { // call once the removal has been saved
   if (before == null) { toast(label); return; }
   const t = $('#toast');
-  t.innerHTML = '<span>' + esc(label) + ' · </span><button type="button" class="undo" data-a="undo">Undo</button>'; t.classList.add('act'); t.hidden = false;
+  t.innerHTML = '<span>' + esc(label) + TDOT + '</span><button type="button" class="undo" data-a="undo">Undo</button>'; t.classList.add('act'); t.hidden = false;
   state.undo = { path, before: JSON.parse(JSON.stringify(before)), after: canon(getDoc(path)) };
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; t.classList.remove('act'); state.undo = null; }, 6000);
 }
 // A message with one button, for a follow-up offered right where the eyes already are.
 function toastAction(label, btn, action, ms) {
   const t = $('#toast');
-  t.innerHTML = '<span>' + esc(label) + ' · </span><button type="button" class="undo" data-a="' + action + '">' + esc(btn) + '</button>'; t.classList.add('act'); t.hidden = false; state.undo = null;
+  t.innerHTML = '<span>' + esc(label) + TDOT + '</span><button type="button" class="undo" data-a="' + action + '">' + esc(btn) + '</button>'; t.classList.add('act'); t.hidden = false; state.undo = null;
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; t.classList.remove('act'); }, ms || 6000);
 }
 ACT.undo = async () => {

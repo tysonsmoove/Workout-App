@@ -44,8 +44,8 @@
   },
   {
    "file": "50-fx.js",
-   "lines": 216,
-   "bytes": 17455,
+   "lines": 217,
+   "bytes": 17544,
    "head": "Overlays, celebrations, and the action registry"
   },
   {
@@ -104,8 +104,8 @@
   },
   {
    "file": "64-dock.js",
-   "lines": 168,
-   "bytes": 14376,
+   "lines": 172,
+   "bytes": 14801,
    "head": "Version 22: keeping the tab bar on the part of the screen that can be seen"
   },
   {
@@ -200,8 +200,8 @@
   },
   {
    "file": "84-tips.js",
-   "lines": 213,
-   "bytes": 17605,
+   "lines": 214,
+   "bytes": 17737,
    "head": "Version 26: coach tips that pop up while you train and log"
   },
   {
@@ -301,7 +301,7 @@
     {
      "name": "wmGo",
      "file": "84-tips.js",
-     "line": 132,
+     "line": 133,
      "saved": "_wmGo",
      "note": "(section) Never when coming back to a workout already going."
     }
@@ -318,7 +318,7 @@
     {
      "name": "wmOpen",
      "file": "84-tips.js",
-     "line": 134,
+     "line": 135,
      "saved": "_wmOpen",
      "note": "(section) Never when coming back to a workout already going."
     },
@@ -363,7 +363,7 @@
     {
      "name": "wmRestEnd",
      "file": "84-tips.js",
-     "line": 162,
+     "line": 163,
      "saved": "_wmRestEnd",
      "note": "an applied \"+5 lb next set\" (wm.bump) holds through the rest, which reloads the steppers, for that one set: see wmSetW"
     },
@@ -387,7 +387,7 @@
     {
      "name": "logActivity",
      "file": "84-tips.js",
-     "line": 178,
+     "line": 179,
      "saved": "_logActivity",
      "note": "--- logging tips ---"
     }
@@ -404,7 +404,7 @@
     {
      "name": "wmDraw",
      "file": "84-tips.js",
-     "line": 212,
+     "line": 213,
      "saved": "_wmDrawV29",
      "note": "Version 29: the start tip waits for the first exercise's screen (after the warm-up is logged or skipped)"
     },
@@ -1160,7 +1160,7 @@
    "name": "coachTipsHTML",
    "base": {
     "file": "84-tips.js",
-    "line": 102,
+    "line": 103,
     "kind": "function"
    },
    "steps": [
@@ -1378,7 +1378,7 @@
    {
     "key": "undo",
     "file": "50-fx.js",
-    "line": 91,
+    "line": 92,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -1970,7 +1970,7 @@
    {
     "key": "tabpos",
     "file": "64-dock.js",
-    "line": 167,
+    "line": 171,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3298,7 +3298,7 @@
    {
     "key": "tip-x",
     "file": "84-tips.js",
-    "line": 86,
+    "line": 87,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3306,7 +3306,7 @@
    {
     "key": "tip-open",
     "file": "84-tips.js",
-    "line": 88,
+    "line": 89,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3314,7 +3314,7 @@
    {
     "key": "tip-act",
     "file": "84-tips.js",
-    "line": 95,
+    "line": 96,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3322,7 +3322,7 @@
    {
     "key": "tips-set",
     "file": "84-tips.js",
-    "line": 108,
+    "line": 109,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3330,7 +3330,7 @@
    {
     "key": "wm-log",
     "file": "84-tips.js",
-    "line": 136,
+    "line": 137,
     "how": "assign",
     "saved": "_wmLog",
     "note": "(section) Never when coming back to a workout already going."
@@ -3338,7 +3338,7 @@
    {
     "key": "wm-finish",
     "file": "84-tips.js",
-    "line": 169,
+    "line": 170,
     "how": "assign",
     "saved": "_wmFinish",
     "note": "(section) an applied \"+5 lb next set\" (wm.bump) holds through the rest, which reloads the steppers, for that one set: see wmSetW"
@@ -3346,7 +3346,7 @@
    {
     "key": "sleep-save",
     "file": "84-tips.js",
-    "line": 191,
+    "line": 192,
     "how": "assign",
     "saved": "_sleepSave",
     "note": "(section) logging tips ---"
@@ -3836,7 +3836,7 @@
    {
     "key": "badge",
     "file": "50-fx.js",
-    "line": 193,
+    "line": 194,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3844,7 +3844,7 @@
    {
     "key": "badgeinfo",
     "file": "50-fx.js",
-    "line": 198,
+    "line": 199,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3852,7 +3852,7 @@
    {
     "key": "lead",
     "file": "50-fx.js",
-    "line": 202,
+    "line": 203,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -3860,7 +3860,7 @@
    {
     "key": "weekwin",
     "file": "50-fx.js",
-    "line": 207,
+    "line": 208,
     "how": "assign",
     "saved": null,
     "note": ""
@@ -4076,7 +4076,7 @@
      {
       "key": "wm-log",
       "file": "84-tips.js",
-      "line": 136,
+      "line": 137,
       "how": "assign",
       "saved": "_wmLog",
       "note": "(section) Never when coming back to a workout already going."
@@ -4126,7 +4126,7 @@
      {
       "key": "wm-finish",
       "file": "84-tips.js",
-      "line": 169,
+      "line": 170,
       "how": "assign",
       "saved": "_wmFinish",
       "note": "(section) an applied \"+5 lb next set\" (wm.bump) holds through the rest, which reloads the steppers, for that one set: see wmSetW"
@@ -4168,7 +4168,7 @@
      {
       "key": "sleep-save",
       "file": "84-tips.js",
-      "line": 191,
+      "line": 192,
       "how": "assign",
       "saved": "_sleepSave",
       "note": "(section) logging tips ---"
@@ -4454,13 +4454,6 @@
    "fn": "prefGet",
    "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 111,
-   "in": "checkBadges"
-  },
-  {
-   "fn": "prefSet",
-   "key": "'ml.badges.' + pid",
-   "file": "50-fx.js",
    "line": 112,
    "in": "checkBadges"
   },
@@ -4468,70 +4461,77 @@
    "fn": "prefSet",
    "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 114,
+   "line": 113,
+   "in": "checkBadges"
+  },
+  {
+   "fn": "prefSet",
+   "key": "'ml.badges.' + pid",
+   "file": "50-fx.js",
+   "line": 115,
    "in": "checkBadges"
   },
   {
    "fn": "prefGet",
    "key": "'ml.seenFinalWeek'",
    "file": "50-fx.js",
-   "line": 151,
+   "line": 152,
    "in": "announce"
   },
   {
    "fn": "prefGet",
    "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 153,
+   "line": 154,
    "in": "announce"
   },
   {
    "fn": "prefSet",
    "key": "'ml.seenFinalWeek'",
    "file": "50-fx.js",
-   "line": 158,
+   "line": 159,
    "in": "announce"
   },
   {
    "fn": "prefSet",
    "key": "'ml.seenFinalWeek'",
    "file": "50-fx.js",
-   "line": 161,
+   "line": 162,
    "in": "announce"
   },
   {
    "fn": "prefGet",
    "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 163,
+   "line": 164,
    "in": "announce"
   },
   {
    "fn": "prefSet",
    "key": "'ml.seenWeek'",
    "file": "50-fx.js",
-   "line": 163,
+   "line": 164,
    "in": "announce"
   },
   {
    "fn": "prefGet",
    "key": "'ml.badges.' + pid",
    "file": "50-fx.js",
-   "line": 182,
+   "line": 183,
    "in": "(anonymous)"
   },
   {
    "fn": "lsGet",
    "key": "'ml.tabpos'",
    "file": "64-dock.js",
-   "line": 152,
+   "line": 156,
    "in": "tabPos"
   },
   {
    "fn": "lsSet",
    "key": "'ml.tabpos'",
    "file": "64-dock.js",
-   "line": 167,
+   "line": 171,
    "in": "ACT.tabpos"
   },
   {
@@ -4904,21 +4904,21 @@
    "kind": "setTimeout",
    "ms": "6000",
    "file": "50-fx.js",
-   "line": 83,
+   "line": 84,
    "in": "offerUndo"
   },
   {
    "kind": "setTimeout",
    "ms": "ms || 6000",
    "file": "50-fx.js",
-   "line": 89,
+   "line": 90,
    "in": "toastAction"
   },
   {
    "kind": "setTimeout",
    "ms": "900",
    "file": "50-fx.js",
-   "line": 128,
+   "line": 129,
    "in": "milestone"
   },
   {
@@ -4995,56 +4995,56 @@
    "kind": "setTimeout",
    "ms": "ms",
    "file": "64-dock.js",
-   "line": 41,
+   "line": 45,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "ms",
    "file": "64-dock.js",
-   "line": 65,
+   "line": 69,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "0",
    "file": "64-dock.js",
-   "line": 92,
+   "line": 96,
    "in": "up"
   },
   {
    "kind": "setTimeout",
    "ms": "0",
    "file": "64-dock.js",
-   "line": 102,
+   "line": 106,
    "in": "tapDone"
   },
   {
    "kind": "setTimeout",
    "ms": "400",
    "file": "64-dock.js",
-   "line": 106,
+   "line": 110,
    "in": "(anonymous)"
   },
   {
    "kind": "setTimeout",
    "ms": "300",
    "file": "64-dock.js",
-   "line": 112,
+   "line": 116,
    "in": "(anonymous)"
   },
   {
    "kind": "setInterval",
    "ms": "250",
    "file": "64-dock.js",
-   "line": 118,
+   "line": 122,
    "in": "dockStart"
   },
   {
    "kind": "setInterval",
    "ms": "1000",
    "file": "64-dock.js",
-   "line": 123,
+   "line": 127,
    "in": "dockWake"
   },
   {
@@ -5135,35 +5135,35 @@
    "kind": "setTimeout",
    "ms": "700",
    "file": "84-tips.js",
-   "line": 39,
+   "line": 40,
    "in": "tipPump"
   },
   {
    "kind": "setTimeout",
    "ms": "TIP_MS + (t.acts && t.acts.length ? 2000",
    "file": "84-tips.js",
-   "line": 64,
+   "line": 65,
    "in": "tipDraw"
   },
   {
    "kind": "setTimeout",
    "ms": "400",
    "file": "84-tips.js",
-   "line": 69,
+   "line": 70,
    "in": "tipHide"
   },
   {
    "kind": "setTimeout",
    "ms": "400",
    "file": "84-tips.js",
-   "line": 134,
+   "line": 135,
    "in": "wmOpen"
   },
   {
    "kind": "setTimeout",
    "ms": "250",
    "file": "84-tips.js",
-   "line": 212,
+   "line": 213,
    "in": "wmDraw"
   },
   {
@@ -5396,91 +5396,91 @@
    "target": "window",
    "event": "ev",
    "file": "64-dock.js",
-   "line": 84,
+   "line": 88,
    "in": "(anonymous)"
   },
   {
    "target": "window.visualViewport",
    "event": "ev",
    "file": "64-dock.js",
-   "line": 85,
+   "line": 89,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'focusin'",
    "file": "64-dock.js",
-   "line": 86,
+   "line": 90,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'pointerdown'",
    "file": "64-dock.js",
-   "line": 91,
+   "line": 95,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'pointerup'",
    "file": "64-dock.js",
-   "line": 93,
+   "line": 97,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'pointercancel'",
    "file": "64-dock.js",
-   "line": 93,
+   "line": 97,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "64-dock.js",
-   "line": 101,
+   "line": 105,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'click'",
    "file": "64-dock.js",
-   "line": 106,
+   "line": 110,
    "in": "(anonymous)"
   },
   {
    "target": "document",
    "event": "'focusout'",
    "file": "64-dock.js",
-   "line": 103,
+   "line": 107,
    "in": "dockStart"
   },
   {
    "target": "window",
    "event": "'resize'",
    "file": "64-dock.js",
-   "line": 109,
+   "line": 113,
    "in": "dockStart"
   },
   {
    "target": "window.visualViewport",
    "event": "'resize'",
    "file": "64-dock.js",
-   "line": 110,
+   "line": 114,
    "in": "dockStart"
   },
   {
    "target": "document",
    "event": "'visibilitychange'",
    "file": "64-dock.js",
-   "line": 116,
+   "line": 120,
    "in": "dockStart"
   },
   {
    "target": "window",
    "event": "'focus'",
    "file": "64-dock.js",
-   "line": 117,
+   "line": 121,
    "in": "dockStart"
   },
   {
@@ -5662,28 +5662,28 @@
    "target": "el",
    "event": "'touchstart'",
    "file": "84-tips.js",
-   "line": 81,
+   "line": 82,
    "in": "tipTouch"
   },
   {
    "target": "el",
    "event": "'touchmove'",
    "file": "84-tips.js",
-   "line": 82,
+   "line": 83,
    "in": "tipTouch"
   },
   {
    "target": "el",
    "event": "'touchend'",
    "file": "84-tips.js",
-   "line": 84,
+   "line": 85,
    "in": "tipTouch"
   },
   {
    "target": "el",
    "event": "'touchcancel'",
    "file": "84-tips.js",
-   "line": 84,
+   "line": 85,
    "in": "tipTouch"
   },
   {
@@ -6146,25 +6146,25 @@
   {
    "kind": "IntersectionObserver",
    "file": "64-dock.js",
-   "line": 75,
+   "line": 79,
    "in": "dockStart"
   },
   {
    "kind": "IntersectionObserver",
    "file": "64-dock.js",
-   "line": 82,
+   "line": 86,
    "in": "dockStart"
   },
   {
    "kind": "MutationObserver",
    "file": "64-dock.js",
-   "line": 112,
+   "line": 116,
    "in": "dockStart"
   },
   {
    "kind": "MutationObserver",
    "file": "84-tips.js",
-   "line": 73,
+   "line": 74,
    "in": ""
   }
  ],
@@ -6374,14 +6374,14 @@
    "fn": "write",
    "path": "u.path",
    "file": "50-fx.js",
-   "line": 95,
+   "line": 96,
    "in": "ACT.undo"
   },
   {
    "fn": "put",
    "path": "PATH.profile(pid)",
    "file": "50-fx.js",
-   "line": 106,
+   "line": 107,
    "in": "keepBadges"
   },
   {
@@ -6514,7 +6514,7 @@
    "fn": "write",
    "path": "chatPath(pid, uid())",
    "file": "84-tips.js",
-   "line": 92,
+   "line": 93,
    "in": "ACT['tip-open']"
   },
   {
@@ -6723,8 +6723,8 @@
  ],
  "counts": {
   "modules": 48,
-  "lines": 12494,
-  "bytes": 1226196,
+  "lines": 12500,
+  "bytes": 1226842,
   "functionReassignments": 80,
   "chains": 51,
   "redeclaredFunctions": 0,

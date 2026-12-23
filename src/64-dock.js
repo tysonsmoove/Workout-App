@@ -14,7 +14,7 @@ function dockOffset(m) {
   const bottom = seen.length ? Math.min.apply(null, seen) : h;
   return Math.max(0, Math.round(h - Math.min(bottom, h)));
 }
-const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, pend: false, tap: false, upAt: 0, tapOpen: false, t: [] };
+const dock = { io: null, ioBottom: NaN, lift: 0, klift: 0, down: false, pend: false, tap: false, upAt: 0, tapOpen: false, chatEnd: false, t: [] };
 // Version 27: a text field with focus means the keyboard is up, whatever the viewport says. In the Claude app the whole
 // frame shrinks for the keyboard (the visual viewport never looks shorter than the frame), so measuring alone missed it
 // and the bar sat between the text box and the keyboard. Now focus alone hides the bar, and the bar's own lift (--lift)
@@ -26,18 +26,22 @@ const dockField = () => isField(document.activeElement);
 function dockNow() {
   const vv = window.visualViewport, lift = dockOffset({ innerHeight: window.innerHeight, vvTop: vv ? vv.offsetTop : NaN, vvHeight: vv ? vv.height : NaN, ioBottom: dock.ioBottom }), root = document.documentElement, typing = !!(dockField() || ((dock.down || dock.tap) && root.classList.contains('kbd'))); // held while a finger is down
   // Version 45 (CS3): the keyboard goes, the bar and the suggestions come back and the page gets taller: a chat that was
-  // at its end stays there (measured before anything changes, scrolled once everything has)
-  const chatEnd = !typing && (root.classList.contains('kbd') || lift !== dock.lift) && !!$('#coachChat') && !chatSheetOpen() && chatNearEnd();
+  // at its end stays there (measured before anything changes, scrolled once everything has). Behind an open sheet (a note
+  // being written in "What the coach knows") the page keeps still: measured as the keyboard comes, back at its end when the sheet goes.
+  const kbd = root.classList.contains('kbd'), moves = lift !== dock.lift, turn = state.ov ? !kbd && (typing || moves) : !typing && (kbd || moves);
+  const chatEnd = !!$('#coachChat') && !chatSheetOpen() && (dock.chatEnd || (turn && chatNearEnd()));
+  dock.chatEnd = chatEnd && (!!state.ov || typing);
   root.classList.toggle('kbd', typing);
   if (typing) { if (lift !== dock.klift) { dock.klift = lift; root.style.setProperty('--klift', lift + 'px'); } return; } // the bar's math waits
   if (dock.klift) { dock.klift = 0; root.style.setProperty('--klift', '0px'); }
   if (lift !== dock.lift) { dock.lift = lift; root.style.setProperty('--lift', lift + 'px'); }
-  if (chatEnd) chatScroll();
+  if (chatEnd && !state.ov) chatScroll();
 }
 // While the keyboard comes up (it takes a moment, and the frame may shrink as it does), the chat keeps its newest message
 // just above the text box.
 function dockChatKeep() {
   const a = document.activeElement; if (!a || a.id !== 'chatText') return;
+  dock.chatEnd = false; // the chat follows its own text box from here
   [0, 120, 320, 650].forEach(ms => setTimeout(() => { if (document.activeElement === a) chatScroll(); }, ms));
 }
 // The sentinel is asked again: an IntersectionObserver only speaks when a threshold is crossed.

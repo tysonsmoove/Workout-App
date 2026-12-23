@@ -3,6 +3,8 @@
 //   E  the person sent a message and did not move: "Coach is typing", then the whole answer, are in sight (a short answer,
 //      a long one that comes in piece by piece, one with a card, and an error note)
 //   B  the same with the keyboard up, where only a line or two fits, and after it goes
+//   S  a note edited in "What the coach knows": the chat behind the sheet keeps still when Save takes the keyboard away,
+//      and is at its newest message when the sheet closes
 //   U  the person scrolled up to read while the coach was typing: the page stays there, and the down arrow gets its dot
 const { check, finish } = require('./helpers');
 const K = require('./lab/kit');
@@ -18,7 +20,7 @@ function chat(n) {
   return out;
 }
 async function phone(engine) {
-  const W = K.world(K.seed({ docs: () => chat(12) }));
+  const W = K.world(K.seed({ docs: () => chat(12), tProfile: { coachMem: { v: 1, notes: [{ id: 'n1', text: 'Left knee sore', at: K.at(K.WED, '08:00').toISOString(), up: K.at(K.WED, '08:00').toISOString() }] } } }));
   const S = await K.open(engine, W, { who: 'tyson', time: K.at(K.WED, '19:30'), url: URL, shots: false, timeout: 15000 }), h = { S };
   h.ff = async ms => { await S.ff(ms); await S.wait(110); };
   for (let k = 0, q = 0; k < 50 && q < 7; k++) { await h.ff(600); if (await S.M(() => !!window.MorningLaps.state.ov)) { q = 0; await S.tap('#ov:not([hidden]) [data-a="ov-close"]').catch(() => {}); } else q++; }
@@ -56,6 +58,21 @@ const SECTIONS = {
       await h.land(); r = await room(); C('B2 and so is the answer', inView(r), j(r));
       await h.S.M(() => document.activeElement && document.activeElement.blur()); await h.S.keyboard(0); await h.ff(900); const z = await h.where(); C('B3 and it still is when the keyboard has gone', seen(z) && !z.jump, j(z));
     }
+  },
+  async S(h, C) {
+    const S = h.S, y = () => S.M(() => Math.round(scrollY)), a = await h.where(); C('S1 the chat opens at its newest message', seen(a), j(a));
+    await S.tap('#coachKnowBtn'); await S.waitFor('#memList [data-a="mem-edit"]'); await h.ff(600);
+    for (const [name, btn, up] of [['Save', 'mem-save', 300], ['Cancel', 'mem-cancel', 300], ['Save, no keyboard on the screen', 'mem-save', 0], ['Cancel, no keyboard on the screen', 'mem-cancel', 0]]) {
+      await S.tap('#memList [data-a="mem-edit"]'); await S.waitFor('#memEd'); await S.keyboard(up); await h.ff(700); await S.fill('#memEd', 'Left knee sore, no lunges'); await h.ff(300);
+      const y0 = await y(); await S.tap('#memList [data-a="' + btn + '"]'); await S.waitFn(() => !document.querySelector('#memEd')); await S.keyboard(0); await h.ff(2500); const y1 = await y();
+      C('S2 ' + name + ': the chat behind the sheet keeps still', Math.abs(y1 - y0) <= 1, j([y0, y1]));
+    }
+    await S.tap('#ov:not([hidden]) #ovBack, #ov:not([hidden]) [data-a="ov-close"]'); await S.waitFn(() => !window.MorningLaps.state.ov); await h.ff(600); let z = await h.where();
+    C('S3 and it is at its newest message when the sheet has closed', seen(z) && !z.jump, j(z));
+    await S.M(() => window.scrollTo(0, 60)); await S.wait(150); await S.tap('#coachKnowBtn'); await S.waitFor('#memList [data-a="mem-edit"]'); await h.ff(600); const u0 = await y();
+    await S.tap('#memList [data-a="mem-edit"]'); await S.waitFor('#memEd'); await h.ff(600); await S.tap('#memList [data-a="mem-save"]'); await S.waitFn(() => !document.querySelector('#memEd')); await h.ff(2500);
+    await S.tap('#ov:not([hidden]) #ovBack, #ov:not([hidden]) [data-a="ov-close"]'); await S.waitFn(() => !window.MorningLaps.state.ov); await h.ff(600); const u1 = await y();
+    C('S4 scrolled up to read before the sheet: it is still there after', u0 < 200 && Math.abs(u1 - u0) <= 2, j([u0, u1]));
   },
   async U(h, C) {
     await h.send('Tell me a lot', LONG + '\nMEMORY: a'); await h.S.M(() => window.scrollTo(0, 60)); await h.S.wait(150); const a = await h.where(); await h.land(); const r = await h.where();

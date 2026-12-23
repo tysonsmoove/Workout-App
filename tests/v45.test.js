@@ -171,7 +171,12 @@ const SECTIONS = {
       C('G1 ' + rv + ' rest: Log Set is in view on every lift at three phone sizes, and nothing runs off the side', !bad.length, j(bad.slice(0, 6))); const trips = await h.end(); C('G2 ' + rv + ' rest: no page errors', !trips.length, j(trips));
     }
     const h = await open({ tProfile: { tips: 'some' } }), S = h.S; for (let k = 0; k < 8 && !(await h.has('.tipb:not([hidden])')); k++) await h.ff(500);
-    const bg = await S.M(() => { const t = document.querySelector('.tipb:not([hidden])'); if (!t) return 'no tip'; const m = getComputedStyle(t).backgroundColor.match(/[\d.]+/g); return m.length < 4 ? 1 : Number(m[3]); }); C('G3 a coach tip over the workout is solid, so no text shows through it', bg === 1, String(bg)); await h.end();
+    const bg = await S.M(() => { const t = document.querySelector('.tipb:not([hidden])'); if (!t) return 'no tip'; const m = getComputedStyle(t).backgroundColor.match(/[\d.]+/g); return m.length < 4 ? 1 : Number(m[3]); }); C('G3 a coach tip over the workout is solid, so no text shows through it', bg === 1, String(bg));
+    // V45-8: a tip never sits on a message with Undo (a swap's), and a new one waits for it to go
+    const tips = () => S.M(() => { const b = document.getElementById('tipb'), t = document.getElementById('toast'); return { tip: b && !b.hidden ? b.textContent.trim() : '', msg: !t.hidden }; });
+    await h.ff(8000); await S.tap('#wmChange'); await S.waitFor('#wmSwaps'); await S.tap('#wmSwaps [data-a="wm-swapto"]'); await S.waitFor('#toast.act:not([hidden])'); await S.M(() => window.MorningLaps.tipPush({ live: true, lvl: 'some', text: 'A tip for the test.' })); await h.ff(900);
+    let tp = await tips(); C('G4 a coach tip does not come up over "Swapped to …  Undo"', tp.msg && !tp.tip, j(tp)); for (let k = 0; k < 14 && !(await tips()).tip; k++) await h.ff(1000);
+    tp = await tips(); C('G5 it comes up once the message has gone', !tp.msg && tp.tip === 'A tip for the test.', j(tp)); const gt = await h.end(); C('G6 no page errors', !gt.length, j(gt));
   },
   async H(B, open, C) {
     const h = await open({ tProfile: { workout: { restView: 'pill' } } }), S = h.S; await h.log();
@@ -214,6 +219,11 @@ const SECTIONS = {
     await S.tap('#wmChange'); await S.waitFor('#wmSwaps'); await S.tap('#wmSwaps [data-a="wm-swapto"]'); await S.waitFor('#toast.act:not([hidden])'); await h.ff(500);
     const thr = await S.M(() => { const t = document.getElementById('toast'), r = t.getBoundingClientRect(), e = document.elementFromPoint(r.left + 14, r.top + r.height / 2); return !!e && !t.contains(e); });
     C('L3 a message over the live screen lets a tap through to what is under it', thr); C('L4 but its Undo takes the tap', await hit('#toast [data-a="swap-undo"]'));
+    // V45-7: the figure under it still opens How to, from its middle; the swap stays
+    // (with the longest name there is, which made the message two lines and put its Undo on the middle)
+    const mid = await S.M(() => { document.querySelector('#toast span').firstChild.data = 'Swapped to Seated dumbbell shoulder press'; const r = document.querySelector('#wm .figtap').getBoundingClientRect(), t = document.getElementById('toast').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: Math.round(t.height), clear: t.right <= innerWidth && t.left >= 0 }; }), key0 = await S.M(() => window.MorningLaps.wmState().cur);
+    await S.page.touchscreen.tap(mid.x, mid.y); await h.ff(600); C('L7 a tap on the middle of the figure opens How to and leaves the swap alone (V45-7)', (await h.has('#wmHowSheet')) && (await S.M(() => window.MorningLaps.wmState().cur)) === key0, j(mid)); C('L8 the message is one line across the screen', mid.h <= 50 && mid.clear, j(mid));
+    await S.page.touchscreen.tap(196, 20); await S.waitFn(() => !document.querySelector('#wmHowSheet')).catch(() => {}); await h.ff(300);
     await S.tap('#toast [data-a="swap-undo"]'); await h.ff(500); C('L5 and undoes the swap', /undone/i.test(await h.t('#toast') || ''), await h.t('#toast')); const trips = await h.end(); C('L6 no page errors', !trips.length, j(trips));
   },
   async I(B, open, C) {

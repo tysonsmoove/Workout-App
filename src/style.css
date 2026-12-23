@@ -454,6 +454,11 @@ textarea.plaintext { font-family: var(--body); min-height: 88px; }
 /* Version 42: the rest pill is the first thing on the exercise screen after a set; a message ("Swapped to …  Undo") sits
    under it, never on its −15, +15 and × (the 64px strip, the pill's 42px, 8px between) */
 .wm:not([hidden]):has(#wmRestChip) ~ .toast { top: calc(114px + env(safe-area-inset-top, 0px)); }
+/* Version 45 (V45-7): a message with a button, straight on the live screen (no sheet over it), is one line across the top
+   with its button at the right end. In the middle, its Undo sat on the middle of the figure: a tap meant for How to
+   undid the swap. */
+#ov[hidden] ~ #gd[hidden] ~ .wm:not([hidden]):not(:has(.wm-sheet)) ~ .toast.act { left: 12px; right: 12px; transform: none; max-width: none; min-height: 48px; justify-content: space-between; }
+#ov[hidden] ~ #gd[hidden] ~ .wm:not([hidden]):not(:has(.wm-sheet)) ~ .toast.act .tdot { display: none; }
 
 /* ---------- Version 17: Log it or go live, the Coach card, calmer animations ---------- */
 .modesw { background: var(--card); }
