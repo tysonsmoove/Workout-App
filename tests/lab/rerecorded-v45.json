@@ -1,6 +1,6 @@
 {
  "name": "Version 45",
- "ref": "1579602",
+ "ref": "9145b88",
  "note": "Steps Version 45 changed on purpose: the new live workout look that Tyson approved, and what follows from it (docs/DELIBERATE-FIXES.md, \"Version 45\"). Each listed step is compared with Version 45's own recording (made from ref); every other step with the layers before it (the glass tab bar, Versions 44, 43, 42 and 41, then the Version 40 oracle). Kinds: what changed, and on how many steps per engine.",
  "kinds": [
   {
@@ -9,7 +9,7 @@
    "chromium": 154
   },
   {
-   "name": "The live lift screen: a large figure with the working muscles lit and the cues beside it, the lap strip with the workout's name, set boxes with last time's numbers, the plates for each side, Log Set kept in view, and one Change button for Taken, Swap, Not feeling this and Not at my gym",
+   "name": "The live lift screen: a large figure with the working muscles lit and the cues beside it, the lap strip with the workout's name, set boxes with last time's numbers, the plates for each side, Log Set kept in view, and one Change button for Taken, Swap, Not feeling this and Not at my gym; a swap's message is one line across the top",
    "webkit": 36,
    "chromium": 36
   },
@@ -44,9 +44,9 @@
    "chromium": 3
   },
   {
-   "name": "The Coach tab stays at the newest message when a reply lands, with the keyboard up, and when it closes (CS3; behind an open sheet too, where only the scroll position differs)",
-   "webkit": 26,
-   "chromium": 8
+   "name": "The Coach tab stays at the newest message when a reply lands, with the keyboard up, and when it closes (CS3)",
+   "webkit": 23,
+   "chromium": 5
   }
  ],
  "writes_note": "One save of the draft is added in 07-live-full, on the 91 second rest of lift 2, and nothing inside any other write changed. The lab jumps those 91 seconds at once: before, the rest ended by itself in the same jump and its save took the place of the one for set 2; now the green screen waits for the tap, so set 2's save stands on its own. On a phone both versions save 1.5 seconds after a set.",
@@ -214,9 +214,6 @@
    "13-coach-memory-push": {
     "1": [
      "003-wed-reply-memory-caught-up",
-     "007-memory-note-edited",
-     "008-memory-note-deleted",
-     "009-memory-clear-all-asks",
      "013-me-coach-style-tough",
      "014-me-coach-style-gentle",
      "015-me-coach-style-tough-again"
@@ -539,9 +536,6 @@
    },
    "13-coach-memory-push": {
     "1": [
-     "007-memory-note-edited",
-     "008-memory-note-deleted",
-     "009-memory-clear-all-asks",
      "013-me-coach-style-tough",
      "014-me-coach-style-gentle",
      "015-me-coach-style-tough-again"

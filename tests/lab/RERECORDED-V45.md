@@ -5,14 +5,14 @@ Steps Version 45 changed on purpose: the new live workout look that Tyson approv
 | What changed | WebKit steps | Chromium steps |
 |---|---|---|
 | Me, the Workout card: the rest timer starts on Full screen, its line says "Fills the screen, with the next set on it.", and the choice for after an exercise's last set starts on the full rest screen | 154 | 154 |
-| The live lift screen: a large figure with the working muscles lit and the cues beside it, the lap strip with the workout's name, set boxes with last time's numbers, the plates for each side, Log Set kept in view, and one Change button for Taken, Swap, Not feeling this and Not at my gym | 36 | 36 |
+| The live lift screen: a large figure with the working muscles lit and the cues beside it, the lap strip with the workout's name, set boxes with last time's numbers, the plates for each side, Log Set kept in view, and one Change button for Taken, Swap, Not feeling this and Not at my gym; a swap's message is one line across the top | 36 | 36 |
 | The rest screen: the clock on its oval, "How was that set?", the next set with a +5 lb button, green at zero until it is tapped | 14 | 14 |
 | The Change sheet, in place of the lists that opened inside the lift screen and the coach's "Best swap" note | 5 | 5 |
 | How to is a sheet over the live lift | 2 | 2 |
 | The finish screen: one card with every set of each lift and how it compares with last time | 9 | 9 |
 | The warm-up and the walks: a figure for walking, the lap strip, "Lap Done" | 11 | 11 |
 | The exercise guide: cues start with a capital, and the figure is 3 px shorter | 3 | 3 |
-| The Coach tab stays at the newest message when a reply lands, with the keyboard up, and when it closes (CS3; behind an open sheet too, where only the scroll position differs) | 26 | 8 |
+| The Coach tab stays at the newest message when a reply lands, with the keyboard up, and when it closes (CS3) | 23 | 5 |
 
 ## Steps
 
@@ -26,7 +26,7 @@ Steps Version 45 changed on purpose: the new live workout look that Tyson approv
 - **08-live-interrupts**, part 2 (both engines): 001-one-set-logged
 - **12-coach-chat**, part 1 (both engines): 005-typing-keyboard-up, 006-coach-is-typing, 026-open-how-to-guide, 038-rate-limited, 040-upstream-failed-trying-again
 - **12-coach-chat**, part 1 (WebKit only): 010-reply-get-day, 015-done-planned-day-and-workout, 016-done-changed-today, 017-today-card-changed-workout, 019-done-changed-today-sore-asks, 021-done-swapped-exercise, 022-open-card-start-workout, 023-done-check-in-and-pain-note, 025-open-cards-four-buttons, 028-apply-cards-settings, 033-ask-card-delete, 037-photo-sent-reply, 045-team-reply-partner-day-card, 046-team-card-jacquie-applied, 047-team-card-applied-both
-- **13-coach-memory-push**, part 1 (both engines): 007-memory-note-edited, 008-memory-note-deleted, 009-memory-clear-all-asks, 013-me-coach-style-tough, 014-me-coach-style-gentle, 015-me-coach-style-tough-again
+- **13-coach-memory-push**, part 1 (both engines): 013-me-coach-style-tough, 014-me-coach-style-gentle, 015-me-coach-style-tough-again
 - **13-coach-memory-push**, part 1 (WebKit only): 003-wed-reply-memory-caught-up
 - **13-coach-memory-push**, part 2 (both engines): 004-jacquie-me-coach-style
 - **13-coach-memory-push**, part 2 (WebKit only): 002-jacquie-wed-reply, 003-jacquie-today-card
